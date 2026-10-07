@@ -107,42 +107,42 @@ export function PlayerJoinClient({
     const supabase = createClient();
 
     const channel = supabase
-      .channel(`tournament_lobby_${tournament.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'players',
-          filter: `tournament_id=eq.${tournament.id}`,
-        },
-        (payload) => {
-          const deletedId = (payload.old as { id?: string })?.id;
-          // Check if the player removed by the organizer is ME
-          if (
-            !userInitiatedLeave.current &&
-            storedPlayerRef.current &&
-            storedPlayerRef.current.id === deletedId
-          ) {
-            const removedNickname = storedPlayerRef.current.nickname;
-            localStorage.removeItem(storageKey);
-            setStoredPlayer(null);
-            setRemovedNotice(removedNickname);
-          }
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
+      .channel(`player_lobby_${tournament.id}_${Date.now()}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'players',
-          filter: `tournament_id=eq.${tournament.id}`,
         },
-        () => {
+        (payload) => {
+          const oldPlayer = payload.old as { id?: string; tournament_id?: string; nickname?: string } | undefined;
+          const newPlayer = payload.new as { id?: string; tournament_id?: string } | undefined;
+          const oldId = oldPlayer?.id;
+          const oldTournId = oldPlayer?.tournament_id;
+          const newTournId = newPlayer?.tournament_id;
+
+          const isForThisTournament =
+            newTournId === tournament.id ||
+            oldTournId === tournament.id ||
+            (oldId && storedPlayerRef.current?.id === oldId);
+
+          if (!isForThisTournament) return;
+
+          if (payload.eventType === 'DELETE' && oldId) {
+            // Check if the player removed by the organizer is ME
+            if (
+              !userInitiatedLeave.current &&
+              storedPlayerRef.current &&
+              storedPlayerRef.current.id === oldId
+            ) {
+              const removedNickname = storedPlayerRef.current.nickname || oldPlayer?.nickname || 'Player';
+              localStorage.removeItem(storageKey);
+              setStoredPlayer(null);
+              setRemovedNotice(removedNickname);
+            }
+          }
+
           startTransition(() => {
             router.refresh();
           });
@@ -203,6 +203,7 @@ export function PlayerJoinClient({
 
     setJoinError(null);
     setIsJoining(true);
+    userInitiatedLeave.current = false;
 
     try {
       const res = await joinTournamentBySlugAction(tournament.public_slug, trimmed);

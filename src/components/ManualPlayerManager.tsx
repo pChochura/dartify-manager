@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useRef, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
@@ -77,65 +77,56 @@ export function ManualPlayerManager({
 
   // Local players state synced with props and updated live via WebSockets
   const [localPlayers, setLocalPlayers] = useState<Player[]>(players);
+  const localPlayersRef = useRef<Player[]>(localPlayers);
 
   useEffect(() => {
     setLocalPlayers(players);
   }, [players]);
+
+  useEffect(() => {
+    localPlayersRef.current = localPlayers;
+  }, [localPlayers]);
 
   // Real-time Supabase WebSockets listener for organizer lobby
   useEffect(() => {
     const supabase = createClient();
 
     const channel = supabase
-      .channel(`organizer_lobby_players_${tournamentId}`)
+      .channel(`organizer_lobby_players_${tournamentId}_${Date.now()}`)
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'players',
-          filter: `tournament_id=eq.${tournamentId}`,
         },
         (payload) => {
-          const newPlayer = payload.new as Player;
-          setLocalPlayers((prev) => {
-            if (prev.some((p) => p.id === newPlayer.id)) return prev;
-            return [...prev, newPlayer];
-          });
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'players',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          const deleted = payload.old as { id: string };
-          setLocalPlayers((prev) => prev.filter((p) => p.id !== deleted.id));
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'players',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          const updated = payload.new as Player;
-          setLocalPlayers((prev) =>
-            prev.map((p) => (p.id === updated.id ? updated : p))
-          );
+          const newPlayer = payload.new as Player | undefined;
+          const oldPlayer = payload.old as { id?: string; tournament_id?: string } | undefined;
+          const newTournId = newPlayer?.tournament_id;
+          const oldTournId = oldPlayer?.tournament_id;
+          const oldId = oldPlayer?.id;
+
+          const isForThisTournament =
+            newTournId === tournamentId ||
+            oldTournId === tournamentId ||
+            (oldId && localPlayersRef.current.some((p) => p.id === oldId));
+
+          if (!isForThisTournament) return;
+
+          if (payload.eventType === 'INSERT' && newPlayer) {
+            setLocalPlayers((prev) => {
+              if (prev.some((p) => p.id === newPlayer.id)) return prev;
+              return [...prev, newPlayer];
+            });
+          } else if (payload.eventType === 'DELETE' && oldId) {
+            setLocalPlayers((prev) => prev.filter((p) => p.id !== oldId));
+          } else if (payload.eventType === 'UPDATE' && newPlayer) {
+            setLocalPlayers((prev) =>
+              prev.map((p) => (p.id === newPlayer.id ? newPlayer : p))
+            );
+          }
+
           startTransition(() => {
             router.refresh();
           });
