@@ -690,7 +690,22 @@ export async function startTournamentWithEngine(
     .eq('tournament_id', tournamentId)
     .order('board_number', { ascending: true });
 
-  const boardsList = boards || [];
+  let boardsList = boards || [];
+  if (boardsList.length === 0 && tournament.boards_count > 0) {
+    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
+      tournament_id: tournamentId,
+      board_number: i + 1,
+      status: 'idle' as const,
+    }));
+    const { data: insertedBoards } = await supabase
+      .from('boards')
+      .insert(initialBoards)
+      .select('*')
+      .order('board_number', { ascending: true });
+    if (insertedBoards && insertedBoards.length > 0) {
+      boardsList = insertedBoards;
+    }
+  }
 
   // 4. Generate bracket data
   const bracketData = generateBracketData(tournament, players, boardsList, options);

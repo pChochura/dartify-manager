@@ -62,11 +62,28 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     .order('created_at', { ascending: true });
 
   // Fetch venue boards
-  const { data: boards } = await supabase
+  let { data: boards } = await supabase
     .from('boards')
     .select('*')
     .eq('tournament_id', id)
     .order('board_number', { ascending: true });
+
+  // Self-heal: If boards were not provisioned yet, provision them on demand
+  if ((!boards || boards.length === 0) && tournament.boards_count > 0) {
+    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
+      tournament_id: id,
+      board_number: i + 1,
+      status: 'idle',
+    }));
+    const { data: insertedBoards } = await supabase
+      .from('boards')
+      .insert(initialBoards)
+      .select('*')
+      .order('board_number', { ascending: true });
+    if (insertedBoards && insertedBoards.length > 0) {
+      boards = insertedBoards;
+    }
+  }
 
   // Fetch tournament matches
   const { data: matches } = await supabase

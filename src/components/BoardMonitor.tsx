@@ -73,6 +73,15 @@ export function BoardMonitor({
             setLocalBoards((prev) =>
               prev.map((b) => (b.id === updated.id ? updated : b))
             );
+          } else if (payload.eventType === 'INSERT') {
+            const inserted = payload.new as BoardRow;
+            setLocalBoards((prev) => {
+              if (prev.some((b) => b.id === inserted.id)) return prev;
+              return [...prev, inserted].sort((a, b) => a.board_number - b.board_number);
+            });
+          } else if (payload.eventType === 'DELETE') {
+            const oldRow = payload.old as { id: string };
+            setLocalBoards((prev) => prev.filter((b) => b.id !== oldRow.id));
           }
           startTransition(() => {
             router.refresh();
