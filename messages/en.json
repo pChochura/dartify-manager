@@ -94,6 +94,7 @@
     "createNewSubtitle": "Configure your venue boards, game mode, and bracket system",
     "nameLabel": "Tournament Name",
     "namePlaceholder": "e.g. Friday Pub Championship #4",
+    "nameRequired": "Tournament name is required",
     "gameModeLabel": "Game Mode",
     "gameModeDesc": "Target score per leg",
     "bracketTypeLabel": "Bracket Format",
@@ -101,9 +102,12 @@
     "boardsCountLabel": "Number of Physical Boards",
     "boardsCountDesc": "How many boards in your pub will run matches concurrently",
     "maxPlayersLabel": "Maximum Players",
-    "maxPlayersDesc": "Player capacity (powers of 2 recommended for clean brackets)",
+    "maxPlayersDesc": "Player capacity (any number, Byes are auto-calculated)",
+    "maxPlayersPlaceholder": "e.g. 10 or 16",
     "legsToWinLabel": "Legs to Win (Match Length)",
     "legsToWinDesc": "First player to reach this number of legs wins the match",
+    "firstToLegs": "First to {count} legs",
+    "matchLength": "Match Length",
     "submitting": "Creating tournament...",
     "submitBtn": "Create Tournament & Generate QR",
     "backToDashboard": "Back to Dashboard",
@@ -118,17 +122,43 @@
     "saving": "Saving changes...",
     "editLockedTitle": "Settings Locked",
     "editLockedDesc": "This tournament is already in progress or completed and cannot be modified.",
+    "quickPresets": "Quick Venue Presets",
+    "presets": {
+      "p8b2": "8 Players • 2 Boards (Fast)",
+      "p16b2": "16 Players • 2 Boards (Standard)",
+      "p16b4": "16 Players • 4 Boards (Double Speed)",
+      "p32b4": "32 Players • 4 Boards (Championship)"
+    },
     "bracketSimulation": {
       "title": "Bracket & Bye Engine Preview",
+      "fullBracket": "Full Bracket",
+      "byesBadge": "{count} Bye(s)",
+      "minPlayersNotice": "Enter at least 2 players to simulate bracket structure.",
       "clean": "Full bracket ({size} players). {matches} matches in Round 1 with 0 Byes.",
       "withByes": "Expands to {size}-slot bracket. Top {byes} seeded players receive a Bye ('Wolny los') directly to Round 2. Remaining {competing} players will play in {matches} matches of Round 1.",
-      "seedingNotice": "Seeding positions can be managed by the organizer or drawn automatically at tournament start."
+      "seedingNotice": "Seeding positions can be managed by the organizer or drawn automatically at tournament start.",
+      "metrics": {
+        "players": "Players",
+        "gridSize": "Grid Size",
+        "byes": "Byes (R2)",
+        "r1Matches": "R1 Matches"
+      }
     },
     "startTournament": "Start Tournament",
     "startingTournament": "Starting tournament...",
     "tvView": "Open TV View",
+    "boardsListTitle": "Physical Dartboards ({count})",
+    "boardsListSubtitle": "Boards ready to run concurrent tournament matches",
+    "boardsActiveBadge": "{count} Active",
+    "boardNumber": "Board #{number}",
+    "boardStatus": {
+      "idle": "Idle",
+      "active": "Active",
+      "completed": "Completed"
+    },
     "playersRegistered": "Players Registered",
     "waitingLobby": "Waiting Lobby",
+    "waitingLobbySubtitle": "Players registered and waiting in the venue",
     "noPlayersYet": "No players registered yet. Display or print the QR code to let players check in.",
     "qrCode": {
       "title": "Player Check-In QR Code",
@@ -136,8 +166,12 @@
       "copyLink": "Copy Join Link",
       "copied": "Link Copied!",
       "downloadPng": "Download Poster PNG",
+      "joinPreview": "Join Preview",
       "instruction": "Players scan this code to enter their nickname and enter the tournament lobby immediately.",
-      "liveSlug": "Join URL: "
+      "liveSlug": "Join URL: ",
+      "posterOfficialTitle": "OFFICIAL TOURNAMENT CHECK-IN",
+      "posterScanInstruction": "1. SCAN WITH PHONE CAMERA",
+      "posterNicknameInstruction": "2. Enter your nickname & join the live lobby"
     },
     "status": {
       "open": "Open for Check-In",

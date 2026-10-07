@@ -17,6 +17,7 @@ interface EditTournamentPageProps {
 export default async function EditTournamentPage({ params }: EditTournamentPageProps) {
   const { id } = params;
   const t = await getTranslations('Tournament');
+  const tCommon = await getTranslations('Common');
 
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -53,7 +54,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
               className="flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>{t('back')}</span>
+              <span>{tCommon('back')}</span>
             </Link>
           </div>
 
@@ -80,7 +81,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             </div>
             <Button asChild variant="outline" size="sm" className="rounded-xl mt-2">
               <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                {t('back')}
+                {tCommon('back')}
               </Link>
             </Button>
           </Card>

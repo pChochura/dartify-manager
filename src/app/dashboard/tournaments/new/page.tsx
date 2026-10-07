@@ -46,7 +46,7 @@ export default function NewTournamentPage() {
     setServerError('');
 
     if (!name.trim()) {
-      setServerError(t('nameLabel') + ' is required');
+      setServerError(t('nameRequired'));
       return;
     }
 
@@ -139,7 +139,7 @@ export default function NewTournamentPage() {
               <div className="flex flex-col gap-2.5 p-4 rounded-xl bg-muted/30 border border-border/50">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span>Quick Venue Presets</span>
+                  <span>{t('quickPresets')}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -149,7 +149,7 @@ export default function NewTournamentPage() {
                     onClick={() => handleApplyPreset(8, 2)}
                     className={`rounded-lg text-xs ${maxPlayers === 8 && boardsCount === 2 ? 'border-primary text-primary bg-primary/5' : ''}`}
                   >
-                    8 Players • 2 Boards (Fast)
+                    {t('presets.p8b2')}
                   </Button>
                   <Button
                     type="button"
@@ -158,7 +158,7 @@ export default function NewTournamentPage() {
                     onClick={() => handleApplyPreset(16, 2)}
                     className={`rounded-lg text-xs ${maxPlayers === 16 && boardsCount === 2 ? 'border-primary text-primary bg-primary/5' : ''}`}
                   >
-                    16 Players • 2 Boards (Standard)
+                    {t('presets.p16b2')}
                   </Button>
                   <Button
                     type="button"
@@ -167,7 +167,7 @@ export default function NewTournamentPage() {
                     onClick={() => handleApplyPreset(16, 4)}
                     className={`rounded-lg text-xs ${maxPlayers === 16 && boardsCount === 4 ? 'border-primary text-primary bg-primary/5' : ''}`}
                   >
-                    16 Players • 4 Boards (Double Speed)
+                    {t('presets.p16b4')}
                   </Button>
                   <Button
                     type="button"
@@ -176,7 +176,7 @@ export default function NewTournamentPage() {
                     onClick={() => handleApplyPreset(32, 4)}
                     className={`rounded-lg text-xs ${maxPlayers === 32 && boardsCount === 4 ? 'border-primary text-primary bg-primary/5' : ''}`}
                   >
-                    32 Players • 4 Boards (Championship)
+                    {t('presets.p32b4')}
                   </Button>
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function NewTournamentPage() {
                     value={maxPlayers}
                     onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10) || 2)}
                     className="h-11 rounded-xl"
-                    placeholder="e.g. 10 or 16"
+                    placeholder={t('maxPlayersPlaceholder')}
                   />
                   <span className="text-xs text-muted-foreground">
                     {t('maxPlayersDesc')}

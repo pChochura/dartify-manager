@@ -64,7 +64,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
 
     ctx.fillStyle = '#64748b';
     ctx.font = '600 28px system-ui, sans-serif';
-    ctx.fillText('OFFICIAL TOURNAMENT CHECK-IN', canvas.width / 2, 190);
+    ctx.fillText(t('posterOfficialTitle'), canvas.width / 2, 190);
 
     // Tournament Title Box
     ctx.fillStyle = '#0f172a';
@@ -96,11 +96,11 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         // Instructions below QR
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 36px system-ui, sans-serif';
-        ctx.fillText('1. SCAN WITH PHONE CAMERA', canvas.width / 2, 1100);
+        ctx.fillText(t('posterScanInstruction'), canvas.width / 2, 1100);
 
         ctx.fillStyle = '#475569';
         ctx.font = 'normal 30px system-ui, sans-serif';
-        ctx.fillText('2. Enter your nickname & join the live lobby', canvas.width / 2, 1160);
+        ctx.fillText(t('posterNicknameInstruction'), canvas.width / 2, 1160);
 
         // Direct URL footer
         ctx.fillStyle = '#94a3b8';
@@ -202,7 +202,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         >
           <a href={joinUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-3.5 h-3.5" />
-            <span>Join Preview</span>
+            <span>{t('joinPreview')}</span>
           </a>
         </Button>
       </CardFooter>

@@ -45,7 +45,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
     setServerError('');
 
     if (!name.trim()) {
-      setServerError(t('nameLabel') + ' is required');
+      setServerError(t('nameRequired'));
       return;
     }
 
@@ -195,7 +195,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 value={maxPlayers}
                 onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10) || 2)}
                 className="h-11 rounded-xl"
-                placeholder="e.g. 10 or 16"
+                placeholder={t('maxPlayersPlaceholder')}
               />
               <span className="text-xs text-muted-foreground">
                 {t('maxPlayersDesc')}

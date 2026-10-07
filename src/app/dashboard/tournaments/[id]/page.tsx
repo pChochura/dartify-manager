@@ -68,6 +68,35 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   const boardsList = boards || [];
   const isOpen = tournament.status === 'open';
 
+  const getModeLabel = (mode: string) => {
+    switch (mode) {
+      case '501': return t('modes.501');
+      case '301': return t('modes.301');
+      case '701': return t('modes.701');
+      case 'cricket': return t('modes.cricket');
+      default: return mode;
+    }
+  };
+
+  const getBracketLabel = (bracket: string) => {
+    switch (bracket) {
+      case 'single_elimination': return t('brackets.single_elimination');
+      case 'double_elimination': return t('brackets.double_elimination');
+      case 'round_robin': return t('brackets.round_robin');
+      case 'groups': return t('brackets.groups');
+      default: return bracket;
+    }
+  };
+
+  const getBoardStatusLabel = (status: string) => {
+    switch (status) {
+      case 'idle': return t('boardStatus.idle');
+      case 'active': return t('boardStatus.active');
+      case 'completed': return t('boardStatus.completed');
+      default: return status;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
       {/* Top Navbar */}
@@ -177,30 +206,30 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Target className="w-3.5 h-3.5 text-primary" />
-                      Game Mode
+                      {t('gameModeLabel')}
                     </span>
                     <span className="font-semibold text-sm">
-                      {tournament.game_mode} DO
+                      {getModeLabel(tournament.game_mode)}
                     </span>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-primary" />
-                      Format
+                      {t('bracketTypeLabel')}
                     </span>
                     <span className="font-semibold text-sm truncate">
-                      {tournament.bracket_type.replace('_', ' ')}
+                      {getBracketLabel(tournament.bracket_type)}
                     </span>
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       <Flame className="w-3.5 h-3.5 text-amber-500" />
-                      Match Length
+                      {t('matchLength')}
                     </span>
                     <span className="font-semibold text-sm">
-                      First to {tournament.legs_to_win} legs
+                      {t('firstToLegs', { count: tournament.legs_to_win })}
                     </span>
                   </div>
                 </div>
@@ -216,14 +245,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-lg font-bold">
-                    Physical Dartboards ({boardsList.length})
+                    {t('boardsListTitle', { count: boardsList.length })}
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Boards ready to run concurrent tournament matches
+                    {t('boardsListSubtitle')}
                   </CardDescription>
                 </div>
                 <Badge variant="outline" className="font-mono text-xs">
-                  {boardsList.length} Active
+                  {t('boardsActiveBadge', { count: boardsList.length })}
                 </Badge>
               </CardHeader>
               <CardContent className="p-6 pt-0">
@@ -237,14 +266,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                         #{board.board_number}
                       </div>
                       <span className="text-xs font-semibold">
-                        Board {board.board_number}
+                        {t('boardNumber', { number: board.board_number })}
                       </span>
                       <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${
                         board.status === 'active'
                           ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
                           : 'bg-muted text-muted-foreground border border-border/40'
                       }`}>
-                        {board.status}
+                        {getBoardStatusLabel(board.status)}
                       </span>
                     </div>
                   ))}
@@ -261,7 +290,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     <span>{t('waitingLobby')}</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Players registered and waiting in the venue
+                    {t('waitingLobbySubtitle')}
                   </CardDescription>
                 </div>
                 <Badge variant="outline" className="font-mono text-xs px-2.5 py-0.5">

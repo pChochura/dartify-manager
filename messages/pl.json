@@ -94,6 +94,7 @@
     "createNewSubtitle": "Skonfiguruj liczbę tarcz w lokalu, tryb gry i format drabinki",
     "nameLabel": "Nazwa turnieju",
     "namePlaceholder": "np. Piątkowy Turniej Darta #4",
+    "nameRequired": "Nazwa turnieju jest wymagana",
     "gameModeLabel": "Tryb gry",
     "gameModeDesc": "Docelowa liczba punktów w legu",
     "bracketTypeLabel": "Format drabinki",
@@ -101,9 +102,12 @@
     "boardsCountLabel": "Liczba fizycznych tarcz",
     "boardsCountDesc": "Ile tarcz w pubie będzie jednocześnie obsługiwać mecze",
     "maxPlayersLabel": "Maksymalna liczba graczy",
-    "maxPlayersDesc": "Limit uczestników (potęgi dwójki ułatwiają czystą drabinkę)",
-    "legsToWinLabel": "Liczba legów do wygrania",
+    "maxPlayersDesc": "Limit uczestników (dowolna liczba, wolne losy Byes obliczane automatycznie)",
+    "maxPlayersPlaceholder": "np. 10 lub 16",
+    "legsToWinLabel": "Liczba legów do wygrania (Długość meczu)",
     "legsToWinDesc": "Liczba wygranych legów potrzebna do zwycięstwa w meczu",
+    "firstToLegs": "Pierwszy do {count} legów",
+    "matchLength": "Długość meczu",
     "submitting": "Tworzenie turnieju...",
     "submitBtn": "Utwórz turniej i wygeneruj kod QR",
     "backToDashboard": "Powrót do panelu",
@@ -118,17 +122,43 @@
     "saving": "Zapisywanie zmian...",
     "editLockedTitle": "Konfiguracja zablokowana",
     "editLockedDesc": "Turniej wystartował lub został zakończony i jego parametry nie mogą być zmieniane.",
+    "quickPresets": "Szybkie konfiguracje lokalu",
+    "presets": {
+      "p8b2": "8 graczy • 2 tarcze (Szybki)",
+      "p16b2": "16 graczy • 2 tarcze (Standard)",
+      "p16b4": "16 graczy • 4 tarcze (Podwójne tempo)",
+      "p32b4": "32 graczy • 4 tarcze (Mistrzowski)"
+    },
     "bracketSimulation": {
       "title": "Podgląd struktury drabinki i wolnych losów (Byes)",
+      "fullBracket": "Pełna drabinka",
+      "byesBadge": "{count} wolnych losów (Byes)",
+      "minPlayersNotice": "Wpisz co najmniej 2 graczy, aby zobaczyć podgląd drabinki.",
       "clean": "Czysta pełna drabinka ({size} graczy). {matches} meczów w I rundzie bez wolnych losów.",
       "withByes": "Drabinka na {size} pozycji. Najlepszych {byes} rozstawionych graczy otrzyma wolny los ('Bye') bezpośrednio do II rundy. Pozostałych {competing} graczy rozegra {matches} meczów w I rundzie.",
-      "seedingNotice": "Rozstawienie graczy może ustalić organizator ręcznie lub pozwolić systemowi na automatyczne losowanie przy starcie."
+      "seedingNotice": "Rozstawienie graczy może ustalić organizator ręcznie lub pozwolić systemowi na automatyczne losowanie przy starcie.",
+      "metrics": {
+        "players": "Graczy",
+        "gridSize": "Rozmiar siatki",
+        "byes": "Wolne losy (II runda)",
+        "r1Matches": "Mecze I rundy"
+      }
     },
     "startTournament": "Wystartuj turniej",
     "startingTournament": "Startowanie turnieju...",
     "tvView": "Otwórz widok TV",
+    "boardsListTitle": "Fizyczne tarcze ({count})",
+    "boardsListSubtitle": "Tarcze gotowe do równoległego rozgrywania meczów",
+    "boardsActiveBadge": "{count} aktywnych",
+    "boardNumber": "Tarcza #{number}",
+    "boardStatus": {
+      "idle": "Wolna",
+      "active": "W grze",
+      "completed": "Zakończony"
+    },
     "playersRegistered": "Zapisani gracze",
     "waitingLobby": "Poczekalnia graczy",
+    "waitingLobbySubtitle": "Gracze zarejestrowani i oczekujący w lokalu",
     "noPlayersYet": "Brak zapisanych graczy. Wyświetl lub wydrukuj kod QR, aby gracze mogli dołączyć.",
     "qrCode": {
       "title": "Kod QR do rejestracji graczy",
@@ -136,8 +166,12 @@
       "copyLink": "Kopiuj link do zapisów",
       "copied": "Skopiowano link!",
       "downloadPng": "Pobierz plakat PNG",
+      "joinPreview": "Podgląd zapisów",
       "instruction": "Gracze skanują kod, aby podać swój nick i natychmiast trafić do poczekalni turniejowej.",
-      "liveSlug": "Link do zapisów: "
+      "liveSlug": "Link do zapisów: ",
+      "posterOfficialTitle": "OFICJALNE ZAPISY DO TURNIEJU",
+      "posterScanInstruction": "1. ZESKANUJ APARATEM W TELEFONIE",
+      "posterNicknameInstruction": "2. Wpisz swój nick i dołącz do poczekalni"
     },
     "status": {
       "open": "Zapisy otwarte",
@@ -146,9 +180,9 @@
       "cancelled": "Anulowany"
     },
     "modes": {
-      "501": "501 (Standard Double Out)",
-      "301": "301 (Fast Double Out)",
-      "701": "701 (Championship)",
+      "501": "501 (Standardowy Double Out)",
+      "301": "301 (Szybki Double Out)",
+      "701": "701 (Mistrzowski)",
       "cricket": "Cricket"
     },
     "brackets": {

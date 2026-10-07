@@ -20,6 +20,7 @@ import {
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
   const tNav = await getTranslations('Nav');
+  const tTourn = await getTranslations('Tournament');
 
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -41,6 +42,16 @@ export default async function DashboardPage() {
     .select('*')
     .eq('organizer_id', user.id)
     .order('created_at', { ascending: false });
+
+  const getModeLabel = (mode: string) => {
+    switch (mode) {
+      case '501': return tTourn('modes.501');
+      case '301': return tTourn('modes.301');
+      case '701': return tTourn('modes.701');
+      case 'cricket': return tTourn('modes.cricket');
+      default: return mode;
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
@@ -159,7 +170,13 @@ export default async function DashboardPage() {
                           ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                           : 'bg-muted text-muted-foreground border-border'
                       }`}>
-                        {tournament.status.replace('_', ' ')}
+                        {tournament.status === 'open'
+                          ? tTourn('status.open')
+                          : tournament.status === 'in_progress'
+                          ? tTourn('status.in_progress')
+                          : tournament.status === 'completed'
+                          ? tTourn('status.completed')
+                          : tournament.status}
                       </span>
                       <span className="text-xs text-muted-foreground font-mono">
                         {tournament.boards_count} {t('boards')}
@@ -177,7 +194,7 @@ export default async function DashboardPage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Target className="w-3.5 h-3.5 text-muted-foreground" />
-                        {tournament.game_mode}
+                        {getModeLabel(tournament.game_mode)}
                       </span>
                     </div>
                   </CardHeader>
@@ -188,7 +205,7 @@ export default async function DashboardPage() {
                         {t('manageBracket')}
                       </Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline" className="rounded-xl px-2.5" title="Live TV View">
+                    <Button asChild size="sm" variant="outline" className="rounded-xl px-2.5" title={tTourn('tvView')}>
                       <Link href={`/tv/${tournament.id}`} target="_blank">
                         <Tv className="w-4 h-4 text-sky-400" />
                       </Link>
