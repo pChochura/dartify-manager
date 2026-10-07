@@ -625,32 +625,32 @@ export function TVScoreboardClient({
               </div>
             )}
 
-            {/* VIEW MODE: BRACKET FOCUS */}
+            {/* VIEW MODE: BRACKET FOCUS (Centered at all times) */}
             {viewMode === 'bracket' && (
-              <div className="flex flex-col gap-4 w-full">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black text-white">
+              <div className="flex-1 flex flex-col justify-center items-center w-full my-auto min-h-0">
+                <div className="text-center w-full mb-3">
+                  <h2 className="text-xl sm:text-2xl font-black text-white">
                     {t('views.bracket')}
                   </h2>
                 </div>
 
-                {/* Horizontal Scrollable Bracket Canvas with stylized scrollbar */}
-                <div className="overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
-                  <div className="flex items-stretch gap-6 min-w-max">
+                {/* Horizontal Scrollable Bracket Canvas with centered content */}
+                <div className="w-full overflow-x-auto pb-6 pt-2 stylized-scrollbar scroll-smooth flex flex-1">
+                  <div className="min-w-max m-auto flex items-stretch justify-center gap-8 px-6 py-2">
                     {matchesByRound.map((roundMatches, roundIdx) => {
                       const currentRound = roundIdx + 1;
                       const roundTitle = getRoundTitle(currentRound, maxRound);
 
                       return (
                         <div key={currentRound} className="flex flex-col w-[260px] sm:w-[280px]">
-                          {/* Round Header (Fixed translation, no cluttered counter) */}
-                          <div className="mb-3 pb-2 border-b border-slate-800">
-                            <span className="font-black text-xs uppercase tracking-wider text-slate-300">
+                          {/* Round Header */}
+                          <div className="mb-4 pb-2 border-b border-slate-800 text-center">
+                            <span className="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-300">
                               {roundTitle}
                             </span>
                           </div>
 
-                          <div className="flex flex-col justify-around flex-1 gap-4">
+                          <div className="flex flex-col justify-center flex-1 gap-5">
                             {roundMatches.map((match) => {
                               const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
                               const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
@@ -797,40 +797,37 @@ export function TVScoreboardClient({
                 </div>
 
                 {/* Right 5 cols: Upcoming Match Queue & Live Mobile Follow QR */}
-                <div className="lg:col-span-5 flex flex-col gap-4">
-                  {/* Next Up Queue (Clean, no badges) */}
-                  <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col gap-3">
-                    <span className="text-sm font-extrabold text-white">
+                <div className="lg:col-span-5 flex flex-col gap-5">
+                  {/* Next Up Queue (Matches design of queue tab) */}
+                  <div className="flex flex-col gap-3">
+                    <h2 className="text-lg font-black text-white">
                       {t('upcomingMatches')}
-                    </span>
+                    </h2>
 
                     {queuedMatches.length === 0 ? (
-                      <p className="text-xs text-slate-500 py-3 text-center">
+                      <div className="p-8 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
                         {t('noUpcoming')}
-                      </p>
+                      </div>
                     ) : (
-                      <div className="flex flex-col gap-2">
-                        {queuedMatches.slice(0, 4).map((qMatch) => {
+                      <div className="flex flex-col gap-3">
+                        {queuedMatches.slice(0, 3).map((qMatch) => {
                           const qP1 = qMatch.player1_id ? playerMap.get(qMatch.player1_id) : null;
                           const qP2 = qMatch.player2_id ? playerMap.get(qMatch.player2_id) : null;
 
                           return (
                             <div
                               key={qMatch.id}
-                              className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3 text-xs"
+                              className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-2.5 shadow-md"
                             >
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <span className="font-bold truncate text-white">
-                                  {qP1?.nickname || '—'}
-                                </span>
-                                <span className="text-slate-600 font-bold">vs</span>
-                                <span className="font-bold truncate text-white">
-                                  {qP2?.nickname || '—'}
-                                </span>
-                              </div>
-                              <span className="text-[11px] font-mono text-slate-400">
+                              <div className="text-xs font-bold text-slate-400 uppercase">
                                 {getRoundTitle(qMatch.round, maxRound)}
-                              </span>
+                              </div>
+
+                              <div className="flex items-center justify-between gap-3 text-base sm:text-lg font-black text-white">
+                                <span className="truncate flex-1 text-right">{qP1?.nickname || '—'}</span>
+                                <span className="text-xs text-slate-600 uppercase px-2">VS</span>
+                                <span className="truncate flex-1 text-left">{qP2?.nickname || '—'}</span>
+                              </div>
                             </div>
                           );
                         })}
@@ -838,19 +835,19 @@ export function TVScoreboardClient({
                     )}
                   </div>
 
-                  {/* QR Card for pub players */}
-                  <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center gap-4">
-                    <div className="p-2 bg-white rounded-xl shrink-0">
-                      <QRCodeSVG value={joinUrl} size={80} level="M" />
+                  {/* QR Card for pub players: Bigger QR code and URL below it */}
+                  <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col items-center justify-center text-center gap-3.5 shadow-lg">
+                    <span className="text-xs font-black uppercase tracking-wider text-primary">
+                      {t('scanToFollow')}
+                    </span>
+
+                    <div className="p-3.5 bg-white rounded-2xl shadow-xl flex items-center justify-center">
+                      <QRCodeSVG value={joinUrl} size={150} level="M" />
                     </div>
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <span className="text-xs font-black uppercase tracking-wider text-primary">
-                        {t('scanToFollow')}
-                      </span>
-                      <span className="text-xs font-mono text-slate-400 truncate">
-                        {joinUrl}
-                      </span>
-                    </div>
+
+                    <span className="text-xs sm:text-sm font-mono font-bold text-slate-300 break-all max-w-xs">
+                      {joinUrl}
+                    </span>
                   </div>
                 </div>
               </div>
