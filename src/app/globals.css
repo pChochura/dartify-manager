@@ -101,7 +101,12 @@ body,
   height: 0 !important;
 }
 
-/* Ensure modals/dialogs never show scrollbars under any circumstance */
+/* Ensure modals/dialogs never show scrollbars under any circumstance and prevent horizontal scroll */
+[data-slot="dialog-content"] {
+  overflow-x: hidden !important;
+  max-width: min(calc(100vw - 2rem), 32rem);
+  box-sizing: border-box;
+}
 [data-slot="dialog-content"],
 [data-slot="dialog-content"] * {
   scrollbar-width: none !important;

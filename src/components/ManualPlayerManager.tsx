@@ -317,18 +317,18 @@ export function ManualPlayerManager({
                     <span>{t('playersManagement.bulkAdd')}</span>
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md w-full">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base font-bold">
-                      <UserPlus className="w-5 h-5 text-primary" />
-                      {t('playersManagement.bulkAddTitle')}
+                <DialogContent className="max-w-md w-full overflow-x-hidden min-w-0 box-border">
+                  <DialogHeader className="min-w-0">
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold min-w-0">
+                      <UserPlus className="w-5 h-5 text-primary shrink-0" />
+                      <span className="truncate">{t('playersManagement.bulkAddTitle')}</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs">
                       {t('playersManagement.bulkAddDesc')}
                     </DialogDescription>
                   </DialogHeader>
 
-                  <div className="flex flex-col gap-3 py-2">
+                  <div className="flex flex-col gap-3 py-2 min-w-0 w-full">
                     <Textarea
                       value={bulkText}
                       onChange={(e) => {
@@ -337,28 +337,28 @@ export function ManualPlayerManager({
                       }}
                       placeholder={t('playersManagement.bulkAddPlaceholder')}
                       rows={6}
-                      className="font-mono text-xs leading-relaxed"
+                      className="font-mono text-xs leading-relaxed w-full min-w-0"
                     />
 
                     {/* Live Preview Info */}
                     {uniqueBulkNames.length > 0 && (
-                      <div className="flex flex-col gap-1.5 text-xs">
-                        <div className="flex items-center justify-between text-muted-foreground px-1">
-                          <span>{t('playersManagement.bulkAddCount', { count: uniqueBulkNames.length })}</span>
-                          <span>{t('playersManagement.slotsRemaining', { count: remainingSlots })}</span>
+                      <div className="flex flex-col gap-1.5 text-xs min-w-0 w-full">
+                        <div className="flex items-center justify-between text-muted-foreground px-1 min-w-0 gap-2">
+                          <span className="truncate">{t('playersManagement.bulkAddCount', { count: uniqueBulkNames.length })}</span>
+                          <span className="shrink-0">{t('playersManagement.slotsRemaining', { count: remainingSlots })}</span>
                         </div>
 
                         {hasInternalDuplicates && (
-                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2">
+                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
                             <AlertCircle className="w-4 h-4 shrink-0" />
-                            <span>{t('playersManagement.duplicateInList')}</span>
+                            <span className="min-w-0 break-words">{t('playersManagement.duplicateInList')}</span>
                           </div>
                         )}
 
                         {conflictingWithExisting.length > 0 && (
-                          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                          <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 min-w-0">
                             <AlertCircle className="w-4 h-4 shrink-0" />
-                            <span>{t('playersManagement.nicknameTaken', { name: conflictingWithExisting.join(', ') })}</span>
+                            <span className="min-w-0 break-words">{t('playersManagement.nicknameTaken', { name: conflictingWithExisting.join(', ') })}</span>
                           </div>
                         )}
 

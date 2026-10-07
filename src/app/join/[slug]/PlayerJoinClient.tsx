@@ -574,18 +574,18 @@ export function PlayerJoinClient({
 
       {/* Confirmation Dialog: Leave / Withdraw from Lobby */}
       <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
-        <DialogContent className="max-w-md w-full">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <LogOut className="w-5 h-5 text-destructive" />
-              {t('leaveLobby')}
+        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+          <DialogHeader className="min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold min-w-0">
+              <LogOut className="w-5 h-5 text-destructive shrink-0" />
+              <span className="truncate">{t('leaveLobby')}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
               {t('leaveConfirm')}
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4">
+          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
             <Button
               type="button"
               variant="ghost"
@@ -622,18 +622,18 @@ export function PlayerJoinClient({
 
       {/* Dialog: Informed When Removed by Organizer */}
       <Dialog open={Boolean(removedNotice)} onOpenChange={(open) => !open && setRemovedNotice(null)}>
-        <DialogContent className="max-w-md w-full">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
-              <UserX className="w-5 h-5" />
-              {t('removedByOrganizerTitle')}
+        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+          <DialogHeader className="min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
+              <UserX className="w-5 h-5 shrink-0" />
+              <span className="truncate">{t('removedByOrganizerTitle')}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
               {t('removedByOrganizerDesc', { name: removedNotice || '' })}
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="mt-4">
+          <DialogFooter className="mt-4 min-w-0">
             <Button
               type="button"
               onClick={() => setRemovedNotice(null)}

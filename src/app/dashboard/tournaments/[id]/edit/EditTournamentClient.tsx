@@ -299,13 +299,13 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
 
         {/* Confirmation Dialog: Delete Tournament Permanently */}
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <DialogContent className="max-w-md w-full">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
-                <Trash2 className="w-5 h-5" />
-                {t('deleteTitle')}
+          <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+            <DialogHeader className="min-w-0">
+              <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
+                <Trash2 className="w-5 h-5 shrink-0" />
+                <span className="truncate">{t('deleteTitle')}</span>
               </DialogTitle>
-              <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+              <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
                 {t('deleteDesc', { name: tournament.name })}
               </DialogDescription>
             </DialogHeader>

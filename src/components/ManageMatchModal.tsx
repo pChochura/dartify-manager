@@ -255,59 +255,59 @@ export function ManageMatchModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg w-full max-h-[92vh] overflow-y-auto no-scrollbar sm:p-5 p-4 gap-3">
-        <DialogHeader className="gap-1">
-          <div className="flex items-center justify-between gap-2">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <Swords className="w-4 h-4 text-primary" />
-              {tModal('title')}
+      <DialogContent className="max-w-lg w-full max-h-[92vh] overflow-y-auto overflow-x-hidden no-scrollbar sm:p-5 p-4 gap-3 box-border">
+        <DialogHeader className="gap-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold min-w-0">
+              <Swords className="w-4 h-4 text-primary shrink-0" />
+              <span className="truncate">{tModal('title')}</span>
             </DialogTitle>
             {isCompleted && (
-              <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5">
+              <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
                 {tModal('completedMatchBadge')}
               </Badge>
             )}
           </div>
-          <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
+          <DialogDescription className="text-xs leading-relaxed text-muted-foreground truncate">
             {tModal('subtitle', { round: match.round, order: match.match_order })}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 min-w-0 w-full">
           {actionError && (
-            <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{actionError}</span>
+              <span className="min-w-0 break-words">{actionError}</span>
             </div>
           )}
 
           {/* SECTION 1: PHYSICAL DARTBOARD REASSIGNMENT */}
-          <div className="p-3 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <div className="p-3 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2 min-w-0">
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 shrink-0">
                 <Target className="w-3.5 h-3.5 text-primary" />
                 {tModal('boardSection')}
               </span>
 
               {currentAssignedBoard ? (
-                <Badge variant="outline" className="font-mono text-[11px] text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5">
+                <Badge variant="outline" className="font-mono text-[11px] text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
                   {tBracket('boardBadge', { number: currentAssignedBoard.board_number })}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-[11px] text-muted-foreground border-border/60 px-2 py-0.5">
+                <Badge variant="outline" className="text-[11px] text-muted-foreground border-border/60 px-2 py-0.5 shrink-0">
                   {tBracket('waitingBoard')}
                 </Badge>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0 w-full">
               <select
                 value={selectedBoardId}
                 onChange={(e) => {
                   setSelectedBoardId(e.target.value);
                   setBoardSavedSuccess(false);
                 }}
-                className="flex-1 px-3 py-1.5 h-9 rounded-xl border border-border bg-background text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none"
+                className="min-w-0 flex-1 px-3 py-1.5 h-9 rounded-xl border border-border bg-background text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none truncate"
               >
                 <option value="">{tModal('noBoard')}</option>
                 {boards.map((b) => {
@@ -322,11 +322,13 @@ export function ManageMatchModal({
                   if (isCurrent) {
                     label = tModal('boardCurrent', { number: b.board_number });
                   } else if (occMatch) {
+                    const p1Short = occP1?.nickname ? (occP1.nickname.length > 8 ? occP1.nickname.slice(0, 7) + '…' : occP1.nickname) : 'P1';
+                    const p2Short = occP2?.nickname ? (occP2.nickname.length > 8 ? occP2.nickname.slice(0, 7) + '…' : occP2.nickname) : 'P2';
                     label = tModal('boardOccupied', {
                       number: b.board_number,
                       order: occMatch.match_order,
-                      p1: occP1 ? occP1.nickname : 'P1',
-                      p2: occP2 ? occP2.nickname : 'P2',
+                      p1: p1Short,
+                      p2: p2Short,
                     });
                   }
 
@@ -381,17 +383,17 @@ export function ManageMatchModal({
           </div>
 
           {/* SECTION 2: MATCH SCORE SETTLEMENT (DEFAULT 0 : 0) */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-primary" />
-              {tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5 min-w-0 w-full">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 min-w-0 truncate">
+              <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span className="truncate">{tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})</span>
             </span>
 
             {/* Players Comparison & Score Inputs */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 min-w-0 w-full">
               {/* Player 1 Box */}
-              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
+              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+                <div className="flex items-center justify-between min-w-0 gap-1">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                     Player 1
                   </span>
@@ -406,16 +408,16 @@ export function ManageMatchModal({
                   {p1 ? p1.nickname : 'Player 1'}
                 </span>
 
-                <div className="flex items-center gap-1.5 mt-0.5">
+                <div className="flex items-center gap-1.5 mt-0.5 min-w-0 flex-wrap">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p1Legs}
                     onChange={(e) => handleSetP1Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-11 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
+                    className="w-10 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
                   />
-                  <div className="flex items-center gap-1 flex-wrap">
+                  <div className="flex items-center gap-1 flex-wrap min-w-0">
                     {scoreOptions.map((num) => (
                       <Button
                         key={num}
@@ -423,7 +425,7 @@ export function ManageMatchModal({
                         size="sm"
                         variant={p1Legs === num ? 'default' : 'outline'}
                         onClick={() => handleSetP1Legs(num)}
-                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md ${
+                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md shrink-0 ${
                           p1Legs === num ? 'bg-primary text-primary-foreground' : ''
                         }`}
                       >
@@ -435,8 +437,8 @@ export function ManageMatchModal({
               </div>
 
               {/* Player 2 Box */}
-              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between">
+              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+                <div className="flex items-center justify-between min-w-0 gap-1">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                     Player 2
                   </span>
@@ -451,16 +453,16 @@ export function ManageMatchModal({
                   {p2 ? p2.nickname : 'Player 2'}
                 </span>
 
-                <div className="flex items-center gap-1.5 mt-0.5">
+                <div className="flex items-center gap-1.5 mt-0.5 min-w-0 flex-wrap">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p2Legs}
                     onChange={(e) => handleSetP2Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-11 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
+                    className="w-10 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
                   />
-                  <div className="flex items-center gap-1 flex-wrap">
+                  <div className="flex items-center gap-1 flex-wrap min-w-0">
                     {scoreOptions.map((num) => (
                       <Button
                         key={num}
@@ -468,7 +470,7 @@ export function ManageMatchModal({
                         size="sm"
                         variant={p2Legs === num ? 'default' : 'outline'}
                         onClick={() => handleSetP2Legs(num)}
-                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md ${
+                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md shrink-0 ${
                           p2Legs === num ? 'bg-primary text-primary-foreground' : ''
                         }`}
                       >
@@ -481,23 +483,23 @@ export function ManageMatchModal({
             </div>
 
             {/* Select Winner Card Selector */}
-            <div className="flex flex-col gap-1.5 pt-0.5">
+            <div className="flex flex-col gap-1.5 pt-0.5 min-w-0">
               <span className="text-[11px] font-semibold text-muted-foreground">
                 {tModal('pickWinner')}:
               </span>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 min-w-0 w-full">
                 {match.player1_id && (
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player1_id)}
-                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all ${
+                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
                       winnerId === match.player1_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
-                    <div className="flex flex-col min-w-0">
+                    <div className="flex flex-col min-w-0 mr-1 truncate">
                       <span className="text-[9px] text-muted-foreground uppercase font-bold">
                         Player 1
                       </span>
@@ -515,13 +517,13 @@ export function ManageMatchModal({
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player2_id)}
-                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all ${
+                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
                       winnerId === match.player2_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
-                    <div className="flex flex-col min-w-0">
+                    <div className="flex flex-col min-w-0 mr-1 truncate">
                       <span className="text-[9px] text-muted-foreground uppercase font-bold">
                         Player 2
                       </span>
@@ -538,9 +540,9 @@ export function ManageMatchModal({
             </div>
 
             {/* Walkover Quick Actions */}
-            <div className="pt-1.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>{tModal('walkover')}:</span>
-              <div className="flex gap-1.5">
+            <div className="pt-1.5 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-muted-foreground min-w-0">
+              <span className="shrink-0">{tModal('walkover')}:</span>
+              <div className="flex gap-1.5 flex-wrap min-w-0">
                 {match.player1_id && (
                   <Button
                     type="button"
@@ -548,9 +550,9 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player1_id!)}
-                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
+                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10 max-w-[140px] truncate"
                   >
-                    {tModal('player1Wins', { name: p1?.nickname || 'P1' })}
+                    <span className="truncate">{tModal('player1Wins', { name: p1?.nickname || 'P1' })}</span>
                   </Button>
                 )}
                 {match.player2_id && (
@@ -560,9 +562,9 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player2_id!)}
-                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
+                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10 max-w-[140px] truncate"
                   >
-                    {tModal('player2Wins', { name: p2?.nickname || 'P2' })}
+                    <span className="truncate">{tModal('player2Wins', { name: p2?.nickname || 'P2' })}</span>
                   </Button>
                 )}
               </div>
@@ -570,7 +572,7 @@ export function ManageMatchModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0 mt-2 flex flex-col sm:flex-row sm:items-center justify-between">
+        <DialogFooter className="gap-2 sm:gap-0 mt-2 flex flex-row items-center justify-between min-w-0 w-full">
           {isCompleted && (
             <Button
               type="button"

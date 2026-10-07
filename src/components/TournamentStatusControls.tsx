@@ -257,20 +257,20 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="max-w-md w-full">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
-              <Play className="w-5 h-5 fill-current" />
-              {t('startDialog.title')}
+        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+          <DialogHeader className="min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary min-w-0">
+              <Play className="w-5 h-5 fill-current shrink-0" />
+              <span className="truncate">{t('startDialog.title')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs leading-relaxed mt-1 text-muted-foreground">
               {t('startDialog.desc')}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-col gap-3.5 py-2">
+          <div className="flex flex-col gap-3.5 py-2 min-w-0 w-full">
             {/* Metric overview */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center min-w-0 w-full">
               <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.players')}
@@ -355,18 +355,18 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Cancel started tournament / Reopen Setup */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <DialogContent className="max-w-md w-full">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400">
-              <RotateCcw className="w-5 h-5" />
-              {t('cancelStartedTitle')}
+        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+          <DialogHeader className="min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400 min-w-0">
+              <RotateCcw className="w-5 h-5 shrink-0" />
+              <span className="truncate">{t('cancelStartedTitle')}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
               {t('cancelStartedDesc')}
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4">
+          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
             <Button
               type="button"
               variant="ghost"
@@ -402,13 +402,13 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="max-w-md w-full">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
-              <Trash2 className="w-5 h-5" />
-              {t('deleteTitle')}
+        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
+          <DialogHeader className="min-w-0">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
+              <Trash2 className="w-5 h-5 shrink-0" />
+              <span className="truncate">{t('deleteTitle')}</span>
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
               {t('deleteDesc', { name: tournamentName })}
             </DialogDescription>
           </DialogHeader>
