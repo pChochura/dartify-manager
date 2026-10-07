@@ -111,6 +111,19 @@
     "slugDesc": "Used for players to join: /join/[slug]",
     "details": "Tournament Details",
     "overview": "Overview & Setup",
+    "editBtn": "Edit Settings",
+    "editTitle": "Edit Tournament Settings",
+    "editSubtitle": "Update tournament parameters before matches begin",
+    "saveChanges": "Save Changes",
+    "saving": "Saving changes...",
+    "editLockedTitle": "Settings Locked",
+    "editLockedDesc": "This tournament is already in progress or completed and cannot be modified.",
+    "bracketSimulation": {
+      "title": "Bracket & Bye Engine Preview",
+      "clean": "Full bracket ({size} players). {matches} matches in Round 1 with 0 Byes.",
+      "withByes": "Expands to {size}-slot bracket. Top {byes} seeded players receive a Bye ('Wolny los') directly to Round 2. Remaining {competing} players will play in {matches} matches of Round 1.",
+      "seedingNotice": "Seeding positions can be managed by the organizer or drawn automatically at tournament start."
+    },
     "startTournament": "Start Tournament",
     "startingTournament": "Starting tournament...",
     "tvView": "Open TV View",
@@ -135,12 +148,14 @@
     "modes": {
       "501": "501 (Standard Double Out)",
       "301": "301 (Fast Double Out)",
+      "701": "701 (Championship)",
       "cricket": "Cricket"
     },
     "brackets": {
       "single_elimination": "Single Elimination",
       "double_elimination": "Double Elimination",
-      "round_robin": "Round Robin (Groups)"
+      "round_robin": "Round Robin (Groups)",
+      "groups": "Groups Stage"
     }
   }
 }

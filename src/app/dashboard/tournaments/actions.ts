@@ -122,3 +122,107 @@ export async function startTournamentAction(tournamentId: string) {
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   return { success: true };
 }
+
+export async function updateTournamentAction(
+  tournamentId: string,
+  formData: FormData
+): Promise<CreateTournamentResult> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'You must be logged in as an organizer to update a tournament.' };
+  }
+
+  // Fetch current tournament to verify ownership and status
+  const { data: currentTournament, error: fetchError } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id)
+    .single();
+
+  if (fetchError || !currentTournament) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  if (currentTournament.status !== 'open') {
+    return { error: 'Tournament settings can only be edited before starting matches.' };
+  }
+
+  const name = (formData.get('name') as string)?.trim();
+  const gameMode = (formData.get('game_mode') as string) || '501';
+  const bracketType = (formData.get('bracket_type') as string) || 'single_elimination';
+  const boardsCount = parseInt((formData.get('boards_count') as string) || '2', 10);
+  const maxPlayers = parseInt((formData.get('max_players') as string) || '16', 10);
+  const legsToWin = parseInt((formData.get('legs_to_win') as string) || '2', 10);
+
+  // Validations
+  if (!name || name.length < 3) {
+    return { error: 'Tournament name must be at least 3 characters long.' };
+  }
+
+  if (isNaN(boardsCount) || boardsCount < 1 || boardsCount > 32) {
+    return { error: 'Number of boards must be between 1 and 32.' };
+  }
+
+  if (isNaN(maxPlayers) || maxPlayers < 2 || maxPlayers > 128) {
+    return { error: 'Max players must be between 2 and 128.' };
+  }
+
+  if (isNaN(legsToWin) || legsToWin < 1 || legsToWin > 10) {
+    return { error: 'Legs to win must be between 1 and 10.' };
+  }
+
+  // Update tournament details
+  const { error: updateError } = await supabase
+    .from('tournaments')
+    .update({
+      name,
+      game_mode: gameMode,
+      bracket_type: bracketType,
+      boards_count: boardsCount,
+      max_players: maxPlayers,
+      legs_to_win: legsToWin,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id);
+
+  if (updateError) {
+    console.error('Error updating tournament:', updateError);
+    return { error: updateError.message };
+  }
+
+  // Synchronize venue boards
+  const { data: currentBoards } = await supabase
+    .from('boards')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .order('board_number', { ascending: true });
+
+  const currentCount = currentBoards?.length || 0;
+
+  if (boardsCount > currentCount) {
+    const newBoards = [];
+    for (let i = currentCount + 1; i <= boardsCount; i++) {
+      newBoards.push({
+        tournament_id: tournamentId,
+        board_number: i,
+        status: 'idle',
+      });
+    }
+    await supabase.from('boards').insert(newBoards);
+  } else if (boardsCount < currentCount) {
+    await supabase
+      .from('boards')
+      .delete()
+      .eq('tournament_id', tournamentId)
+      .gt('board_number', boardsCount);
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+
+  redirect(`/dashboard/tournaments/${tournamentId}`);
+}

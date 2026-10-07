@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { BracketPreview } from '@/components/BracketPreview';
 import { 
   Trophy, 
   ArrowLeft, 
@@ -196,6 +197,7 @@ export default function NewTournamentPage() {
                   >
                     <option value="501">{t('modes.501')}</option>
                     <option value="301">{t('modes.301')}</option>
+                    <option value="701">{t('modes.701')}</option>
                     <option value="cricket">{t('modes.cricket')}</option>
                   </select>
                   <span className="text-xs text-muted-foreground">
@@ -218,6 +220,7 @@ export default function NewTournamentPage() {
                     <option value="single_elimination">{t('brackets.single_elimination')}</option>
                     <option value="double_elimination">{t('brackets.double_elimination')}</option>
                     <option value="round_robin">{t('brackets.round_robin')}</option>
+                    <option value="groups">{t('brackets.groups')}</option>
                   </select>
                   <span className="text-xs text-muted-foreground">
                     {t('bracketTypeDesc')}
@@ -244,31 +247,29 @@ export default function NewTournamentPage() {
                   </span>
                 </div>
 
-                {/* Max Players */}
+                {/* Max Players - Flexible Number */}
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="max_players" className="text-sm font-semibold flex items-center gap-1.5">
                     <Users className="w-4 h-4 text-emerald-500" />
                     {t('maxPlayersLabel')}
                   </Label>
-                  <select
+                  <Input
                     id="max_players"
+                    type="number"
+                    min="2"
+                    max="128"
                     value={maxPlayers}
-                    onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10))}
-                    className="flex h-11 w-full rounded-xl border border-input bg-background/50 px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
-                  >
-                    <option value={4}>4 players (Semi-finals)</option>
-                    <option value={8}>8 players (Quarter-finals)</option>
-                    <option value={16}>16 players (Round of 16)</option>
-                    <option value={32}>32 players (Round of 32)</option>
-                    <option value={64}>64 players (Round of 64)</option>
-                  </select>
+                    onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10) || 2)}
+                    className="h-11 rounded-xl"
+                    placeholder="e.g. 10 or 16"
+                  />
                   <span className="text-xs text-muted-foreground">
                     {t('maxPlayersDesc')}
                   </span>
                 </div>
 
                 {/* Legs to Win */}
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 md:col-span-2">
                   <Label htmlFor="legs_to_win" className="text-sm font-semibold">
                     {t('legsToWinLabel')}
                   </Label>
@@ -286,6 +287,9 @@ export default function NewTournamentPage() {
                   </span>
                 </div>
               </div>
+
+              {/* Dynamic Bracket & Bye Simulation Preview */}
+              <BracketPreview playerCount={maxPlayers} />
 
               {/* Submit Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border/50">

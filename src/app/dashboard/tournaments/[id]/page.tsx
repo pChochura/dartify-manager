@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { TournamentQRCodeCard } from '@/components/TournamentQRCodeCard';
+import { BracketPreview } from '@/components/BracketPreview';
 import { startTournamentAction } from '../actions';
 import { 
   ArrowLeft, 
@@ -17,7 +18,8 @@ import {
   Layers, 
   Flame, 
   CheckCircle2, 
-  Clock 
+  Clock,
+  Settings
 } from 'lucide-react';
 
 interface TournamentDetailPageProps {
@@ -129,19 +131,33 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           </div>
 
           {isOpen && (
-            <form action={async () => {
-              'use server';
-              await startTournamentAction(tournament.id);
-            }}>
+            <div className="flex items-center gap-3 shrink-0 flex-wrap">
               <Button
-                type="submit"
+                asChild
+                variant="outline"
                 size="lg"
-                className="w-full sm:w-auto rounded-xl px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
+                className="w-full sm:w-auto rounded-xl px-5 font-semibold gap-2 border-border/80"
               >
-                <Play className="w-4 h-4 fill-current" />
-                {t('startTournament')}
+                <Link href={`/dashboard/tournaments/${tournament.id}/edit`}>
+                  <Settings className="w-4 h-4 text-muted-foreground" />
+                  <span>{t('editBtn')}</span>
+                </Link>
               </Button>
-            </form>
+
+              <form action={async () => {
+                'use server';
+                await startTournamentAction(tournament.id);
+              }}>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full sm:w-auto rounded-xl px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  {t('startTournament')}
+                </Button>
+              </form>
+            </div>
           )}
         </div>
 
@@ -187,6 +203,10 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                       First to {tournament.legs_to_win} legs
                     </span>
                   </div>
+                </div>
+
+                <div className="mt-4">
+                  <BracketPreview playerCount={tournament.max_players} />
                 </div>
               </CardContent>
             </Card>

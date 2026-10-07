@@ -111,6 +111,19 @@
     "slugDesc": "Używany przez graczy do dołączenia: /join/[slug]",
     "details": "Szczegóły turnieju",
     "overview": "Przegląd i konfiguracja",
+    "editBtn": "Edytuj parametry",
+    "editTitle": "Edycja parametrów turnieju",
+    "editSubtitle": "Zmień konfigurację turnieju przed rozpoczęciem meczów",
+    "saveChanges": "Zapisz zmiany",
+    "saving": "Zapisywanie zmian...",
+    "editLockedTitle": "Konfiguracja zablokowana",
+    "editLockedDesc": "Turniej wystartował lub został zakończony i jego parametry nie mogą być zmieniane.",
+    "bracketSimulation": {
+      "title": "Podgląd struktury drabinki i wolnych losów (Byes)",
+      "clean": "Czysta pełna drabinka ({size} graczy). {matches} meczów w I rundzie bez wolnych losów.",
+      "withByes": "Drabinka na {size} pozycji. Najlepszych {byes} rozstawionych graczy otrzyma wolny los ('Bye') bezpośrednio do II rundy. Pozostałych {competing} graczy rozegra {matches} meczów w I rundzie.",
+      "seedingNotice": "Rozstawienie graczy może ustalić organizator ręcznie lub pozwolić systemowi na automatyczne losowanie przy starcie."
+    },
     "startTournament": "Wystartuj turniej",
     "startingTournament": "Startowanie turnieju...",
     "tvView": "Otwórz widok TV",
@@ -135,12 +148,14 @@
     "modes": {
       "501": "501 (Standard Double Out)",
       "301": "301 (Fast Double Out)",
+      "701": "701 (Championship)",
       "cricket": "Cricket"
     },
     "brackets": {
       "single_elimination": "Pojedyncza eliminacja (Pucharowy)",
       "double_elimination": "Podwójna eliminacja",
-      "round_robin": "Każdy z każdym (Grupowy)"
+      "round_robin": "Każdy z każdym (Grupowy)",
+      "groups": "Faza grupowa"
     }
   }
 }
