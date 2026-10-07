@@ -88,5 +88,59 @@
     "manageBracket": "Zarządzaj drabinką",
     "boards": "Tarcz",
     "max": "Maks"
+  },
+  "Tournament": {
+    "createNewTitle": "Stwórz nowy turniej",
+    "createNewSubtitle": "Skonfiguruj liczbę tarcz w lokalu, tryb gry i format drabinki",
+    "nameLabel": "Nazwa turnieju",
+    "namePlaceholder": "np. Piątkowy Turniej Darta #4",
+    "gameModeLabel": "Tryb gry",
+    "gameModeDesc": "Docelowa liczba punktów w legu",
+    "bracketTypeLabel": "Format drabinki",
+    "bracketTypeDesc": "System rozgrywek pucharowych",
+    "boardsCountLabel": "Liczba fizycznych tarcz",
+    "boardsCountDesc": "Ile tarcz w pubie będzie jednocześnie obsługiwać mecze",
+    "maxPlayersLabel": "Maksymalna liczba graczy",
+    "maxPlayersDesc": "Limit uczestników (potęgi dwójki ułatwiają czystą drabinkę)",
+    "legsToWinLabel": "Liczba legów do wygrania",
+    "legsToWinDesc": "Liczba wygranych legów potrzebna do zwycięstwa w meczu",
+    "submitting": "Tworzenie turnieju...",
+    "submitBtn": "Utwórz turniej i wygeneruj kod QR",
+    "backToDashboard": "Powrót do panelu",
+    "slugLabel": "Publiczny identyfikator (Slug)",
+    "slugDesc": "Używany przez graczy do dołączenia: /join/[slug]",
+    "details": "Szczegóły turnieju",
+    "overview": "Przegląd i konfiguracja",
+    "startTournament": "Wystartuj turniej",
+    "startingTournament": "Startowanie turnieju...",
+    "tvView": "Otwórz widok TV",
+    "playersRegistered": "Zapisani gracze",
+    "waitingLobby": "Poczekalnia graczy",
+    "noPlayersYet": "Brak zapisanych graczy. Wyświetl lub wydrukuj kod QR, aby gracze mogli dołączyć.",
+    "qrCode": {
+      "title": "Kod QR do rejestracji graczy",
+      "subtitle": "Zeskanuj aparatem w telefonie lub wydrukuj na tablicy w lokalu",
+      "copyLink": "Kopiuj link do zapisów",
+      "copied": "Skopiowano link!",
+      "downloadPng": "Pobierz plakat PNG",
+      "instruction": "Gracze skanują kod, aby podać swój nick i natychmiast trafić do poczekalni turniejowej.",
+      "liveSlug": "Link do zapisów: "
+    },
+    "status": {
+      "open": "Zapisy otwarte",
+      "in_progress": "W trakcie",
+      "completed": "Zakończony",
+      "cancelled": "Anulowany"
+    },
+    "modes": {
+      "501": "501 (Standard Double Out)",
+      "301": "301 (Fast Double Out)",
+      "cricket": "Cricket"
+    },
+    "brackets": {
+      "single_elimination": "Pojedyncza eliminacja (Pucharowy)",
+      "double_elimination": "Podwójna eliminacja",
+      "round_robin": "Każdy z każdym (Grupowy)"
+    }
   }
 }

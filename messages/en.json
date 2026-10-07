@@ -88,5 +88,59 @@
     "manageBracket": "Manage Bracket",
     "boards": "Boards",
     "max": "Max"
+  },
+  "Tournament": {
+    "createNewTitle": "Create New Tournament",
+    "createNewSubtitle": "Configure your venue boards, game mode, and bracket system",
+    "nameLabel": "Tournament Name",
+    "namePlaceholder": "e.g. Friday Pub Championship #4",
+    "gameModeLabel": "Game Mode",
+    "gameModeDesc": "Target score per leg",
+    "bracketTypeLabel": "Bracket Format",
+    "bracketTypeDesc": "Elimination tournament structure",
+    "boardsCountLabel": "Number of Physical Boards",
+    "boardsCountDesc": "How many boards in your pub will run matches concurrently",
+    "maxPlayersLabel": "Maximum Players",
+    "maxPlayersDesc": "Player capacity (powers of 2 recommended for clean brackets)",
+    "legsToWinLabel": "Legs to Win (Match Length)",
+    "legsToWinDesc": "First player to reach this number of legs wins the match",
+    "submitting": "Creating tournament...",
+    "submitBtn": "Create Tournament & Generate QR",
+    "backToDashboard": "Back to Dashboard",
+    "slugLabel": "Public URL Slug",
+    "slugDesc": "Used for players to join: /join/[slug]",
+    "details": "Tournament Details",
+    "overview": "Overview & Setup",
+    "startTournament": "Start Tournament",
+    "startingTournament": "Starting tournament...",
+    "tvView": "Open TV View",
+    "playersRegistered": "Players Registered",
+    "waitingLobby": "Waiting Lobby",
+    "noPlayersYet": "No players registered yet. Display or print the QR code to let players check in.",
+    "qrCode": {
+      "title": "Player Check-In QR Code",
+      "subtitle": "Scan with any phone camera or print for pub notice board",
+      "copyLink": "Copy Join Link",
+      "copied": "Link Copied!",
+      "downloadPng": "Download Poster PNG",
+      "instruction": "Players scan this code to enter their nickname and enter the tournament lobby immediately.",
+      "liveSlug": "Join URL: "
+    },
+    "status": {
+      "open": "Open for Check-In",
+      "in_progress": "In Progress",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "modes": {
+      "501": "501 (Standard Double Out)",
+      "301": "301 (Fast Double Out)",
+      "cricket": "Cricket"
+    },
+    "brackets": {
+      "single_elimination": "Single Elimination",
+      "double_elimination": "Double Elimination",
+      "round_robin": "Round Robin (Groups)"
+    }
   }
 }
