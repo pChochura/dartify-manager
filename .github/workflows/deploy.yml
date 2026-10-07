@@ -1,0 +1,129 @@
+name: Deploy to Vercel
+
+on:
+  push:
+    branches:
+      - master
+      - production
+  pull_request:
+    branches:
+      - master
+      - production
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment target'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - production
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+
+jobs:
+  validate:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Type check (TypeScript)
+        run: npx tsc --noEmit
+
+  deploy:
+    name: Deploy to Vercel
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Determine Environment
+        id: env-check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ github.event.inputs.environment }}"
+          elif [ "${{ github.ref }}" = "refs/heads/production" ]; then
+            TARGET="production"
+          else
+            TARGET="preview"
+          fi
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Target deployment environment is: $TARGET"
+
+      # --- Preview Deployment ---
+      - name: Pull Vercel Environment (Preview)
+        if: steps.env-check.outputs.target == 'preview'
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project (Preview)
+        if: steps.env-check.outputs.target == 'preview'
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel (Preview)
+        if: steps.env-check.outputs.target == 'preview'
+        id: deploy-preview
+        run: |
+          DEPLOY_URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
+          echo "deployment_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          echo "Preview deployed to: $DEPLOY_URL"
+
+      # --- Production Deployment ---
+      - name: Pull Vercel Environment (Production)
+        if: steps.env-check.outputs.target == 'production'
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project (Production)
+        if: steps.env-check.outputs.target == 'production'
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel (Production)
+        if: steps.env-check.outputs.target == 'production'
+        id: deploy-prod
+        run: |
+          DEPLOY_URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "deployment_url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+          echo "Production deployed to: $DEPLOY_URL"
+
+      # --- Workflow Run Summary ---
+      - name: Publish Deployment Summary
+        if: always()
+        run: |
+          echo "### 🚀 Vercel Deployment Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Target Environment:** \`${{ steps.env-check.outputs.target }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Branch:** \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${{ steps.deploy-preview.outputs.deployment_url }}" ]; then
+            echo "- **Preview URL:** ${{ steps.deploy-preview.outputs.deployment_url }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -n "${{ steps.deploy-prod.outputs.deployment_url }}" ]; then
+            echo "- **Production URL:** ${{ steps.deploy-prod.outputs.deployment_url }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
