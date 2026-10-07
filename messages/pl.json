@@ -282,6 +282,29 @@
       "shuffleDesc": "Jeśli zaznaczone, gracze zostaną przemieszani losowo zamiast zachowania kolejności zapisów.",
       "startConfirm": "Wystartuj turniej i generuj pary",
       "starting": "Generowanie drabinki..."
+    },
+    "manageMatchModal": {
+      "title": "Zarządzanie meczem",
+      "subtitle": "Runda {round} • Mecz #{order}",
+      "boardSection": "Przypisana tarcza",
+      "boardSelectLabel": "Zmień przypisaną tarczę",
+      "noBoard": "Brak tarczy (Zdejmij ze stanowiska)",
+      "boardCurrent": "Tarcza #{number} (Obecna)",
+      "boardIdle": "Tarcza #{number} (Wolna)",
+      "boardOccupied": "Tarcza #{number} (Zajęta: Mecz #{order} • {p1} vs {p2})",
+      "boardConflictWarning": "Tarcza #{number} jest obecnie przypisana do: Mecz #{order} ({p1} vs {p2}). Przypisanie jej tutaj zwolni tarczę z tamtego meczu (tamten mecz powróci do stanu oczekiwania na wolną tarczę).",
+      "saveBoardBtn": "Zapisz zmianę tarczy",
+      "savingBoard": "Zapisywanie tarczy...",
+      "boardSavedSuccess": "Tarcza została pomyślnie zaktualizowana.",
+      "scoreSection": "Rozstrzygnięcie wyniku meczu",
+      "pickWinner": "Wybierz zwycięzcę",
+      "quickSetScore": "Szybki wybór legów:",
+      "confirmResult": "Zatwierdź wynik i awansuj",
+      "savingResult": "Zapisywanie wyniku...",
+      "walkover": "Przyznaj walkower",
+      "player1Wins": "{name} (Walkower)",
+      "player2Wins": "{name} (Walkower)",
+      "close": "Zamknij"
     }
   },
   "PlayerJoin": {

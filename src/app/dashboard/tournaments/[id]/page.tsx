@@ -12,6 +12,7 @@ import { ManualPlayerManager } from '@/components/ManualPlayerManager';
 import { TournamentStatusControls } from '@/components/TournamentStatusControls';
 import { TournamentBracket } from '@/components/TournamentBracket';
 import { BoardMonitor } from '@/components/BoardMonitor';
+import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
 import { 
   ArrowLeft, 
   Tv, 
@@ -46,6 +47,11 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
   if (error || !tournament) {
     notFound();
+  }
+
+  // If tournament is in progress, automatically assign any available idle boards to queued matches
+  if (tournament.status === 'in_progress') {
+    await assignIdleBoardsToQueuedMatches(supabase, id);
   }
 
   // Fetch registered players

@@ -282,6 +282,29 @@
       "shuffleDesc": "If checked, players will be shuffled randomly instead of keeping registration order.",
       "startConfirm": "Start Tournament & Generate Pairs",
       "starting": "Generating bracket..."
+    },
+    "manageMatchModal": {
+      "title": "Manage Match",
+      "subtitle": "Round {round} • Match #{order}",
+      "boardSection": "Assigned Dartboard",
+      "boardSelectLabel": "Change assigned board",
+      "noBoard": "No board (Unassign / Wait in queue)",
+      "boardCurrent": "Board #{number} (Current)",
+      "boardIdle": "Board #{number} (Available)",
+      "boardOccupied": "Board #{number} (Occupied: Match #{order} • {p1} vs {p2})",
+      "boardConflictWarning": "Board #{number} is currently used by Match #{order} ({p1} vs {p2}). Choosing this board will unassign it from that match (marking that match as waiting for board).",
+      "saveBoardBtn": "Save Board Assignment",
+      "savingBoard": "Saving board...",
+      "boardSavedSuccess": "Dartboard assignment updated successfully.",
+      "scoreSection": "Match Score Settlement",
+      "pickWinner": "Select Winner",
+      "quickSetScore": "Quick legs score:",
+      "confirmResult": "Confirm Result & Advance",
+      "savingResult": "Saving result...",
+      "walkover": "Award Walkover",
+      "player1Wins": "{name} (Walkover)",
+      "player2Wins": "{name} (Walkover)",
+      "close": "Close"
     }
   },
   "PlayerJoin": {
