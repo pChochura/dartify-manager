@@ -1,0 +1,430 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      ads: {
+        Row: {
+          created_at: string | null
+          duration_seconds: number
+          id: string
+          image_url: string
+          is_active: boolean | null
+          organizer_id: string
+          title: string | null
+          tournament_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          duration_seconds?: number
+          id?: string
+          image_url: string
+          is_active?: boolean | null
+          organizer_id: string
+          title?: string | null
+          tournament_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          duration_seconds?: number
+          id?: string
+          image_url?: string
+          is_active?: boolean | null
+          organizer_id?: string
+          title?: string | null
+          tournament_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ads_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boards: {
+        Row: {
+          board_number: number
+          current_match_id: string | null
+          id: string
+          status: string
+          tournament_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          board_number: number
+          current_match_id?: string | null
+          id?: string
+          status?: string
+          tournament_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          board_number?: number
+          current_match_id?: string | null
+          id?: string
+          status?: string
+          tournament_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boards_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          board_id: string | null
+          current_leg: number
+          current_turn_player_id: string | null
+          ended_at: string | null
+          id: string
+          match_order: number
+          next_match_id: string | null
+          next_match_slot: number | null
+          player1_id: string | null
+          player1_legs_won: number
+          player1_score: number
+          player2_id: string | null
+          player2_legs_won: number
+          player2_score: number
+          round: number
+          started_at: string | null
+          status: string
+          tournament_id: string
+          updated_at: string | null
+          winner_id: string | null
+        }
+        Insert: {
+          board_id?: string | null
+          current_leg?: number
+          current_turn_player_id?: string | null
+          ended_at?: string | null
+          id?: string
+          match_order: number
+          next_match_id?: string | null
+          next_match_slot?: number | null
+          player1_id?: string | null
+          player1_legs_won?: number
+          player1_score?: number
+          player2_id?: string | null
+          player2_legs_won?: number
+          player2_score?: number
+          round: number
+          started_at?: string | null
+          status?: string
+          tournament_id: string
+          updated_at?: string | null
+          winner_id?: string | null
+        }
+        Update: {
+          board_id?: string | null
+          current_leg?: number
+          current_turn_player_id?: string | null
+          ended_at?: string | null
+          id?: string
+          match_order?: number
+          next_match_id?: string | null
+          next_match_slot?: number | null
+          player1_id?: string | null
+          player1_legs_won?: number
+          player1_score?: number
+          player2_id?: string | null
+          player2_legs_won?: number
+          player2_score?: number
+          round?: number
+          started_at?: string | null
+          status?: string
+          tournament_id?: string
+          updated_at?: string | null
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_current_turn_player_id_fkey"
+            columns: ["current_turn_player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_next_match_id_fkey"
+            columns: ["next_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player1_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player2_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      players: {
+        Row: {
+          checked_in: boolean | null
+          created_at: string | null
+          id: string
+          nickname: string
+          seed_number: number | null
+          tournament_id: string
+        }
+        Insert: {
+          checked_in?: boolean | null
+          created_at?: string | null
+          id?: string
+          nickname: string
+          seed_number?: number | null
+          tournament_id: string
+        }
+        Update: {
+          checked_in?: boolean | null
+          created_at?: string | null
+          id?: string
+          nickname?: string
+          seed_number?: number | null
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "players_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string | null
+          email: string
+          full_name: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          full_name?: string | null
+          id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      throws: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_bust: boolean | null
+          leg_number: number
+          match_id: string
+          player_id: string
+          points_scored: number
+          round_number: number
+          score_after: number
+          score_before: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_bust?: boolean | null
+          leg_number: number
+          match_id: string
+          player_id: string
+          points_scored: number
+          round_number: number
+          score_after: number
+          score_before: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_bust?: boolean | null
+          leg_number?: number
+          match_id?: string
+          player_id?: string
+          points_scored?: number
+          round_number?: number
+          score_after?: number
+          score_before?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "throws_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "throws_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournaments: {
+        Row: {
+          boards_count: number
+          bracket_type: string
+          created_at: string | null
+          game_mode: string
+          id: string
+          legs_to_win: number
+          max_players: number
+          name: string
+          organizer_id: string
+          public_slug: string
+          status: string
+          updated_at: string | null
+        }
+        Insert: {
+          boards_count?: number
+          bracket_type?: string
+          created_at?: string | null
+          game_mode?: string
+          id?: string
+          legs_to_win?: number
+          max_players?: number
+          name: string
+          organizer_id: string
+          public_slug: string
+          status?: string
+          updated_at?: string | null
+        }
+        Update: {
+          boards_count?: number
+          bracket_type?: string
+          created_at?: string | null
+          game_mode?: string
+          id?: string
+          legs_to_win?: number
+          max_players?: number
+          name?: string
+          organizer_id?: string
+          public_slug?: string
+          status?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      user_sessions: {
+        Row: {
+          created_at: string | null
+          device_info: string | null
+          id: string
+          ip_address: string | null
+          is_active: boolean | null
+          last_active_at: string | null
+          session_token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          device_info?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_active_at?: string | null
+          session_token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          device_info?: string | null
+          id?: string
+          ip_address?: string | null
+          is_active?: boolean | null
+          last_active_at?: string | null
+          session_token?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      register_active_session: {
+        Args: {
+          p_device_info?: string
+          p_ip_address?: string
+          p_session_token: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+export type Tables<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Row"]
+export type TablesInsert<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Insert"]
+export type TablesUpdate<T extends keyof Database["public"]["Tables"]> =
+  Database["public"]["Tables"][T]["Update"]

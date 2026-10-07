@@ -1,0 +1,160 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { validateEmail, evaluatePassword } from '@/lib/auth-validation';
+import { headers, cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+
+export interface AuthActionResult {
+  error?: string;
+  success?: boolean;
+  message?: string;
+}
+
+export async function signUpAction(formData: FormData): Promise<AuthActionResult> {
+  const email = (formData.get('email') as string)?.trim();
+  const password = formData.get('password') as string;
+  const confirmPassword = formData.get('confirmPassword') as string;
+  const fullName = (formData.get('fullName') as string)?.trim();
+
+  // Client / Server Validation
+  if (!email || !validateEmail(email)) {
+    return { error: 'Please enter a valid email address.' };
+  }
+
+  const strength = evaluatePassword(password || '');
+  if (!strength.hasMinLength) {
+    return { error: 'Password must be at least 8 characters long.' };
+  }
+
+  if (password !== confirmPassword) {
+    return { error: 'Passwords do not match.' };
+  }
+
+  const supabase = createClient();
+  const origin = headers().get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+  const { error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback`,
+      data: {
+        full_name: fullName || '',
+      },
+    },
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  redirect('/auth/check-email');
+}
+
+export async function signInAction(formData: FormData): Promise<AuthActionResult> {
+  const email = (formData.get('email') as string)?.trim();
+  const password = formData.get('password') as string;
+
+  if (!email || !validateEmail(email)) {
+    return { error: 'Please enter a valid email address.' };
+  }
+
+  if (!password) {
+    return { error: 'Please enter your password.' };
+  }
+
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  if (data?.user) {
+    // Single-Session / Anti-Account Sharing Logic:
+    // Generate a new unique session token for this device/login
+    const newSessionToken = crypto.randomUUID();
+    const reqHeaders = headers();
+    const userAgent = reqHeaders.get('user-agent') || 'Unknown device';
+    const clientIp = reqHeaders.get('x-forwarded-for')?.split(',')[0] || reqHeaders.get('x-real-ip') || 'Unknown IP';
+
+    // Invalidate previous sessions and register new active session in PostgreSQL
+    await supabase.rpc('register_active_session', {
+      p_user_id: data.user.id,
+      p_session_token: newSessionToken,
+      p_device_info: userAgent.substring(0, 255),
+      p_ip_address: clientIp.substring(0, 45),
+    });
+
+    // Store active session token in an HTTP-only secure cookie
+    cookies().set('dartify_session_token', newSessionToken, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+  }
+
+  redirect('/dashboard');
+}
+
+export async function signOutAction(): Promise<void> {
+  const supabase = createClient();
+  await supabase.auth.signOut();
+  cookies().delete('dartify_session_token');
+  redirect('/auth/login');
+}
+
+export async function forgotPasswordAction(formData: FormData): Promise<AuthActionResult> {
+  const email = (formData.get('email') as string)?.trim();
+
+  if (!email || !validateEmail(email)) {
+    return { error: 'Please enter a valid email address.' };
+  }
+
+  const supabase = createClient();
+  const origin = headers().get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/reset-password`,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return {
+    success: true,
+    message: 'Password reset link has been sent to your email address.',
+  };
+}
+
+export async function resetPasswordAction(formData: FormData): Promise<AuthActionResult> {
+  const password = formData.get('password') as string;
+  const confirmPassword = formData.get('confirmPassword') as string;
+
+  const strength = evaluatePassword(password || '');
+  if (!strength.hasMinLength) {
+    return { error: 'Password must be at least 8 characters long.' };
+  }
+
+  if (password !== confirmPassword) {
+    return { error: 'Passwords do not match.' };
+  }
+
+  const supabase = createClient();
+  const { error } = await supabase.auth.updateUser({
+    password,
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  redirect('/dashboard');
+}

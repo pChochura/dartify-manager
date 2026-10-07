@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
+import { Database } from '@/types/database';
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
@@ -8,42 +9,89 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() {
-          return request.cookies.getAll();
+        get(name: string) {
+          return request.cookies.get(name)?.value;
         },
-        setAll(cookiesToSet: { name: string; value: string; options?: CookieOptions }[]) {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            request.cookies.set({
-              name,
-              value,
-              ...options,
-            });
+        set(name: string, value: string, options: CookieOptions) {
+          request.cookies.set({
+            name,
+            value,
+            ...options,
           });
-
           response = NextResponse.next({
             request: {
               headers: request.headers,
             },
           });
-
-          cookiesToSet.forEach(({ name, value, options }) => {
-            response.cookies.set({
-              name,
-              value,
-              ...options,
-            });
+          response.cookies.set({
+            name,
+            value,
+            ...options,
+          });
+        },
+        remove(name: string, options: CookieOptions) {
+          request.cookies.set({
+            name,
+            value: '',
+            ...options,
+          });
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          response.cookies.set({
+            name,
+            value: '',
+            ...options,
           });
         },
       },
     }
   );
 
-  await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  const isProtectedPath = request.nextUrl.pathname.startsWith('/dashboard');
+
+  if (isProtectedPath) {
+    if (!user) {
+      const loginUrl = new URL('/auth/login', request.url);
+      loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // Anti-Account Sharing Verification:
+    // Check if the current session token matches the active session in DB
+    const sessionToken = request.cookies.get('dartify_session_token')?.value;
+    if (sessionToken) {
+      const { data: activeSession } = await supabase
+        .from('user_sessions')
+        .select('is_active')
+        .eq('user_id', user.id)
+        .eq('session_token', sessionToken)
+        .maybeSingle();
+
+      // If another login deactivated this session, sign out
+      if (activeSession && activeSession.is_active === false) {
+        await supabase.auth.signOut();
+        const responseRedirect = NextResponse.redirect(new URL('/auth/login?reason=session_terminated', request.url));
+        responseRedirect.cookies.delete('dartify_session_token');
+        return responseRedirect;
+      }
+    }
+  }
+
+  // If already logged in, redirect away from login/register to dashboard
+  const isAuthPage = request.nextUrl.pathname === '/auth/login' || request.nextUrl.pathname === '/auth/register';
+  if (isAuthPage && user) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
 
   return response;
 }
