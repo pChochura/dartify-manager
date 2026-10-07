@@ -373,7 +373,7 @@ export function PlayerJoinClient({
               </CardHeader>
 
               <CardContent className="p-5 pt-0">
-                <div className="flex flex-col gap-2 max-h-[360px] overflow-y-auto pr-1">
+                <div className="flex flex-col gap-2 max-h-[360px] overflow-y-auto stylized-scrollbar pr-1">
                   {players.map((player, index) => {
                     const isMe = player.id === storedPlayer.id;
                     return (

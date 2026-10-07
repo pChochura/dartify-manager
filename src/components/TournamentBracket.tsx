@@ -167,7 +167,7 @@ export function TournamentBracket({
       </div>
 
       {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="overflow-x-auto pb-6 pt-2">
+      <div className="overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
         <div className="flex items-stretch gap-8 min-w-max">
           {matchesByRound.map((roundMatches, roundIdx) => {
             const currentRound = roundIdx + 1;

@@ -255,15 +255,15 @@ export function ManageMatchModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg w-full max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-lg w-full max-h-[92vh] overflow-y-auto no-scrollbar sm:p-5 p-4 gap-3">
+        <DialogHeader className="gap-1">
           <div className="flex items-center justify-between gap-2">
             <DialogTitle className="flex items-center gap-2 text-base font-bold">
-              <Swords className="w-5 h-5 text-primary" />
+              <Swords className="w-4 h-4 text-primary" />
               {tModal('title')}
             </DialogTitle>
             {isCompleted && (
-              <Badge variant="outline" className="text-[11px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10">
+              <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5">
                 {tModal('completedMatchBadge')}
               </Badge>
             )}
@@ -273,160 +273,148 @@ export function ManageMatchModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-5 py-2">
+        <div className="flex flex-col gap-3">
           {actionError && (
-            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
+            <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{actionError}</span>
             </div>
           )}
 
           {/* SECTION 1: PHYSICAL DARTBOARD REASSIGNMENT */}
-          <div className="p-4 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-3">
+          <div className="p-3 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-primary" />
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-primary" />
                 {tModal('boardSection')}
               </span>
 
               {currentAssignedBoard ? (
-                <Badge variant="outline" className="font-mono text-xs text-amber-400 border-amber-500/30 bg-amber-500/10">
+                <Badge variant="outline" className="font-mono text-[11px] text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5">
                   {tBracket('boardBadge', { number: currentAssignedBoard.board_number })}
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-xs text-muted-foreground border-border/60">
+                <Badge variant="outline" className="text-[11px] text-muted-foreground border-border/60 px-2 py-0.5">
                   {tBracket('waitingBoard')}
                 </Badge>
               )}
             </div>
 
-            <div className="flex flex-col gap-2">
-              <label className="text-xs font-medium text-foreground">
-                {tModal('boardSelectLabel')}:
-              </label>
+            <div className="flex items-center gap-2">
+              <select
+                value={selectedBoardId}
+                onChange={(e) => {
+                  setSelectedBoardId(e.target.value);
+                  setBoardSavedSuccess(false);
+                }}
+                className="flex-1 px-3 py-1.5 h-9 rounded-xl border border-border bg-background text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none"
+              >
+                <option value="">{tModal('noBoard')}</option>
+                {boards.map((b) => {
+                  const isCurrent = b.id === match.board_id;
+                  const occMatch = allMatches.find(
+                    (m) => m.board_id === b.id && m.id !== match.id
+                  );
+                  const occP1 = occMatch?.player1_id ? playerMap.get(occMatch.player1_id) : null;
+                  const occP2 = occMatch?.player2_id ? playerMap.get(occMatch.player2_id) : null;
 
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedBoardId}
-                  onChange={(e) => {
-                    setSelectedBoardId(e.target.value);
-                    setBoardSavedSuccess(false);
-                  }}
-                  className="flex-1 px-3 py-2 rounded-xl border border-border bg-background text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="">{tModal('noBoard')}</option>
-                  {boards.map((b) => {
-                    const isCurrent = b.id === match.board_id;
-                    const occMatch = allMatches.find(
-                      (m) => m.board_id === b.id && m.id !== match.id
-                    );
-                    const occP1 = occMatch?.player1_id ? playerMap.get(occMatch.player1_id) : null;
-                    const occP2 = occMatch?.player2_id ? playerMap.get(occMatch.player2_id) : null;
+                  let label = tModal('boardIdle', { number: b.board_number });
+                  if (isCurrent) {
+                    label = tModal('boardCurrent', { number: b.board_number });
+                  } else if (occMatch) {
+                    label = tModal('boardOccupied', {
+                      number: b.board_number,
+                      order: occMatch.match_order,
+                      p1: occP1 ? occP1.nickname : 'P1',
+                      p2: occP2 ? occP2.nickname : 'P2',
+                    });
+                  }
 
-                    let label = tModal('boardIdle', { number: b.board_number });
-                    if (isCurrent) {
-                      label = tModal('boardCurrent', { number: b.board_number });
-                    } else if (occMatch) {
-                      label = tModal('boardOccupied', {
-                        number: b.board_number,
-                        order: occMatch.match_order,
-                        p1: occP1 ? occP1.nickname : 'P1',
-                        p2: occP2 ? occP2.nickname : 'P2',
-                      });
-                    }
+                  return (
+                    <option key={b.id} value={b.id}>
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
 
-                    return (
-                      <option key={b.id} value={b.id}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                </select>
-
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={isSavingBoard || selectedBoardId === (match.board_id || '')}
-                  onClick={handleSaveBoard}
-                  className="rounded-xl text-xs gap-1.5 shrink-0 font-semibold"
-                >
-                  {isSavingBoard ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : boardSavedSuccess ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Save className="w-3.5 h-3.5" />
-                  )}
-                  <span>{isSavingBoard ? tModal('savingBoard') : tModal('saveBoardBtn')}</span>
-                </Button>
-              </div>
-
-              {/* Duplicate/Conflict Warning Callout */}
-              {conflictMatch && conflictBoard && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-300 leading-relaxed mt-1">
-                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <span>
-                    {tModal('boardConflictWarning', {
-                      number: conflictBoard.board_number,
-                      order: conflictMatch.match_order,
-                      p1: conflictP1 ? conflictP1.nickname : 'P1',
-                      p2: conflictP2 ? conflictP2.nickname : 'P2',
-                    })}
-                  </span>
-                </div>
-              )}
-
-              {boardSavedSuccess && (
-                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 mt-0.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {tModal('boardSavedSuccess')}
-                </span>
-              )}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isSavingBoard || selectedBoardId === (match.board_id || '')}
+                onClick={handleSaveBoard}
+                className="rounded-xl text-xs gap-1.5 shrink-0 font-semibold h-9 px-3"
+              >
+                {isSavingBoard ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : boardSavedSuccess ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>{isSavingBoard ? tModal('savingBoard') : tModal('saveBoardBtn')}</span>
+              </Button>
             </div>
+
+            {/* Duplicate/Conflict Warning Callout */}
+            {conflictMatch && conflictBoard && (
+              <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-300 leading-relaxed">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  {tModal('boardConflictWarning', {
+                    number: conflictBoard.board_number,
+                    order: conflictMatch.match_order,
+                    p1: conflictP1 ? conflictP1.nickname : 'P1',
+                    p2: conflictP2 ? conflictP2.nickname : 'P2',
+                  })}
+                </span>
+              </div>
+            )}
+
+            {boardSavedSuccess && (
+              <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {tModal('boardSavedSuccess')}
+              </span>
+            )}
           </div>
 
           {/* SECTION 2: MATCH SCORE SETTLEMENT (DEFAULT 0 : 0) */}
-          <div className="p-4 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-4">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5">
             <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-primary" />
+              <Trophy className="w-3.5 h-3.5 text-primary" />
               {tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})
             </span>
 
             {/* Players Comparison & Score Inputs */}
-            <div className="grid grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-2 gap-2.5">
               {/* Player 1 Box */}
-              <div className="p-3 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-2">
+              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                     Player 1
                   </span>
                   {p1?.seed_number && (
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                       #{p1.seed_number}
                     </span>
                   )}
                 </div>
 
-                <span className="font-bold text-sm truncate" title={p1?.nickname}>
+                <span className="font-bold text-xs truncate" title={p1?.nickname}>
                   {p1 ? p1.nickname : 'Player 1'}
                 </span>
 
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-1.5 mt-0.5">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p1Legs}
                     onChange={(e) => handleSetP1Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-14 px-2 py-1.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center"
+                    className="w-11 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
                   />
-                  <span className="text-xs text-muted-foreground">legi</span>
-                </div>
-
-                {/* Smaller Quick-Set Buttons Under Input */}
-                <div className="flex flex-col gap-1 mt-1 pt-2 border-t border-border/40">
-                  <span className="text-[10px] text-muted-foreground">{tModal('quickSetScore')}</span>
                   <div className="flex items-center gap-1 flex-wrap">
                     {scoreOptions.map((num) => (
                       <Button
@@ -447,37 +435,31 @@ export function ManageMatchModal({
               </div>
 
               {/* Player 2 Box */}
-              <div className="p-3 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-2">
+              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                     Player 2
                   </span>
                   {p2?.seed_number && (
-                    <span className="text-[10px] font-mono text-muted-foreground">
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                       #{p2.seed_number}
                     </span>
                   )}
                 </div>
 
-                <span className="font-bold text-sm truncate" title={p2?.nickname}>
+                <span className="font-bold text-xs truncate" title={p2?.nickname}>
                   {p2 ? p2.nickname : 'Player 2'}
                 </span>
 
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-1.5 mt-0.5">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p2Legs}
                     onChange={(e) => handleSetP2Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-14 px-2 py-1.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center"
+                    className="w-11 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
                   />
-                  <span className="text-xs text-muted-foreground">legi</span>
-                </div>
-
-                {/* Smaller Quick-Set Buttons Under Input */}
-                <div className="flex flex-col gap-1 mt-1 pt-2 border-t border-border/40">
-                  <span className="text-[10px] text-muted-foreground">{tModal('quickSetScore')}</span>
                   <div className="flex items-center gap-1 flex-wrap">
                     {scoreOptions.map((num) => (
                       <Button
@@ -499,24 +481,24 @@ export function ManageMatchModal({
             </div>
 
             {/* Select Winner Card Selector */}
-            <div className="flex flex-col gap-2 pt-1">
-              <span className="text-xs font-semibold text-muted-foreground">
+            <div className="flex flex-col gap-1.5 pt-0.5">
+              <span className="text-[11px] font-semibold text-muted-foreground">
                 {tModal('pickWinner')}:
               </span>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 {match.player1_id && (
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player1_id)}
-                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all ${
                       winnerId === match.player1_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex flex-col min-w-0">
-                      <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                      <span className="text-[9px] text-muted-foreground uppercase font-bold">
                         Player 1
                       </span>
                       <span className="font-bold text-xs truncate">
@@ -524,7 +506,7 @@ export function ManageMatchModal({
                       </span>
                     </div>
                     {winnerId === match.player1_id && (
-                      <Trophy className="w-4 h-4 text-primary shrink-0" />
+                      <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
                     )}
                   </button>
                 )}
@@ -533,14 +515,14 @@ export function ManageMatchModal({
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player2_id)}
-                    className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
+                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all ${
                       winnerId === match.player2_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex flex-col min-w-0">
-                      <span className="text-[10px] text-muted-foreground uppercase font-bold">
+                      <span className="text-[9px] text-muted-foreground uppercase font-bold">
                         Player 2
                       </span>
                       <span className="font-bold text-xs truncate">
@@ -548,7 +530,7 @@ export function ManageMatchModal({
                       </span>
                     </div>
                     {winnerId === match.player2_id && (
-                      <Trophy className="w-4 h-4 text-primary shrink-0" />
+                      <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
                     )}
                   </button>
                 )}
@@ -556,9 +538,9 @@ export function ManageMatchModal({
             </div>
 
             {/* Walkover Quick Actions */}
-            <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
+            <div className="pt-1.5 border-t border-border/40 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{tModal('walkover')}:</span>
-              <div className="flex gap-2">
+              <div className="flex gap-1.5">
                 {match.player1_id && (
                   <Button
                     type="button"
@@ -566,7 +548,7 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player1_id!)}
-                    className="h-7 text-[11px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
+                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
                   >
                     {tModal('player1Wins', { name: p1?.nickname || 'P1' })}
                   </Button>
@@ -578,7 +560,7 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player2_id!)}
-                    className="h-7 text-[11px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
+                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10"
                   >
                     {tModal('player2Wins', { name: p2?.nickname || 'P2' })}
                   </Button>

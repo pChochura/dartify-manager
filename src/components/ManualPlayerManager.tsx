@@ -498,7 +498,7 @@ export function ManualPlayerManager({
             {t('playersManagement.noSearchResults') || 'No players found matching your search.'}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[480px] overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[480px] overflow-y-auto stylized-scrollbar pr-1">
             {filteredPlayers.map((player) => {
               const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
               const isRemoving = removingId === player.id;
