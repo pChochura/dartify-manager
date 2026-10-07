@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { createClient } from '@/lib/supabase/client';
 import { 
   Play, 
   Settings, 
@@ -51,6 +52,47 @@ export function TournamentStatusControls({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [localPlayerCount, setLocalPlayerCount] = useState(playerCount);
+
+  useEffect(() => {
+    setLocalPlayerCount(playerCount);
+  }, [playerCount]);
+
+  // Real-time listener for player count
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`status_controls_players_${tournamentId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournamentId}`,
+        },
+        () => {
+          setLocalPlayerCount((prev) => prev + 1);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournamentId}`,
+        },
+        () => {
+          setLocalPlayerCount((prev) => Math.max(0, prev - 1));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [tournamentId]);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
@@ -158,8 +200,8 @@ export function TournamentStatusControls({
               type="button"
               size="lg"
               onClick={handleStart}
-              disabled={isStarting || playerCount < 2}
-              title={playerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
+              disabled={isStarting || localPlayerCount < 2}
+              title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
               className="rounded-xl px-5 sm:px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
             >
               {isStarting ? (

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { createClient } from '@/lib/supabase/client';
 import { 
   Users, 
   UserPlus, 
@@ -74,8 +75,81 @@ export function ManualPlayerManager({
   // Search filter state
   const [searchQuery, setSearchQuery] = useState('');
 
-  const remainingSlots = Math.max(0, maxPlayers - players.length);
-  const isFull = players.length >= maxPlayers;
+  // Local players state synced with props and updated live via WebSockets
+  const [localPlayers, setLocalPlayers] = useState<Player[]>(players);
+
+  useEffect(() => {
+    setLocalPlayers(players);
+  }, [players]);
+
+  // Real-time Supabase WebSockets listener for organizer lobby
+  useEffect(() => {
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`organizer_lobby_players_${tournamentId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournamentId}`,
+        },
+        (payload) => {
+          const newPlayer = payload.new as Player;
+          setLocalPlayers((prev) => {
+            if (prev.some((p) => p.id === newPlayer.id)) return prev;
+            return [...prev, newPlayer];
+          });
+          startTransition(() => {
+            router.refresh();
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournamentId}`,
+        },
+        (payload) => {
+          const deleted = payload.old as { id: string };
+          setLocalPlayers((prev) => prev.filter((p) => p.id !== deleted.id));
+          startTransition(() => {
+            router.refresh();
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournamentId}`,
+        },
+        (payload) => {
+          const updated = payload.new as Player;
+          setLocalPlayers((prev) =>
+            prev.map((p) => (p.id === updated.id ? updated : p))
+          );
+          startTransition(() => {
+            router.refresh();
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [tournamentId, router]);
+
+  const remainingSlots = Math.max(0, maxPlayers - localPlayers.length);
+  const isFull = localPlayers.length >= maxPlayers;
 
   // Real-time bulk parsing & validation preview
   const parsedBulkNames = React.useMemo(() => {
@@ -102,8 +176,8 @@ export function ManualPlayerManager({
   const hasInternalDuplicates = parsedBulkNames.length > uniqueBulkNames.length;
   
   const existingNicknames = React.useMemo(() => {
-    return new Set(players.map((p) => p.nickname.toLowerCase()));
-  }, [players]);
+    return new Set(localPlayers.map((p) => p.nickname.toLowerCase()));
+  }, [localPlayers]);
 
   const conflictingWithExisting = React.useMemo(() => {
     return uniqueBulkNames.filter((name) => existingNicknames.has(name.toLowerCase()));
@@ -209,7 +283,7 @@ export function ManualPlayerManager({
   };
 
   // Filtered players list
-  const filteredPlayers = players.filter((player) =>
+  const filteredPlayers = localPlayers.filter((player) =>
     player.nickname.toLowerCase().includes(searchQuery.toLowerCase().trim())
   );
 
@@ -236,7 +310,7 @@ export function ManualPlayerManager({
                   : 'border-border/70 bg-muted/30'
               }`}
             >
-              {players.length} / {maxPlayers}
+              {localPlayers.length} / {maxPlayers}
             </Badge>
 
             {isOpen && (
@@ -407,7 +481,7 @@ export function ManualPlayerManager({
         )}
 
         {/* Quick Filter Bar (Displayed when 6 or more players are registered) */}
-        {players.length > 6 && (
+        {localPlayers.length > 6 && (
           <div className="relative mt-2">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
             <Input
@@ -421,7 +495,7 @@ export function ManualPlayerManager({
       </CardHeader>
 
       <CardContent className="p-6 pt-0">
-        {players.length === 0 ? (
+        {localPlayers.length === 0 ? (
           <div className="p-8 border border-dashed border-border/70 rounded-xl bg-card/20 text-center flex flex-col items-center gap-2">
             <Clock className="w-8 h-8 text-muted-foreground/60" />
             <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
@@ -435,7 +509,7 @@ export function ManualPlayerManager({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[480px] overflow-y-auto pr-1">
             {filteredPlayers.map((player) => {
-              const originalIndex = players.findIndex((p) => p.id === player.id);
+              const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
               const isRemoving = removingId === player.id;
 
               return (

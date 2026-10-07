@@ -234,14 +234,6 @@ export function PlayerJoinClient({
           </Link>
 
           <div className="flex items-center gap-2.5">
-            <Badge 
-              variant="outline" 
-              className="text-[10px] font-mono px-2 py-0.5 border-emerald-500/30 text-emerald-400 bg-emerald-500/10 gap-1"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{t('liveIndicator')}</span>
-            </Badge>
-
             <LanguageSwitcher />
           </div>
         </div>
