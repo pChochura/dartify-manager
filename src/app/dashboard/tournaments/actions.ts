@@ -99,7 +99,16 @@ export async function createTournamentAction(formData: FormData): Promise<Create
   redirect(`/dashboard/tournaments/${tournament.id}`);
 }
 
-export async function startTournamentAction(tournamentId: string) {
+import {
+  startTournamentWithEngine,
+  completeMatchAndAdvance,
+  GenerateBracketOptions,
+} from '@/lib/tournament/engine';
+
+export async function startTournamentAction(
+  tournamentId: string,
+  options?: GenerateBracketOptions
+) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -107,18 +116,84 @@ export async function startTournamentAction(tournamentId: string) {
     return { error: 'Unauthorized' };
   }
 
-  // Update status to in_progress
-  const { error } = await supabase
-    .from('tournaments')
-    .update({ status: 'in_progress' })
-    .eq('id', tournamentId)
-    .eq('organizer_id', user.id);
-
-  if (error) {
-    return { error: error.message };
+  const result = await startTournamentWithEngine(supabase, tournamentId, user.id, options);
+  if (result.error) {
+    return { error: result.error };
   }
 
   revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true, dimensions: result.dimensions };
+}
+
+export async function advanceMatchWinnerAction(
+  tournamentId: string,
+  matchId: string,
+  winnerId: string,
+  scores?: { player1LegsWon?: number; player2LegsWon?: number }
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Verify tournament ownership
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await completeMatchAndAdvance(supabase, tournamentId, matchId, winnerId, {
+    status: 'completed',
+    player1LegsWon: scores?.player1LegsWon,
+    player2LegsWon: scores?.player2LegsWon,
+  });
+
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function walkoverMatchAction(
+  tournamentId: string,
+  matchId: string,
+  winnerId: string
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await completeMatchAndAdvance(supabase, tournamentId, matchId, winnerId, {
+    status: 'walkover',
+  });
+
+  if (result.error) {
+    return { error: result.error };
+  }
+
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   return { success: true };
 }

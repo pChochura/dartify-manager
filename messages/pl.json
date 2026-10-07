@@ -227,6 +227,61 @@
       "double_elimination": "Podwójna eliminacja",
       "round_robin": "Każdy z każdym (Grupowy)",
       "groups": "Faza grupowa"
+    },
+    "bracket": {
+      "title": "Drabinka Turniejowa",
+      "subtitle": "Pojedyncza eliminacja — drabinka pucharowa na żywo",
+      "round1": "I Runda",
+      "round": "Runda {round}",
+      "quarterfinals": "Ćwierćfinały",
+      "semifinals": "Półfinały",
+      "final": "Finał",
+      "champion": "Mistrz Turnieju",
+      "match": "Mecz #{order}",
+      "boardBadge": "Tarcza #{number}",
+      "waitingBoard": "Oczekuje w kolejce",
+      "bye": "Wolny los (Bye)",
+      "tbd": "Oczekuje na rywala",
+      "manageMatch": "Zarządzaj meczem",
+      "scoreDialogTitle": "Rozstrzygnięcie meczu",
+      "scoreDialogDesc": "Wpisz wynik meczu lub przyznaj walkower, aby wyłonić zwycięzcę i automatycznie awansować go do kolejnej rundy.",
+      "pickWinner": "Wybierz zwycięzcę pojedynku",
+      "legsWon": "Wygrane legi: {count}",
+      "player1Wins": "Zwycięstwo: {name}",
+      "player2Wins": "Zwycięstwo: {name}",
+      "walkover": "Przyznaj walkower",
+      "confirmResult": "Zatwierdź wynik i awansuj",
+      "savingResult": "Zapisywanie wyniku...",
+      "matchStatus": {
+        "in_progress": "W grze",
+        "pending": "Oczekuje",
+        "completed": "Zakończony",
+        "bye": "Wolny los",
+        "walkover": "Walkower"
+      }
+    },
+    "boardMonitor": {
+      "title": "Monitor Tarcz na żywo",
+      "subtitle": "Aktualny stan wszystkich stanowisk w lokalu",
+      "board": "Tarcza #{number}",
+      "idle": "Wolna",
+      "idleDesc": "Stanowisko wolne — oczekuje na kolejny mecz",
+      "active": "Mecz w toku",
+      "roundMatch": "Runda {round} • Mecz #{order}",
+      "openScorer": "Protokół meczu",
+      "settleMatch": "Wprowadź wynik"
+    },
+    "startDialog": {
+      "title": "Wystartuj turniej",
+      "desc": "Zamknięcie zapisów wygeneruje oficjalną drabinkę pucharową, automatycznie rozdzieli wolne losy (Byes) dla najwyżej rozstawionych graczy oraz przydzieli pierwsze mecze do fizycznych tarcz.",
+      "playerCount": "Zapisanych graczy: {count}",
+      "gridSize": "Rozmiar drabinki: {size}",
+      "byesCount": "Wolne losy (II runda): {count}",
+      "firstRoundMatches": "Mecze w I rundzie: {count}",
+      "shuffleLabel": "Wylosuj numery startowe graczy (Losowe rozstawienie)",
+      "shuffleDesc": "Jeśli zaznaczone, gracze zostaną przemieszani losowo zamiast zachowania kolejności zapisów.",
+      "startConfirm": "Wystartuj turniej i generuj pary",
+      "starting": "Generowanie drabinki..."
     }
   },
   "PlayerJoin": {

@@ -227,6 +227,61 @@
       "double_elimination": "Double Elimination",
       "round_robin": "Round Robin (Groups)",
       "groups": "Groups Stage"
+    },
+    "bracket": {
+      "title": "Tournament Bracket",
+      "subtitle": "Single elimination — live tournament bracket",
+      "round1": "Round 1",
+      "round": "Round {round}",
+      "quarterfinals": "Quarterfinals",
+      "semifinals": "Semifinals",
+      "final": "Final",
+      "champion": "Tournament Champion",
+      "match": "Match #{order}",
+      "boardBadge": "Board #{number}",
+      "waitingBoard": "Queued for board",
+      "bye": "Bye",
+      "tbd": "Waiting for opponent",
+      "manageMatch": "Manage Match",
+      "scoreDialogTitle": "Match Settlement",
+      "scoreDialogDesc": "Enter final match score or grant a walkover to advance the winner automatically into the next round.",
+      "pickWinner": "Select Match Winner",
+      "legsWon": "Legs Won: {count}",
+      "player1Wins": "Winner: {name}",
+      "player2Wins": "Winner: {name}",
+      "walkover": "Award Walkover",
+      "confirmResult": "Confirm & Advance Winner",
+      "savingResult": "Saving result...",
+      "matchStatus": {
+        "in_progress": "In Progress",
+        "pending": "Pending",
+        "completed": "Completed",
+        "bye": "Bye",
+        "walkover": "Walkover"
+      }
+    },
+    "boardMonitor": {
+      "title": "Live Dartboard Monitor",
+      "subtitle": "Current status of all venue dartboards",
+      "board": "Board #{number}",
+      "idle": "Idle",
+      "idleDesc": "Board available — waiting for next queued match",
+      "active": "Match Active",
+      "roundMatch": "Round {round} • Match #{order}",
+      "openScorer": "Open Scorer",
+      "settleMatch": "Enter Result"
+    },
+    "startDialog": {
+      "title": "Start Tournament",
+      "desc": "Closing registration will lock players, generate the official single elimination bracket, distribute Byes to top seeds, and queue the initial matches to available physical boards.",
+      "playerCount": "Checked-in players: {count}",
+      "gridSize": "Bracket size: {size}",
+      "byesCount": "Byes (Direct to R2): {count}",
+      "firstRoundMatches": "Round 1 matches: {count}",
+      "shuffleLabel": "Randomize player seeds (Random draw)",
+      "shuffleDesc": "If checked, players will be shuffled randomly instead of keeping registration order.",
+      "startConfirm": "Start Tournament & Generate Pairs",
+      "starting": "Generating bracket..."
     }
   },
   "PlayerJoin": {

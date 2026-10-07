@@ -11,7 +11,8 @@ import {
   RotateCcw, 
   Trash2, 
   AlertTriangle, 
-  Loader2 
+  Loader2,
+  Dices
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,6 +48,8 @@ export function TournamentStatusControls({
   const [, startTransition] = useTransition();
 
   const [isStarting, setIsStarting] = useState(false);
+  const [showStartDialog, setShowStartDialog] = useState(false);
+  const [shuffleSeeds, setShuffleSeeds] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -62,29 +65,27 @@ export function TournamentStatusControls({
   useEffect(() => {
     const supabase = createClient();
     const channel = supabase
-      .channel(`status_controls_players_${tournamentId}`)
+      .channel(`status_controls_players_${tournamentId}_${Date.now()}`)
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'players',
-          filter: `tournament_id=eq.${tournamentId}`,
         },
-        () => {
-          setLocalPlayerCount((prev) => prev + 1);
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'DELETE',
-          schema: 'public',
-          table: 'players',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        () => {
-          setLocalPlayerCount((prev) => Math.max(0, prev - 1));
+        (payload) => {
+          const oldPlayer = payload.old as { id?: string; tournament_id?: string } | undefined;
+          const newPlayer = payload.new as { id?: string; tournament_id?: string } | undefined;
+          const isForThis =
+            oldPlayer?.tournament_id === tournamentId ||
+            newPlayer?.tournament_id === tournamentId;
+          if (!isForThis) return;
+
+          if (payload.eventType === 'INSERT') {
+            setLocalPlayerCount((prev) => prev + 1);
+          } else if (payload.eventType === 'DELETE') {
+            setLocalPlayerCount((prev) => Math.max(0, prev - 1));
+          }
         }
       )
       .subscribe();
@@ -97,15 +98,21 @@ export function TournamentStatusControls({
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
 
+  // Bracket metrics for start dialog
+  const bracketSize = Math.max(2, Math.pow(2, Math.ceil(Math.log2(Math.max(2, localPlayerCount)))));
+  const byes = Math.max(0, bracketSize - localPlayerCount);
+  const r1Matches = Math.max(0, (localPlayerCount - byes) / 2);
+
   // Handler to start tournament
   const handleStart = async () => {
     setActionError(null);
     setIsStarting(true);
     try {
-      const res = await startTournamentAction(tournamentId);
+      const res = await startTournamentAction(tournamentId, { shuffleSeeds });
       if (res?.error) {
         setActionError(res.error);
       } else {
+        setShowStartDialog(false);
         startTransition(() => {
           router.refresh();
         });
@@ -199,22 +206,16 @@ export function TournamentStatusControls({
             <Button
               type="button"
               size="lg"
-              onClick={handleStart}
+              onClick={() => {
+                setActionError(null);
+                setShowStartDialog(true);
+              }}
               disabled={isStarting || localPlayerCount < 2}
               title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
               className="rounded-xl px-5 sm:px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
             >
-              {isStarting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{t('startingTournament')}</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 fill-current" />
-                  <span>{t('startTournament')}</span>
-                </>
-              )}
+              <Play className="w-4 h-4 fill-current" />
+              <span>{t('startTournament')}</span>
             </Button>
           </>
         )}
@@ -253,6 +254,104 @@ export function TournamentStatusControls({
           </Button>
         )}
       </div>
+
+      {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
+      <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
+        <DialogContent className="max-w-md w-full">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
+              <Play className="w-5 h-5 fill-current" />
+              {t('startDialog.title')}
+            </DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed mt-1 text-muted-foreground">
+              {t('startDialog.desc')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-3.5 py-2">
+            {/* Metric overview */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  {t('bracketSimulation.metrics.players')}
+                </span>
+                <span className="font-mono font-bold text-sm">{localPlayerCount}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  {t('bracketSimulation.metrics.gridSize')}
+                </span>
+                <span className="font-mono font-bold text-sm text-primary">{bracketSize}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  {t('bracketSimulation.metrics.byes')}
+                </span>
+                <span className={`font-mono font-bold text-sm ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+                  {byes}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+                  {t('bracketSimulation.metrics.r1Matches')}
+                </span>
+                <span className="font-mono font-bold text-sm text-emerald-400">{r1Matches}</span>
+              </div>
+            </div>
+
+            {/* Shuffle seeds toggle */}
+            <label className="flex items-start gap-3 p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
+              <input
+                type="checkbox"
+                checked={shuffleSeeds}
+                onChange={(e) => setShuffleSeeds(e.target.checked)}
+                className="mt-0.5 rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+              />
+              <div className="flex flex-col gap-0.5 select-none">
+                <span className="text-xs font-semibold flex items-center gap-1.5">
+                  <Dices className="w-3.5 h-3.5 text-primary" />
+                  {t('startDialog.shuffleLabel')}
+                </span>
+                <span className="text-[11px] text-muted-foreground leading-normal">
+                  {t('startDialog.shuffleDesc')}
+                </span>
+              </div>
+            </label>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0 mt-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isStarting}
+              onClick={() => setShowStartDialog(false)}
+              className="rounded-xl text-xs"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={isStarting}
+              onClick={handleStart}
+              className="rounded-xl text-xs gap-1.5 font-semibold"
+            >
+              {isStarting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{t('startDialog.starting')}</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{t('startDialog.startConfirm')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Confirmation Dialog: Cancel started tournament / Reopen Setup */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
