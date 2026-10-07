@@ -9,6 +9,17 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  // Automatic browser/system language detection on first visit
+  if (!request.cookies.has('NEXT_LOCALE')) {
+    const acceptLanguage = request.headers.get('accept-language') || '';
+    const detected = acceptLanguage.toLowerCase().includes('pl') ? 'pl' : 'en';
+    response.cookies.set('NEXT_LOCALE', detected, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+    });
+  }
+
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

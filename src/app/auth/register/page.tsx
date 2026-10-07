@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { signUpAction } from '../actions';
 import { validateEmail, evaluatePassword, PasswordStrength } from '@/lib/auth-validation';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { 
   Eye, 
   EyeOff, 
@@ -18,6 +20,9 @@ import {
 } from 'lucide-react';
 
 export default function RegisterPage() {
+  const t = useTranslations('Auth');
+  const tCommon = useTranslations('Common');
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,21 +94,26 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 bg-zinc-950 font-[family-name:var(--font-geist-sans)]">
       <div className="w-full max-w-md bg-zinc-900/80 border border-zinc-800 rounded-3xl p-8 shadow-2xl backdrop-blur flex flex-col gap-6">
-        {/* Header */}
-        <div className="flex flex-col items-center text-center gap-2">
-          <Link href="/" className="flex items-center gap-2 mb-2 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg shadow-rose-950/50 group-hover:scale-105 transition-transform">
+        {/* Top Header with Switcher */}
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 group">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg shadow-rose-950/50 group-hover:scale-105 transition-transform">
               🎯
             </div>
-            <span className="font-extrabold text-xl tracking-tight text-zinc-100">
-              Dartify
+            <span className="font-extrabold text-lg tracking-tight text-zinc-100">
+              {tCommon('appName')}
             </span>
           </Link>
+          <LanguageSwitcher />
+        </div>
+
+        {/* Title */}
+        <div className="flex flex-col gap-1 text-left">
           <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-            Create Organizer Account
+            {t('registerTitle')}
           </h1>
           <p className="text-sm text-zinc-400">
-            Host dart tournaments & broadcast live scores in your venue
+            {t('registerSubtitle')}
           </p>
         </div>
 
@@ -120,7 +130,7 @@ export default function RegisterPage() {
           {/* Full Name */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Full Name or Venue Name
+              {t('fullName')}
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -128,7 +138,7 @@ export default function RegisterPage() {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Dublin Pub & Darts"
+                placeholder={t('fullNamePlaceholder')}
                 className="w-full bg-zinc-950 border border-zinc-800 focus:border-rose-500 rounded-xl py-3 pl-11 pr-4 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors"
               />
             </div>
@@ -137,7 +147,7 @@ export default function RegisterPage() {
           {/* Email */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Email Address
+              {t('email')}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -148,7 +158,7 @@ export default function RegisterPage() {
                   setEmail(e.target.value);
                   if (emailError) setEmailError('');
                 }}
-                placeholder="darts@venue.com"
+                placeholder={t('emailPlaceholder')}
                 className={`w-full bg-zinc-950 border ${
                   emailError ? 'border-rose-500' : 'border-zinc-800 focus:border-rose-500'
                 } rounded-xl py-3 pl-11 pr-4 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none transition-colors`}
@@ -162,7 +172,7 @@ export default function RegisterPage() {
           {/* Password */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Password
+              {t('password')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -186,7 +196,7 @@ export default function RegisterPage() {
             {password.length > 0 && (
               <div className="flex flex-col gap-1.5 pt-1">
                 <div className="flex items-center justify-between text-xs text-zinc-400">
-                  <span>Strength</span>
+                  <span>{t('strength')}</span>
                   <span className="font-semibold text-zinc-300">{strength.label}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5 h-1.5">
@@ -206,7 +216,7 @@ export default function RegisterPage() {
                     ) : (
                       <X className="w-3 h-3 text-zinc-600" />
                     )}
-                    <span>Min. 8 characters</span>
+                    <span>{t('minChars')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {strength.hasUpper && strength.hasLower ? (
@@ -214,7 +224,7 @@ export default function RegisterPage() {
                     ) : (
                       <X className="w-3 h-3 text-zinc-600" />
                     )}
-                    <span>Upper & lower case</span>
+                    <span>{t('upperLower')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {strength.hasNumber ? (
@@ -222,7 +232,7 @@ export default function RegisterPage() {
                     ) : (
                       <X className="w-3 h-3 text-zinc-600" />
                     )}
-                    <span>Number included</span>
+                    <span>{t('number')}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {strength.hasSpecial ? (
@@ -230,7 +240,7 @@ export default function RegisterPage() {
                     ) : (
                       <X className="w-3 h-3 text-zinc-600" />
                     )}
-                    <span>Special character</span>
+                    <span>{t('special')}</span>
                   </div>
                 </div>
               </div>
@@ -240,7 +250,7 @@ export default function RegisterPage() {
           {/* Confirm Password */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Confirm Password
+              {t('confirmPassword')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -257,7 +267,7 @@ export default function RegisterPage() {
               />
             </div>
             {confirmPassword && !passwordsMatch && (
-              <span className="text-xs text-rose-400">Passwords do not match</span>
+              <span className="text-xs text-rose-400">{t('passwordsDoNotMatch')}</span>
             )}
           </div>
 
@@ -269,11 +279,11 @@ export default function RegisterPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Creating account...
+                {t('creatingAccount')}
               </>
             ) : (
               <>
-                Register Account
+                {t('createAccount')}
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -282,12 +292,12 @@ export default function RegisterPage() {
 
         {/* Footer */}
         <div className="text-center text-xs text-zinc-500">
-          Already registered?{' '}
+          {t('alreadyRegistered')}{' '}
           <Link
             href="/auth/login"
             className="text-rose-400 hover:underline font-semibold"
           >
-            Sign in
+            {t('signInTitle')}
           </Link>
         </div>
       </div>

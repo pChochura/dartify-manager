@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { 
   Trophy, 
   Tv, 
@@ -6,41 +8,46 @@ import {
   QrCode, 
   CheckCircle2, 
   Database, 
-  Wifi 
+  Wifi,
+  LogIn
 } from "lucide-react";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getTranslations("Home");
+  const tNav = await getTranslations("Nav");
+  const tCommon = await getTranslations("Common");
+
   const modules = [
     {
-      title: "Organizer Dashboard",
-      description: "Create tournaments, configure physical boards, manage brackets & referee matches.",
+      title: t("modules.dashboardTitle"),
+      description: t("modules.dashboardDesc"),
       href: "/dashboard",
       icon: Trophy,
-      badge: "Admin",
+      badge: t("modules.dashboardBadge"),
       color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-400",
     },
     {
-      title: "Player Check-In",
-      description: "Fast QR code check-in & live lobby waiting room. Zero registration friction.",
+      title: t("modules.joinTitle"),
+      description: t("modules.joinDesc"),
       href: "/join",
       icon: QrCode,
-      badge: "Mobile PWA",
+      badge: t("modules.joinBadge"),
       color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-400",
     },
     {
-      title: "Board Scorer Pad",
-      description: "Touch-optimized keypad with 501 countdown, bust validation & instant throw undo.",
+      title: t("modules.scorerTitle"),
+      description: t("modules.scorerDesc"),
       href: "/scorer",
       icon: Smartphone,
-      badge: "Dartboard",
+      badge: t("modules.scorerBadge"),
       color: "from-rose-500/20 to-pink-500/10 border-rose-500/30 text-rose-400",
     },
     {
-      title: "Live TV Scoreboard",
-      description: "16:9 fullscreen pub TV view with real-time board updates, bracket tree & ad banners.",
+      title: t("modules.tvTitle"),
+      description: t("modules.tvDesc"),
       href: "/tv",
       icon: Tv,
-      badge: "16:9 Display",
+      badge: t("modules.tvBadge"),
       color: "from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-cyan-400",
     },
   ];
@@ -55,22 +62,32 @@ export default function Home() {
           </div>
           <div>
             <h1 className="font-bold tracking-tight text-lg text-zinc-100 flex items-center gap-2">
-              Dartify
+              {tCommon("appName")}
               <span className="text-[10px] tracking-wider uppercase font-semibold bg-rose-500/10 border border-rose-500/30 text-rose-400 px-2 py-0.5 rounded-full">
-                Manager
+                {tCommon("manager")}
               </span>
             </h1>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full">
+          <LanguageSwitcher />
+
+          <Link
+            href="/auth/login"
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition-colors"
+          >
+            <LogIn className="w-3.5 h-3.5 text-zinc-400" />
+            <span>{tNav("signIn")}</span>
+          </Link>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs bg-zinc-900 border border-zinc-800 text-zinc-300 px-3 py-1.5 rounded-full">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <Database className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Supabase eu-central-1</span>
+            <span>{tNav("supabaseConnected")}</span>
           </div>
         </div>
       </header>
@@ -80,13 +97,17 @@ export default function Home() {
         <div className="flex flex-col gap-4 text-center items-center max-w-2xl mx-auto pt-6">
           <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-400">
             <Wifi className="w-3.5 h-3.5 text-rose-400" />
-            Real-time Pub Tournament Engine
+            {t("badge")}
           </div>
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
-            Professional Dart Tournaments, <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-amber-400">Simplified</span>.
+            {t("titlePrefix")}{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-amber-400">
+              {t("titleHighlight")}
+            </span>
+            .
           </h2>
           <p className="text-zinc-400 text-base sm:text-lg">
-            Manage brackets, stream live scores to venue TVs, and let players enter scores in real-time right from the dartboard.
+            {t("description")}
           </p>
         </div>
 
@@ -117,12 +138,12 @@ export default function Home() {
                 </div>
 
                 <div className="flex items-center justify-between pt-4 border-t border-zinc-800/60">
-                  <span className="text-xs text-zinc-500 font-mono">Module Ready</span>
+                  <span className="text-xs text-zinc-500 font-mono">{tCommon("ready")}</span>
                   <Link
                     href={module.href}
                     className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors"
                   >
-                    Launch →
+                    {tCommon("launch")}
                   </Link>
                 </div>
               </div>
@@ -137,8 +158,8 @@ export default function Home() {
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-zinc-200">Supabase & PWA Ready</h4>
-              <p className="text-xs text-zinc-500">Connected to active project (Dartify / eu-central-1) with Realtime WebSockets.</p>
+              <h4 className="text-sm font-semibold text-zinc-200">{t("infraTitle")}</h4>
+              <p className="text-xs text-zinc-500">{t("infraDesc")}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
@@ -152,7 +173,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-zinc-800/80 py-6 text-center text-xs text-zinc-500">
-        Dartify Tournament Platform &bull; Progressive Web Application
+        {t("footer")}
       </footer>
     </div>
   );
