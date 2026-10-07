@@ -228,5 +228,47 @@
       "round_robin": "Każdy z każdym (Grupowy)",
       "groups": "Faza grupowa"
     }
+  },
+  "PlayerJoin": {
+    "pageTitle": "Zapisy do Turnieju",
+    "welcome": "Witaj w turnieju",
+    "pubTournament": "Pubowy Turniej Darta",
+    "nicknameLabel": "Wpisz swój Nick / Imię",
+    "nicknamePlaceholder": "np. Janek 'Oko' lub Aleks",
+    "nicknameHelp": "Ten pseudonim będzie wyświetlany na ekranach TV oraz tablicach meczowych.",
+    "joinBtn": "Dołącz do turnieju",
+    "joining": "Dołączanie do poczekalni...",
+    "slotsLeft": "Pozostało {count} z {max} wolnych miejsc",
+    "capacityFull": "Osiągnięto limit uczestników turnieju ({max} graczy).",
+    "statusClosed": "Zapisy do tego turnieju są obecnie zamknięte.",
+    "statusInProgress": "Turniej już wystartował.",
+    "statusCompleted": "Ten turniej został zakończony.",
+    "statusCancelled": "Ten turniej został anulowany.",
+    "notFoundTitle": "Nie znaleziono turnieju",
+    "notFoundDesc": "Link lub zeskanowany kod QR turnieju jest nieprawidłowy lub wygasł.",
+    "backHome": "Wróć do strony głównej",
+    "lobbyTitle": "Jesteś na liście!",
+    "lobbySubtitle": "Zapisano pomyślnie. Czekaj na start w lokalu.",
+    "seedBadge": "Numer #{seed}",
+    "waitingForHost": "Oczekiwanie na start rozgrywek przez organizatora...",
+    "livePlayersCount": "{count} / {max} Zapisanych graczy",
+    "otherPlayers": "Gracze w poczekalni",
+    "noOtherPlayers": "Jesteś pierwszym zapisanym zawodnikiem!",
+    "tournamentInfo": "Zasady turnieju",
+    "gameMode": "Format gry",
+    "matchLength": "Do {count} wygranych legów",
+    "boards": "{count} tarcz w lokalu",
+    "leaveLobby": "Zmień nick / Opuść",
+    "leaveConfirm": "Czy na pewno chcesz wypisać się z poczekalni turnieju?",
+    "leaving": "Wypisywanie...",
+    "liveIndicator": "NA ŻYWO",
+    "tournamentStartedNotice": "Turniej wystartował! Zwróć uwagę na ekrany w lokalu.",
+    "errors": {
+      "tooShort": "Nick musi mieć co najmniej 2 znaki.",
+      "tooLong": "Nick nie może przekraczać 30 znaków.",
+      "taken": "Pseudonim '{name}' jest już zajęty. Wybierz inny.",
+      "full": "Limit miejsc w turnieju został wyczerpany.",
+      "notOpen": "Zapisy do tego turnieju nie są otwarte."
+    }
   }
 }

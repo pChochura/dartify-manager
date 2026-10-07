@@ -228,5 +228,47 @@
       "round_robin": "Round Robin (Groups)",
       "groups": "Groups Stage"
     }
+  },
+  "PlayerJoin": {
+    "pageTitle": "Tournament Check-In",
+    "welcome": "Welcome to",
+    "pubTournament": "Pub Dart Tournament",
+    "nicknameLabel": "Enter your Nickname / Name",
+    "nicknamePlaceholder": "e.g. John 'Bullseye' or Alex",
+    "nicknameHelp": "This nickname will appear on the TV scoreboard and venue boards.",
+    "joinBtn": "Join Tournament",
+    "joining": "Joining lobby...",
+    "slotsLeft": "{count} of {max} slots remaining",
+    "capacityFull": "Tournament is at full capacity ({max} players).",
+    "statusClosed": "Registrations are currently closed for this tournament.",
+    "statusInProgress": "Tournament has already started.",
+    "statusCompleted": "This tournament has ended.",
+    "statusCancelled": "This tournament was cancelled.",
+    "notFoundTitle": "Tournament Not Found",
+    "notFoundDesc": "The tournament link or QR code you scanned does not exist or has expired.",
+    "backHome": "Back to Home",
+    "lobbyTitle": "You're In!",
+    "lobbySubtitle": "Registered & waiting in the live lobby",
+    "seedBadge": "Seed #{seed}",
+    "waitingForHost": "Waiting for the organizer to start the tournament...",
+    "livePlayersCount": "{count} / {max} Players Registered",
+    "otherPlayers": "Players in the Lobby",
+    "noOtherPlayers": "You are the first player to join!",
+    "tournamentInfo": "Tournament Rules",
+    "gameMode": "Game Mode",
+    "matchLength": "First to {count} legs",
+    "boards": "{count} Boards",
+    "leaveLobby": "Change Nickname / Leave",
+    "leaveConfirm": "Are you sure you want to withdraw from the lobby?",
+    "leaving": "Withdrawing...",
+    "liveIndicator": "LIVE",
+    "tournamentStartedNotice": "Tournament has started! Keep an eye on the venue screens.",
+    "errors": {
+      "tooShort": "Nickname must be at least 2 characters long.",
+      "tooLong": "Nickname cannot exceed 30 characters.",
+      "taken": "Nickname '{name}' is already taken. Please choose another one.",
+      "full": "Tournament reached maximum capacity.",
+      "notOpen": "Tournament is not open for registration."
+    }
   }
 }
