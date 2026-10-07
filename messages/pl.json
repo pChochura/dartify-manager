@@ -263,6 +263,10 @@
     "leaving": "Wypisywanie...",
     "liveIndicator": "NA ŻYWO",
     "tournamentStartedNotice": "Turniej wystartował! Zwróć uwagę na ekrany w lokalu.",
+    "removedByOrganizerTitle": "Usunięto z turnieju",
+    "removedByOrganizerDesc": "Twój pseudonim \"{name}\" został usunięty z poczekalni turnieju przez organizatora. Możesz wpisać nowy nick i zapisać się ponownie, jeśli chcesz zagrać.",
+    "removedByOrganizerBanner": "Zostałeś usunięty z poczekalni turnieju przez organizatora.",
+    "dismissAndRejoin": "Rozumiem, zapisz się ponownie",
     "errors": {
       "tooShort": "Nick musi mieć co najmniej 2 znaki.",
       "tooLong": "Nick nie może przekraczać 30 znaków.",

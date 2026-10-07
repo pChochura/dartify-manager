@@ -263,6 +263,10 @@
     "leaving": "Withdrawing...",
     "liveIndicator": "LIVE",
     "tournamentStartedNotice": "Tournament has started! Keep an eye on the venue screens.",
+    "removedByOrganizerTitle": "Removed from Tournament",
+    "removedByOrganizerDesc": "Your nickname \"{name}\" was removed from the tournament lobby by the organizer. You can enter a new nickname and register again if you wish to participate.",
+    "removedByOrganizerBanner": "You were removed from the tournament lobby by the organizer.",
+    "dismissAndRejoin": "Understood, Register Again",
     "errors": {
       "tooShort": "Nickname must be at least 2 characters long.",
       "tooLong": "Nickname cannot exceed 30 characters.",

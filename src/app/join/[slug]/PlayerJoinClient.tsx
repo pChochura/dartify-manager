@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useEffect, useRef, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -17,7 +17,8 @@ import {
   Loader2, 
   AlertCircle, 
   LogOut,
-  Radio
+  Radio,
+  UserX
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -67,10 +68,17 @@ export function PlayerJoinClient({
   const [storedPlayer, setStoredPlayer] = useState<StoredPlayer | null>(null);
   const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
+  const [removedNotice, setRemovedNotice] = useState<string | null>(null);
 
   const storageKey = `dartify_player_${tournament.id}`;
+  const userInitiatedLeave = useRef(false);
+  const storedPlayerRef = useRef<StoredPlayer | null>(storedPlayer);
 
-  // Read stored player session from localStorage on client mount
+  useEffect(() => {
+    storedPlayerRef.current = storedPlayer;
+  }, [storedPlayer]);
+
+  // Read stored player session from localStorage on client mount & detect organizer removals
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey);
@@ -81,9 +89,12 @@ export function PlayerJoinClient({
         if (stillInList) {
           setStoredPlayer(parsed);
         } else {
-          // If organizer deleted them or list changed, remove stale session
+          // If organizer removed them or list changed while away
           localStorage.removeItem(storageKey);
           setStoredPlayer(null);
+          if (!userInitiatedLeave.current) {
+            setRemovedNotice(parsed.nickname);
+          }
         }
       }
     } catch {
@@ -97,6 +108,32 @@ export function PlayerJoinClient({
 
     const channel = supabase
       .channel(`tournament_lobby_${tournament.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'players',
+          filter: `tournament_id=eq.${tournament.id}`,
+        },
+        (payload) => {
+          const deletedId = (payload.old as { id?: string })?.id;
+          // Check if the player removed by the organizer is ME
+          if (
+            !userInitiatedLeave.current &&
+            storedPlayerRef.current &&
+            storedPlayerRef.current.id === deletedId
+          ) {
+            const removedNickname = storedPlayerRef.current.nickname;
+            localStorage.removeItem(storageKey);
+            setStoredPlayer(null);
+            setRemovedNotice(removedNickname);
+          }
+          startTransition(() => {
+            router.refresh();
+          });
+        }
+      )
       .on(
         'postgres_changes',
         {
@@ -138,7 +175,7 @@ export function PlayerJoinClient({
       supabase.removeChannel(channel);
       clearInterval(pollInterval);
     };
-  }, [tournament.id, router]);
+  }, [tournament.id, storageKey, router]);
 
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
@@ -190,6 +227,7 @@ export function PlayerJoinClient({
   // Handle withdrawing from lobby
   const handleLeave = async () => {
     if (!storedPlayer) return;
+    userInitiatedLeave.current = true;
     setIsLeaving(true);
     try {
       await leaveTournamentAction(tournament.public_slug, storedPlayer.id);
@@ -419,6 +457,25 @@ export function PlayerJoinClient({
               </CardHeader>
 
               <CardContent className="p-6 pt-2">
+                {removedNotice && (
+                  <div className="p-3.5 mb-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <UserX className="w-4 h-4 shrink-0" />
+                      <span className="leading-relaxed">
+                        {t('removedByOrganizerDesc', { name: removedNotice })}
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setRemovedNotice(null)}
+                      className="h-7 text-xs px-2 text-destructive hover:bg-destructive/20 shrink-0 rounded-lg"
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                )}
                 {!isOpen ? (
                   <div className="p-6 rounded-xl border border-dashed border-border/70 bg-muted/20 text-center flex flex-col items-center gap-2">
                     <AlertCircle className="w-6 h-6 text-muted-foreground" />
@@ -557,6 +614,31 @@ export function PlayerJoinClient({
                   <span>{t('leaveLobby')}</span>
                 </>
               )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Informed When Removed by Organizer */}
+      <Dialog open={Boolean(removedNotice)} onOpenChange={(open) => !open && setRemovedNotice(null)}>
+        <DialogContent className="max-w-md w-full">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
+              <UserX className="w-5 h-5" />
+              {t('removedByOrganizerTitle')}
+            </DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+              {t('removedByOrganizerDesc', { name: removedNotice || '' })}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="mt-4">
+            <Button
+              type="button"
+              onClick={() => setRemovedNotice(null)}
+              className="rounded-xl text-xs w-full sm:w-auto px-5 font-semibold"
+            >
+              {t('dismissAndRejoin')}
             </Button>
           </DialogFooter>
         </DialogContent>
