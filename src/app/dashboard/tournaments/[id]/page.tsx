@@ -8,17 +8,15 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { TournamentQRCodeCard } from '@/components/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
+import { ManualPlayerManager } from '@/components/ManualPlayerManager';
 import { startTournamentAction } from '../actions';
 import { 
   ArrowLeft, 
   Tv, 
-  Users, 
   Play, 
   Target, 
   Layers, 
   Flame, 
-  CheckCircle2, 
-  Clock,
   Settings
 } from 'lucide-react';
 
@@ -281,53 +279,13 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               </CardContent>
             </Card>
 
-            {/* Players Waiting Lobby */}
-            <Card className="border border-border/70 bg-card/60 backdrop-blur-sm">
-              <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg font-bold flex items-center gap-2">
-                    <Users className="w-5 h-5 text-emerald-400" />
-                    <span>{t('waitingLobby')}</span>
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    {t('waitingLobbySubtitle')}
-                  </CardDescription>
-                </div>
-                <Badge variant="outline" className="font-mono text-xs px-2.5 py-0.5">
-                  {playersList.length} / {tournament.max_players}
-                </Badge>
-              </CardHeader>
-
-              <CardContent className="p-6 pt-0">
-                {playersList.length === 0 ? (
-                  <div className="p-8 border border-dashed border-border/70 rounded-xl bg-card/20 text-center flex flex-col items-center gap-2">
-                    <Clock className="w-8 h-8 text-muted-foreground/60" />
-                    <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-                      {t('noPlayersYet')}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {playersList.map((player, index) => (
-                      <div
-                        key={player.id}
-                        className="p-3 rounded-xl border border-border/60 bg-muted/20 flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center">
-                            #{index + 1}
-                          </div>
-                          <span className="font-semibold text-sm">
-                            {player.nickname}
-                          </span>
-                        </div>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+            {/* Players Waiting Lobby & Manual Management */}
+            <ManualPlayerManager
+              tournamentId={tournament.id}
+              players={playersList}
+              maxPlayers={tournament.max_players}
+              isOpen={isOpen}
+            />
           </div>
 
           {/* Right Column: Live QR Code & Poster Generator (5 cols) */}

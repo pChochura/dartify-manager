@@ -226,3 +226,183 @@ export async function updateTournamentAction(
 
   redirect(`/dashboard/tournaments/${tournamentId}`);
 }
+
+export async function addPlayerAction(tournamentId: string, nickname: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  const trimmed = nickname.trim();
+  if (trimmed.length < 2) {
+    return { error: 'Nickname must be at least 2 characters long.' };
+  }
+  if (trimmed.length > 30) {
+    return { error: 'Nickname cannot exceed 30 characters.' };
+  }
+
+  // Check tournament ownership & status
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, status, max_players, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  if (tournament.status !== 'open') {
+    return { error: 'Cannot add players to a tournament that is not open.' };
+  }
+
+  // Check existing players count
+  const { count } = await supabase
+    .from('players')
+    .select('id', { count: 'exact', head: true })
+    .eq('tournament_id', tournamentId);
+
+  if (count !== null && count >= tournament.max_players) {
+    return { error: `Player capacity (${tournament.max_players}) has been reached.` };
+  }
+
+  // Insert player
+  const { data: newPlayer, error: insertError } = await supabase
+    .from('players')
+    .insert({
+      tournament_id: tournamentId,
+      nickname: trimmed,
+      checked_in: true,
+      seed_number: (count || 0) + 1,
+    })
+    .select()
+    .single();
+
+  if (insertError) {
+    if (insertError.code === '23505') {
+      return { error: `Player with nickname "${trimmed}" is already registered in this tournament.` };
+    }
+    return { error: insertError.message };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true, player: newPlayer };
+}
+
+export async function bulkAddPlayersAction(tournamentId: string, rawText: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Split and sanitize nicknames
+  const names = rawText
+    .split(/[\n,;]+/)
+    .map((n) => n.trim())
+    .filter((n) => n.length >= 2);
+
+  if (names.length === 0) {
+    return { error: 'No valid nicknames found.' };
+  }
+
+  // Deduplicate within the input list
+  const uniqueNames: string[] = [];
+  const seen = new Set<string>();
+  for (const name of names) {
+    const lower = name.toLowerCase();
+    if (!seen.has(lower)) {
+      seen.add(lower);
+      uniqueNames.push(name);
+    }
+  }
+
+  // Check tournament ownership & status
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, status, max_players, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  if (tournament.status !== 'open') {
+    return { error: 'Cannot add players to a tournament that is not open.' };
+  }
+
+  // Check current count and existing nicknames
+  const { data: existingPlayers } = await supabase
+    .from('players')
+    .select('nickname')
+    .eq('tournament_id', tournamentId);
+
+  const existingCount = existingPlayers?.length || 0;
+  if (existingCount + uniqueNames.length > tournament.max_players) {
+    const availableSlots = tournament.max_players - existingCount;
+    return { error: `Cannot add ${uniqueNames.length} players. Only ${availableSlots} slot(s) remaining (max ${tournament.max_players}).` };
+  }
+
+  const existingNicknames = new Set(existingPlayers?.map((p) => p.nickname.toLowerCase()) || []);
+  const duplicates = uniqueNames.filter((name) => existingNicknames.has(name.toLowerCase()));
+  if (duplicates.length > 0) {
+    return { error: `The following nicknames are already registered: ${duplicates.join(', ')}` };
+  }
+
+  // Batch insert
+  const records = uniqueNames.map((name, index) => ({
+    tournament_id: tournamentId,
+    nickname: name,
+    checked_in: true,
+    seed_number: existingCount + index + 1,
+  }));
+
+  const { error: insertError } = await supabase.from('players').insert(records);
+  if (insertError) {
+    return { error: insertError.message };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true, count: records.length };
+}
+
+export async function removePlayerAction(tournamentId: string, playerId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Check tournament ownership & status
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, status, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  if (tournament.status !== 'open') {
+    return { error: 'Cannot remove players from an ongoing or completed tournament.' };
+  }
+
+  const { error: deleteError } = await supabase
+    .from('players')
+    .delete()
+    .eq('id', playerId)
+    .eq('tournament_id', tournamentId);
+
+  if (deleteError) {
+    return { error: deleteError.message };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
