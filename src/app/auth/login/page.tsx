@@ -64,52 +64,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-background relative overflow-hidden">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-gradient-to-b from-primary/10 to-transparent blur-3xl pointer-events-none" />
-
-      <Card className="w-full max-w-md border-border/80 bg-card/80 backdrop-blur-xl shadow-2xl">
-        <CardHeader className="gap-6 pb-2">
-          {/* Top Header with Switcher */}
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased">
+      <Card className="w-full max-w-md border border-border/80 bg-card/60 shadow-lg">
+        <CardHeader className="p-8 pb-4 gap-6">
           <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-primary via-rose-600 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
                 🎯
               </div>
-              <span className="font-extrabold text-lg tracking-tight">
+              <span className="font-bold text-lg tracking-tight">
                 {tCommon('appName')}
               </span>
             </Link>
             <LanguageSwitcher />
           </div>
 
-          <div>
+          <div className="flex flex-col gap-1.5">
             <CardTitle className="text-2xl font-bold tracking-tight">
               {t('signInTitle')}
             </CardTitle>
-            <CardDescription className="pt-1">
+            <CardDescription className="text-sm">
               {t('signInSubtitle')}
             </CardDescription>
           </div>
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-5 pt-4">
-          {/* Server Error Alert */}
+        <CardContent className="p-8 pt-2 flex flex-col gap-5">
           {serverError && (
-            <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-sm">
-              <AlertCircle className="w-5 h-5 shrink-0" />
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <p>{serverError}</p>
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {t('email')}
               </Label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   id="email"
                   type="email"
@@ -119,7 +113,7 @@ export default function LoginPage() {
                     if (emailError) setEmailError('');
                   }}
                   placeholder={t('emailPlaceholder')}
-                  className={`pl-9.5 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+                  className={`pl-10 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
                 />
               </div>
               {emailError && (
@@ -127,32 +121,32 @@ export default function LoginPage() {
               )}
             </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('password')}
                 </Label>
                 <Link
                   href="/auth/forgot-password"
-                  className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {t('forgotPassword')}
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="pl-9.5 pr-10"
+                  className="pl-10 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -161,9 +155,9 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              size="lg"
+              size="default"
               disabled={loading}
-              className="w-full mt-2 bg-gradient-to-r from-primary to-rose-600 hover:from-primary/90 hover:to-rose-500 font-semibold shadow-md shadow-primary/20 gap-2"
+              className="w-full mt-2 rounded-xl font-semibold gap-2 shadow-xs"
             >
               {loading ? (
                 <>
@@ -180,7 +174,7 @@ export default function LoginPage() {
           </form>
         </CardContent>
 
-        <CardFooter className="justify-center border-t border-border/50 bg-muted/20 py-4 text-xs text-muted-foreground">
+        <CardFooter className="p-8 pt-0 justify-center border-t border-border/40 py-5 text-xs text-muted-foreground">
           <span>
             {t('dontHaveAccount')}{' '}
             <Link
