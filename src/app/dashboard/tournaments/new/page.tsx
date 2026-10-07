@@ -94,9 +94,9 @@ export default function NewTournamentPage() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-8">
-        <Card className="border border-border/70 bg-card/60 backdrop-blur-sm shadow-xl">
+        <Card className="border border-border/70 bg-card/50 backdrop-blur-md shadow-xl rounded-3xl">
           <CardHeader className="p-8 pb-4 gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
               <Trophy className="w-6 h-6" />
             </div>
 
@@ -112,7 +112,7 @@ export default function NewTournamentPage() {
 
           <CardContent className="p-8 pt-2">
             {serverError && (
-              <div className="flex items-center gap-3 p-4 mb-6 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+              <div className="flex items-center gap-3 p-4 mb-6 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <p>{serverError}</p>
               </div>
@@ -121,7 +121,7 @@ export default function NewTournamentPage() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-8">
               {/* Tournament Name */}
               <div className="flex flex-col gap-2">
-                <Label htmlFor="name" className="text-sm font-semibold">
+                <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('nameLabel')} <span className="text-destructive">*</span>
                 </Label>
                 <Input
@@ -130,54 +130,40 @@ export default function NewTournamentPage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('namePlaceholder')}
                   required
-                  className="h-11 text-base rounded-xl"
+                  className="h-12 text-base rounded-2xl bg-background/60"
                   autoFocus
                 />
               </div>
 
               {/* Quick Venue Presets */}
-              <div className="flex flex-col gap-2.5 p-4 rounded-xl bg-muted/30 border border-border/50">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex flex-col gap-3 p-4.5 rounded-2xl bg-muted/20 border border-border/50">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   <span>{t('quickPresets')}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleApplyPreset(8, 2)}
-                    className={`rounded-lg text-xs ${maxPlayers === 8 && boardsCount === 2 ? 'border-primary text-primary bg-primary/5' : ''}`}
-                  >
-                    {t('presets.p8b2')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleApplyPreset(16, 2)}
-                    className={`rounded-lg text-xs ${maxPlayers === 16 && boardsCount === 2 ? 'border-primary text-primary bg-primary/5' : ''}`}
-                  >
-                    {t('presets.p16b2')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleApplyPreset(16, 4)}
-                    className={`rounded-lg text-xs ${maxPlayers === 16 && boardsCount === 4 ? 'border-primary text-primary bg-primary/5' : ''}`}
-                  >
-                    {t('presets.p16b4')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleApplyPreset(32, 4)}
-                    className={`rounded-lg text-xs ${maxPlayers === 32 && boardsCount === 4 ? 'border-primary text-primary bg-primary/5' : ''}`}
-                  >
-                    {t('presets.p32b4')}
-                  </Button>
+                  {[
+                    { p: 8, b: 2, label: t('presets.p8b2') },
+                    { p: 16, b: 2, label: t('presets.p16b2') },
+                    { p: 16, b: 4, label: t('presets.p16b4') },
+                    { p: 32, b: 4, label: t('presets.p32b4') },
+                  ].map((preset) => {
+                    const isActive = maxPlayers === preset.p && boardsCount === preset.b;
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => handleApplyPreset(preset.p, preset.b)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                          isActive
+                            ? 'border-primary bg-primary/15 text-primary shadow-xs'
+                            : 'border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hover:border-border'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

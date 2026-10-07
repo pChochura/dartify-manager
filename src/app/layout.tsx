@@ -52,7 +52,9 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} className={cn("dark", geistSans.variable, geistMono.variable)}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-rose-500/20 selection:text-rose-300">
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-rose-500/20 selection:text-rose-300 relative">
+        {/* Subtle ambient lighting for depth and atmospheric sports vibe */}
+        <div className="fixed inset-0 pointer-events-none -z-10 bg-[radial-gradient(ellipse_80%_40%_at_50%_-15%,rgba(244,42,90,0.08),rgba(255,255,255,0))]" />
         <NextIntlClientProvider messages={messages} locale={locale}>
           {children}
         </NextIntlClientProvider>

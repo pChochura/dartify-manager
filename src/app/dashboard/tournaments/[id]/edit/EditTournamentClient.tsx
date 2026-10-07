@@ -99,9 +99,9 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   };
 
   return (
-    <Card className="border border-border/70 bg-card/60 backdrop-blur-sm shadow-xl">
+    <Card className="border border-border/70 bg-card/50 backdrop-blur-md shadow-xl rounded-3xl">
       <CardHeader className="p-8 pb-4 gap-4">
-        <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
           <Settings className="w-6 h-6" />
         </div>
 
@@ -117,7 +117,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
 
       <CardContent className="p-8 pt-2">
         {serverError && (
-          <div className="flex items-center gap-3 p-4 mb-6 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+          <div className="flex items-center gap-3 p-4 mb-6 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <p>{serverError}</p>
           </div>
@@ -126,7 +126,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
           {/* Tournament Name */}
           <div className="flex flex-col gap-2">
-            <Label htmlFor="name" className="text-sm font-semibold">
+            <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('nameLabel')} <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -135,7 +135,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
               onChange={(e) => setName(e.target.value)}
               placeholder={t('namePlaceholder')}
               required
-              className="h-11 text-base rounded-xl"
+              className="h-12 text-base rounded-2xl bg-background/60"
               autoFocus
             />
           </div>

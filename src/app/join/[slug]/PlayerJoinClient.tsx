@@ -284,14 +284,14 @@ export function PlayerJoinClient({
         {storedPlayer ? (
           <div className="flex flex-col gap-6">
             {/* Joined Confirmation Card */}
-            <Card className="border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 via-card/80 to-card/60 backdrop-blur-sm shadow-lg">
-              <CardHeader className="p-6 text-center flex flex-col items-center gap-3">
+            <Card className="border border-emerald-500/30 bg-gradient-to-b from-emerald-500/10 via-card/80 to-card/60 backdrop-blur-md shadow-lg rounded-3xl overflow-hidden">
+              <CardHeader className="p-7 text-center flex flex-col items-center gap-3">
                 <div className="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-inner">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <Badge variant="outline" className="w-fit mx-auto font-mono text-xs border-emerald-500/40 text-emerald-400 bg-emerald-500/10">
+                  <Badge variant="outline" className="w-fit mx-auto font-mono text-xs border-emerald-500/40 text-emerald-400 bg-emerald-500/10 rounded-lg">
                     {t('seedBadge', { seed: storedPlayer.seed_number || 1 })}
                   </Badge>
                   <CardTitle className="text-2xl font-black tracking-tight mt-1">
@@ -303,17 +303,17 @@ export function PlayerJoinClient({
                 </div>
               </CardHeader>
 
-              <CardContent className="p-6 pt-0 flex flex-col gap-4">
+              <CardContent className="p-7 pt-0 flex flex-col gap-4">
                 {/* Status Notice Banner */}
                 {isInProgress ? (
-                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center gap-3">
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center gap-3">
                     <Radio className="w-5 h-5 shrink-0 animate-pulse text-amber-400" />
                     <p className="text-xs font-semibold leading-relaxed">
                       {t('tournamentStartedNotice')}
                     </p>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-muted/40 border border-border/70 flex items-center gap-3">
+                  <div className="p-4 rounded-2xl bg-muted/30 border border-border/60 flex items-center gap-3">
                     <Clock className="w-5 h-5 shrink-0 text-muted-foreground animate-spin-slow" />
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {t('waitingForHost')}
@@ -323,19 +323,19 @@ export function PlayerJoinClient({
 
                 {/* Tournament Quick Specs */}
                 <div className="grid grid-cols-3 gap-2.5 pt-1">
-                  <div className="p-2.5 rounded-xl bg-muted/20 border border-border/50 text-center flex flex-col items-center gap-0.5">
+                  <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
                     <Target className="w-3.5 h-3.5 text-primary mb-0.5" />
                     <span className="text-[10px] text-muted-foreground">{t('gameMode')}</span>
                     <span className="text-xs font-bold truncate max-w-full">{getModeLabel(tournament.game_mode)}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-muted/20 border border-border/50 text-center flex flex-col items-center gap-0.5">
+                  <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
                     <Flame className="w-3.5 h-3.5 text-amber-500 mb-0.5" />
                     <span className="text-[10px] text-muted-foreground">{tTourn('matchLength')}</span>
                     <span className="text-xs font-bold">{t('matchLength', { count: tournament.legs_to_win })}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-muted/20 border border-border/50 text-center flex flex-col items-center gap-0.5">
+                  <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
                     <Tv className="w-3.5 h-3.5 text-sky-400 mb-0.5" />
                     <span className="text-[10px] text-muted-foreground">{tTourn('boardsListTitle', { count: '' }).replace(/[()]/g, '')}</span>
                     <span className="text-xs font-bold">{t('boards', { count: tournament.boards_count })}</span>
@@ -359,15 +359,15 @@ export function PlayerJoinClient({
             </Card>
 
             {/* Live Players in Lobby Roster */}
-            <Card className="border border-border/70 bg-card/60 backdrop-blur-sm">
-              <CardHeader className="p-5 pb-3 flex flex-row items-center justify-between">
+            <Card className="border border-border/70 bg-card/50 backdrop-blur-md rounded-3xl shadow-md overflow-hidden">
+              <CardHeader className="p-6 pb-3 flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="text-sm font-bold flex items-center gap-2">
                     <Users className="w-4 h-4 text-emerald-400" />
                     <span>{t('otherPlayers')}</span>
                   </CardTitle>
                 </div>
-                <Badge variant="outline" className="font-mono text-xs">
+                <Badge variant="outline" className="font-mono text-xs rounded-lg border-border/70">
                   {players.length} / {tournament.max_players}
                 </Badge>
               </CardHeader>
@@ -409,8 +409,8 @@ export function PlayerJoinClient({
           /* VIEW 2: REGISTRATION CHECK-IN SCREEN */
           <div className="flex flex-col gap-6">
             {/* Tournament Header Summary */}
-            <div className="flex flex-col gap-2 text-center p-6 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-sm">
-              <span className="text-xs uppercase tracking-widest text-primary font-bold">
+            <div className="flex flex-col gap-2 text-center p-7 rounded-3xl border border-border/70 bg-card/50 backdrop-blur-md shadow-lg">
+              <span className="text-[11px] uppercase tracking-widest text-primary font-extrabold">
                 {t('pubTournament')}
               </span>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
@@ -418,21 +418,21 @@ export function PlayerJoinClient({
               </h1>
 
               <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
-                <Badge variant="outline" className="text-xs font-medium">
+                <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
                   {getModeLabel(tournament.game_mode)}
                 </Badge>
-                <Badge variant="outline" className="text-xs font-medium">
+                <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
                   {t('matchLength', { count: tournament.legs_to_win })}
                 </Badge>
-                <Badge variant="outline" className="text-xs font-medium">
+                <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
                   {t('boards', { count: tournament.boards_count })}
                 </Badge>
               </div>
             </div>
 
             {/* Check-In Card */}
-            <Card className="border border-border/70 bg-card/60 backdrop-blur-sm shadow-xl">
-              <CardHeader className="p-6 pb-4">
+            <Card className="border border-border/70 bg-card/50 backdrop-blur-md shadow-xl rounded-3xl">
+              <CardHeader className="p-7 pb-4">
                 <div className="flex items-center justify-between mb-1">
                   <CardTitle className="text-lg font-bold flex items-center gap-2">
                     <UserPlus className="w-5 h-5 text-primary" />
@@ -440,10 +440,10 @@ export function PlayerJoinClient({
                   </CardTitle>
                   <Badge 
                     variant="outline" 
-                    className={`font-mono text-xs px-2.5 py-0.5 ${
+                    className={`font-mono text-xs px-2.5 py-0.5 rounded-lg ${
                       isCapacityFull 
                         ? 'border-amber-500/30 text-amber-400 bg-amber-500/10' 
-                        : 'border-border/70'
+                        : 'border-border/70 bg-muted/20'
                     }`}
                   >
                     {players.length} / {tournament.max_players}

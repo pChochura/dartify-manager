@@ -186,11 +186,11 @@ export function TournamentBracket({
               <div key={currentRound} className="flex flex-col w-[260px] sm:w-[280px]">
                 {/* Round Header */}
                 <div className="mb-4 pb-2 border-b border-border/60 flex items-center justify-between">
-                  <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
+                  <span className="font-extrabold text-xs uppercase tracking-wider text-muted-foreground">
                     {roundTitle}
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono">
-                    {roundMatches.length} {roundMatches.length === 1 ? 'mecz' : 'mecze'}
+                  <Badge variant="outline" className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border-border/60">
+                    {roundMatches.length}
                   </Badge>
                 </div>
 

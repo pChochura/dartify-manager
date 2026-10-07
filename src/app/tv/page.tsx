@@ -44,18 +44,18 @@ export default async function TVHubPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col justify-between overflow-x-hidden select-none font-sans">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-between overflow-x-hidden select-none font-sans antialiased">
       {/* Top Header */}
-      <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-6 py-4 flex items-center justify-between gap-4 sticky top-0 z-30">
+      <header className="border-b border-border/70 bg-card/80 backdrop-blur-md px-6 py-4 flex items-center justify-between gap-4 sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shadow-sm shadow-primary/20">
+          <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
             <Tv className="w-5 h-5 text-sky-400" />
           </div>
           <div>
             <h1 className="text-sm font-black tracking-widest text-primary uppercase leading-tight">
               DARTIFY TV
             </h1>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-muted-foreground font-medium">
               {t('liveScoreboard')}
             </p>
           </div>
@@ -63,10 +63,10 @@ export default async function TVHubPage() {
 
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
-          <Button asChild variant="outline" size="sm" className="rounded-xl border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300">
+          <Button asChild variant="outline" size="sm" className="rounded-xl border-border/70 hover:bg-muted/40">
             <Link href="/dashboard" className="flex items-center gap-2">
-              <LayoutDashboard className="w-4 h-4 text-slate-400" />
-              <span className="hidden sm:inline">{t('backToDashboard')}</span>
+              <LayoutDashboard className="w-4 h-4 text-muted-foreground" />
+              <span className="hidden sm:inline text-xs">{t('backToDashboard')}</span>
             </Link>
           </Button>
         </div>
@@ -75,12 +75,12 @@ export default async function TVHubPage() {
       {/* Main Content Area */}
       <main className="max-w-6xl w-full mx-auto px-6 py-10 flex-1 flex flex-col gap-8">
         {/* Hero banner */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-800/60">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-border/60">
           <div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
               {t('hubTitle')}
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base mt-1.5 max-w-xl">
+            <p className="text-muted-foreground text-sm sm:text-base mt-1.5 max-w-xl">
               {t('hubSubtitle')}
             </p>
           </div>
@@ -92,22 +92,22 @@ export default async function TVHubPage() {
         </div>
 
         {/* Tournament Cards Grid */}
-        <section className="flex flex-col gap-4">
+        <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="text-lg font-bold flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-400" />
               <span>{t('activeTournaments')}</span>
             </h3>
           </div>
 
           {sortedTournaments.length === 0 ? (
-            <div className="rounded-3xl border border-slate-800/80 bg-slate-950/60 p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 mb-4">
+            <div className="rounded-3xl border border-dashed border-border/70 bg-card/20 p-14 text-center flex flex-col items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-muted/40 border border-border/70 flex items-center justify-center text-muted-foreground mb-4">
                 <Tv className="w-8 h-8" />
               </div>
-              <h4 className="text-lg font-bold text-white mb-1.5">{t('noActiveTournaments')}</h4>
-              <p className="text-slate-400 text-sm max-w-md mb-6">{t('noActiveTournamentsDesc')}</p>
-              <Button asChild className="rounded-xl">
+              <h4 className="text-lg font-bold mb-1.5">{t('noActiveTournaments')}</h4>
+              <p className="text-muted-foreground text-sm max-w-md mb-6">{t('noActiveTournamentsDesc')}</p>
+              <Button asChild className="rounded-xl px-5 font-bold shadow-md shadow-primary/20">
                 <Link href="/dashboard/tournaments/new">
                   {tTourn('createNewTitle')}
                 </Link>
@@ -122,21 +122,21 @@ export default async function TVHubPage() {
                 return (
                   <Card
                     key={tournament.id}
-                    className="flex flex-col justify-between border-slate-800/80 bg-slate-950/60 hover:bg-slate-900/60 hover:border-slate-700/80 transition-all shadow-lg rounded-2xl group overflow-hidden"
+                    className="flex flex-col justify-between border-border/70 bg-card/50 hover:bg-card/80 hover:border-primary/40 transition-all shadow-sm rounded-3xl group overflow-hidden"
                   >
-                    <CardHeader className="p-5 pb-3">
+                    <CardHeader className="p-6 pb-3">
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span
                           className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1.5 ${
                             tournament.status === 'in_progress'
-                              ? 'bg-rose-500/15 border-rose-500/40 text-rose-400'
+                              ? 'bg-amber-500/10 border-amber-500/25 text-amber-400'
                               : tournament.status === 'completed'
-                              ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                              : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                              ? 'bg-muted border-border/60 text-muted-foreground'
+                              : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
                           }`}
                         >
                           {tournament.status === 'in_progress' && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
                           )}
                           {tournament.status === 'in_progress'
                             ? t('status.in_progress')
@@ -145,38 +145,38 @@ export default async function TVHubPage() {
                             : t('status.open')}
                         </span>
 
-                        <span className="text-[11px] font-mono text-slate-500 truncate max-w-[120px]">
+                        <span className="text-[11px] font-mono text-muted-foreground truncate max-w-[120px] bg-muted/30 px-2 py-0.5 rounded-md border border-border/40">
                           /{targetSlug}
                         </span>
                       </div>
 
-                      <CardTitle className="text-lg font-bold text-white group-hover:text-primary transition-colors line-clamp-1">
+                      <CardTitle className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {tournament.name}
                       </CardTitle>
 
-                      <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-800/60 text-xs text-slate-300">
-                        <Badge variant="outline" className="border-slate-800 bg-slate-900/90 text-slate-300 font-normal py-0.5 px-2">
-                          <Target className="w-3 h-3 text-sky-400 mr-1.5" />
+                      <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-border/40 text-xs text-muted-foreground">
+                        <Badge variant="outline" className="border-border/60 bg-muted/20 font-normal py-0.5 px-2 rounded-lg">
+                          <Target className="w-3 h-3 text-primary mr-1.5" />
                           {tournament.game_mode}
                         </Badge>
-                        <Badge variant="outline" className="border-slate-800 bg-slate-900/90 text-slate-300 font-normal py-0.5 px-2">
+                        <Badge variant="outline" className="border-border/60 bg-muted/20 font-normal py-0.5 px-2 rounded-lg">
                           <Layers className="w-3 h-3 text-amber-400 mr-1.5" />
                           {t('boardsCount', { count: tournament.boards_count })}
                         </Badge>
-                        <Badge variant="outline" className="border-slate-800 bg-slate-900/90 text-slate-300 font-normal py-0.5 px-2">
+                        <Badge variant="outline" className="border-border/60 bg-muted/20 font-normal py-0.5 px-2 rounded-lg">
                           <Users className="w-3 h-3 text-emerald-400 mr-1.5" />
                           {t('playersCount', { count: playerCount })}
                         </Badge>
                       </div>
                     </CardHeader>
 
-                    <CardFooter className="p-5 pt-3">
+                    <CardFooter className="p-6 pt-2">
                       <Button
                         asChild
                         className={`w-full rounded-xl font-bold transition-all shadow-md ${
                           tournament.status === 'in_progress'
                             ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-primary/20'
-                            : 'bg-slate-800 hover:bg-slate-700 text-white'
+                            : 'bg-muted/80 hover:bg-muted text-foreground'
                         }`}
                       >
                         <Link href={`/tv/${targetSlug}`} className="flex items-center justify-center gap-2">

@@ -120,8 +120,8 @@ export function TVScoreboardClient({
               ) {
                 const winPlayer = players.find((p) => p.id === updated.winner_id);
                 setCelebration({
-                  title: winPlayer ? winPlayer.nickname : 'Mecz Zakończony',
-                  subtitle: `Mecz #${updated.match_order}`,
+                  title: winPlayer ? winPlayer.nickname : t('tournamentFinished'),
+                  subtitle: t('match', { order: updated.match_order }),
                 });
                 setTimeout(() => setCelebration(null), 6000);
               }
@@ -207,7 +207,7 @@ export function TVScoreboardClient({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [tournament.id, players]);
+  }, [tournament.id, players, t]);
 
   // Auto-rotate views timer (every 22 seconds)
   useEffect(() => {
@@ -511,7 +511,7 @@ export function TVScoreboardClient({
                     ))}
                     {players.length > 15 && (
                       <div className="p-2.5 rounded-xl bg-slate-900/40 border border-dashed border-slate-800 flex items-center justify-center text-xs text-slate-400 font-medium">
-                        +{players.length - 15} więcej...
+                        +{players.length - 15}
                       </div>
                     )}
                   </div>
@@ -910,7 +910,7 @@ export function TVScoreboardClient({
                 {t('champion')}
               </span>
               <h2 className="text-4xl sm:text-6xl font-black text-white tracking-tight">
-                {championPlayer ? championPlayer.nickname : 'Mistrz Turnieju'}
+                {championPlayer ? championPlayer.nickname : t('champion')}
               </h2>
               <p className="text-slate-400 text-sm max-w-md mx-auto">
                 {t('tournamentFinished')} • {tournament.name}

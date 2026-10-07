@@ -172,30 +172,14 @@ export function TournamentStatusControls({
           </div>
         )}
 
-        {/* Delete Tournament Action (Always available to organizer) */}
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => {
-            setActionError(null);
-            setShowDeleteDialog(true);
-          }}
-          title={t('deleteTournament')}
-          className="rounded-xl px-3.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/30 border-border/80 transition-colors"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span className="hidden sm:inline text-xs ml-1.5 font-medium">{t('deleteTournament')}</span>
-        </Button>
-
         {/* When Status is OPEN: Edit Settings & Start Tournament */}
         {isOpen && (
           <>
             <Button
               asChild
               variant="outline"
-              size="lg"
-              className="rounded-xl px-4 sm:px-5 font-semibold gap-2 border-border/80"
+              size="default"
+              className="rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm"
             >
               <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
                 <Settings className="w-4 h-4 text-muted-foreground" />
@@ -205,14 +189,14 @@ export function TournamentStatusControls({
 
             <Button
               type="button"
-              size="lg"
+              size="default"
               onClick={() => {
                 setActionError(null);
                 setShowStartDialog(true);
               }}
               disabled={isStarting || localPlayerCount < 2}
               title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
-              className="rounded-xl px-5 sm:px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
+              className="rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{t('startTournament')}</span>
@@ -225,12 +209,12 @@ export function TournamentStatusControls({
           <Button
             type="button"
             variant="outline"
-            size="lg"
+            size="default"
             onClick={() => {
               setActionError(null);
               setShowResetDialog(true);
             }}
-            className="rounded-xl px-4 sm:px-5 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors"
+            className="rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('cancelStartedTournament')}</span>
@@ -242,17 +226,32 @@ export function TournamentStatusControls({
           <Button
             type="button"
             variant="outline"
-            size="lg"
+            size="default"
             onClick={() => {
               setActionError(null);
               setShowResetDialog(true);
             }}
-            className="rounded-xl px-4 sm:px-5 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground"
+            className="rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('reopenSetup')}</span>
           </Button>
         )}
+
+        {/* Delete Tournament Action (Discreet but accessible) */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() => {
+            setActionError(null);
+            setShowDeleteDialog(true);
+          }}
+          title={t('deleteTournament')}
+          className="rounded-xl w-10 h-10 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors"
+        >
+          <Trash2 className="w-4 h-4" />
+        </Button>
       </div>
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}

@@ -279,15 +279,15 @@ export function ManualPlayerManager({
   );
 
   return (
-    <Card className="border border-border/70 bg-card/60 backdrop-blur-sm shadow-sm">
+    <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
       <CardHeader className="p-6 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
+            <CardTitle className="text-base font-bold flex items-center gap-2">
               <Users className="w-5 h-5 text-emerald-400" />
               <span>{t('waitingLobby')}</span>
             </CardTitle>
-            <CardDescription className="text-xs mt-1">
+            <CardDescription className="text-xs mt-0.5">
               {t('waitingLobbySubtitle')}
             </CardDescription>
           </div>
@@ -295,7 +295,7 @@ export function ManualPlayerManager({
           <div className="flex items-center gap-2 flex-wrap">
             <Badge 
               variant="outline" 
-              className={`font-mono text-xs px-2.5 py-1 ${
+              className={`font-mono text-xs px-2.5 py-1 rounded-lg ${
                 isFull 
                   ? 'border-amber-500/30 text-amber-400 bg-amber-500/10' 
                   : 'border-border/70 bg-muted/30'

@@ -21,15 +21,15 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-border/80 bg-background/60 p-1 shadow-xs backdrop-blur-sm">
-      <Globe className="h-3.5 w-3.5 text-muted-foreground ml-1.5 mr-0.5" />
+    <div className="inline-flex items-center gap-0.5 rounded-xl border border-border/70 bg-card/40 p-0.5 shadow-sm backdrop-blur-sm">
+      <Globe className="h-3 w-3 text-muted-foreground/70 ml-1.5 mr-0.5" />
       <button
         type="button"
         disabled={isPending}
         onClick={() => switchLanguage('en')}
-        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+        className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${
           currentLocale === 'en'
-            ? 'bg-secondary text-foreground shadow-xs'
+            ? 'bg-primary/15 text-primary border border-primary/30 shadow-xs'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
@@ -39,9 +39,9 @@ export function LanguageSwitcher() {
         type="button"
         disabled={isPending}
         onClick={() => switchLanguage('pl')}
-        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+        className={`px-2 py-1 rounded-lg text-[11px] font-semibold transition-all ${
           currentLocale === 'pl'
-            ? 'bg-secondary text-foreground shadow-xs'
+            ? 'bg-primary/15 text-primary border border-primary/30 shadow-xs'
             : 'text-muted-foreground hover:text-foreground'
         }`}
       >
