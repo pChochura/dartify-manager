@@ -3,6 +3,14 @@ import { redirect } from 'next/navigation';
 import { signOutAction } from '@/app/auth/actions';
 import { getTranslations } from 'next-intl/server';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Card, 
+  CardHeader, 
+  CardTitle, 
+  CardFooter 
+} from '@/components/ui/card';
 import Link from 'next/link';
 import { 
   Trophy, 
@@ -10,9 +18,9 @@ import {
   Plus, 
   Tv, 
   Users, 
-  Calendar, 
   ShieldCheck, 
-  Layers 
+  Layers,
+  Target
 } from 'lucide-react';
 
 export default async function DashboardPage() {
@@ -41,44 +49,46 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false });
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col font-[family-name:var(--font-geist-sans)]">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       {/* Top Navbar */}
-      <header className="border-b border-zinc-800/80 bg-zinc-900/40 backdrop-blur sticky top-0 z-40 px-6 py-4 flex items-center justify-between">
+      <header className="border-b border-border/80 bg-background/80 backdrop-blur-md sticky top-0 z-40 px-6 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg shadow-rose-950/50">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary via-rose-600 to-amber-600 flex items-center justify-center font-bold text-white shadow-lg shadow-primary/20">
               🎯
             </div>
-            <span className="font-extrabold text-lg tracking-tight text-zinc-100">
+            <span className="font-extrabold text-lg tracking-tight">
               Dartify
             </span>
           </Link>
-          <span className="text-zinc-600">/</span>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700/60">
+          <span className="text-muted-foreground/40">/</span>
+          <Badge variant="outline" className="font-medium">
             {tNav('organizerConsole')}
-          </span>
+          </Badge>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <LanguageSwitcher />
 
           <div className="hidden sm:flex flex-col text-right">
-            <span className="text-xs font-semibold text-zinc-200">
+            <span className="text-xs font-semibold">
               {profile?.full_name || 'Organizer'}
             </span>
-            <span className="text-[11px] text-zinc-500 font-mono">
+            <span className="text-[11px] text-muted-foreground font-mono">
               {user.email}
             </span>
           </div>
 
           <form action={signOutAction}>
-            <button
+            <Button
               type="submit"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-rose-400 text-xs font-medium transition-colors"
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-muted-foreground hover:text-destructive"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{tNav('signOut')}</span>
-            </button>
+            </Button>
           </form>
         </div>
       </header>
@@ -86,119 +96,120 @@ export default async function DashboardPage() {
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-8">
         {/* Welcome & Overview Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 rounded-3xl bg-gradient-to-br from-zinc-900 via-zinc-900/60 to-zinc-950 border border-zinc-800/80">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-rose-400">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              {t('activeSession')}
+        <Card className="border border-border/80 bg-gradient-to-br from-card via-card/70 to-background p-6 shadow-sm overflow-hidden relative">
+          <div className="absolute right-0 top-0 w-80 h-80 bg-primary/5 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
+            <div className="flex flex-col gap-2">
+              <Badge variant="secondary" className="w-fit gap-1.5 text-primary border border-primary/20 bg-primary/10 font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                {t('activeSession')}
+              </Badge>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                {t('welcome')}, {profile?.full_name || user.email?.split('@')[0]}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {t('subtitle')}
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-100">
-              {t('welcome')}, {profile?.full_name || user.email?.split('@')[0]}
-            </h1>
-            <p className="text-sm text-zinc-400">
-              {t('subtitle')}
-            </p>
-          </div>
 
-          <Link
-            href="/dashboard/tournaments/new"
-            className="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-semibold text-xs shadow-lg shadow-rose-950/50 transition-all"
-          >
-            <Plus className="w-4 h-4" />
-            {t('createTournament')}
-          </Link>
-        </div>
+            <Button asChild size="lg" className="bg-gradient-to-r from-primary to-rose-600 hover:from-primary/90 hover:to-rose-500 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0">
+              <Link href="/dashboard/tournaments/new">
+                <Plus className="w-4 h-4" />
+                {t('createTournament')}
+              </Link>
+            </Button>
+          </div>
+        </Card>
 
         {/* Tournaments List / Empty State */}
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-zinc-100 flex items-center gap-2">
+            <h2 className="text-lg font-bold flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-400" />
               {t('yourTournaments')}
             </h2>
-            <span className="text-xs text-zinc-500">
+            <Badge variant="outline" className="font-mono text-xs">
               {tournaments?.length || 0} {t('total')}
-            </span>
+            </Badge>
           </div>
 
           {!tournaments || tournaments.length === 0 ? (
             /* Empty State */
-            <div className="p-12 rounded-3xl bg-zinc-900/40 border border-dashed border-zinc-800 flex flex-col items-center text-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500">
+            <Card className="p-12 border-dashed border-border/80 bg-card/30 flex flex-col items-center text-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-muted/60 border border-border flex items-center justify-center text-muted-foreground">
                 <Layers className="w-6 h-6" />
               </div>
               <div className="flex flex-col gap-1 max-w-sm">
-                <h3 className="text-base font-bold text-zinc-200">
+                <h3 className="text-base font-bold">
                   {t('noTournamentsTitle')}
                 </h3>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-muted-foreground">
                   {t('noTournamentsDesc')}
                 </p>
               </div>
-              <Link
-                href="/dashboard/tournaments/new"
-                className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                {t('createFirst')}
-              </Link>
-            </div>
+              <Button asChild variant="secondary" className="mt-2 gap-2">
+                <Link href="/dashboard/tournaments/new">
+                  <Plus className="w-3.5 h-3.5" />
+                  {t('createFirst')}
+                </Link>
+              </Button>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {tournaments.map((tournament) => (
-                <div
+                <Card
                   key={tournament.id}
-                  className="p-5 rounded-2xl bg-zinc-900/60 border border-zinc-800/80 hover:border-zinc-700 transition-all flex flex-col justify-between gap-4"
+                  className="border border-border/80 bg-card/60 hover:bg-card hover:border-border transition-all flex flex-col justify-between shadow-xs overflow-hidden"
                 >
-                  <div className="flex flex-col gap-2">
+                  <CardHeader className="pb-3 gap-2">
                     <div className="flex items-center justify-between">
-                      <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full border ${
-                        tournament.status === 'open'
-                          ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                          : tournament.status === 'in_progress'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          : 'bg-zinc-800 text-zinc-400 border-zinc-700'
-                      }`}>
+                      <Badge
+                        variant={tournament.status === 'open' ? 'default' : 'secondary'}
+                        className={`text-[10px] uppercase font-bold tracking-wider ${
+                          tournament.status === 'open'
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                            : tournament.status === 'in_progress'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                            : ''
+                        }`}
+                      >
                         {tournament.status.replace('_', ' ')}
-                      </span>
-                      <span className="text-xs text-zinc-500 font-mono">
+                      </Badge>
+                      <span className="text-xs text-muted-foreground font-mono">
                         {tournament.boards_count} {t('boards')}
                       </span>
                     </div>
 
-                    <h4 className="text-base font-bold text-zinc-100">
+                    <CardTitle className="text-base font-bold line-clamp-1">
                       {tournament.name}
-                    </h4>
+                    </CardTitle>
 
-                    <div className="flex items-center gap-4 text-xs text-zinc-400 pt-1">
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground pt-1">
                       <span className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-zinc-500" />
+                        <Users className="w-3.5 h-3.5" />
                         {t('max')} {tournament.max_players}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                        <Target className="w-3.5 h-3.5" />
                         {tournament.game_mode}
                       </span>
                     </div>
-                  </div>
+                  </CardHeader>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-zinc-800/60">
-                    <Link
-                      href={`/dashboard/tournaments/${tournament.id}`}
-                      className="flex-1 text-center py-2 px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition-colors"
-                    >
-                      {t('manageBracket')}
-                    </Link>
-                    <Link
-                      href={`/tv/${tournament.id}`}
-                      target="_blank"
-                      className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-cyan-400 transition-colors"
-                      title="Open Live TV View"
-                    >
-                      <Tv className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
+                  <CardFooter className="flex items-center gap-2 border-t border-border/50 bg-muted/20 py-3 px-6">
+                    <Button asChild size="sm" variant="secondary" className="flex-1 font-semibold text-xs">
+                      <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                        {t('manageBracket')}
+                      </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline" className="px-2.5" title="Open Live TV View">
+                      <Link href={`/tv/${tournament.id}`} target="_blank">
+                        <Tv className="w-4 h-4 text-cyan-400" />
+                      </Link>
+                    </Button>
+                  </CardFooter>
+                </Card>
               ))}
             </div>
           )}

@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Globe } from 'lucide-react';
 import { useTransition } from 'react';
+import { Button } from '@/components/ui/button';
 
 export function LanguageSwitcher() {
   const currentLocale = useLocale();
@@ -22,32 +23,32 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl p-1 text-xs">
-      <Globe className="w-3.5 h-3.5 text-zinc-500 ml-1.5 mr-0.5" />
-      <button
+    <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-card/60 p-1 shadow-sm backdrop-blur">
+      <Globe className="h-3.5 w-3.5 text-muted-foreground ml-1.5 mr-0.5" />
+      <Button
         type="button"
+        size="xs"
+        variant={currentLocale === 'en' ? 'secondary' : 'ghost'}
         disabled={isPending}
         onClick={() => switchLanguage('en')}
-        className={`px-2 py-1 rounded-lg font-semibold transition-all ${
-          currentLocale === 'en'
-            ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-            : 'text-zinc-500 hover:text-zinc-300'
+        className={`font-semibold ${
+          currentLocale === 'en' ? 'bg-secondary text-secondary-foreground shadow-xs' : 'text-muted-foreground'
         }`}
       >
         EN
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
+        size="xs"
+        variant={currentLocale === 'pl' ? 'secondary' : 'ghost'}
         disabled={isPending}
         onClick={() => switchLanguage('pl')}
-        className={`px-2 py-1 rounded-lg font-semibold transition-all ${
-          currentLocale === 'pl'
-            ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-            : 'text-zinc-500 hover:text-zinc-300'
+        className={`font-semibold ${
+          currentLocale === 'pl' ? 'bg-secondary text-secondary-foreground shadow-xs' : 'text-muted-foreground'
         }`}
       >
         PL
-      </button>
+      </Button>
     </div>
   );
 }
