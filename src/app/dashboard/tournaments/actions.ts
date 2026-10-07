@@ -406,3 +406,92 @@ export async function removePlayerAction(tournamentId: string, playerId: string)
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   return { success: true };
 }
+
+export async function resetTournamentAction(tournamentId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Check tournament ownership
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, status, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  // Reset tournament status back to open
+  const { error: updateError } = await supabase
+    .from('tournaments')
+    .update({ 
+      status: 'open',
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id);
+
+  if (updateError) {
+    return { error: updateError.message };
+  }
+
+  // Clear any existing matches
+  await supabase
+    .from('matches')
+    .delete()
+    .eq('tournament_id', tournamentId);
+
+  // Reset boards back to idle
+  await supabase
+    .from('boards')
+    .update({ 
+      status: 'idle',
+      current_match_id: null,
+      updated_at: new Date().toISOString()
+    })
+    .eq('tournament_id', tournamentId);
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function deleteTournamentAction(tournamentId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Check tournament ownership
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+
+  // Delete tournament (cascades to players, boards, matches, ads)
+  const { error: deleteError } = await supabase
+    .from('tournaments')
+    .delete()
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id);
+
+  if (deleteError) {
+    return { error: deleteError.message };
+  }
+
+  revalidatePath('/dashboard');
+  redirect('/dashboard');
+}
+

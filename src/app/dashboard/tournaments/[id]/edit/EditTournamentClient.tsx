@@ -2,12 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { updateTournamentAction } from '../../actions';
+import { updateTournamentAction, deleteTournamentAction } from '../../actions';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { BracketPreview } from '@/components/BracketPreview';
 import { 
   Settings, 
@@ -16,7 +24,8 @@ import {
   Users, 
   Flame, 
   Loader2, 
-  AlertCircle
+  AlertCircle,
+  Trash2
 } from 'lucide-react';
 import type { Database } from '@/types/database';
 
@@ -39,6 +48,22 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
 
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setServerError('');
+    setIsDeleting(true);
+    try {
+      await deleteTournamentAction(tournament.id);
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
+        return;
+      }
+      setServerError('Failed to delete tournament.');
+      setIsDeleting(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -226,38 +251,99 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
           <BracketPreview playerCount={maxPlayers} />
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/50">
             <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto rounded-xl px-6"
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDeleteDialog(true)}
+              className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl w-full sm:w-auto"
             >
-              <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                {tCommon('cancel')}
-              </Link>
+              <Trash2 className="w-4 h-4" />
+              <span>{t('deleteTournament')}</span>
             </Button>
 
-            <Button
-              type="submit"
-              size="lg"
-              disabled={submitting}
-              className="w-full sm:w-auto rounded-xl px-8 font-semibold shadow-md shadow-primary/20 gap-2"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t('saving')}
-                </>
-              ) : (
-                <>
-                  <Settings className="w-4 h-4" />
-                  {t('saveChanges')}
-                </>
-              )}
-            </Button>
+            <div className="flex items-center gap-3 w-full sm:w-auto">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="flex-1 sm:flex-none rounded-xl px-6"
+              >
+                <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                  {tCommon('cancel')}
+                </Link>
+              </Button>
+
+              <Button
+                type="submit"
+                size="lg"
+                disabled={submitting}
+                className="flex-1 sm:flex-none rounded-xl px-8 font-semibold shadow-md shadow-primary/20 gap-2"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {t('saving')}
+                  </>
+                ) : (
+                  <>
+                    <Settings className="w-4 h-4" />
+                    {t('saveChanges')}
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </form>
+
+        {/* Confirmation Dialog: Delete Tournament Permanently */}
+        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <DialogContent className="max-w-md w-full">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
+                <Trash2 className="w-5 h-5" />
+                {t('deleteTitle')}
+              </DialogTitle>
+              <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground">
+                {t('deleteDesc', { name: tournament.name })}
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter className="gap-2 sm:gap-0 mt-4">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isDeleting}
+                onClick={() => setShowDeleteDialog(false)}
+                className="rounded-xl text-xs"
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="rounded-xl text-xs gap-1.5"
+              >
+                {isDeleting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>{t('deletingTournament')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{t('deleteConfirm')}</span>
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

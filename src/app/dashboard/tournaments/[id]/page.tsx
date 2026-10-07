@@ -9,15 +9,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { TournamentQRCodeCard } from '@/components/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
 import { ManualPlayerManager } from '@/components/ManualPlayerManager';
-import { startTournamentAction } from '../actions';
+import { TournamentStatusControls } from '@/components/TournamentStatusControls';
 import { 
   ArrowLeft, 
   Tv, 
-  Play, 
   Target, 
   Layers, 
-  Flame, 
-  Settings
+  Flame
 } from 'lucide-react';
 
 interface TournamentDetailPageProps {
@@ -157,35 +155,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             </h1>
           </div>
 
-          {isOpen && (
-            <div className="flex items-center gap-3 shrink-0 flex-wrap">
-              <Button
-                asChild
-                variant="outline"
-                size="lg"
-                className="w-full sm:w-auto rounded-xl px-5 font-semibold gap-2 border-border/80"
-              >
-                <Link href={`/dashboard/tournaments/${tournament.id}/edit`}>
-                  <Settings className="w-4 h-4 text-muted-foreground" />
-                  <span>{t('editBtn')}</span>
-                </Link>
-              </Button>
-
-              <form action={async () => {
-                'use server';
-                await startTournamentAction(tournament.id);
-              }}>
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full sm:w-auto rounded-xl px-6 font-semibold shadow-md shadow-primary/20 gap-2 shrink-0"
-                >
-                  <Play className="w-4 h-4 fill-current" />
-                  {t('startTournament')}
-                </Button>
-              </form>
-            </div>
-          )}
+          <TournamentStatusControls
+            tournamentId={tournament.id}
+            tournamentName={tournament.name}
+            status={tournament.status}
+            playerCount={playersList.length}
+          />
         </div>
 
         {/* 2-Column Layout: Setup Details & Live QR Code */}
