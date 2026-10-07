@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Database } from '@/types/database';
 import { createClient } from '@/lib/supabase/client';
 import { QRCodeSVG } from 'qrcode.react';
@@ -12,22 +12,13 @@ import {
   Minimize2, 
   Play, 
   Pause, 
-  Trophy, 
   Target, 
-  Layers, 
   Clock, 
-  Flame, 
   Crown, 
-  Volume2, 
-  VolumeX, 
   QrCode, 
-  Users, 
-  ArrowRight, 
-  Sparkles,
-  Radio
+  Trophy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type PlayerRow = Database['public']['Tables']['players']['Row'];
@@ -67,11 +58,9 @@ export function TVScoreboardClient({
   const [autoRotate, setAutoRotate] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
-  const [isMuted, setIsMuted] = useState(true);
   const [currentAdIndex, setCurrentAdIndex] = useState(0);
   const [origin, setOrigin] = useState('');
   const [celebration, setCelebration] = useState<{
-    show: boolean;
     title: string;
     subtitle: string;
   } | null>(null);
@@ -104,32 +93,6 @@ export function TVScoreboardClient({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
-  // Web Audio API chime generator
-  const playVictoryChime = useCallback(() => {
-    if (isMuted || typeof window === 'undefined') return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
-        gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.12);
-        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + idx * 0.12 + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.4);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.12);
-        osc.stop(ctx.currentTime + idx * 0.12 + 0.45);
-      });
-    } catch {
-      // Audio not permitted or suspended by browser
-    }
-  }, [isMuted]);
-
   // Real-time Supabase subscriptions
   useEffect(() => {
     const supabase = createClient();
@@ -155,15 +118,12 @@ export function TVScoreboardClient({
                 old.status !== 'walkover' &&
                 (updated.status === 'completed' || updated.status === 'walkover')
               ) {
-                // Trigger celebration
                 const winPlayer = players.find((p) => p.id === updated.winner_id);
                 setCelebration({
-                  show: true,
                   title: winPlayer ? winPlayer.nickname : 'Mecz Zakończony',
-                  subtitle: `Runda ${updated.round} • Mecz #${updated.match_order}`,
+                  subtitle: `Mecz #${updated.match_order}`,
                 });
-                playVictoryChime();
-                setTimeout(() => setCelebration(null), 7000);
+                setTimeout(() => setCelebration(null), 6000);
               }
               return prev.map((m) => (m.id === updated.id ? updated : m));
             });
@@ -247,7 +207,7 @@ export function TVScoreboardClient({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [tournament.id, players, playVictoryChime]);
+  }, [tournament.id, players]);
 
   // Auto-rotate views timer (every 22 seconds)
   useEffect(() => {
@@ -342,15 +302,14 @@ export function TVScoreboardClient({
 
   const joinUrl = origin ? `${origin}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`;
 
+  // Robust round title localization (Finał, Półfinały, Ćwierćfinały, I Runda, etc.)
   const getRoundTitle = (round: number, total: number) => {
-    const diff = total - round;
-    if (diff === 0) return tBracket('roundTitles.final') || 'Finał';
-    if (diff === 1) return tBracket('roundTitles.semi') || 'Półfinały';
-    if (diff === 2) return tBracket('roundTitles.quarter') || 'Ćwierćfinały';
-    return t('round', { round });
+    if (round === total) return tBracket('final');
+    if (round === total - 1) return tBracket('semifinals');
+    if (round === total - 2) return tBracket('quarterfinals');
+    if (round === 1) return tBracket('round1');
+    return tBracket('round', { round });
   };
-
-  const activeBoardsCount = boards.filter((b) => b.status === 'active').length;
 
   return (
     <div
@@ -358,50 +317,26 @@ export function TVScoreboardClient({
       className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col justify-between overflow-x-hidden select-none font-sans"
     >
       {/* =========================================================================
-          TOP TV HEADER BAR (Clock, Tournament Info, View Toggles & Fullscreen)
+          TOP TV HEADER BAR (Clean, decluttered, no distracting live pills)
       ========================================================================= */}
       <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-6 py-3.5 flex items-center justify-between gap-4 shrink-0 z-30">
-        {/* Left: Brand, Live indicator & Tournament Name */}
+        {/* Left: Brand & Tournament Name */}
         <div className="flex items-center gap-4 min-w-0">
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="w-9 h-9 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shadow-sm shadow-primary/20">
               <Tv className="w-5 h-5 text-sky-400" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-xs font-black tracking-widest text-primary uppercase">
-                DARTIFY TV
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono">16:9 LIVE DISPLAY</span>
-            </div>
+            <span className="text-sm font-black tracking-widest text-primary uppercase">
+              DARTIFY TV
+            </span>
           </div>
 
           <div className="h-6 w-px bg-slate-800 hidden sm:block shrink-0" />
 
-          {/* Tournament Title & Status */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-lg sm:text-xl font-extrabold tracking-tight truncate max-w-xs sm:max-w-md text-white">
-              {tournament.name}
-            </h1>
-
-            <span
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border flex items-center gap-1.5 shrink-0 ${
-                tournament.status === 'in_progress'
-                  ? 'bg-rose-500/15 border-rose-500/40 text-rose-400 animate-pulse'
-                  : tournament.status === 'completed'
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-              }`}
-            >
-              {tournament.status === 'in_progress' && (
-                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-              )}
-              {tournament.status === 'in_progress'
-                ? t('status.in_progress')
-                : tournament.status === 'completed'
-                ? t('status.completed')
-                : t('status.open')}
-            </span>
-          </div>
+          {/* Tournament Title */}
+          <h1 className="text-lg sm:text-xl font-extrabold tracking-tight truncate max-w-sm sm:max-w-md text-white">
+            {tournament.name}
+          </h1>
         </div>
 
         {/* Center: View Switcher Tabs (when in progress) */}
@@ -451,23 +386,18 @@ export function TVScoreboardClient({
                 setViewMode('queue');
                 setAutoRotate(false);
               }}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all relative ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${
                 viewMode === 'queue'
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
               {t('views.queue')}
-              {queuedMatches.length > 0 && (
-                <span className="ml-1.5 px-1.5 py-0.2 bg-amber-500 text-slate-950 font-mono text-[10px] rounded-full">
-                  {queuedMatches.length}
-                </span>
-              )}
             </button>
           </div>
         )}
 
-        {/* Right: Auto-rotate, Sound, Clock & Fullscreen */}
+        {/* Right: Auto-rotate, Clock & Fullscreen (no useless volume button) */}
         <div className="flex items-center gap-3 shrink-0">
           {tournament.status === 'in_progress' && (
             <Button
@@ -482,21 +412,11 @@ export function TVScoreboardClient({
               }`}
             >
               {autoRotate ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5" />}
-              <span className="hidden lg:inline text-[11px] font-semibold">
-                {t('autoRotate')}: {autoRotate ? t('autoRotateOn') : t('autoRotateOff')}
+              <span className="hidden lg:inline text-xs font-semibold">
+                {t('autoRotate')}
               </span>
             </Button>
           )}
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsMuted(!isMuted)}
-            className="w-8 h-8 rounded-xl text-slate-400 hover:text-white"
-            title={isMuted ? 'Włącz dźwięki' : 'Wycisz dźwięki'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-slate-500" /> : <Volume2 className="w-4 h-4 text-emerald-400" />}
-          </Button>
 
           {/* Clock Display */}
           <div className="hidden sm:flex items-center gap-1.5 bg-slate-900/80 border border-slate-800/80 px-2.5 py-1 rounded-xl text-xs font-mono font-bold text-slate-300">
@@ -519,20 +439,17 @@ export function TVScoreboardClient({
       </header>
 
       {/* =========================================================================
-          VICTORY CELEBRATION FLASH OVERLAY (Triggered on match settlement)
+          VICTORY CELEBRATION TOAST (Minimalist & clean on match settlement)
       ========================================================================= */}
       {celebration && (
         <div className="fixed top-16 right-6 z-50 animate-in fade-in slide-in-from-top-4 duration-300 pointer-events-none">
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-primary/20 to-amber-500/20 border border-amber-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/30 border border-amber-400 flex items-center justify-center text-amber-300 shrink-0">
-              <Trophy className="w-6 h-6 animate-bounce" />
+          <div className="p-4 rounded-2xl bg-slate-900/95 border border-amber-500/50 shadow-2xl backdrop-blur-xl flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+              <Trophy className="w-5 h-5" />
             </div>
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">
-                Zwycięzca meczu!
-              </span>
-              <span className="text-lg font-black text-white">{celebration.title}</span>
-              <span className="text-xs text-slate-300">{celebration.subtitle}</span>
+              <span className="text-base font-black text-white">{celebration.title}</span>
+              <span className="text-xs text-slate-400">{celebration.subtitle}</span>
             </div>
           </div>
         </div>
@@ -547,13 +464,9 @@ export function TVScoreboardClient({
         --------------------------------------------------------------------- */}
         {tournament.status === 'open' && (
           <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
-            {/* Left 7 cols: Tournament Rules & Live Registered Players List */}
+            {/* Left 7 cols: Tournament Rules & Registered Players List */}
             <div className="lg:col-span-7 flex flex-col gap-6">
               <div className="flex flex-col gap-2">
-                <span className="text-xs uppercase font-extrabold tracking-widest text-emerald-400 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" />
-                  {t('tournamentOpen')}
-                </span>
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
                   {tournament.name}
                 </h2>
@@ -562,33 +475,20 @@ export function TVScoreboardClient({
                 </p>
               </div>
 
-              {/* Tournament Specs Ribbon */}
-              <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Tryb Gry</span>
-                  <span className="text-base font-extrabold text-white">{tournament.game_mode} D.O.</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Dystans</span>
-                  <span className="text-base font-extrabold text-white">Do {tournament.legs_to_win} legów</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-[10px] text-slate-400 uppercase font-bold">Tarcze lokalu</span>
-                  <span className="text-base font-extrabold text-white">{boards.length} tarcz</span>
-                </div>
+              {/* Tournament Specs Summary */}
+              <div className="flex flex-wrap gap-4 text-sm text-slate-300 p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+                <span className="font-bold">{tournament.game_mode} Double Out</span>
+                <span className="text-slate-600">•</span>
+                <span className="font-bold">{t('firstToLegs', { count: tournament.legs_to_win })}</span>
+                <span className="text-slate-600">•</span>
+                <span className="font-bold">{t('boardsCount', { count: boards.length })}</span>
               </div>
 
               {/* Registered Players List */}
               <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold flex items-center gap-2 text-slate-200">
-                    <Users className="w-4 h-4 text-primary" />
-                    {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
-                  </span>
-                  <Badge variant="outline" className="font-mono text-xs text-emerald-400 border-emerald-500/30">
-                    {players.length} graczy
-                  </Badge>
-                </div>
+                <span className="text-sm font-bold text-slate-200">
+                  {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
+                </span>
 
                 {players.length === 0 ? (
                   <div className="p-8 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
@@ -620,7 +520,7 @@ export function TVScoreboardClient({
             </div>
 
             {/* Right 5 cols: Giant QR Code Card */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-gradient-to-b from-slate-900/90 to-slate-950/90 border border-slate-800 shadow-2xl text-center gap-4">
+            <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl text-center gap-4">
               <span className="text-xs font-black tracking-widest text-primary uppercase flex items-center gap-1.5">
                 <QrCode className="w-4 h-4" />
                 {t('scanToJoin')}
@@ -630,14 +530,9 @@ export function TVScoreboardClient({
                 <QRCodeSVG value={joinUrl} size={220} level="M" />
               </div>
 
-              <div className="flex flex-col gap-1 max-w-xs">
-                <span className="text-xs font-mono font-bold text-slate-300 break-all">
-                  {joinUrl}
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Zeskanuj aparat telefonu, aby zagrać
-                </span>
-              </div>
+              <span className="text-xs font-mono font-bold text-slate-300 break-all max-w-xs">
+                {joinUrl}
+              </span>
             </div>
           </div>
         )}
@@ -651,16 +546,12 @@ export function TVScoreboardClient({
             {viewMode === 'boards' && (
               <div className="flex flex-col gap-5 w-full">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black text-white flex items-center gap-2">
-                    <Radio className="w-5 h-5 text-rose-500 animate-pulse" />
+                  <h2 className="text-xl font-black text-white">
                     {t('boardsTitle')}
                   </h2>
-                  <span className="text-xs font-mono font-bold text-slate-400">
-                    {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
-                  </span>
                 </div>
 
-                {/* Boards Responsive Grid (up to 4 cols) */}
+                {/* Boards Responsive Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 w-full">
                   {boards.map((board) => {
                     const match = matches.find((m) => m.board_id === board.id);
@@ -671,83 +562,62 @@ export function TVScoreboardClient({
                     return (
                       <div
                         key={board.id}
-                        className={`p-5 rounded-2xl border transition-all flex flex-col justify-between min-h-[190px] shadow-lg ${
+                        className={`p-5 rounded-2xl border transition-all flex flex-col justify-between min-h-[180px] shadow-lg ${
                           isActive
                             ? 'bg-slate-900/95 border-primary/50 ring-1 ring-primary/40 shadow-primary/10'
                             : 'bg-slate-950/60 border-slate-800/80 opacity-75'
                         }`}
                       >
-                        {/* Board Header */}
+                        {/* Board Header (Decluttered, clean round name on right) */}
                         <div className="flex items-center justify-between pb-3 border-b border-slate-800/60">
                           <div className="flex items-center gap-2">
                             <span className="font-black text-base text-white">
                               {t('board', { number: board.board_number })}
                             </span>
                             {isActive && (
-                              <span className="flex h-2.5 w-2.5 relative">
-                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
-                                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />
-                              </span>
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                             )}
                           </div>
 
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] font-bold uppercase tracking-wider ${
-                              isActive
-                                ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                                : 'bg-slate-900 text-slate-400 border-slate-800'
-                            }`}
-                          >
-                            {isActive ? t('boardLive') : t('boardIdle')}
-                          </Badge>
+                          {isActive && match && (
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                              {getRoundTitle(match.round, maxRound)}
+                            </span>
+                          )}
                         </div>
 
-                        {/* Match Body */}
+                        {/* Match Body: Large TV leg scores */}
                         {isActive && match ? (
-                          <div className="flex flex-col py-3 gap-2 flex-1 justify-center">
-                            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                              {getRoundTitle(match.round, maxRound)} • {t('match', { order: match.match_order })}
-                            </span>
+                          <div className="flex items-center justify-between gap-3 py-3">
+                            {/* Player 1 */}
+                            <div className="flex-1 min-w-0 flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
+                              <span className="font-extrabold text-base sm:text-lg truncate text-white" title={p1?.nickname}>
+                                {p1?.nickname || '—'}
+                              </span>
+                              <span className="font-mono font-black text-2xl sm:text-3xl text-emerald-400 shrink-0">
+                                {match.player1_legs_won ?? 0}
+                              </span>
+                            </div>
 
-                            {/* Player 1 vs Player 2 Comparison with large TV scores */}
-                            <div className="flex items-center justify-between gap-3">
-                              {/* Player 1 */}
-                              <div className="flex-1 min-w-0 flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
-                                <span className="font-extrabold text-base truncate text-white" title={p1?.nickname}>
-                                  {p1?.nickname || 'Gracz 1'}
-                                </span>
-                                <span className="font-mono font-black text-2xl text-emerald-400 shrink-0">
-                                  {match.player1_legs_won ?? 0}
-                                </span>
-                              </div>
+                            <span className="font-black text-xs text-slate-600 uppercase">VS</span>
 
-                              <span className="font-black text-xs text-slate-500 uppercase">VS</span>
-
-                              {/* Player 2 */}
-                              <div className="flex-1 min-w-0 flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80">
-                                <span className="font-extrabold text-base truncate text-white" title={p2?.nickname}>
-                                  {p2?.nickname || 'Gracz 2'}
-                                </span>
-                                <span className="font-mono font-black text-2xl text-emerald-400 shrink-0">
-                                  {match.player2_legs_won ?? 0}
-                                </span>
-                              </div>
+                            {/* Player 2 */}
+                            <div className="flex-1 min-w-0 flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800/80">
+                              <span className="font-extrabold text-base sm:text-lg truncate text-white" title={p2?.nickname}>
+                                {p2?.nickname || '—'}
+                              </span>
+                              <span className="font-mono font-black text-2xl sm:text-3xl text-emerald-400 shrink-0">
+                                {match.player2_legs_won ?? 0}
+                              </span>
                             </div>
                           </div>
                         ) : (
                           /* Idle Board State */
                           <div className="py-6 flex flex-col items-center justify-center text-center gap-1">
-                            <Target className="w-7 h-7 text-slate-700 mb-1" />
-                            <span className="text-xs text-slate-400 font-semibold">{t('boardWaiting')}</span>
+                            <Target className="w-6 h-6 text-slate-700 mb-1" />
+                            <span className="text-xs text-slate-500 font-medium">{t('boardWaiting')}</span>
                           </div>
                         )}
-
-                        {/* Board Footer / Distance rule */}
-                        <div className="pt-2 border-t border-slate-800/40 text-[10px] text-slate-500 font-medium flex items-center justify-between">
-                          <span>{t('firstToLegs', { count: tournament.legs_to_win })}</span>
-                          <span className="font-mono">{tournament.game_mode}</span>
-                        </div>
                       </div>
                     );
                   })}
@@ -759,16 +629,9 @@ export function TVScoreboardClient({
             {viewMode === 'bracket' && (
               <div className="flex flex-col gap-4 w-full">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black text-white flex items-center gap-2">
-                    <Layers className="w-5 h-5 text-primary" />
+                  <h2 className="text-xl font-black text-white">
                     {t('views.bracket')}
                   </h2>
-                  {championPlayer && (
-                    <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold px-3 py-1 text-xs gap-1.5">
-                      <Crown className="w-4 h-4 text-amber-400" />
-                      {t('champion')}: {championPlayer.nickname}
-                    </Badge>
-                  )}
                 </div>
 
                 {/* Horizontal Scrollable Bracket Canvas with stylized scrollbar */}
@@ -780,12 +643,10 @@ export function TVScoreboardClient({
 
                       return (
                         <div key={currentRound} className="flex flex-col w-[260px] sm:w-[280px]">
-                          <div className="mb-3 pb-2 border-b border-slate-800 flex items-center justify-between">
-                            <span className="font-black text-xs uppercase tracking-wider text-slate-400">
+                          {/* Round Header (Fixed translation, no cluttered counter) */}
+                          <div className="mb-3 pb-2 border-b border-slate-800">
+                            <span className="font-black text-xs uppercase tracking-wider text-slate-300">
                               {roundTitle}
-                            </span>
-                            <span className="text-[10px] font-mono text-slate-500">
-                              {roundMatches.length} {roundMatches.length === 1 ? 'mecz' : 'mecze'}
                             </span>
                           </div>
 
@@ -797,51 +658,54 @@ export function TVScoreboardClient({
                               const isP2Winner = match.winner_id && match.winner_id === match.player2_id;
                               const board = match.board_id ? boardMap.get(match.board_id) : null;
                               const isLive = match.status === 'in_progress';
+                              const hasStarted = isLive || match.status === 'completed' || match.status === 'walkover';
+
+                              const p1Name = p1 ? p1.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
+                              const p2Name = p2 ? p2.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
 
                               return (
                                 <div
                                   key={match.id}
-                                  className={`rounded-xl border p-3 flex flex-col gap-2 transition-all ${
+                                  className={`rounded-xl border p-2.5 flex flex-col gap-1.5 transition-all ${
                                     isLive
                                       ? 'bg-slate-900 border-primary ring-1 ring-primary shadow-lg shadow-primary/10'
                                       : 'bg-slate-950/70 border-slate-800/80'
                                   }`}
                                 >
-                                  {/* Match Tag */}
-                                  <div className="flex items-center justify-between text-[10px]">
-                                    <span className="font-mono text-slate-500">#{match.match_order}</span>
-                                    {board && (
-                                      <Badge variant="outline" className="text-[9px] font-mono text-amber-400 border-amber-500/30">
-                                        Tarcza #{board.board_number}
-                                      </Badge>
-                                    )}
-                                  </div>
+                                  {/* Clean Board indicator if in play */}
+                                  {board && isLive && (
+                                    <div className="flex items-center justify-end">
+                                      <span className="text-[10px] font-bold text-sky-400">
+                                        {tBracket('boardBadge', { number: board.board_number })}
+                                      </span>
+                                    </div>
+                                  )}
 
                                   {/* Player 1 Row */}
                                   <div
-                                    className={`flex items-center justify-between p-1.5 rounded-lg text-xs font-bold ${
+                                    className={`flex items-center justify-between p-2 rounded-lg text-xs font-bold transition-colors ${
                                       isP1Winner
-                                        ? 'bg-primary/20 text-white font-extrabold'
+                                        ? 'bg-primary/20 text-white font-extrabold ring-1 ring-primary/40'
                                         : 'text-slate-300'
                                     }`}
                                   >
-                                    <span className="truncate">{p1 ? p1.nickname : '—'}</span>
+                                    <span className="truncate">{p1Name}</span>
                                     <span className="font-mono text-sm ml-2">
-                                      {match.player1_legs_won ?? 0}
+                                      {hasStarted ? (match.player1_legs_won ?? 0) : '—'}
                                     </span>
                                   </div>
 
                                   {/* Player 2 Row */}
                                   <div
-                                    className={`flex items-center justify-between p-1.5 rounded-lg text-xs font-bold ${
+                                    className={`flex items-center justify-between p-2 rounded-lg text-xs font-bold transition-colors ${
                                       isP2Winner
-                                        ? 'bg-primary/20 text-white font-extrabold'
+                                        ? 'bg-primary/20 text-white font-extrabold ring-1 ring-primary/40'
                                         : 'text-slate-300'
                                     }`}
                                   >
-                                    <span className="truncate">{p2 ? p2.nickname : '—'}</span>
+                                    <span className="truncate">{p2Name}</span>
                                     <span className="font-mono text-sm ml-2">
-                                      {match.player2_legs_won ?? 0}
+                                      {hasStarted ? (match.player2_legs_won ?? 0) : '—'}
                                     </span>
                                   </div>
                                 </div>
@@ -856,19 +720,15 @@ export function TVScoreboardClient({
               </div>
             )}
 
-            {/* VIEW MODE: SPLIT (Active Boards + Upcoming Queue & Mini-Bracket) */}
+            {/* VIEW MODE: SPLIT (Active Boards + Upcoming Queue & Mobile Join) */}
             {viewMode === 'split' && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full items-start">
                 {/* Left 7 cols: Active Dartboards Tiles */}
                 <div className="lg:col-span-7 flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-black text-white flex items-center gap-2">
-                      <Radio className="w-4 h-4 text-rose-500 animate-pulse" />
+                    <h2 className="text-lg font-black text-white">
                       {t('boardsTitle')}
                     </h2>
-                    <span className="text-xs font-mono text-slate-400">
-                      {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
-                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -881,52 +741,48 @@ export function TVScoreboardClient({
                       return (
                         <div
                           key={board.id}
-                          className={`p-4 rounded-2xl border transition-all flex flex-col justify-between min-h-[170px] shadow-md ${
+                          className={`p-4 rounded-2xl border transition-all flex flex-col justify-between min-h-[160px] shadow-md ${
                             isActive
                               ? 'bg-slate-900/95 border-primary/50 ring-1 ring-primary/40'
                               : 'bg-slate-950/60 border-slate-800/80 opacity-70'
                           }`}
                         >
                           <div className="flex items-center justify-between pb-2 border-b border-slate-800/60">
-                            <span className="font-black text-sm text-white">
-                              {t('board', { number: board.board_number })}
-                            </span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[9px] font-bold uppercase ${
-                                isActive
-                                  ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
-                                  : 'bg-slate-900 text-slate-400 border-slate-800'
-                              }`}
-                            >
-                              {isActive ? t('boardLive') : t('boardIdle')}
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <span className="font-black text-sm text-white">
+                                {t('board', { number: board.board_number })}
+                              </span>
+                              {isActive && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                              )}
+                            </div>
+                            {isActive && match && (
+                              <span className="text-[11px] font-bold text-slate-400 uppercase">
+                                {getRoundTitle(match.round, maxRound)}
+                              </span>
+                            )}
                           </div>
 
                           {isActive && match ? (
-                            <div className="flex flex-col py-2 gap-2">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase">
-                                {getRoundTitle(match.round, maxRound)}
-                              </span>
+                            <div className="flex items-center justify-between gap-2 py-2">
+                              <div className="flex-1 min-w-0 p-2 rounded-lg bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                                <span className="font-extrabold text-sm truncate text-white">
+                                  {p1?.nickname || '—'}
+                                </span>
+                                <span className="font-mono font-black text-xl text-emerald-400 ml-1">
+                                  {match.player1_legs_won ?? 0}
+                                </span>
+                              </div>
 
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex-1 min-w-0 p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 flex items-center justify-between">
-                                  <span className="font-extrabold text-sm truncate text-white">
-                                    {p1?.nickname || 'P1'}
-                                  </span>
-                                  <span className="font-mono font-black text-xl text-emerald-400 ml-1">
-                                    {match.player1_legs_won ?? 0}
-                                  </span>
-                                </div>
-                                <span className="text-[10px] font-bold text-slate-500">VS</span>
-                                <div className="flex-1 min-w-0 p-1.5 rounded-lg bg-slate-950/80 border border-slate-800 flex items-center justify-between">
-                                  <span className="font-extrabold text-sm truncate text-white">
-                                    {p2?.nickname || 'P2'}
-                                  </span>
-                                  <span className="font-mono font-black text-xl text-emerald-400 ml-1">
-                                    {match.player2_legs_won ?? 0}
-                                  </span>
-                                </div>
+                              <span className="text-[10px] font-bold text-slate-600">VS</span>
+
+                              <div className="flex-1 min-w-0 p-2 rounded-lg bg-slate-950/80 border border-slate-800 flex items-center justify-between">
+                                <span className="font-extrabold text-sm truncate text-white">
+                                  {p2?.nickname || '—'}
+                                </span>
+                                <span className="font-mono font-black text-xl text-emerald-400 ml-1">
+                                  {match.player2_legs_won ?? 0}
+                                </span>
                               </div>
                             </div>
                           ) : (
@@ -934,30 +790,19 @@ export function TVScoreboardClient({
                               {t('boardWaiting')}
                             </div>
                           )}
-
-                          <div className="text-[10px] text-slate-500 font-mono flex items-center justify-between pt-1 border-t border-slate-800/40">
-                            <span>{t('firstToLegs', { count: tournament.legs_to_win })}</span>
-                            <span>{tournament.game_mode}</span>
-                          </div>
                         </div>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Right 5 cols: Upcoming Match Queue & Live Mobile Join QR */}
+                {/* Right 5 cols: Upcoming Match Queue & Live Mobile Follow QR */}
                 <div className="lg:col-span-5 flex flex-col gap-4">
-                  {/* Next Up Queue */}
+                  {/* Next Up Queue (Clean, no badges) */}
                   <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-extrabold text-white flex items-center gap-2">
-                        <Flame className="w-4 h-4 text-amber-500" />
-                        {t('upcomingMatches')}
-                      </span>
-                      <Badge variant="outline" className="font-mono text-[10px] text-amber-400 border-amber-500/30">
-                        {queuedMatches.length} w kolejce
-                      </Badge>
-                    </div>
+                    <span className="text-sm font-extrabold text-white">
+                      {t('upcomingMatches')}
+                    </span>
 
                     {queuedMatches.length === 0 ? (
                       <p className="text-xs text-slate-500 py-3 text-center">
@@ -974,20 +819,17 @@ export function TVScoreboardClient({
                               key={qMatch.id}
                               className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-3 text-xs"
                             >
-                              <div className="flex items-center gap-2 min-w-0">
-                                <span className="font-mono text-[10px] text-slate-500">
-                                  #{qMatch.match_order}
-                                </span>
+                              <div className="flex items-center gap-2 min-w-0 flex-1">
                                 <span className="font-bold truncate text-white">
-                                  {qP1?.nickname || 'P1'}
+                                  {qP1?.nickname || '—'}
                                 </span>
-                                <span className="text-[10px] text-slate-500 font-bold">vs</span>
+                                <span className="text-slate-600 font-bold">vs</span>
                                 <span className="font-bold truncate text-white">
-                                  {qP2?.nickname || 'P2'}
+                                  {qP2?.nickname || '—'}
                                 </span>
                               </div>
-                              <span className="text-[10px] text-amber-400/90 font-semibold shrink-0">
-                                {t('nextUp')}
+                              <span className="text-[11px] font-mono text-slate-400">
+                                {getRoundTitle(qMatch.round, maxRound)}
                               </span>
                             </div>
                           );
@@ -999,15 +841,15 @@ export function TVScoreboardClient({
                   {/* QR Card for pub players */}
                   <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center gap-4">
                     <div className="p-2 bg-white rounded-xl shrink-0">
-                      <QRCodeSVG value={joinUrl} size={84} level="M" />
+                      <QRCodeSVG value={joinUrl} size={80} level="M" />
                     </div>
                     <div className="flex flex-col gap-1 min-w-0">
                       <span className="text-xs font-black uppercase tracking-wider text-primary">
                         {t('scanToFollow')}
                       </span>
-                      <p className="text-[11px] text-slate-400 leading-relaxed">
-                        Zeskanuj kod telefonem, aby sprawdzać wyniki na żywo przy tarczy.
-                      </p>
+                      <span className="text-xs font-mono text-slate-400 truncate">
+                        {joinUrl}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1018,13 +860,9 @@ export function TVScoreboardClient({
             {viewMode === 'queue' && (
               <div className="max-w-4xl mx-auto w-full flex flex-col gap-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-black text-white flex items-center gap-2">
-                    <Flame className="w-5 h-5 text-amber-500" />
+                  <h2 className="text-xl font-black text-white">
                     {t('upcomingMatches')}
                   </h2>
-                  <Badge variant="outline" className="font-mono text-xs text-amber-400 border-amber-500/40">
-                    {queuedMatches.length} gotowych meczów
-                  </Badge>
                 </div>
 
                 {queuedMatches.length === 0 ? (
@@ -1042,20 +880,14 @@ export function TVScoreboardClient({
                           key={m.id}
                           className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-3 shadow-lg"
                         >
-                          <div className="flex items-center justify-between text-xs text-slate-400">
-                            <span>{getRoundTitle(m.round, maxRound)}</span>
-                            <span className="font-mono">Mecz #{m.match_order}</span>
+                          <div className="text-xs font-bold text-slate-400 uppercase">
+                            {getRoundTitle(m.round, maxRound)}
                           </div>
 
                           <div className="flex items-center justify-between gap-3 text-lg font-black text-white">
-                            <span className="truncate flex-1 text-right">{p1?.nickname || 'P1'}</span>
-                            <span className="text-xs text-slate-500 uppercase px-2">VS</span>
-                            <span className="truncate flex-1 text-left">{p2?.nickname || 'P2'}</span>
-                          </div>
-
-                          <div className="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-amber-400 font-medium">
-                            <span>Oczekuje na wolną tarczę</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
+                            <span className="truncate flex-1 text-right">{p1?.nickname || '—'}</span>
+                            <span className="text-xs text-slate-600 uppercase px-2">VS</span>
+                            <span className="truncate flex-1 text-left">{p2?.nickname || '—'}</span>
                           </div>
                         </div>
                       );
@@ -1072,7 +904,7 @@ export function TVScoreboardClient({
         --------------------------------------------------------------------- */}
         {tournament.status === 'completed' && (
           <div className="max-w-4xl w-full mx-auto flex flex-col items-center justify-center text-center gap-6 py-8">
-            <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30 animate-bounce">
+            <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30">
               <Crown className="w-10 h-10" />
             </div>
 
@@ -1106,15 +938,11 @@ export function TVScoreboardClient({
       </main>
 
       {/* =========================================================================
-          BOTTOM SPONSOR / PROMO TICKER (Cycling Venue Banner Ads)
+          BOTTOM TICKER (Clean, no distracting [SPONSOR] badge or tiny code label)
       ========================================================================= */}
       <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-3 flex items-center justify-between gap-4 shrink-0 z-30">
         {/* Left: Sponsor / Venue Banner Content */}
         <div className="flex items-center gap-3 min-w-0">
-          <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider text-slate-400 border-slate-800 shrink-0">
-            {t('sponsor')}
-          </Badge>
-
           {ads.length > 0 && ads[currentAdIndex] ? (
             <div className="flex items-center gap-3 min-w-0 animate-in fade-in duration-500">
               {ads[currentAdIndex].image_url && (
@@ -1134,20 +962,17 @@ export function TVScoreboardClient({
               <span className="font-extrabold text-xs text-slate-200 truncate">
                 {t('defaultSponsorText')}
               </span>
-              <span className="text-[11px] text-slate-400 hidden sm:inline truncate">
+              <span className="text-xs text-slate-400 hidden sm:inline truncate">
                 • {t('defaultSponsorSubtext')}
               </span>
             </div>
           )}
         </div>
 
-        {/* Right: Quick Join Slug link */}
-        <div className="flex items-center gap-2 text-xs font-mono text-slate-400 shrink-0">
-          <span className="hidden sm:inline">Kod:</span>
-          <span className="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-white font-bold">
-            {tournament.public_slug}
-          </span>
-        </div>
+        {/* Right: Quick Join Slug */}
+        <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-white font-mono font-bold text-xs shrink-0">
+          /{tournament.public_slug}
+        </span>
       </footer>
     </div>
   );

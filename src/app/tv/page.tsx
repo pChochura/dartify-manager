@@ -12,7 +12,6 @@ import {
   Layers, 
   ArrowRight, 
   Trophy, 
-  Radio, 
   LayoutDashboard
 } from 'lucide-react';
 import { TVHubSearchForm } from './TVHubSearchForm';
@@ -78,10 +77,6 @@ export default async function TVHubPage() {
         {/* Hero banner */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-800/60">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold mb-3">
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
-              <span>16:9 Display Hub</span>
-            </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               {t('hubTitle')}
             </h2>
@@ -103,9 +98,6 @@ export default async function TVHubPage() {
               <Trophy className="w-4 h-4 text-amber-400" />
               <span>{t('activeTournaments')}</span>
             </h3>
-            <span className="text-xs font-mono text-slate-400">
-              {sortedTournaments.length} {sortedTournaments.length === 1 ? 'turniej' : 'turniejów'}
-            </span>
           </div>
 
           {sortedTournaments.length === 0 ? (
@@ -201,9 +193,9 @@ export default async function TVHubPage() {
         </section>
       </main>
 
-      {/* Footer ticker */}
+      {/* Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950/80 px-6 py-3 text-center text-xs text-slate-500 font-mono">
-        DARTIFY SCOREBOARD SYSTEM • DESIGNED FOR 1080P & 4K PUB DISPLAYS
+        DARTIFY TV SCOREBOARD
       </footer>
     </div>
   );
