@@ -76,6 +76,13 @@ export default async function DashboardPage() {
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
 
+            <Button asChild variant="outline" size="sm" className="rounded-xl gap-1.5 text-xs border-border/80">
+              <Link href="/tv" target="_blank">
+                <Tv className="w-3.5 h-3.5 text-sky-400" />
+                <span className="hidden sm:inline">Dartify TV</span>
+              </Link>
+            </Button>
+
             <div className="hidden sm:flex flex-col text-right">
               <span className="text-xs font-semibold">
                 {profile?.full_name || 'Organizer'}
