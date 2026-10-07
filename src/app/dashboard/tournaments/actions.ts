@@ -102,6 +102,7 @@ export async function createTournamentAction(formData: FormData): Promise<Create
 import {
   startTournamentWithEngine,
   completeMatchAndAdvance,
+  resetMatchResult,
   assignIdleBoardsToQueuedMatches,
   GenerateBracketOptions,
 } from '@/lib/tournament/engine';
@@ -191,6 +192,36 @@ export async function walkoverMatchAction(
     status: 'walkover',
   });
 
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function resetMatchResultAction(
+  tournamentId: string,
+  matchId: string
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await resetMatchResult(supabase, tournamentId, matchId);
   if (result.error) {
     return { error: result.error };
   }

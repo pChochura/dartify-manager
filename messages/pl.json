@@ -304,7 +304,12 @@
       "walkover": "Przyznaj walkower",
       "player1Wins": "{name} (Walkower)",
       "player2Wins": "{name} (Walkower)",
-      "close": "Zamknij"
+      "close": "Zamknij",
+      "completedMatchBadge": "Mecz rozstrzygnięty (Edycja)",
+      "editCompletedNotice": "Uwaga: Mecz został już rozstrzygnięty. Możesz skorygować liczbę legów lub zmienić zwycięzcę. Jeśli zmienisz zwycięzcę, drabinka automatycznie zaktualizuje kolejne pary i zresetuje wyniki meczów w kolejnych rundach, w których brał udział dotychczasowy gracz.",
+      "updateResult": "Zaktualizuj wynik meczu",
+      "reopenMatch": "Cofnij rozstrzygnięcie (Wznów)",
+      "reopeningMatch": "Resetowanie meczu..."
     }
   },
   "PlayerJoin": {

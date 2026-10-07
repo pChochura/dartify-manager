@@ -304,7 +304,12 @@
       "walkover": "Award Walkover",
       "player1Wins": "{name} (Walkover)",
       "player2Wins": "{name} (Walkover)",
-      "close": "Close"
+      "close": "Close",
+      "completedMatchBadge": "Completed Match (Editing)",
+      "editCompletedNotice": "Notice: This match was already settled. You can adjust legs won or change the winner. Changing the winner will automatically adapt the bracket and reset match scores in subsequent rounds where the previous player competed.",
+      "updateResult": "Update Match Result",
+      "reopenMatch": "Reset Result (Reopen)",
+      "reopeningMatch": "Resetting match..."
     }
   },
   "PlayerJoin": {

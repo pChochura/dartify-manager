@@ -12,7 +12,8 @@ import {
   Loader2,
   AlertTriangle,
   Save,
-  Check
+  Check,
+  RotateCcw
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,8 @@ import { Database } from '@/types/database';
 import { 
   advanceMatchWinnerAction, 
   walkoverMatchAction,
-  reassignMatchBoardAction 
+  reassignMatchBoardAction,
+  resetMatchResultAction 
 } from '@/app/dashboard/tournaments/actions';
 
 type BoardRow = Database['public']['Tables']['boards']['Row'];
@@ -70,20 +72,30 @@ export function ManageMatchModal({
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
 
-  // Score settlement state - DEFAULT TO 0 : 0
+  // Score settlement state
   const [p1Legs, setP1Legs] = useState<number>(0);
   const [p2Legs, setP2Legs] = useState<number>(0);
   const [winnerId, setWinnerId] = useState<string | null>(null);
   const [isSubmittingResult, setIsSubmittingResult] = useState(false);
+  const [isResettingMatch, setIsResettingMatch] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Sync state whenever opened with a match
+  // If match was already completed or walkover: populate with existing score & winner for editing
+  // Otherwise default to 0 : 0
   useEffect(() => {
     if (match) {
       setSelectedBoardId(match.board_id || '');
-      setP1Legs(0);
-      setP2Legs(0);
-      setWinnerId(null);
+      const isDone = match.status === 'completed' || match.status === 'walkover';
+      if (isDone) {
+        setP1Legs(match.player1_legs_won ?? 0);
+        setP2Legs(match.player2_legs_won ?? 0);
+        setWinnerId(match.winner_id ?? null);
+      } else {
+        setP1Legs(0);
+        setP2Legs(0);
+        setWinnerId(null);
+      }
       setActionError(null);
       setBoardSavedSuccess(false);
     }
@@ -94,6 +106,7 @@ export function ManageMatchModal({
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
   const currentAssignedBoard = match.board_id ? boardMap.get(match.board_id) : null;
+  const isCompleted = match.status === 'completed' || match.status === 'walkover';
 
   // Check if selected board is currently used by another match
   const conflictMatch = selectedBoardId
@@ -215,6 +228,28 @@ export function ManageMatchModal({
     }
   };
 
+  // Reset match handler (un-settle match back to pending)
+  const handleResetMatch = async () => {
+    setIsResettingMatch(true);
+    setActionError(null);
+
+    try {
+      const res = await resetMatchResultAction(tournamentId, match.id);
+      if (res?.error) {
+        setActionError(res.error);
+      } else {
+        onClose();
+        startTransition(() => {
+          router.refresh();
+        });
+      }
+    } catch {
+      setActionError('Failed to reset match result.');
+    } finally {
+      setIsResettingMatch(false);
+    }
+  };
+
   // Generate quick score buttons from 0 to legsToWin
   const scoreOptions = Array.from({ length: legsToWin + 1 }, (_, i) => i);
 
@@ -222,10 +257,17 @@ export function ManageMatchModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg w-full max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-base font-bold">
-            <Swords className="w-5 h-5 text-primary" />
-            {tModal('title')}
-          </DialogTitle>
+          <div className="flex items-center justify-between gap-2">
+            <DialogTitle className="flex items-center gap-2 text-base font-bold">
+              <Swords className="w-5 h-5 text-primary" />
+              {tModal('title')}
+            </DialogTitle>
+            {isCompleted && (
+              <Badge variant="outline" className="text-[11px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10">
+                {tModal('completedMatchBadge')}
+              </Badge>
+            )}
+          </div>
           <DialogDescription className="text-xs leading-relaxed text-muted-foreground">
             {tModal('subtitle', { round: match.round, order: match.match_order })}
           </DialogDescription>
@@ -546,37 +588,62 @@ export function ManageMatchModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0 mt-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isSubmittingResult}
-            onClick={onClose}
-            className="rounded-xl text-xs"
-          >
-            {tModal('close')}
-          </Button>
+        <DialogFooter className="gap-2 sm:gap-0 mt-2 flex flex-col sm:flex-row sm:items-center justify-between">
+          {isCompleted && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isSubmittingResult || isResettingMatch}
+              onClick={handleResetMatch}
+              className="rounded-xl text-xs text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 self-start sm:self-auto"
+            >
+              {isResettingMatch ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{tModal('reopeningMatch')}</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>{tModal('reopenMatch')}</span>
+                </>
+              )}
+            </Button>
+          )}
 
-          <Button
-            type="button"
-            size="sm"
-            disabled={isSubmittingResult || !winnerId}
-            onClick={handleConfirmWinner}
-            className="rounded-xl text-xs font-semibold gap-1.5"
-          >
-            {isSubmittingResult ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>{tModal('savingResult')}</span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>{tModal('confirmResult')}</span>
-              </>
-            )}
-          </Button>
+          <div className="flex items-center gap-2 ml-auto">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSubmittingResult || isResettingMatch}
+              onClick={onClose}
+              className="rounded-xl text-xs"
+            >
+              {tModal('close')}
+            </Button>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={isSubmittingResult || isResettingMatch || !winnerId}
+              onClick={handleConfirmWinner}
+              className="rounded-xl text-xs font-semibold gap-1.5"
+            >
+              {isSubmittingResult ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{tModal('savingResult')}</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{isCompleted ? tModal('updateResult') : tModal('confirmResult')}</span>
+                </>
+              )}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

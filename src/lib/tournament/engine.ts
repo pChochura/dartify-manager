@@ -365,45 +365,212 @@ export async function assignIdleBoardsToQueuedMatches(
   return { assigned: assignCount };
 }
 
+export interface MatchResolutionOptions {
+  status?: 'completed' | 'walkover';
+  player1LegsWon?: number;
+  player2LegsWon?: number;
+}
+
+interface InternalMatchResolution {
+  type: 'settle' | 'reset';
+  winnerId?: string;
+  status?: 'completed' | 'walkover';
+  player1LegsWon?: number;
+  player2LegsWon?: number;
+}
+
 /**
- * Completes a match, advances the winner to the next round, frees the board,
- * and automatically triggers the board distributor to queue the next match.
+ * Core engine function: applies match completion, score edit, or reset,
+ * and deeply cascades any participant changes down subsequent rounds in the bracket tree.
+ * When a participant in a nested match changes:
+ * - The nested match's score is reset to 0:0 and starting scores.
+ * - The nested match's winner is cleared.
+ * - Any board assigned to that match is freed.
+ * - The cascade continues up through subsequent rounds to the Final.
+ * Also adapts tournament status ('in_progress' vs 'completed') and triggers board distributor.
  */
-export async function completeMatchAndAdvance(
+async function applyMatchResolutionAndCascade(
   supabase: SupabaseClient<Database>,
   tournamentId: string,
   matchId: string,
-  winnerId: string,
-  options?: {
-    status?: 'completed' | 'walkover';
-    player1LegsWon?: number;
-    player2LegsWon?: number;
-  }
+  resolution: InternalMatchResolution
 ) {
-  // 1. Fetch target match
-  const { data: match, error: matchError } = await supabase
-    .from('matches')
+  // 1. Fetch tournament to retrieve game_mode
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
     .select('*')
-    .eq('id', matchId)
-    .eq('tournament_id', tournamentId)
+    .eq('id', tournamentId)
     .single();
 
-  if (matchError || !match) {
+  if (tournError || !tournament) {
+    return { error: 'Tournament not found.' };
+  }
+
+  const startingScore = getStartingScore(tournament.game_mode);
+  const now = new Date().toISOString();
+
+  // 2. Fetch all matches of this tournament
+  const { data: allMatches, error: allMatchesError } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId);
+
+  if (allMatchesError || !allMatches || allMatches.length === 0) {
+    return { error: 'Failed to fetch tournament matches.' };
+  }
+
+  const matchMap = new Map<string, MatchRow>(allMatches.map((m) => [m.id, { ...m }]));
+  const targetMatch = matchMap.get(matchId);
+
+  if (!targetMatch) {
     return { error: 'Match not found.' };
   }
 
-  if (match.status === 'completed' || match.status === 'bye') {
-    return { error: 'Match is already completed.' };
+  if (targetMatch.status === 'bye') {
+    return { error: 'Bye matches cannot be edited.' };
   }
 
-  if (winnerId !== match.player1_id && winnerId !== match.player2_id) {
-    return { error: 'Winner must be one of the match players.' };
+  if (resolution.type === 'settle') {
+    if (!resolution.winnerId) {
+      return { error: 'Winner ID is required.' };
+    }
+    if (resolution.winnerId !== targetMatch.player1_id && resolution.winnerId !== targetMatch.player2_id) {
+      return { error: 'Winner must be one of the match players.' };
+    }
   }
 
-  const now = new Date().toISOString();
+  const boardsToFree = new Set<string>();
+  const matchUpdates = new Map<string, Partial<MatchRow>>();
 
-  // 2. Free board if assigned
-  if (match.board_id) {
+  const oldWinnerId = targetMatch.winner_id;
+  const newWinnerId = resolution.type === 'settle' ? resolution.winnerId! : null;
+  const winnerChanged = oldWinnerId !== newWinnerId;
+
+  // Free target match board if assigned
+  if (targetMatch.board_id) {
+    boardsToFree.add(targetMatch.board_id);
+  }
+
+  // Update target match
+  if (resolution.type === 'settle') {
+    const targetUpdate: Partial<MatchRow> = {
+      status: resolution.status || 'completed',
+      winner_id: newWinnerId,
+      player1_legs_won: resolution.player1LegsWon ?? targetMatch.player1_legs_won ?? 0,
+      player2_legs_won: resolution.player2LegsWon ?? targetMatch.player2_legs_won ?? 0,
+      board_id: null,
+      ended_at: now,
+      updated_at: now,
+    };
+    matchUpdates.set(targetMatch.id, targetUpdate);
+    targetMatch.winner_id = newWinnerId;
+    targetMatch.status = targetUpdate.status!;
+    targetMatch.board_id = null;
+  } else {
+    // Reset match back to pending / unplayed
+    const targetUpdate: Partial<MatchRow> = {
+      status: 'pending',
+      winner_id: null,
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      player1_score: startingScore,
+      player2_score: startingScore,
+      current_leg: 1,
+      current_turn_player_id: targetMatch.player1_id || null,
+      board_id: null,
+      ended_at: null,
+      updated_at: now,
+    };
+    matchUpdates.set(targetMatch.id, targetUpdate);
+    targetMatch.winner_id = null;
+    targetMatch.status = 'pending';
+    targetMatch.board_id = null;
+  }
+
+  // 3. Deep bracket cascade if winner changed
+  if (winnerChanged) {
+    let currentChildMatch = targetMatch;
+    let newAdvancingPlayerId: string | null = newWinnerId;
+
+    while (currentChildMatch.next_match_id) {
+      const parentMatch = matchMap.get(currentChildMatch.next_match_id);
+      if (!parentMatch) break;
+
+      const slot = currentChildMatch.next_match_slot; // 1 or 2
+      const existingSlotPlayerId = slot === 1 ? parentMatch.player1_id : parentMatch.player2_id;
+
+      // Has the player in this parent match slot changed?
+      const slotPlayerChanged = existingSlotPlayerId !== newAdvancingPlayerId;
+
+      if (!slotPlayerChanged) {
+        // Parent match already has newAdvancingPlayerId in this slot.
+        // Nothing further downstream needs to change.
+        break;
+      }
+
+      // Update parent match slot
+      const newPlayer1Id = slot === 1 ? newAdvancingPlayerId : parentMatch.player1_id;
+      const newPlayer2Id = slot === 2 ? newAdvancingPlayerId : parentMatch.player2_id;
+
+      if (parentMatch.board_id) {
+        boardsToFree.add(parentMatch.board_id);
+      }
+
+      const oldParentWinnerId = parentMatch.winner_id;
+
+      // Reset parent match score, status, legs, and clear winner
+      const parentUpdate: Partial<MatchRow> = {
+        player1_id: newPlayer1Id,
+        player2_id: newPlayer2Id,
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        player1_score: startingScore,
+        player2_score: startingScore,
+        current_leg: 1,
+        current_turn_player_id: newPlayer1Id && newPlayer2Id ? newPlayer1Id : (newPlayer1Id || null),
+        board_id: null,
+        status: 'pending',
+        winner_id: null,
+        ended_at: null,
+        updated_at: now,
+      };
+
+      matchUpdates.set(parentMatch.id, parentUpdate);
+
+      // Update in-memory parentMatch for the next iteration
+      parentMatch.player1_id = newPlayer1Id;
+      parentMatch.player2_id = newPlayer2Id;
+      parentMatch.winner_id = null;
+      parentMatch.board_id = null;
+      parentMatch.status = 'pending';
+
+      // If parentMatch previously had a winner, that winner had advanced further up.
+      // Now that parentMatch has no winner, newAdvancingPlayerId for the next round is null!
+      if (oldParentWinnerId !== null) {
+        currentChildMatch = parentMatch;
+        newAdvancingPlayerId = null;
+      } else {
+        // Parent match never had a winner, so nothing further up was placed.
+        break;
+      }
+    }
+  }
+
+  // 4. Check Final match to determine tournament status
+  const finalMatch = allMatches.find((m) => m.next_match_id === null);
+  let tournamentStatusToSet: 'in_progress' | 'completed' = 'in_progress';
+  if (finalMatch) {
+    const finalUpdate = matchUpdates.get(finalMatch.id);
+    const finalWinner = finalUpdate !== undefined ? finalUpdate.winner_id : finalMatch.winner_id;
+    if (finalWinner) {
+      tournamentStatusToSet = 'completed';
+    } else {
+      tournamentStatusToSet = 'in_progress';
+    }
+  }
+
+  // 5. Execute DB updates: free boards
+  for (const boardId of Array.from(boardsToFree)) {
     await supabase
       .from('boards')
       .update({
@@ -411,75 +578,73 @@ export async function completeMatchAndAdvance(
         current_match_id: null,
         updated_at: now,
       })
-      .eq('id', match.board_id);
+      .eq('id', boardId);
   }
 
-  // 3. Mark match completed
-  const { error: updateMatchError } = await supabase
-    .from('matches')
-    .update({
-      status: options?.status || 'completed',
-      winner_id: winnerId,
-      player1_legs_won: options?.player1LegsWon ?? match.player1_legs_won,
-      player2_legs_won: options?.player2LegsWon ?? match.player2_legs_won,
-      board_id: null,
-      ended_at: now,
-      updated_at: now,
-    })
-    .eq('id', match.id);
-
-  if (updateMatchError) {
-    return { error: updateMatchError.message };
-  }
-
-  // 4. Advance winner to next round or finalize tournament
-  if (match.next_match_id) {
-    const { data: nextMatch } = await supabase
+  // 6. Execute DB updates: matches
+  for (const [mId, upd] of Array.from(matchUpdates.entries())) {
+    const { error: updErr } = await supabase
       .from('matches')
-      .select('*')
-      .eq('id', match.next_match_id)
-      .single();
+      .update(upd)
+      .eq('id', mId);
 
-    if (nextMatch) {
-      const updateData: Partial<MatchRow> = {
-        updated_at: now,
-      };
-
-      if (match.next_match_slot === 1) {
-        updateData.player1_id = winnerId;
-      } else {
-        updateData.player2_id = winnerId;
-      }
-
-      // Check if both slots are now filled
-      const p1 = match.next_match_slot === 1 ? winnerId : nextMatch.player1_id;
-      const p2 = match.next_match_slot === 2 ? winnerId : nextMatch.player2_id;
-
-      if (p1 && p2) {
-        updateData.status = 'pending';
-        updateData.current_turn_player_id = p1;
-      }
-
-      await supabase
-        .from('matches')
-        .update(updateData)
-        .eq('id', nextMatch.id);
+    if (updErr) {
+      console.error(`Error updating match ${mId} during cascade:`, updErr);
+      return { error: updErr.message };
     }
-  } else {
-    // This was the Final match! Complete tournament
+  }
+
+  // 7. Update tournament status if needed
+  if (tournamentStatusToSet !== tournament.status) {
     await supabase
       .from('tournaments')
       .update({
-        status: 'completed',
+        status: tournamentStatusToSet,
         updated_at: now,
       })
       .eq('id', tournamentId);
   }
 
-  // 5. Trigger board distributor for next queued match
+  // 8. Reallocate idle boards to queued playable matches
   await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
 
   return { success: true };
+}
+
+/**
+ * Completes or edits a match, advances the winner to the next round, frees any boards,
+ * and deeply cascades any participant changes down subsequent bracket rounds
+ * (resetting downstream scores to 0:0, clearing subsequent winners, and freeing boards).
+ */
+export async function completeMatchAndAdvance(
+  supabase: SupabaseClient<Database>,
+  tournamentId: string,
+  matchId: string,
+  winnerId: string,
+  options?: MatchResolutionOptions
+) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, {
+    type: 'settle',
+    winnerId,
+    status: options?.status || 'completed',
+    player1LegsWon: options?.player1LegsWon,
+    player2LegsWon: options?.player2LegsWon,
+  });
+}
+
+/**
+ * Resets a match result back to pending without a winner,
+ * deeply cascading the removal of the participant down subsequent rounds
+ * (resetting scores to 0:0, clearing subsequent winners, and freeing boards).
+ */
+export async function resetMatchResult(
+  supabase: SupabaseClient<Database>,
+  tournamentId: string,
+  matchId: string
+) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, {
+    type: 'reset',
+  });
 }
 
 /**
