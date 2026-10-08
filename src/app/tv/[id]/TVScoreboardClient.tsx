@@ -269,6 +269,7 @@ export function TVScoreboardClient({
   const [boards, setBoards] = useState<BoardRow[]>(initialBoards);
   const [matches, setMatches] = useState<MatchRow[]>(initialMatches);
   const [ads, setAds] = useState<AdRow[]>(initialAds);
+  const [isOffline, setIsOffline] = useState<boolean>(false);
 
   // TV presentation state
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
@@ -283,6 +284,59 @@ export function TVScoreboardClient({
   } | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Offline resilience & session storage hydration
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Check initial online status
+    if (!navigator.onLine) {
+      setIsOffline(true);
+    }
+
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    // Hydrate from cached snapshot if current matches are empty
+    try {
+      const cached = sessionStorage.getItem(`dartify_tv_snapshot_${initialTournament.id}`);
+      if (cached && initialMatches.length === 0) {
+        const parsed = JSON.parse(cached);
+        if (parsed.tournament) setTournament(parsed.tournament);
+        if (parsed.players?.length) setPlayers(parsed.players);
+        if (parsed.boards?.length) setBoards(parsed.boards);
+        if (parsed.matches?.length) setMatches(parsed.matches);
+        if (parsed.ads?.length) setAds(parsed.ads);
+      }
+    } catch {
+      // Ignore sessionStorage read errors
+    }
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [initialTournament.id, initialMatches.length]);
+
+  // Persist latest state snapshot to sessionStorage for offline recovery
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const snapshot = {
+        tournament,
+        players,
+        boards,
+        matches,
+        ads,
+        savedAt: Date.now(),
+      };
+      sessionStorage.setItem(`dartify_tv_snapshot_${tournament.id}`, JSON.stringify(snapshot));
+    } catch {
+      // Ignore sessionStorage quota errors
+    }
+  }, [tournament, players, boards, matches, ads]);
 
   // Initialize origin and clock
   useEffect(() => {
@@ -419,7 +473,13 @@ export function TVScoreboardClient({
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          setIsOffline(false);
+        } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
+          setIsOffline(true);
+        }
+      });
 
     return () => {
       supabase.removeChannel(channel);
@@ -636,6 +696,17 @@ export function TVScoreboardClient({
                 {t('autoRotate')}
               </span>
             </Button>
+          )}
+
+          {/* Offline Resiliency Status Indicator */}
+          {isOffline && (
+            <div
+              className="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-2.5 py-1 rounded-xl text-amber-300 text-xs font-black shadow-inner animate-pulse"
+              title="Praca w trybie lokalnego bufora (Offline Resilient)"
+            >
+              <span className="w-2 h-2 rounded-full bg-amber-400" />
+              <span className="hidden sm:inline">Offline Cache</span>
+            </div>
           )}
 
           {/* Clock Display */}
