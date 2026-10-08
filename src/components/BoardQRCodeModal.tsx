@@ -31,7 +31,7 @@ interface BoardQRCodeModalProps {
   tournamentName?: string;
   isOpen: boolean;
   onClose: () => void;
-  onPinUpdated?: (boardId: string, newPin: string) => void;
+  onPinUpdated?: (boardId: string, newPin: string, newPinVersion?: number) => void;
 }
 
 export function BoardQRCodeModal({
@@ -109,7 +109,7 @@ export function BoardQRCodeModal({
       if (res.success && res.newPin) {
         setCurrentPin(res.newPin);
         if (onPinUpdated) {
-          onPinUpdated(board.id, res.newPin);
+          onPinUpdated(board.id, res.newPin, res.newPinVersion);
         }
       } else {
         setPinError(res.error || 'Nie udało się zmienić kodu PIN.');
@@ -344,7 +344,7 @@ export function BoardQRCodeModal({
             )}
 
             <p className="text-[11px] text-muted-foreground/80 leading-relaxed text-center px-2">
-              Zawodnicy lub sędzia wpisują ten PIN na telefonie po zeskanowaniu kodu QR, aby uzyskać dostęp do wprowadzania punktów.
+              Zawodnicy lub sędzia wpisują ten PIN na telefonie po zeskanowaniu kodu QR, aby uzyskać dostęp do wprowadzania punktów. Wygenerowanie nowego PINu natychmiastowo unieważnia dotychczasowe sesje na tym stanowisku.
             </p>
           </div>
 

@@ -291,7 +291,8 @@
       "waitingNextMatch": "Oczekiwanie na mecz w kolejce...",
       "callingNotice": "Mecz został wywołany! Przejdź do protokołu i rozpocznij grę.",
       "startMatch": "Rozpocznij mecz",
-      "matchInProgress": "Mecz w toku"
+      "matchInProgress": "Mecz w toku",
+      "pinRevokedNotice": "Kod PIN stanowiska został zaktualizowany przez organizatora. Dotychczasowy dostęp został unieważniony — wprowadź nowy PIN."
     },
     "startDialog": {
       "title": "Wystartuj turniej",

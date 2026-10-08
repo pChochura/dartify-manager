@@ -5,6 +5,7 @@ import { Database } from '@/types/database';
 import { getStartingScore, completeMatchAndAdvance } from '@/lib/tournament/engine';
 import { validateDartThrow } from '@/lib/tournament/checkouts';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 
 export type ThrowRow = Database['public']['Tables']['throws']['Row'];
 export type MatchRow = Database['public']['Tables']['matches']['Row'];
@@ -474,10 +475,18 @@ export async function startMatchAction(matchId: string): Promise<{ success: bool
   return { success: true };
 }
 
+export interface VerifyBoardPinResult {
+  success: boolean;
+  error?: string;
+  boardNumber?: number;
+  tournamentId?: string;
+  pinVersion?: number;
+}
+
 export async function verifyBoardPinAction(
   boardId: string,
   enteredPin: string
-): Promise<{ success: boolean; error?: string; boardNumber?: number; tournamentId?: string }> {
+): Promise<VerifyBoardPinResult> {
   if (!boardId || !enteredPin) {
     return { success: false, error: 'Wprowadź kod PIN tarczy.' };
   }
@@ -485,7 +494,7 @@ export async function verifyBoardPinAction(
   const supabase = createClient();
   const { data: board, error } = await supabase
     .from('boards')
-    .select('id, tournament_id, board_number, pin')
+    .select('id, tournament_id, board_number, pin, pin_version, pin_session_token')
     .eq('id', boardId)
     .single();
 
@@ -493,29 +502,51 @@ export async function verifyBoardPinAction(
     return { success: false, error: 'Nie znaleziono wskazanej tarczy.' };
   }
 
-  if (!board.pin) {
+  const currentPin = board.pin;
+  if (!currentPin) {
     const generatedPin = String(Math.floor(1000 + Math.random() * 9000));
     await supabase.from('boards').update({ pin: generatedPin }).eq('id', boardId);
     if (enteredPin.trim() === generatedPin) {
-      return { success: true, boardNumber: board.board_number, tournamentId: board.tournament_id };
+      return { success: true, boardNumber: board.board_number, tournamentId: board.tournament_id, pinVersion: 1 };
     }
     return { success: false, error: 'PIN dla tej tarczy został wygenerowany w panelu organizatora.' };
   }
 
-  if (board.pin.trim() !== enteredPin.trim()) {
+  if (currentPin.trim() !== enteredPin.trim()) {
     return { success: false, error: 'Nieprawidłowy kod PIN. Poproś organizatora o poprawny PIN stanowiska.' };
+  }
+
+  let sessionToken = board.pin_session_token;
+  if (!sessionToken) {
+    sessionToken = crypto.randomUUID();
+    await supabase.from('boards').update({ pin_session_token: sessionToken }).eq('id', boardId);
+  }
+
+  const pinVersion = board.pin_version || 1;
+
+  // Set secure HTTP-only session cookie for this board station
+  try {
+    cookies().set(`dartify_board_session_${boardId}`, sessionToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+  } catch (err) {
+    console.error('Failed to set board session cookie:', err);
   }
 
   return {
     success: true,
     boardNumber: board.board_number,
     tournamentId: board.tournament_id,
+    pinVersion,
   };
 }
 
 export async function regenerateBoardPinAction(
   boardId: string
-): Promise<{ success: boolean; newPin?: string; error?: string }> {
+): Promise<{ success: boolean; newPin?: string; newPinVersion?: number; error?: string }> {
   const supabase = createClient();
   const {
     data: { user },
@@ -527,7 +558,7 @@ export async function regenerateBoardPinAction(
 
   const { data: board, error: bErr } = await supabase
     .from('boards')
-    .select('id, tournament_id, tournaments(organizer_id)')
+    .select('id, tournament_id, pin_version, tournaments(organizer_id)')
     .eq('id', boardId)
     .single();
 
@@ -542,9 +573,19 @@ export async function regenerateBoardPinAction(
   }
 
   const newPin = String(Math.floor(1000 + Math.random() * 9000));
+  const newPinVersion = (board.pin_version || 1) + 1;
+  const newSessionToken = crypto.randomUUID();
+
+  // Updating pin, pin_version, and pin_session_token revokes all previously opened & authorized panels.
+  // Connected panels receive this update instantly via Supabase Realtime postgres_changes.
   const { error: updErr } = await supabase
     .from('boards')
-    .update({ pin: newPin, updated_at: new Date().toISOString() })
+    .update({
+      pin: newPin,
+      pin_version: newPinVersion,
+      pin_session_token: newSessionToken,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', boardId);
 
   if (updErr) {
@@ -554,6 +595,17 @@ export async function regenerateBoardPinAction(
   revalidatePath(`/dashboard/tournaments/${board.tournament_id}`);
   revalidatePath(`/board/${boardId}`);
 
-  return { success: true, newPin };
+  return { success: true, newPin, newPinVersion };
+}
+
+export async function revokeBoardSessionAction(
+  boardId: string
+): Promise<{ success: boolean }> {
+  try {
+    cookies().delete(`dartify_board_session_${boardId}`);
+  } catch (err) {
+    console.error('Failed to delete board session cookie:', err);
+  }
+  return { success: true };
 }
 

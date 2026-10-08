@@ -291,7 +291,8 @@
       "waitingNextMatch": "Waiting for queued match...",
       "callingNotice": "Match called! Proceed to scorekeeper to begin play.",
       "startMatch": "Start Match",
-      "matchInProgress": "Match In Progress"
+      "matchInProgress": "Match In Progress",
+      "pinRevokedNotice": "Station PIN was updated by the organizer. Previous access was revoked — please enter the new PIN."
     },
     "startDialog": {
       "title": "Start Tournament",

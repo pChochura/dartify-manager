@@ -342,9 +342,17 @@ export function BoardMonitor({
         isOpen={Boolean(qrModalBoard)}
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
-        onPinUpdated={(bId, newPin) => {
+        onPinUpdated={(bId, newPin, newPinVersion) => {
           setLocalBoards((prev) =>
-            prev.map((b) => (b.id === bId ? { ...b, pin: newPin } : b))
+            prev.map((b) =>
+              b.id === bId
+                ? {
+                    ...b,
+                    pin: newPin,
+                    pin_version: newPinVersion ?? ((b.pin_version || 1) + 1),
+                  }
+                : b
+            )
           );
         }}
       />

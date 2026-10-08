@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Target, ArrowLeft } from 'lucide-react';
@@ -54,7 +55,14 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
     notFound();
   }
 
-  // 3. Check organizer authentication
+  // 3. Verify session token from HTTP-only cookie
+  const sessionCookie = cookies().get(`dartify_board_session_${boardId}`)?.value;
+  const isSessionValid = Boolean(
+    sessionCookie &&
+    board.pin_session_token &&
+    sessionCookie === board.pin_session_token
+  );
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -112,14 +120,23 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
     initialThrows = throwsData || [];
   }
 
+  // Sanitize board object so secret pin and session token are never exposed in client props
+  const sanitizedBoard = {
+    ...board,
+    pin: null,
+    pin_session_token: null,
+  };
+
   return (
     <BoardPanelClient
-      initialBoard={board}
+      initialBoard={sanitizedBoard}
       tournament={tournament}
       initialMatch={currentMatch}
       initialPlayer1={player1}
       initialPlayer2={player2}
       initialThrows={initialThrows}
+      isInitiallyUnlocked={isSessionValid}
+      initialPinVersion={board.pin_version || 1}
       isOrganizer={isOrganizer}
     />
   );

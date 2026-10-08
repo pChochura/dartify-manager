@@ -47,6 +47,8 @@ export interface StationBoard {
   board_number: number;
   board_name?: string;
   pin?: string | null;
+  pin_version?: number;
+  pin_session_token?: string | null;
   status: BoardStationStatus;
   current_match_id: string | null;
   is_featured?: boolean;

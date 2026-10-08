@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { Database } from '@/types/database';
-import { verifyBoardPinAction, startMatchAction, ThrowRow } from '@/app/match/actions';
+import { verifyBoardPinAction, startMatchAction, revokeBoardSessionAction, ThrowRow } from '@/app/match/actions';
 import { MatchScorerClient } from '@/app/match/[id]/MatchScorerClient';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
   Delete,
   Clock,
   Play,
+  AlertTriangle,
 } from 'lucide-react';
 
 type BoardRow = Database['public']['Tables']['boards']['Row'];
@@ -32,6 +33,8 @@ interface BoardPanelClientProps {
   initialPlayer1: PlayerRow | null;
   initialPlayer2: PlayerRow | null;
   initialThrows: ThrowRow[];
+  isInitiallyUnlocked?: boolean;
+  initialPinVersion?: number;
   isOrganizer?: boolean;
 }
 
@@ -42,6 +45,8 @@ export function BoardPanelClient({
   initialPlayer1,
   initialPlayer2,
   initialThrows,
+  isInitiallyUnlocked = false,
+  initialPinVersion = 1,
   isOrganizer = false,
 }: BoardPanelClientProps) {
   const t = useTranslations('Tournament.boardPanel');
@@ -76,13 +81,22 @@ export function BoardPanelClient({
 
   // Authentication & PIN State
   const storageKey = `dartify_board_unlocked_${board.id}`;
+  const versionKey = `dartify_board_pin_version_${board.id}`;
+
+  const [activePinVersion, setActivePinVersion] = useState<number>(initialPinVersion);
+  const [isPinRevoked, setIsPinRevoked] = useState<boolean>(false);
+
   const [isUnlocked, setIsUnlocked] = useState<boolean>(() => {
     if (isOrganizer) return true;
+    if (isInitiallyUnlocked) return true;
     if (typeof window !== 'undefined') {
-      return (
-        sessionStorage.getItem(storageKey) === 'true' ||
-        Boolean(localStorage.getItem(storageKey))
-      );
+      const storedVersion = localStorage.getItem(versionKey) || sessionStorage.getItem(versionKey);
+      if (storedVersion && Number(storedVersion) === initialPinVersion) {
+        return (
+          sessionStorage.getItem(storageKey) === 'true' ||
+          Boolean(localStorage.getItem(storageKey))
+        );
+      }
     }
     return false;
   });
@@ -146,10 +160,15 @@ export function BoardPanelClient({
         if (!isSubscribed) return;
 
         if (result.success) {
+          const newVer = result.pinVersion || activePinVersion;
           if (typeof window !== 'undefined') {
             sessionStorage.setItem(storageKey, 'true');
+            sessionStorage.setItem(versionKey, String(newVer));
             localStorage.setItem(storageKey, Date.now().toString());
+            localStorage.setItem(versionKey, String(newVer));
           }
+          setActivePinVersion(newVer);
+          setIsPinRevoked(false);
           setIsUnlocked(true);
         } else {
           setPinError(result.error || t('invalidPin'));
@@ -178,14 +197,17 @@ export function BoardPanelClient({
     return () => {
       isSubscribed = false;
     };
-  }, [enteredPin, isUnlocked, board.id, storageKey, t]);
+  }, [enteredPin, isUnlocked, board.id, storageKey, versionKey, activePinVersion, t]);
 
   // Lock station action
   const handleLockStation = () => {
     if (typeof window !== 'undefined') {
       sessionStorage.removeItem(storageKey);
+      sessionStorage.removeItem(versionKey);
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(versionKey);
     }
+    revokeBoardSessionAction(board.id);
     setEnteredPin('');
     setPinError(null);
     setIsUnlocked(false);
@@ -225,6 +247,24 @@ export function BoardPanelClient({
           if (payload.eventType === 'UPDATE') {
             const updated = payload.new as BoardRow;
             setBoard(updated);
+
+            // IMMEDIATE REVOCATION CHECK:
+            // If the organizer generated a new PIN, updated.pin_version is incremented!
+            if (updated.pin_version && updated.pin_version !== activePinVersion) {
+              setIsUnlocked(false);
+              setIsPinRevoked(true);
+              setActivePinVersion(updated.pin_version);
+              setEnteredPin('');
+              setPinError(null);
+              if (typeof window !== 'undefined') {
+                sessionStorage.removeItem(storageKey);
+                sessionStorage.removeItem(versionKey);
+                localStorage.removeItem(storageKey);
+                localStorage.removeItem(versionKey);
+              }
+              revokeBoardSessionAction(board.id);
+              return;
+            }
 
             // If match ID changed or assigned, fetch new match
             if (updated.current_match_id !== currentMatch?.id) {
@@ -271,7 +311,7 @@ export function BoardPanelClient({
         supabase.removeChannel(matchChannel);
       }
     };
-  }, [board.id, currentMatch, router]);
+  }, [board.id, currentMatch, activePinVersion, storageKey, versionKey, router]);
 
   // ---------------------------------------------------------------------------
   // SCREEN 1: PIN KEYPAD SCREEN (LOCKED)
@@ -295,6 +335,16 @@ export function BoardPanelClient({
 
         {/* Center Card */}
         <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-5 my-auto">
+          {/* Realtime Revocation Notice Banner */}
+          {isPinRevoked && (
+            <div className="w-full p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-start gap-2.5 shadow-sm animate-in fade-in duration-200">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">
+                {t('pinRevokedNotice')}
+              </span>
+            </div>
+          )}
+
           {/* Station Badge */}
           <div className="flex flex-col items-center gap-2 text-center">
             <Badge

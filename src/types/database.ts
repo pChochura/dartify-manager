@@ -61,6 +61,8 @@ export type Database = {
           current_match_id: string | null
           id: string
           pin: string | null
+          pin_session_token: string | null
+          pin_version: number
           status: string
           tournament_id: string
           updated_at: string | null
@@ -70,6 +72,8 @@ export type Database = {
           current_match_id?: string | null
           id?: string
           pin?: string | null
+          pin_session_token?: string | null
+          pin_version?: number
           status?: string
           tournament_id: string
           updated_at?: string | null
@@ -79,6 +83,8 @@ export type Database = {
           current_match_id?: string | null
           id?: string
           pin?: string | null
+          pin_session_token?: string | null
+          pin_version?: number
           status?: string
           tournament_id?: string
           updated_at?: string | null
