@@ -179,7 +179,7 @@ export function TournamentStatusControls({
               asChild
               variant="outline"
               size="default"
-              className="rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm"
+              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm"
             >
               <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
                 <Settings className="w-4 h-4 text-muted-foreground" />
@@ -196,7 +196,7 @@ export function TournamentStatusControls({
               }}
               disabled={isStarting || localPlayerCount < 2}
               title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
-              className="rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
+              className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>{t('startTournament')}</span>
@@ -214,7 +214,7 @@ export function TournamentStatusControls({
               setActionError(null);
               setShowResetDialog(true);
             }}
-            className="rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm"
+            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('cancelStartedTournament')}</span>
@@ -231,7 +231,7 @@ export function TournamentStatusControls({
               setActionError(null);
               setShowResetDialog(true);
             }}
-            className="rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm"
+            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('reopenSetup')}</span>
@@ -248,7 +248,7 @@ export function TournamentStatusControls({
             setShowDeleteDialog(true);
           }}
           title={t('deleteTournament')}
-          className="rounded-xl w-10 h-10 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors"
+          className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
         >
           <Trash2 className="w-4 h-4" />
         </Button>
@@ -325,7 +325,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting}
               onClick={() => setShowStartDialog(false)}
-              className="rounded-xl text-xs"
+              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -334,16 +334,16 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting}
               onClick={handleStart}
-              className="rounded-xl text-xs gap-1.5 font-semibold"
+              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs"
             >
               {isStarting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>{t('startDialog.starting')}</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <Play className="w-4 h-4 fill-current" />
                   <span>{t('startDialog.startConfirm')}</span>
                 </>
               )}
@@ -372,7 +372,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={() => setShowResetDialog(false)}
-              className="rounded-xl text-xs"
+              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -381,16 +381,16 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="rounded-xl text-xs gap-1.5 bg-amber-600 hover:bg-amber-700 text-white"
+              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
             >
               {isResetting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>{t('cancellingTournament')}</span>
                 </>
               ) : (
                 <>
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                   <span>{t('cancelStartedConfirm')}</span>
                 </>
               )}
@@ -419,7 +419,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="rounded-xl text-xs"
+              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -429,16 +429,16 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="rounded-xl text-xs gap-1.5"
+              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs"
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>{t('deletingTournament')}</span>
                 </>
               ) : (
                 <>
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                   <span>{t('deleteConfirm')}</span>
                 </>
               )}

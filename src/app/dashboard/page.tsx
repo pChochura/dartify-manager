@@ -254,12 +254,12 @@ export default async function DashboardPage() {
                   </div>
 
                   <div className="p-4 bg-muted/10 border-t border-border/40 flex items-center gap-2">
-                    <Button asChild size="sm" variant="default" className="flex-1 rounded-xl font-semibold text-xs shadow-xs">
+                    <Button asChild size="sm" variant="default" className="flex-1 h-10 rounded-xl font-semibold text-xs sm:text-sm shadow-xs">
                       <Link href={`/dashboard/tournaments/${tournament.id}`}>
                         {t('manageBracket')}
                       </Link>
                     </Button>
-                    <Button asChild size="sm" variant="outline" className="rounded-xl px-2.5 border-border/70 hover:border-sky-500/40" title={tTourn('tvView')}>
+                    <Button asChild size="sm" variant="outline" className="h-10 w-10 p-0 rounded-xl border-border/70 hover:border-sky-500/40 shrink-0" title={tTourn('tvView')}>
                       <Link href={`/tv/${tournament.id}`} target="_blank">
                         <Tv className="w-4 h-4 text-sky-400" />
                       </Link>

@@ -246,10 +246,10 @@ export function BoardMonitor({
                   <Button
                     asChild
                     size="sm"
-                    className="w-full text-xs font-bold rounded-xl h-8.5 gap-1.5 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
+                    className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
                   >
                     <Link href={`/match/${currentMatch.id}`} target="_blank">
-                      <Smartphone className="w-3.5 h-3.5" />
+                      <Smartphone className="w-4 h-4" />
                       <span>{tMonitor('openScorer')}</span>
                     </Link>
                   </Button>
@@ -259,9 +259,9 @@ export function BoardMonitor({
                     size="sm"
                     variant="outline"
                     onClick={() => handleOpenSettle(currentMatch)}
-                    className="w-full text-xs font-semibold rounded-xl h-8 gap-1.5 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
+                    className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 sm:h-10 gap-2 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <CheckCircle2 className="w-4 h-4" />
                     <span>{tMonitor('settleMatch')}</span>
                   </Button>
                 </div>

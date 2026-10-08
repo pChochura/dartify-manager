@@ -311,9 +311,9 @@ export function ManualPlayerManager({
                     variant="outline" 
                     size="sm" 
                     disabled={isFull}
-                    className="rounded-xl gap-1.5 text-xs h-8 border-border/80 hover:bg-muted/50"
+                    className="rounded-xl gap-2 text-xs sm:text-sm h-9 sm:h-10 px-3.5 border-border/80 hover:bg-muted/50 font-semibold"
                   >
-                    <ClipboardList className="w-3.5 h-3.5 text-primary" />
+                    <ClipboardList className="w-4 h-4 text-primary" />
                     <span>{t('playersManagement.bulkAdd')}</span>
                   </Button>
                 </DialogTrigger>
@@ -379,13 +379,13 @@ export function ManualPlayerManager({
                     )}
                   </div>
 
-                  <DialogFooter className="gap-2 sm:gap-0">
+                  <DialogFooter className="gap-2 sm:gap-0 mt-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={() => setIsBulkOpen(false)}
-                      className="rounded-xl text-xs"
+                      className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
                     >
                       {t('playersManagement.cancel') || 'Cancel'}
                     </Button>
@@ -399,16 +399,16 @@ export function ManualPlayerManager({
                         conflictingWithExisting.length > 0 || 
                         isAddingBulk
                       }
-                      className="rounded-xl text-xs gap-1.5"
+                      className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs"
                     >
                       {isAddingBulk ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                           <span>{t('playersManagement.bulkAdding')}</span>
                         </>
                       ) : (
                         <>
-                          <Plus className="w-3.5 h-3.5" />
+                          <Plus className="w-4 h-4" />
                           <span>{t('playersManagement.bulkAddSubmit', { count: uniqueBulkNames.length })}</span>
                         </>
                       )}
@@ -438,7 +438,7 @@ export function ManualPlayerManager({
                   }
                   disabled={isFull || isAddingSingle}
                   maxLength={30}
-                  className="rounded-xl text-xs h-9 bg-background/60"
+                  className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 bg-background/60"
                 />
               </div>
 
@@ -446,16 +446,16 @@ export function ManualPlayerManager({
                 type="submit"
                 size="sm"
                 disabled={isFull || isAddingSingle || singleNickname.trim().length < 2}
-                className="rounded-xl text-xs h-9 px-4 shrink-0 gap-1.5 shadow-sm"
+                className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 px-4 sm:px-5 shrink-0 gap-2 shadow-xs font-semibold"
               >
                 {isAddingSingle ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" />
                     <span>{t('playersManagement.adding')}</span>
                   </>
                 ) : (
                   <>
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-4 h-4" />
                     <span>{t('playersManagement.addPlayer')}</span>
                   </>
                 )}
@@ -474,12 +474,12 @@ export function ManualPlayerManager({
         {/* Quick Filter Bar (Displayed when 6 or more players are registered) */}
         {localPlayers.length > 6 && (
           <div className="relative mt-2">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('playersManagement.searchPlaceholder')}
-              className="pl-8 text-xs h-8 rounded-xl bg-background/40"
+              className="pl-9 text-xs sm:text-sm h-9 sm:h-10 rounded-xl bg-background/40"
             />
           </div>
         )}
@@ -530,12 +530,12 @@ export function ManualPlayerManager({
                         onClick={() => handleRemovePlayer(player.id)}
                         disabled={isRemoving}
                         title={t('playersManagement.removePlayer')}
-                        className="w-7 h-7 rounded-lg text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors ml-1"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors ml-1"
                       >
                         {isRemoving ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin" />
                         ) : (
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         )}
                       </Button>
                     )}

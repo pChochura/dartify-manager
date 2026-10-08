@@ -159,25 +159,25 @@ export default async function ScorerHubPage() {
                               <Link
                                 key={am.id}
                                 href={`/match/${am.id}`}
-                                className="p-2.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/15 hover:border-rose-500 transition-all flex items-center justify-between gap-2 group/match"
+                                className="p-3 sm:p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/15 hover:border-rose-500 transition-all flex items-center justify-between gap-3 group/match"
                               >
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <div className="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">
                                     #{b ? b.board_number : '?'}
                                   </div>
                                   <div className="flex flex-col min-w-0">
-                                    <span className="text-xs font-bold truncate">
+                                    <span className="text-xs sm:text-sm font-bold truncate">
                                       {p1?.nickname || 'P1'} vs {p2?.nickname || 'P2'}
                                     </span>
-                                    <span className="text-[10px] font-mono text-muted-foreground">
+                                    <span className="text-[11px] font-mono text-muted-foreground">
                                       Leg {am.current_leg} ({am.player1_legs_won} - {am.player2_legs_won})
                                     </span>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-1 text-xs font-bold text-rose-400 shrink-0 group-hover/match:translate-x-0.5 transition-transform">
+                                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-400 shrink-0 group-hover/match:translate-x-0.5 transition-transform">
                                   <span>Score</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight className="w-4 h-4" />
                                 </div>
                               </Link>
                             );
@@ -190,10 +190,10 @@ export default async function ScorerHubPage() {
                       <span className="text-xs text-muted-foreground">
                         {tTourn('firstToLegs', { count: tourn.legs_to_win })}
                       </span>
-                      <Button asChild size="sm" variant="outline" className="rounded-xl gap-1.5 font-semibold text-xs px-3">
+                      <Button asChild size="sm" variant="outline" className="h-9 sm:h-10 px-4 rounded-xl gap-2 font-semibold text-xs sm:text-sm">
                         <Link href={`/dashboard/tournaments/${tourn.id}`}>
                           <span>Console</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-4 h-4" />
                         </Link>
                       </Button>
                     </CardFooter>

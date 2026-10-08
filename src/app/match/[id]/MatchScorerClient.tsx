@@ -339,16 +339,16 @@ export function MatchScorerClient({
     }
   };
 
-  // Common dart turn score presets
-  const quickScorePresets = [0, 26, 41, 45, 60, 85, 100, 140, 180];
+  // Common dart turn score presets (organized into 5x2 grid for quick, zero-scroll access)
+  const quickScorePresets = [26, 41, 45, 60, 81, 85, 100, 140, 180, 0];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans">
+    <div className="h-[100dvh] max-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-y-auto sm:overflow-hidden font-sans">
       {/* FLOATING FIXED BUST NOTIFICATION (ZERO LAYOUT DISPLACEMENT) */}
       {bustAlert && (
         <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs font-bold shadow-lg flex items-center gap-2">
-            <AlertTriangle className="w-3.5 h-3.5" />
+          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" />
             <span>
               {t('bustTitle')} {t('bustAlert', { score: bustAlert.restoredScore })}
             </span>
@@ -357,30 +357,30 @@ export function MatchScorerClient({
       )}
 
       {/* 1. COMPACT INTENTIONAL HEADER */}
-      <header className="h-12 border-b border-border/70 bg-card/60 px-3 sm:px-4 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
+      <header className="h-13 sm:h-14 border-b border-border/70 bg-card/60 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <Button
             asChild
             variant="ghost"
             size="sm"
-            className="h-8 px-2 rounded-xl text-xs font-semibold hover:bg-muted/60 shrink-0 gap-1.5"
+            className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold hover:bg-muted/60 shrink-0 gap-1.5"
           >
             <Link href={`/dashboard/tournaments/${tournament.id}`}>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span>
                 {board ? t('board', { number: board.board_number }) : t('title')}
               </span>
             </Link>
           </Button>
 
-          <span className="text-muted-foreground/40 text-xs">•</span>
+          <span className="text-muted-foreground/40 text-xs sm:text-sm">•</span>
 
-          <span className="text-xs font-semibold text-muted-foreground truncate">
+          <span className="text-xs sm:text-sm font-semibold text-muted-foreground truncate">
             {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: tournament.legs_to_win })})
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Header Undo Button with throw counter */}
           <Button
             type="button"
@@ -388,17 +388,17 @@ export function MatchScorerClient({
             size="sm"
             disabled={isUndoing || throws.length === 0}
             onClick={handleUndo}
-            className="h-8 px-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground gap-1.5 disabled:opacity-40"
+            className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5 disabled:opacity-40"
             title={t('undo')}
           >
             {isUndoing ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
             )}
             <span className="hidden sm:inline">{t('undo')}</span>
             {throws.length > 0 && (
-              <span className="text-[10px] font-mono font-bold opacity-80">
+              <span className="text-[11px] font-mono font-bold opacity-80">
                 ({throws.length})
               </span>
             )}
@@ -410,10 +410,10 @@ export function MatchScorerClient({
             variant="ghost"
             size="sm"
             onClick={() => setShowHistory(true)}
-            className="h-8 w-8 p-0 rounded-xl text-muted-foreground hover:text-foreground"
+            className="h-9 w-9 sm:h-10 sm:w-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
             title={t('history')}
           >
-            <History className="w-4 h-4" />
+            <History className="w-4 h-4 sm:w-5 sm:h-5" />
           </Button>
 
           <LanguageSwitcher />
@@ -547,24 +547,24 @@ export function MatchScorerClient({
 
       {/* 3. INPUT DISPLAY & REAL-TIME PROJECTION */}
       <section className="px-3 flex-shrink-0 max-w-xl w-full mx-auto">
-        <div className="h-11 px-3.5 rounded-xl bg-card/60 border border-border/70 flex items-center justify-between gap-2">
+        <div className="h-14 sm:h-16 px-4 sm:px-5 rounded-2xl bg-card/80 border border-border/80 flex items-center justify-between gap-3 shadow-xs">
           {/* Current entered digits */}
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono font-black text-xl text-primary tracking-wide">
-              {inputScore !== '' ? inputScore : <span className="text-muted-foreground/30">0</span>}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <span className="font-mono font-black text-2xl sm:text-3xl md:text-4xl text-primary tracking-wide">
+              {inputScore !== '' ? inputScore : <span className="text-muted-foreground/25">0</span>}
             </span>
 
             {/* Live calculation preview without layout shifts */}
             {previewCalculation && (
-              <span className="text-xs font-mono font-semibold truncate">
+              <div className="flex items-center gap-1.5 text-xs sm:text-sm md:text-base font-mono font-bold truncate">
                 {previewCalculation.isBust ? (
-                  <span className="text-destructive font-bold">{t('bustTitle')}</span>
+                  <span className="text-destructive px-2 py-0.5 rounded-md bg-destructive/10 border border-destructive/20">{t('bustTitle')}</span>
                 ) : previewCalculation.isWinningCheckout ? (
-                  <span className="text-emerald-400 font-bold">Checkout!</span>
+                  <span className="text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">Checkout!</span>
                 ) : (
-                  <span className="text-muted-foreground">→ {previewCalculation.scoreAfter}</span>
+                  <span className="text-muted-foreground">→ <strong className="text-foreground">{previewCalculation.scoreAfter}</strong></span>
                 )}
-              </span>
+              </div>
             )}
           </div>
 
@@ -575,7 +575,7 @@ export function MatchScorerClient({
               variant="ghost"
               size="sm"
               onClick={handleClear}
-              className="h-7 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground rounded-xl"
             >
               {t('clear')}
             </Button>
@@ -590,18 +590,18 @@ export function MatchScorerClient({
         )}
       </section>
 
-      {/* 4. QUICK PRESET CHIPS */}
+      {/* 4. QUICK PRESET BUTTONS (LARGE 5x2 GRID, ZERO SCROLL) */}
       <section className="px-3 py-1.5 flex-shrink-0 max-w-xl w-full mx-auto">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
           {quickScorePresets.map((val) => (
             <button
               key={val}
               type="button"
               onClick={() => handleQuickScore(val)}
-              className={`h-7 min-w-[34px] px-2 rounded-lg text-xs font-mono font-semibold transition-colors shrink-0 border ${
+              className={`h-10 sm:h-12 md:h-13 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base font-mono font-bold transition-all border flex items-center justify-center active:scale-[0.97] ${
                 inputScore === val.toString()
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border/60 bg-card/40 hover:bg-card/80 text-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                  : 'border-border/70 bg-card/60 hover:bg-card/90 text-foreground hover:border-border'
               }`}
             >
               {val}
@@ -610,17 +610,17 @@ export function MatchScorerClient({
         </div>
       </section>
 
-      {/* 5. TACTILE NUMERIC KEYPAD & SUBMIT BUTTON (FITS 100dvh VIEWPORT) */}
-      <section className="flex-1 px-3 pb-3 flex flex-col justify-end gap-2 max-w-xl w-full mx-auto">
+      {/* 5. TACTILE NUMERIC KEYPAD & SUBMIT BUTTON (RESPONSIVE REACHABLE TARGETS) */}
+      <section className="flex-1 px-3 pb-3 flex flex-col justify-end gap-2 sm:gap-2.5 max-w-xl w-full mx-auto">
         {/* 3x4 Keypad Grid */}
-        <div className="grid grid-cols-3 gap-1.5 flex-1 max-h-[220px]">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 flex-1 max-h-[240px] sm:max-h-[300px] md:max-h-[340px]">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
             <button
               key={digit}
               type="button"
               disabled={isSubmitting}
               onClick={() => handleDigitPress(digit)}
-              className="h-full min-h-[46px] rounded-xl bg-card hover:bg-card/80 active:bg-muted/80 active:scale-[0.98] border border-border/70 font-mono font-bold text-xl text-foreground flex items-center justify-center transition-transform"
+              className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-card hover:bg-card/80 active:bg-muted/80 active:scale-[0.98] border border-border/70 font-mono font-black text-xl sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-transform shadow-xs"
             >
               {digit}
             </button>
@@ -631,7 +631,7 @@ export function MatchScorerClient({
             type="button"
             disabled={isSubmitting}
             onClick={handleManualBust}
-            className="h-full min-h-[46px] rounded-xl bg-destructive/10 hover:bg-destructive/15 active:scale-[0.98] border border-destructive/20 font-bold text-xs uppercase text-destructive flex items-center justify-center transition-transform"
+            className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-destructive/10 hover:bg-destructive/15 active:scale-[0.98] border border-destructive/20 font-bold text-xs sm:text-sm uppercase text-destructive flex items-center justify-center transition-transform"
           >
             {t('manualBust')}
           </button>
@@ -640,7 +640,7 @@ export function MatchScorerClient({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleDigitPress('0')}
-            className="h-full min-h-[46px] rounded-xl bg-card hover:bg-card/80 active:bg-muted/80 active:scale-[0.98] border border-border/70 font-mono font-bold text-xl text-foreground flex items-center justify-center transition-transform"
+            className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-card hover:bg-card/80 active:bg-muted/80 active:scale-[0.98] border border-border/70 font-mono font-black text-xl sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-transform shadow-xs"
           >
             0
           </button>
@@ -649,9 +649,9 @@ export function MatchScorerClient({
             type="button"
             disabled={isSubmitting || inputScore === ''}
             onClick={handleBackspace}
-            className="h-full min-h-[46px] rounded-xl bg-muted/20 hover:bg-muted/40 active:scale-[0.98] border border-border/60 text-foreground flex items-center justify-center transition-transform disabled:opacity-40"
+            className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/40 active:scale-[0.98] border border-border/60 text-foreground flex items-center justify-center transition-transform disabled:opacity-40"
           >
-            <Delete className="w-5 h-5 text-muted-foreground" />
+            <Delete className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" />
           </button>
         </div>
 
@@ -660,16 +660,16 @@ export function MatchScorerClient({
           type="button"
           disabled={isSubmitting || inputScore === ''}
           onClick={handleSubmitScore}
-          className="h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
+          className="h-12 sm:h-14 md:h-15 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2.5 active:scale-[0.99] transition-transform shadow-md"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
               <span>{t('submitting')}</span>
             </>
           ) : (
             <>
-              <Check className="w-4 h-4 stroke-[3]" />
+              <Check className="w-4 h-4 sm:w-5 sm:h-5 stroke-[3]" />
               <span>{t('submitScore')}</span>
             </>
           )}
@@ -703,7 +703,7 @@ export function MatchScorerClient({
             <Button
               type="button"
               onClick={() => setLegWonData(null)}
-              className="w-full h-10 rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-500 text-white gap-2"
+              className="w-full h-11 sm:h-12 rounded-xl sm:rounded-2xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white gap-2 shadow-md active:scale-[0.99] transition-all"
             >
               <span>{t('nextLegBtn')}</span>
               <ChevronRight className="w-4 h-4" />
@@ -765,7 +765,7 @@ export function MatchScorerClient({
               type="button"
               disabled={isFinalizing}
               onClick={handleFinalizeMatch}
-              className="w-full h-11 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2 mt-1"
+              className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2 mt-1 shadow-md active:scale-[0.99] transition-all"
             >
               {isFinalizing ? (
                 <>
@@ -847,7 +847,7 @@ export function MatchScorerClient({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowHistory(false)}
-                className="w-full rounded-xl text-xs font-semibold"
+                className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold"
               >
                 {t('clear')}
               </Button>

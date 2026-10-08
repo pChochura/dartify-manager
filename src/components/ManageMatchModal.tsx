@@ -285,8 +285,8 @@ export function ManageMatchModal({
           )}
 
           {/* Quick link to Mobile Scorer Pad */}
-          <div className="flex items-center justify-between p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs">
-            <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center justify-between p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
               <Smartphone className="w-4 h-4 text-rose-400 shrink-0" />
               <span className="font-semibold text-rose-300 truncate">
                 {tModal('keypadBanner')}
@@ -295,17 +295,17 @@ export function ManageMatchModal({
             <Button
               asChild
               size="sm"
-              className="h-7 text-[11px] rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3 gap-1 shadow-xs"
+              className="h-9 sm:h-9.5 text-xs sm:text-sm rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3.5 sm:px-4 gap-1.5 shadow-xs"
             >
               <Link href={`/match/${match.id}`} target="_blank">
                 <span>{tModal('launchKeypad')}</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </Button>
           </div>
 
           {/* SECTION 1: PHYSICAL DARTBOARD REASSIGNMENT */}
-          <div className="p-3 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2 min-w-0">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5 min-w-0">
             <div className="flex items-center justify-between gap-2 min-w-0">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 shrink-0">
                 <Target className="w-3.5 h-3.5 text-primary" />
@@ -330,7 +330,7 @@ export function ManageMatchModal({
                   setSelectedBoardId(e.target.value);
                   setBoardSavedSuccess(false);
                 }}
-                className="min-w-0 flex-1 px-3 py-1.5 h-9 rounded-xl border border-border bg-background text-xs font-medium focus:ring-2 focus:ring-primary focus:outline-none truncate"
+                className="min-w-0 flex-1 px-3 py-1.5 h-10 rounded-xl border border-border bg-background text-xs sm:text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none truncate"
               >
                 <option value="">{tModal('noBoard')}</option>
                 {boards.map((b) => {
@@ -369,7 +369,7 @@ export function ManageMatchModal({
                 variant="outline"
                 disabled={isSavingBoard || selectedBoardId === (match.board_id || '')}
                 onClick={handleSaveBoard}
-                className="rounded-xl text-xs gap-1.5 shrink-0 font-semibold h-9 px-3"
+                className="rounded-xl text-xs sm:text-sm gap-1.5 shrink-0 font-semibold h-10 px-3.5"
               >
                 {isSavingBoard ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -431,16 +431,16 @@ export function ManageMatchModal({
                   {p1 ? p1.nickname : 'Player 1'}
                 </span>
 
-                <div className="flex items-center gap-1.5 mt-0.5 min-w-0 flex-wrap">
+                <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p1Legs}
                     onChange={(e) => handleSetP1Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-10 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
+                    className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border bg-background text-base font-mono font-bold text-center shrink-0"
                   />
-                  <div className="flex items-center gap-1 flex-wrap min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                     {scoreOptions.map((num) => (
                       <Button
                         key={num}
@@ -448,8 +448,8 @@ export function ManageMatchModal({
                         size="sm"
                         variant={p1Legs === num ? 'default' : 'outline'}
                         onClick={() => handleSetP1Legs(num)}
-                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md shrink-0 ${
-                          p1Legs === num ? 'bg-primary text-primary-foreground' : ''
+                        className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 ${
+                          p1Legs === num ? 'bg-primary text-primary-foreground shadow-xs' : ''
                         }`}
                       >
                         {num}
@@ -460,7 +460,7 @@ export function ManageMatchModal({
               </div>
 
               {/* Player 2 Box */}
-              <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+              <div className="p-2.5 sm:p-3 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
                 <div className="flex items-center justify-between min-w-0 gap-1">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                     Player 2
@@ -472,20 +472,20 @@ export function ManageMatchModal({
                   )}
                 </div>
 
-                <span className="font-bold text-xs truncate" title={p2?.nickname}>
+                <span className="font-bold text-xs sm:text-sm truncate" title={p2?.nickname}>
                   {p2 ? p2.nickname : 'Player 2'}
                 </span>
 
-                <div className="flex items-center gap-1.5 mt-0.5 min-w-0 flex-wrap">
+                <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">
                   <input
                     type="number"
                     min={0}
                     max={legsToWin}
                     value={p2Legs}
                     onChange={(e) => handleSetP2Legs(parseInt(e.target.value, 10) || 0)}
-                    className="w-10 h-7 px-1.5 py-0.5 rounded-lg border border-border bg-background text-sm font-mono font-bold text-center shrink-0"
+                    className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border bg-background text-base font-mono font-bold text-center shrink-0"
                   />
-                  <div className="flex items-center gap-1 flex-wrap min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                     {scoreOptions.map((num) => (
                       <Button
                         key={num}
@@ -493,8 +493,8 @@ export function ManageMatchModal({
                         size="sm"
                         variant={p2Legs === num ? 'default' : 'outline'}
                         onClick={() => handleSetP2Legs(num)}
-                        className={`h-6 w-6 p-0 text-[11px] font-mono font-bold rounded-md shrink-0 ${
-                          p2Legs === num ? 'bg-primary text-primary-foreground' : ''
+                        className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 ${
+                          p2Legs === num ? 'bg-primary text-primary-foreground shadow-xs' : ''
                         }`}
                       >
                         {num}
@@ -507,31 +507,31 @@ export function ManageMatchModal({
 
             {/* Select Winner Card Selector */}
             <div className="flex flex-col gap-1.5 pt-0.5 min-w-0">
-              <span className="text-[11px] font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {tModal('pickWinner')}:
               </span>
 
-              <div className="grid grid-cols-2 gap-2 min-w-0 w-full">
+              <div className="grid grid-cols-2 gap-2.5 min-w-0 w-full">
                 {match.player1_id && (
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player1_id)}
-                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
+                    className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
                       winnerId === match.player1_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex flex-col min-w-0 mr-1 truncate">
-                      <span className="text-[9px] text-muted-foreground uppercase font-bold">
+                      <span className="text-[10px] text-muted-foreground uppercase font-bold">
                         Player 1
                       </span>
-                      <span className="font-bold text-xs truncate">
+                      <span className="font-bold text-xs sm:text-sm truncate">
                         {p1?.nickname || 'Player 1'}
                       </span>
                     </div>
                     {winnerId === match.player1_id && (
-                      <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <Trophy className="w-4 h-4 text-primary shrink-0" />
                     )}
                   </button>
                 )}
@@ -540,22 +540,22 @@ export function ManageMatchModal({
                   <button
                     type="button"
                     onClick={() => setWinnerId(match.player2_id)}
-                    className={`p-2 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
+                    className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
                       winnerId === match.player2_id
                         ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex flex-col min-w-0 mr-1 truncate">
-                      <span className="text-[9px] text-muted-foreground uppercase font-bold">
+                      <span className="text-[10px] text-muted-foreground uppercase font-bold">
                         Player 2
                       </span>
-                      <span className="font-bold text-xs truncate">
+                      <span className="font-bold text-xs sm:text-sm truncate">
                         {p2?.nickname || 'Player 2'}
                       </span>
                     </div>
                     {winnerId === match.player2_id && (
-                      <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <Trophy className="w-4 h-4 text-primary shrink-0" />
                     )}
                   </button>
                 )}
@@ -563,9 +563,9 @@ export function ManageMatchModal({
             </div>
 
             {/* Walkover Quick Actions */}
-            <div className="pt-1.5 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-muted-foreground min-w-0">
-              <span className="shrink-0">{tModal('walkover')}:</span>
-              <div className="flex gap-1.5 flex-wrap min-w-0">
+            <div className="pt-2 border-t border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground min-w-0">
+              <span className="shrink-0 font-medium">{tModal('walkover')}:</span>
+              <div className="flex gap-2 flex-wrap min-w-0">
                 {match.player1_id && (
                   <Button
                     type="button"
@@ -573,7 +573,7 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player1_id!)}
-                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10 max-w-[140px] truncate"
+                    className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate"
                   >
                     <span className="truncate">{tModal('player1Wins', { name: p1?.nickname || 'P1' })}</span>
                   </Button>
@@ -585,7 +585,7 @@ export function ManageMatchModal({
                     size="sm"
                     disabled={isSubmittingResult}
                     onClick={() => handleWalkover(match.player2_id!)}
-                    className="h-6 text-[10px] rounded-lg px-2 text-destructive hover:bg-destructive/10 max-w-[140px] truncate"
+                    className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate"
                   >
                     <span className="truncate">{tModal('player2Wins', { name: p2?.nickname || 'P2' })}</span>
                   </Button>
@@ -595,7 +595,7 @@ export function ManageMatchModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0 mt-2 flex flex-row items-center justify-between min-w-0 w-full">
+        <DialogFooter className="gap-2 sm:gap-0 mt-3 flex flex-row items-center justify-between min-w-0 w-full">
           {isCompleted && (
             <Button
               type="button"
@@ -603,30 +603,30 @@ export function ManageMatchModal({
               size="sm"
               disabled={isSubmittingResult || isResettingMatch}
               onClick={handleResetMatch}
-              className="rounded-xl text-xs text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 self-start sm:self-auto"
+              className="h-10 sm:h-11 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 self-start sm:self-auto font-semibold"
             >
               {isResettingMatch ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>{tModal('reopeningMatch')}</span>
                 </>
               ) : (
                 <>
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-4 h-4" />
                   <span>{tModal('reopenMatch')}</span>
                 </>
               )}
             </Button>
           )}
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2.5 ml-auto">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isSubmittingResult || isResettingMatch}
               onClick={onClose}
-              className="rounded-xl text-xs"
+              className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tModal('close')}
             </Button>
@@ -636,16 +636,16 @@ export function ManageMatchModal({
               size="sm"
               disabled={isSubmittingResult || isResettingMatch || !winnerId}
               onClick={handleConfirmWinner}
-              className="rounded-xl text-xs font-semibold gap-1.5"
+              className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs"
             >
               {isSubmittingResult ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                   <span>{tModal('savingResult')}</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <CheckCircle2 className="w-4 h-4" />
                   <span>{isCompleted ? tModal('updateResult') : tModal('confirmResult')}</span>
                 </>
               )}
