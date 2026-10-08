@@ -274,7 +274,24 @@
       "active": "Mecz w toku",
       "roundMatch": "Runda {round} • Mecz #{order}",
       "openScorer": "Protokół meczu",
-      "settleMatch": "Wprowadź wynik"
+      "settleMatch": "Wprowadź wynik",
+      "qrButton": "Kod QR & PIN",
+      "pinLabel": "PIN:"
+    },
+    "boardPanel": {
+      "boardTitle": "Tarcza #{number}",
+      "pinRequired": "Dostęp do Tarczy #{number}",
+      "pinSubtitle": "Wprowadź 4-cyfrowy kod PIN stanowiska, aby odblokować panel wprowadzania wyników.",
+      "pinPrompt": "PIN stanowiska:",
+      "invalidPin": "Nieprawidłowy kod PIN stanowiska. Spróbuj ponownie lub zapytaj organizatora.",
+      "verifying": "Weryfikacja...",
+      "lockPanel": "Zablokuj panel",
+      "idleTitle": "Stanowisko gotowe do gry",
+      "idleSubtitle": "Obecnie na tej tarczy nie toczy się żaden mecz. Gdy sędzia lub system przydzieli kolejne spotkanie, protokół uruchomi się automatycznie.",
+      "waitingNextMatch": "Oczekiwanie na mecz w kolejce...",
+      "callingNotice": "Mecz został wywołany! Przejdź do protokołu i rozpocznij grę.",
+      "startMatch": "Rozpocznij mecz",
+      "matchInProgress": "Mecz w toku"
     },
     "startDialog": {
       "title": "Wystartuj turniej",

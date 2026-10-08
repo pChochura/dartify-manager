@@ -40,6 +40,9 @@ interface MatchScorerClientProps {
   player2: PlayerRow | null;
   board: BoardRow | null;
   initialThrows: ThrowRow[];
+  backHref?: string;
+  returnHref?: string;
+  onMatchFinalized?: () => void;
 }
 
 export function MatchScorerClient({
@@ -49,6 +52,9 @@ export function MatchScorerClient({
   player2,
   board,
   initialThrows,
+  backHref,
+  returnHref,
+  onMatchFinalized,
 }: MatchScorerClientProps) {
   const t = useTranslations('MatchScorer');
   const router = useRouter();
@@ -379,9 +385,13 @@ export function MatchScorerClient({
       if (res.error) {
         setErrorMessage(res.error);
       } else {
-        startTransition(() => {
-          router.push(`/dashboard/tournaments/${tournament.id}`);
-        });
+        if (onMatchFinalized) {
+          onMatchFinalized();
+        } else {
+          startTransition(() => {
+            router.push(returnHref || `/dashboard/tournaments/${tournament.id}`);
+          });
+        }
       }
     } catch {
       setErrorMessage('Failed to finalize match.');
@@ -416,7 +426,7 @@ export function MatchScorerClient({
             size="sm"
             className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold hover:bg-muted/60 shrink-0 gap-1.5"
           >
-            <Link href={`/dashboard/tournaments/${tournament.id}`}>
+            <Link href={backHref || `/dashboard/tournaments/${tournament.id}`}>
               <ArrowLeft className="w-4 h-4" />
               <span>
                 {board ? t('board', { number: board.board_number }) : t('title')}

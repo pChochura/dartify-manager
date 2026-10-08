@@ -84,6 +84,7 @@ export async function createTournamentAction(formData: FormData): Promise<Create
     tournament_id: tournament.id,
     board_number: i + 1,
     status: 'idle',
+    pin: String(Math.floor(1000 + Math.random() * 9000)),
   }));
 
   const { error: boardsError } = await supabase.from('boards').insert(boards);
@@ -437,6 +438,7 @@ export async function updateTournamentAction(
         tournament_id: tournamentId,
         board_number: i,
         status: 'idle',
+        pin: String(Math.floor(1000 + Math.random() * 9000)),
       });
     }
     await supabase.from('boards').insert(newBoards);

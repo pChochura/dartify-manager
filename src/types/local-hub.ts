@@ -46,6 +46,7 @@ export interface StationBoard {
   tournament_id: string;
   board_number: number;
   board_name?: string;
+  pin?: string | null;
   status: BoardStationStatus;
   current_match_id: string | null;
   is_featured?: boolean;

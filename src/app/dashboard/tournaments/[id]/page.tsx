@@ -208,6 +208,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             {/* Live Dartboard Monitor */}
             <BoardMonitor
               tournamentId={tournament.id}
+              tournamentName={tournament.name}
               initialBoards={boardsList}
               matches={matchesList}
               players={playersList}

@@ -473,3 +473,87 @@ export async function startMatchAction(matchId: string): Promise<{ success: bool
 
   return { success: true };
 }
+
+export async function verifyBoardPinAction(
+  boardId: string,
+  enteredPin: string
+): Promise<{ success: boolean; error?: string; boardNumber?: number; tournamentId?: string }> {
+  if (!boardId || !enteredPin) {
+    return { success: false, error: 'Wprowadź kod PIN tarczy.' };
+  }
+
+  const supabase = createClient();
+  const { data: board, error } = await supabase
+    .from('boards')
+    .select('id, tournament_id, board_number, pin')
+    .eq('id', boardId)
+    .single();
+
+  if (error || !board) {
+    return { success: false, error: 'Nie znaleziono wskazanej tarczy.' };
+  }
+
+  if (!board.pin) {
+    const generatedPin = String(Math.floor(1000 + Math.random() * 9000));
+    await supabase.from('boards').update({ pin: generatedPin }).eq('id', boardId);
+    if (enteredPin.trim() === generatedPin) {
+      return { success: true, boardNumber: board.board_number, tournamentId: board.tournament_id };
+    }
+    return { success: false, error: 'PIN dla tej tarczy został wygenerowany w panelu organizatora.' };
+  }
+
+  if (board.pin.trim() !== enteredPin.trim()) {
+    return { success: false, error: 'Nieprawidłowy kod PIN. Poproś organizatora o poprawny PIN stanowiska.' };
+  }
+
+  return {
+    success: true,
+    boardNumber: board.board_number,
+    tournamentId: board.tournament_id,
+  };
+}
+
+export async function regenerateBoardPinAction(
+  boardId: string
+): Promise<{ success: boolean; newPin?: string; error?: string }> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: 'Wymagane logowanie organizatora.' };
+  }
+
+  const { data: board, error: bErr } = await supabase
+    .from('boards')
+    .select('id, tournament_id, tournaments(organizer_id)')
+    .eq('id', boardId)
+    .single();
+
+  if (bErr || !board) {
+    return { success: false, error: 'Nie znaleziono tarczy.' };
+  }
+
+  // Type safe access to organizer_id relation
+  const tournamentsRel = board.tournaments as unknown as { organizer_id: string } | null;
+  if (tournamentsRel?.organizer_id && tournamentsRel.organizer_id !== user.id) {
+    return { success: false, error: 'Brak uprawnień organizatora.' };
+  }
+
+  const newPin = String(Math.floor(1000 + Math.random() * 9000));
+  const { error: updErr } = await supabase
+    .from('boards')
+    .update({ pin: newPin, updated_at: new Date().toISOString() })
+    .eq('id', boardId);
+
+  if (updErr) {
+    return { success: false, error: updErr.message };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${board.tournament_id}`);
+  revalidatePath(`/board/${boardId}`);
+
+  return { success: true, newPin };
+}
+

@@ -9,12 +9,15 @@ import {
   Target, 
   CheckCircle2, 
   Clock,
-  Smartphone
+  Smartphone,
+  QrCode,
+  KeyRound,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Database } from '@/types/database';
 import { ManageMatchModal } from '@/components/ManageMatchModal';
+import { BoardQRCodeModal } from '@/components/BoardQRCodeModal';
 
 type BoardRow = Database['public']['Tables']['boards']['Row'];
 type MatchRow = Database['public']['Tables']['matches']['Row'];
@@ -22,6 +25,7 @@ type PlayerRow = Database['public']['Tables']['players']['Row'];
 
 interface BoardMonitorProps {
   tournamentId: string;
+  tournamentName?: string;
   initialBoards: BoardRow[];
   matches: MatchRow[];
   players: PlayerRow[];
@@ -30,6 +34,7 @@ interface BoardMonitorProps {
 
 export function BoardMonitor({
   tournamentId,
+  tournamentName,
   initialBoards,
   matches,
   players,
@@ -45,6 +50,8 @@ export function BoardMonitor({
 
   // Settlement and manage match dialog state
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
+  // QR Code and PIN modal state
+  const [qrModalBoard, setQrModalBoard] = useState<BoardRow | null>(null);
 
   useEffect(() => {
     setLocalBoards(initialBoards);
@@ -245,9 +252,32 @@ export function BoardMonitor({
                     <span className="text-xs font-medium">{tMonitor('idleDesc')}</span>
                   </div>
                 )}
+
+                {/* Station PIN & QR Code Strip */}
+                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-background/70 border border-border/60 text-xs shadow-2xs">
+                  <div className="flex items-center gap-1.5 font-mono">
+                    <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('pinLabel')}</span>
+                    <span className="font-black text-amber-400 tracking-wider bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 text-xs">
+                      {board.pin || '----'}
+                    </span>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setQrModalBoard(board)}
+                    className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-lg"
+                    title="Pokaż kod QR i PIN stanowiska"
+                  >
+                    <QrCode className="w-3 h-3 text-amber-400" />
+                    <span>QR & PIN</span>
+                  </Button>
+                </div>
               </div>
 
-              {isActive && currentMatch && (
+              {isActive && currentMatch ? (
                 <div className="p-4 sm:p-5 pt-0 flex flex-col gap-2.5">
                   <Button
                     asChild
@@ -258,7 +288,7 @@ export function BoardMonitor({
                         : 'bg-rose-600 hover:bg-rose-500'
                     }`}
                   >
-                    <Link href={`/match/${currentMatch.id}`} target="_blank">
+                    <Link href={`/board/${board.id}`} target="_blank">
                       <Smartphone className="w-4 h-4" />
                       <span>{isCalling ? 'Wprowadź wynik (Start)' : tMonitor('openScorer')}</span>
                     </Link>
@@ -273,6 +303,19 @@ export function BoardMonitor({
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{tMonitor('settleMatch')}</span>
+                  </Button>
+                </div>
+              ) : (
+                <div className="p-4 sm:p-5 pt-0 flex flex-col gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setQrModalBoard(board)}
+                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-border/70 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
+                  >
+                    <QrCode className="w-3.5 h-3.5 text-amber-400" />
+                    <span>{tMonitor('qrButton')}</span>
                   </Button>
                 </div>
               )}
@@ -291,6 +334,19 @@ export function BoardMonitor({
         players={players}
         boards={localBoards}
         allMatches={localMatches}
+      />
+
+      {/* Dedicated Board QR Code & PIN Modal */}
+      <BoardQRCodeModal
+        board={qrModalBoard}
+        isOpen={Boolean(qrModalBoard)}
+        onClose={() => setQrModalBoard(null)}
+        tournamentName={tournamentName}
+        onPinUpdated={(bId, newPin) => {
+          setLocalBoards((prev) =>
+            prev.map((b) => (b.id === bId ? { ...b, pin: newPin } : b))
+          );
+        }}
       />
     </div>
   );

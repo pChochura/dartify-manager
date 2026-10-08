@@ -60,6 +60,7 @@ export type Database = {
           board_number: number
           current_match_id: string | null
           id: string
+          pin: string | null
           status: string
           tournament_id: string
           updated_at: string | null
@@ -68,6 +69,7 @@ export type Database = {
           board_number: number
           current_match_id?: string | null
           id?: string
+          pin?: string | null
           status?: string
           tournament_id: string
           updated_at?: string | null
@@ -76,6 +78,7 @@ export type Database = {
           board_number?: number
           current_match_id?: string | null
           id?: string
+          pin?: string | null
           status?: string
           tournament_id?: string
           updated_at?: string | null

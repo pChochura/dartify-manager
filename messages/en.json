@@ -274,7 +274,24 @@
       "active": "Match Active",
       "roundMatch": "Round {round} • Match #{order}",
       "openScorer": "Open Scorer",
-      "settleMatch": "Enter Result"
+      "settleMatch": "Enter Result",
+      "qrButton": "QR Code & PIN",
+      "pinLabel": "PIN:"
+    },
+    "boardPanel": {
+      "boardTitle": "Board #{number}",
+      "pinRequired": "Access to Board #{number}",
+      "pinSubtitle": "Enter the 4-digit station PIN to unlock the match scorekeeper.",
+      "pinPrompt": "Station PIN:",
+      "invalidPin": "Invalid station PIN. Please try again or ask the organizer.",
+      "verifying": "Verifying...",
+      "lockPanel": "Lock Station",
+      "idleTitle": "Station Ready",
+      "idleSubtitle": "No match is currently in progress on this board. Once assigned by the system or referee, the scorekeeper will start automatically.",
+      "waitingNextMatch": "Waiting for queued match...",
+      "callingNotice": "Match called! Proceed to scorekeeper to begin play.",
+      "startMatch": "Start Match",
+      "matchInProgress": "Match In Progress"
     },
     "startDialog": {
       "title": "Start Tournament",

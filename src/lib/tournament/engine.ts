@@ -774,6 +774,7 @@ export async function startTournamentWithEngine(
       tournament_id: tournamentId,
       board_number: i + 1,
       status: 'idle' as const,
+      pin: String(Math.floor(1000 + Math.random() * 9000)),
     }));
     const { data: insertedBoards } = await supabase
       .from('boards')
