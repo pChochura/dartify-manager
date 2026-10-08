@@ -1,0 +1,404 @@
+import type { Database } from '@/types/database';
+import {
+  calculateBracketDimensions,
+  getBracketSeedOrder,
+  getStartingScore,
+} from '@/lib/tournament/bracket-utils';
+import type { TournamentPhase } from '@/lib/tournament/phases';
+
+type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+type PlayerRow = Database['public']['Tables']['players']['Row'];
+type MatchInsert = Database['public']['Tables']['matches']['Insert'];
+
+function createMatch(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  round: number,
+  matchOrder: number,
+  player1Id: string | null,
+  player2Id: string | null,
+  groupNumber: number | null = null
+): MatchInsert {
+  const gameMode = phase.gameMode || tournament.game_mode;
+  return {
+    id: crypto.randomUUID(),
+    tournament_id: tournament.id,
+    phase_index: phaseIndex,
+    group_number: groupNumber,
+    game_mode: gameMode,
+    legs_to_win: phase.legsToWin || tournament.legs_to_win,
+    round,
+    match_order: matchOrder,
+    player1_id: player1Id,
+    player2_id: player2Id,
+    player1_legs_won: 0,
+    player2_legs_won: 0,
+    player1_score: getStartingScore(gameMode),
+    player2_score: getStartingScore(gameMode),
+    current_leg: 1,
+    current_turn_player_id: player1Id,
+    board_id: null,
+    status: 'pending',
+    winner_id: null,
+    next_match_id: null,
+    next_match_slot: null,
+    next_loser_match_id: null,
+    next_loser_match_slot: null,
+    started_at: null,
+    ended_at: null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function sortedPlayers(players: PlayerRow[]): PlayerRow[] {
+  return [...players].sort((a, b) => {
+    const seedA = a.seed_number ?? Number.MAX_SAFE_INTEGER;
+    const seedB = b.seed_number ?? Number.MAX_SAFE_INTEGER;
+    if (seedA !== seedB) return seedA - seedB;
+    return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+  });
+}
+
+function createRoundRobinMatches(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  groups: PlayerRow[][]
+): MatchInsert[] {
+  const matches: MatchInsert[] = [];
+  let matchOrder = 1;
+
+  groups.forEach((group, groupIndex) => {
+    const rotation: Array<PlayerRow | null> = [...group];
+    if (rotation.length % 2 === 1) rotation.push(null);
+    const rounds = rotation.length - 1;
+    const matchesPerRound = rotation.length / 2;
+
+    for (let round = 0; round < rounds; round++) {
+      for (let pairing = 0; pairing < matchesPerRound; pairing++) {
+        const player1 = rotation[pairing];
+        const player2 = rotation[rotation.length - 1 - pairing];
+        if (player1 && player2) {
+          const swapHome = (round + pairing) % 2 === 1;
+          matches.push(createMatch(
+            tournament,
+            phase,
+            phaseIndex,
+            round + 1,
+            matchOrder++,
+            (swapHome ? player2 : player1).id,
+            (swapHome ? player1 : player2).id,
+            groupIndex + 1
+          ));
+        }
+      }
+
+      const fixed = rotation[0];
+      const remainder = rotation.slice(1);
+      remainder.unshift(remainder.pop()!);
+      rotation.splice(0, rotation.length, fixed, ...remainder);
+    }
+  });
+
+  return matches;
+}
+
+function buildGroupPhase(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  players: PlayerRow[]
+): MatchInsert[] {
+  const orderedPlayers = sortedPlayers(players);
+  const groupCount = phase.format === 'round_robin' ? 1 : phase.groupCount;
+  if (groupCount > Math.floor(orderedPlayers.length / 2)) {
+    throw new Error('Each group needs at least two registered players.');
+  }
+
+  const groups = Array.from({ length: groupCount }, () => [] as PlayerRow[]);
+  orderedPlayers.forEach((player, index) => {
+    const groupIndex = index % groupCount;
+    const position = Math.floor(index / groupCount);
+    const targetGroup = position % 2 === 0 ? groupIndex : groupCount - groupIndex - 1;
+    groups[targetGroup].push(player);
+  });
+
+  const smallestGroupSize = Math.min(...groups.map((group) => group.length));
+  if (phase.qualifiersPerGroup > smallestGroupSize) {
+    throw new Error('Each group must contain at least as many players as the number of qualifiers.');
+  }
+
+  return createRoundRobinMatches(tournament, phase, phaseIndex, groups);
+}
+
+function buildSingleElimination(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  players: PlayerRow[]
+): MatchInsert[] {
+  if (players.length < 2) throw new Error('At least two players must qualify for an elimination phase.');
+  const dimensions = calculateBracketDimensions(players.length);
+  const { bracketSize, totalRounds } = dimensions;
+  const ordered = players;
+  const byRound: MatchInsert[][] = [];
+
+  for (let round = 1; round <= totalRounds; round++) {
+    const count = bracketSize / (2 ** round);
+    byRound[round] = Array.from({ length: count }, (_, index) =>
+      createMatch(tournament, phase, phaseIndex, round, index + 1, null, null)
+    );
+  }
+
+  for (let round = 1; round < totalRounds; round++) {
+    byRound[round].forEach((match, index) => {
+      const next = byRound[round + 1][Math.floor(index / 2)];
+      match.next_match_id = next.id!;
+      match.next_match_slot = index % 2 === 0 ? 1 : 2;
+    });
+  }
+
+  const seeds = getBracketSeedOrder(bracketSize);
+  byRound[1].forEach((match, matchIndex) => {
+    const seed1 = seeds[2 * matchIndex];
+    const seed2 = seeds[2 * matchIndex + 1];
+    const player1 = seed1 <= ordered.length ? ordered[seed1 - 1] : null;
+    const player2 = seed2 <= ordered.length ? ordered[seed2 - 1] : null;
+    match.player1_id = player1?.id ?? null;
+    match.player2_id = player2?.id ?? null;
+    match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
+
+    if (!player1 || !player2) {
+      const winner = player1 || player2;
+      if (!winner) throw new Error('Unable to seed an elimination bracket.');
+      match.status = 'bye';
+      match.winner_id = winner.id;
+      match.ended_at = new Date().toISOString();
+      const parent = match.next_match_id
+        ? byRound[2]?.find((candidate) => candidate.id === match.next_match_id)
+        : undefined;
+      if (parent) {
+        if (match.next_match_slot === 1) parent.player1_id = winner.id;
+        else parent.player2_id = winner.id;
+        parent.current_turn_player_id = parent.player1_id || parent.player2_id;
+      }
+    }
+  });
+
+  for (let round = 2; round <= totalRounds; round++) {
+    for (const match of byRound[round]) {
+      if (match.player1_id && match.player2_id) {
+        match.status = 'pending';
+        match.current_turn_player_id = match.player1_id;
+      }
+    }
+  }
+  return byRound.slice(1).flat();
+}
+
+function buildDoubleElimination(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  players: PlayerRow[]
+): MatchInsert[] {
+  const ordered = players;
+  if (ordered.length < 2) throw new Error('At least two players must qualify for double elimination.');
+
+  const size = 2 ** Math.ceil(Math.log2(ordered.length));
+  const winnersRounds = Math.log2(size);
+  const winners: MatchInsert[][] = [];
+  const losers: MatchInsert[][] = [];
+
+  for (let round = 1; round <= winnersRounds; round++) {
+    winners[round] = Array.from({ length: size / (2 ** round) }, (_, index) =>
+      createMatch(tournament, phase, phaseIndex, round, index + 1, null, null)
+    );
+  }
+
+  if (size === 2) {
+    losers[0] = [createMatch(tournament, phase, phaseIndex, 1, 2, null, null)];
+  } else {
+    for (let round = 1; round < winnersRounds; round++) {
+      const count = size / (2 ** (round + 1));
+      losers.push(Array.from({ length: count }, (_, index) =>
+        createMatch(tournament, phase, phaseIndex, round, winners[round].length + index + 1, null, null)
+      ));
+      losers.push(Array.from({ length: count }, (_, index) =>
+        createMatch(tournament, phase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
+      ));
+    }
+  }
+
+  const link = (from: MatchInsert, to: MatchInsert, slot: 1 | 2, loser: boolean) => {
+    if (loser) {
+      from.next_loser_match_id = to.id!;
+      from.next_loser_match_slot = slot;
+    } else {
+      from.next_match_id = to.id!;
+      from.next_match_slot = slot;
+    }
+  };
+
+  for (let round = 1; round < winnersRounds; round++) {
+    winners[round].forEach((match, index) => {
+      link(match, winners[round + 1][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, false);
+    });
+  }
+
+  const seedOrder = getBracketSeedOrder(size);
+  winners[1].forEach((match, index) => {
+    const player1 = ordered[seedOrder[index * 2] - 1] || null;
+    const player2 = ordered[seedOrder[index * 2 + 1] - 1] || null;
+    match.player1_id = player1?.id ?? null;
+    match.player2_id = player2?.id ?? null;
+    match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
+    if (!player1 || !player2) {
+      const winner = player1 || player2;
+      if (winner) {
+        match.status = 'bye';
+        match.winner_id = winner.id;
+        match.ended_at = new Date().toISOString();
+      } else {
+        match.status = 'cancelled';
+        match.ended_at = new Date().toISOString();
+      }
+    }
+  });
+
+  if (size === 2) {
+    link(winners[1][0], losers[0][0], 1, true);
+  } else {
+    winners[1].forEach((match, index) => {
+      link(match, losers[0][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, true);
+    });
+    for (let index = 1; index < losers.length; index++) {
+      if (index % 2 === 1) {
+        const previousRound = losers[index - 1];
+        const currentRound = losers[index];
+        previousRound.forEach((match, matchIndex) => {
+          link(match, currentRound[matchIndex], 1, false);
+        });
+        const upperRound = winners[Math.floor(index / 2) + 2];
+        upperRound.forEach((match, matchIndex) => {
+          link(match, currentRound[matchIndex], 2, true);
+        });
+      } else {
+        losers[index - 1].forEach((match, matchIndex) => {
+          link(match, losers[index][Math.floor(matchIndex / 2)], matchIndex % 2 === 0 ? 1 : 2, false);
+        });
+      }
+    }
+  }
+
+  const finalRound = winners[winnersRounds][0].round + 1;
+  const grandFinal = createMatch(tournament, phase, phaseIndex, finalRound, 1, null, null);
+  const resetFinal = createMatch(tournament, phase, phaseIndex, finalRound + 1, 1, null, null);
+  resetFinal.status = 'cancelled';
+
+  link(winners[winnersRounds][0], grandFinal, 1, false);
+  const lastLosersRound = losers[losers.length - 1];
+  if (lastLosersRound.length !== 1) throw new Error('Invalid double-elimination bracket structure.');
+  link(lastLosersRound[0], grandFinal, 2, false);
+  grandFinal.next_match_id = resetFinal.id!;
+  grandFinal.next_match_slot = 1;
+  grandFinal.next_loser_match_id = resetFinal.id!;
+  grandFinal.next_loser_match_slot = 2;
+
+  const matches = [
+    ...winners.slice(1).flat(),
+    ...losers.flat(),
+    grandFinal,
+    resetFinal,
+  ];
+  const nextOrderByRound = new Map<number, number>();
+  for (const match of matches) {
+    const nextOrder = (nextOrderByRound.get(match.round) || 0) + 1;
+    match.match_order = nextOrder;
+    nextOrderByRound.set(match.round, nextOrder);
+  }
+  return matches;
+}
+
+export function buildTournamentPhaseMatches(
+  tournament: TournamentRow,
+  phase: TournamentPhase,
+  phaseIndex: number,
+  players: PlayerRow[]
+): MatchInsert[] {
+  if (phase.format === 'groups' || phase.format === 'round_robin') {
+    return buildGroupPhase(tournament, phase, phaseIndex, players);
+  }
+  if (phase.format === 'double_elimination') {
+    return buildDoubleElimination(tournament, phase, phaseIndex, players);
+  }
+  return buildSingleElimination(tournament, phase, phaseIndex, players);
+}
+
+export interface GroupStanding {
+  groupNumber: number;
+  player: PlayerRow;
+  played: number;
+  wins: number;
+  legsFor: number;
+  legsAgainst: number;
+}
+
+export function getGroupStandings(
+  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
+    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  players: PlayerRow[],
+  groupCount: number
+): GroupStanding[][] {
+  const playerMap = new Map(players.map((player) => [player.id, player]));
+  const groups: GroupStanding[][] = [];
+
+  for (let groupNumber = 1; groupNumber <= groupCount; groupNumber++) {
+    const standings = new Map<string, { played: number; wins: number; legsFor: number; legsAgainst: number }>();
+    for (const match of matches) {
+      if (match.group_number !== groupNumber || !match.player1_id || !match.player2_id) continue;
+      for (const playerId of [match.player1_id, match.player2_id]) {
+        if (!standings.has(playerId)) standings.set(playerId, { played: 0, wins: 0, legsFor: 0, legsAgainst: 0 });
+      }
+      if (match.status !== 'completed' && match.status !== 'walkover') continue;
+      const p1 = standings.get(match.player1_id)!;
+      const p2 = standings.get(match.player2_id)!;
+      p1.played++;
+      p2.played++;
+      if (match.winner_id === match.player1_id) p1.wins++;
+      if (match.winner_id === match.player2_id) p2.wins++;
+      p1.legsFor += match.player1_legs_won;
+      p1.legsAgainst += match.player2_legs_won;
+      p2.legsFor += match.player2_legs_won;
+      p2.legsAgainst += match.player1_legs_won;
+    }
+
+    const groupStandings = Array.from(standings.entries())
+      .flatMap(([id, standing]) => {
+        const player = playerMap.get(id);
+        return player ? [{ groupNumber, player, ...standing }] : [];
+      });
+    groupStandings.sort((a, b) => {
+      const legsDifferenceA = a.legsFor - a.legsAgainst;
+      const legsDifferenceB = b.legsFor - b.legsAgainst;
+      if (a.wins !== b.wins) return b.wins - a.wins;
+      if (legsDifferenceA !== legsDifferenceB) return legsDifferenceB - legsDifferenceA;
+      return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
+    });
+    groups.push(groupStandings);
+  }
+
+  return groups;
+}
+
+export function rankGroupPlayers(
+  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
+    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  players: PlayerRow[],
+  groupCount: number,
+  qualifiersPerGroup: number
+): PlayerRow[] {
+  return getGroupStandings(matches, players, groupCount)
+    .flatMap((group) => group.slice(0, qualifiersPerGroup).map((standing) => standing.player));
+}

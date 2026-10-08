@@ -5,24 +5,30 @@ import {
   dispatchIdleStations,
 } from '@/lib/tournament/allocator';
 import { StationBoard, TournamentMatchNode } from '@/types/local-hub';
+import { buildTournamentPhaseMatches } from '@/lib/tournament/phase-engine';
+import {
+  calculateBracketDimensions,
+  getBracketSeedOrder,
+  getStartingScore,
+  type BracketDimensions,
+} from '@/lib/tournament/bracket-utils';
+import {
+  createDefaultTournamentPhases,
+  parseTournamentPhases,
+  recommendGroupCount,
+  serializeTournamentPhases,
+  type TournamentPhaseFormat,
+} from '@/lib/tournament/phases';
 
 export type PlayerRow = Database['public']['Tables']['players']['Row'];
 export type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 export type BoardRow = Database['public']['Tables']['boards']['Row'];
 export type MatchRow = Database['public']['Tables']['matches']['Row'];
 export type MatchInsert = Database['public']['Tables']['matches']['Insert'];
+export { calculateBracketDimensions, getBracketSeedOrder, getStartingScore } from '@/lib/tournament/bracket-utils';
 
 export interface GenerateBracketOptions {
   shuffleSeeds?: boolean;
-}
-
-export interface BracketDimensions {
-  playerCount: number;
-  bracketSize: number;
-  totalRounds: number;
-  byes: number;
-  competingInR1: number;
-  matchesInR1: number;
 }
 
 export interface GeneratedBracketData {
@@ -30,70 +36,6 @@ export interface GeneratedBracketData {
   matches: MatchInsert[];
   boardUpdates: Array<{ id: string; status: 'active' | 'idle' | 'calling'; current_match_id: string | null }>;
   playerUpdates?: Array<{ id: string; seed_number: number }>;
-}
-
-/**
- * Returns the default starting score for a given game mode.
- */
-export function getStartingScore(gameMode: string): number {
-  switch (gameMode) {
-    case '301':
-      return 301;
-    case '701':
-      return 701;
-    case 'cricket':
-      return 0;
-    case '501':
-    default:
-      return 501;
-  }
-}
-
-/**
- * Computes the bracket geometry and metric dimensions for N players.
- */
-export function calculateBracketDimensions(playerCount: number): BracketDimensions {
-  if (playerCount < 2) {
-    throw new Error('At least 2 players are required to calculate a tournament bracket.');
-  }
-
-  const bracketSize = Math.pow(2, Math.ceil(Math.log2(playerCount)));
-  const totalRounds = Math.log2(bracketSize);
-  const byes = bracketSize - playerCount;
-  const competingInR1 = playerCount - byes;
-  const matchesInR1 = bracketSize / 2;
-
-  return {
-    playerCount,
-    bracketSize,
-    totalRounds,
-    byes,
-    competingInR1,
-    matchesInR1,
-  };
-}
-
-/**
- * Returns the standard tournament seed arrangement for a single-elimination bracket of size 2^k.
- * E.g., for size 8: [1, 8, 4, 5, 2, 7, 3, 6]
- * When paired consecutively: (1 vs 8), (4 vs 5), (2 vs 7), (3 vs 6).
- */
-export function getBracketSeedOrder(size: number): number[] {
-  if (size <= 1) return [1];
-  const rounds = Math.log2(size) - 1;
-  let seeds = [1, 2];
-
-  for (let i = 0; i < rounds; i++) {
-    const next: number[] = [];
-    const sum = seeds.length * 2 + 1;
-    for (const s of seeds) {
-      next.push(s);
-      next.push(sum - s);
-    }
-    seeds = next;
-  }
-
-  return seeds;
 }
 
 /**
@@ -449,6 +391,107 @@ export interface MatchResolutionOptions {
   player2LegsWon?: number;
 }
 
+async function advanceAutomaticBracketByes(
+  supabase: SupabaseClient<Database>,
+  tournamentId: string
+): Promise<{ error?: string }> {
+  const { data: rows, error } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId);
+  if (error || !rows) return { error: error?.message || 'Failed to load bracket matches.' };
+
+  const matches = new Map(rows.map((match) => [match.id, { ...match }]));
+  const incoming = new Map<string, Array<{ slot: number; sourceId: string; loser: boolean }>>();
+  for (const match of rows) {
+    if (match.next_match_id && match.next_match_slot) {
+      const list = incoming.get(match.next_match_id) || [];
+      list.push({ slot: match.next_match_slot, sourceId: match.id, loser: false });
+      incoming.set(match.next_match_id, list);
+    }
+    if (match.next_loser_match_id && match.next_loser_match_slot) {
+      const list = incoming.get(match.next_loser_match_id) || [];
+      list.push({ slot: match.next_loser_match_slot, sourceId: match.id, loser: true });
+      incoming.set(match.next_loser_match_id, list);
+    }
+  }
+
+  const updates = new Map<string, MatchRow>();
+  const terminalStatuses = new Set(['completed', 'walkover', 'bye', 'cancelled']);
+  let changed = true;
+  while (changed) {
+    changed = false;
+
+    for (const source of Array.from(matches.values())) {
+      if (!terminalStatuses.has(source.status) || !source.winner_id) continue;
+      const loserId = source.player1_id && source.player2_id
+        ? source.winner_id === source.player1_id ? source.player2_id : source.player1_id
+        : null;
+      const destinations = [
+        { id: source.next_match_id, slot: source.next_match_slot, playerId: source.winner_id },
+        { id: source.next_loser_match_id, slot: source.next_loser_match_slot, playerId: loserId },
+      ];
+      for (const destination of destinations) {
+        if (!destination.id || !destination.slot || !destination.playerId) continue;
+        const target = matches.get(destination.id);
+        if (!target) continue;
+        const currentId = destination.slot === 1 ? target.player1_id : target.player2_id;
+        if (currentId !== null) continue;
+        if (destination.slot === 1) target.player1_id = destination.playerId;
+        else target.player2_id = destination.playerId;
+        target.current_turn_player_id = target.player1_id || target.player2_id;
+        if (target.player1_id && target.player2_id && target.status === 'pending') {
+          target.current_turn_player_id = target.player1_id;
+        }
+        target.updated_at = new Date().toISOString();
+        updates.set(target.id, target);
+        changed = true;
+      }
+    }
+
+    for (const match of Array.from(matches.values())) {
+      if (match.status !== 'pending') continue;
+      const playerCount = Number(Boolean(match.player1_id)) + Number(Boolean(match.player2_id));
+      if (playerCount > 1) continue;
+      const inputs = incoming.get(match.id) || [];
+      const inputResolved = (slot: number) => {
+        if ((slot === 1 ? match.player1_id : match.player2_id) !== null) return true;
+        const sources = inputs.filter((input) => input.slot === slot);
+        return sources.length === 0 || sources.every((input) => {
+          const source = matches.get(input.sourceId);
+          return Boolean(source && terminalStatuses.has(source.status));
+        });
+      };
+      if (!inputResolved(1) || !inputResolved(2)) continue;
+
+      match.status = playerCount === 1 ? 'bye' : 'cancelled';
+      match.winner_id = playerCount === 1 ? (match.player1_id || match.player2_id) : null;
+      match.ended_at = new Date().toISOString();
+      match.updated_at = match.ended_at;
+      updates.set(match.id, match);
+      changed = true;
+    }
+  }
+
+  for (const match of Array.from(updates.values())) {
+    const { error: updateError } = await supabase
+      .from('matches')
+      .update({
+        player1_id: match.player1_id,
+        player2_id: match.player2_id,
+        current_turn_player_id: match.current_turn_player_id,
+        status: match.status,
+        winner_id: match.winner_id,
+        ended_at: match.ended_at,
+        updated_at: match.updated_at,
+      })
+      .eq('id', match.id);
+    if (updateError) return { error: updateError.message };
+  }
+
+  return {};
+}
+
 interface InternalMatchResolution {
   type: 'settle' | 'reset';
   winnerId?: string;
@@ -472,7 +515,7 @@ async function applyMatchResolutionAndCascade(
   tournamentId: string,
   matchId: string,
   resolution: InternalMatchResolution
-) {
+): Promise<{ error?: string; success?: boolean }> {
   // 1. Fetch tournament to retrieve game_mode
   const { data: tournament, error: tournError } = await supabase
     .from('tournaments')
@@ -484,7 +527,6 @@ async function applyMatchResolutionAndCascade(
     return { error: 'Tournament not found.' };
   }
 
-  const startingScore = getStartingScore(tournament.game_mode);
   const now = new Date().toISOString();
 
   // 2. Fetch all matches of this tournament
@@ -498,10 +540,17 @@ async function applyMatchResolutionAndCascade(
   }
 
   const matchMap = new Map<string, MatchRow>(allMatches.map((m) => [m.id, { ...m }]));
+  const originalMatchMap = new Map<string, MatchRow>(allMatches.map((m) => [m.id, { ...m }]));
   const targetMatch = matchMap.get(matchId);
 
   if (!targetMatch) {
     return { error: 'Match not found.' };
+  }
+  const startingScore = getStartingScore(targetMatch.game_mode || tournament.game_mode);
+
+  const latestPhaseIndex = Math.max(...allMatches.map((match) => match.phase_index ?? 0));
+  if ((targetMatch.phase_index ?? 0) < latestPhaseIndex) {
+    return { error: 'Completed tournament phases are locked after the next phase begins.' };
   }
 
   if (targetMatch.status === 'bye') {
@@ -520,9 +569,7 @@ async function applyMatchResolutionAndCascade(
   const boardsToFree = new Set<string>();
   const matchUpdates = new Map<string, Partial<MatchRow>>();
 
-  const oldWinnerId = targetMatch.winner_id;
   const newWinnerId = resolution.type === 'settle' ? resolution.winnerId! : null;
-  const winnerChanged = oldWinnerId !== newWinnerId;
 
   // Free target match board if assigned
   if (targetMatch.board_id) {
@@ -565,85 +612,96 @@ async function applyMatchResolutionAndCascade(
     targetMatch.board_id = null;
   }
 
-  // 3. Deep bracket cascade if winner changed
-  if (winnerChanged) {
-    let currentChildMatch = targetMatch;
-    let newAdvancingPlayerId: string | null = newWinnerId;
+  // Propagate changed winners and losers through either side of the bracket.
+  const outcomeQueue = [targetMatch];
+  const visited = new Set<string>();
+  while (outcomeQueue.length > 0) {
+    const source = outcomeQueue.shift()!;
+    if (visited.has(source.id)) continue;
+    visited.add(source.id);
 
-    while (currentChildMatch.next_match_id) {
-      const parentMatch = matchMap.get(currentChildMatch.next_match_id);
-      if (!parentMatch) break;
+    const originalSource = originalMatchMap.get(source.id)!;
+    const getOutcome = (match: MatchRow, isLoser: boolean) => {
+      if (!match.winner_id) return null;
+      if (!isLoser) return match.winner_id;
+      if (!match.player1_id || !match.player2_id) return null;
+      return match.winner_id === match.player1_id ? match.player2_id : match.player1_id;
+    };
 
-      const slot = currentChildMatch.next_match_slot; // 1 or 2
-      const existingSlotPlayerId = slot === 1 ? parentMatch.player1_id : parentMatch.player2_id;
+    const edges = [
+      {
+        matchId: source.next_match_id,
+        slot: source.next_match_slot,
+        isLoser: false,
+      },
+      {
+        matchId: source.next_loser_match_id,
+        slot: source.next_loser_match_slot,
+        isLoser: true,
+      },
+    ];
 
-      // Has the player in this parent match slot changed?
-      const slotPlayerChanged = existingSlotPlayerId !== newAdvancingPlayerId;
+    for (const edge of edges) {
+      if (!edge.matchId || (edge.slot !== 1 && edge.slot !== 2)) continue;
+      const parentMatch = matchMap.get(edge.matchId);
+      const originalParent = originalMatchMap.get(edge.matchId);
+      if (!parentMatch || !originalParent) continue;
 
-      if (!slotPlayerChanged) {
-        // Parent match already has newAdvancingPlayerId in this slot.
-        // Nothing further downstream needs to change.
-        break;
+      const priorPlayerId = getOutcome(originalSource, edge.isLoser);
+      const nextPlayerId = getOutcome(source, edge.isLoser);
+      const currentSlotPlayerId = edge.slot === 1 ? parentMatch.player1_id : parentMatch.player2_id;
+      if (currentSlotPlayerId !== priorPlayerId && !matchUpdates.has(parentMatch.id)) {
+        continue;
       }
-
-      // Update parent match slot
-      const newPlayer1Id = slot === 1 ? newAdvancingPlayerId : parentMatch.player1_id;
-      const newPlayer2Id = slot === 2 ? newAdvancingPlayerId : parentMatch.player2_id;
-
-      if (parentMatch.board_id) {
-        boardsToFree.add(parentMatch.board_id);
-      }
+      if (currentSlotPlayerId === nextPlayerId) continue;
 
       const oldParentWinnerId = parentMatch.winner_id;
-
-      // Reset parent match score, status, legs, and clear winner
+      const newPlayer1Id = edge.slot === 1 ? nextPlayerId : parentMatch.player1_id;
+      const newPlayer2Id = edge.slot === 2 ? nextPlayerId : parentMatch.player2_id;
+      if (parentMatch.board_id) boardsToFree.add(parentMatch.board_id);
+      const parentMode = parentMatch.game_mode || tournament.game_mode;
       const parentUpdate: Partial<MatchRow> = {
         player1_id: newPlayer1Id,
         player2_id: newPlayer2Id,
         player1_legs_won: 0,
         player2_legs_won: 0,
-        player1_score: startingScore,
-        player2_score: startingScore,
+        player1_score: getStartingScore(parentMode),
+        player2_score: getStartingScore(parentMode),
         current_leg: 1,
-        current_turn_player_id: newPlayer1Id && newPlayer2Id ? newPlayer1Id : (newPlayer1Id || null),
+        current_turn_player_id: newPlayer1Id && newPlayer2Id ? newPlayer1Id : (newPlayer1Id || newPlayer2Id),
         board_id: null,
         status: 'pending',
         winner_id: null,
         ended_at: null,
         updated_at: now,
       };
-
-      matchUpdates.set(parentMatch.id, parentUpdate);
-
-      // Update in-memory parentMatch for the next iteration
+      matchUpdates.set(parentMatch.id, {
+        ...(matchUpdates.get(parentMatch.id) || {}),
+        ...parentUpdate,
+      });
       parentMatch.player1_id = newPlayer1Id;
       parentMatch.player2_id = newPlayer2Id;
       parentMatch.winner_id = null;
       parentMatch.board_id = null;
       parentMatch.status = 'pending';
-
-      // If parentMatch previously had a winner, that winner had advanced further up.
-      // Now that parentMatch has no winner, newAdvancingPlayerId for the next round is null!
-      if (oldParentWinnerId !== null) {
-        currentChildMatch = parentMatch;
-        newAdvancingPlayerId = null;
-      } else {
-        // Parent match never had a winner, so nothing further up was placed.
-        break;
-      }
+      if (oldParentWinnerId) outcomeQueue.push(parentMatch);
     }
   }
 
-  // 4. Check Final match to determine tournament status
-  const finalMatch = allMatches.find((m) => m.next_match_id === null);
-  let tournamentStatusToSet: 'in_progress' | 'completed' = 'in_progress';
-  if (finalMatch) {
-    const finalUpdate = matchUpdates.get(finalMatch.id);
-    const finalWinner = finalUpdate !== undefined ? finalUpdate.winner_id : finalMatch.winner_id;
-    if (finalWinner) {
-      tournamentStatusToSet = 'completed';
-    } else {
-      tournamentStatusToSet = 'in_progress';
+  // The grand final only needs a reset match when the lower-bracket finalist wins.
+  if (
+    resolution.type === 'settle' &&
+    targetMatch.next_match_id &&
+    targetMatch.next_match_id === targetMatch.next_loser_match_id
+  ) {
+    const resetMatch = matchMap.get(targetMatch.next_match_id);
+    if (resetMatch) {
+      const resetStatus = resolution.winnerId === targetMatch.player2_id ? 'pending' : 'cancelled';
+      matchUpdates.set(resetMatch.id, {
+        ...(matchUpdates.get(resetMatch.id) || {}),
+        status: resetStatus,
+        updated_at: now,
+      });
     }
   }
 
@@ -672,16 +730,12 @@ async function applyMatchResolutionAndCascade(
     }
   }
 
-  // 7. Update tournament status if needed
-  if (tournamentStatusToSet !== tournament.status) {
-    await supabase
-      .from('tournaments')
-      .update({
-        status: tournamentStatusToSet,
-        updated_at: now,
-      })
-      .eq('id', tournamentId);
-  }
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+
+  // 7. Start the next phase once every match in the active phase is resolved.
+  const phaseResult = await advanceTournamentPhaseIfComplete(supabase, tournamentId);
+  if (phaseResult.error) return { error: phaseResult.error };
 
   // 8. Reallocate idle boards to queued playable matches
   await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
@@ -786,12 +840,56 @@ export async function startTournamentWithEngine(
     }
   }
 
-  // 4. Generate bracket data
-  const bracketData = generateBracketData(tournament, players, boardsList, options);
+  // 4. Prepare seeded players and resolve phase defaults against the actual field size.
+  const orderedPlayers = [...players];
+  let playerUpdates: Array<{ id: string; seed_number: number }> = [];
+  if (options?.shuffleSeeds) {
+    for (let i = orderedPlayers.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [orderedPlayers[i], orderedPlayers[j]] = [orderedPlayers[j], orderedPlayers[i]];
+    }
+    playerUpdates = orderedPlayers.map((player, index) => ({ id: player.id, seed_number: index + 1 }));
+    orderedPlayers.forEach((player, index) => {
+      player.seed_number = index + 1;
+    });
+  } else {
+    orderedPlayers.sort((a, b) => {
+      const seedA = a.seed_number ?? Number.MAX_SAFE_INTEGER;
+      const seedB = b.seed_number ?? Number.MAX_SAFE_INTEGER;
+      if (seedA !== seedB) return seedA - seedB;
+      return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+    });
+  }
 
-  // 5. Update player seeds if shuffled
-  if (bracketData.playerUpdates && bracketData.playerUpdates.length > 0) {
-    for (const update of bracketData.playerUpdates) {
+  let phases = parseTournamentPhases(tournament.phases);
+  if (phases.length === 0) {
+    phases = createDefaultTournamentPhases(
+      tournament.bracket_type as TournamentPhaseFormat,
+      tournament.max_players
+    );
+  }
+
+  const firstPhase = { ...phases[0] };
+  if (
+    (firstPhase.format === 'groups' || firstPhase.format === 'round_robin') &&
+    firstPhase.groupCount === recommendGroupCount(tournament.max_players)
+  ) {
+    firstPhase.groupCount = firstPhase.format === 'round_robin'
+      ? 1
+      : recommendGroupCount(orderedPlayers.length);
+    phases[0] = firstPhase;
+  }
+
+  let phaseMatches;
+  try {
+    phaseMatches = buildTournamentPhaseMatches(tournament, firstPhase, 0, orderedPlayers);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Failed to prepare tournament phase.' };
+  }
+
+  // 5. Persist shuffled seeding.
+  if (playerUpdates.length > 0) {
+    for (const update of playerUpdates) {
       await supabase
         .from('players')
         .update({ seed_number: update.seed_number })
@@ -805,34 +903,21 @@ export async function startTournamentWithEngine(
     .delete()
     .eq('tournament_id', tournamentId);
 
-  // 7. Insert all bracket matches
+  // 7. Insert matches for the first configured phase.
   const { error: insertMatchesError } = await supabase
     .from('matches')
-    .insert(bracketData.matches);
+    .insert(phaseMatches);
 
   if (insertMatchesError) {
     return { error: `Failed to insert bracket matches: ${insertMatchesError.message}` };
   }
 
-  // 8. Update board states
-  if (bracketData.boardUpdates.length > 0) {
-    for (const bUp of bracketData.boardUpdates) {
-      await supabase
-        .from('boards')
-        .update({
-          status: bUp.status,
-          current_match_id: bUp.current_match_id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', bUp.id);
-    }
-  }
-
-  // 9. Update tournament status to in_progress
+  // 8. Update tournament status before distributing matches to idle boards.
   const { error: tournUpdateError } = await supabase
     .from('tournaments')
     .update({
       status: 'in_progress',
+      phases: serializeTournamentPhases(phases),
       updated_at: new Date().toISOString(),
     })
     .eq('id', tournamentId);
@@ -841,9 +926,132 @@ export async function startTournamentWithEngine(
     return { error: tournUpdateError.message };
   }
 
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+  const allocation = await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+
   return {
     success: true,
-    dimensions: bracketData.dimensions,
-    activeMatches: bracketData.boardUpdates.length,
+    dimensions: calculateBracketDimensions(orderedPlayers.length),
+    activeMatches: allocation.assigned,
   };
+}
+
+async function advanceTournamentPhaseIfComplete(
+  supabase: SupabaseClient<Database>,
+  tournamentId: string
+): Promise<{ error?: string; complete?: boolean }> {
+  const [{ data: tournament, error: tournamentError }, { data: matches, error: matchesError }] = await Promise.all([
+    supabase.from('tournaments').select('*').eq('id', tournamentId).single(),
+    supabase.from('matches').select('*').eq('tournament_id', tournamentId),
+  ]);
+
+  if (tournamentError || !tournament || matchesError || !matches?.length) {
+    return { error: tournamentError?.message || matchesError?.message || 'Failed to load tournament phases.' };
+  }
+
+  let phases = parseTournamentPhases(tournament.phases);
+  if (phases.length === 0) {
+    phases = createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }
+  const currentPhaseIndex = Math.max(...matches.map((match) => match.phase_index ?? 0));
+  const currentPhaseMatches = matches.filter((match) => (match.phase_index ?? 0) === currentPhaseIndex);
+  const phaseComplete = currentPhaseMatches.every((match) =>
+    ['completed', 'walkover', 'bye', 'cancelled'].includes(match.status)
+  );
+
+  if (!phaseComplete) return { complete: false };
+
+  if (currentPhaseIndex >= phases.length - 1) {
+    const latestPhase = phases[currentPhaseIndex];
+    let championId: string | null = null;
+    if (latestPhase.format === 'single_elimination') {
+      championId = currentPhaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
+    } else if (latestPhase.format === 'double_elimination') {
+      const resetFinal = currentPhaseMatches.find((match) => match.status === 'completed' && match.round === Math.max(...currentPhaseMatches.map((item) => item.round)));
+      const grandFinal = currentPhaseMatches.find((match) =>
+        match.round === Math.max(...currentPhaseMatches.map((item) => item.round)) - 1
+      );
+      championId = resetFinal?.winner_id ?? grandFinal?.winner_id ?? null;
+    }
+    if (!championId) return { complete: false };
+
+    const { error } = await supabase
+      .from('tournaments')
+      .update({ status: 'completed', updated_at: new Date().toISOString() })
+      .eq('id', tournamentId);
+    if (error) return { error: error.message };
+    return { complete: true };
+  }
+
+  const nextPhase = { ...phases[currentPhaseIndex + 1] };
+  let qualifiers: PlayerRow[] = [];
+  if (phases[currentPhaseIndex].format === 'groups' || phases[currentPhaseIndex].format === 'round_robin') {
+    const { data: players, error: playersError } = await supabase
+      .from('players')
+      .select('*')
+      .eq('tournament_id', tournamentId);
+    if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
+    const { rankGroupPlayers } = await import('@/lib/tournament/phase-engine');
+    const priorPhase = phases[currentPhaseIndex];
+    const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
+    qualifiers = rankGroupPlayers(currentPhaseMatches, players, groupCount, priorPhase.qualifiersPerGroup);
+  } else {
+    const finalMatch = currentPhaseMatches
+      .filter((match) => match.status === 'completed' || match.status === 'walkover')
+      .sort((a, b) => b.round - a.round || a.match_order - b.match_order)[0];
+    const winner = finalMatch?.winner_id;
+    if (winner) {
+      const { data: player, error: playerError } = await supabase
+        .from('players')
+        .select('*')
+        .eq('id', winner)
+        .single();
+      if (playerError || !player) return { error: playerError?.message || 'Failed to load phase winner.' };
+      qualifiers = [player];
+    }
+  }
+
+  if (qualifiers.length < 2 && currentPhaseIndex < phases.length - 1) {
+    return { error: 'A following elimination phase needs at least two qualifiers.' };
+  }
+
+  if (
+    (nextPhase.format === 'groups' || nextPhase.format === 'round_robin') &&
+    nextPhase.groupCount === recommendGroupCount(tournament.max_players)
+  ) {
+    nextPhase.groupCount = nextPhase.format === 'round_robin'
+      ? 1
+      : recommendGroupCount(qualifiers.length);
+    phases[currentPhaseIndex + 1] = nextPhase;
+  }
+
+  let nextMatches: MatchInsert[];
+  try {
+    nextMatches = buildTournamentPhaseMatches(tournament, nextPhase, currentPhaseIndex + 1, qualifiers);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Failed to prepare the next tournament phase.' };
+  }
+
+  const { error: phaseSaveError } = await supabase
+    .from('tournaments')
+    .update({ phases: serializeTournamentPhases(phases), updated_at: new Date().toISOString() })
+    .eq('id', tournamentId);
+  if (phaseSaveError) return { error: phaseSaveError.message };
+
+  const { error: insertError } = await supabase.from('matches').insert(nextMatches);
+  if (insertError) {
+    const { count, error: countError } = await supabase
+      .from('matches')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId)
+      .eq('phase_index', currentPhaseIndex + 1);
+    if (countError || count !== nextMatches.length) return { error: insertError.message };
+  }
+
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  return { complete: true };
 }

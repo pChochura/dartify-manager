@@ -15,6 +15,7 @@ import { BoardMonitor } from '@/components/BoardMonitor';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
+import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/lib/tournament/phases';
 import { 
   ArrowLeft, 
   Tv, 
@@ -99,7 +100,13 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   const boardsList = boards || [];
   const matchesList = matches || [];
   const isOpen = tournament.status === 'open';
-
+  const tournamentPhases = parseTournamentPhases(tournament.phases);
+  const configuredPhases = tournamentPhases.length
+    ? tournamentPhases
+    : createDefaultTournamentPhases(
+      isOpen ? tournament.bracket_type as TournamentPhaseFormat : 'single_elimination',
+      tournament.max_players
+    );
   const getModeLabel = (mode: string) => {
     switch (mode) {
       case '501': return t('modes.501');
@@ -196,6 +203,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               legsToWin={tournament.legs_to_win}
               gameMode={tournament.game_mode}
               initialMatches={matchesList}
+              phases={configuredPhases}
               players={playersList}
               boards={boardsList}
             />
@@ -243,6 +251,37 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                       <span className="font-bold text-sm">
                         {t('firstToLegs', { count: tournament.legs_to_win })}
                       </span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('phases.title')}</h3>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {configuredPhases.map((phase, index) => (
+                        <div key={`${phase.name}-${index}`} className="rounded-xl border border-border/50 bg-background/50 p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold">{phase.name}</span>
+                            <span className="shrink-0 text-[10px] font-semibold text-primary">
+                              {t(`brackets.${phase.format}`)}
+                            </span>
+                          </div>
+                          <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                            <span>{getModeLabel(phase.gameMode || tournament.game_mode)}</span>
+                            <span>{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
+                            {phase.format === 'groups' ? (
+                              <span>{t('phases.groupsSummary', {
+                                groups: phase.groupCount,
+                                qualifiers: phase.qualifiersPerGroup,
+                              })}</span>
+                            ) : phase.format === 'round_robin' ? (
+                              <span>{t('phases.groupsSummary', {
+                                groups: 1,
+                                qualifiers: phase.qualifiersPerGroup,
+                              })}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
 

@@ -317,7 +317,7 @@ export function BoardMonitor({
         match={selectedMatch}
         isOpen={Boolean(selectedMatch)}
         onClose={() => setSelectedMatch(null)}
-        legsToWin={legsToWin}
+        legsToWin={selectedMatch?.legs_to_win ?? legsToWin}
         players={players}
         boards={localBoards}
         allMatches={localMatches}

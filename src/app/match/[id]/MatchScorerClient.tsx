@@ -63,6 +63,7 @@ export function MatchScorerClient({
   // Match state
   const [match, setMatch] = useState<MatchRow>(initialMatch);
   const [throws, setThrows] = useState<ThrowRow[]>(initialThrows);
+  const legsToWin = match.legs_to_win ?? tournament.legs_to_win;
 
   // Input state
   const [inputScore, setInputScore] = useState<string>('');
@@ -437,7 +438,7 @@ export function MatchScorerClient({
           <span className="text-muted-foreground/40 text-xs sm:text-sm">•</span>
 
           <span className="text-xs sm:text-sm font-semibold text-muted-foreground truncate">
-            {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: tournament.legs_to_win })})
+            {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: legsToWin })})
           </span>
         </div>
 
@@ -519,7 +520,7 @@ export function MatchScorerClient({
             <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-border/40 text-xs">
               {/* Legs won dots */}
               <div className="flex items-center gap-1">
-                {Array.from({ length: tournament.legs_to_win }).map((_, idx) => (
+                {Array.from({ length: legsToWin }).map((_, idx) => (
                   <span
                     key={idx}
                     className={`w-2 h-2 rounded-full ${
@@ -579,7 +580,7 @@ export function MatchScorerClient({
             <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-border/40 text-xs">
               {/* Legs won dots */}
               <div className="flex items-center gap-1">
-                {Array.from({ length: tournament.legs_to_win }).map((_, idx) => (
+                {Array.from({ length: legsToWin }).map((_, idx) => (
                   <span
                     key={idx}
                     className={`w-2 h-2 rounded-full ${

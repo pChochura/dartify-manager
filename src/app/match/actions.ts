@@ -68,7 +68,8 @@ export async function recordThrowAction(
     return { error: 'Tournament not found.' };
   }
 
-  const startingScore = getStartingScore(tournament.game_mode);
+  const startingScore = getStartingScore(match.game_mode || tournament.game_mode);
+  const legsToWin = match.legs_to_win || tournament.legs_to_win;
   const isPlayer1 = playerId === match.player1_id;
   const scoreBefore = isPlayer1 ? match.player1_score : match.player2_score;
 
@@ -182,7 +183,7 @@ export async function recordThrowAction(
     const winnerLegs = isPlayer1 ? p1Legs : p2Legs;
 
     // Check if match is won
-    if (winnerLegs >= tournament.legs_to_win) {
+    if (winnerLegs >= legsToWin) {
       // MATCH WON! Trigger deep engine cascade & board release
       await completeMatchAndAdvance(supabase, tournament.id, matchId, playerId, {
         status: 'completed',
@@ -313,7 +314,7 @@ export async function undoLastThrowAction(matchId: string): Promise<UndoThrowRes
     .eq('id', match.tournament_id)
     .single();
 
-  const startingScore = tournament ? getStartingScore(tournament.game_mode) : 501;
+  const startingScore = getStartingScore(match.game_mode || tournament?.game_mode || '501');
 
   // 2. Fetch the most recent throw for this match
   const { data: lastThrow, error: throwError } = await supabase
@@ -608,4 +609,3 @@ export async function revokeBoardSessionAction(
   }
   return { success: true };
 }
-

@@ -19,6 +19,7 @@ import {
   Trophy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { createDefaultTournamentPhases, parseTournamentPhases } from '@/lib/tournament/phases';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type PlayerRow = Database['public']['Tables']['players']['Row'];
@@ -558,29 +559,34 @@ export function TVScoreboardClient({
   const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const boardMap = useMemo(() => new Map(boards.map((b) => [b.id, b])), [boards]);
 
-  // Matches by round
-  const maxRound = useMemo(
-    () => matches.reduce((max, m) => Math.max(max, m.round), 1),
-    [matches]
-  );
+  const tournamentPhases = useMemo(() => {
+    const stored = parseTournamentPhases(tournament.phases);
+    return stored.length
+      ? stored
+      : createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }, [tournament.phases, tournament.max_players]);
+  const finalPhaseIndex = Math.max(0, ...matches.map((match) => match.phase_index ?? 0));
+  const finalPhaseMatches = matches.filter((match) => (match.phase_index ?? 0) === finalPhaseIndex);
+  const finalPhaseMaxRound = Math.max(1, ...finalPhaseMatches.map((match) => match.round));
 
   const matchesByRound = useMemo(() => {
-    const rounds: { round: number; matches: MatchRow[] }[] = [];
-    for (let r = 1; r <= maxRound; r++) {
-      rounds.push({
-        round: r,
-        matches: matches
-          .filter((m) => m.round === r)
-          .sort((a, b) => a.match_order - b.match_order),
-      });
-    }
-    return rounds;
-  }, [matches, maxRound]);
+    const phaseIndexes = Array.from(new Set(matches.map((match) => match.phase_index ?? 0))).sort((a, b) => a - b);
+    return phaseIndexes.flatMap((phaseIndex) => {
+      const phaseMatches = matches.filter((match) => (match.phase_index ?? 0) === phaseIndex);
+      const rounds = Array.from(new Set(phaseMatches.map((match) => match.round))).sort((a, b) => a - b);
+      return rounds.map((round) => ({
+        phaseIndex,
+        round,
+        phase: tournamentPhases[phaseIndex],
+        matches: phaseMatches.filter((match) => match.round === round).sort((a, b) => a.match_order - b.match_order),
+      }));
+    });
+  }, [matches, tournamentPhases]);
 
   const visibleBracketRounds = useMemo(() => {
     const firstUpcomingRound = matchesByRound.findIndex(({ matches: roundMatches }) =>
       roundMatches.some(
-        (match) => match.status !== 'completed' && match.status !== 'walkover' && match.status !== 'bye'
+        (match) => !['completed', 'walkover', 'bye', 'cancelled'].includes(match.status)
       )
     );
 
@@ -618,14 +624,28 @@ export function TVScoreboardClient({
   );
 
   // Champion
-  const finalMatch = matches.find((m) => m.round === maxRound && m.match_order === 1);
+  const finalPhase = tournamentPhases[finalPhaseIndex];
+  const resetMatch = finalPhaseMatches.find((match) => match.round === finalPhaseMaxRound && match.status === 'completed');
+  const grandFinalMatch = finalPhaseMatches.find((match) => match.round === finalPhaseMaxRound - 1);
+  const finalMatch = finalPhase?.format === 'double_elimination'
+    ? resetMatch || grandFinalMatch
+    : finalPhaseMatches.find((match) => match.round === finalPhaseMaxRound && match.match_order === 1);
   const championPlayer =
     finalMatch && finalMatch.winner_id ? playerMap.get(finalMatch.winner_id) : null;
 
   const joinUrl = origin ? `${origin}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`;
 
   // Robust round title localization (Finał, Półfinały, Ćwierćfinały, I Runda, etc.)
-  const getRoundTitle = (round: number, total: number) => {
+  const getRoundTitle = (round: number, phaseIndex = finalPhaseIndex) => {
+    const phase = tournamentPhases[phaseIndex];
+    const total = Math.max(1, ...matches
+      .filter((match) => (match.phase_index ?? 0) === phaseIndex)
+      .map((match) => match.round));
+    if (phase?.format === 'groups' || phase?.format === 'round_robin') {
+      return tBracket('round', { round });
+    }
+    if (phase?.format === 'double_elimination' && round === total - 1) return tBracket('final');
+    if (phase?.format === 'double_elimination' && round === total) return tBracket('resetFinal');
     if (round === total) return tBracket('final');
     if (round === total - 1) return tBracket('semifinals');
     if (round === total - 2) return tBracket('quarterfinals');
@@ -913,7 +933,7 @@ export function TVScoreboardClient({
                           match={match}
                           p1={p1}
                           p2={p2}
-                          roundTitle={match ? getRoundTitle(match.round, maxRound) : undefined}
+                          roundTitle={match ? getRoundTitle(match.round, match.phase_index ?? 0) : undefined}
                           variant="large"
                           t={t}
                         />
@@ -949,15 +969,15 @@ export function TVScoreboardClient({
 
                   {/* All Rounds Columns */}
                   <div className="w-full flex items-stretch justify-between gap-2.5 sm:gap-3 md:gap-4">
-                    {visibleBracketRounds.map(({ round: currentRound, matches: roundMatches }) => {
-                      const roundTitle = getRoundTitle(currentRound, maxRound);
+                    {visibleBracketRounds.map(({ phaseIndex, round: currentRound, phase, matches: roundMatches }) => {
+                      const roundTitle = getRoundTitle(currentRound, phaseIndex);
 
                       return (
-                        <div key={currentRound} className="flex min-w-0 flex-1 flex-col">
+                        <div key={`${phaseIndex}-${currentRound}`} className="flex min-w-0 flex-1 flex-col">
                           {/* Round Header */}
                           <div className="mb-2 flex shrink-0 items-center justify-between gap-1.5 rounded-xl border border-slate-800/90 bg-slate-900/90 px-2 py-1.5">
                             <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-slate-200 sm:text-xs">
-                              {roundTitle}
+                              {phase ? `${phase.name} · ` : ''}{roundTitle}
                             </span>
                             <span className="shrink-0 rounded-md border border-slate-700/70 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-400">
                               {roundMatches.length}
@@ -988,6 +1008,8 @@ export function TVScoreboardClient({
                                 ? tBracket('matchStatus.completed')
                                 : isBye
                                 ? tBracket('matchStatus.bye')
+                                : match.status === 'cancelled'
+                                ? tBracket('matchStatus.cancelled')
                                 : tBracket('matchStatus.pending');
 
                               return (
@@ -1009,6 +1031,7 @@ export function TVScoreboardClient({
                                   <div className="mb-1 flex min-w-0 items-center justify-between gap-1.5 border-b border-slate-800/60 pb-1 text-[10px] font-bold leading-tight">
                                     <span className="truncate text-slate-400">
                                       {t('match', { order: match.match_order })}
+                                      {match.group_number ? ` · ${tBracket('groupNumber', { number: match.group_number })}` : ''}
                                     </span>
                                     <div className="flex shrink-0 items-center gap-1">
                                       {board ? (
@@ -1109,7 +1132,7 @@ export function TVScoreboardClient({
                             match={match}
                             p1={p1}
                             p2={p2}
-                            roundTitle={match ? getRoundTitle(match.round, maxRound) : undefined}
+                            roundTitle={match ? getRoundTitle(match.round, match.phase_index ?? 0) : undefined}
                             variant="compact"
                             t={t}
                           />
@@ -1150,7 +1173,7 @@ export function TVScoreboardClient({
                               >
                                 <div className="flex items-center justify-between">
                                   <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
-                                    {getRoundTitle(qMatch.round, maxRound)}
+                                    {getRoundTitle(qMatch.round, qMatch.phase_index ?? 0)}
                                   </span>
                                   <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
                                     {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
@@ -1231,7 +1254,7 @@ export function TVScoreboardClient({
                           >
                             <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
                               <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400">
-                                {getRoundTitle(m.round, maxRound)}
+                                {getRoundTitle(m.round, m.phase_index ?? 0)}
                               </span>
                               <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
                                 {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
