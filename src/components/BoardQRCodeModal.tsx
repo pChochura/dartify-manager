@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
@@ -41,6 +42,7 @@ export function BoardQRCodeModal({
   onClose,
   onPinUpdated,
 }: BoardQRCodeModalProps) {
+  const t = useTranslations('Tournament.boardQrModal');
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPin, setCopiedPin] = useState(false);
   const [currentPin, setCurrentPin] = useState<string>(board?.pin || '----');
@@ -112,7 +114,7 @@ export function BoardQRCodeModal({
           onPinUpdated(board.id, res.newPin, res.newPinVersion);
         }
       } else {
-        setPinError(res.error || 'Nie udało się zmienić kodu PIN.');
+        setPinError(res.error || t('pinRegenerateError'));
       }
     });
   };
@@ -141,7 +143,7 @@ export function BoardQRCodeModal({
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 50px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🎯 DARTIFY SCOREKEEPER', canvas.width / 2, 130);
+    ctx.fillText(t('stickerTitle'), canvas.width / 2, 130);
 
     ctx.fillStyle = '#64748b';
     ctx.font = '600 26px system-ui, sans-serif';
@@ -158,7 +160,7 @@ export function BoardQRCodeModal({
 
     ctx.fillStyle = '#e11d48';
     ctx.font = '900 52px system-ui, sans-serif';
-    ctx.fillText(`TARCZA #${board.board_number}`, canvas.width / 2, 290);
+    ctx.fillText(t('stickerBoard', { number: board.board_number }), canvas.width / 2, 290);
 
     // Render QR Code from SVG
     const svgElement = qrRef.current?.querySelector('svg');
@@ -189,11 +191,11 @@ export function BoardQRCodeModal({
         // Instructions text
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 36px system-ui, sans-serif';
-        ctx.fillText('1. ZESKANUJ APARATEM PRZY TARCZY', canvas.width / 2, 1040);
+        ctx.fillText(t('stickerInstruction1'), canvas.width / 2, 1040);
 
         ctx.fillStyle = '#475569';
         ctx.font = '500 28px system-ui, sans-serif';
-        ctx.fillText('Wprowadź poniższy PIN, aby odblokować panel wpisywania punktów:', canvas.width / 2, 1100);
+        ctx.fillText(t('stickerInstruction2'), canvas.width / 2, 1100);
 
         // Highlight PIN Card
         const pinBoxW = 600;
@@ -208,7 +210,7 @@ export function BoardQRCodeModal({
 
         ctx.fillStyle = '#fbbf24';
         ctx.font = 'bold 24px system-ui, monospace';
-        ctx.fillText('KOD PIN STANOWISKA', canvas.width / 2, pinBoxY + 45);
+        ctx.fillText(t('stickerPinHeader'), canvas.width / 2, pinBoxY + 45);
 
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 68px system-ui, monospace';
@@ -223,7 +225,7 @@ export function BoardQRCodeModal({
         const pngUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = pngUrl;
-        link.download = `tarcza-${board.board_number}-naklejka.png`;
+        link.download = `board-${board.board_number}-sticker.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -243,10 +245,10 @@ export function BoardQRCodeModal({
               </div>
               <div>
                 <DialogTitle className="text-lg font-bold">
-                  Tarcza #{board.board_number} — Kod QR & PIN
+                  {t('title', { number: board.board_number })}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  Dedykowany panel sędziego/zawodnika przy tarczy
+                  {t('subtitle')}
                 </DialogDescription>
               </div>
             </div>
@@ -280,7 +282,7 @@ export function BoardQRCodeModal({
           {lanIp && (
             <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
               <Wifi className="w-3.5 h-3.5" />
-              <span>Sieć LAN lokalu: {lanIp}</span>
+              <span>{t('lanStatus', { ip: lanIp })}</span>
             </div>
           )}
 
@@ -289,7 +291,7 @@ export function BoardQRCodeModal({
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                Kod PIN stanowiska
+                {t('pinSectionTitle')}
               </span>
 
               <Button
@@ -299,10 +301,10 @@ export function BoardQRCodeModal({
                 onClick={handleRegeneratePin}
                 disabled={isPending}
                 className="h-7 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5"
-                title="Wygeneruj nowy 4-cyfrowy kod PIN"
+                title={t('newPinTitle')}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isPending ? 'animate-spin' : ''}`} />
-                <span>Nowy PIN</span>
+                <span>{t('newPinBtn')}</span>
               </Button>
             </div>
 
@@ -328,12 +330,12 @@ export function BoardQRCodeModal({
                 {copiedPin ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Skopiowano</span>
+                    <span>{t('pinCopied')}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>Kopiuj PIN</span>
+                    <span>{t('copyPin')}</span>
                   </>
                 )}
               </Button>
@@ -344,7 +346,7 @@ export function BoardQRCodeModal({
             )}
 
             <p className="text-[11px] text-muted-foreground/80 leading-relaxed text-center px-2">
-              Zawodnicy lub sędzia wpisują ten PIN na telefonie po zeskanowaniu kodu QR, aby uzyskać dostęp do wprowadzania punktów. Wygenerowanie nowego PINu natychmiastowo unieważnia dotychczasowe sesje na tym stanowisku.
+              {t('pinExplanation')}
             </p>
           </div>
 
@@ -360,12 +362,12 @@ export function BoardQRCodeModal({
                 {copiedLink ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-400" />
-                    <span>Skopiowano link</span>
+                    <span>{t('linkCopied')}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-4 h-4" />
-                    <span>Kopiuj link panelu</span>
+                    <span>{t('copyLink')}</span>
                   </>
                 )}
               </Button>
@@ -377,7 +379,7 @@ export function BoardQRCodeModal({
               >
                 <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="w-4 h-4" />
-                  <span>Otwórz</span>
+                  <span>{t('openPanel')}</span>
                 </a>
               </Button>
             </div>
@@ -388,7 +390,7 @@ export function BoardQRCodeModal({
               className="w-full rounded-xl h-11 text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-600/20 gap-2"
             >
               <Download className="w-4 h-4" />
-              <span>Pobierz naklejkę stanowiska (PNG)</span>
+              <span>{t('downloadSticker')}</span>
             </Button>
           </div>
         </div>

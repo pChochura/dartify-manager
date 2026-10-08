@@ -488,7 +488,7 @@ export async function verifyBoardPinAction(
   enteredPin: string
 ): Promise<VerifyBoardPinResult> {
   if (!boardId || !enteredPin) {
-    return { success: false, error: 'Wprowadź kod PIN tarczy.' };
+    return { success: false, error: 'Enter board PIN code.' };
   }
 
   const supabase = createClient();
@@ -499,7 +499,7 @@ export async function verifyBoardPinAction(
     .single();
 
   if (error || !board) {
-    return { success: false, error: 'Nie znaleziono wskazanej tarczy.' };
+    return { success: false, error: 'Specified board not found.' };
   }
 
   const currentPin = board.pin;
@@ -509,11 +509,11 @@ export async function verifyBoardPinAction(
     if (enteredPin.trim() === generatedPin) {
       return { success: true, boardNumber: board.board_number, tournamentId: board.tournament_id, pinVersion: 1 };
     }
-    return { success: false, error: 'PIN dla tej tarczy został wygenerowany w panelu organizatora.' };
+    return { success: false, error: 'Station PIN was generated in organizer dashboard.' };
   }
 
   if (currentPin.trim() !== enteredPin.trim()) {
-    return { success: false, error: 'Nieprawidłowy kod PIN. Poproś organizatora o poprawny PIN stanowiska.' };
+    return { success: false, error: 'Invalid station PIN.' };
   }
 
   let sessionToken = board.pin_session_token;
@@ -553,7 +553,7 @@ export async function regenerateBoardPinAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: 'Wymagane logowanie organizatora.' };
+    return { success: false, error: 'Organizer authentication required.' };
   }
 
   const { data: board, error: bErr } = await supabase
@@ -563,13 +563,13 @@ export async function regenerateBoardPinAction(
     .single();
 
   if (bErr || !board) {
-    return { success: false, error: 'Nie znaleziono tarczy.' };
+    return { success: false, error: 'Board not found.' };
   }
 
   // Type safe access to organizer_id relation
   const tournamentsRel = board.tournaments as unknown as { organizer_id: string } | null;
   if (tournamentsRel?.organizer_id && tournamentsRel.organizer_id !== user.id) {
-    return { success: false, error: 'Brak uprawnień organizatora.' };
+    return { success: false, error: 'Unauthorized: Organizer only.' };
   }
 
   const newPin = String(Math.floor(1000 + Math.random() * 9000));

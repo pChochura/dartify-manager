@@ -180,7 +180,7 @@ function TVBoardCard({
               isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
             }`}
           >
-            ZAPRASZAMY
+            {t('callingBadge')}
           </span>
         ) : isActive && roundTitle ? (
           <span
@@ -978,7 +978,7 @@ export function TVScoreboardClient({
                                     {board && isCalling ? (
                                       <span className="flex items-center gap-1 text-amber-300 font-black uppercase whitespace-nowrap animate-pulse">
                                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                                        {t('board', { number: board.board_number })} • ZAPRASZAMY
+                                        {t('board', { number: board.board_number })} • {t('callingBadge')}
                                       </span>
                                     ) : board && isLive ? (
                                       <span className="flex items-center gap-1 text-emerald-400 font-black uppercase whitespace-nowrap">

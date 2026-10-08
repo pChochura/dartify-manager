@@ -205,7 +205,7 @@ export function BoardMonitor({
                   {isCalling ? (
                     <span className="text-[10px] uppercase font-black tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 animate-pulse">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      ZAPRASZAMY
+                      {tMonitor('callingBadge')}
                     </span>
                   ) : !isActive ? (
                     <span className="text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border bg-muted text-muted-foreground border-border/50">
@@ -269,7 +269,7 @@ export function BoardMonitor({
                     size="sm"
                     onClick={() => setQrModalBoard(board)}
                     className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-lg"
-                    title="Pokaż kod QR i PIN stanowiska"
+                    title={tMonitor('qrButtonTitle')}
                   >
                     <QrCode className="w-3 h-3 text-amber-400" />
                     <span>QR & PIN</span>
@@ -290,7 +290,7 @@ export function BoardMonitor({
                   >
                     <Link href={`/board/${board.id}`} target="_blank">
                       <Smartphone className="w-4 h-4" />
-                      <span>{isCalling ? 'Wprowadź wynik (Start)' : tMonitor('openScorer')}</span>
+                      <span>{isCalling ? tMonitor('startScorer') : tMonitor('openScorer')}</span>
                     </Link>
                   </Button>
 

@@ -271,7 +271,7 @@ export function ManageMatchModal({
               </Badge>
             ) : match.status === 'calling' ? (
               <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 animate-pulse">
-                Zapraszamy na tarczę
+                {tModal('callingMatchBadge')}
               </Badge>
             ) : null}
           </div>

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Target, ArrowLeft } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { ThrowRow } from '@/app/match/actions';
 import { BoardPanelClient } from './BoardPanelClient';
@@ -15,6 +16,7 @@ interface BoardPageProps {
 
 export default async function BoardStationPage({ params }: BoardPageProps) {
   const boardId = params.id;
+  const t = await getTranslations('Tournament.boardPanel');
   const supabase = createClient();
 
   // 1. Fetch board
@@ -30,14 +32,14 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
         <div className="w-16 h-16 rounded-3xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-4">
           <Target className="w-8 h-8" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight mb-2">Nie znaleziono tarczy</h1>
+        <h1 className="text-2xl font-bold tracking-tight mb-2">{t('boardNotFound')}</h1>
         <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
-          Stanowisko o podanym identyfikatorze nie istnieje lub zostało usunięte z turnieju.
+          {t('boardNotFoundDesc')}
         </p>
         <Button asChild className="rounded-xl">
           <Link href="/" className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" />
-            <span>Wróć do strony głównej</span>
+            <span>{t('returnHome')}</span>
           </Link>
         </Button>
       </div>

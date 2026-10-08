@@ -171,7 +171,7 @@ export function BoardPanelClient({
           setIsPinRevoked(false);
           setIsUnlocked(true);
         } else {
-          setPinError(result.error || t('invalidPin'));
+          setPinError(t('invalidPin'));
           setIsShaking(true);
           setTimeout(() => {
             if (isSubscribed) {
@@ -447,7 +447,7 @@ export function BoardPanelClient({
         {/* Footer info */}
         <footer className="w-full max-w-sm mx-auto text-center pt-4">
           <p className="text-[11px] text-muted-foreground/70">
-            {tournament.name} • Stanowisko sędziowskie
+            {tournament.name} • {t('refereeStation')}
           </p>
         </footer>
       </div>
@@ -468,7 +468,10 @@ export function BoardPanelClient({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
               <span className="font-bold text-amber-300">
-                ZAPRASZAMY DO GRY: {player1?.nickname || 'Gracz 1'} vs {player2?.nickname || 'Gracz 2'}
+                {t('callingBanner', {
+                  p1: player1?.nickname || t('playerFallback1'),
+                  p2: player2?.nickname || t('playerFallback2'),
+                })}
               </span>
             </div>
 
@@ -582,21 +585,21 @@ export function BoardPanelClient({
         {/* Small venue instructions card */}
         <div className="w-full bg-card/60 border border-border/60 rounded-2xl p-4 flex flex-col gap-2 text-left shadow-xs mt-3">
           <div className="flex items-center justify-between text-xs font-bold text-foreground">
-            <span>Stanowisko sędziowskie aktywne</span>
+            <span>{t('stationActive')}</span>
             <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
-              ONLINE
+              {t('onlineBadge')}
             </span>
           </div>
           <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-            Tablet lub telefon jest połączony i odblokowany. Gdy dyspozytor przydzieli do Tarczy #{board.board_number} kolejny mecz, ekran automatycznie przełączy się do protokołu meczu.
+            {t('stationActiveDesc', { number: board.board_number })}
           </p>
         </div>
       </div>
 
       {/* Footer */}
       <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-4 border-t border-border/50 text-[11px] text-muted-foreground">
-        <span>Format turnieju: {tournament.game_mode}</span>
-        <span>Do {tournament.legs_to_win} wygranych legów</span>
+        <span>{t('gameFormat', { format: tournament.game_mode })}</span>
+        <span>{t('firstToLegs', { count: tournament.legs_to_win })}</span>
       </footer>
     </div>
   );
