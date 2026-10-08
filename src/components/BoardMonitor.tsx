@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { 
   Target, 
   CheckCircle2, 
-  Clock 
+  Clock,
+  Smartphone
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -240,16 +242,28 @@ export function BoardMonitor({
               </div>
 
               {isActive && currentMatch && (
-                <div className="p-3 pt-0">
+                <div className="p-3 pt-0 flex items-center gap-2">
+                  <Button
+                    asChild
+                    size="sm"
+                    className="flex-1 text-xs font-bold rounded-xl h-8.5 gap-1.5 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
+                  >
+                    <Link href={`/match/${currentMatch.id}`} target="_blank">
+                      <Smartphone className="w-3.5 h-3.5" />
+                      <span>{tMonitor('openScorer')}</span>
+                    </Link>
+                  </Button>
+
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     onClick={() => handleOpenSettle(currentMatch)}
-                    className="w-full text-xs font-bold rounded-xl h-8.5 gap-1.5 border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/15 text-amber-300 shadow-xs"
+                    className="text-xs font-bold rounded-xl h-8.5 gap-1.5 border-border/80 hover:bg-muted/40 text-muted-foreground hover:text-foreground shrink-0 px-3"
+                    title={tMonitor('settleMatch')}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{tMonitor('settleMatch')}</span>
+                    <span className="hidden sm:inline">{tMonitor('settleMatch')}</span>
                   </Button>
                 </div>
               )}

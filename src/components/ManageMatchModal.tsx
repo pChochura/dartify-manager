@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { 
@@ -13,7 +14,9 @@ import {
   AlertTriangle,
   Save,
   Check,
-  RotateCcw
+  RotateCcw,
+  Smartphone,
+  ArrowRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -280,6 +283,26 @@ export function ManageMatchModal({
               <span className="min-w-0 break-words">{actionError}</span>
             </div>
           )}
+
+          {/* Quick link to Mobile Scorer Pad */}
+          <div className="flex items-center justify-between p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <Smartphone className="w-4 h-4 text-rose-400 shrink-0" />
+              <span className="font-semibold text-rose-300 truncate">
+                Board Referee Pad (Touch Keypad)
+              </span>
+            </div>
+            <Button
+              asChild
+              size="sm"
+              className="h-7 text-[11px] rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3 gap-1 shadow-xs"
+            >
+              <Link href={`/match/${match.id}`} target="_blank">
+                <span>Launch Keypad</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </Button>
+          </div>
 
           {/* SECTION 1: PHYSICAL DARTBOARD REASSIGNMENT */}
           <div className="p-3 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2 min-w-0">

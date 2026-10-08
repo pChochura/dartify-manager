@@ -1,0 +1,355 @@
+'use server';
+
+import { createClient } from '@/lib/supabase/server';
+import { Database } from '@/types/database';
+import { getStartingScore, completeMatchAndAdvance } from '@/lib/tournament/engine';
+import { validateDartThrow } from '@/lib/tournament/checkouts';
+import { revalidatePath } from 'next/cache';
+
+export type ThrowRow = Database['public']['Tables']['throws']['Row'];
+export type MatchRow = Database['public']['Tables']['matches']['Row'];
+
+export interface RecordThrowResult {
+  error?: string;
+  success?: boolean;
+  bust?: boolean;
+  legWon?: boolean;
+  matchWon?: boolean;
+  winnerId?: string;
+  nextLeg?: number;
+  scoreAfter?: number;
+  restoredScore?: number;
+  nextTurnPlayerId?: string | null;
+  player1LegsWon?: number;
+  player2LegsWon?: number;
+}
+
+export async function recordThrowAction(
+  matchId: string,
+  playerId: string,
+  pointsScored: number,
+  isManualBust = false
+): Promise<RecordThrowResult> {
+  const supabase = createClient();
+  const now = new Date().toISOString();
+
+  // 1. Fetch match and tournament
+  const { data: match, error: matchError } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('id', matchId)
+    .single();
+
+  if (matchError || !match) {
+    return { error: 'Match not found.' };
+  }
+
+  if (match.status === 'completed' || match.status === 'walkover') {
+    return { error: 'Match is already completed.' };
+  }
+
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', match.tournament_id)
+    .single();
+
+  if (tournError || !tournament) {
+    return { error: 'Tournament not found.' };
+  }
+
+  const startingScore = getStartingScore(tournament.game_mode);
+  const isPlayer1 = playerId === match.player1_id;
+  const scoreBefore = isPlayer1 ? match.player1_score : match.player2_score;
+
+  // 2. Validate throw against dart rules
+  const validation = validateDartThrow(scoreBefore, pointsScored, isManualBust);
+
+  if (!validation.isValid) {
+    return { error: validation.reason || 'Invalid score entered.' };
+  }
+
+  // 3. Count round number for this leg
+  const { count: throwCount } = await supabase
+    .from('throws')
+    .select('id', { count: 'exact', head: true })
+    .eq('match_id', matchId)
+    .eq('leg_number', match.current_leg);
+
+  const roundNumber = Math.floor((throwCount || 0) / 2) + 1;
+  const opponentId = isPlayer1 ? match.player2_id : match.player1_id;
+
+  // 4. Case: BUST
+  if (validation.isBust) {
+    const { error: insertErr } = await supabase.from('throws').insert({
+      match_id: matchId,
+      player_id: playerId,
+      leg_number: match.current_leg,
+      round_number: roundNumber,
+      score_before: scoreBefore,
+      points_scored: 0,
+      score_after: scoreBefore,
+      is_bust: true,
+    });
+
+    if (insertErr) {
+      console.error('Error recording bust throw:', insertErr);
+    }
+
+    // Switch turn to opponent, player's score remains scoreBefore
+    await supabase
+      .from('matches')
+      .update({
+        current_turn_player_id: opponentId,
+        updated_at: now,
+      })
+      .eq('id', matchId);
+
+    revalidatePath(`/match/${matchId}`);
+    revalidatePath(`/tv/${tournament.id}`);
+
+    return {
+      success: true,
+      bust: true,
+      restoredScore: scoreBefore,
+      nextTurnPlayerId: opponentId,
+    };
+  }
+
+  // 5. Case: WINNING CHECKOUT (Leg Won or Match Won)
+  if (validation.isWinningCheckout) {
+    const { error: insertErr } = await supabase.from('throws').insert({
+      match_id: matchId,
+      player_id: playerId,
+      leg_number: match.current_leg,
+      round_number: roundNumber,
+      score_before: scoreBefore,
+      points_scored: pointsScored,
+      score_after: 0,
+      is_bust: false,
+    });
+
+    if (insertErr) {
+      console.error('Error recording winning checkout throw:', insertErr);
+    }
+
+    const p1Legs = isPlayer1 ? match.player1_legs_won + 1 : match.player1_legs_won;
+    const p2Legs = !isPlayer1 ? match.player2_legs_won + 1 : match.player2_legs_won;
+    const winnerLegs = isPlayer1 ? p1Legs : p2Legs;
+
+    // Check if match is won
+    if (winnerLegs >= tournament.legs_to_win) {
+      // MATCH WON! Trigger deep engine cascade & board release
+      await completeMatchAndAdvance(supabase, tournament.id, matchId, playerId, {
+        status: 'completed',
+        player1LegsWon: p1Legs,
+        player2LegsWon: p2Legs,
+      });
+
+      revalidatePath(`/match/${matchId}`);
+      revalidatePath(`/tv/${tournament.id}`);
+      revalidatePath(`/dashboard/tournaments/${tournament.id}`);
+
+      return {
+        success: true,
+        matchWon: true,
+        legWon: true,
+        winnerId: playerId,
+        player1LegsWon: p1Legs,
+        player2LegsWon: p2Legs,
+      };
+    }
+
+    // LEG WON (Match continues)
+    const nextLeg = match.current_leg + 1;
+    // Alternate starter for the next leg (odd legs P1, even legs P2)
+    const nextLegStarter = nextLeg % 2 === 1 ? match.player1_id : match.player2_id;
+
+    await supabase
+      .from('matches')
+      .update({
+        player1_legs_won: p1Legs,
+        player2_legs_won: p2Legs,
+        current_leg: nextLeg,
+        player1_score: startingScore,
+        player2_score: startingScore,
+        current_turn_player_id: nextLegStarter,
+        updated_at: now,
+      })
+      .eq('id', matchId);
+
+    revalidatePath(`/match/${matchId}`);
+    revalidatePath(`/tv/${tournament.id}`);
+
+    return {
+      success: true,
+      legWon: true,
+      winnerId: playerId,
+      nextLeg,
+      player1LegsWon: p1Legs,
+      player2LegsWon: p2Legs,
+      nextTurnPlayerId: nextLegStarter,
+    };
+  }
+
+  // 6. Case: NORMAL VALID THROW
+  const { error: insertErr } = await supabase.from('throws').insert({
+    match_id: matchId,
+    player_id: playerId,
+    leg_number: match.current_leg,
+    round_number: roundNumber,
+    score_before: scoreBefore,
+    points_scored: pointsScored,
+    score_after: validation.scoreAfter,
+    is_bust: false,
+  });
+
+  if (insertErr) {
+    console.error('Error recording normal throw:', insertErr);
+  }
+
+  await supabase
+    .from('matches')
+    .update({
+      player1_score: isPlayer1 ? validation.scoreAfter : match.player1_score,
+      player2_score: !isPlayer1 ? validation.scoreAfter : match.player2_score,
+      current_turn_player_id: opponentId,
+      updated_at: now,
+    })
+    .eq('id', matchId);
+
+  revalidatePath(`/match/${matchId}`);
+  revalidatePath(`/tv/${tournament.id}`);
+
+  return {
+    success: true,
+    scoreAfter: validation.scoreAfter,
+    nextTurnPlayerId: opponentId,
+  };
+}
+
+export async function undoLastThrowAction(matchId: string) {
+  const supabase = createClient();
+  const now = new Date().toISOString();
+
+  // 1. Fetch match and tournament
+  const { data: match, error: matchError } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('id', matchId)
+    .single();
+
+  if (matchError || !match) {
+    return { error: 'Match not found.' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', match.tournament_id)
+    .single();
+
+  const startingScore = tournament ? getStartingScore(tournament.game_mode) : 501;
+
+  // 2. Fetch the most recent throw for this match
+  const { data: lastThrow, error: throwError } = await supabase
+    .from('throws')
+    .select('*')
+    .eq('match_id', matchId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (throwError || !lastThrow) {
+    return { error: 'No throws recorded to undo.' };
+  }
+
+  // 3. Delete this throw
+  await supabase.from('throws').delete().eq('id', lastThrow.id);
+
+  const isThrowerPlayer1 = lastThrow.player_id === match.player1_id;
+
+  // 4. Handle undoing a winning checkout (which completed a leg or match)
+  if (lastThrow.score_after === 0) {
+    const p1Legs = isThrowerPlayer1 ? Math.max(0, match.player1_legs_won - 1) : match.player1_legs_won;
+    const p2Legs = !isThrowerPlayer1 ? Math.max(0, match.player2_legs_won - 1) : match.player2_legs_won;
+
+    // Fetch the opponent's last score in that leg
+    const opponentId = isThrowerPlayer1 ? match.player2_id : match.player1_id;
+    const { data: oppThrow } = await supabase
+      .from('throws')
+      .select('score_after')
+      .eq('match_id', matchId)
+      .eq('leg_number', lastThrow.leg_number)
+      .eq('player_id', opponentId!)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const opponentScoreInThatLeg = oppThrow ? oppThrow.score_after : startingScore;
+
+    await supabase
+      .from('matches')
+      .update({
+        status: 'in_progress',
+        winner_id: null,
+        ended_at: null,
+        current_leg: lastThrow.leg_number,
+        player1_legs_won: p1Legs,
+        player2_legs_won: p2Legs,
+        player1_score: isThrowerPlayer1 ? lastThrow.score_before : opponentScoreInThatLeg,
+        player2_score: !isThrowerPlayer1 ? lastThrow.score_before : opponentScoreInThatLeg,
+        current_turn_player_id: lastThrow.player_id,
+        updated_at: now,
+      })
+      .eq('id', matchId);
+  } else {
+    // Undoing normal throw or bust
+    await supabase
+      .from('matches')
+      .update({
+        player1_score: isThrowerPlayer1 ? lastThrow.score_before : match.player1_score,
+        player2_score: !isThrowerPlayer1 ? lastThrow.score_before : match.player2_score,
+        current_turn_player_id: lastThrow.player_id,
+        updated_at: now,
+      })
+      .eq('id', matchId);
+  }
+
+  revalidatePath(`/match/${matchId}`);
+  if (tournament) {
+    revalidatePath(`/tv/${tournament.id}`);
+  }
+
+  return { success: true };
+}
+
+export async function finalizeMatchScorerAction(matchId: string, winnerId: string) {
+  const supabase = createClient();
+
+  const { data: match } = await supabase
+    .from('matches')
+    .select('*, tournaments(*)')
+    .eq('id', matchId)
+    .single();
+
+  if (!match) {
+    return { error: 'Match not found.' };
+  }
+
+  const result = await completeMatchAndAdvance(supabase, match.tournament_id, matchId, winnerId, {
+    status: 'completed',
+    player1LegsWon: match.player1_legs_won,
+    player2LegsWon: match.player2_legs_won,
+  });
+
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/match/${matchId}`);
+  revalidatePath(`/tv/${match.tournament_id}`);
+  revalidatePath(`/dashboard/tournaments/${match.tournament_id}`);
+
+  return { success: true };
+}

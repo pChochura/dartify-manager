@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { 
   Smartphone, 
   Swords, 
   ArrowRight, 
-  Home
+  Home,
+  Target
 } from 'lucide-react';
 
 export default async function ScorerHubPage() {
@@ -22,9 +23,13 @@ export default async function ScorerHubPage() {
   // Fetch in-progress tournaments where matches are currently being scored
   const { data: tournaments } = await supabase
     .from('tournaments')
-    .select('*, boards(count), matches(count)')
+    .select('*, boards(*), matches(*)')
     .eq('status', 'in_progress')
     .order('created_at', { ascending: false });
+
+  // Fetch all players for active matches
+  const { data: players } = await supabase.from('players').select('*');
+  const playerMap = new Map((players || []).map((p) => [p.id, p]));
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between overflow-x-hidden font-sans antialiased relative">
@@ -71,7 +76,7 @@ export default async function ScorerHubPage() {
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold flex items-center gap-2">
               <Swords className="w-4 h-4 text-rose-400" />
-              <span>Live Tournaments In Progress</span>
+              <span>Live Tournaments & Physical Boards</span>
             </h3>
           </div>
 
@@ -92,8 +97,13 @@ export default async function ScorerHubPage() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {tournaments.map((tourn) => {
+                const activeMatches = (tourn.matches || []).filter(
+                  (m) => m.status === 'in_progress' && m.board_id !== null
+                );
+                const boardMap = new Map((tourn.boards || []).map((b) => [b.id, b]));
+
                 return (
                   <Card
                     key={tourn.id}
@@ -121,19 +131,68 @@ export default async function ScorerHubPage() {
                       </CardTitle>
 
                       <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-                        <span>{tourn.boards_count} Physical Boards</span>
+                        <span>{tourn.boards?.length || 0} Physical Boards</span>
                         <span>•</span>
                         <span>{tourn.game_mode} Double Out</span>
                       </div>
                     </CardHeader>
 
-                    <CardFooter className="p-6 pt-2 border-t border-border/40 flex items-center justify-between mt-2">
+                    {/* Active Boards in Play */}
+                    <CardContent className="px-6 py-2 flex flex-col gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                        <Target className="w-3.5 h-3.5 text-rose-400" />
+                        <span>Active Boards in Play:</span>
+                      </span>
+
+                      {activeMatches.length === 0 ? (
+                        <div className="p-3 rounded-2xl bg-muted/20 border border-border/50 text-xs text-muted-foreground text-center">
+                          Matches pending queue assignment
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-2">
+                          {activeMatches.map((am) => {
+                            const b = am.board_id ? boardMap.get(am.board_id) : null;
+                            const p1 = am.player1_id ? playerMap.get(am.player1_id) : null;
+                            const p2 = am.player2_id ? playerMap.get(am.player2_id) : null;
+
+                            return (
+                              <Link
+                                key={am.id}
+                                href={`/match/${am.id}`}
+                                className="p-2.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/15 hover:border-rose-500 transition-all flex items-center justify-between gap-2 group/match"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <div className="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                                    #{b ? b.board_number : '?'}
+                                  </div>
+                                  <div className="flex flex-col min-w-0">
+                                    <span className="text-xs font-bold truncate">
+                                      {p1?.nickname || 'P1'} vs {p2?.nickname || 'P2'}
+                                    </span>
+                                    <span className="text-[10px] font-mono text-muted-foreground">
+                                      Leg {am.current_leg} ({am.player1_legs_won} - {am.player2_legs_won})
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-1 text-xs font-bold text-rose-400 shrink-0 group-hover/match:translate-x-0.5 transition-transform">
+                                  <span>Score</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </CardContent>
+
+                    <CardFooter className="p-6 pt-3 border-t border-border/40 flex items-center justify-between mt-2">
                       <span className="text-xs text-muted-foreground">
                         {tTourn('firstToLegs', { count: tourn.legs_to_win })}
                       </span>
-                      <Button asChild size="sm" className="rounded-xl gap-1.5 font-semibold text-xs px-4 bg-rose-600 hover:bg-rose-500 text-white">
+                      <Button asChild size="sm" variant="outline" className="rounded-xl gap-1.5 font-semibold text-xs px-3">
                         <Link href={`/dashboard/tournaments/${tourn.id}`}>
-                          <span>Referee Matches</span>
+                          <span>Console</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       </Button>
