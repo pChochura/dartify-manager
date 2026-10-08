@@ -565,21 +565,32 @@ export function TVScoreboardClient({
   );
 
   const matchesByRound = useMemo(() => {
-    const rounds: MatchRow[][] = [];
+    const rounds: { round: number; matches: MatchRow[] }[] = [];
     for (let r = 1; r <= maxRound; r++) {
-      rounds.push(
-        matches
+      rounds.push({
+        round: r,
+        matches: matches
           .filter((m) => m.round === r)
-          .sort((a, b) => a.match_order - b.match_order)
-      );
+          .sort((a, b) => a.match_order - b.match_order),
+      });
     }
     return rounds;
   }, [matches, maxRound]);
 
+  const visibleBracketRounds = useMemo(() => {
+    const firstUpcomingRound = matchesByRound.findIndex(({ matches: roundMatches }) =>
+      roundMatches.some(
+        (match) => match.status !== 'completed' && match.status !== 'walkover' && match.status !== 'bye'
+      )
+    );
+
+    return firstUpcomingRound === -1 ? [] : matchesByRound.slice(firstUpcomingRound);
+  }, [matchesByRound]);
+
   // Maximum matches in any round (for bracket vertical auto-scale)
   const maxMatchesCount = useMemo(
-    () => Math.max(...matchesByRound.map((r) => r.length), 1),
-    [matchesByRound]
+    () => Math.max(...visibleBracketRounds.map(({ matches: roundMatches }) => roundMatches.length), 1),
+    [visibleBracketRounds]
   );
 
   // Queued matches (pending matches with both players ready, waiting for a board)
@@ -938,8 +949,7 @@ export function TVScoreboardClient({
 
                   {/* All Rounds Columns */}
                   <div className="w-full flex items-stretch justify-between gap-2.5 sm:gap-3 md:gap-4">
-                    {matchesByRound.map((roundMatches, roundIdx) => {
-                      const currentRound = roundIdx + 1;
+                    {visibleBracketRounds.map(({ round: currentRound, matches: roundMatches }) => {
                       const roundTitle = getRoundTitle(currentRound, maxRound);
 
                       return (
