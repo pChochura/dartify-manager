@@ -305,20 +305,7 @@ export function BoardMonitor({
                     <span>{tMonitor('settleMatch')}</span>
                   </Button>
                 </div>
-              ) : (
-                <div className="p-4 sm:p-5 pt-0 flex flex-col gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setQrModalBoard(board)}
-                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-border/70 hover:bg-muted/50 text-muted-foreground hover:text-foreground"
-                  >
-                    <QrCode className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{tMonitor('qrButton')}</span>
-                  </Button>
-                </div>
-              )}
+              ) : null}
             </div>
           );
         })}
