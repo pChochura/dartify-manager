@@ -37,6 +37,80 @@ interface TVScoreboardClientProps {
 type TVViewMode = 'split' | 'boards' | 'bracket' | 'queue';
 
 // =========================================================================
+// AUTO-FIT SCALING CONTAINER (Content is auto-scaled to fit viewport, never cut off)
+// =========================================================================
+function AutoFitContainer({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const container = containerRef.current;
+      const content = contentRef.current;
+      if (!container || !content) return;
+
+      // Temporarily remove transform to measure actual unscaled dimensions
+      content.style.transform = 'none';
+      content.style.width = '100%';
+
+      const availableW = container.clientWidth;
+      const availableH = container.clientHeight;
+      const contentW = content.scrollWidth;
+      const contentH = content.scrollHeight;
+
+      if (availableW > 60 && availableH > 60 && (contentH > availableH || contentW > availableW)) {
+        const scaleW = availableW / contentW;
+        const scaleH = availableH / contentH;
+        // Scale to fit both dimensions
+        const fitScale = Math.min(1, scaleW, scaleH);
+        // Minimum scale 0.65 to ensure text is always legible
+        const clampedScale = Math.max(0.65, fitScale);
+
+        content.style.transform = `scale(${clampedScale})`;
+        content.style.transformOrigin = 'top center';
+        if (clampedScale < 1) {
+          content.style.width = `${100 / clampedScale}%`;
+        }
+      } else {
+        content.style.transform = 'none';
+        content.style.width = '100%';
+      }
+    };
+
+    handleResize();
+    const ro = new ResizeObserver(handleResize);
+    if (containerRef.current) ro.observe(containerRef.current);
+    if (contentRef.current) ro.observe(contentRef.current);
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className={`w-full h-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden stylized-scrollbar flex flex-col items-center ${className}`}
+    >
+      <div
+        ref={contentRef}
+        className="w-full flex flex-col items-center transition-transform duration-150"
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// =========================================================================
 // REUSABLE HIGH-LEGIBILITY BROADCAST BOARD CARD
 // =========================================================================
 interface TVBoardCardProps {
@@ -67,22 +141,22 @@ function TVBoardCard({
 
   return (
     <div
-      className={`rounded-2xl border transition-all flex flex-col justify-between shadow-xl ${
+      className={`rounded-2xl border transition-all flex flex-col justify-between shadow-lg ${
         isActive
           ? 'bg-slate-900/95 border-slate-700/80 ring-1 ring-white/10 shadow-black/50'
           : 'bg-slate-950/60 border-slate-800/80'
-      } ${isLarge ? 'p-5 sm:p-6 min-h-[190px]' : 'p-3.5 sm:p-4 min-h-[155px]'}`}
+      } ${isLarge ? 'p-3.5 sm:p-4' : 'p-3 sm:p-3.5'}`}
     >
       {/* Board Card Header - Clean, unified, non-wrapping layout */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-slate-800/80 gap-2">
+      <div className="flex items-center justify-between pb-2 border-b border-slate-800/80 gap-2 shrink-0">
         {/* Unified Board Badge with live pulsing dot */}
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className={`px-2.5 py-1 rounded-xl font-black tracking-tight whitespace-nowrap shrink-0 flex items-center gap-2 ${
+            className={`px-2.5 py-0.5 rounded-lg font-black tracking-tight whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               isActive
                 ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
                 : 'bg-slate-800/60 border border-slate-700/60 text-slate-400'
-            } ${isLarge ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'}`}
+            } ${isLarge ? 'text-xs sm:text-sm' : 'text-xs'}`}
           >
             {t('board', { number: board.board_number })}
             {isActive && (
@@ -94,14 +168,14 @@ function TVBoardCard({
         {/* Round Badge or Waiting status on the right */}
         {isActive && roundTitle ? (
           <span
-            className={`font-black uppercase tracking-wider text-slate-300 bg-slate-800/90 border border-slate-700/70 rounded-lg px-2.5 py-1 shrink-0 whitespace-nowrap ${
-              isLarge ? 'text-xs sm:text-sm' : 'text-[11px]'
+            className={`font-black uppercase tracking-wider text-slate-300 bg-slate-800/90 border border-slate-700/70 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
+              isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
             }`}
           >
             {roundTitle}
           </span>
         ) : !isActive ? (
-          <span className="text-xs font-semibold text-slate-500 shrink-0 whitespace-nowrap">
+          <span className="text-[11px] font-semibold text-slate-500 shrink-0 whitespace-nowrap">
             {t('boardWaiting')}
           </span>
         ) : null}
@@ -109,32 +183,28 @@ function TVBoardCard({
 
       {/* Card Content */}
       {isActive && match ? (
-        <div className={`flex flex-col ${isLarge ? 'gap-2.5 my-2.5' : 'gap-2 my-2'}`}>
+        <div className="flex flex-col gap-1.5 my-2">
           {/* Player 1 Row */}
           <div
-            className={`flex items-center justify-between rounded-xl px-3 border transition-all ${
+            className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 border transition-all ${
               isP1Leading
                 ? 'bg-slate-800/90 border-slate-700/90 shadow-sm'
                 : 'bg-slate-950/70 border-slate-800/80'
-            } ${isLarge ? 'py-2.5 sm:py-3' : 'py-2 sm:py-2.5'}`}
+            }`}
           >
             <span
               className={`font-black text-white truncate max-w-[78%] ${
-                isLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'
+                isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
               }`}
               title={p1?.nickname}
             >
               {p1?.nickname || '—'}
             </span>
 
-            <div
-              className={`rounded-xl bg-slate-950 border border-slate-800/90 flex items-center justify-center shrink-0 ${
-                isLarge ? 'w-12 sm:w-14 h-11 sm:h-12' : 'w-10 sm:w-11 h-9 sm:h-10'
-              }`}
-            >
+            <div className="w-9 h-8 sm:w-10 sm:h-9 rounded-lg bg-slate-950 border border-slate-800/90 flex items-center justify-center shrink-0">
               <span
                 className={`font-mono font-black text-emerald-400 ${
-                  isLarge ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'
+                  isLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                 }`}
               >
                 {p1Legs}
@@ -144,29 +214,25 @@ function TVBoardCard({
 
           {/* Player 2 Row */}
           <div
-            className={`flex items-center justify-between rounded-xl px-3 border transition-all ${
+            className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 border transition-all ${
               isP2Leading
                 ? 'bg-slate-800/90 border-slate-700/90 shadow-sm'
                 : 'bg-slate-950/70 border-slate-800/80'
-            } ${isLarge ? 'py-2.5 sm:py-3' : 'py-2 sm:py-2.5'}`}
+            }`}
           >
             <span
               className={`font-black text-white truncate max-w-[78%] ${
-                isLarge ? 'text-lg sm:text-2xl' : 'text-base sm:text-lg'
+                isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
               }`}
               title={p2?.nickname}
             >
               {p2?.nickname || '—'}
             </span>
 
-            <div
-              className={`rounded-xl bg-slate-950 border border-slate-800/90 flex items-center justify-center shrink-0 ${
-                isLarge ? 'w-12 sm:w-14 h-11 sm:h-12' : 'w-10 sm:w-11 h-9 sm:h-10'
-              }`}
-            >
+            <div className="w-9 h-8 sm:w-10 sm:h-9 rounded-lg bg-slate-950 border border-slate-800/90 flex items-center justify-center shrink-0">
               <span
                 className={`font-mono font-black text-emerald-400 ${
-                  isLarge ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'
+                  isLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'
                 }`}
               >
                 {p2Legs}
@@ -176,15 +242,9 @@ function TVBoardCard({
         </div>
       ) : (
         /* Idle Board Placeholder */
-        <div
-          className={`flex flex-col items-center justify-center text-center gap-1.5 text-slate-500 ${
-            isLarge ? 'py-8' : 'py-5'
-          }`}
-        >
-          <Target
-            className={`text-slate-700 mb-1 ${isLarge ? 'w-7 h-7' : 'w-5 h-5'}`}
-          />
-          <span className={`font-semibold ${isLarge ? 'text-sm' : 'text-xs'}`}>
+        <div className="flex items-center justify-center text-center gap-2 py-3.5 text-slate-500">
+          <Target className="w-4 h-4 text-slate-700 shrink-0" />
+          <span className="font-semibold text-xs text-slate-500">
             {t('boardWaiting')}
           </span>
         </div>
@@ -488,30 +548,24 @@ export function TVScoreboardClient({
   // Bracket dynamic font & padding scaling based on number of matches in round
   const bracketCardPadding =
     maxMatchesCount <= 2
-      ? 'p-2.5 sm:p-3'
-      : maxMatchesCount <= 4
       ? 'p-2 sm:p-2.5'
-      : maxMatchesCount <= 8
+      : maxMatchesCount <= 4
       ? 'p-1.5 sm:p-2'
       : 'p-1 sm:p-1.5';
 
   const bracketNameFontSize =
     maxMatchesCount <= 2
-      ? 'text-sm sm:text-base'
+      ? 'text-xs sm:text-sm font-black'
       : maxMatchesCount <= 4
-      ? 'text-xs sm:text-sm'
-      : maxMatchesCount <= 8
-      ? 'text-[11px] sm:text-xs'
-      : 'text-[10px] sm:text-[11px]';
+      ? 'text-[11px] sm:text-xs font-black'
+      : 'text-[10px] sm:text-[11px] font-bold';
 
   const bracketScoreFontSize =
     maxMatchesCount <= 2
-      ? 'text-base sm:text-lg'
+      ? 'text-sm sm:text-base font-black'
       : maxMatchesCount <= 4
-      ? 'text-sm sm:text-base'
-      : maxMatchesCount <= 8
-      ? 'text-xs sm:text-sm'
-      : 'text-[11px] sm:text-xs';
+      ? 'text-xs sm:text-sm font-black'
+      : 'text-[11px] sm:text-xs font-black';
 
   return (
     <div
@@ -521,9 +575,9 @@ export function TVScoreboardClient({
       {/* =========================================================================
           TOP TV HEADER BAR (Broadcast grade, high-contrast, compact)
       ========================================================================= */}
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md px-6 py-2.5 sm:py-3 flex items-center justify-between gap-4 shrink-0 z-30">
+      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md px-6 py-2.5 flex items-center justify-between gap-4 shrink-0 z-30">
         {/* Left: Brand & Tournament Name */}
-        <div className="flex items-center gap-3.5 min-w-0">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-xl bg-primary/20 border border-primary/40 flex items-center justify-center text-primary shadow-sm shadow-primary/20">
               <Tv className="w-4 h-4 text-sky-400" />
@@ -622,283 +676,126 @@ export function TVScoreboardClient({
       )}
 
       {/* =========================================================================
-          MAIN TV CONTENT PRESENTATION AREA (Zero-scroll, 100% viewport locked)
+          MAIN TV CONTENT PRESENTATION AREA (Zero cutoff, Auto-Fit Scaling)
       ========================================================================= */}
-      <main className="flex-1 min-h-0 overflow-hidden p-4 sm:p-6 flex flex-col justify-center min-w-0">
+      <main className="flex-1 min-h-0 p-3 sm:p-4 md:p-6 flex flex-col min-w-0 overflow-hidden">
         {/* ---------------------------------------------------------------------
             SCENARIO 1: TOURNAMENT IS OPEN (Waiting Lobby / Registration Phase)
         --------------------------------------------------------------------- */}
         {tournament.status === 'open' && (
-          <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
-            {/* Left 7 cols: Tournament Rules & Registered Players List */}
-            <div className="lg:col-span-7 flex flex-col gap-5">
-              <div className="flex flex-col gap-2.5">
-                <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-widest self-start">
-                  {t('tournamentOpen')}
-                </span>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-                  {tournament.name}
-                </h2>
-                <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-                  {t('tournamentOpenDesc')}
-                </p>
-              </div>
+          <AutoFitContainer key="open">
+            <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
+              {/* Left 7 cols: Tournament Rules & Registered Players List */}
+              <div className="lg:col-span-7 flex flex-col gap-5">
+                <div className="flex flex-col gap-2.5">
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-widest self-start">
+                    {t('tournamentOpen')}
+                  </span>
+                  <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                    {tournament.name}
+                  </h2>
+                  <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    {t('tournamentOpenDesc')}
+                  </p>
+                </div>
 
-              {/* Tournament Specs Summary */}
-              <div className="flex flex-wrap items-center gap-3 text-sm text-slate-200 p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
-                <span className="font-black text-white">{tournament.game_mode} Double Out</span>
-                <span className="text-slate-600 font-bold">•</span>
-                <span className="font-black text-white">{t('firstToLegs', { count: tournament.legs_to_win })}</span>
-                <span className="text-slate-600 font-bold">•</span>
-                <span className="font-black text-white">{t('boardsCount', { count: boards.length })}</span>
-              </div>
+                {/* Tournament Specs Summary */}
+                <div className="flex flex-wrap items-center gap-3 text-sm text-slate-200 p-4 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg">
+                  <span className="font-black text-white">{tournament.game_mode} Double Out</span>
+                  <span className="text-slate-600 font-bold">•</span>
+                  <span className="font-black text-white">{t('firstToLegs', { count: tournament.legs_to_win })}</span>
+                  <span className="text-slate-600 font-bold">•</span>
+                  <span className="font-black text-white">{t('boardsCount', { count: boards.length })}</span>
+                </div>
 
-              {/* Registered Players List */}
-              <div className="flex flex-col gap-3">
-                <span className="text-sm font-extrabold text-white">
-                  {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
-                </span>
+                {/* Registered Players List */}
+                <div className="flex flex-col gap-3">
+                  <span className="text-sm font-extrabold text-white">
+                    {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
+                  </span>
 
-                {players.length === 0 ? (
-                  <div className="p-8 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
-                    {t('noPlayersYet')}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-hidden">
-                    {players.slice(0, 15).map((player, idx) => (
-                      <div
-                        key={player.id}
-                        className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2.5 shadow-sm"
-                      >
-                        <div className="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-black text-xs flex items-center justify-center shrink-0">
-                          #{idx + 1}
+                  {players.length === 0 ? (
+                    <div className="p-8 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
+                      {t('noPlayersYet')}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-hidden">
+                      {players.slice(0, 15).map((player, idx) => (
+                        <div
+                          key={player.id}
+                          className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center gap-2.5 shadow-sm"
+                        >
+                          <div className="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-mono font-black text-xs flex items-center justify-center shrink-0">
+                            #{idx + 1}
+                          </div>
+                          <span className="font-extrabold text-sm truncate text-white">
+                            {player.nickname}
+                          </span>
                         </div>
-                        <span className="font-extrabold text-sm truncate text-white">
-                          {player.nickname}
-                        </span>
-                      </div>
-                    ))}
-                    {players.length > 15 && (
-                      <div className="p-2.5 rounded-xl bg-slate-900/50 border border-dashed border-slate-800 flex items-center justify-center text-xs text-slate-400 font-bold">
-                        +{players.length - 15}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Right 5 cols: Giant High-Contrast QR Code Card */}
-            <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl text-center gap-4">
-              <span className="text-xs font-black tracking-widest text-primary uppercase flex items-center gap-2">
-                <QrCode className="w-4 h-4" />
-                {t('scanToJoin')}
-              </span>
-
-              <div className="p-4 bg-white rounded-2xl shadow-xl flex items-center justify-center">
-                <QRCodeSVG value={joinUrl} size={200} level="M" />
+                      ))}
+                      {players.length > 15 && (
+                        <div className="p-2.5 rounded-xl bg-slate-900/50 border border-dashed border-slate-800 flex items-center justify-center text-xs text-slate-400 font-bold">
+                          +{players.length - 15}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-col gap-1 max-w-xs">
-                <span className="text-xs font-mono font-bold text-white break-all">
-                  {joinUrl}
+              {/* Right 5 cols: Giant High-Contrast QR Code Card */}
+              <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl text-center gap-4">
+                <span className="text-xs font-black tracking-widest text-primary uppercase flex items-center gap-2">
+                  <QrCode className="w-4 h-4" />
+                  {t('scanToJoin')}
                 </span>
+
+                <div className="p-4 bg-white rounded-2xl shadow-xl flex items-center justify-center">
+                  <QRCodeSVG value={joinUrl} size={200} level="M" />
+                </div>
+
+                <div className="flex flex-col gap-1 max-w-xs">
+                  <span className="text-xs font-mono font-bold text-white break-all">
+                    {joinUrl}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
+          </AutoFitContainer>
         )}
 
         {/* ---------------------------------------------------------------------
             SCENARIO 2: TOURNAMENT IN PROGRESS (Live Boards, Bracket & Split View)
         --------------------------------------------------------------------- */}
         {tournament.status === 'in_progress' && (
-          <div className="w-full h-full flex-1 min-h-0 flex flex-col justify-center min-w-0 overflow-hidden">
+          <div className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden">
             {/* VIEW MODE: BOARDS FOCUS */}
             {viewMode === 'boards' && (
-              <div className="flex flex-col gap-4 w-full h-full max-w-7xl mx-auto flex-1 min-h-0 justify-center overflow-hidden">
-                <div className="flex items-center justify-between shrink-0">
-                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
-                    {t('boardsTitle')}
-                    <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
-                      {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
-                    </span>
-                  </h2>
-                </div>
-
-                {/* Boards Responsive Grid */}
-                <div
-                  className={`grid gap-4 w-full flex-1 min-h-0 items-center ${
-                    boards.length <= 2
-                      ? 'grid-cols-1 md:grid-cols-2 max-w-5xl mx-auto'
-                      : boards.length <= 4
-                      ? 'grid-cols-1 md:grid-cols-2'
-                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-                  }`}
-                >
-                  {boards.map((board) => {
-                    const match = matches.find((m) => m.board_id === board.id);
-                    const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
-                    const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
-
-                    return (
-                      <TVBoardCard
-                        key={board.id}
-                        board={board}
-                        match={match}
-                        p1={p1}
-                        p2={p2}
-                        roundTitle={match ? getRoundTitle(match.round, maxRound) : undefined}
-                        variant="large"
-                        t={t}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* VIEW MODE: BRACKET FOCUS (Full bracket visible at once without scrolling) */}
-            {viewMode === 'bracket' && (
-              <div className="w-full h-full flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
-                {/* Compact Section Header */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0">
-                  <div className="flex items-center gap-2.5">
-                    <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wider">
-                      {t('views.bracket')}
-                    </h2>
-                    <span className="text-xs font-bold text-slate-400 hidden sm:inline">
-                      • {tournament.name}
-                    </span>
-                  </div>
-
-                  {championPlayer && (
-                    <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black">
-                      <Crown className="w-3.5 h-3.5" />
-                      <span>{t('champion')}: {championPlayer.nickname}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* All Rounds Columns (Full horizontal width, equal flex distribution, no horizontal scroll) */}
-                <div className="w-full h-full flex-1 min-h-0 flex items-stretch justify-between gap-2 sm:gap-3 md:gap-4 overflow-hidden">
-                  {matchesByRound.map((roundMatches, roundIdx) => {
-                    const currentRound = roundIdx + 1;
-                    const roundTitle = getRoundTitle(currentRound, maxRound);
-
-                    return (
-                      <div key={currentRound} className="flex flex-col flex-1 min-w-0 h-full">
-                        {/* Round Header */}
-                        <div className="py-1 px-2 mb-1.5 sm:mb-2 rounded-lg bg-slate-900/90 border border-slate-800/90 text-center shrink-0">
-                          <span className="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-200 truncate block">
-                            {roundTitle}
-                          </span>
-                        </div>
-
-                        {/* Matches Column (Vertical distribution across full column height) */}
-                        <div className="flex flex-col justify-around flex-1 min-h-0 h-full gap-1 sm:gap-1.5">
-                          {roundMatches.map((match) => {
-                            const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
-                            const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
-                            const isP1Winner = match.winner_id && match.winner_id === match.player1_id;
-                            const isP2Winner = match.winner_id && match.winner_id === match.player2_id;
-                            const board = match.board_id ? boardMap.get(match.board_id) : null;
-                            const isLive = match.status === 'in_progress';
-                            const hasStarted = isLive || match.status === 'completed' || match.status === 'walkover';
-
-                            const p1Name = p1 ? p1.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
-                            const p2Name = p2 ? p2.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
-
-                            return (
-                              <div
-                                key={match.id}
-                                className={`rounded-xl border transition-all flex flex-col justify-center shadow-md ${
-                                  isLive
-                                    ? 'bg-slate-900 border-primary ring-1 ring-primary shadow-lg shadow-primary/20'
-                                    : 'bg-slate-950/85 border-slate-800/90'
-                                } ${bracketCardPadding}`}
-                              >
-                                {/* Meta row: Match order & Board badge if live/assigned */}
-                                <div className="flex items-center justify-between pb-0.5 mb-1 border-b border-slate-800/60 text-[10px] font-bold leading-tight">
-                                  <span className="text-slate-400 uppercase truncate">
-                                    {t('match', { order: match.match_order })}
-                                  </span>
-                                  {board && isLive ? (
-                                    <span className="flex items-center gap-1 text-emerald-400 font-black uppercase whitespace-nowrap">
-                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                      {t('board', { number: board.board_number })}
-                                    </span>
-                                  ) : board ? (
-                                    <span className="text-sky-400 whitespace-nowrap">
-                                      {t('board', { number: board.board_number })}
-                                    </span>
-                                  ) : null}
-                                </div>
-
-                                {/* Player 1 Row */}
-                                <div
-                                  className={`flex items-center justify-between rounded-lg px-2 py-0.5 sm:py-1 transition-colors ${
-                                    isP1Winner
-                                      ? 'bg-primary/25 text-white font-extrabold ring-1 ring-primary/40 border-l-2 border-l-primary'
-                                      : 'text-slate-200 font-bold bg-slate-900/40'
-                                  }`}
-                                >
-                                  <span className={`truncate flex-1 ${bracketNameFontSize}`} title={p1Name}>
-                                    {p1Name}
-                                  </span>
-                                  <span
-                                    className={`font-mono font-black ml-2 px-1.5 py-0.2 rounded shrink-0 ${bracketScoreFontSize} ${
-                                      isP1Winner ? 'text-primary' : 'text-slate-300'
-                                    }`}
-                                  >
-                                    {hasStarted ? (match.player1_legs_won ?? 0) : '—'}
-                                  </span>
-                                </div>
-
-                                {/* Player 2 Row */}
-                                <div
-                                  className={`flex items-center justify-between rounded-lg px-2 py-0.5 sm:py-1 mt-0.5 transition-colors ${
-                                    isP2Winner
-                                      ? 'bg-primary/25 text-white font-extrabold ring-1 ring-primary/40 border-l-2 border-l-primary'
-                                      : 'text-slate-200 font-bold bg-slate-900/40'
-                                  }`}
-                                >
-                                  <span className={`truncate flex-1 ${bracketNameFontSize}`} title={p2Name}>
-                                    {p2Name}
-                                  </span>
-                                  <span
-                                    className={`font-mono font-black ml-2 px-1.5 py-0.2 rounded shrink-0 ${bracketScoreFontSize} ${
-                                      isP2Winner ? 'text-primary' : 'text-slate-300'
-                                    }`}
-                                  >
-                                    {hasStarted ? (match.player2_legs_won ?? 0) : '—'}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* VIEW MODE: SPLIT (Active Boards + Upcoming Queue & Mobile Join) */}
-            {viewMode === 'split' && (
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full h-full flex-1 min-h-0 items-start overflow-hidden">
-                {/* Left 7 cols: Active Dartboards Tiles */}
-                <div className="lg:col-span-7 flex flex-col gap-3 h-full overflow-hidden">
+              <AutoFitContainer key="boards">
+                <div className="flex flex-col gap-3.5 w-full max-w-7xl mx-auto py-1">
                   <div className="flex items-center justify-between shrink-0">
-                    <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2.5">
+                    <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
                       {t('boardsTitle')}
-                      <span className="px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
                         {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
                       </span>
                     </h2>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1 min-h-0 overflow-hidden">
+                  {/* Boards Responsive Grid - 4 columns for 8 boards (2 rows max, zero overlap!) */}
+                  <div
+                    className={`grid gap-3.5 sm:gap-4 w-full ${
+                      boards.length <= 2
+                        ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
+                        : boards.length <= 4
+                        ? 'grid-cols-1 sm:grid-cols-2 max-w-5xl mx-auto'
+                        : boards.length <= 6
+                        ? 'grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto'
+                        : boards.length <= 8
+                        ? 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4 w-full'
+                        : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 w-full'
+                    }`}
+                  >
                     {boards.map((board) => {
                       const match = matches.find((m) => m.board_id === board.id);
                       const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
@@ -912,155 +809,326 @@ export function TVScoreboardClient({
                           p1={p1}
                           p2={p2}
                           roundTitle={match ? getRoundTitle(match.round, maxRound) : undefined}
-                          variant="compact"
+                          variant="large"
                           t={t}
                         />
                       );
                     })}
                   </div>
                 </div>
-
-                {/* Right 5 cols: Upcoming Match Queue & Live Mobile Follow Companion */}
-                <div className="lg:col-span-5 flex flex-col justify-between gap-4 h-full overflow-hidden">
-                  {/* Next Up Queue */}
-                  <div className="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
-                    <div className="flex items-center justify-between shrink-0">
-                      <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
-                        {t('upcomingMatches')}
-                        {queuedMatches.length > 0 && (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-slate-300">
-                            {queuedMatches.length}
-                          </span>
-                        )}
-                      </h2>
-                    </div>
-
-                    {queuedMatches.length === 0 ? (
-                      <div className="p-6 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
-                        {t('noUpcoming')}
-                      </div>
-                    ) : (
-                      <div className="flex flex-col gap-2.5 flex-1 min-h-0 overflow-hidden">
-                        {queuedMatches.slice(0, 3).map((qMatch, idx) => {
-                          const qP1 = qMatch.player1_id ? playerMap.get(qMatch.player1_id) : null;
-                          const qP2 = qMatch.player2_id ? playerMap.get(qMatch.player2_id) : null;
-
-                          return (
-                            <div
-                              key={qMatch.id}
-                              className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2 shadow-md hover:border-slate-700 transition-all shrink-0"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
-                                  {getRoundTitle(qMatch.round, maxRound)}
-                                </span>
-                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                                  {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center justify-between gap-3 text-base font-black text-white">
-                                <span className="truncate flex-1 text-right" title={qP1?.nickname}>
-                                  {qP1?.nickname || '—'}
-                                </span>
-                                <span className="text-xs font-black text-amber-400 uppercase px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 shrink-0">
-                                  VS
-                                </span>
-                                <span className="truncate flex-1 text-left" title={qP2?.nickname}>
-                                  {qP2?.nickname || '—'}
-                                </span>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Compact Mobile Follow Companion Card */}
-                  <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center gap-3.5 shadow-lg shrink-0">
-                    <div className="p-2 bg-white rounded-xl shadow-md shrink-0">
-                      <QRCodeSVG value={joinUrl} size={84} level="M" />
-                    </div>
-
-                    <div className="flex flex-col gap-0.5 min-w-0">
-                      <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                        <QrCode className="w-3.5 h-3.5" />
-                        {t('scanToFollow')}
-                      </span>
-                      <span className="text-xs text-slate-400 line-clamp-1">
-                        {origin ? `${origin.replace(/^https?:\/\//, '')}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`}
-                      </span>
-                      <span className="text-xs font-mono font-bold text-slate-300 truncate">
-                        {joinUrl}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </AutoFitContainer>
             )}
 
-            {/* VIEW MODE: QUEUE FOCUS */}
-            {viewMode === 'queue' && (
-              <div className="max-w-5xl mx-auto w-full h-full flex-1 min-h-0 flex flex-col justify-center gap-4 overflow-hidden">
-                <div className="flex items-center justify-between shrink-0">
-                  <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
-                    {t('upcomingMatches')}
-                    {queuedMatches.length > 0 && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
-                        {queuedMatches.length}
+            {/* VIEW MODE: BRACKET FOCUS (Full bracket auto-fit, zero cutoff) */}
+            {viewMode === 'bracket' && (
+              <AutoFitContainer key="bracket">
+                <div className="w-full flex flex-col justify-between py-1">
+                  {/* Compact Section Header */}
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0 w-full">
+                    <div className="flex items-center gap-2.5">
+                      <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wider">
+                        {t('views.bracket')}
+                      </h2>
+                      <span className="text-xs font-bold text-slate-400 hidden sm:inline">
+                        • {tournament.name}
                       </span>
-                    )}
-                  </h2>
-                </div>
+                    </div>
 
-                {queuedMatches.length === 0 ? (
-                  <div className="p-12 rounded-3xl border border-dashed border-slate-800 text-center text-slate-500 text-base">
-                    {t('noUpcoming')}
+                    {championPlayer && (
+                      <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black">
+                        <Crown className="w-3.5 h-3.5" />
+                        <span>{t('champion')}: {championPlayer.nickname}</span>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0 overflow-hidden items-center">
-                    {queuedMatches.map((m, idx) => {
-                      const p1 = m.player1_id ? playerMap.get(m.player1_id) : null;
-                      const p2 = m.player2_id ? playerMap.get(m.player2_id) : null;
+
+                  {/* All Rounds Columns */}
+                  <div className="w-full flex items-stretch justify-between gap-2.5 sm:gap-3 md:gap-4">
+                    {matchesByRound.map((roundMatches, roundIdx) => {
+                      const currentRound = roundIdx + 1;
+                      const roundTitle = getRoundTitle(currentRound, maxRound);
 
                       return (
-                        <div
-                          key={m.id}
-                          className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-3 shadow-xl hover:border-slate-700 transition-all"
-                        >
-                          <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                            <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400">
-                              {getRoundTitle(m.round, maxRound)}
-                            </span>
-                            <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                              {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
+                        <div key={currentRound} className="flex flex-col flex-1 min-w-0">
+                          {/* Round Header */}
+                          <div className="py-1 px-2 mb-2 rounded-lg bg-slate-900/90 border border-slate-800/90 text-center shrink-0">
+                            <span className="font-black text-xs sm:text-sm uppercase tracking-wider text-slate-200 truncate block">
+                              {roundTitle}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between gap-3 py-1">
-                            <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
-                              <span className="font-black text-base sm:text-lg text-white truncate block">
-                                {p1?.nickname || '—'}
-                              </span>
-                            </div>
+                          {/* Matches Column */}
+                          <div className="flex flex-col justify-around flex-1 gap-2">
+                            {roundMatches.map((match) => {
+                              const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
+                              const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+                              const isP1Winner = match.winner_id && match.winner_id === match.player1_id;
+                              const isP2Winner = match.winner_id && match.winner_id === match.player2_id;
+                              const board = match.board_id ? boardMap.get(match.board_id) : null;
+                              const isLive = match.status === 'in_progress';
+                              const hasStarted = isLive || match.status === 'completed' || match.status === 'walkover';
 
-                            <span className="font-black text-xs sm:text-sm text-amber-400 uppercase px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0">
-                              VS
-                            </span>
+                              const p1Name = p1 ? p1.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
+                              const p2Name = p2 ? p2.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
 
-                            <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
-                              <span className="font-black text-base sm:text-lg text-white truncate block">
-                                {p2?.nickname || '—'}
-                              </span>
-                            </div>
+                              return (
+                                <div
+                                  key={match.id}
+                                  className={`rounded-xl border transition-all flex flex-col justify-center shadow-md ${
+                                    isLive
+                                      ? 'bg-slate-900 border-primary ring-1 ring-primary shadow-lg shadow-primary/20'
+                                      : 'bg-slate-950/85 border-slate-800/90'
+                                  } ${bracketCardPadding}`}
+                                >
+                                  {/* Meta row: Match order & Board badge if live/assigned */}
+                                  <div className="flex items-center justify-between pb-0.5 mb-1 border-b border-slate-800/60 text-[10px] font-bold leading-tight">
+                                    <span className="text-slate-400 uppercase truncate">
+                                      {t('match', { order: match.match_order })}
+                                    </span>
+                                    {board && isLive ? (
+                                      <span className="flex items-center gap-1 text-emerald-400 font-black uppercase whitespace-nowrap">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                        {t('board', { number: board.board_number })}
+                                      </span>
+                                    ) : board ? (
+                                      <span className="text-sky-400 whitespace-nowrap">
+                                        {t('board', { number: board.board_number })}
+                                      </span>
+                                    ) : null}
+                                  </div>
+
+                                  {/* Player 1 Row */}
+                                  <div
+                                    className={`flex items-center justify-between rounded-lg px-2 py-0.5 sm:py-1 transition-colors ${
+                                      isP1Winner
+                                        ? 'bg-primary/25 text-white font-extrabold ring-1 ring-primary/40 border-l-2 border-l-primary'
+                                        : 'text-slate-200 font-bold bg-slate-900/40'
+                                    }`}
+                                  >
+                                    <span className={`truncate flex-1 ${bracketNameFontSize}`} title={p1Name}>
+                                      {p1Name}
+                                    </span>
+                                    <span
+                                      className={`font-mono font-black ml-2 px-1.5 py-0.2 rounded shrink-0 ${bracketScoreFontSize} ${
+                                        isP1Winner ? 'text-primary' : 'text-slate-300'
+                                      }`}
+                                    >
+                                      {hasStarted ? (match.player1_legs_won ?? 0) : '—'}
+                                    </span>
+                                  </div>
+
+                                  {/* Player 2 Row */}
+                                  <div
+                                    className={`flex items-center justify-between rounded-lg px-2 py-0.5 sm:py-1 mt-0.5 transition-colors ${
+                                      isP2Winner
+                                        ? 'bg-primary/25 text-white font-extrabold ring-1 ring-primary/40 border-l-2 border-l-primary'
+                                        : 'text-slate-200 font-bold bg-slate-900/40'
+                                    }`}
+                                  >
+                                    <span className={`truncate flex-1 ${bracketNameFontSize}`} title={p2Name}>
+                                      {p2Name}
+                                    </span>
+                                    <span
+                                      className={`font-mono font-black ml-2 px-1.5 py-0.2 rounded shrink-0 ${bracketScoreFontSize} ${
+                                        isP2Winner ? 'text-primary' : 'text-slate-300'
+                                      }`}
+                                    >
+                                      {hasStarted ? (match.player2_legs_won ?? 0) : '—'}
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       );
                     })}
                   </div>
-                )}
-              </div>
+                </div>
+              </AutoFitContainer>
+            )}
+
+            {/* VIEW MODE: SPLIT (Active Boards + Upcoming Queue & Mobile Join) */}
+            {viewMode === 'split' && (
+              <AutoFitContainer key="split">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full py-1 items-start">
+                  {/* Left 7 cols: Active Dartboards Tiles */}
+                  <div className="lg:col-span-7 flex flex-col gap-3">
+                    <div className="flex items-center justify-between shrink-0">
+                      <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2.5">
+                        {t('boardsTitle')}
+                        <span className="px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+                          {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
+                        </span>
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      {boards.map((board) => {
+                        const match = matches.find((m) => m.board_id === board.id);
+                        const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
+                        const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
+
+                        return (
+                          <TVBoardCard
+                            key={board.id}
+                            board={board}
+                            match={match}
+                            p1={p1}
+                            p2={p2}
+                            roundTitle={match ? getRoundTitle(match.round, maxRound) : undefined}
+                            variant="compact"
+                            t={t}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Right 5 cols: Upcoming Match Queue & Live Mobile Follow Companion */}
+                  <div className="lg:col-span-5 flex flex-col gap-4">
+                    {/* Next Up Queue */}
+                    <div className="flex flex-col gap-2.5">
+                      <div className="flex items-center justify-between shrink-0">
+                        <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+                          {t('upcomingMatches')}
+                          {queuedMatches.length > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                              {queuedMatches.length}
+                            </span>
+                          )}
+                        </h2>
+                      </div>
+
+                      {queuedMatches.length === 0 ? (
+                        <div className="p-6 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
+                          {t('noUpcoming')}
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-2.5">
+                          {queuedMatches.slice(0, 3).map((qMatch, idx) => {
+                            const qP1 = qMatch.player1_id ? playerMap.get(qMatch.player1_id) : null;
+                            const qP2 = qMatch.player2_id ? playerMap.get(qMatch.player2_id) : null;
+
+                            return (
+                              <div
+                                key={qMatch.id}
+                                className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2 shadow-md hover:border-slate-700 transition-all shrink-0"
+                              >
+                                <div className="flex items-center justify-between">
+                                  <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                                    {getRoundTitle(qMatch.round, maxRound)}
+                                  </span>
+                                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                                    {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
+                                  </span>
+                                </div>
+
+                                <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-black text-white">
+                                  <span className="truncate flex-1 text-right" title={qP1?.nickname}>
+                                    {qP1?.nickname || '—'}
+                                  </span>
+                                  <span className="text-xs font-black text-amber-400 uppercase px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 shrink-0">
+                                    VS
+                                  </span>
+                                  <span className="truncate flex-1 text-left" title={qP2?.nickname}>
+                                    {qP2?.nickname || '—'}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Compact Mobile Follow Companion Card */}
+                    <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center gap-3.5 shadow-lg shrink-0">
+                      <div className="p-2 bg-white rounded-xl shadow-md shrink-0">
+                        <QRCodeSVG value={joinUrl} size={80} level="M" />
+                      </div>
+
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                          <QrCode className="w-3.5 h-3.5" />
+                          {t('scanToFollow')}
+                        </span>
+                        <span className="text-xs text-slate-400 line-clamp-1">
+                          {origin ? `${origin.replace(/^https?:\/\//, '')}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`}
+                        </span>
+                        <span className="text-xs font-mono font-bold text-slate-300 truncate">
+                          {joinUrl}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </AutoFitContainer>
+            )}
+
+            {/* VIEW MODE: QUEUE FOCUS */}
+            {viewMode === 'queue' && (
+              <AutoFitContainer key="queue">
+                <div className="max-w-5xl mx-auto w-full flex flex-col gap-4 py-1">
+                  <div className="flex items-center justify-between shrink-0">
+                    <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
+                      {t('upcomingMatches')}
+                      {queuedMatches.length > 0 && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+                          {queuedMatches.length}
+                        </span>
+                      )}
+                    </h2>
+                  </div>
+
+                  {queuedMatches.length === 0 ? (
+                    <div className="p-12 rounded-3xl border border-dashed border-slate-800 text-center text-slate-500 text-base">
+                      {t('noUpcoming')}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {queuedMatches.map((m, idx) => {
+                        const p1 = m.player1_id ? playerMap.get(m.player1_id) : null;
+                        const p2 = m.player2_id ? playerMap.get(m.player2_id) : null;
+
+                        return (
+                          <div
+                            key={m.id}
+                            className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-2.5 shadow-xl hover:border-slate-700 transition-all"
+                          >
+                            <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400">
+                                {getRoundTitle(m.round, maxRound)}
+                              </span>
+                              <span className="text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                                {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3 py-1">
+                              <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+                                <span className="font-black text-base sm:text-lg text-white truncate block">
+                                  {p1?.nickname || '—'}
+                                </span>
+                              </div>
+
+                              <span className="font-black text-xs sm:text-sm text-amber-400 uppercase px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 shrink-0">
+                                VS
+                              </span>
+
+                              <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
+                                <span className="font-black text-base sm:text-lg text-white truncate block">
+                                  {p2?.nickname || '—'}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </AutoFitContainer>
             )}
           </div>
         )}
@@ -1069,44 +1137,46 @@ export function TVScoreboardClient({
             SCENARIO 3: TOURNAMENT COMPLETED (Champion Celebration Podium)
         --------------------------------------------------------------------- */}
         {tournament.status === 'completed' && (
-          <div className="max-w-4xl w-full mx-auto flex flex-col items-center justify-center text-center gap-6 py-6">
-            <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30">
-              <Crown className="w-10 h-10" />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <span className="text-xs sm:text-sm font-black tracking-widest text-amber-400 uppercase">
-                {t('champion')}
-              </span>
-              <h2 className="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 tracking-tight">
-                {championPlayer ? championPlayer.nickname : t('champion')}
-              </h2>
-              <p className="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
-                {t('tournamentFinished')} • {tournament.name}
-              </p>
-            </div>
-
-            {finalMatch && (
-              <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-slate-800 flex items-center gap-6 sm:gap-8 text-xl sm:text-2xl font-black font-mono shadow-2xl">
-                <span className="text-white text-lg sm:text-xl">
-                  {playerMap.get(finalMatch.player1_id || '')?.nickname || 'P1'}
-                </span>
-                <span className="px-4 py-1.5 bg-amber-500/20 text-amber-300 rounded-2xl border border-amber-500/40 text-2xl sm:text-3xl font-black">
-                  {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
-                </span>
-                <span className="text-white text-lg sm:text-xl">
-                  {playerMap.get(finalMatch.player2_id || '')?.nickname || 'P2'}
-                </span>
+          <AutoFitContainer key="completed">
+            <div className="max-w-4xl w-full mx-auto flex flex-col items-center justify-center text-center gap-6 py-4">
+              <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30">
+                <Crown className="w-10 h-10" />
               </div>
-            )}
-          </div>
+
+              <div className="flex flex-col gap-2">
+                <span className="text-xs sm:text-sm font-black tracking-widest text-amber-400 uppercase">
+                  {t('champion')}
+                </span>
+                <h2 className="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 tracking-tight">
+                  {championPlayer ? championPlayer.nickname : t('champion')}
+                </h2>
+                <p className="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
+                  {t('tournamentFinished')} • {tournament.name}
+                </p>
+              </div>
+
+              {finalMatch && (
+                <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-slate-800 flex items-center gap-6 sm:gap-8 text-xl sm:text-2xl font-black font-mono shadow-2xl">
+                  <span className="text-white text-lg sm:text-xl">
+                    {playerMap.get(finalMatch.player1_id || '')?.nickname || 'P1'}
+                  </span>
+                  <span className="px-4 py-1.5 bg-amber-500/20 text-amber-300 rounded-2xl border border-amber-500/40 text-2xl sm:text-3xl font-black">
+                    {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
+                  </span>
+                  <span className="text-white text-lg sm:text-xl">
+                    {playerMap.get(finalMatch.player2_id || '')?.nickname || 'P2'}
+                  </span>
+                </div>
+              )}
+            </div>
+          </AutoFitContainer>
         )}
       </main>
 
       {/* =========================================================================
           BOTTOM TICKER (Clean, high contrast, broadcast sponsor bar)
       ========================================================================= */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-2 sm:py-2.5 flex items-center justify-between gap-4 shrink-0 z-30">
+      <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-2 flex items-center justify-between gap-4 shrink-0 z-30">
         {/* Left: Sponsor / Venue Banner Content */}
         <div className="flex items-center gap-3 min-w-0">
           {ads.length > 0 && ads[currentAdIndex] ? (
