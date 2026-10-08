@@ -189,16 +189,11 @@ export function BoardMonitor({
                     </span>
                   </div>
 
-                  <span
-                    className={`text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
-                      isActive
-                        ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                        : 'bg-muted text-muted-foreground border-border/50'
-                    }`}
-                  >
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
-                    <span>{isActive ? tMonitor('active') : tMonitor('idle')}</span>
-                  </span>
+                  {!isActive && (
+                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border bg-muted text-muted-foreground border-border/50">
+                      {tMonitor('idle')}
+                    </span>
+                  )}
                 </div>
 
                 {/* Match Information */}
