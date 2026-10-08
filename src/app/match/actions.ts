@@ -22,6 +22,15 @@ export interface RecordThrowResult {
   nextTurnPlayerId?: string | null;
   player1LegsWon?: number;
   player2LegsWon?: number;
+  updatedMatch?: MatchRow;
+  newThrow?: ThrowRow;
+}
+
+export interface UndoThrowResult {
+  error?: string;
+  success?: boolean;
+  updatedMatch?: MatchRow;
+  undoneThrowId?: string;
 }
 
 export async function recordThrowAction(
@@ -81,29 +90,35 @@ export async function recordThrowAction(
 
   // 4. Case: BUST
   if (validation.isBust) {
-    const { error: insertErr } = await supabase.from('throws').insert({
-      match_id: matchId,
-      player_id: playerId,
-      leg_number: match.current_leg,
-      round_number: roundNumber,
-      score_before: scoreBefore,
-      points_scored: 0,
-      score_after: scoreBefore,
-      is_bust: true,
-    });
+    const { data: newThrow, error: insertErr } = await supabase
+      .from('throws')
+      .insert({
+        match_id: matchId,
+        player_id: playerId,
+        leg_number: match.current_leg,
+        round_number: roundNumber,
+        score_before: scoreBefore,
+        points_scored: 0,
+        score_after: scoreBefore,
+        is_bust: true,
+      })
+      .select('*')
+      .single();
 
     if (insertErr) {
       console.error('Error recording bust throw:', insertErr);
     }
 
     // Switch turn to opponent, player's score remains scoreBefore
-    await supabase
+    const { data: updatedMatch } = await supabase
       .from('matches')
       .update({
         current_turn_player_id: opponentId,
         updated_at: now,
       })
-      .eq('id', matchId);
+      .eq('id', matchId)
+      .select('*')
+      .single();
 
     revalidatePath(`/match/${matchId}`);
     revalidatePath(`/tv/${tournament.id}`);
@@ -113,21 +128,27 @@ export async function recordThrowAction(
       bust: true,
       restoredScore: scoreBefore,
       nextTurnPlayerId: opponentId,
+      updatedMatch: updatedMatch || undefined,
+      newThrow: newThrow || undefined,
     };
   }
 
   // 5. Case: WINNING CHECKOUT (Leg Won or Match Won)
   if (validation.isWinningCheckout) {
-    const { error: insertErr } = await supabase.from('throws').insert({
-      match_id: matchId,
-      player_id: playerId,
-      leg_number: match.current_leg,
-      round_number: roundNumber,
-      score_before: scoreBefore,
-      points_scored: pointsScored,
-      score_after: 0,
-      is_bust: false,
-    });
+    const { data: newThrow, error: insertErr } = await supabase
+      .from('throws')
+      .insert({
+        match_id: matchId,
+        player_id: playerId,
+        leg_number: match.current_leg,
+        round_number: roundNumber,
+        score_before: scoreBefore,
+        points_scored: pointsScored,
+        score_after: 0,
+        is_bust: false,
+      })
+      .select('*')
+      .single();
 
     if (insertErr) {
       console.error('Error recording winning checkout throw:', insertErr);
@@ -146,6 +167,12 @@ export async function recordThrowAction(
         player2LegsWon: p2Legs,
       });
 
+      const { data: updatedMatch } = await supabase
+        .from('matches')
+        .select('*')
+        .eq('id', matchId)
+        .single();
+
       revalidatePath(`/match/${matchId}`);
       revalidatePath(`/tv/${tournament.id}`);
       revalidatePath(`/dashboard/tournaments/${tournament.id}`);
@@ -157,6 +184,8 @@ export async function recordThrowAction(
         winnerId: playerId,
         player1LegsWon: p1Legs,
         player2LegsWon: p2Legs,
+        updatedMatch: updatedMatch || undefined,
+        newThrow: newThrow || undefined,
       };
     }
 
@@ -165,7 +194,7 @@ export async function recordThrowAction(
     // Alternate starter for the next leg (odd legs P1, even legs P2)
     const nextLegStarter = nextLeg % 2 === 1 ? match.player1_id : match.player2_id;
 
-    await supabase
+    const { data: updatedMatch } = await supabase
       .from('matches')
       .update({
         player1_legs_won: p1Legs,
@@ -176,7 +205,9 @@ export async function recordThrowAction(
         current_turn_player_id: nextLegStarter,
         updated_at: now,
       })
-      .eq('id', matchId);
+      .eq('id', matchId)
+      .select('*')
+      .single();
 
     revalidatePath(`/match/${matchId}`);
     revalidatePath(`/tv/${tournament.id}`);
@@ -189,26 +220,32 @@ export async function recordThrowAction(
       player1LegsWon: p1Legs,
       player2LegsWon: p2Legs,
       nextTurnPlayerId: nextLegStarter,
+      updatedMatch: updatedMatch || undefined,
+      newThrow: newThrow || undefined,
     };
   }
 
   // 6. Case: NORMAL VALID THROW
-  const { error: insertErr } = await supabase.from('throws').insert({
-    match_id: matchId,
-    player_id: playerId,
-    leg_number: match.current_leg,
-    round_number: roundNumber,
-    score_before: scoreBefore,
-    points_scored: pointsScored,
-    score_after: validation.scoreAfter,
-    is_bust: false,
-  });
+  const { data: newThrow, error: insertErr } = await supabase
+    .from('throws')
+    .insert({
+      match_id: matchId,
+      player_id: playerId,
+      leg_number: match.current_leg,
+      round_number: roundNumber,
+      score_before: scoreBefore,
+      points_scored: pointsScored,
+      score_after: validation.scoreAfter,
+      is_bust: false,
+    })
+    .select('*')
+    .single();
 
   if (insertErr) {
     console.error('Error recording normal throw:', insertErr);
   }
 
-  await supabase
+  const { data: updatedMatch } = await supabase
     .from('matches')
     .update({
       player1_score: isPlayer1 ? validation.scoreAfter : match.player1_score,
@@ -216,7 +253,9 @@ export async function recordThrowAction(
       current_turn_player_id: opponentId,
       updated_at: now,
     })
-    .eq('id', matchId);
+    .eq('id', matchId)
+    .select('*')
+    .single();
 
   revalidatePath(`/match/${matchId}`);
   revalidatePath(`/tv/${tournament.id}`);
@@ -225,10 +264,12 @@ export async function recordThrowAction(
     success: true,
     scoreAfter: validation.scoreAfter,
     nextTurnPlayerId: opponentId,
+    updatedMatch: updatedMatch || undefined,
+    newThrow: newThrow || undefined,
   };
 }
 
-export async function undoLastThrowAction(matchId: string) {
+export async function undoLastThrowAction(matchId: string): Promise<UndoThrowResult> {
   const supabase = createClient();
   const now = new Date().toISOString();
 
@@ -270,6 +311,8 @@ export async function undoLastThrowAction(matchId: string) {
   const isThrowerPlayer1 = lastThrow.player_id === match.player1_id;
 
   // 4. Handle undoing a winning checkout (which completed a leg or match)
+  let updatedMatch: MatchRow | null = null;
+
   if (lastThrow.score_after === 0) {
     const p1Legs = isThrowerPlayer1 ? Math.max(0, match.player1_legs_won - 1) : match.player1_legs_won;
     const p2Legs = !isThrowerPlayer1 ? Math.max(0, match.player2_legs_won - 1) : match.player2_legs_won;
@@ -288,7 +331,7 @@ export async function undoLastThrowAction(matchId: string) {
 
     const opponentScoreInThatLeg = oppThrow ? oppThrow.score_after : startingScore;
 
-    await supabase
+    const { data: updated } = await supabase
       .from('matches')
       .update({
         status: 'in_progress',
@@ -302,10 +345,14 @@ export async function undoLastThrowAction(matchId: string) {
         current_turn_player_id: lastThrow.player_id,
         updated_at: now,
       })
-      .eq('id', matchId);
+      .eq('id', matchId)
+      .select('*')
+      .single();
+
+    updatedMatch = updated;
   } else {
     // Undoing normal throw or bust
-    await supabase
+    const { data: updated } = await supabase
       .from('matches')
       .update({
         player1_score: isThrowerPlayer1 ? lastThrow.score_before : match.player1_score,
@@ -313,7 +360,11 @@ export async function undoLastThrowAction(matchId: string) {
         current_turn_player_id: lastThrow.player_id,
         updated_at: now,
       })
-      .eq('id', matchId);
+      .eq('id', matchId)
+      .select('*')
+      .single();
+
+    updatedMatch = updated;
   }
 
   revalidatePath(`/match/${matchId}`);
@@ -321,7 +372,11 @@ export async function undoLastThrowAction(matchId: string) {
     revalidatePath(`/tv/${tournament.id}`);
   }
 
-  return { success: true };
+  return {
+    success: true,
+    updatedMatch: updatedMatch || undefined,
+    undoneThrowId: lastThrow.id,
+  };
 }
 
 export async function finalizeMatchScorerAction(matchId: string, winnerId: string) {

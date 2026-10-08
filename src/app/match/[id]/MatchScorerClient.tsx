@@ -228,14 +228,42 @@ export function MatchScorerClient({
 
     const targetPlayerId = activePlayerId!;
     const scoreVal = enteredNum;
+    setInputScore('');
+
+    // Optimistic immediate UI update
+    const validation = validateDartThrow(activeScore, scoreVal, false);
+    const opponentId = isP1Active ? match.player2_id : match.player1_id;
+
+    if (validation.isValid) {
+      if (validation.isBust) {
+        setMatch((prev) => ({
+          ...prev,
+          current_turn_player_id: opponentId,
+        }));
+      } else if (!validation.isWinningCheckout) {
+        setMatch((prev) => ({
+          ...prev,
+          player1_score: isP1Active ? validation.scoreAfter : prev.player1_score,
+          player2_score: !isP1Active ? validation.scoreAfter : prev.player2_score,
+          current_turn_player_id: opponentId,
+        }));
+      }
+    }
 
     try {
       const res = await recordThrowAction(match.id, targetPlayerId, scoreVal, false);
 
       if (res.error) {
         setErrorMessage(res.error);
+        router.refresh();
       } else {
-        setInputScore('');
+        // Authoritative server state update
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+        if (res.newThrow) {
+          setThrows((prev) => [res.newThrow!, ...prev.filter((th) => th.id !== res.newThrow!.id)]);
+        }
 
         if (res.bust) {
           triggerHaptic(40);
@@ -263,6 +291,7 @@ export function MatchScorerClient({
       }
     } catch {
       setErrorMessage('Failed to record score. Please try again.');
+      router.refresh();
     } finally {
       setIsSubmitting(false);
     }
@@ -276,12 +305,27 @@ export function MatchScorerClient({
     triggerHaptic(30);
 
     const targetPlayerId = activePlayerId!;
+    const opponentId = isP1Active ? match.player2_id : match.player1_id;
+    setInputScore('');
+
+    // Optimistic turn switch
+    setMatch((prev) => ({
+      ...prev,
+      current_turn_player_id: opponentId,
+    }));
+
     try {
       const res = await recordThrowAction(match.id, targetPlayerId, 0, true);
       if (res.error) {
         setErrorMessage(res.error);
+        router.refresh();
       } else {
-        setInputScore('');
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+        if (res.newThrow) {
+          setThrows((prev) => [res.newThrow!, ...prev.filter((th) => th.id !== res.newThrow!.id)]);
+        }
         setBustAlert({
           restoredScore: activeScore,
           playerNickname: activePlayer?.nickname || 'Player',
@@ -290,6 +334,7 @@ export function MatchScorerClient({
       }
     } catch {
       setErrorMessage('Failed to record bust.');
+      router.refresh();
     } finally {
       setIsSubmitting(false);
     }
@@ -307,6 +352,12 @@ export function MatchScorerClient({
       if (res.error) {
         setErrorMessage(res.error);
       } else {
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+        if (res.undoneThrowId) {
+          setThrows((prev) => prev.filter((th) => th.id !== res.undoneThrowId));
+        }
         setLegWonData(null);
         setMatchWonData(null);
         setBustAlert(null);
