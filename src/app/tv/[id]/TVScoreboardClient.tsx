@@ -132,17 +132,21 @@ function TVBoardCard({
   variant = 'compact',
   t,
 }: TVBoardCardProps) {
-  const isActive = board.status === 'active' && Boolean(match);
+  const isCalling = (board.status === 'calling' || match?.status === 'calling') && Boolean(match);
+  const isInProgress = (board.status === 'active' || match?.status === 'in_progress') && Boolean(match);
+  const isActive = isCalling || isInProgress;
   const p1Legs = match?.player1_legs_won ?? 0;
   const p2Legs = match?.player2_legs_won ?? 0;
-  const isP1Leading = isActive && p1Legs > p2Legs;
-  const isP2Leading = isActive && p2Legs > p1Legs;
+  const isP1Leading = isInProgress && p1Legs > p2Legs;
+  const isP2Leading = isInProgress && p2Legs > p1Legs;
   const isLarge = variant === 'large';
 
   return (
     <div
       className={`rounded-2xl border transition-all flex flex-col justify-between shadow-lg ${
-        isActive
+        isCalling
+          ? 'bg-slate-900/95 border-amber-500/50 ring-1 ring-amber-500/20 shadow-amber-950/20'
+          : isActive
           ? 'bg-slate-900/95 border-slate-700/80 ring-1 ring-white/10 shadow-black/50'
           : 'bg-slate-950/60 border-slate-800/80'
       } ${isLarge ? 'p-3.5 sm:p-4' : 'p-3 sm:p-3.5'}`}
@@ -153,20 +157,32 @@ function TVBoardCard({
         <div className="flex items-center gap-2 shrink-0">
           <span
             className={`px-2.5 py-0.5 rounded-lg font-black tracking-tight whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-              isActive
-                ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
+              isCalling
+                ? 'bg-amber-500/20 border border-amber-500/50 text-amber-300'
+                : isActive
+                ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
                 : 'bg-slate-800/60 border border-slate-700/60 text-slate-400'
             } ${isLarge ? 'text-xs sm:text-sm' : 'text-xs'}`}
           >
             {t('board', { number: board.board_number })}
-            {isActive && (
+            {isCalling ? (
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+            ) : isActive ? (
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            )}
+            ) : null}
           </span>
         </div>
 
-        {/* Round Badge or Waiting status on the right */}
-        {isActive && roundTitle ? (
+        {/* Round Badge or Calling or Waiting status on the right */}
+        {isCalling ? (
+          <span
+            className={`font-black uppercase tracking-wider text-amber-300 bg-amber-500/20 border border-amber-500/40 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap animate-pulse ${
+              isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
+            }`}
+          >
+            ZAPRASZAMY
+          </span>
+        ) : isActive && roundTitle ? (
           <span
             className={`font-black uppercase tracking-wider text-slate-300 bg-slate-800/90 border border-slate-700/70 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
               isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
@@ -583,8 +599,8 @@ export function TVScoreboardClient({
     () =>
       boards.filter(
         (b) =>
-          b.status === 'active' &&
-          matches.some((m) => m.board_id === b.id && m.status === 'in_progress')
+          (b.status === 'active' || b.status === 'calling') &&
+          matches.some((m) => m.board_id === b.id && (m.status === 'in_progress' || m.status === 'calling'))
       ).length,
     [boards, matches]
   );
@@ -936,8 +952,9 @@ export function TVScoreboardClient({
                               const isP1Winner = match.winner_id && match.winner_id === match.player1_id;
                               const isP2Winner = match.winner_id && match.winner_id === match.player2_id;
                               const board = match.board_id ? boardMap.get(match.board_id) : null;
+                              const isCalling = match.status === 'calling';
                               const isLive = match.status === 'in_progress';
-                              const hasStarted = isLive || match.status === 'completed' || match.status === 'walkover';
+                              const hasStarted = isLive || isCalling || match.status === 'completed' || match.status === 'walkover';
 
                               const p1Name = p1 ? p1.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
                               const p2Name = p2 ? p2.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
@@ -946,7 +963,9 @@ export function TVScoreboardClient({
                                 <div
                                   key={match.id}
                                   className={`rounded-xl border transition-all flex flex-col justify-center shadow-md ${
-                                    isLive
+                                    isCalling
+                                      ? 'bg-slate-900 border-amber-500/80 ring-1 ring-amber-500/40 shadow-lg shadow-amber-500/10'
+                                      : isLive
                                       ? 'bg-slate-900 border-primary ring-1 ring-primary shadow-lg shadow-primary/20'
                                       : 'bg-slate-950/85 border-slate-800/90'
                                   } ${bracketCardPadding}`}
@@ -956,7 +975,12 @@ export function TVScoreboardClient({
                                     <span className="text-slate-400 uppercase truncate">
                                       {t('match', { order: match.match_order })}
                                     </span>
-                                    {board && isLive ? (
+                                    {board && isCalling ? (
+                                      <span className="flex items-center gap-1 text-amber-300 font-black uppercase whitespace-nowrap animate-pulse">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                                        {t('board', { number: board.board_number })} • ZAPRASZAMY
+                                      </span>
+                                    ) : board && isLive ? (
                                       <span className="flex items-center gap-1 text-emerald-400 font-black uppercase whitespace-nowrap">
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                                         {t('board', { number: board.board_number })}

@@ -123,7 +123,7 @@ export function BoardMonitor({
     setSelectedMatch(match);
   };
 
-  const activeBoardsCount = localBoards.filter((b) => b.status === 'active').length;
+  const activeBoardsCount = localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length;
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
@@ -162,14 +162,18 @@ export function BoardMonitor({
           );
           const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) : null;
           const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) : null;
-          const isActive = board.status === 'active' && currentMatch;
+          const isCalling = (board.status === 'calling' || currentMatch?.status === 'calling') && Boolean(currentMatch);
+          const isInProgress = (board.status === 'active' || currentMatch?.status === 'in_progress') && Boolean(currentMatch);
+          const isActive = isCalling || isInProgress;
 
           return (
             <div
               key={board.id}
               className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between ${
-                isActive
-                  ? 'border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card/80 to-card/60 shadow-md shadow-amber-500/5'
+                isCalling
+                  ? 'border-amber-500/60 bg-gradient-to-b from-amber-500/15 via-card/85 to-card/60 shadow-md shadow-amber-500/10'
+                  : isActive
+                  ? 'border-emerald-500/40 bg-gradient-to-b from-emerald-500/10 via-card/80 to-card/60 shadow-md shadow-emerald-500/5'
                   : 'border-border/60 bg-card/40'
               }`}
             >
@@ -178,8 +182,10 @@ export function BoardMonitor({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black font-mono text-xs ${
-                      isActive 
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' 
+                      isCalling
+                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        : isActive 
+                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
                         : 'bg-primary/10 text-primary border border-primary/20'
                     }`}>
                       #{board.board_number}
@@ -189,11 +195,16 @@ export function BoardMonitor({
                     </span>
                   </div>
 
-                  {!isActive && (
+                  {isCalling ? (
+                    <span className="text-[10px] uppercase font-black tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 animate-pulse">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      ZAPRASZAMY
+                    </span>
+                  ) : !isActive ? (
                     <span className="text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border bg-muted text-muted-foreground border-border/50">
                       {tMonitor('idle')}
                     </span>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Match Information */}
@@ -213,7 +224,7 @@ export function BoardMonitor({
                         <span className="font-bold truncate max-w-[130px]">
                           {p1 ? p1.nickname : 'P1'}
                         </span>
-                        <span className="font-mono font-black text-sm sm:text-base text-primary">
+                        <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player1_legs_won}
                         </span>
                       </div>
@@ -222,7 +233,7 @@ export function BoardMonitor({
                         <span className="font-bold truncate max-w-[130px]">
                           {p2 ? p2.nickname : 'P2'}
                         </span>
-                        <span className="font-mono font-black text-sm sm:text-base text-primary">
+                        <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player2_legs_won}
                         </span>
                       </div>
@@ -241,11 +252,15 @@ export function BoardMonitor({
                   <Button
                     asChild
                     size="sm"
-                    className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
+                    className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 text-white shadow-xs ${
+                      isCalling
+                        ? 'bg-amber-600 hover:bg-amber-500'
+                        : 'bg-rose-600 hover:bg-rose-500'
+                    }`}
                   >
                     <Link href={`/match/${currentMatch.id}`} target="_blank">
                       <Smartphone className="w-4 h-4" />
-                      <span>{tMonitor('openScorer')}</span>
+                      <span>{isCalling ? 'Wprowadź wynik (Start)' : tMonitor('openScorer')}</span>
                     </Link>
                   </Button>
 

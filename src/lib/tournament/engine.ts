@@ -1,5 +1,10 @@
 import { SupabaseClient } from '@supabase/supabase-js';
 import { Database } from '@/types/database';
+import {
+  evaluateMatchCandidates,
+  dispatchIdleStations,
+} from '@/lib/tournament/allocator';
+import { StationBoard, TournamentMatchNode } from '@/types/local-hub';
 
 export type PlayerRow = Database['public']['Tables']['players']['Row'];
 export type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
@@ -23,7 +28,7 @@ export interface BracketDimensions {
 export interface GeneratedBracketData {
   dimensions: BracketDimensions;
   matches: MatchInsert[];
-  boardUpdates: Array<{ id: string; status: 'active' | 'idle'; current_match_id: string | null }>;
+  boardUpdates: Array<{ id: string; status: 'active' | 'idle' | 'calling'; current_match_id: string | null }>;
   playerUpdates?: Array<{ id: string; seed_number: number }>;
 }
 
@@ -275,7 +280,7 @@ export function generateBracketData(
     (m) => m.player1_id !== null && m.player2_id !== null && m.status === 'pending'
   );
 
-  const boardUpdates: Array<{ id: string; status: 'active' | 'idle'; current_match_id: string | null }> = [];
+  const boardUpdates: Array<{ id: string; status: 'active' | 'idle' | 'calling'; current_match_id: string | null }> = [];
   const assignedCount = Math.min(idleBoards.length, playableMatches.length);
 
   for (let i = 0; i < assignedCount; i++) {
@@ -283,12 +288,12 @@ export function generateBracketData(
     const match = playableMatches[i];
 
     match.board_id = board.id;
-    match.status = 'in_progress';
-    match.started_at = now;
+    match.status = 'calling';
+    match.started_at = null;
 
     boardUpdates.push({
       id: board.id,
-      status: 'active',
+      status: 'calling',
       current_match_id: match.id!,
     });
   }
@@ -302,8 +307,9 @@ export function generateBracketData(
 }
 
 /**
- * Assigns available idle boards to pending matches that have both players ready.
- * (Board distributor / match queueing helper).
+ * Smart Station Allocator integration:
+ * Assigns available idle boards to pending matches based on dynamic priority,
+ * stage progression, and player rest cooldowns, transitioning to 'calling' status.
  */
 export async function assignIdleBoardsToQueuedMatches(
   supabase: SupabaseClient<Database>,
@@ -319,50 +325,122 @@ export async function assignIdleBoardsToQueuedMatches(
 
   if (!boards || boards.length === 0) return { assigned: 0 };
 
-  // 2. Fetch playable pending matches (round ASC, match_order ASC)
-  const { data: pendingMatches } = await supabase
+  // 2. Fetch all matches of this tournament to evaluate candidates, priorities, and player active states
+  const { data: allMatches } = await supabase
     .from('matches')
     .select('*')
-    .eq('tournament_id', tournamentId)
-    .eq('status', 'pending')
-    .not('player1_id', 'is', null)
-    .not('player2_id', 'is', null)
-    .is('board_id', null)
-    .order('round', { ascending: true })
-    .order('match_order', { ascending: true });
+    .eq('tournament_id', tournamentId);
 
-  if (!pendingMatches || pendingMatches.length === 0) return { assigned: 0 };
+  if (!allMatches || allMatches.length === 0) return { assigned: 0 };
 
-  const assignCount = Math.min(boards.length, pendingMatches.length);
+  // Determine active players (in 'in_progress' or 'calling' matches with an assigned board)
+  const activePlayingPlayerIds = new Set<string>();
+  const playerLastMatchEndTimes = new Map<string, Date>();
+
+  for (const m of allMatches) {
+    if ((m.status === 'in_progress' || m.status === 'calling') && m.board_id) {
+      if (m.player1_id) activePlayingPlayerIds.add(m.player1_id);
+      if (m.player2_id) activePlayingPlayerIds.add(m.player2_id);
+    }
+    if ((m.status === 'completed' || m.status === 'walkover') && m.ended_at) {
+      const endTime = new Date(m.ended_at);
+      if (m.player1_id) {
+        const prev = playerLastMatchEndTimes.get(m.player1_id);
+        if (!prev || endTime > prev) playerLastMatchEndTimes.set(m.player1_id, endTime);
+      }
+      if (m.player2_id) {
+        const prev = playerLastMatchEndTimes.get(m.player2_id);
+        if (!prev || endTime > prev) playerLastMatchEndTimes.set(m.player2_id, endTime);
+      }
+    }
+  }
+
+  // Playable pending matches needing a board
+  const pendingMatches = allMatches.filter(
+    (m) =>
+      m.status === 'pending' &&
+      m.player1_id !== null &&
+      m.player2_id !== null &&
+      !m.board_id
+  );
+
+  if (pendingMatches.length === 0) return { assigned: 0 };
+
+  // Map to TournamentMatchNode format for allocator
+  const matchNodes: TournamentMatchNode[] = pendingMatches.map((m) => ({
+    id: m.id,
+    tournament_id: m.tournament_id,
+    board_id: m.board_id,
+    round: m.round,
+    match_order: m.match_order,
+    stage: m.next_match_id === null ? 'final' : 'winners',
+    priority: 0,
+    player1_id: m.player1_id,
+    player2_id: m.player2_id,
+    player1_legs_won: m.player1_legs_won,
+    player2_legs_won: m.player2_legs_won,
+    player1_score: m.player1_score,
+    player2_score: m.player2_score,
+    current_leg: m.current_leg,
+    current_turn_player_id: m.current_turn_player_id,
+    status: 'SCHEDULED',
+    winner_id: m.winner_id,
+    loser_id: null,
+    next_match_winner_id: m.next_match_id,
+    next_match_winner_slot: m.next_match_slot as (1 | 2 | null),
+    next_match_loser_id: null,
+    next_match_loser_slot: null,
+    called_at: null,
+    started_at: m.started_at,
+    ended_at: m.ended_at,
+  }));
+
+  // Map boards to StationBoard format
+  const stationBoards: StationBoard[] = boards.map((b) => ({
+    id: b.id,
+    tournament_id: b.tournament_id,
+    board_number: b.board_number,
+    status: 'IDLE',
+    current_match_id: null,
+  }));
+
+  // Run Smart Allocator!
+  const candidates = evaluateMatchCandidates(
+    matchNodes,
+    activePlayingPlayerIds,
+    playerLastMatchEndTimes,
+    { restTimeSeconds: 300 }
+  );
+
+  const { allocations } = dispatchIdleStations(stationBoards, candidates);
+
+  if (allocations.length === 0) return { assigned: 0 };
+
   const now = new Date().toISOString();
 
-  for (let i = 0; i < assignCount; i++) {
-    const board = boards[i];
-    const match = pendingMatches[i];
-
-    // Update match
+  for (const alloc of allocations) {
+    // Transition match to 'calling'
     await supabase
       .from('matches')
       .update({
-        board_id: board.id,
-        status: 'in_progress',
-        started_at: match.started_at || now,
+        board_id: alloc.board_id,
+        status: 'calling',
         updated_at: now,
       })
-      .eq('id', match.id);
+      .eq('id', alloc.assigned_match_id);
 
-    // Update board
+    // Transition board to 'calling'
     await supabase
       .from('boards')
       .update({
-        status: 'active',
-        current_match_id: match.id,
+        status: 'calling',
+        current_match_id: alloc.assigned_match_id,
         updated_at: now,
       })
-      .eq('id', board.id);
+      .eq('id', alloc.board_id);
   }
 
-  return { assigned: assignCount };
+  return { assigned: allocations.length };
 }
 
 export interface MatchResolutionOptions {

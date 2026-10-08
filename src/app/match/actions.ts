@@ -78,6 +78,28 @@ export async function recordThrowAction(
     return { error: validation.reason || 'Invalid score entered.' };
   }
 
+  // If match was in 'calling' state, transition to 'in_progress' and activate board
+  if (match.status === 'calling') {
+    await supabase
+      .from('matches')
+      .update({
+        status: 'in_progress',
+        started_at: match.started_at || now,
+        updated_at: now,
+      })
+      .eq('id', matchId);
+
+    if (match.board_id) {
+      await supabase
+        .from('boards')
+        .update({
+          status: 'active',
+          updated_at: now,
+        })
+        .eq('id', match.board_id);
+    }
+  }
+
   // 3. Count round number for this leg
   const { count: throwCount } = await supabase
     .from('throws')
@@ -400,6 +422,49 @@ export async function finalizeMatchScorerAction(matchId: string, winnerId: strin
 
   if (result.error) {
     return { error: result.error };
+  }
+
+  revalidatePath(`/match/${matchId}`);
+  revalidatePath(`/tv/${match.tournament_id}`);
+  revalidatePath(`/dashboard/tournaments/${match.tournament_id}`);
+
+  return { success: true };
+}
+
+/**
+ * Manually starts a called match, transitioning it to in_progress and board to active.
+ */
+export async function startMatchAction(matchId: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = createClient();
+  const now = new Date().toISOString();
+
+  const { data: match, error: matchErr } = await supabase
+    .from('matches')
+    .select('*, tournament_id')
+    .eq('id', matchId)
+    .single();
+
+  if (matchErr || !match) {
+    return { success: false, error: 'Match not found.' };
+  }
+
+  await supabase
+    .from('matches')
+    .update({
+      status: 'in_progress',
+      started_at: match.started_at || now,
+      updated_at: now,
+    })
+    .eq('id', matchId);
+
+  if (match.board_id) {
+    await supabase
+      .from('boards')
+      .update({
+        status: 'active',
+        updated_at: now,
+      })
+      .eq('id', match.board_id);
   }
 
   revalidatePath(`/match/${matchId}`);

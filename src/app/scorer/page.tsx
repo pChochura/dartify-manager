@@ -100,7 +100,7 @@ export default async function ScorerHubPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {tournaments.map((tourn) => {
                 const activeMatches = (tourn.matches || []).filter(
-                  (m) => m.status === 'in_progress' && m.board_id !== null
+                  (m) => (m.status === 'in_progress' || m.status === 'calling') && m.board_id !== null
                 );
                 const boardMap = new Map((tourn.boards || []).map((b) => [b.id, b]));
 
@@ -170,7 +170,9 @@ export default async function ScorerHubPage() {
                                       {p1?.nickname || 'P1'} vs {p2?.nickname || 'P2'}
                                     </span>
                                     <span className="text-[11px] font-mono text-muted-foreground">
-                                      Leg {am.current_leg} ({am.player1_legs_won} - {am.player2_legs_won})
+                                      {am.status === 'calling'
+                                        ? 'Calling (Ready to Start)'
+                                        : `Leg ${am.current_leg} (${am.player1_legs_won} - ${am.player2_legs_won})`}
                                     </span>
                                   </div>
                                 </div>

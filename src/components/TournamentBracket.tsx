@@ -202,6 +202,7 @@ export function TournamentBracket({
                     const board = match.board_id ? boardMap.get(match.board_id) : null;
 
                     const isBye = match.status === 'bye';
+                    const isCalling = match.status === 'calling';
                     const isInProgress = match.status === 'in_progress';
                     const isCompleted = match.status === 'completed' || match.status === 'walkover';
                     const isPlayable = Boolean(p1 && p2 && !isBye);
@@ -216,8 +217,10 @@ export function TournamentBracket({
                         className={`rounded-2xl border transition-all duration-200 overflow-hidden relative ${
                           isPlayable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
                         } ${
-                          isInProgress
-                            ? 'border-amber-500/50 bg-amber-500/[0.04] shadow-sm'
+                          isCalling
+                            ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-sm ring-1 ring-amber-500/30'
+                            : isInProgress
+                            ? 'border-emerald-500/50 bg-emerald-500/[0.04] shadow-sm'
                             : isCompleted
                             ? 'border-border/80 bg-card/60'
                             : isBye
@@ -233,7 +236,11 @@ export function TournamentBracket({
 
                           <div className="flex items-center gap-1.5">
                             {board && (
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-400">
+                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${
+                                isCalling
+                                  ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                                  : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                              }`}>
                                 <Target className="w-2.5 h-2.5" />
                                 {tBracket('boardBadge', { number: board.board_number })}
                               </span>
@@ -241,8 +248,10 @@ export function TournamentBracket({
 
                             <span
                               className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
-                                isInProgress
-                                  ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                                isCalling
+                                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse'
+                                  : isInProgress
+                                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                                   : isCompleted
                                   ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
                                   : isBye
@@ -250,7 +259,9 @@ export function TournamentBracket({
                                   : 'bg-muted/50 text-muted-foreground border-border/40'
                               }`}
                             >
-                              {isInProgress
+                              {isCalling
+                                ? 'Zapraszamy'
+                                : isInProgress
                                 ? tBracket('matchStatus.in_progress')
                                 : isCompleted
                                 ? tBracket('matchStatus.completed')

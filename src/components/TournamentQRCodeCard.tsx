@@ -16,15 +16,30 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   const t = useTranslations('Tournament.qrCode');
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState('');
+  const [lanIp, setLanIp] = useState<string | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setOrigin(window.location.origin);
+      fetch('/api/hub/status')
+        .then((r) => r.json())
+        .then((data) => {
+          if (data?.config?.primaryIp && data.config.primaryIp !== '127.0.0.1') {
+            setLanIp(data.config.primaryIp);
+          }
+        })
+        .catch(() => {});
     }
   }, []);
 
-  const joinUrl = origin ? `${origin}/join/${slug}` : `/join/${slug}`;
+  const effectiveOrigin = origin
+    ? (origin.includes('localhost') || origin.includes('127.0.0.1')) && lanIp
+      ? origin.replace(/localhost|127\.0\.0\.1/, lanIp)
+      : origin
+    : '';
+
+  const joinUrl = effectiveOrigin ? `${effectiveOrigin}/join/${slug}` : `/join/${slug}`;
 
   const handleCopy = async () => {
     try {
@@ -150,6 +165,14 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
             fgColor="#09090b"
           />
         </div>
+
+        {/* Local Hub Network Status Badge */}
+        {lanIp && (
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Wi-Fi LAN: {lanIp}</span>
+          </div>
+        )}
 
         {/* Formatted Join URL Pill */}
         <div className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/50">

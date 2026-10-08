@@ -265,11 +265,15 @@ export function ManageMatchModal({
               <Swords className="w-4 h-4 text-primary shrink-0" />
               <span>{tModal('title')}</span>
             </DialogTitle>
-            {isCompleted && (
+            {isCompleted ? (
               <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
                 {tModal('completedMatchBadge')}
               </Badge>
-            )}
+            ) : match.status === 'calling' ? (
+              <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 animate-pulse">
+                Zapraszamy na tarczę
+              </Badge>
+            ) : null}
           </div>
           <DialogDescription className="text-xs leading-relaxed text-muted-foreground truncate">
             {tModal('subtitle', { round: match.round, order: match.match_order })}
