@@ -291,6 +291,8 @@
     "manageMatchModal": {
       "title": "Manage Match",
       "subtitle": "Round {round} • Match #{order}",
+      "keypadBanner": "Board Referee Pad (Touch Keypad)",
+      "launchKeypad": "Open Keypad",
       "boardSection": "Assigned Dartboard",
       "boardSelectLabel": "Change assigned board",
       "noBoard": "No board (Unassign / Wait in queue)",

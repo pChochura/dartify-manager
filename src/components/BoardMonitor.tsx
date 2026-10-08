@@ -155,7 +155,7 @@ export function BoardMonitor({
       </div>
 
       {/* Grid of Board Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4.5">
         {localBoards.map((board) => {
           const currentMatch = localMatches.find(
             (m) => m.id === board.current_match_id || m.board_id === board.id
@@ -242,11 +242,11 @@ export function BoardMonitor({
               </div>
 
               {isActive && currentMatch && (
-                <div className="p-3 pt-0 flex items-center gap-2">
+                <div className="p-3 pt-0 flex flex-col gap-2">
                   <Button
                     asChild
                     size="sm"
-                    className="flex-1 text-xs font-bold rounded-xl h-8.5 gap-1.5 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
+                    className="w-full text-xs font-bold rounded-xl h-8.5 gap-1.5 bg-rose-600 hover:bg-rose-500 text-white shadow-xs"
                   >
                     <Link href={`/match/${currentMatch.id}`} target="_blank">
                       <Smartphone className="w-3.5 h-3.5" />
@@ -259,11 +259,10 @@ export function BoardMonitor({
                     size="sm"
                     variant="outline"
                     onClick={() => handleOpenSettle(currentMatch)}
-                    className="text-xs font-bold rounded-xl h-8.5 gap-1.5 border-border/80 hover:bg-muted/40 text-muted-foreground hover:text-foreground shrink-0 px-3"
-                    title={tMonitor('settleMatch')}
+                    className="w-full text-xs font-semibold rounded-xl h-8 gap-1.5 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">{tMonitor('settleMatch')}</span>
+                    <span>{tMonitor('settleMatch')}</span>
                   </Button>
                 </div>
               )}

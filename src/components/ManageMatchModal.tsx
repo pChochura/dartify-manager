@@ -289,7 +289,7 @@ export function ManageMatchModal({
             <div className="flex items-center gap-2 min-w-0">
               <Smartphone className="w-4 h-4 text-rose-400 shrink-0" />
               <span className="font-semibold text-rose-300 truncate">
-                Board Referee Pad (Touch Keypad)
+                {tModal('keypadBanner')}
               </span>
             </div>
             <Button
@@ -298,7 +298,7 @@ export function ManageMatchModal({
               className="h-7 text-[11px] rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3 gap-1 shadow-xs"
             >
               <Link href={`/match/${match.id}`} target="_blank">
-                <span>Launch Keypad</span>
+                <span>{tModal('launchKeypad')}</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </Button>

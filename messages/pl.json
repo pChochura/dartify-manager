@@ -291,6 +291,8 @@
     "manageMatchModal": {
       "title": "Zarządzanie meczem",
       "subtitle": "Runda {round} • Mecz #{order}",
+      "keypadBanner": "Dotykowy protokół sędziego",
+      "launchKeypad": "Otwórz protokół",
       "boardSection": "Przypisana tarcza",
       "boardSelectLabel": "Zmień przypisaną tarczę",
       "noBoard": "Brak tarczy (Zdejmij ze stanowiska)",
