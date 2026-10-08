@@ -126,7 +126,7 @@ export function BoardMonitor({
   const activeBoardsCount = localBoards.filter((b) => b.status === 'active').length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5 sm:gap-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -155,7 +155,7 @@ export function BoardMonitor({
       </div>
 
       {/* Grid of Board Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
         {localBoards.map((board) => {
           const currentMatch = localMatches.find(
             (m) => m.id === board.current_match_id || m.board_id === board.id
@@ -173,11 +173,11 @@ export function BoardMonitor({
                   : 'border-border/60 bg-card/40'
               }`}
             >
-              <div className="p-4 flex flex-col gap-3">
+              <div className="p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
                 {/* Board Top Tag */}
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-black font-mono text-xs ${
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black font-mono text-xs ${
                       isActive 
                         ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' 
                         : 'bg-primary/10 text-primary border border-primary/20'
@@ -190,7 +190,7 @@ export function BoardMonitor({
                   </div>
 
                   <span
-                    className={`text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border flex items-center gap-1 ${
+                    className={`text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border flex items-center gap-1.5 ${
                       isActive
                         ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
                         : 'bg-muted text-muted-foreground border-border/50'
@@ -203,9 +203,9 @@ export function BoardMonitor({
 
                 {/* Match Information */}
                 {isActive && currentMatch ? (
-                  <div className="flex flex-col gap-2.5 pt-2 border-t border-border/40">
-                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-amber-400" />
+                  <div className="flex flex-col gap-3 pt-3 border-t border-border/40">
+                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-amber-400" />
                       <span>{tMonitor('roundMatch', {
                         round: currentMatch.round,
                         order: currentMatch.match_order,
@@ -213,36 +213,36 @@ export function BoardMonitor({
                     </span>
 
                     {/* Players Comparison */}
-                    <div className="p-2.5 rounded-xl bg-background/90 border border-border/60 flex flex-col gap-1.5 shadow-xs">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold truncate max-w-[120px]">
+                    <div className="p-3 rounded-xl bg-background/90 border border-border/60 flex flex-col gap-2 shadow-xs">
+                      <div className="flex items-center justify-between text-xs sm:text-sm">
+                        <span className="font-bold truncate max-w-[130px]">
                           {p1 ? p1.nickname : 'P1'}
                         </span>
-                        <span className="font-mono font-black text-sm text-primary">
+                        <span className="font-mono font-black text-sm sm:text-base text-primary">
                           {currentMatch.player1_legs_won}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold truncate max-w-[120px]">
+                      <div className="flex items-center justify-between text-xs sm:text-sm">
+                        <span className="font-bold truncate max-w-[130px]">
                           {p2 ? p2.nickname : 'P2'}
                         </span>
-                        <span className="font-mono font-black text-sm text-primary">
+                        <span className="font-mono font-black text-sm sm:text-base text-primary">
                           {currentMatch.player2_legs_won}
                         </span>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="py-6 text-center flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
-                    <Target className="w-5 h-5 stroke-1" />
-                    <span className="text-[11px] font-medium">{tMonitor('idleDesc')}</span>
+                  <div className="py-7 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground/60">
+                    <Target className="w-6 h-6 stroke-1" />
+                    <span className="text-xs font-medium">{tMonitor('idleDesc')}</span>
                   </div>
                 )}
               </div>
 
               {isActive && currentMatch && (
-                <div className="p-3 pt-0 flex flex-col gap-2">
+                <div className="p-4 sm:p-5 pt-0 flex flex-col gap-2.5">
                   <Button
                     asChild
                     size="sm"
