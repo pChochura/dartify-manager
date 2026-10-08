@@ -24,7 +24,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -258,12 +257,13 @@ export function ManageMatchModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg w-full max-h-[92vh] overflow-y-auto overflow-x-hidden no-scrollbar sm:p-5 p-4 gap-3 box-border">
-        <DialogHeader className="gap-1 min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
+      <DialogContent className="sm:max-w-xl w-full max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden box-border rounded-3xl border border-border/80 shadow-2xl bg-card">
+        {/* Fixed Header with clear right clearance for Close button */}
+        <DialogHeader className="p-4 sm:p-5 pb-3 border-b border-border/50 shrink-0 gap-1 min-w-0 pr-12">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             <DialogTitle className="flex items-center gap-2 text-base font-bold min-w-0">
               <Swords className="w-4 h-4 text-primary shrink-0" />
-              <span className="truncate">{tModal('title')}</span>
+              <span>{tModal('title')}</span>
             </DialogTitle>
             {isCompleted && (
               <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
@@ -276,7 +276,8 @@ export function ManageMatchModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-3 min-w-0 w-full">
+        {/* Scrollable Body */}
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-3 min-w-0 stylized-scrollbar">
           {actionError && (
             <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -595,7 +596,8 @@ export function ManageMatchModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-0 mt-3 flex flex-row items-center justify-between min-w-0 w-full">
+        {/* Pinned Bottom Footer */}
+        <div className="p-4 sm:p-5 pt-3.5 shrink-0 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {isCompleted && (
             <Button
               type="button"
@@ -603,7 +605,7 @@ export function ManageMatchModal({
               size="sm"
               disabled={isSubmittingResult || isResettingMatch}
               onClick={handleResetMatch}
-              className="h-10 sm:h-11 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 self-start sm:self-auto font-semibold"
+              className="h-10 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold shrink-0 justify-center order-2 sm:order-1"
             >
               {isResettingMatch ? (
                 <>
@@ -619,14 +621,14 @@ export function ManageMatchModal({
             </Button>
           )}
 
-          <div className="flex items-center gap-2.5 ml-auto">
+          <div className="flex items-center gap-2.5 justify-end sm:ml-auto order-1 sm:order-2 w-full sm:w-auto">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isSubmittingResult || isResettingMatch}
               onClick={onClose}
-              className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none justify-center"
             >
               {tModal('close')}
             </Button>
@@ -636,7 +638,7 @@ export function ManageMatchModal({
               size="sm"
               disabled={isSubmittingResult || isResettingMatch || !winnerId}
               onClick={handleConfirmWinner}
-              className="h-10 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs"
+              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs flex-1 sm:flex-none justify-center"
             >
               {isSubmittingResult ? (
                 <>
@@ -651,7 +653,7 @@ export function ManageMatchModal({
               )}
             </Button>
           </div>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );
