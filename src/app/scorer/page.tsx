@@ -76,7 +76,7 @@ export default async function ScorerHubPage() {
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold flex items-center gap-2">
               <Swords className="w-4 h-4 text-rose-400" />
-              <span>Live Tournaments & Physical Boards</span>
+              <span>{t('scorerHubSectionTitle')}</span>
             </h3>
           </div>
 
@@ -84,14 +84,14 @@ export default async function ScorerHubPage() {
             <div className="p-12 rounded-3xl border border-dashed border-border/80 text-center flex flex-col items-center justify-center gap-3 text-muted-foreground bg-card/20">
               <Smartphone className="w-10 h-10 text-muted-foreground/40" />
               <span className="font-semibold text-base text-foreground">
-                No active matches in play right now
+                {t('scorerHubEmptyTitle')}
               </span>
               <p className="text-xs max-w-sm text-muted-foreground leading-relaxed">
-                Start a tournament from the organizer dashboard to referee live board matches.
+                {t('scorerHubEmptyDesc')}
               </p>
               <Button asChild className="rounded-xl mt-2 font-semibold">
                 <Link href="/dashboard">
-                  Go to Organizer Console
+                  {t('scorerHubEmptyBtn')}
                   <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Link>
               </Button>
@@ -117,7 +117,7 @@ export default async function ScorerHubPage() {
                         >
                           <span className="flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                            Live Matches
+                            {t('scorerHubLiveBadge')}
                           </span>
                         </Badge>
 
@@ -131,9 +131,9 @@ export default async function ScorerHubPage() {
                       </CardTitle>
 
                       <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground">
-                        <span>{tourn.boards?.length || 0} Physical Boards</span>
+                        <span>{t('scorerHubBoards', { count: tourn.boards?.length || 0 })}</span>
                         <span>•</span>
-                        <span>{tourn.game_mode} Double Out</span>
+                        <span>{t('scorerHubFormat', { mode: tourn.game_mode })}</span>
                       </div>
                     </CardHeader>
 
@@ -141,12 +141,12 @@ export default async function ScorerHubPage() {
                     <CardContent className="px-6 py-2 flex flex-col gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
                         <Target className="w-3.5 h-3.5 text-rose-400" />
-                        <span>Active Boards in Play:</span>
+                        <span>{t('scorerHubActiveBoardsLabel')}</span>
                       </span>
 
                       {activeMatches.length === 0 ? (
                         <div className="p-3 rounded-2xl bg-muted/20 border border-border/50 text-xs text-muted-foreground text-center">
-                          Matches pending queue assignment
+                          {t('scorerHubNoPending')}
                         </div>
                       ) : (
                         <div className="flex flex-col gap-2">
@@ -171,14 +171,18 @@ export default async function ScorerHubPage() {
                                     </span>
                                     <span className="text-[11px] font-mono text-muted-foreground">
                                       {am.status === 'calling'
-                                        ? 'Calling (Ready to Start)'
-                                        : `Leg ${am.current_leg} (${am.player1_legs_won} - ${am.player2_legs_won})`}
+                                        ? t('scorerHubStatusCalling')
+                                        : t('scorerHubStatusLeg', {
+                                            leg: am.current_leg,
+                                            p1: am.player1_legs_won,
+                                            p2: am.player2_legs_won,
+                                          })}
                                     </span>
                                   </div>
                                 </div>
 
                                 <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-400 shrink-0 group-hover/match:translate-x-0.5 transition-transform">
-                                  <span>Score</span>
+                                  <span>{t('scorerHubScoreBtn')}</span>
                                   <ArrowRight className="w-4 h-4" />
                                 </div>
                               </Link>
@@ -194,7 +198,7 @@ export default async function ScorerHubPage() {
                       </span>
                       <Button asChild size="sm" variant="outline" className="h-9 sm:h-10 px-4 rounded-xl gap-2 font-semibold text-xs sm:text-sm">
                         <Link href={`/dashboard/tournaments/${tourn.id}`}>
-                          <span>Console</span>
+                          <span>{t('scorerHubConsoleBtn')}</span>
                           <ArrowRight className="w-4 h-4" />
                         </Link>
                       </Button>
@@ -210,7 +214,7 @@ export default async function ScorerHubPage() {
       {/* Footer */}
       <footer className="border-t border-border/40 py-6 mt-10">
         <div className="max-w-6xl mx-auto px-6 text-center text-xs text-muted-foreground/70">
-          Dartify Tournament Platform • Board Match Refereeing
+          {t('scorerHubFooter')}
         </div>
       </footer>
     </div>
