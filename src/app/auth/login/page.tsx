@@ -64,8 +64,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased">
-      <Card className="w-full max-w-md border border-border/80 bg-card/60 shadow-lg">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased relative">
+      <Card className="w-full max-w-md border border-border/70 bg-card/50 backdrop-blur-md shadow-2xl rounded-3xl">
         <CardHeader className="p-8 pb-4 gap-6">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5 group">
@@ -80,7 +80,7 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <CardTitle className="text-2xl font-bold tracking-tight">
+            <CardTitle className="text-2xl font-extrabold tracking-tight">
               {t('signInTitle')}
             </CardTitle>
             <CardDescription className="text-sm">
@@ -91,7 +91,7 @@ export default function LoginPage() {
 
         <CardContent className="p-8 pt-2 flex flex-col gap-5">
           {serverError && (
-            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
+            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <p>{serverError}</p>
             </div>
@@ -99,7 +99,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('email')}
               </Label>
               <div className="relative">
@@ -113,7 +113,7 @@ export default function LoginPage() {
                     if (emailError) setEmailError('');
                   }}
                   placeholder={t('emailPlaceholder')}
-                  className={`pl-10 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+                  className={`pl-10 h-12 rounded-2xl bg-background/60 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
                 />
               </div>
               {emailError && (
@@ -123,7 +123,7 @@ export default function LoginPage() {
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('password')}
                 </Label>
                 <Link
@@ -141,7 +141,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 h-12 rounded-2xl bg-background/60"
                 />
                 <button
                   type="button"
@@ -157,7 +157,7 @@ export default function LoginPage() {
               type="submit"
               size="default"
               disabled={loading}
-              className="w-full mt-2 rounded-xl font-semibold gap-2 shadow-xs"
+              className="w-full mt-2 h-12 rounded-2xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
             >
               {loading ? (
                 <>

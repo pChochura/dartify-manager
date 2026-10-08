@@ -121,13 +121,13 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   };
 
   return (
-    <Card className="border border-border/70 bg-card/60 backdrop-blur-sm overflow-hidden flex flex-col justify-between">
-      <CardHeader className="p-6 pb-4 gap-2">
-        <div className="flex items-center gap-2 text-primary font-medium text-xs">
+    <Card className="border border-border/70 bg-card/50 backdrop-blur-sm overflow-hidden flex flex-col justify-between rounded-3xl shadow-sm">
+      <CardHeader className="p-6 pb-4 gap-1.5">
+        <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
           <QrCode className="w-4 h-4" />
           <span>{t('title')}</span>
         </div>
-        <CardTitle className="text-xl font-bold tracking-tight">
+        <CardTitle className="text-xl font-extrabold tracking-tight">
           {tournamentName}
         </CardTitle>
         <CardDescription className="text-xs leading-relaxed">
@@ -152,21 +152,21 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </div>
 
         {/* Formatted Join URL Pill */}
-        <div className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-muted/40 border border-border/60">
+        <div className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/50">
           <span className="font-mono text-xs text-muted-foreground truncate select-all px-1">
             {joinUrl}
           </span>
           <Button
             type="button"
             variant="ghost"
-            size="xs"
+            size="sm"
             onClick={handleCopy}
-            className="rounded-lg shrink-0 gap-1 text-xs"
+            className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="text-emerald-500 font-medium">{t('copied')}</span>
+                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-emerald-400 font-semibold">{t('copied')}</span>
               </>
             ) : (
               <>
@@ -182,13 +182,13 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </p>
       </CardContent>
 
-      <CardFooter className="p-6 pt-0 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 pt-4 mt-2">
+      <CardFooter className="p-6 pt-0 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 pt-4 mt-1">
         <Button
           type="button"
           variant="secondary"
           size="sm"
           onClick={handleDownloadPoster}
-          className="w-full sm:flex-1 rounded-xl text-xs font-semibold gap-1.5"
+          className="w-full sm:flex-1 rounded-xl text-xs font-semibold gap-1.5 h-9"
         >
           <Download className="w-3.5 h-3.5" />
           <span>{t('downloadPng')}</span>
@@ -198,10 +198,10 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
           asChild
           variant="outline"
           size="sm"
-          className="w-full sm:w-auto rounded-xl text-xs gap-1.5"
+          className="w-full sm:w-auto rounded-xl text-xs gap-1.5 h-9 border-border/70"
         >
           <a href={joinUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
             <span>{t('joinPreview')}</span>
           </a>
         </Button>

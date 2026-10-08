@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { 
   Trophy, 
   Tv, 
@@ -109,48 +108,45 @@ export default async function Home() {
         </div>
 
         {/* Modular Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {modules.map((module) => {
             const Icon = module.icon;
             return (
-              <Card
+              <Link
                 key={module.title}
-                className="group border border-border/70 hover:border-border transition-all duration-200 bg-card/60 hover:bg-card/90 flex flex-col justify-between"
+                href={module.href}
+                className="group relative rounded-2xl border border-border/70 bg-card/50 p-6 md:p-7 backdrop-blur-sm transition-all duration-200 hover:border-primary/40 hover:bg-card/80 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between gap-6"
               >
-                <CardHeader className="p-7 pb-4 gap-4">
-                  <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${module.iconColor} transition-transform group-hover:scale-105`}>
+                <div className="flex items-start gap-4">
+                  <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${module.iconColor} transition-transform duration-200 group-hover:scale-105`}>
                     <Icon className="w-6 h-6" />
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
-                      {module.title}
-                    </CardTitle>
-                    <CardDescription className="text-sm leading-relaxed">
+                  <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                    <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors flex items-center justify-between">
+                      <span>{module.title}</span>
+                      <ArrowRight className="w-4 h-4 text-muted-foreground/60 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       {module.description}
-                    </CardDescription>
+                    </p>
                   </div>
-                </CardHeader>
+                </div>
 
-                <CardFooter className="p-7 pt-2 flex items-center justify-between border-t border-border/40 mt-4">
-                  <span className="text-xs text-muted-foreground font-medium">
-                    {tCommon("ready")}
+                <div className="flex items-center justify-end pt-2 border-t border-border/40">
+                  <span className="text-xs font-semibold text-primary/80 group-hover:text-primary flex items-center gap-1 transition-colors">
+                    {tCommon("launch")}
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </span>
-                  <Button asChild variant="ghost" size="sm" className="rounded-lg text-xs font-semibold group-hover:text-primary gap-1 px-3">
-                    <Link href={module.href}>
-                      <span>{tCommon("launch")}</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                    </Link>
-                  </Button>
-                </CardFooter>
-              </Card>
+                </div>
+              </Link>
             );
           })}
         </div>
       </main>
 
       {/* Clean Footer */}
-      <footer className="border-t border-border/40 py-8">
-        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-border/40 py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-6 text-center text-xs text-muted-foreground/70">
           {t("footer")}
         </div>
       </footer>

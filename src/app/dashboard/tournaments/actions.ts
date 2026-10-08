@@ -99,7 +99,18 @@ export async function createTournamentAction(formData: FormData): Promise<Create
   redirect(`/dashboard/tournaments/${tournament.id}`);
 }
 
-export async function startTournamentAction(tournamentId: string) {
+import {
+  startTournamentWithEngine,
+  completeMatchAndAdvance,
+  resetMatchResult,
+  assignIdleBoardsToQueuedMatches,
+  GenerateBracketOptions,
+} from '@/lib/tournament/engine';
+
+export async function startTournamentAction(
+  tournamentId: string,
+  options?: GenerateBracketOptions
+) {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -107,18 +118,234 @@ export async function startTournamentAction(tournamentId: string) {
     return { error: 'Unauthorized' };
   }
 
-  // Update status to in_progress
-  const { error } = await supabase
-    .from('tournaments')
-    .update({ status: 'in_progress' })
-    .eq('id', tournamentId)
-    .eq('organizer_id', user.id);
-
-  if (error) {
-    return { error: error.message };
+  const result = await startTournamentWithEngine(supabase, tournamentId, user.id, options);
+  if (result.error) {
+    return { error: result.error };
   }
 
   revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true, dimensions: result.dimensions };
+}
+
+export async function advanceMatchWinnerAction(
+  tournamentId: string,
+  matchId: string,
+  winnerId: string,
+  scores?: { player1LegsWon?: number; player2LegsWon?: number }
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Verify tournament ownership
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await completeMatchAndAdvance(supabase, tournamentId, matchId, winnerId, {
+    status: 'completed',
+    player1LegsWon: scores?.player1LegsWon,
+    player2LegsWon: scores?.player2LegsWon,
+  });
+
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function walkoverMatchAction(
+  tournamentId: string,
+  matchId: string,
+  winnerId: string
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await completeMatchAndAdvance(supabase, tournamentId, matchId, winnerId, {
+    status: 'walkover',
+  });
+
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function resetMatchResultAction(
+  tournamentId: string,
+  matchId: string
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const result = await resetMatchResult(supabase, tournamentId, matchId);
+  if (result.error) {
+    return { error: result.error };
+  }
+
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
+export async function reassignMatchBoardAction(
+  tournamentId: string,
+  matchId: string,
+  targetBoardId: string | null
+) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Unauthorized' };
+  }
+
+  // Verify tournament ownership
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament || tournament.organizer_id !== user.id) {
+    return { error: 'Unauthorized' };
+  }
+
+  const now = new Date().toISOString();
+
+  // 1. Fetch current match
+  const { data: currentMatch } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('id', matchId)
+    .eq('tournament_id', tournamentId)
+    .single();
+
+  if (!currentMatch) {
+    return { error: 'Match not found.' };
+  }
+
+  const oldBoardId = currentMatch.board_id;
+
+  // Case A: Unassigning board from this match
+  if (!targetBoardId) {
+    if (oldBoardId) {
+      await supabase
+        .from('boards')
+        .update({ status: 'idle', current_match_id: null, updated_at: now })
+        .eq('id', oldBoardId);
+    }
+
+    await supabase
+      .from('matches')
+      .update({ board_id: null, status: 'pending', updated_at: now })
+      .eq('id', matchId);
+
+    // Run distributor for other waiting matches
+    await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+
+    revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+    return { success: true };
+  }
+
+  // Case B: Assigning targetBoardId (possibly resolving conflict with duplicate)
+  const { data: otherMatches } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .eq('board_id', targetBoardId)
+    .neq('id', matchId);
+
+  // If another match currently uses this board, mark that other match as empty (unassigned)
+  if (otherMatches && otherMatches.length > 0) {
+    for (const otherMatch of otherMatches) {
+      await supabase
+        .from('matches')
+        .update({
+          board_id: null,
+          status: 'pending',
+          updated_at: now,
+        })
+        .eq('id', otherMatch.id);
+    }
+  }
+
+  // If current match had a different board earlier, free that previous board
+  if (oldBoardId && oldBoardId !== targetBoardId) {
+    await supabase
+      .from('boards')
+      .update({ status: 'idle', current_match_id: null, updated_at: now })
+      .eq('id', oldBoardId);
+  }
+
+  // Assign target board to this match
+  await supabase
+    .from('matches')
+    .update({
+      board_id: targetBoardId,
+      status: 'in_progress',
+      started_at: currentMatch.started_at || now,
+      updated_at: now,
+    })
+    .eq('id', matchId);
+
+  // Mark target board active with this match
+  await supabase
+    .from('boards')
+    .update({
+      status: 'active',
+      current_match_id: matchId,
+      updated_at: now,
+    })
+    .eq('id', targetBoardId);
+
+  // If previous board was freed, run distributor for other waiting matches
+  if (oldBoardId && oldBoardId !== targetBoardId) {
+    await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  }
+
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   return { success: true };
 }

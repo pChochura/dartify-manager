@@ -60,8 +60,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased">
-      <Card className="w-full max-w-md border border-border/80 bg-card/60 shadow-lg">
+    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased relative">
+      <Card className="w-full max-w-md border border-border/70 bg-card/50 backdrop-blur-md shadow-2xl rounded-3xl">
         <CardHeader className="p-8 pb-4 gap-6">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5 group">
@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 h-12 rounded-2xl bg-background/50 border-border/80"
                 />
                 <button
                   type="button"
@@ -130,7 +130,7 @@ export default function ResetPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className={`pl-10 pr-10 ${
+                  className={`pl-10 pr-10 h-12 rounded-2xl bg-background/50 border-border/80 ${
                     confirmPassword && !passwordsMatch
                       ? 'border-destructive focus-visible:ring-destructive/30'
                       : ''
@@ -146,7 +146,7 @@ export default function ResetPasswordPage() {
               type="submit"
               size="lg"
               disabled={loading}
-              className="w-full mt-1 rounded-xl font-semibold gap-2 shadow-sm"
+              className="w-full mt-2 h-12 rounded-2xl font-semibold gap-2 shadow-sm"
             >
               {loading ? (
                 <>

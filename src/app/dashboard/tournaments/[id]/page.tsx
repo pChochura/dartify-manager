@@ -10,6 +10,9 @@ import { TournamentQRCodeCard } from '@/components/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
 import { ManualPlayerManager } from '@/components/ManualPlayerManager';
 import { TournamentStatusControls } from '@/components/TournamentStatusControls';
+import { TournamentBracket } from '@/components/TournamentBracket';
+import { BoardMonitor } from '@/components/BoardMonitor';
+import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
 import { 
   ArrowLeft, 
   Tv, 
@@ -46,6 +49,11 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     notFound();
   }
 
+  // If tournament is in progress, automatically assign any available idle boards to queued matches
+  if (tournament.status === 'in_progress') {
+    await assignIdleBoardsToQueuedMatches(supabase, id);
+  }
+
   // Fetch registered players
   const { data: players } = await supabase
     .from('players')
@@ -54,14 +62,40 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     .order('created_at', { ascending: true });
 
   // Fetch venue boards
-  const { data: boards } = await supabase
+  let { data: boards } = await supabase
     .from('boards')
     .select('*')
     .eq('tournament_id', id)
     .order('board_number', { ascending: true });
 
+  // Self-heal: If boards were not provisioned yet, provision them on demand
+  if ((!boards || boards.length === 0) && tournament.boards_count > 0) {
+    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
+      tournament_id: id,
+      board_number: i + 1,
+      status: 'idle',
+    }));
+    const { data: insertedBoards } = await supabase
+      .from('boards')
+      .insert(initialBoards)
+      .select('*')
+      .order('board_number', { ascending: true });
+    if (insertedBoards && insertedBoards.length > 0) {
+      boards = insertedBoards;
+    }
+  }
+
+  // Fetch tournament matches
+  const { data: matches } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', id)
+    .order('round', { ascending: true })
+    .order('match_order', { ascending: true });
+
   const playersList = players || [];
   const boardsList = boards || [];
+  const matchesList = matches || [];
   const isOpen = tournament.status === 'open';
 
   const getModeLabel = (mode: string) => {
@@ -125,18 +159,21 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-10 flex flex-col gap-8">
-        {/* Header Summary Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-8 rounded-2xl border border-border/70 bg-card/60 backdrop-blur-sm">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-3">
-              <span className={`text-[11px] uppercase font-bold tracking-wider px-3 py-1 rounded-full border ${
+      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10 flex flex-col gap-8">
+        {/* Header Command Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-7 md:p-8 rounded-3xl border border-border/70 bg-card/50 backdrop-blur-md shadow-lg relative overflow-hidden">
+          <div className="flex flex-col gap-2.5 z-10">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className={`text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full border flex items-center gap-1.5 ${
                 tournament.status === 'open'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
                   : tournament.status === 'in_progress'
-                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-                  : 'bg-muted text-muted-foreground border-border'
+                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/25'
+                  : 'bg-muted text-muted-foreground border-border/50'
               }`}>
+                {tournament.status === 'in_progress' && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                )}
                 {tournament.status === 'open'
                   ? t('status.open')
                   : tournament.status === 'in_progress'
@@ -145,8 +182,9 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   ? t('status.completed')
                   : tournament.status}
               </span>
-              <span className="text-xs font-mono text-muted-foreground">
-                Slug: {tournament.public_slug}
+
+              <span className="text-xs font-mono text-muted-foreground bg-muted/30 px-2.5 py-0.5 rounded-lg border border-border/40">
+                /{tournament.public_slug}
               </span>
             </div>
 
@@ -155,122 +193,147 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             </h1>
           </div>
 
-          <TournamentStatusControls
-            tournamentId={tournament.id}
-            tournamentName={tournament.name}
-            status={tournament.status}
-            playerCount={playersList.length}
-          />
+          <div className="z-10 shrink-0">
+            <TournamentStatusControls
+              tournamentId={tournament.id}
+              tournamentName={tournament.name}
+              status={tournament.status}
+              playerCount={playersList.length}
+            />
+          </div>
         </div>
 
-        {/* 2-Column Layout: Setup Details & Live QR Code */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Config, Boards & Players Lobby (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col gap-8">
-            {/* Tournament Parameters Card */}
-            <Card className="border border-border/70 bg-card/60 backdrop-blur-sm">
-              <CardHeader className="p-6 pb-4">
-                <CardTitle className="text-lg font-bold">
-                  {t('overview')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-6 pt-0">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-primary" />
-                      {t('gameModeLabel')}
-                    </span>
-                    <span className="font-semibold text-sm">
-                      {getModeLabel(tournament.game_mode)}
-                    </span>
-                  </div>
+        {!isOpen ? (
+          <div className="flex flex-col gap-10">
+            {/* Live Dartboard Monitor */}
+            <BoardMonitor
+              tournamentId={tournament.id}
+              initialBoards={boardsList}
+              matches={matchesList}
+              players={playersList}
+              legsToWin={tournament.legs_to_win}
+            />
 
-                  <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <Layers className="w-3.5 h-3.5 text-primary" />
-                      {t('bracketTypeLabel')}
-                    </span>
-                    <span className="font-semibold text-sm truncate">
-                      {getBracketLabel(tournament.bracket_type)}
-                    </span>
-                  </div>
-
-                  <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 flex flex-col gap-1">
-                    <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                      <Flame className="w-3.5 h-3.5 text-amber-500" />
-                      {t('matchLength')}
-                    </span>
-                    <span className="font-semibold text-sm">
-                      {t('firstToLegs', { count: tournament.legs_to_win })}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <BracketPreview playerCount={tournament.max_players} />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Venue Physical Boards */}
-            <Card className="border border-border/70 bg-card/60 backdrop-blur-sm">
-              <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-lg font-bold">
-                    {t('boardsListTitle', { count: boardsList.length })}
+            {/* Interactive Tournament Bracket */}
+            <TournamentBracket
+              tournamentId={tournament.id}
+              tournamentStatus={tournament.status}
+              legsToWin={tournament.legs_to_win}
+              gameMode={tournament.game_mode}
+              initialMatches={matchesList}
+              players={playersList}
+              boards={boardsList}
+            />
+          </div>
+        ) : (
+          /* 2-Column Layout: Setup Details & Live QR Code */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left Column: Config, Boards & Players Lobby (7 cols) */}
+            <div className="lg:col-span-7 flex flex-col gap-8">
+              {/* Tournament Parameters Card */}
+              <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
+                <CardHeader className="p-6 pb-4">
+                  <CardTitle className="text-base font-bold flex items-center gap-2">
+                    <Target className="w-4 h-4 text-primary" />
+                    <span>{t('overview')}</span>
                   </CardTitle>
-                  <CardDescription className="text-xs">
-                    {t('boardsListSubtitle')}
-                  </CardDescription>
-                </div>
-                <Badge variant="outline" className="font-mono text-xs">
-                  {t('boardsActiveBadge', { count: boardsList.length })}
-                </Badge>
-              </CardHeader>
-              <CardContent className="p-6 pt-0">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {boardsList.map((board) => (
-                    <div
-                      key={board.id}
-                      className="p-3 rounded-xl border border-border/60 bg-muted/20 flex flex-col items-center text-center gap-1.5"
-                    >
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-xs text-primary">
-                        #{board.board_number}
-                      </div>
-                      <span className="text-xs font-semibold">
-                        {t('boardNumber', { number: board.board_number })}
+                </CardHeader>
+                <CardContent className="p-6 pt-0 flex flex-col gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                        <Target className="w-3.5 h-3.5 text-primary" />
+                        {t('gameModeLabel')}
                       </span>
-                      <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md ${
-                        board.status === 'active'
-                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                          : 'bg-muted text-muted-foreground border border-border/40'
-                      }`}>
-                        {getBoardStatusLabel(board.status)}
+                      <span className="font-bold text-sm">
+                        {getModeLabel(tournament.game_mode)}
                       </span>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
 
-            {/* Players Waiting Lobby & Manual Management */}
-            <ManualPlayerManager
-              tournamentId={tournament.id}
-              players={playersList}
-              maxPlayers={tournament.max_players}
-              isOpen={isOpen}
-            />
-          </div>
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                        <Layers className="w-3.5 h-3.5 text-primary" />
+                        {t('bracketTypeLabel')}
+                      </span>
+                      <span className="font-bold text-sm truncate">
+                        {getBracketLabel(tournament.bracket_type)}
+                      </span>
+                    </div>
 
-          {/* Right Column: Live QR Code & Poster Generator (5 cols) */}
-          <div className="lg:col-span-5 sticky top-24">
-            <TournamentQRCodeCard
-              slug={tournament.public_slug}
-              tournamentName={tournament.name}
-            />
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                        <Flame className="w-3.5 h-3.5 text-amber-500" />
+                        {t('matchLength')}
+                      </span>
+                      <span className="font-bold text-sm">
+                        {t('firstToLegs', { count: tournament.legs_to_win })}
+                      </span>
+                    </div>
+                  </div>
+
+                  <BracketPreview playerCount={tournament.max_players} />
+                </CardContent>
+              </Card>
+
+              {/* Venue Physical Boards */}
+              <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
+                <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base font-bold">
+                      {t('boardsListTitle', { count: boardsList.length })}
+                    </CardTitle>
+                    <CardDescription className="text-xs mt-0.5">
+                      {t('boardsListSubtitle')}
+                    </CardDescription>
+                  </div>
+                  <Badge variant="outline" className="font-mono text-xs rounded-lg border-border/70">
+                    {t('boardsActiveBadge', { count: boardsList.length })}
+                  </Badge>
+                </CardHeader>
+                <CardContent className="p-6 pt-0">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {boardsList.map((board) => (
+                      <div
+                        key={board.id}
+                        className="p-3 rounded-2xl border border-border/60 bg-muted/20 flex flex-col items-center text-center gap-1.5 hover:border-border/90 transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-black text-xs text-primary">
+                          #{board.board_number}
+                        </div>
+                        <span className="text-xs font-semibold">
+                          {t('boardNumber', { number: board.board_number })}
+                        </span>
+                        <span className={`text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-md ${
+                          board.status === 'active'
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                            : 'bg-muted text-muted-foreground border border-border/40'
+                        }`}>
+                          {getBoardStatusLabel(board.status)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Players Waiting Lobby & Manual Management */}
+              <ManualPlayerManager
+                tournamentId={tournament.id}
+                players={playersList}
+                maxPlayers={tournament.max_players}
+                isOpen={isOpen}
+              />
+            </div>
+
+            {/* Right Column: Live QR Code & Poster Generator (5 cols) */}
+            <div className="lg:col-span-5 sticky top-24">
+              <TournamentQRCodeCard
+                slug={tournament.public_slug}
+                tournamentName={tournament.name}
+              />
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   );
