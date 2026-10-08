@@ -136,7 +136,7 @@ export default async function TVHubPage() {
                           }`}
                         >
                           {tournament.status === 'in_progress' && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                           )}
                           {tournament.status === 'in_progress'
                             ? t('status.in_progress')

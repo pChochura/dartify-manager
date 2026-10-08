@@ -145,7 +145,7 @@ export default async function DashboardPage() {
 
             <div className="p-4 rounded-2xl border border-border/60 bg-card/40 backdrop-blur-xs flex flex-col gap-1">
               <span className="text-xs font-medium text-amber-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
                 {tTourn('status.in_progress')}
               </span>
               <span className="text-2xl font-black font-mono tracking-tight text-amber-400">
@@ -222,7 +222,7 @@ export default async function DashboardPage() {
                           : 'bg-muted text-muted-foreground border-border/50'
                       }`}>
                         {tournament.status === 'in_progress' && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                         )}
                         {tournament.status === 'open'
                           ? tTourn('status.open')

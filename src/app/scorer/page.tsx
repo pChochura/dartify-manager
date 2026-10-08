@@ -116,7 +116,7 @@ export default async function ScorerHubPage() {
                           className="border-rose-500/30 bg-rose-500/10 text-rose-400 font-semibold"
                         >
                           <span className="flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
                             Live Matches
                           </span>
                         </Badge>

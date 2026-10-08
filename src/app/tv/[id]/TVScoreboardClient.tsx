@@ -575,7 +575,7 @@ export function TVScoreboardClient({
                               {t('board', { number: board.board_number })}
                             </span>
                             {isActive && (
-                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
                             )}
                           </div>
 
@@ -753,7 +753,7 @@ export function TVScoreboardClient({
                                 {t('board', { number: board.board_number })}
                               </span>
                               {isActive && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
                               )}
                             </div>
                             {isActive && match && (

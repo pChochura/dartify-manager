@@ -147,7 +147,7 @@ export function BoardMonitor({
           variant="outline"
           className="font-mono text-xs font-semibold px-2.5 py-1 gap-1.5"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
           <span>
             {activeBoardsCount} / {localBoards.length} {t('boardsActiveBadge', { count: activeBoardsCount })}
           </span>
@@ -196,7 +196,7 @@ export function BoardMonitor({
                         : 'bg-muted text-muted-foreground border-border/50'
                     }`}
                   >
-                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />}
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
                     <span>{isActive ? tMonitor('active') : tMonitor('idle')}</span>
                   </span>
                 </div>
