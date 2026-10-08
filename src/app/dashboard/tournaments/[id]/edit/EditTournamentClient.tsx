@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { updateTournamentAction, deleteTournamentAction } from '../../actions';
 import { useTranslations } from 'next-intl';
@@ -18,7 +18,9 @@ import {
 } from '@/components/ui/dialog';
 import { BracketPreview } from '@/components/BracketPreview';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
+import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
+import { createDefaultTournamentPhases, parseTournamentPhases, recommendGroupCount, serializeTournamentPhases, type TournamentPhaseFormat } from '@/lib/tournament/phases';
 import { 
   Settings, 
   Loader2, 
@@ -42,11 +44,43 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   const [boardsCount, setBoardsCount] = useState(tournament.boards_count);
   const [maxPlayers, setMaxPlayers] = useState(tournament.max_players);
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
+  const [phases, setPhases] = useState(() => {
+    const storedPhases = parseTournamentPhases(tournament.phases);
+    return storedPhases.length
+      ? storedPhases
+      : createDefaultTournamentPhases(tournament.bracket_type as TournamentPhaseFormat, tournament.max_players)
+        .map((phase) => ({ ...phase, name: t(`brackets.${phase.format}`) }));
+  });
 
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const updateMaxPlayers = (value: SetStateAction<number>) => {
+    setMaxPlayers((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      if (next !== current) {
+        setPhases((currentPhases) => currentPhases.map((phase) =>
+          phase.format === 'groups' && phase.groupCount === recommendGroupCount(current)
+            ? { ...phase, groupCount: recommendGroupCount(next) }
+            : phase
+        ));
+      }
+      return next;
+    });
+  };
+
+  const updateBracketType = (value: SetStateAction<string>) => {
+    setBracketType((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      setPhases(createDefaultTournamentPhases(next as TournamentPhaseFormat, maxPlayers).map((phase) => ({
+        ...phase,
+        name: t(`brackets.${phase.format}`),
+      })));
+      return next;
+    });
+  };
 
   const handleDelete = async () => {
     setServerError('');
@@ -79,6 +113,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
     formData.append('boards_count', boardsCount.toString());
     formData.append('max_players', maxPlayers.toString());
     formData.append('legs_to_win', legsToWin.toString());
+    formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
 
     try {
       const res = await updateTournamentAction(tournament.id, formData);
@@ -136,14 +171,22 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             gameMode={gameMode}
             setGameMode={setGameMode}
             bracketType={bracketType}
-            setBracketType={setBracketType}
+            setBracketType={updateBracketType}
             boardsCount={boardsCount}
             setBoardsCount={setBoardsCount}
             maxPlayers={maxPlayers}
-            setMaxPlayers={setMaxPlayers}
+            setMaxPlayers={updateMaxPlayers}
             legsToWin={legsToWin}
             setLegsToWin={setLegsToWin}
             idPrefix="edit-tournament"
+            t={t}
+          />
+
+          <TournamentPhasesEditor
+            phases={phases}
+            setPhases={setPhases}
+            playerCount={maxPlayers}
+            baseGameMode={gameMode}
             t={t}
           />
 

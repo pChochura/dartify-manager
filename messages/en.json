@@ -130,6 +130,26 @@
     "maxPlayersPlaceholder": "e.g. 10 or 16",
     "legsToWinLabel": "Legs to Win (Match Length)",
     "legsToWinDesc": "First player to reach this number of legs wins the match",
+    "phases": {
+      "title": "Tournament phases and rules",
+      "description": "Set up a sequence of phases. Each phase inherits the base settings unless you override them. Group sizes are recommended from the player capacity and can be changed.",
+      "phaseNumber": "Phase {number}",
+      "moveUp": "Move phase up",
+      "moveDown": "Move phase down",
+      "remove": "Remove phase",
+      "name": "Phase name",
+      "format": "Format",
+      "inherit": "Use base setting ({setting})",
+      "inheritPlaceholder": "Use base",
+      "inheritShort": "Base",
+      "groupCount": "Number of groups",
+      "qualifiers": "Qualifiers per group",
+      "groupRecommendation": "Recommended: {count} groups for {players} players (about 4 per group).",
+      "groupsSummary": "{groups} groups · {qualifiers} qualify from each",
+      "addFormat": "Add {format} phase",
+      "needsFinal": "A group phase needs a following elimination phase to determine the tournament winner.",
+      "invalid": "Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers."
+    },
     "firstToLegs": "First to {count} legs",
     "matchLength": "Match Length",
     "submitting": "Creating tournament...",
@@ -254,7 +274,7 @@
     },
     "bracket": {
       "title": "Tournament Bracket",
-      "subtitle": "Single elimination — live tournament bracket",
+      "subtitle": "Tournament phases — live match progression",
       "round1": "Round 1",
       "round": "Round {round}",
       "quarterfinals": "Quarterfinals",
@@ -265,6 +285,14 @@
         "semi": "Semifinals",
         "quarter": "Quarterfinals"
       },
+      "resetFinal": "Grand Final Reset",
+      "groupNumber": "Group {number}",
+      "standings": "Group standings",
+      "played": "Played",
+      "wins": "Wins",
+      "legDifference": "Leg difference",
+      "qualifying": "Qualifying",
+      "qualified": "Qualified",
       "champion": "Tournament Champion",
       "match": "Match #{order}",
       "boardBadge": "Board #{number}",
@@ -286,7 +314,8 @@
         "pending": "Pending",
         "completed": "Completed",
         "bye": "Bye",
-        "walkover": "Walkover"
+        "walkover": "Walkover",
+        "cancelled": "Not required"
       }
     },
     "boardMonitor": {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { createTournamentAction } from '../actions';
 import { useTranslations } from 'next-intl';
@@ -12,7 +12,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { BracketPreview } from '@/components/BracketPreview';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
+import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
+import { createDefaultTournamentPhases, recommendGroupCount, serializeTournamentPhases, type TournamentPhaseFormat } from '@/lib/tournament/phases';
 import { 
   Trophy, 
   ArrowLeft, 
@@ -30,13 +32,44 @@ export default function NewTournamentPage() {
   const [boardsCount, setBoardsCount] = useState(2);
   const [maxPlayers, setMaxPlayers] = useState(16);
   const [legsToWin, setLegsToWin] = useState(2);
+  const [phases, setPhases] = useState(() =>
+    createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
+      ...phase,
+      name: t(`brackets.${phase.format}`),
+    }))
+  );
 
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleApplyPreset = (players: number, boards: number) => {
-    setMaxPlayers(players);
+    updateMaxPlayers(players);
     setBoardsCount(boards);
+  };
+
+  const updateMaxPlayers = (value: SetStateAction<number>) => {
+    setMaxPlayers((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      if (next !== current) {
+        setPhases((currentPhases) => currentPhases.map((phase) =>
+          phase.format === 'groups' && phase.groupCount === recommendGroupCount(current)
+            ? { ...phase, groupCount: recommendGroupCount(next) }
+            : phase
+        ));
+      }
+      return next;
+    });
+  };
+
+  const updateBracketType = (value: SetStateAction<string>) => {
+    setBracketType((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      setPhases(createDefaultTournamentPhases(next as TournamentPhaseFormat, maxPlayers).map((phase) => ({
+        ...phase,
+        name: t(`brackets.${phase.format}`),
+      })));
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -56,6 +89,7 @@ export default function NewTournamentPage() {
     formData.append('boards_count', boardsCount.toString());
     formData.append('max_players', maxPlayers.toString());
     formData.append('legs_to_win', legsToWin.toString());
+    formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
 
     try {
       const res = await createTournamentAction(formData);
@@ -159,14 +193,22 @@ export default function NewTournamentPage() {
                 gameMode={gameMode}
                 setGameMode={setGameMode}
                 bracketType={bracketType}
-                setBracketType={setBracketType}
+                setBracketType={updateBracketType}
                 boardsCount={boardsCount}
                 setBoardsCount={setBoardsCount}
                 maxPlayers={maxPlayers}
-                setMaxPlayers={setMaxPlayers}
+                setMaxPlayers={updateMaxPlayers}
                 legsToWin={legsToWin}
                 setLegsToWin={setLegsToWin}
                 idPrefix="new-tournament"
+                t={t}
+              />
+
+              <TournamentPhasesEditor
+                phases={phases}
+                setPhases={setPhases}
+                playerCount={maxPlayers}
+                baseGameMode={gameMode}
                 t={t}
               />
 

@@ -105,10 +105,16 @@ export type Database = {
           current_leg: number
           current_turn_player_id: string | null
           ended_at: string | null
+          game_mode: string | null
+          group_number: number | null
           id: string
+          legs_to_win: number | null
           match_order: number
           next_match_id: string | null
           next_match_slot: number | null
+          next_loser_match_id: string | null
+          next_loser_match_slot: number | null
+          phase_index: number
           player1_id: string | null
           player1_legs_won: number
           player1_score: number
@@ -127,10 +133,16 @@ export type Database = {
           current_leg?: number
           current_turn_player_id?: string | null
           ended_at?: string | null
+          game_mode?: string | null
+          group_number?: number | null
           id?: string
+          legs_to_win?: number | null
           match_order: number
           next_match_id?: string | null
           next_match_slot?: number | null
+          next_loser_match_id?: string | null
+          next_loser_match_slot?: number | null
+          phase_index?: number
           player1_id?: string | null
           player1_legs_won?: number
           player1_score?: number
@@ -149,10 +161,16 @@ export type Database = {
           current_leg?: number
           current_turn_player_id?: string | null
           ended_at?: string | null
+          game_mode?: string | null
+          group_number?: number | null
           id?: string
+          legs_to_win?: number | null
           match_order?: number
           next_match_id?: string | null
           next_match_slot?: number | null
+          next_loser_match_id?: string | null
+          next_loser_match_slot?: number | null
+          phase_index?: number
           player1_id?: string | null
           player1_legs_won?: number
           player1_score?: number
@@ -184,6 +202,13 @@ export type Database = {
           {
             foreignKeyName: "matches_next_match_id_fkey"
             columns: ["next_match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_next_loser_match_id_fkey"
+            columns: ["next_loser_match_id"]
             isOneToOne: false
             referencedRelation: "matches"
             referencedColumns: ["id"]
@@ -342,6 +367,7 @@ export type Database = {
           max_players: number
           name: string
           organizer_id: string
+          phases: Json
           public_slug: string
           status: string
           updated_at: string | null
@@ -356,6 +382,7 @@ export type Database = {
           max_players?: number
           name: string
           organizer_id: string
+          phases?: Json
           public_slug: string
           status?: string
           updated_at?: string | null
@@ -370,6 +397,7 @@ export type Database = {
           max_players?: number
           name?: string
           organizer_id?: string
+          phases?: Json
           public_slug?: string
           status?: string
           updated_at?: string | null

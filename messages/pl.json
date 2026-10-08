@@ -130,6 +130,26 @@
     "maxPlayersPlaceholder": "np. 10 lub 16",
     "legsToWinLabel": "Liczba legów do wygrania (Długość meczu)",
     "legsToWinDesc": "Liczba wygranych legów potrzebna do zwycięstwa w meczu",
+    "phases": {
+      "title": "Fazy turnieju i reguły",
+      "description": "Ustaw kolejność faz. Każda faza dziedziczy ustawienia bazowe, chyba że je zmienisz. Zalecana liczba grup zależy od limitu graczy i można ją zmienić.",
+      "phaseNumber": "Faza {number}",
+      "moveUp": "Przenieś fazę wyżej",
+      "moveDown": "Przenieś fazę niżej",
+      "remove": "Usuń fazę",
+      "name": "Nazwa fazy",
+      "format": "Format",
+      "inherit": "Użyj ustawienia bazowego ({setting})",
+      "inheritPlaceholder": "Użyj bazowego",
+      "inheritShort": "Baza",
+      "groupCount": "Liczba grup",
+      "qualifiers": "Awansujących z grupy",
+      "groupRecommendation": "Zalecane: {count} grup dla {players} graczy (około 4 na grupę).",
+      "groupsSummary": "{groups} grupy · awansuje {qualifiers} z każdej",
+      "addFormat": "Dodaj fazę: {format}",
+      "needsFinal": "Po fazie grupowej musi nastąpić faza pucharowa, aby wyłonić zwycięzcę turnieju.",
+      "invalid": "Ustawienia faz są nieprawidłowe. Sprawdź kolejność, długość meczów, liczbę grup i awansujących."
+    },
     "firstToLegs": "Pierwszy do {count} legów",
     "matchLength": "Długość meczu",
     "submitting": "Tworzenie turnieju...",
@@ -254,7 +274,7 @@
     },
     "bracket": {
       "title": "Drabinka Turniejowa",
-      "subtitle": "Pojedyncza eliminacja — drabinka pucharowa na żywo",
+      "subtitle": "Fazy turnieju — przebieg meczów na żywo",
       "round1": "I Runda",
       "round": "Runda {round}",
       "quarterfinals": "Ćwierćfinały",
@@ -265,6 +285,14 @@
         "semi": "Półfinały",
         "quarter": "Ćwierćfinały"
       },
+      "resetFinal": "Powtórzony finał",
+      "groupNumber": "Grupa {number}",
+      "standings": "Tabela grupy",
+      "played": "Mecze",
+      "wins": "Wygrane",
+      "legDifference": "Różnica legów",
+      "qualifying": "Miejsce awansowe",
+      "qualified": "Awans",
       "champion": "Mistrz Turnieju",
       "match": "Mecz #{order}",
       "boardBadge": "Tarcza #{number}",
@@ -286,7 +314,8 @@
         "pending": "Oczekuje",
         "completed": "Zakończony",
         "bye": "Wolny los",
-        "walkover": "Walkower"
+        "walkover": "Walkower",
+        "cancelled": "Nie rozgrywa się"
       }
     },
     "boardMonitor": {

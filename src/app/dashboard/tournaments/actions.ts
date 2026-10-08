@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { generateTournamentSlug } from '@/lib/slug';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { serializeTournamentPhases, validateTournamentPhases } from '@/lib/tournament/phases';
 
 export interface CreateTournamentResult {
   error?: string;
@@ -22,7 +23,6 @@ export async function createTournamentAction(formData: FormData): Promise<Create
 
   const name = (formData.get('name') as string)?.trim();
   const gameMode = (formData.get('game_mode') as string) || '501';
-  const bracketType = (formData.get('bracket_type') as string) || 'single_elimination';
   const boardsCount = parseInt((formData.get('boards_count') as string) || '2', 10);
   const maxPlayers = parseInt((formData.get('max_players') as string) || '16', 10);
   const legsToWin = parseInt((formData.get('legs_to_win') as string) || '2', 10);
@@ -42,6 +42,11 @@ export async function createTournamentAction(formData: FormData): Promise<Create
 
   if (isNaN(legsToWin) || legsToWin < 1 || legsToWin > 10) {
     return { error: 'Legs to win must be between 1 and 10.' };
+  }
+
+  const phases = parsePhases(formData.get('phases'), maxPlayers);
+  if (!phases) {
+    return { error: 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.' };
   }
 
   let slug = generateTournamentSlug(name);
@@ -65,10 +70,11 @@ export async function createTournamentAction(formData: FormData): Promise<Create
       name,
       public_slug: slug,
       game_mode: gameMode,
-      bracket_type: bracketType,
+      bracket_type: phases[0].format,
       boards_count: boardsCount,
       max_players: maxPlayers,
       legs_to_win: legsToWin,
+      phases: serializeTournamentPhases(phases),
       status: 'open',
     })
     .select()
@@ -380,7 +386,6 @@ export async function updateTournamentAction(
 
   const name = (formData.get('name') as string)?.trim();
   const gameMode = (formData.get('game_mode') as string) || '501';
-  const bracketType = (formData.get('bracket_type') as string) || 'single_elimination';
   const boardsCount = parseInt((formData.get('boards_count') as string) || '2', 10);
   const maxPlayers = parseInt((formData.get('max_players') as string) || '16', 10);
   const legsToWin = parseInt((formData.get('legs_to_win') as string) || '2', 10);
@@ -402,16 +407,22 @@ export async function updateTournamentAction(
     return { error: 'Legs to win must be between 1 and 10.' };
   }
 
+  const phases = parsePhases(formData.get('phases'), maxPlayers);
+  if (!phases) {
+    return { error: 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.' };
+  }
+
   // Update tournament details
   const { error: updateError } = await supabase
     .from('tournaments')
     .update({
       name,
       game_mode: gameMode,
-      bracket_type: bracketType,
+      bracket_type: phases[0].format,
       boards_count: boardsCount,
       max_players: maxPlayers,
       legs_to_win: legsToWin,
+      phases: serializeTournamentPhases(phases),
       updated_at: new Date().toISOString(),
     })
     .eq('id', tournamentId)
@@ -454,6 +465,33 @@ export async function updateTournamentAction(
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
 
   redirect(`/dashboard/tournaments/${tournamentId}`);
+}
+
+function parsePhases(value: FormDataEntryValue | null, maxPlayers: number) {
+  if (typeof value !== 'string') return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return null;
+  }
+
+  const phases = validateTournamentPhases(parsed);
+  if (!phases) return null;
+
+  for (const phase of phases) {
+    if (
+      (phase.format === 'groups' || phase.format === 'round_robin') &&
+      (
+        phase.groupCount > Math.floor(maxPlayers / 2) ||
+        phase.qualifiersPerGroup > Math.floor(maxPlayers / phase.groupCount)
+      )
+    ) {
+      return null;
+    }
+  }
+  return phases;
 }
 
 export async function addPlayerAction(tournamentId: string, nickname: string) {
@@ -723,4 +761,3 @@ export async function deleteTournamentAction(tournamentId: string) {
   revalidatePath('/dashboard');
   redirect('/dashboard');
 }
-
