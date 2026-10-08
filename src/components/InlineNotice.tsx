@@ -1,0 +1,31 @@
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const styles = {
+  error: "border-destructive/30 bg-destructive/10 text-destructive",
+  success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
+  information: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+} as const;
+
+export function InlineNotice({
+  children,
+  tone = "error",
+  className,
+}: {
+  children: ReactNode;
+  tone?: keyof typeof styles;
+  className?: string;
+}) {
+  const Icon = tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
+
+  return (
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cn("flex items-start gap-3 rounded-xl border p-3.5 text-sm leading-relaxed", styles[tone], className)}
+    >
+      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}

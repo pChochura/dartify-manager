@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
+import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import { 
   Trophy, 
   Tv, 
@@ -14,7 +15,6 @@ import {
 export default async function Home() {
   const t = await getTranslations("Home");
   const tNav = await getTranslations("Nav");
-  const tCommon = await getTranslations("Common");
 
   const modules = [
     {
@@ -48,33 +48,16 @@ export default async function Home() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
-      {/* Clean Navbar */}
-      <header className="border-b border-border/60 bg-background/80 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center text-base shadow-sm group-hover:scale-105 transition-transform">
-              🎯
-            </div>
-            <span className="font-bold text-lg tracking-tight">
-              {tCommon("appName")}
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-
-            <Button asChild size="sm" variant="default" className="rounded-xl font-medium px-4">
-              <Link href="/auth/login">
-                {tNav("signIn")}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <AppFrame className="selection:bg-primary/20 selection:text-primary">
+      <AppHeader>
+        <LanguageSwitcher />
+        <Button asChild size="sm">
+          <Link href="/auth/login">{tNav("signIn")}</Link>
+        </Button>
+      </AppHeader>
 
       {/* Hero Section */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-16 md:py-24 flex flex-col gap-16">
+      <PageContainer className="gap-12 py-12 md:gap-16 md:py-20">
         <div className="flex flex-col items-center text-center gap-6 max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border/80 bg-muted/40 text-xs font-medium text-muted-foreground">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
@@ -108,41 +91,34 @@ export default async function Home() {
         </div>
 
         {/* Modular Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {modules.map((module) => {
             const Icon = module.icon;
             return (
               <Link
                 key={module.title}
                 href={module.href}
-                className="group relative rounded-2xl border border-border/70 bg-card/50 p-6 md:p-7 backdrop-blur-sm transition-all duration-200 hover:border-primary/40 hover:bg-card/80 hover:shadow-lg hover:shadow-primary/5 flex flex-col justify-between gap-6"
+                className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/50 hover:bg-card/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:p-6"
               >
                 <div className="flex items-start gap-4">
                   <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${module.iconColor} transition-transform duration-200 group-hover:scale-105`}>
                     <Icon className="w-6 h-6" />
                   </div>
                   <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                    <h3 className="text-lg font-bold tracking-tight text-foreground group-hover:text-primary transition-colors flex items-center justify-between">
+                    <h3 className="flex items-center justify-between gap-3 text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
                       <span>{module.title}</span>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground/60 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+                      <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
                     </h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
                       {module.description}
                     </p>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-end pt-2 border-t border-border/40">
-                  <span className="text-xs font-semibold text-primary/80 group-hover:text-primary flex items-center gap-1 transition-colors">
-                    {tCommon("launch")}
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                  </span>
                 </div>
               </Link>
             );
           })}
         </div>
-      </main>
+      </PageContainer>
 
       {/* Clean Footer */}
       <footer className="border-t border-border/40 py-6 mt-12">
@@ -150,6 +126,6 @@ export default async function Home() {
           {t("footer")}
         </div>
       </footer>
-    </div>
+    </AppFrame>
   );
 }

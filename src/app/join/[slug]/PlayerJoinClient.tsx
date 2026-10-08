@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { 
@@ -33,6 +32,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AppFrame, AppHeader, BrandLink, PageContainer } from '@/components/AppLayout';
 import { joinTournamentBySlugAction, leaveTournamentAction } from '../actions';
 import type { Database } from '@/types/database';
 
@@ -259,27 +259,13 @@ export function PlayerJoinClient({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
-      {/* Top Mobile-Friendly Header */}
-      <header className="border-b border-border/60 bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-xl mx-auto px-5 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center text-sm shadow-sm">
-              🎯
-            </div>
-            <span className="font-bold text-sm tracking-tight">
-              Dartify
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2.5">
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </header>
+    <AppFrame>
+      <AppHeader brand={<BrandLink label={tCommon('appName')} />}>
+        <LanguageSwitcher />
+      </AppHeader>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-xl w-full mx-auto px-5 py-6 sm:py-10 flex flex-col gap-6">
+      <PageContainer width="max-w-xl" className="gap-6 py-6 sm:py-10">
         {/* VIEW 1: WAITING ROOM / LOBBY (When Player Is Already Joined) */}
         {storedPlayer ? (
           <div className="flex flex-col gap-6">
@@ -322,7 +308,7 @@ export function PlayerJoinClient({
                 )}
 
                 {/* Tournament Quick Specs */}
-                <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-3">
                   <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
                     <Target className="w-3.5 h-3.5 text-primary mb-0.5" />
                     <span className="text-[10px] text-muted-foreground">{t('gameMode')}</span>
@@ -570,7 +556,7 @@ export function PlayerJoinClient({
             )}
           </div>
         )}
-      </main>
+      </PageContainer>
 
       {/* Confirmation Dialog: Leave / Withdraw from Lobby */}
       <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
@@ -644,6 +630,6 @@ export function PlayerJoinClient({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AppFrame>
   );
 }

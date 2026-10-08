@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { EditTournamentClient } from './EditTournamentClient';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { ArrowLeft, Lock } from 'lucide-react';
 
 interface EditTournamentPageProps {
@@ -44,28 +45,19 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
   const isEditable = tournament.status === 'open';
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
-      {/* Top Header */}
-      <header className="border-b border-border/60 bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link
-              href={`/dashboard/tournaments/${tournament.id}`}
-              className="flex items-center gap-2 text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>{tCommon('back')}</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </header>
+    <AppFrame>
+      <AppHeader>
+        <Button asChild variant="ghost" size="sm">
+          <Link href={`/dashboard/tournaments/${tournament.id}`}>
+            <ArrowLeft className="size-4" />
+            <span>{tCommon('back')}</span>
+          </Link>
+        </Button>
+        <LanguageSwitcher />
+      </AppHeader>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-10 flex flex-col gap-8">
+      <PageContainer>
         {!isEditable ? (
           <Card className="border border-border/70 bg-card/60 backdrop-blur-sm p-8 text-center flex flex-col items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive">
@@ -88,7 +80,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
         ) : (
           <EditTournamentClient tournament={tournament} />
         )}
-      </main>
-    </div>
+      </PageContainer>
+    </AppFrame>
   );
 }

@@ -12,6 +12,8 @@ import { ManualPlayerManager } from '@/components/ManualPlayerManager';
 import { TournamentStatusControls } from '@/components/TournamentStatusControls';
 import { TournamentBracket } from '@/components/TournamentBracket';
 import { BoardMonitor } from '@/components/BoardMonitor';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
+import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
 import { 
   ArrowLeft, 
@@ -128,52 +130,33 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col antialiased">
-      {/* Top Navbar */}
-      <header className="border-b border-border/60 bg-background/80 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm" className="rounded-xl gap-2 text-xs text-muted-foreground hover:text-foreground">
-              <Link href="/dashboard">
-                <ArrowLeft className="w-4 h-4" />
-                <span>{t('backToDashboard')}</span>
-              </Link>
-            </Button>
-            <span className="text-muted-foreground/40 font-light">/</span>
-            <span className="text-xs font-semibold truncate max-w-[200px] sm:max-w-xs">
-              {tournament.name}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <LanguageSwitcher />
-
-            <Button asChild variant="outline" size="sm" className="rounded-xl gap-1.5 text-xs">
-              <Link href={`/tv/${tournament.id}`} target="_blank">
-                <Tv className="w-3.5 h-3.5 text-sky-400" />
-                <span className="hidden sm:inline">{t('tvView')}</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+    <AppFrame>
+      <AppHeader context={tournament.name}>
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/dashboard">
+            <ArrowLeft className="size-4" />
+            <span className="hidden sm:inline">{t('backToDashboard')}</span>
+          </Link>
+        </Button>
+        <LanguageSwitcher />
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/tv/${tournament.id}`} target="_blank">
+            <Tv className="size-4" />
+            <span className="hidden sm:inline">{t('tvView')}</span>
+          </Link>
+        </Button>
+      </AppHeader>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10 flex flex-col gap-8">
+      <PageContainer className="gap-8 py-8 md:py-10">
         {/* Header Command Bar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-7 md:p-8 rounded-3xl border border-border/70 bg-card/50 backdrop-blur-md shadow-lg relative overflow-hidden">
-          <div className="flex flex-col gap-2.5 z-10">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className={`text-[10px] uppercase font-extrabold tracking-wider px-3 py-1 rounded-full border flex items-center gap-1.5 ${
-                tournament.status === 'open'
-                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
-                  : tournament.status === 'in_progress'
-                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/25'
-                  : 'bg-muted text-muted-foreground border-border/50'
-              }`}>
-                {tournament.status === 'in_progress' && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                )}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge
+                tone={getTournamentStatusTone(tournament.status)}
+                live={tournament.status === 'in_progress'}
+              >
                 {tournament.status === 'open'
                   ? t('status.open')
                   : tournament.status === 'in_progress'
@@ -181,26 +164,17 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   : tournament.status === 'completed'
                   ? t('status.completed')
                   : tournament.status}
-              </span>
-
-              <span className="text-xs font-mono text-muted-foreground bg-muted/30 px-2.5 py-0.5 rounded-lg border border-border/40">
-                /{tournament.public_slug}
-              </span>
+              </StatusBadge>
+              <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
             </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              {tournament.name}
-            </h1>
+            <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">{tournament.name}</h1>
           </div>
-
-          <div className="z-10 shrink-0">
-            <TournamentStatusControls
-              tournamentId={tournament.id}
-              tournamentName={tournament.name}
-              status={tournament.status}
-              playerCount={playersList.length}
-            />
-          </div>
+          <TournamentStatusControls
+            tournamentId={tournament.id}
+            tournamentName={tournament.name}
+            status={tournament.status}
+            playerCount={playersList.length}
+          />
         </div>
 
         {!isOpen ? (
@@ -304,13 +278,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                         <span className="text-xs font-semibold">
                           {t('boardNumber', { number: board.board_number })}
                         </span>
-                        <span className={`text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-md ${
-                          board.status === 'active'
-                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                            : 'bg-muted text-muted-foreground border border-border/40'
-                        }`}>
+                        <StatusBadge
+                          tone={board.status === 'active' ? 'positive' : 'neutral'}
+                          className="px-2 py-0.5 text-[10px] uppercase"
+                        >
                           {getBoardStatusLabel(board.status)}
-                        </span>
+                        </StatusBadge>
                       </div>
                     ))}
                   </div>
@@ -335,7 +308,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             </div>
           </div>
         )}
-      </main>
-    </div>
+      </PageContainer>
+    </AppFrame>
   );
 }

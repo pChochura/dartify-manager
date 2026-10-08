@@ -17,14 +17,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { BracketPreview } from '@/components/BracketPreview';
+import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
+import { InlineNotice } from '@/components/InlineNotice';
 import { 
   Settings, 
-  Layers, 
-  Target, 
-  Users, 
-  Flame, 
   Loader2, 
-  AlertCircle,
   Trash2
 } from 'lucide-react';
 import type { Database } from '@/types/database';
@@ -99,8 +96,8 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   };
 
   return (
-    <Card className="border border-border/70 bg-card/50 backdrop-blur-md shadow-xl rounded-3xl">
-      <CardHeader className="p-8 pb-4 gap-4">
+    <Card className="border-border/70 bg-card">
+      <CardHeader className="gap-4 p-6 pb-4 sm:p-8 sm:pb-4">
         <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
           <Settings className="w-6 h-6" />
         </div>
@@ -115,13 +112,8 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
         </div>
       </CardHeader>
 
-      <CardContent className="p-8 pt-2">
-        {serverError && (
-          <div className="flex items-center gap-3 p-4 mb-6 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <p>{serverError}</p>
-          </div>
-        )}
+      <CardContent className="p-6 pt-2 sm:p-8 sm:pt-2">
+        {serverError ? <InlineNotice className="mb-6">{serverError}</InlineNotice> : null}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
           {/* Tournament Name */}
@@ -140,112 +132,20 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             />
           </div>
 
-          {/* 2-Column Grid of Settings */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Game Mode */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="game_mode" className="text-sm font-semibold flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-primary" />
-                {t('gameModeLabel')}
-              </Label>
-              <select
-                id="game_mode"
-                value={gameMode}
-                onChange={(e) => setGameMode(e.target.value)}
-                className="flex h-11 w-full rounded-xl border border-input bg-background/50 px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
-              >
-                <option value="501">{t('modes.501')}</option>
-                <option value="301">{t('modes.301')}</option>
-                <option value="701">{t('modes.701')}</option>
-                <option value="cricket">{t('modes.cricket')}</option>
-              </select>
-              <span className="text-xs text-muted-foreground">
-                {t('gameModeDesc')}
-              </span>
-            </div>
-
-            {/* Bracket Format */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="bracket_type" className="text-sm font-semibold flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-primary" />
-                {t('bracketTypeLabel')}
-              </Label>
-              <select
-                id="bracket_type"
-                value={bracketType}
-                onChange={(e) => setBracketType(e.target.value)}
-                className="flex h-11 w-full rounded-xl border border-input bg-background/50 px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
-              >
-                <option value="single_elimination">{t('brackets.single_elimination')}</option>
-                <option value="double_elimination">{t('brackets.double_elimination')}</option>
-                <option value="round_robin">{t('brackets.round_robin')}</option>
-                <option value="groups">{t('brackets.groups')}</option>
-              </select>
-              <span className="text-xs text-muted-foreground">
-                {t('bracketTypeDesc')}
-              </span>
-            </div>
-
-            {/* Physical Boards Count */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="boards_count" className="text-sm font-semibold flex items-center gap-1.5">
-                <Flame className="w-4 h-4 text-amber-500" />
-                {t('boardsCountLabel')}
-              </Label>
-              <Input
-                id="boards_count"
-                type="number"
-                min="1"
-                max="16"
-                value={boardsCount}
-                onChange={(e) => setBoardsCount(parseInt(e.target.value, 10) || 1)}
-                className="h-11 rounded-xl"
-              />
-              <span className="text-xs text-muted-foreground">
-                {t('boardsCountDesc')}
-              </span>
-            </div>
-
-            {/* Max Players - Flexible Number Input */}
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="max_players" className="text-sm font-semibold flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-emerald-500" />
-                {t('maxPlayersLabel')}
-              </Label>
-              <Input
-                id="max_players"
-                type="number"
-                min="2"
-                max="128"
-                value={maxPlayers}
-                onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10) || 2)}
-                className="h-11 rounded-xl"
-                placeholder={t('maxPlayersPlaceholder')}
-              />
-              <span className="text-xs text-muted-foreground">
-                {t('maxPlayersDesc')}
-              </span>
-            </div>
-
-            {/* Legs to Win */}
-            <div className="flex flex-col gap-2 md:col-span-2">
-              <Label htmlFor="legs_to_win" className="text-sm font-semibold">
-                {t('legsToWinLabel')}
-              </Label>
-              <Input
-                id="legs_to_win"
-                type="number"
-                min="1"
-                max="10"
-                value={legsToWin}
-                onChange={(e) => setLegsToWin(parseInt(e.target.value, 10) || 1)}
-                className="h-11 rounded-xl"
-              />
-              <span className="text-xs text-muted-foreground">
-                {t('legsToWinDesc')}
-              </span>
-            </div>
-          </div>
+          <TournamentConfigurationFields
+            gameMode={gameMode}
+            setGameMode={setGameMode}
+            bracketType={bracketType}
+            setBracketType={setBracketType}
+            boardsCount={boardsCount}
+            setBoardsCount={setBoardsCount}
+            maxPlayers={maxPlayers}
+            setMaxPlayers={setMaxPlayers}
+            legsToWin={legsToWin}
+            setLegsToWin={setLegsToWin}
+            idPrefix="edit-tournament"
+            t={t}
+          />
 
           {/* Dynamic Bracket & Bye Simulation Preview */}
           <BracketPreview playerCount={maxPlayers} />

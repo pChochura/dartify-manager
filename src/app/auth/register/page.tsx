@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { signUpAction } from '../actions';
 import { validateEmail, evaluatePassword, PasswordStrength } from '@/lib/auth-validation';
 import { useTranslations } from 'next-intl';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { AuthLayout } from '@/components/AuthLayout';
+import { InlineNotice } from '@/components/InlineNotice';
 import { 
   Eye, 
   EyeOff, 
@@ -17,7 +17,6 @@ import {
   Mail, 
   User, 
   ArrowRight, 
-  AlertCircle, 
   Loader2, 
   Check, 
   X 
@@ -25,7 +24,6 @@ import {
 
 export default function RegisterPage() {
   const t = useTranslations('Auth');
-  const tCommon = useTranslations('Common');
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -96,38 +94,19 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 bg-background antialiased relative">
-      <Card className="w-full max-w-md border border-border/70 bg-card/50 backdrop-blur-md shadow-2xl rounded-3xl">
-        <CardHeader className="p-8 pb-4 gap-6">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-rose-600 flex items-center justify-center text-sm shadow-xs group-hover:scale-105 transition-transform">
-                🎯
-              </div>
-              <span className="font-bold text-lg tracking-tight">
-                {tCommon('appName')}
-              </span>
-            </Link>
-            <LanguageSwitcher />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <CardTitle className="text-2xl font-extrabold tracking-tight">
-              {t('registerTitle')}
-            </CardTitle>
-            <CardDescription className="text-sm">
-              {t('registerSubtitle')}
-            </CardDescription>
-          </div>
-        </CardHeader>
-
-        <CardContent className="p-8 pt-2 flex flex-col gap-5">
-          {serverError && (
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <p>{serverError}</p>
-            </div>
-          )}
+    <AuthLayout
+      title={t('registerTitle')}
+      description={t('registerSubtitle')}
+      footer={
+        <span>
+          {t('alreadyRegistered')}{' '}
+          <Link href="/auth/login" className="font-semibold text-primary hover:underline">
+            {t('signInTitle')}
+          </Link>
+        </span>
+      }
+    >
+          {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* Full Name */}
@@ -291,20 +270,6 @@ export default function RegisterPage() {
               )}
             </Button>
           </form>
-        </CardContent>
-
-        <CardFooter className="p-8 pt-0 justify-center border-t border-border/40 py-5 text-xs text-muted-foreground">
-          <span>
-            {t('alreadyRegistered')}{' '}
-            <Link
-              href="/auth/login"
-              className="text-primary hover:underline font-semibold"
-            >
-              {t('signInTitle')}
-            </Link>
-          </span>
-        </CardFooter>
-      </Card>
-    </div>
+    </AuthLayout>
   );
 }

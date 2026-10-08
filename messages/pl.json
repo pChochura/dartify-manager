@@ -92,7 +92,12 @@
     "resetPasswordTitle": "Zresetuj hasło",
     "resetPasswordSubtitle": "Wpisz zarejestrowany e-mail, a wyślemy Ci link do ustawienia nowego hasła",
     "sendRecoveryLink": "Wyślij link resetujący",
-    "sending": "Wysyłanie linku..."
+    "sending": "Wysyłanie linku...",
+    "newPasswordTitle": "Ustaw nowe hasło",
+    "newPasswordSubtitle": "Wybierz nowe hasło, aby zabezpieczyć konto organizatora.",
+    "passwordMinLength": "Hasło musi mieć co najmniej 8 znaków.",
+    "saveNewPassword": "Zapisz hasło",
+    "savingPassword": "Zapisywanie hasła..."
   },
   "Dashboard": {
     "welcome": "Witaj",
@@ -395,6 +400,11 @@
   },
   "PlayerJoin": {
     "pageTitle": "Zapisy do Turnieju",
+    "availableTournaments": "Dostępne turnieje",
+    "noActiveLobbiesTitle": "Brak aktywnych zapisów",
+    "noActiveLobbiesDescription": "Poproś organizatora o kod QR lub adres turnieju, aby dołączyć.",
+    "slugPlaceholderExample": "np. pub-championship-4",
+    "formatDoubleOut": "{mode} Double Out",
     "welcome": "Witaj w turnieju",
     "pubTournament": "Pubowy Turniej Darta",
     "nicknameLabel": "Wpisz swój Nick / Imię",

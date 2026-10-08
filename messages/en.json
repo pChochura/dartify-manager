@@ -92,7 +92,12 @@
     "resetPasswordTitle": "Reset Password",
     "resetPasswordSubtitle": "Enter your registered email and we'll send you a recovery link",
     "sendRecoveryLink": "Send Recovery Link",
-    "sending": "Sending link..."
+    "sending": "Sending link...",
+    "newPasswordTitle": "Set a new password",
+    "newPasswordSubtitle": "Choose a new password to secure your organizer account.",
+    "passwordMinLength": "Password must be at least 8 characters long.",
+    "saveNewPassword": "Save password",
+    "savingPassword": "Saving password..."
   },
   "Dashboard": {
     "welcome": "Welcome",
@@ -395,6 +400,11 @@
   },
   "PlayerJoin": {
     "pageTitle": "Tournament Check-In",
+    "availableTournaments": "Available tournaments",
+    "noActiveLobbiesTitle": "No active registration lobbies",
+    "noActiveLobbiesDescription": "Ask your tournament director for the QR code or URL slug to check in.",
+    "slugPlaceholderExample": "e.g. pub-championship-4",
+    "formatDoubleOut": "{mode} Double Out",
     "welcome": "Welcome to",
     "pubTournament": "Pub Dart Tournament",
     "nicknameLabel": "Enter your Nickname / Name",
