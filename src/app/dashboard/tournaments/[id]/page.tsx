@@ -183,48 +183,48 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     <span>{t('overview')}</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-6 pt-0 flex flex-col gap-4">
-                  <div className={`grid grid-cols-2 ${tournament.password ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'} gap-3`}>
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5 text-primary" />
-                        {t('gameModeLabel')}
+                <CardContent className="p-6 pt-0 flex flex-col gap-6">
+                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${tournament.password ? 'xl:grid-cols-3' : 'xl:grid-cols-4'} gap-3`}>
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
+                        <Target className="size-3.5 text-primary shrink-0" />
+                        <span className="truncate">{t('gameModeLabel')}</span>
                       </span>
-                      <span className="font-bold text-sm">
+                      <span className="font-bold text-sm leading-snug">
                         {getModeLabel(tournament.game_mode)}
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-primary" />
-                        {t('bracketTypeLabel')}
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
+                        <Layers className="size-3.5 text-primary shrink-0" />
+                        <span className="truncate">{t('bracketTypeLabel')}</span>
                       </span>
-                      <span className="font-bold text-sm truncate">
+                      <span className="font-bold text-sm leading-snug">
                         {getBracketLabel(tournament.bracket_type)}
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-                        <Flame className="w-3.5 h-3.5 text-amber-500" />
-                        {t('matchLength')}
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
+                        <Flame className="size-3.5 text-amber-500 shrink-0" />
+                        <span className="truncate">{t('matchLength')}</span>
                       </span>
-                      <span className="font-bold text-sm">
+                      <span className="font-bold text-sm leading-snug">
                         {t('firstToLegs', { count: tournament.legs_to_win })}
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
                         {tournament.is_private ? (
-                          <Lock className="w-3.5 h-3.5 text-amber-400" />
+                          <Lock className="size-3.5 text-amber-400 shrink-0" />
                         ) : (
-                          <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                          <Globe className="size-3.5 text-emerald-400 shrink-0" />
                         )}
-                        {t('visibilityLabel')}
+                        <span className="truncate">{t('visibilityLabel')}</span>
                       </span>
-                      <span className="font-bold text-sm truncate">
+                      <span className="font-bold text-sm leading-snug">
                         {tournament.is_private ? t('visibilityPrivate') : t('visibilityPublic')}
                       </span>
                     </div>
@@ -232,9 +232,10 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     {tournament.password && (
                       <TournamentPasswordTile
                         password={tournament.password}
-                        label={t('passwordLabel')}
+                        label={t('tournamentPassword')}
                         copyLabel={t('copyPassword')}
                         copiedLabel={t('passwordCopied')}
+                        className="sm:col-span-2 xl:col-span-2"
                       />
                     )}
                   </div>

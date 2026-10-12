@@ -9,6 +9,7 @@ interface TournamentPasswordTileProps {
   label: string;
   copyLabel: string;
   copiedLabel: string;
+  className?: string;
 }
 
 export function TournamentPasswordTile({
@@ -16,6 +17,7 @@ export function TournamentPasswordTile({
   label,
   copyLabel,
   copiedLabel,
+  className,
 }: TournamentPasswordTileProps) {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -31,21 +33,27 @@ export function TournamentPasswordTile({
   };
 
   return (
-    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-2">
-      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
-        <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-        {label}
-      </span>
-      <div className="flex items-center justify-between gap-1">
-        <span className="font-mono font-bold text-sm text-foreground tracking-wider select-all">
+    <div
+      className={`p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px] transition-colors hover:border-border/80 ${
+        className ?? ''
+      }`}
+    >
+      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium min-w-0">
+        <KeyRound className="size-3.5 text-amber-400 shrink-0" />
+        <span className="truncate">{label}</span>
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono font-bold text-sm text-foreground tracking-wider select-all truncate">
           {revealed ? password : '••••••••'}
         </span>
-        <div className="flex items-center gap-1">
+
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+            className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
             onClick={() => setRevealed(!revealed)}
             aria-label={revealed ? 'Hide' : 'Reveal'}
           >
@@ -55,7 +63,7 @@ export function TournamentPasswordTile({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
+            className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
             onClick={handleCopy}
             title={copied ? copiedLabel : copyLabel}
             aria-label={copyLabel}
