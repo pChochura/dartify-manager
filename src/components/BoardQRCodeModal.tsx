@@ -23,6 +23,7 @@ import {
   Target,
   Wifi,
 } from 'lucide-react';
+import { downloadBoardSticker } from '@/lib/browser/board-sticker';
 import { regenerateBoardPinAction } from '@/app/match/actions';
 import type { BoardRow } from '@/types/rows';
 
@@ -98,118 +99,22 @@ export function BoardQRCodeModal({
   };
 
   const handleDownloadSticker = () => {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // High resolution canvas for sticker / poster (A5 / table tent ratio)
-    canvas.width = 1200;
-    canvas.height = 1500;
-
-    // Background: Clean white
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Decorative top header bar with gradient
-    const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
-    gradient.addColorStop(0, '#e11d48');
-    gradient.addColorStop(1, '#f59e0b');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, 36);
-
-    // Header Logo & Branding
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 50px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(t('stickerTitle'), canvas.width / 2, 130);
-
-    ctx.fillStyle = '#64748b';
-    ctx.font = '600 26px system-ui, sans-serif';
-    ctx.fillText(tournamentName, canvas.width / 2, 180);
-
-    // Large Board Badge Container
-    ctx.fillStyle = '#f8fafc';
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.roundRect(150, 220, 900, 100, [24]);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#e11d48';
-    ctx.font = '900 52px system-ui, sans-serif';
-    ctx.fillText(t('stickerBoard', { number: board.board_number }), canvas.width / 2, 290);
-
-    // Render QR Code from SVG
-    const svgElement = qrRef.current?.querySelector('svg');
-    if (svgElement) {
-      const svgString = new XMLSerializer().serializeToString(svgElement);
-      const img = new Image();
-      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-      const URL = window.URL || window.webkitURL || window;
-      const blobURL = URL.createObjectURL(svgBlob);
-
-      img.onload = () => {
-        const qrSize = 580;
-        const qrX = (canvas.width - qrSize) / 2;
-        const qrY = 360;
-
-        // Rounded white box around QR with border
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(qrX - 25, qrY - 25, qrSize + 50, qrSize + 50, [32]);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.drawImage(img, qrX, qrY, qrSize, qrSize);
-        URL.revokeObjectURL(blobURL);
-
-        // Instructions text
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 36px system-ui, sans-serif';
-        ctx.fillText(t('stickerInstruction1'), canvas.width / 2, 1040);
-
-        ctx.fillStyle = '#475569';
-        ctx.font = '500 28px system-ui, sans-serif';
-        ctx.fillText(t('stickerInstruction2'), canvas.width / 2, 1100);
-
-        // Highlight PIN Card
-        const pinBoxW = 600;
-        const pinBoxH = 140;
-        const pinBoxX = (canvas.width - pinBoxW) / 2;
-        const pinBoxY = 1150;
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.roundRect(pinBoxX, pinBoxY, pinBoxW, pinBoxH, [24]);
-        ctx.fill();
-
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = 'bold 24px system-ui, monospace';
-        ctx.fillText(t('stickerPinHeader'), canvas.width / 2, pinBoxY + 45);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 68px system-ui, monospace';
-        ctx.fillText(currentPin, canvas.width / 2, pinBoxY + 115);
-
-        // Footer URL
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '24px system-ui, monospace';
-        ctx.fillText(boardUrl, canvas.width / 2, 1420);
-
-        // Trigger download
-        const pngUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = pngUrl;
-        link.download = `board-${board.board_number}-sticker.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      };
-      img.src = blobURL;
-    }
+    const qrSvg = qrRef.current?.querySelector('svg');
+    if (!qrSvg) return;
+    downloadBoardSticker({
+      boardNumber: board.board_number,
+      pin: currentPin,
+      url: boardUrl,
+      qrSvg,
+      labels: {
+        title: t('stickerTitle'),
+        tournamentName,
+        boardLabel: t('stickerBoard', { number: board.board_number }),
+        instruction1: t('stickerInstruction1'),
+        instruction2: t('stickerInstruction2'),
+        pinHeader: t('stickerPinHeader'),
+      },
+    });
   };
 
   return (
