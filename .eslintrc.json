@@ -1,3 +1,53 @@
 {
-  "extends": ["next/core-web-vitals", "next/typescript"]
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/application/*", "@/infrastructure/*", "@/features/*", "@/components/*", "@/app/*", "@/lib/supabase/*", "next/*", "react", "react-dom", "@supabase/*"],
+                "message": "The domain layer must stay pure: no framework, UI, or infrastructure imports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/application/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infrastructure/*", "@/features/*", "@/components/*", "@/app/*", "@/lib/supabase/*", "next/*", "react", "react-dom", "@supabase/*"],
+                "message": "Use-cases depend on domain and ports only."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/infrastructure/*", "@/lib/supabase/server"],
+                "message": "UI must not import infrastructure or server clients; use hooks or server actions."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

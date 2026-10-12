@@ -3,29 +3,29 @@ import { Database } from '@/types/database';
 import {
   evaluateMatchCandidates,
   dispatchIdleStations,
-} from '@/lib/tournament/allocator';
+} from '@/domain/tournament/allocator';
 import { StationBoard, TournamentMatchNode } from '@/types/local-hub';
-import { buildTournamentPhaseMatches } from '@/lib/tournament/phase-engine';
+import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
 import {
   calculateBracketDimensions,
   getBracketSeedOrder,
   getStartingScore,
   type BracketDimensions,
-} from '@/lib/tournament/bracket-utils';
+} from '@/domain/tournament/bracket-utils';
 import {
   createDefaultTournamentPhases,
   parseTournamentPhases,
   recommendGroupCount,
   serializeTournamentPhases,
   type TournamentPhaseFormat,
-} from '@/lib/tournament/phases';
+} from '@/domain/tournament/phases';
 
 export type PlayerRow = Database['public']['Tables']['players']['Row'];
 export type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 export type BoardRow = Database['public']['Tables']['boards']['Row'];
 export type MatchRow = Database['public']['Tables']['matches']['Row'];
 export type MatchInsert = Database['public']['Tables']['matches']['Insert'];
-export { calculateBracketDimensions, getBracketSeedOrder, getStartingScore } from '@/lib/tournament/bracket-utils';
+export { calculateBracketDimensions, getBracketSeedOrder, getStartingScore } from '@/domain/tournament/bracket-utils';
 
 export interface GenerateBracketOptions {
   shuffleSeeds?: boolean;
@@ -992,7 +992,7 @@ async function advanceTournamentPhaseIfComplete(
       .select('*')
       .eq('tournament_id', tournamentId);
     if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
-    const { rankGroupPlayers } = await import('@/lib/tournament/phase-engine');
+    const { rankGroupPlayers } = await import('@/domain/tournament/phase-engine');
     const priorPhase = phases[currentPhaseIndex];
     const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
     qualifiers = rankGroupPlayers(currentPhaseMatches, players, groupCount, priorPhase.qualifiersPerGroup);

@@ -3,8 +3,8 @@ import {
   calculateBracketDimensions,
   getBracketSeedOrder,
   getStartingScore,
-} from '@/lib/tournament/bracket-utils';
-import type { TournamentPhase } from '@/lib/tournament/phases';
+} from '@/domain/tournament/bracket-utils';
+import type { TournamentPhase } from '@/domain/tournament/phases';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type PlayerRow = Database['public']['Tables']['players']['Row'];

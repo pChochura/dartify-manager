@@ -12,7 +12,7 @@ import {
   finalizeMatchScorerAction,
   ThrowRow,
 } from '@/app/match/actions';
-import { getCheckoutGuide, validateDartThrow } from '@/lib/tournament/checkouts';
+import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import {

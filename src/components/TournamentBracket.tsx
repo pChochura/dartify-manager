@@ -14,8 +14,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Database } from '@/types/database';
 import { ManageMatchModal } from '@/components/ManageMatchModal';
-import type { TournamentPhase } from '@/lib/tournament/phases';
-import { getGroupStandings } from '@/lib/tournament/phase-engine';
+import type { TournamentPhase } from '@/domain/tournament/phases';
+import { getGroupStandings } from '@/domain/tournament/phase-engine';
 
 type BoardRow = Database['public']['Tables']['boards']['Row'];
 type MatchRow = Database['public']['Tables']['matches']['Row'];

@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { generateTournamentSlug } from '@/lib/slug';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { serializeTournamentPhases, validateTournamentPhases } from '@/lib/tournament/phases';
+import { serializeTournamentPhases, validateTournamentPhases } from '@/domain/tournament/phases';
 
 export interface CreateTournamentResult {
   error?: string;

@@ -19,7 +19,7 @@ import {
   Trophy
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { createDefaultTournamentPhases, parseTournamentPhases } from '@/lib/tournament/phases';
+import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 
 type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
 type PlayerRow = Database['public']['Tables']['players']['Row'];

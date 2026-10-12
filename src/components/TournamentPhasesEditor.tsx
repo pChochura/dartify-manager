@@ -10,7 +10,7 @@ import {
   recommendGroupCount,
   type TournamentPhase,
   type TournamentPhaseFormat,
-} from '@/lib/tournament/phases';
+} from '@/domain/tournament/phases';
 
 interface TournamentPhasesEditorProps {
   phases: TournamentPhase[];

@@ -3,7 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { Database } from '@/types/database';
 import { getStartingScore, completeMatchAndAdvance } from '@/lib/tournament/engine';
-import { validateDartThrow } from '@/lib/tournament/checkouts';
+import { validateDartThrow } from '@/domain/tournament/checkouts';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 
