@@ -26,9 +26,7 @@ import {
   Loader2, 
   Trash2
 } from 'lucide-react';
-import type { Database } from '@/types/database';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { TournamentRow } from '@/types/rows';
 
 interface EditTournamentClientProps {
   tournament: TournamentRow;

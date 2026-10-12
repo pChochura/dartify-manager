@@ -2,13 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Database } from '@/types/database';
 import { startMatchAction, type ThrowRow } from '@/app/match/actions';
 import { subscribeToStation } from '@/lib/supabase/realtime';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface Options {
   initialBoard: BoardRow;

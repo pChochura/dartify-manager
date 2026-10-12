@@ -19,9 +19,9 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import { rankGroupPlayers } from '@/domain/tournament/phase-engine';
+import type { PlayerRow } from '@/types/rows';
 
 type Db = SupabaseClient<Database>;
-type PlayerRow = Database['public']['Tables']['players']['Row'];
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
 
 export interface GenerateBracketOptions {

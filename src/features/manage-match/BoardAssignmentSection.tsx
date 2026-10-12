@@ -4,12 +4,8 @@ import { Target, Loader2, Check, Save, AlertTriangle, CheckCircle2 } from 'lucid
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { findBoardConflict, shortenNickname } from '@/domain/tournament/manage-match';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface Props {
   tModal: Translator;

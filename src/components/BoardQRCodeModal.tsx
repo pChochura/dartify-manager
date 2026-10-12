@@ -23,10 +23,8 @@ import {
   Target,
   Wifi,
 } from 'lucide-react';
-import { Database } from '@/types/database';
 import { regenerateBoardPinAction } from '@/app/match/actions';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
+import type { BoardRow } from '@/types/rows';
 
 interface BoardQRCodeModalProps {
   board: BoardRow | null;

@@ -1,7 +1,6 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { Database } from '@/types/database';
 import type { ThrowRow } from '@/app/match/actions';
 import { ActiveMatchScreen } from './ActiveMatchScreen';
 import { IdleStationScreen } from './IdleStationScreen';
@@ -9,11 +8,7 @@ import { PinLockScreen } from './PinLockScreen';
 import type { Translator } from './model';
 import { useBoardPinGate } from './useBoardPinGate';
 import { useStationLiveData } from './useStationLiveData';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface BoardPanelClientProps {
   initialBoard: BoardRow;

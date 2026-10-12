@@ -3,11 +3,8 @@
 import { AlertCircle, AlertTriangle, Delete, Loader2, Target } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Badge } from '@/components/ui/badge';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { BoardRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;

@@ -2,7 +2,6 @@
 
 import React, { useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import type { Database } from '@/types/database';
 import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
 import { BoardsView } from './BoardsView';
@@ -18,12 +17,7 @@ import { getBracketDensity } from './bracketDensity';
 import type { TvViewModel, Translator } from './model';
 import { useTournamentLiveData } from './useTournamentLiveData';
 import { useTvPresentation } from './useTvPresentation';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type AdRow = Database['public']['Tables']['ads']['Row'];
+import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface TVScoreboardClientProps {
   tournament: TournamentRow;

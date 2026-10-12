@@ -1,9 +1,6 @@
-import type { Database } from '@/types/database';
 import type { StationBoard, TournamentMatchNode } from '@/types/local-hub';
 import { dispatchIdleStations, evaluateMatchCandidates } from './allocator';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
+import type { BoardRow, MatchRow } from '@/types/rows';
 
 export interface BoardAllocation {
   boardId: string;

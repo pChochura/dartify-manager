@@ -1,10 +1,5 @@
-import type { Database } from '@/types/database';
 import type { BracketRound } from '@/domain/tournament/tv-view';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type Translator = (key: string, values?: Record<string, string | number>) => string;
 

@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { PlayerScoreCard } from '@/features/match-scorer/PlayerScoreCard';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
-import { Database } from '@/types/database';
 import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
@@ -21,11 +20,7 @@ import {
   Loader2,
   X
 } from 'lucide-react';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface MatchScorerClientProps {
   initialMatch: MatchRow;

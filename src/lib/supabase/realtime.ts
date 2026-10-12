@@ -1,9 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
-import type { Database } from '@/types/database';
 import type { ChangeEvent } from '@/domain/tournament/live-state';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type ThrowRow = Database['public']['Tables']['throws']['Row'];
+import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface MatchRealtimeHandlers {
   onMatchUpdate: (match: MatchRow) => void;
@@ -37,11 +34,6 @@ export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandler
     supabase.removeChannel(channel);
   };
 }
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type AdRow = Database['public']['Tables']['ads']['Row'];
 
 export interface TournamentRealtimeHandlers {
   onMatches: (event: ChangeEvent<MatchRow>) => void;

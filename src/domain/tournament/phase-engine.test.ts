@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Database } from '@/types/database';
 import { buildTournamentPhaseMatches } from './phase-engine';
 import { createTournamentPhase } from './phases';
 import { playerRow } from './test-fixtures';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { TournamentRow } from '@/types/rows';
 
 const tournament = { id: 't1', game_mode: '501', legs_to_win: 2 } as TournamentRow;
 const players = (n: number) => Array.from({ length: n }, (_, i) => playerRow(`p${i + 1}`, { seed_number: i + 1 }));

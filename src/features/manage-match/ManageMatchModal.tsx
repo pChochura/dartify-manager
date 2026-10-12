@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { AlertCircle } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import type { Database } from '@/types/database';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
 import { BoardAssignmentSection } from './BoardAssignmentSection';
 import { KeypadBanner, ManageMatchHeader } from './ManageMatchHeader';
@@ -11,10 +10,7 @@ import { ManageMatchFooter } from './ManageMatchFooter';
 import { ScoreSettlementSection } from './ScoreSettlementSection';
 import type { Translator } from './model';
 import { useManageMatch } from './useManageMatch';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface ManageMatchModalProps {
   tournamentId: string;

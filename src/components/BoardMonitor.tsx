@@ -14,13 +14,9 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Database } from '@/types/database';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/components/BoardQRCodeModal';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface BoardMonitorProps {
   tournamentId: string;

@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Database } from '@/types/database';
 import { applyChange } from '@/domain/tournament/live-state';
 import { subscribeToBoardsAndMatches } from '@/lib/supabase/realtime';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { BoardRow, MatchRow } from '@/types/rows';
 
 const byBoardNumber = (a: BoardRow, b: BoardRow) => a.board_number - b.board_number;
 

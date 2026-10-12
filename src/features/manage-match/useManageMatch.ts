@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Database } from '@/types/database';
 import {
   advanceMatchWinnerAction,
   reassignMatchBoardAction,
@@ -15,8 +14,7 @@ import {
   type MatchSide,
   type SettlementState,
 } from '@/domain/tournament/manage-match';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { MatchRow } from '@/types/rows';
 
 interface Options {
   tournamentId: string;

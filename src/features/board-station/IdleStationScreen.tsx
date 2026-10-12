@@ -4,12 +4,8 @@ import { Clock, Lock, Target } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { BoardRow, MatchRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;

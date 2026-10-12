@@ -1,8 +1,5 @@
-import type { Database } from '@/types/database';
 import type { TournamentPhase } from './phases';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
+import type { BoardRow, MatchRow } from '@/types/rows';
 
 const FINISHED_STATUSES = ['completed', 'walkover', 'bye', 'cancelled'];
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;

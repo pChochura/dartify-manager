@@ -1,8 +1,6 @@
-import type { Database } from '@/types/database';
 import { err, ok, type Result } from '@/lib/result';
 import { getStartingScore } from './bracket-utils';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { MatchRow } from '@/types/rows';
 
 export interface MatchResolution {
   type: 'settle' | 'reset';

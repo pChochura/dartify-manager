@@ -1,9 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import type { Match, MatchPatch, NewThrow, Throw } from '@/domain/match/types';
+import type { MatchRow, ThrowRow } from '@/types/rows';
 
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type ThrowRow = Database['public']['Tables']['throws']['Row'];
 export type Db = SupabaseClient<Database>;
 
 export function matchFromRow(row: MatchRow): Match {

@@ -3,15 +3,12 @@
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { AppFrame, AppHeader, BrandLink, PageContainer } from '@/components/AppLayout';
-import type { Database } from '@/types/database';
 import { JoinedLobbyView } from './JoinedLobbyView';
 import { LobbyDialogs } from './LobbyDialogs';
 import { RegistrationView } from './RegistrationView';
 import type { Translator } from './model';
 import { usePlayerLobby } from './usePlayerLobby';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 interface PlayerJoinClientProps {
   tournament: TournamentRow;

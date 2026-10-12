@@ -5,10 +5,8 @@ import { ArrowRight, Smartphone, Swords } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { MatchRow } from '@/types/rows';
 
 export function ManageMatchHeader({ tModal, match, isCompleted }: { tModal: Translator; match: MatchRow; isCompleted: boolean }) {
   return (

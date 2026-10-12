@@ -1,15 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Database } from '@/types/database';
 import { applyAdChange, applyChange, isMatchNewlySettled } from '@/domain/tournament/live-state';
 import { subscribeToTournament } from '@/lib/supabase/realtime';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type AdRow = Database['public']['Tables']['ads']['Row'];
+import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface TournamentSnapshot {
   tournament: TournamentRow;

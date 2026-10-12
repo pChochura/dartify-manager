@@ -2,12 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Database } from '@/types/database';
 import { subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction } from '@/app/join/actions';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface StoredPlayer {
   id: string;

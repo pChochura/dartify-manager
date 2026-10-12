@@ -1,8 +1,4 @@
-import type { Database } from '@/types/database';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 export function matchRow(overrides: Partial<MatchRow> = {}): MatchRow {
   return {

@@ -3,14 +3,9 @@
 import { Loader2, Play } from 'lucide-react';
 import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { Button } from '@/components/ui/button';
-import type { Database } from '@/types/database';
 import type { ThrowRow } from '@/app/match/actions';
 import type { Translator } from './model';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;

@@ -5,10 +5,8 @@ import { Tv, Maximize2, Minimize2, Play, Pause, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import type { TVViewMode } from './useTvPresentation';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { TournamentRow } from '@/types/rows';
 
 interface TVHeaderProps {
   t: Translator;

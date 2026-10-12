@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Database } from '@/types/database';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import {
   recordThrowAction,
@@ -10,10 +9,7 @@ import {
 } from '@/app/match/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface UseMatchScorerOptions {
   initialMatch: MatchRow;

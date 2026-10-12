@@ -23,7 +23,7 @@ ESLint (`no-restricted-imports` in `.eslintrc.json`) enforces the domain, applic
 Match scoring is the reference implementation: `domain/match/scoring.ts` → `application/match/*` → `infrastructure/supabase/match-repositories.ts` → `app/match/actions.ts` → `features/match-scorer/*`.
 
 ## Still to migrate
-All large clients have been migrated to `src/features`; `src/components` now holds shared UI and a few smaller tournament widgets that may move to features when they grow.
+All Supabase access from the UI goes through `@/lib/supabase/realtime` helpers or server actions (lint-enforced). Row types live in `@/types/rows`. `src/components` still holds shared UI and a few tournament widgets (`TournamentBracket`, `BoardMonitor`, `TournamentStatusControls`, QR components) whose data/behaviour already lives in hooks under `src/features`; they may move into features when they grow.
 
 ## Commands
 `npm test` (Vitest), `npm run typecheck`, `npm run lint`.

@@ -1,6 +1,4 @@
-import type { Database } from '@/types/database';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { MatchRow } from '@/types/rows';
 
 export interface SettlementState {
   p1Legs: number;

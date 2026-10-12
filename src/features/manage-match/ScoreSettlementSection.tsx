@@ -3,11 +3,8 @@
 import { Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { MatchSide, SettlementState } from '@/domain/tournament/manage-match';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { MatchRow, PlayerRow } from '@/types/rows';
 
 interface Props {
   t: Translator;

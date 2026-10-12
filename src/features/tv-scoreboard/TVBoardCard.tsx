@@ -1,12 +1,8 @@
 'use client';
 
 import React from 'react';
-import type { Database } from '@/types/database';
 import { Target } from 'lucide-react';
-
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 /** High-legibility broadcast card showing one board and its live match. */
 interface TVBoardCardProps {

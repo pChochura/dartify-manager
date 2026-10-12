@@ -1,9 +1,6 @@
-import type { Database } from '@/types/database';
 import { TERMINAL_MATCH_STATUSES } from './bye-advancement';
 import { recommendGroupCount, type TournamentPhase } from './phases';
-
-type PlayerRow = Database['public']['Tables']['players']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
+import type { MatchRow, PlayerRow } from '@/types/rows';
 
 /** Orders players by explicit seed, falling back to registration time. */
 export function orderPlayersBySeed(players: PlayerRow[]): PlayerRow[] {

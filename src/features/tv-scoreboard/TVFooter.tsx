@@ -1,11 +1,8 @@
 'use client';
 
 import React from 'react';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
-
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type AdRow = Database['public']['Tables']['ads']['Row'];
+import type { AdRow, TournamentRow } from '@/types/rows';
 
 export function TVFooter({
   t,

@@ -5,9 +5,8 @@ import {
   getStartingScore,
 } from '@/domain/tournament/bracket-utils';
 import type { TournamentPhase } from '@/domain/tournament/phases';
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
 
 function createMatch(

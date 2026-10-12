@@ -11,14 +11,10 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Database } from '@/types/database';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
-
-type BoardRow = Database['public']['Tables']['boards']['Row'];
-type MatchRow = Database['public']['Tables']['matches']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface TournamentBracketProps {
   tournamentId: string;

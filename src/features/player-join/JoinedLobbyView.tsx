@@ -4,12 +4,10 @@ import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio } from 'lu
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import type { Database } from '@/types/database';
 import type { Translator } from './model';
 
-type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
-type PlayerRow = Database['public']['Tables']['players']['Row'];
 import type { StoredPlayer } from './usePlayerLobby';
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;
