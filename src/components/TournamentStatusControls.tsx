@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useLivePlayerCount } from '@/features/tournament-live/useLivePlayerCount';
 import { 
@@ -23,11 +22,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { 
-  startTournamentAction, 
-  resetTournamentAction, 
-  deleteTournamentAction 
-} from '@/app/dashboard/tournaments/actions';
+import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
+import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
 
 interface TournamentStatusControlsProps {
   tournamentId: string;
@@ -44,84 +40,20 @@ export function TournamentStatusControls({
 }: TournamentStatusControlsProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-
-  const [isStarting, setIsStarting] = useState(false);
-  const [showStartDialog, setShowStartDialog] = useState(false);
-  const [shuffleSeeds, setShuffleSeeds] = useState(false);
-  const [showResetDialog, setShowResetDialog] = useState(false);
-  const [isResetting, setIsResetting] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const lifecycle = useTournamentLifecycle(tournamentId);
+  const {
+    actionError, isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds,
+    isResetting, showResetDialog, setShowResetDialog, isDeleting, showDeleteDialog, setShowDeleteDialog,
+  } = lifecycle;
+  const handleStart = lifecycle.start;
+  const handleReset = lifecycle.reset;
+  const handleDelete = lifecycle.remove;
   const localPlayerCount = useLivePlayerCount(tournamentId, playerCount);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
 
-  // Bracket metrics for start dialog
-  const bracketSize = Math.max(2, Math.pow(2, Math.ceil(Math.log2(Math.max(2, localPlayerCount)))));
-  const byes = Math.max(0, bracketSize - localPlayerCount);
-  const r1Matches = Math.max(0, (localPlayerCount - byes) / 2);
-
-  // Handler to start tournament
-  const handleStart = async () => {
-    setActionError(null);
-    setIsStarting(true);
-    try {
-      const res = await startTournamentAction(tournamentId, { shuffleSeeds });
-      if (res?.error) {
-        setActionError(res.error);
-      } else {
-        setShowStartDialog(false);
-        startTransition(() => {
-          router.refresh();
-        });
-      }
-    } catch {
-      setActionError('Failed to start tournament.');
-    } finally {
-      setIsStarting(false);
-    }
-  };
-
-  // Handler to reset/cancel started tournament to open state
-  const handleReset = async () => {
-    setActionError(null);
-    setIsResetting(true);
-    try {
-      const res = await resetTournamentAction(tournamentId);
-      if (res?.error) {
-        setActionError(res.error);
-      } else {
-        setShowResetDialog(false);
-        startTransition(() => {
-          router.refresh();
-        });
-      }
-    } catch {
-      setActionError('Failed to reset tournament.');
-    } finally {
-      setIsResetting(false);
-    }
-  };
-
-  // Handler to delete tournament permanently
-  const handleDelete = async () => {
-    setActionError(null);
-    setIsDeleting(true);
-    try {
-      await deleteTournamentAction(tournamentId);
-      // deleteTournamentAction calls redirect('/dashboard')
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
-        return; // Redirect in progress
-      }
-      setActionError('Failed to delete tournament.');
-      setIsDeleting(false);
-    }
-  };
+  const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(localPlayerCount);
 
   return (
     <>
@@ -152,10 +84,7 @@ export function TournamentStatusControls({
             <Button
               type="button"
               size="default"
-              onClick={() => {
-                setActionError(null);
-                setShowStartDialog(true);
-              }}
+              onClick={lifecycle.openStartDialog}
               disabled={isStarting || localPlayerCount < 2}
               title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
               className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
@@ -172,10 +101,7 @@ export function TournamentStatusControls({
             type="button"
             variant="outline"
             size="default"
-            onClick={() => {
-              setActionError(null);
-              setShowResetDialog(true);
-            }}
+            onClick={lifecycle.openResetDialog}
             className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
@@ -189,10 +115,7 @@ export function TournamentStatusControls({
             type="button"
             variant="outline"
             size="default"
-            onClick={() => {
-              setActionError(null);
-              setShowResetDialog(true);
-            }}
+            onClick={lifecycle.openResetDialog}
             className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm"
           >
             <RotateCcw className="w-4 h-4" />
@@ -205,10 +128,7 @@ export function TournamentStatusControls({
           type="button"
           variant="ghost"
           size="icon"
-          onClick={() => {
-            setActionError(null);
-            setShowDeleteDialog(true);
-          }}
+          onClick={lifecycle.openDeleteDialog}
           title={t('deleteTournament')}
           className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
         >
