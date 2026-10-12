@@ -1,0 +1,65 @@
+import type { BoardAssignmentMatch } from '@/domain/tournament/board-reassignment';
+import type { TournamentSettings } from '@/domain/tournament/settings';
+import type { Result } from '@/lib/result';
+import type { Database } from '@/types/database';
+
+export type PlayerRecord = Database['public']['Tables']['players']['Row'];
+
+export interface OwnedTournament {
+  id: string;
+  status: string;
+  maxPlayers: number;
+}
+
+export interface NewTournament extends TournamentSettings {
+  organizerId: string;
+  slug: string;
+}
+
+export interface TournamentRepository {
+  slugExists(slug: string): Promise<boolean>;
+  create(input: NewTournament): Promise<Result<{ id: string }>>;
+  findOwned(tournamentId: string, ownerId: string): Promise<OwnedTournament | null>;
+  updateSettings(tournamentId: string, ownerId: string, settings: TournamentSettings): Promise<Result<true>>;
+  reopen(tournamentId: string, ownerId: string): Promise<Result<true>>;
+  delete(tournamentId: string, ownerId: string): Promise<Result<true>>;
+}
+
+export interface BoardRepository {
+  create(tournamentId: string, boardNumbers: number[]): Promise<Result<true>>;
+  count(tournamentId: string): Promise<number>;
+  removeAbove(tournamentId: string, boardNumber: number): Promise<void>;
+  resetAllToIdle(tournamentId: string): Promise<void>;
+  setIdle(boardId: string): Promise<void>;
+  activate(boardId: string, matchId: string): Promise<void>;
+}
+
+export interface PlayerRepository {
+  count(tournamentId: string): Promise<number>;
+  nicknames(tournamentId: string): Promise<string[]>;
+  insert(tournamentId: string, nickname: string, seedNumber: number): Promise<Result<PlayerRecord>>;
+  insertMany(tournamentId: string, records: { nickname: string; seedNumber: number }[]): Promise<Result<true>>;
+  delete(tournamentId: string, playerId: string): Promise<Result<true>>;
+}
+
+export interface MatchAdminRepository {
+  findInTournament(tournamentId: string, matchId: string): Promise<BoardAssignmentMatch | null>;
+  findOnBoard(tournamentId: string, boardId: string): Promise<BoardAssignmentMatch[]>;
+  unassignBoard(matchId: string, now: string): Promise<void>;
+  assignBoard(matchId: string, boardId: string, startedAt: string, now: string): Promise<void>;
+  deleteAll(tournamentId: string): Promise<void>;
+}
+
+export interface BoardDistributor {
+  assignQueuedMatches(tournamentId: string): Promise<void>;
+}
+
+export interface TournamentDeps {
+  tournaments: TournamentRepository;
+  boards: BoardRepository;
+  players: PlayerRepository;
+  matches: MatchAdminRepository;
+  distributor: BoardDistributor;
+  clock: { now(): string };
+  random: () => number;
+}

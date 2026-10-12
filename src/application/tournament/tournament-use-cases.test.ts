@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { err, ok } from '@/lib/result';
+import { createTournamentPhase, serializeTournamentPhases } from '@/domain/tournament/phases';
+import type { TournamentDeps } from './ports';
+import {
+  addPlayer,
+  createTournament,
+  deleteTournament,
+  reassignMatchBoard,
+  removePlayer,
+  resetTournament,
+  updateTournament,
+} from './tournament-use-cases';
+
+const phasesJson = JSON.stringify(serializeTournamentPhases([createTournamentPhase('single_elimination', 16, 0)]));
+const input = { name: 'Friday Open', boardsCount: 3, maxPlayers: 8, legsToWin: 2, phasesJson };
+
+function createFakes(options: { status?: string; owned?: boolean; slugTaken?: boolean; players?: string[] } = {}) {
+  const calls: string[] = [];
+  const log = (entry: string): void => {
+    calls.push(entry);
+  };
+  const players = [...(options.players ?? [])];
+
+  const deps: TournamentDeps = {
+    tournaments: {
+      slugExists: async () => !!options.slugTaken,
+      create: async (t) => (log(`create:${t.slug}`), ok({ id: 't1' })),
+      findOwned: async () => (options.owned === false ? null : { id: 't1', status: options.status ?? 'open', maxPlayers: 8 }),
+      updateSettings: async () => (log('updateSettings'), ok(true as const)),
+      reopen: async () => (log('reopen'), ok(true as const)),
+      delete: async () => (log('delete'), ok(true as const)),
+    },
+    boards: {
+      create: async (_t, numbers) => (log(`boards.create:${numbers.join(',')}`), ok(true as const)),
+      count: async () => 5,
+      removeAbove: async (_t, n) => log(`boards.removeAbove:${n}`),
+      resetAllToIdle: async () => log('boards.reset'),
+      setIdle: async (id) => log(`boards.idle:${id}`),
+      activate: async (id, m) => log(`boards.activate:${id}:${m}`),
+    },
+    players: {
+      count: async () => players.length,
+      nicknames: async () => players,
+      insert: async (_t, nickname, seed) => (log(`player:${nickname}:${seed}`), ok({ id: 'p', nickname } as never)),
+      insertMany: async () => ok(true as const),
+      delete: async () => (log('player.delete'), ok(true as const)),
+    },
+    matches: {
+      findInTournament: async (_t, id) => (id === 'm1' ? { id: 'm1', boardId: 'old', startedAt: null } : null),
+      findOnBoard: async () => [{ id: 'other', boardId: 'new', startedAt: null }],
+      unassignBoard: async (id) => log(`unassign:${id}`),
+      assignBoard: async (id, board) => log(`assign:${id}:${board}`),
+      deleteAll: async () => log('matches.deleteAll'),
+    },
+    distributor: { assignQueuedMatches: async () => log('distribute') },
+    clock: { now: () => '2026-01-01T00:00:00Z' },
+    random: () => 0.5,
+  };
+  return { deps, calls };
+}
+
+describe('tournament use-cases', () => {
+  it('creates a tournament with its boards and a unique slug', async () => {
+    const { deps, calls } = createFakes({ slugTaken: true });
+    const result = await createTournament(deps, 'u1', input);
+    expect(result.ok).toBe(true);
+    expect(calls[0]).toMatch(/^create:friday-open.*-i$/);
+    expect(calls[1]).toBe('boards.create:1,2,3');
+  });
+
+  it('rejects invalid settings before touching storage', async () => {
+    const { deps, calls } = createFakes();
+    expect((await createTournament(deps, 'u1', { ...input, name: 'x' })).ok).toBe(false);
+    expect(calls).toEqual([]);
+  });
+
+  it('updates settings and syncs boards only while open', async () => {
+    const { deps, calls } = createFakes();
+    expect((await updateTournament(deps, 'u1', 't1', input)).ok).toBe(true);
+    expect(calls).toEqual(['updateSettings', 'boards.removeAbove:3']);
+
+    const started = createFakes({ status: 'in_progress' });
+    expect((await updateTournament(started.deps, 'u1', 't1', input)).ok).toBe(false);
+  });
+
+  it('denies everything to non-owners', async () => {
+    const { deps, calls } = createFakes({ owned: false });
+    const results = await Promise.all([
+      resetTournament(deps, 'u2', 't1'),
+      deleteTournament(deps, 'u2', 't1'),
+      addPlayer(deps, 'u2', 't1', 'Ann'),
+      removePlayer(deps, 'u2', 't1', 'p1'),
+      reassignMatchBoard(deps, 'u2', 't1', 'm1', null),
+    ]);
+    expect(results.every((r) => !r.ok && r.error.code === 'unauthorized')).toBe(true);
+    expect(calls).toEqual([]);
+  });
+
+  it('resets a tournament', async () => {
+    const { deps, calls } = createFakes({ status: 'in_progress' });
+    await resetTournament(deps, 'u1', 't1');
+    expect(calls).toEqual(['reopen', 'matches.deleteAll', 'boards.reset']);
+  });
+
+  it('adds players with the next seed and refuses removal once started', async () => {
+    const { deps, calls } = createFakes({ players: ['a1', 'b1'] });
+    expect((await addPlayer(deps, 'u1', 't1', ' Cy ')).ok).toBe(true);
+    expect(calls).toEqual(['player:Cy:3']);
+
+    const started = createFakes({ status: 'in_progress' });
+    expect((await removePlayer(started.deps, 'u1', 't1', 'p1')).ok).toBe(false);
+  });
+
+  it('reassigns a match to a new board and redistributes the freed one', async () => {
+    const { deps, calls } = createFakes();
+    const result = await reassignMatchBoard(deps, 'u1', 't1', 'm1', 'new');
+    expect(result).toEqual(ok(true));
+    expect(calls).toEqual(['unassign:other', 'boards.idle:old', 'assign:m1:new', 'boards.activate:new:m1', 'distribute']);
+  });
+
+  it('reports unknown matches', async () => {
+    const { deps } = createFakes();
+    expect(await reassignMatchBoard(deps, 'u1', 't1', 'nope', null)).toEqual(err('not_found', 'Match not found.'));
+  });
+});

@@ -1,0 +1,80 @@
+import { err, ok, type Result } from '@/lib/result';
+import { validateTournamentPhases, type TournamentPhase } from './phases';
+
+export interface TournamentSettingsInput {
+  name?: string | null;
+  gameMode?: string | null;
+  boardsCount?: string | number | null;
+  maxPlayers?: string | number | null;
+  legsToWin?: string | number | null;
+  phasesJson?: string | null;
+}
+
+export interface TournamentSettings {
+  name: string;
+  gameMode: string;
+  boardsCount: number;
+  maxPlayers: number;
+  legsToWin: number;
+  phases: TournamentPhase[];
+}
+
+const toInt = (value: string | number | null | undefined, fallback: number) => {
+  if (typeof value === 'number') return Math.trunc(value);
+  return parseInt(value || String(fallback), 10);
+};
+
+const outOfRange = (value: number, min: number, max: number) => isNaN(value) || value < min || value > max;
+
+export function parsePhasesJson(json: string | null | undefined, maxPlayers: number): TournamentPhase[] | null {
+  if (typeof json !== 'string') return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return null;
+  }
+
+  const phases = validateTournamentPhases(parsed);
+  if (!phases) return null;
+
+  const hasInvalidGrouping = phases.some(
+    (phase) =>
+      (phase.format === 'groups' || phase.format === 'round_robin') &&
+      (phase.groupCount > Math.floor(maxPlayers / 2) ||
+        phase.qualifiersPerGroup > Math.floor(maxPlayers / phase.groupCount))
+  );
+  return hasInvalidGrouping ? null : phases;
+}
+
+export function validateTournamentSettings(input: TournamentSettingsInput): Result<TournamentSettings> {
+  const name = input.name?.trim();
+  const gameMode = input.gameMode || '501';
+  const boardsCount = toInt(input.boardsCount, 2);
+  const maxPlayers = toInt(input.maxPlayers, 16);
+  const legsToWin = toInt(input.legsToWin, 2);
+
+  if (!name || name.length < 3) return err('invalid_input', 'Tournament name must be at least 3 characters long.');
+  if (outOfRange(boardsCount, 1, 32)) return err('invalid_input', 'Number of boards must be between 1 and 32.');
+  if (outOfRange(maxPlayers, 2, 128)) return err('invalid_input', 'Max players must be between 2 and 128.');
+  if (outOfRange(legsToWin, 1, 10)) return err('invalid_input', 'Legs to win must be between 1 and 10.');
+
+  const phases = parsePhasesJson(input.phasesJson, maxPlayers);
+  if (!phases) {
+    return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
+  }
+
+  return ok({ name, gameMode, boardsCount, maxPlayers, legsToWin, phases });
+}
+
+/** Describes how the number of boards has to change to reach the desired count. */
+export function planBoardCountChange(currentCount: number, desiredCount: number) {
+  if (desiredCount > currentCount) {
+    return { action: 'add' as const, boardNumbers: Array.from({ length: desiredCount - currentCount }, (_, i) => currentCount + i + 1) };
+  }
+  if (desiredCount < currentCount) {
+    return { action: 'remove' as const, keepUpTo: desiredCount };
+  }
+  return { action: 'none' as const };
+}

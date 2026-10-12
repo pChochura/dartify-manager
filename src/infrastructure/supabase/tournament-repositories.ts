@@ -1,0 +1,245 @@
+import type {
+  BoardDistributor,
+  BoardRepository,
+  MatchAdminRepository,
+  PlayerRepository,
+  TournamentDeps,
+  TournamentRepository,
+} from '@/application/tournament/ports';
+import { err, ok } from '@/lib/result';
+import { serializeTournamentPhases } from '@/domain/tournament/phases';
+import type { Db } from './match-mappers';
+import { assignIdleBoardsToQueuedMatches } from './tournament-engine';
+
+const UNIQUE_VIOLATION = '23505';
+
+const generatePin = () => String(Math.floor(1000 + Math.random() * 9000));
+
+export function createTournamentRepository(db: Db): TournamentRepository {
+  return {
+    async slugExists(slug) {
+      const { data } = await db.from('tournaments').select('id').eq('public_slug', slug).maybeSingle();
+      return !!data;
+    },
+
+    async create(input) {
+      const { data, error } = await db
+        .from('tournaments')
+        .insert({
+          organizer_id: input.organizerId,
+          name: input.name,
+          public_slug: input.slug,
+          game_mode: input.gameMode,
+          bracket_type: input.phases[0].format,
+          boards_count: input.boardsCount,
+          max_players: input.maxPlayers,
+          legs_to_win: input.legsToWin,
+          phases: serializeTournamentPhases(input.phases),
+          status: 'open',
+        })
+        .select()
+        .single();
+      if (error || !data) {
+        console.error('Error creating tournament:', error);
+        return err('unexpected', error?.message || 'Failed to create tournament. Please try again.');
+      }
+      return ok({ id: data.id });
+    },
+
+    async findOwned(tournamentId, ownerId) {
+      const { data } = await db
+        .from('tournaments')
+        .select('id, status, max_players')
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId)
+        .single();
+      return data ? { id: data.id, status: data.status, maxPlayers: data.max_players } : null;
+    },
+
+    async updateSettings(tournamentId, ownerId, settings) {
+      const { error } = await db
+        .from('tournaments')
+        .update({
+          name: settings.name,
+          game_mode: settings.gameMode,
+          bracket_type: settings.phases[0].format,
+          boards_count: settings.boardsCount,
+          max_players: settings.maxPlayers,
+          legs_to_win: settings.legsToWin,
+          phases: serializeTournamentPhases(settings.phases),
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+      if (error) {
+        console.error('Error updating tournament:', error);
+        return err('unexpected', error.message);
+      }
+      return ok(true as const);
+    },
+
+    async reopen(tournamentId, ownerId) {
+      const { error } = await db
+        .from('tournaments')
+        .update({ status: 'open', updated_at: new Date().toISOString() })
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async delete(tournamentId, ownerId) {
+      // Cascades to players, boards, matches and ads.
+      const { error } = await db.from('tournaments').delete().eq('id', tournamentId).eq('organizer_id', ownerId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+  };
+}
+
+export function createBoardRepository(db: Db): BoardRepository {
+  return {
+    async create(tournamentId, boardNumbers) {
+      const { error } = await db.from('boards').insert(
+        boardNumbers.map((boardNumber) => ({
+          tournament_id: tournamentId,
+          board_number: boardNumber,
+          status: 'idle',
+          pin: generatePin(),
+        }))
+      );
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async count(tournamentId) {
+      const { count } = await db.from('boards').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId);
+      return count || 0;
+    },
+
+    async removeAbove(tournamentId, boardNumber) {
+      await db.from('boards').delete().eq('tournament_id', tournamentId).gt('board_number', boardNumber);
+    },
+
+    async resetAllToIdle(tournamentId) {
+      await db
+        .from('boards')
+        .update({ status: 'idle', current_match_id: null, updated_at: new Date().toISOString() })
+        .eq('tournament_id', tournamentId);
+    },
+
+    async setIdle(boardId) {
+      await db
+        .from('boards')
+        .update({ status: 'idle', current_match_id: null, updated_at: new Date().toISOString() })
+        .eq('id', boardId);
+    },
+
+    async activate(boardId, matchId) {
+      await db
+        .from('boards')
+        .update({ status: 'active', current_match_id: matchId, updated_at: new Date().toISOString() })
+        .eq('id', boardId);
+    },
+  };
+}
+
+export function createPlayerRepository(db: Db): PlayerRepository {
+  return {
+    async count(tournamentId) {
+      const { count } = await db.from('players').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId);
+      return count || 0;
+    },
+
+    async nicknames(tournamentId) {
+      const { data } = await db.from('players').select('nickname').eq('tournament_id', tournamentId);
+      return (data || []).map((p) => p.nickname);
+    },
+
+    async insert(tournamentId, nickname, seedNumber) {
+      const { data, error } = await db
+        .from('players')
+        .insert({ tournament_id: tournamentId, nickname, checked_in: true, seed_number: seedNumber })
+        .select()
+        .single();
+      if (error || !data) {
+        if (error?.code === UNIQUE_VIOLATION) {
+          return err('invalid_input', `Player with nickname "${nickname}" is already registered in this tournament.`);
+        }
+        return err('unexpected', error?.message || 'Failed to add player.');
+      }
+      return ok(data);
+    },
+
+    async insertMany(tournamentId, records) {
+      const { error } = await db.from('players').insert(
+        records.map((r) => ({ tournament_id: tournamentId, nickname: r.nickname, checked_in: true, seed_number: r.seedNumber }))
+      );
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async delete(tournamentId, playerId) {
+      const { error } = await db.from('players').delete().eq('id', playerId).eq('tournament_id', tournamentId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+  };
+}
+
+export function createMatchAdminRepository(db: Db): MatchAdminRepository {
+  const toAssignment = (row: { id: string; board_id: string | null; started_at: string | null }) => ({
+    id: row.id,
+    boardId: row.board_id,
+    startedAt: row.started_at,
+  });
+
+  return {
+    async findInTournament(tournamentId, matchId) {
+      const { data } = await db
+        .from('matches')
+        .select('id, board_id, started_at')
+        .eq('id', matchId)
+        .eq('tournament_id', tournamentId)
+        .single();
+      return data ? toAssignment(data) : null;
+    },
+
+    async findOnBoard(tournamentId, boardId) {
+      const { data } = await db
+        .from('matches')
+        .select('id, board_id, started_at')
+        .eq('tournament_id', tournamentId)
+        .eq('board_id', boardId);
+      return (data || []).map(toAssignment);
+    },
+
+    async unassignBoard(matchId, now) {
+      await db.from('matches').update({ board_id: null, status: 'pending', updated_at: now }).eq('id', matchId);
+    },
+
+    async assignBoard(matchId, boardId, startedAt, now) {
+      await db
+        .from('matches')
+        .update({ board_id: boardId, status: 'in_progress', started_at: startedAt, updated_at: now })
+        .eq('id', matchId);
+    },
+
+    async deleteAll(tournamentId) {
+      await db.from('matches').delete().eq('tournament_id', tournamentId);
+    },
+  };
+}
+
+export function createTournamentDeps(db: Db): TournamentDeps {
+  const distributor: BoardDistributor = {
+    async assignQueuedMatches(tournamentId) {
+      await assignIdleBoardsToQueuedMatches(db, tournamentId);
+    },
+  };
+
+  return {
+    tournaments: createTournamentRepository(db),
+    boards: createBoardRepository(db),
+    players: createPlayerRepository(db),
+    matches: createMatchAdminRepository(db),
+    distributor,
+    clock: { now: () => new Date().toISOString() },
+    random: Math.random,
+  };
+}

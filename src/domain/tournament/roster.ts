@@ -1,0 +1,60 @@
+import { err, ok, type Result } from '@/lib/result';
+
+export interface RosterLimits {
+  status: string;
+  maxPlayers: number;
+}
+
+export function validateNickname(nickname: string): Result<string> {
+  const trimmed = nickname.trim();
+  if (trimmed.length < 2) return err('invalid_input', 'Nickname must be at least 2 characters long.');
+  if (trimmed.length > 30) return err('invalid_input', 'Nickname cannot exceed 30 characters.');
+  return ok(trimmed);
+}
+
+export function planAddPlayer(limits: RosterLimits, currentCount: number): Result<{ seedNumber: number }> {
+  if (limits.status !== 'open') return err('invalid_state', 'Cannot add players to a tournament that is not open.');
+  if (currentCount >= limits.maxPlayers) {
+    return err('invalid_state', `Player capacity (${limits.maxPlayers}) has been reached.`);
+  }
+  return ok({ seedNumber: currentCount + 1 });
+}
+
+/** Splits free-form text into unique (case-insensitive) nicknames of at least two characters. */
+export function parseNicknameList(rawText: string): string[] {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const name of rawText.split(/[\n,;]+/).map((n) => n.trim()).filter((n) => n.length >= 2)) {
+    const key = name.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      unique.push(name);
+    }
+  }
+  return unique;
+}
+
+export function planBulkAddPlayers(
+  limits: RosterLimits,
+  names: string[],
+  existingNicknames: string[]
+): Result<{ records: { nickname: string; seedNumber: number }[] }> {
+  if (limits.status !== 'open') return err('invalid_state', 'Cannot add players to a tournament that is not open.');
+
+  const existingCount = existingNicknames.length;
+  if (existingCount + names.length > limits.maxPlayers) {
+    const availableSlots = limits.maxPlayers - existingCount;
+    return err(
+      'invalid_state',
+      `Cannot add ${names.length} players. Only ${availableSlots} slot(s) remaining (max ${limits.maxPlayers}).`
+    );
+  }
+
+  const taken = new Set(existingNicknames.map((n) => n.toLowerCase()));
+  const duplicates = names.filter((name) => taken.has(name.toLowerCase()));
+  if (duplicates.length > 0) {
+    return err('invalid_input', `The following nicknames are already registered: ${duplicates.join(', ')}`);
+  }
+
+  return ok({ records: names.map((nickname, index) => ({ nickname, seedNumber: existingCount + index + 1 })) });
+}

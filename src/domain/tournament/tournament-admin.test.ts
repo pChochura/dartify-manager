@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { planBoardReassignment } from './board-reassignment';
+import { parseNicknameList, planAddPlayer, planBulkAddPlayers, validateNickname } from './roster';
+import { planBoardCountChange, validateTournamentSettings } from './settings';
+import { createTournamentPhase, serializeTournamentPhases } from './phases';
+
+const phasesJson = JSON.stringify(serializeTournamentPhases([createTournamentPhase('single_elimination', 16, 0)]));
+const valid = { name: 'Friday Open', boardsCount: '4', maxPlayers: '16', legsToWin: '3', phasesJson };
+
+describe('validateTournamentSettings', () => {
+  it('accepts valid input and applies defaults', () => {
+    const result = validateTournamentSettings({ name: ' Cup ', phasesJson });
+    expect(result).toMatchObject({ ok: true, value: { name: 'Cup', gameMode: '501', boardsCount: 2, maxPlayers: 16, legsToWin: 2 } });
+  });
+
+  it.each([
+    [{ name: 'ab' }, 'at least 3 characters'],
+    [{ boardsCount: '0' }, 'boards'],
+    [{ boardsCount: '33' }, 'boards'],
+    [{ maxPlayers: '1' }, 'Max players'],
+    [{ maxPlayers: 'abc' }, 'Max players'],
+    [{ legsToWin: '11' }, 'Legs to win'],
+    [{ phasesJson: null }, 'Phase settings'],
+    [{ phasesJson: '{bad' }, 'Phase settings'],
+  ])('rejects %j', (override, message) => {
+    const result = validateTournamentSettings({ ...valid, ...override });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toContain(message);
+  });
+});
+
+describe('planBoardCountChange', () => {
+  it('adds, removes or keeps boards', () => {
+    expect(planBoardCountChange(2, 4)).toEqual({ action: 'add', boardNumbers: [3, 4] });
+    expect(planBoardCountChange(4, 2)).toEqual({ action: 'remove', keepUpTo: 2 });
+    expect(planBoardCountChange(3, 3)).toEqual({ action: 'none' });
+  });
+});
+
+describe('roster rules', () => {
+  const open = { status: 'open', maxPlayers: 4 };
+
+  it('validates nickname length', () => {
+    expect(validateNickname(' a ').ok).toBe(false);
+    expect(validateNickname('x'.repeat(31)).ok).toBe(false);
+    expect(validateNickname(' Ann ')).toEqual({ ok: true, value: 'Ann' });
+  });
+
+  it('plans adding a player within capacity of an open tournament', () => {
+    expect(planAddPlayer(open, 2)).toEqual({ ok: true, value: { seedNumber: 3 } });
+    expect(planAddPlayer(open, 4)).toMatchObject({ ok: false });
+    expect(planAddPlayer({ ...open, status: 'in_progress' }, 0)).toMatchObject({ ok: false });
+  });
+
+  it('parses nickname lists case-insensitively without duplicates', () => {
+    expect(parseNicknameList('Ann, bob;\nann\n x ,Cy')).toEqual(['Ann', 'bob', 'Cy']);
+  });
+
+  it('plans bulk adds with seeds after existing players', () => {
+    const result = planBulkAddPlayers(open, ['Cy', 'Di'], ['Ann', 'Bob']);
+    expect(result).toEqual({ ok: true, value: { records: [{ nickname: 'Cy', seedNumber: 3 }, { nickname: 'Di', seedNumber: 4 }] } });
+  });
+
+  it('rejects bulk adds over capacity or with duplicates', () => {
+    expect(planBulkAddPlayers(open, ['a1', 'b1', 'c1'], ['x1', 'y1'])).toMatchObject({ ok: false });
+    const dup = planBulkAddPlayers(open, ['ANN'], ['Ann']);
+    expect(dup.ok).toBe(false);
+    if (!dup.ok) expect(dup.error.message).toContain('ANN');
+  });
+});
+
+describe('planBoardReassignment', () => {
+  const now = '2026-01-01T00:00:00Z';
+  const match = { id: 'm1', boardId: 'old', startedAt: null };
+
+  it('unassigns a match and frees its board', () => {
+    expect(planBoardReassignment(match, null, [], now)).toEqual({
+      matchesToUnassign: ['m1'],
+      boardsToFree: ['old'],
+      assignment: null,
+      redistribute: true,
+    });
+  });
+
+  it('moves the match, bumps the occupant and frees the old board', () => {
+    const plan = planBoardReassignment(match, 'new', [{ id: 'm2', boardId: 'new', startedAt: null }], now);
+    expect(plan).toEqual({
+      matchesToUnassign: ['m2'],
+      boardsToFree: ['old'],
+      assignment: { matchId: 'm1', boardId: 'new', startedAt: now },
+      redistribute: true,
+    });
+  });
+
+  it('keeps the original start time and does not redistribute when the board is unchanged', () => {
+    const plan = planBoardReassignment({ id: 'm1', boardId: 'b', startedAt: 'earlier' }, 'b', [], now);
+    expect(plan.assignment?.startedAt).toBe('earlier');
+    expect(plan.boardsToFree).toEqual([]);
+    expect(plan.redistribute).toBe(false);
+  });
+});

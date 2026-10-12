@@ -1,0 +1,165 @@
+import { generateTournamentSlug } from '@/lib/slug';
+import { planBoardReassignment } from '@/domain/tournament/board-reassignment';
+import { planAddPlayer, planBulkAddPlayers, parseNicknameList, validateNickname } from '@/domain/tournament/roster';
+import {
+  planBoardCountChange,
+  validateTournamentSettings,
+  type TournamentSettingsInput,
+} from '@/domain/tournament/settings';
+import { err, ok, type Result } from '@/lib/result';
+import type { OwnedTournament, PlayerRecord, TournamentDeps } from './ports';
+
+const NOT_FOUND = 'Tournament not found or unauthorized.';
+
+async function requireOwned(deps: TournamentDeps, tournamentId: string, ownerId: string): Promise<Result<OwnedTournament>> {
+  const tournament = await deps.tournaments.findOwned(tournamentId, ownerId);
+  return tournament ? ok(tournament) : err('unauthorized', NOT_FOUND);
+}
+
+export async function createTournament(
+  deps: TournamentDeps,
+  ownerId: string,
+  input: TournamentSettingsInput
+): Promise<Result<{ id: string; slug: string }>> {
+  const settings = validateTournamentSettings(input);
+  if (!settings.ok) return settings;
+
+  let slug = generateTournamentSlug(settings.value.name);
+  if (await deps.tournaments.slugExists(slug)) {
+    slug = `${slug}-${deps.random().toString(36).substring(2, 6)}`;
+  }
+
+  const created = await deps.tournaments.create({ ...settings.value, organizerId: ownerId, slug });
+  if (!created.ok) return created;
+
+  // The tournament is kept even if board provisioning fails; boards can be created later.
+  const boardNumbers = Array.from({ length: settings.value.boardsCount }, (_, i) => i + 1);
+  const boards = await deps.boards.create(created.value.id, boardNumbers);
+  if (!boards.ok) console.error('Error creating tournament boards:', boards.error.message);
+
+  return ok({ id: created.value.id, slug });
+}
+
+export async function updateTournament(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  input: TournamentSettingsInput
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (tournament.value.status !== 'open') {
+    return err('invalid_state', 'Tournament settings can only be edited before starting matches.');
+  }
+
+  const settings = validateTournamentSettings(input);
+  if (!settings.ok) return settings;
+
+  const updated = await deps.tournaments.updateSettings(tournamentId, ownerId, settings.value);
+  if (!updated.ok) return updated;
+
+  const change = planBoardCountChange(await deps.boards.count(tournamentId), settings.value.boardsCount);
+  if (change.action === 'add') await deps.boards.create(tournamentId, change.boardNumbers);
+  if (change.action === 'remove') await deps.boards.removeAbove(tournamentId, change.keepUpTo);
+
+  return ok(true);
+}
+
+export async function resetTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  const reopened = await deps.tournaments.reopen(tournamentId, ownerId);
+  if (!reopened.ok) return reopened;
+
+  await deps.matches.deleteAll(tournamentId);
+  await deps.boards.resetAllToIdle(tournamentId);
+  return ok(true);
+}
+
+export async function deleteTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.tournaments.delete(tournamentId, ownerId);
+}
+
+export async function addPlayer(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  nickname: string
+): Promise<Result<PlayerRecord>> {
+  const name = validateNickname(nickname);
+  if (!name.ok) return name;
+
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  const plan = planAddPlayer(tournament.value, await deps.players.count(tournamentId));
+  if (!plan.ok) return plan;
+
+  return deps.players.insert(tournamentId, name.value, plan.value.seedNumber);
+}
+
+export async function bulkAddPlayers(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  rawText: string
+): Promise<Result<{ count: number }>> {
+  const names = parseNicknameList(rawText);
+  if (names.length === 0) return err('invalid_input', 'No valid nicknames found.');
+
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  const plan = planBulkAddPlayers(tournament.value, names, await deps.players.nicknames(tournamentId));
+  if (!plan.ok) return plan;
+
+  const inserted = await deps.players.insertMany(tournamentId, plan.value.records);
+  if (!inserted.ok) return inserted;
+  return ok({ count: plan.value.records.length });
+}
+
+export async function removePlayer(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  playerId: string
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (tournament.value.status !== 'open') {
+    return err('invalid_state', 'Cannot remove players from an ongoing or completed tournament.');
+  }
+  return deps.players.delete(tournamentId, playerId);
+}
+
+export async function reassignMatchBoard(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  matchId: string,
+  targetBoardId: string | null
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  const match = await deps.matches.findInTournament(tournamentId, matchId);
+  if (!match) return err('not_found', 'Match not found.');
+
+  const now = deps.clock.now();
+  const occupants = targetBoardId ? await deps.matches.findOnBoard(tournamentId, targetBoardId) : [];
+  const plan = planBoardReassignment(match, targetBoardId, occupants.filter((m) => m.id !== matchId), now);
+
+  for (const id of plan.matchesToUnassign) await deps.matches.unassignBoard(id, now);
+  for (const boardId of plan.boardsToFree) await deps.boards.setIdle(boardId);
+  if (plan.assignment) {
+    const { matchId: id, boardId, startedAt } = plan.assignment;
+    await deps.matches.assignBoard(id, boardId, startedAt, now);
+    await deps.boards.activate(boardId, id);
+  }
+  if (plan.redistribute) await deps.distributor.assignQueuedMatches(tournamentId);
+
+  return ok(true);
+}
