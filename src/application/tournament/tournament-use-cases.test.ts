@@ -47,6 +47,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
         phases: [createTournamentPhase('single_elimination', 8, 0)],
         isPrivate: true,
         password: 'secret',
+        registrationFields: [],
       }),
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
       reopen: async () => (log('reopen'), ok(true as const)),

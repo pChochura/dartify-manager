@@ -15,6 +15,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -282,12 +283,11 @@ export function TournamentStatusControls({
             )}
 
             {/* Shuffle seeds toggle */}
-            <label className="flex items-start gap-3 p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
-              <input
-                type="checkbox"
+            <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
+              <Checkbox
                 checked={shuffleSeeds}
-                onChange={(e) => setShuffleSeeds(e.target.checked)}
-                className="mt-0.5 rounded border-border text-primary focus:ring-primary w-4 h-4 cursor-pointer"
+                onCheckedChange={(checked) => setShuffleSeeds(Boolean(checked))}
+                className="mt-0.5"
               />
               <div className="flex flex-col gap-0.5 select-none">
                 <span className="text-xs font-semibold flex items-center gap-1.5">

@@ -5,6 +5,7 @@ import { ArrowRight, UserPlus, Loader2, AlertCircle, UserX, Lock } from 'lucide-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { Translator } from './model';
@@ -212,14 +213,16 @@ export function RegistrationView({
                       return (
                         <label
                           key={field.id}
-                          className="flex items-start gap-2.5 p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors"
+                          className="flex items-start gap-3 p-3.5 rounded-2xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors"
                         >
-                          <input
-                            type="checkbox"
+                          <Checkbox
+                            id={`field-${field.id}`}
                             checked={Boolean(value)}
-                            onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.checked)}
+                            onCheckedChange={(checked) =>
+                              onRegistrationFieldChange?.(field.id, Boolean(checked))
+                            }
                             disabled={isJoining}
-                            className="mt-0.5 rounded border-border text-primary focus:ring-primary size-4 cursor-pointer"
+                            className="mt-0.5"
                           />
                           <div className="flex flex-col gap-0.5 select-none">
                             <span className="text-xs font-semibold text-foreground">

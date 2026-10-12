@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   REGISTRATION_FIELD_PRESETS,
   type RegistrationFieldDefinition,
@@ -245,12 +246,13 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
               {/* Supporting Options row (Required toggle, Placeholder) */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/50 text-xs">
                 {/* Required toggle */}
-                <label className="flex items-center gap-2 cursor-pointer select-none py-1">
-                  <input
-                    type="checkbox"
+                <label className="flex items-center gap-2.5 cursor-pointer select-none py-1">
+                  <Checkbox
+                    id={`field-required-${field.id}`}
                     checked={field.required}
-                    onChange={(e) => updateField(index, { required: e.target.checked })}
-                    className="rounded border-border text-primary focus:ring-primary size-4 cursor-pointer accent-primary"
+                    onCheckedChange={(checked) =>
+                      updateField(index, { required: Boolean(checked) })
+                    }
                   />
                   <span className={field.required ? 'font-semibold text-primary' : 'text-muted-foreground'}>
                     {tr('registrationFields.requiredToggle', 'Wymagane przy zapisie', 'Required on registration')}

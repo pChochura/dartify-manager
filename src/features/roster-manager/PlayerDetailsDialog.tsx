@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -184,7 +185,7 @@ export function PlayerDetailsDialog({
           </div>
 
           {/* Fee Paid Toggle */}
-          <label className="flex items-center justify-between p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
+          <label className="flex items-center justify-between p-3.5 rounded-2xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
             <div className="flex items-center gap-2.5 select-none">
               <CreditCard className="size-4 text-emerald-400" />
               <div className="flex flex-col">
@@ -196,11 +197,9 @@ export function PlayerDetailsDialog({
                 </span>
               </div>
             </div>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={feePaid}
-              onChange={(e) => setFeePaid(e.target.checked)}
-              className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+              onCheckedChange={(checked) => setFeePaid(Boolean(checked))}
             />
           </label>
 
@@ -257,12 +256,10 @@ export function PlayerDetailsDialog({
                           ))}
                         </select>
                       ) : field.type === 'checkbox' ? (
-                        <label className="flex items-center gap-2 h-9 px-3 rounded-xl border border-border/70 bg-background text-xs cursor-pointer">
-                          <input
-                            type="checkbox"
+                        <label className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/70 bg-background text-xs cursor-pointer hover:border-border transition-colors">
+                          <Checkbox
                             checked={Boolean(val)}
-                            onChange={(e) => handleFieldChange(field.id, e.target.checked)}
-                            className="size-4 rounded border-border text-primary focus:ring-primary"
+                            onCheckedChange={(checked) => handleFieldChange(field.id, Boolean(checked))}
                           />
                           <span>{field.placeholder || field.label}</span>
                         </label>

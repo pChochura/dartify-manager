@@ -56,6 +56,30 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  input[type="checkbox"] {
+    @apply appearance-none size-5 rounded-full border border-border/80 bg-background/60 cursor-pointer transition-all duration-150 inline-flex items-center justify-center shrink-0 align-middle shadow-sm;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.75rem 0.75rem;
+  }
+
+  input[type="checkbox"]:hover {
+    @apply border-primary/60;
+  }
+
+  input[type="checkbox"]:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  input[type="checkbox"]:checked {
+    @apply bg-primary border-primary;
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3e%3cpolyline points='3.5 8.5 6.5 11.5 12.5 4.5'/%3e%3c/svg%3e");
+  }
+
+  input[type="checkbox"]:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
 }
 
 /* Glassmorphism and modern card utilities */
