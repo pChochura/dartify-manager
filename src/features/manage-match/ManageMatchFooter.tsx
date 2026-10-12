@@ -1,0 +1,78 @@
+'use client';
+
+import { CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { Translator } from './model';
+
+interface Props {
+  tModal: Translator;
+  isCompleted: boolean;
+  isSubmitting: boolean;
+  isResetting: boolean;
+  canConfirm: boolean;
+  onReset: () => void;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmittingResult, isResetting: isResettingMatch, canConfirm, onReset: handleResetMatch, onClose, onConfirm: handleConfirmWinner }: Props) {
+  return (
+    <div className="p-4 sm:p-5 pt-3.5 shrink-0 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      {isCompleted && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={isSubmittingResult || isResettingMatch}
+          onClick={handleResetMatch}
+          className="h-10 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold shrink-0 justify-center order-2 sm:order-1"
+        >
+          {isResettingMatch ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>{tModal('reopeningMatch')}</span>
+            </>
+          ) : (
+            <>
+              <RotateCcw className="w-4 h-4" />
+              <span>{tModal('reopenMatch')}</span>
+            </>
+          )}
+        </Button>
+      )}
+
+      <div className="flex items-center gap-2.5 justify-end sm:ml-auto order-1 sm:order-2 w-full sm:w-auto">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isSubmittingResult || isResettingMatch}
+          onClick={onClose}
+          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none justify-center"
+        >
+          {tModal('close')}
+        </Button>
+
+        <Button
+          type="button"
+          size="sm"
+          disabled={isSubmittingResult || isResettingMatch || !canConfirm}
+          onClick={handleConfirmWinner}
+          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs flex-1 sm:flex-none justify-center"
+        >
+          {isSubmittingResult ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>{tModal('savingResult')}</span>
+            </>
+          ) : (
+            <>
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{isCompleted ? tModal('updateResult') : tModal('confirmResult')}</span>
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}

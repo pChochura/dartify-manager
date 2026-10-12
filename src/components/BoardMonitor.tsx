@@ -16,7 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Database } from '@/types/database';
-import { ManageMatchModal } from '@/components/ManageMatchModal';
+import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/components/BoardQRCodeModal';
 
 type BoardRow = Database['public']['Tables']['boards']['Row'];

@@ -1,0 +1,163 @@
+'use client';
+
+import { useCallback, useEffect, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Database } from '@/types/database';
+import {
+  advanceMatchWinnerAction,
+  reassignMatchBoardAction,
+  resetMatchResultAction,
+  walkoverMatchAction,
+} from '@/app/dashboard/tournaments/actions';
+import {
+  applyLegChange,
+  initialSettlement,
+  type MatchSide,
+  type SettlementState,
+} from '@/domain/tournament/manage-match';
+
+type MatchRow = Database['public']['Tables']['matches']['Row'];
+
+interface Options {
+  tournamentId: string;
+  match: MatchRow | null;
+  legsToWin: number;
+  onClose: () => void;
+}
+
+type ActionResult = { error?: string } | undefined | void;
+
+/** State and server interactions for the organizer's match management dialog. */
+export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Options) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  const [selectedBoardId, setSelectedBoardId] = useState('');
+  const [isSavingBoard, setIsSavingBoard] = useState(false);
+  const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
+  const [settlement, setSettlement] = useState<SettlementState>({ p1Legs: 0, p2Legs: 0, winnerId: null });
+  const [isSubmittingResult, setIsSubmittingResult] = useState(false);
+  const [isResettingMatch, setIsResettingMatch] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!match) return;
+    setSelectedBoardId(match.board_id || '');
+    setSettlement(initialSettlement(match));
+    setActionError(null);
+    setBoardSavedSuccess(false);
+  }, [match]);
+
+  const refresh = useCallback(() => {
+    startTransition(() => {
+      router.refresh();
+    });
+  }, [router]);
+
+  /** Runs a server action, surfacing its error or the fallback message. */
+  const run = async (
+    action: () => Promise<ActionResult>,
+    fallbackError: string,
+    setBusy: (busy: boolean) => void,
+    onSuccess: () => void
+  ) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      const res = await action();
+      if (res?.error) setActionError(res.error);
+      else onSuccess();
+    } catch {
+      setActionError(fallbackError);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const closeAndRefresh = () => {
+    onClose();
+    refresh();
+  };
+
+  const selectBoard = (boardId: string) => {
+    setSelectedBoardId(boardId);
+    setBoardSavedSuccess(false);
+  };
+
+  const saveBoard = async () => {
+    if (!match) return;
+    setBoardSavedSuccess(false);
+    await run(
+      () => reassignMatchBoardAction(tournamentId, match.id, selectedBoardId || null),
+      'Failed to update board assignment.',
+      setIsSavingBoard,
+      () => {
+        setBoardSavedSuccess(true);
+        refresh();
+      }
+    );
+  };
+
+  const setLegs = (side: MatchSide, legs: number) => {
+    if (!match) return;
+    setSettlement((s) => applyLegChange(s, side, legs, match, legsToWin));
+  };
+
+  const setWinner = (winnerId: string | null) => setSettlement((s) => ({ ...s, winnerId }));
+
+  const confirmWinner = async () => {
+    if (!match) return;
+    if (!settlement.winnerId) {
+      setActionError('Please select the winning player before confirming.');
+      return;
+    }
+    const winnerId = settlement.winnerId;
+    await run(
+      () =>
+        advanceMatchWinnerAction(tournamentId, match.id, winnerId, {
+          player1LegsWon: settlement.p1Legs,
+          player2LegsWon: settlement.p2Legs,
+        }),
+      'Failed to record match result.',
+      setIsSubmittingResult,
+      closeAndRefresh
+    );
+  };
+
+  const awardWalkover = async (winnerId: string) => {
+    if (!match) return;
+    await run(
+      () => walkoverMatchAction(tournamentId, match.id, winnerId),
+      'Failed to award walkover.',
+      setIsSubmittingResult,
+      closeAndRefresh
+    );
+  };
+
+  const resetMatch = async () => {
+    if (!match) return;
+    await run(
+      () => resetMatchResultAction(tournamentId, match.id),
+      'Failed to reset match result.',
+      setIsResettingMatch,
+      closeAndRefresh
+    );
+  };
+
+  return {
+    selectedBoardId,
+    selectBoard,
+    isSavingBoard,
+    boardSavedSuccess,
+    saveBoard,
+    settlement,
+    setLegs,
+    setWinner,
+    isSubmittingResult,
+    isResettingMatch,
+    actionError,
+    confirmWinner,
+    awardWalkover,
+    resetMatch,
+  };
+}

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Database } from '@/types/database';
-import { ManageMatchModal } from '@/components/ManageMatchModal';
+import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
 
