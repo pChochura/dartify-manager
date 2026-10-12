@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Copy, Check, Download, QrCode, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 
 interface TournamentQRCodeCardProps {
   slug: string;
@@ -15,29 +16,8 @@ interface TournamentQRCodeCardProps {
 export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeCardProps) {
   const t = useTranslations('Tournament.qrCode');
   const [copied, setCopied] = useState(false);
-  const [origin, setOrigin] = useState('');
-  const [lanIp, setLanIp] = useState<string | null>(null);
+  const { effectiveOrigin, lanIp } = useShareOrigin();
   const qrRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setOrigin(window.location.origin);
-      fetch('/api/hub/status')
-        .then((r) => r.json())
-        .then((data) => {
-          if (data?.config?.primaryIp && data.config.primaryIp !== '127.0.0.1') {
-            setLanIp(data.config.primaryIp);
-          }
-        })
-        .catch(() => {});
-    }
-  }, []);
-
-  const effectiveOrigin = origin
-    ? (origin.includes('localhost') || origin.includes('127.0.0.1')) && lanIp
-      ? origin.replace(/localhost|127\.0\.0\.1/, lanIp)
-      : origin
-    : '';
 
   const joinUrl = effectiveOrigin ? `${effectiveOrigin}/join/${slug}` : `/join/${slug}`;
 

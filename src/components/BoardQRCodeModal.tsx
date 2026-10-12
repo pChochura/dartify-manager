@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useTransition } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslations } from 'next-intl';
+import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 import {
   Dialog,
   DialogContent,
@@ -46,8 +47,7 @@ export function BoardQRCodeModal({
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPin, setCopiedPin] = useState(false);
   const [currentPin, setCurrentPin] = useState<string>(board?.pin || '----');
-  const [origin, setOrigin] = useState('');
-  const [lanIp, setLanIp] = useState<string | null>(null);
+  const { effectiveOrigin, lanIp } = useShareOrigin();
   const [isPending, startTransition] = useTransition();
   const [pinError, setPinError] = useState<string | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
@@ -58,27 +58,7 @@ export function BoardQRCodeModal({
     }
   }, [board?.pin]);
 
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setOrigin(window.location.origin);
-      fetch('/api/hub/status')
-        .then((r) => r.json())
-        .then((data) => {
-          if (data?.config?.primaryIp && data.config.primaryIp !== '127.0.0.1') {
-            setLanIp(data.config.primaryIp);
-          }
-        })
-        .catch(() => {});
-    }
-  }, []);
-
   if (!board) return null;
-
-  const effectiveOrigin = origin
-    ? (origin.includes('localhost') || origin.includes('127.0.0.1')) && lanIp
-      ? origin.replace(/localhost|127\.0\.0\.1/, lanIp)
-      : origin
-    : '';
 
   const boardUrl = effectiveOrigin
     ? `${effectiveOrigin}/board/${board.id}`
