@@ -6,6 +6,23 @@ This document describes the shared product and visual foundations for Dartify. U
 
 The guidance is grounded in the current Next.js application: its Geist typefaces, CSS-variable theme, Tailwind utilities, shared Radix/shadcn-style components, English and Polish locales, and tournament workflows. Where current screens disagree, this document defines the convention to converge on; it does not claim those differences have already been fixed.
 
+## Architecture and design ownership
+
+The visual system is shared across the product, but screens and components have different owners. Put workflow-specific composition in its feature, reusable presentation in shared components, and keep rendering separate from rules and data access.
+
+| Area | Location | Responsibility and design-system boundary |
+| --- | --- | --- |
+| Domain | `src/domain/` | Pure rules, state transitions, planning functions, and presentation view models. It has no React, Next.js, or Supabase dependency; view models describe data for a UI but do not render it. |
+| Application | `src/application/` | Use cases and the ports (interfaces) they need. It coordinates behavior and returns `Result` values; it does not own visual components or styling. |
+| Infrastructure | `src/infrastructure/` | Implements application ports with Supabase repositories, row/domain mappers, read models, and dependency composition. Keep these details out of UI components. |
+| Routes and server actions | `src/app/` | Thin Next.js adapters for page data, authentication, use-case calls, cache revalidation, and mapping results to the UI. |
+| Feature UI | `src/features/` | Workflow-specific screens, components, and `use*` hooks for UI state and handlers. Compose shared components here; feature UI must not import infrastructure directly. |
+| Shared UI | `src/components/` and `src/components/ui/` | Reusable presentational layouts and patterns, including domain-specific patterns shared across workflows, plus UI primitives. Keep one-workflow presentation in its feature. |
+
+Dependencies point inward: routes adapt application behavior and page data to the UI, while infrastructure implements application ports. Features and shared components follow the documented UI import rules and do not access infrastructure directly. The design-system rules in this document govern visual treatment across those boundaries; they do not move feature behavior or data access into shared components. For the fuller dependency rules and feature workflow, see `docs/ARCHITECTURE.md`.
+
+For example, the tournament bracket screen, match cards, and standings belong under `src/features/tournament-bracket/`; its pure bracket view model belongs under `src/domain/tournament/`. Shared UI primitives and cross-workflow patterns remain under `src/components/`.
+
 ## Product in one sentence
 
 Dartify helps organizers run a darts tournament, lets players join and score without installing an app, and makes live match information legible to everyone in the venue.
@@ -117,9 +134,9 @@ Test narrow mobile widths, a typical desktop width, and a large landscape displa
 
 ## Component and interaction conventions
 
-### Shared components
+### Shared and feature components
 
-Start with the existing shared components rather than recreating familiar patterns:
+Start with the existing shared components rather than recreating familiar patterns. These components provide cross-workflow presentation; compose them in the relevant feature instead of moving feature-specific screens into `src/components/`:
 
 - `src/components/AppLayout.tsx` provides the page frame, header slots, centered content, and page heading. Inject brand/context/actions into the header instead of cloning navigation markup.
 - `src/components/TournamentCard.tsx` provides the shared tournament-card hierarchy; use its status, identifier, metadata, body, and action slots for workflow-specific content.
@@ -127,8 +144,9 @@ Start with the existing shared components rather than recreating familiar patter
 - `src/components/AuthLayout.tsx` keeps authentication pages on one responsive card shell while leaving each form specific to its task.
 - `src/components/TournamentConfigurationFields.tsx` is the shared settings form for creating and editing tournaments.
 - `src/components/ui/` contains primitives: `Button` for actions/navigation, `Input` and `Label` for forms, `Card` for related content, `Badge` for compact categories, and `Dialog`, `Tabs`, `DropdownMenu`, `Tooltip`, and `Separator` for their established patterns.
+- `src/features/tournament-bracket/` contains the bracket screen and its match-card and standings presentation; its reusable domain calculations and view model stay in `src/domain/tournament/`.
 
-Use `cn` from `src/lib/utils.ts` to compose conditional classes. Extend a shared primitive when a pattern is reused; keep genuinely unique presentation local to the relevant domain component.
+Use `cn` from `src/lib/utils.ts` to compose conditional classes. Extend a shared primitive when a pattern is reused; keep genuinely unique presentation with the relevant feature component. Keep domain modules pure: they may prepare view data, but should not import or render UI components.
 
 ### Actions and controls
 
@@ -190,11 +208,16 @@ The implementation sources for this system are:
 - `src/app/globals.css` — semantic color variables and global styles.
 - `tailwind.config.ts` — token mappings, container defaults, and radius scale.
 - `src/app/layout.tsx` — global typefaces, document locale, and root theme.
-- `src/components/` and `src/components/ui/` — reusable page layouts, domain surfaces, state patterns, and interaction primitives.
+- `src/components/` and `src/components/ui/` — shared presentational layouts, cross-workflow state patterns, and interaction primitives.
+- `src/features/` — workflow-specific screens, feature components, and UI hooks.
+- `src/domain/` — pure business rules and view models that prepare data for presentation.
+- `src/application/` and `src/infrastructure/` — use cases/ports and their data-access implementations; these define behavior and data boundaries, not visual styling.
+- `src/app/` — Next.js routes and server actions that adapt application behavior and page data to the UI.
 - `messages/en.json` and `messages/pl.json` — localized interface copy.
 - `docs/PLAYER_MOBILE_DESIGN_SYSTEM.md` — dedicated player mobile app design system (training, practice, and score inputting) derived from Figma.
+- `docs/ARCHITECTURE.md` — dependency rules, layer responsibilities, and the feature implementation workflow.
 
-Before adding a new pattern, check whether an existing token, shared component, or established workflow already solves it. Before finishing a screen change, verify:
+Before adding a new pattern, check whether an existing token, shared component, or established workflow already solves it. Put screen-specific layout and presentation in the owning feature, and promote it to shared UI only when it serves multiple workflows. Before finishing a screen change, verify:
 
 - It follows the dark theme and semantic token roles.
 - Its visual hierarchy matches the user's task and has one primary action.
