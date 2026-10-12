@@ -1,0 +1,40 @@
+import { planUndo } from '@/domain/match/scoring';
+import type { Match } from '@/domain/match/types';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { err, ok, type Result } from '@/lib/result';
+import type { MatchDeps } from './ports';
+
+export interface UndoLastThrowOutcome {
+  tournamentId: string;
+  match: Match | null;
+  undoneThrowId: string;
+}
+
+export async function undoLastThrow(deps: MatchDeps, matchId: string): Promise<Result<UndoLastThrowOutcome>> {
+  const { matches, throws, clock } = deps;
+
+  const context = await matches.findWithTournamentDefaults(matchId);
+  if (!context) return err('not_found', 'Match not found.');
+
+  const { match } = context;
+  const lastThrow = await throws.findLast(matchId);
+  if (!lastThrow) return err('invalid_state', 'No throws recorded to undo.');
+
+  await throws.delete(lastThrow.id);
+
+  const opponentId = lastThrow.playerId === match.player1Id ? match.player2Id : match.player1Id;
+  const opponentScoreAfterInLeg =
+    lastThrow.scoreAfter === 0 && opponentId
+      ? await throws.findLastScoreAfterInLeg(matchId, lastThrow.legNumber, opponentId)
+      : null;
+
+  const patch = planUndo({
+    match,
+    lastThrow,
+    opponentScoreAfterInLeg,
+    startingScore: getStartingScore(match.gameMode || context.tournamentGameMode || '501'),
+  });
+
+  const updated = await matches.update(matchId, { ...patch, updatedAt: clock.now() });
+  return ok({ tournamentId: match.tournamentId, match: updated, undoneThrowId: lastThrow.id });
+}
