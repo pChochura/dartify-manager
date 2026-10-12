@@ -1,4 +1,4 @@
-import { Trophy, Target, ChevronRight } from 'lucide-react';
+import { Trophy, Target, ChevronRight, Scale } from 'lucide-react';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 
@@ -15,6 +15,7 @@ interface Props {
 export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex, t: tBracket, onSelect }: Props) {
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+  const referee = match.referee_id ? playerMap.get(match.referee_id) : null;
   const board = match.board_id ? boardMap.get(match.board_id) : null;
 
   const isBye = match.status === 'bye';
@@ -165,6 +166,16 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
           </div>
         </div>
       </div>
+
+      {referee && (
+        <div className="px-3 py-1 bg-muted/20 border-t border-border/20 text-[10px] text-muted-foreground flex items-center justify-between">
+          <span className="flex items-center gap-1.5 truncate font-medium">
+            <Scale className="size-3 text-emerald-400 shrink-0" />
+            <span className="text-muted-foreground">{tBracket('refereeShort') || 'Sędzia'}:</span>
+            <span className="text-foreground font-semibold truncate">{referee.nickname}</span>
+          </span>
+        </div>
+      )}
 
       {/* Interactive Settle Hint on Hover */}
       {isPlayable && (

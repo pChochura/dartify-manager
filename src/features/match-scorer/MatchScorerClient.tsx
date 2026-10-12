@@ -18,6 +18,7 @@ import {
   History,
   ChevronRight,
   Loader2,
+  Scale,
   X
 } from 'lucide-react';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -27,6 +28,7 @@ interface MatchScorerClientProps {
   tournament: TournamentRow;
   player1: PlayerRow | null;
   player2: PlayerRow | null;
+  referee?: PlayerRow | null;
   board: BoardRow | null;
   initialThrows: ThrowRow[];
   backHref?: string;
@@ -39,6 +41,7 @@ export function MatchScorerClient({
   tournament,
   player1,
   player2,
+  referee,
   board,
   initialThrows,
   backHref,
@@ -93,6 +96,16 @@ export function MatchScorerClient({
           <span className="text-xs sm:text-sm font-semibold text-muted-foreground truncate">
             {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: legsToWin })})
           </span>
+
+          {referee && (
+            <>
+              <span className="text-muted-foreground/40 text-xs sm:text-sm hidden md:inline">•</span>
+              <span className="hidden md:inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                <Scale className="size-3" />
+                <span>Sędzia: {referee.nickname}</span>
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">

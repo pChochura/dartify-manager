@@ -14,8 +14,10 @@ interface BoardPanelClientProps {
   initialBoard: BoardRow;
   tournament: TournamentRow;
   initialMatch: MatchRow | null;
+  player1?: PlayerRow | null;
   initialPlayer1: PlayerRow | null;
   initialPlayer2: PlayerRow | null;
+  initialReferee?: PlayerRow | null;
   initialThrows: ThrowRow[];
   isInitiallyUnlocked?: boolean;
   initialPinVersion?: number;
@@ -28,6 +30,7 @@ export function BoardPanelClient({
   initialMatch,
   initialPlayer1,
   initialPlayer2,
+  initialReferee,
   initialThrows,
   isInitiallyUnlocked = false,
   initialPinVersion = 1,
@@ -48,6 +51,7 @@ export function BoardPanelClient({
     initialMatch,
     initialPlayer1,
     initialPlayer2,
+    initialReferee,
     initialThrows,
     onBoardUpdated: (updated) => gate.handleRemotePinVersion(updated.pin_version),
   });
@@ -80,6 +84,7 @@ export function BoardPanelClient({
         match={currentMatch}
         player1={live.player1}
         player2={live.player2}
+        referee={live.referee}
         throws={live.throws}
         isStartingMatch={live.isStartingMatch}
         onStartMatch={live.startMatch}

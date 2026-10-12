@@ -14,6 +14,7 @@ interface Props {
   match: MatchRow;
   player1: PlayerRow | null;
   player2: PlayerRow | null;
+  referee?: PlayerRow | null;
   throws: ThrowRow[];
   isStartingMatch: boolean;
   onStartMatch: () => void;
@@ -28,6 +29,7 @@ export function ActiveMatchScreen({
   match: currentMatch,
   player1,
   player2,
+  referee,
   throws,
   isStartingMatch,
   onStartMatch: handleStartMatch,
@@ -74,6 +76,7 @@ export function ActiveMatchScreen({
           tournament={tournament}
           player1={player1}
           player2={player2}
+          referee={referee}
           board={board}
           initialThrows={throws}
           backHref={`/board/${board.id}`}

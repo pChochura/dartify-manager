@@ -41,6 +41,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
               const match = matches.find((m) => m.board_id === board.id);
               const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
               const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
+              const referee = match?.referee_id ? playerMap.get(match.referee_id) : null;
 
               return (
                 <TVBoardCard
@@ -49,6 +50,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                   match={match}
                   p1={p1}
                   p2={p2}
+                  referee={referee}
                   roundTitle={match ? getRoundTitle(match.round, match.phase_index ?? 0) : undefined}
                   variant="compact"
                   t={t}

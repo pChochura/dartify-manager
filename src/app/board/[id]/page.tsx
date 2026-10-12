@@ -42,7 +42,7 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
     );
   }
 
-  const { board, tournament, match: currentMatch, player1, player2, throws: initialThrows } = view;
+  const { board, tournament, match: currentMatch, player1, player2, referee, throws: initialThrows } = view;
 
   // Verify session token from HTTP-only cookie
   const sessionCookie = cookies().get(`dartify_board_session_${boardId}`)?.value;
@@ -71,6 +71,7 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
       initialMatch={currentMatch}
       initialPlayer1={player1}
       initialPlayer2={player2}
+      initialReferee={referee}
       initialThrows={initialThrows}
       isInitiallyUnlocked={isSessionValid}
       initialPinVersion={board.pin_version || 1}

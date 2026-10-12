@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Target } from 'lucide-react';
+import { Scale, Target } from 'lucide-react';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 /** High-legibility broadcast card showing one board and its live match. */
@@ -10,6 +10,7 @@ interface TVBoardCardProps {
   match?: MatchRow;
   p1?: PlayerRow | null;
   p2?: PlayerRow | null;
+  referee?: PlayerRow | null;
   roundTitle?: string;
   variant?: 'compact' | 'large';
   t: (key: string, values?: Record<string, string | number>) => string;
@@ -20,6 +21,7 @@ export function TVBoardCard({
   match,
   p1,
   p2,
+  referee,
   roundTitle,
   variant = 'compact',
   t,
@@ -147,6 +149,16 @@ export function TVBoardCard({
               </span>
             </div>
           </div>
+
+          {referee && (
+            <div className="flex items-center justify-between pt-1.5 px-1 border-t border-slate-800/80 text-[11px] text-slate-400">
+              <span className="flex items-center gap-1.5 font-medium truncate">
+                <Scale className="size-3 text-emerald-400 shrink-0" />
+                <span className="text-slate-500 font-semibold">{t('refereeShort') || 'Sędzia'}:</span>
+                <span className="text-slate-300 font-bold truncate">{referee.nickname}</span>
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         /* Idle Board Placeholder */

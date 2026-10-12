@@ -1,6 +1,6 @@
 'use client';
 
-import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio, Banknote, UserX } from 'lucide-react';
+import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio, Banknote, UserX, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -99,7 +99,7 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
           )}
 
           {/* Tournament Quick Specs */}
-          <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-3">
+          <div className={`grid grid-cols-2 gap-2.5 pt-1 ${tournament.has_group_referees ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
             <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
               <Target className="w-3.5 h-3.5 text-primary mb-0.5" />
               <span className="text-[10px] text-muted-foreground">{t('gameMode')}</span>
@@ -117,6 +117,14 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
               <span className="text-[10px] text-muted-foreground">{tTourn('boardsListTitle', { count: '' }).replace(/[()]/g, '')}</span>
               <span className="text-xs font-bold">{t('boards', { count: tournament.boards_count })}</span>
             </div>
+
+            {tournament.has_group_referees && (
+              <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
+                <Scale className="w-3.5 h-3.5 text-emerald-400 mb-0.5" />
+                <span className="text-[10px] text-muted-foreground">Sędziowanie</span>
+                <span className="text-xs font-bold text-emerald-400">W grupie</span>
+              </div>
+            )}
           </div>
 
           {/* Leave / Change Nickname Button */}
@@ -125,7 +133,7 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
               type="button"
               variant="ghost"
               size="sm"
-              onClick={() => onRequestLeave}
+              onClick={onRequestLeave}
               className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl mt-1 self-center"
             >
               <LogOut className="w-3.5 h-3.5 mr-1.5" />

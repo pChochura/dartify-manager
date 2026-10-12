@@ -11,6 +11,7 @@ interface Options {
   initialMatch: MatchRow | null;
   initialPlayer1: PlayerRow | null;
   initialPlayer2: PlayerRow | null;
+  initialReferee?: PlayerRow | null;
   initialThrows: ThrowRow[];
   /** Return true when the board update was fully handled (e.g. the station got locked). */
   onBoardUpdated: (board: BoardRow) => boolean;
@@ -22,6 +23,7 @@ export function useStationLiveData({
   initialMatch,
   initialPlayer1,
   initialPlayer2,
+  initialReferee = null,
   initialThrows,
   onBoardUpdated,
 }: Options) {
@@ -32,6 +34,7 @@ export function useStationLiveData({
   const [currentMatch, setCurrentMatch] = useState(initialMatch);
   const [player1, setPlayer1] = useState(initialPlayer1);
   const [player2, setPlayer2] = useState(initialPlayer2);
+  const [referee, setReferee] = useState(initialReferee);
   const [throws, setThrows] = useState(initialThrows);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
 
@@ -39,6 +42,7 @@ export function useStationLiveData({
   useEffect(() => setCurrentMatch(initialMatch), [initialMatch]);
   useEffect(() => setPlayer1(initialPlayer1), [initialPlayer1]);
   useEffect(() => setPlayer2(initialPlayer2), [initialPlayer2]);
+  useEffect(() => setReferee(initialReferee), [initialReferee]);
   useEffect(() => setThrows(initialThrows), [initialThrows]);
 
   const refresh = () => startTransition(() => router.refresh());
@@ -85,5 +89,5 @@ export function useStationLiveData({
     refresh();
   };
 
-  return { board, currentMatch, player1, player2, throws, isStartingMatch, startMatch, finalizeMatch };
+  return { board, currentMatch, player1, player2, referee, throws, isStartingMatch, startMatch, finalizeMatch };
 }
