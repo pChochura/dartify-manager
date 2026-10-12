@@ -54,6 +54,47 @@
       "scorerHubConsoleBtn": "Console",
       "scorerHubFooter": "Dartify Tournament Platform • Board Match Refereeing"
     },
+    "mission": {
+      "tagline": "The Mission",
+      "heading": "From Pub Chaos to Broadcast-Grade Tournaments",
+      "problemTitle": "The Problem with Local Tournaments",
+      "problemDesc": "Paper brackets, shouted board calls across loud rooms, chalking errors, and spectators with no idea what's happening on the other boards.",
+      "solutionTitle": "The Dartify Solution",
+      "solutionDesc": "A unified real-time engine that automates tournament flow, lets players score right at the board without downloading an app, and broadcasts live results to venue TVs.",
+      "pillar1Title": "Zero-Install Player Check-In",
+      "pillar1Desc": "Players scan a board QR code, enter their nickname, and join the bracket in seconds without creating an account.",
+      "pillar2Title": "Digital Board Refereeing",
+      "pillar2Desc": "Large, tactile 501 countdown keypad with instant bust check, throw undo, and turn stats right at the oche.",
+      "pillar3Title": "Venue TV Broadcast",
+      "pillar3Desc": "Synchronized 16:9 pub displays showing live board assignments, match progress, and brackets across the entire venue."
+    },
+    "workflow": {
+      "tagline": "How It Works",
+      "heading": "From Setup to the Final Dart",
+      "step1Number": "01",
+      "step1Title": "Configure & Generate Brackets",
+      "step1Desc": "Set your match format (501, 301, Cricket), define board capacity, and generate balanced single or double-elimination brackets in seconds.",
+      "step2Number": "02",
+      "step2Title": "Scan, Walk Up & Score at the Oche",
+      "step2Desc": "Players check in via QR code without installing an app, see their board call, and record throws on a tactile keypad with bust validation.",
+      "step3Number": "03",
+      "step3Title": "Broadcast Across Venue Screens",
+      "step3Desc": "Matches stream in real time to 16:9 venue TVs, giving the entire pub clear board updates, active scores, and advancing bracket paths."
+    },
+    "roles": {
+      "tagline": "Balanced Platform",
+      "heading": "Built for Organizers and Players Alike",
+      "organizerTitle": "For Tournament Directors",
+      "organizerDesc": "Eliminate chaotic paper brackets and manual announcements. Control match flow, assign physical boards dynamically, and resolve disputes from any tablet or laptop.",
+      "playerTitle": "For Players at the Board",
+      "playerDesc": "Never wonder where you play next. Check in with a quick scan, score effortlessly on a high-contrast numeric pad right at the board, and focus entirely on throwing."
+    },
+    "cta": {
+      "heading": "Ready to modernize your darts events?",
+      "description": "Start running broadcast-grade pub tournaments and giving players a seamless oche-side experience.",
+      "primaryBtn": "Launch Organizer Console",
+      "secondaryBtn": "Player Check-In"
+    },
     "infraTitle": "Supabase & PWA Ready",
     "infraDesc": "Connected to active project (Dartify / eu-central-1) with Realtime WebSockets.",
     "footer": "Dartify Tournament Platform • Progressive Web Application"

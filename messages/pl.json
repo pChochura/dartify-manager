@@ -54,6 +54,47 @@
       "scorerHubConsoleBtn": "Konsola",
       "scorerHubFooter": "Dartify Tournament Platform • Sędziowanie meczów przy tarczy"
     },
+    "mission": {
+      "tagline": "Nasza misja",
+      "heading": "Od chaosu w pubie do turniejów na poziomie telewizyjnym",
+      "problemTitle": "Problem tradycyjnych turniejów",
+      "problemDesc": "Papierowe drabinki, przekrzykiwanie się przez głośny lokal, błędy w liczeniu punktów i brak podglądu wyników z innych tarcz.",
+      "solutionTitle": "Rozwiązanie Dartify",
+      "solutionDesc": "Zintegrowany silnik czasu rzeczywistego, który automatyzuje drabinki, pozwala graczom wprowadzać punkty przy tarczy bez instalacji aplikacji i transmituje wyniki na ekrany w lokalu.",
+      "pillar1Title": "Dołączanie bez instalacji",
+      "pillar1Desc": "Gracze skanują kod QR tarczy, podają nick i dołączają do turnieju w kilka sekund bez konieczności rejestracji.",
+      "pillar2Title": "Cyfrowy sędzia przy tarczy",
+      "pillar2Desc": "Duża dotykowa klawiatura 501 z natychmiastową walidacją fula (Bust), cofaniem rzutów i statystykami bezpośrednio przy tarczy.",
+      "pillar3Title": "Transmisja na telewizorach",
+      "pillar3Desc": "Zsynchronizowane ekrany 16:9 w lokalu pokazujące na żywo stan meczów, przypisania tarcz i drabinkę w całym pubie."
+    },
+    "workflow": {
+      "tagline": "Jak to działa",
+      "heading": "Od konfiguracji do finałowej lotki",
+      "step1Number": "01",
+      "step1Title": "Konfiguracja i generowanie drabinek",
+      "step1Desc": "Ustal format meczu (501, 301, Cricket), liczbę tarcz i wygeneruj drabinkę pucharową pojedynczej lub podwójnej eliminacji w kilka sekund.",
+      "step2Number": "02",
+      "step2Title": "Skanuj, podejdź i wprowadzaj punkty",
+      "step2Desc": "Gracze dołączają przez kod QR bez instalacji aplikacji, widzą wywołanie do tarczy i wprowadzają punkty na klawiaturze z automatyczną walidacją fula.",
+      "step3Number": "03",
+      "step3Title": "Transmisja na ekranach w lokalu",
+      "step3Desc": "Mecze transmitowane są w czasie rzeczywistym na telewizorach 16:9, zapewniając całemu lokalowi przejrzysty podgląd meczów i drabinki."
+    },
+    "roles": {
+      "tagline": "Zrównoważona platforma",
+      "heading": "Stworzona dla organizatorów i graczy",
+      "organizerTitle": "Dla organizatorów turniejów",
+      "organizerDesc": "Koniec z papierowymi drabinkami i ręcznymi ogłoszeniami. Steruj przebiegiem meczów, przypisuj tarcze dynamicznie i rozwiązuj sporne sytuacje z poziomu tabletu lub laptopa.",
+      "playerTitle": "Dla graczy przy tarczy",
+      "playerDesc": "Już nigdy nie zastanawiaj się, kiedy i gdzie rzucasz. Dołącz błyskawicznie, wprowadzaj punkty bez pomyłek na czytelnej klawiaturze i skup się wyłącznie na tarczy."
+    },
+    "cta": {
+      "heading": "Gotowy na nowoczesny turniej darta?",
+      "description": "Zorganizuj profesjonalne zawody w lokalu i zapewnij graczom intuicyjne wprowadzanie wyników przy tarczy.",
+      "primaryBtn": "Otwórz Panel Organizatora",
+      "secondaryBtn": "Dołączanie Gracza"
+    },
     "infraTitle": "Supabase & PWA Gotowe",
     "infraDesc": "Połączono z aktywnym projektem (Dartify / eu-central-1) z WebSockets Realtime.",
     "footer": "Dartify Tournament Platform • Progresywna Aplikacja Webowa"

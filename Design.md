@@ -192,6 +192,7 @@ The implementation sources for this system are:
 - `src/app/layout.tsx` — global typefaces, document locale, and root theme.
 - `src/components/` and `src/components/ui/` — reusable page layouts, domain surfaces, state patterns, and interaction primitives.
 - `messages/en.json` and `messages/pl.json` — localized interface copy.
+- `docs/PLAYER_MOBILE_DESIGN_SYSTEM.md` — dedicated player mobile app design system (training, practice, and score inputting) derived from Figma.
 
 Before adding a new pattern, check whether an existing token, shared component, or established workflow already solves it. Before finishing a screen change, verify:
 

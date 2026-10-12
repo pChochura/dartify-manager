@@ -50,6 +50,18 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        dartify: {
+          canvas: "#1E2225",
+          primary: "#677580",
+          secondary: "#525D66",
+          text: "#D1D1D1",
+          accent: "#EF3F36",
+          wood: "#504134",
+          lightCanvas: "#CEDAE3",
+          lightPrimary: "#B8C9D6",
+          lightSecondary: "#99A8B2",
+          lightText: "#1A1A1A",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
