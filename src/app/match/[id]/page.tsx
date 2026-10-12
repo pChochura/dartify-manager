@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MatchScorerClient } from './MatchScorerClient';
+import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { Button } from '@/components/ui/button';
 import { Smartphone, ArrowLeft } from 'lucide-react';
 

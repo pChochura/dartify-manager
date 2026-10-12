@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { Database } from '@/types/database';
 import { verifyBoardPinAction, startMatchAction, revokeBoardSessionAction, ThrowRow } from '@/app/match/actions';
-import { MatchScorerClient } from '@/app/match/[id]/MatchScorerClient';
+import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
