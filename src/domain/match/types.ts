@@ -1,0 +1,52 @@
+export type MatchStatus = 'pending' | 'calling' | 'in_progress' | 'completed' | 'walkover' | (string & {});
+
+export interface Match {
+  id: string;
+  tournamentId: string;
+  boardId: string | null;
+  status: MatchStatus;
+  round: number;
+  matchOrder: number;
+  phaseIndex: number;
+  groupNumber: number | null;
+  gameMode: string | null;
+  legsToWin: number | null;
+  player1Id: string | null;
+  player2Id: string | null;
+  player1Score: number;
+  player2Score: number;
+  player1LegsWon: number;
+  player2LegsWon: number;
+  currentLeg: number;
+  currentTurnPlayerId: string | null;
+  winnerId: string | null;
+  nextMatchId: string | null;
+  nextMatchSlot: number | null;
+  nextLoserMatchId: string | null;
+  nextLoserMatchSlot: number | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  updatedAt: string | null;
+}
+
+export type MatchPatch = Partial<Omit<Match, 'id' | 'tournamentId'>>;
+
+export interface Throw {
+  id: string;
+  matchId: string;
+  playerId: string;
+  legNumber: number;
+  roundNumber: number;
+  scoreBefore: number;
+  pointsScored: number;
+  scoreAfter: number;
+  isBust: boolean | null;
+  createdAt: string | null;
+}
+
+export type NewThrow = Omit<Throw, 'id' | 'createdAt'>;
+
+export interface MatchConfig {
+  startingScore: number;
+  legsToWin: number;
+}
