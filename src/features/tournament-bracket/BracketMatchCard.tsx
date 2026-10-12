@@ -1,0 +1,178 @@
+import { Trophy, Target, ChevronRight } from 'lucide-react';
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
+import type { Translator } from './model';
+
+interface Props {
+  match: MatchRow;
+  playerMap: Map<string, PlayerRow>;
+  boardMap: Map<string, BoardRow>;
+  activePhaseIndex: number;
+  t: Translator;
+  onSelect: (match: MatchRow) => void;
+}
+
+/** One match tile inside a bracket round column. */
+export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex, t: tBracket, onSelect }: Props) {
+  const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
+  const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+  const board = match.board_id ? boardMap.get(match.board_id) : null;
+
+  const isBye = match.status === 'bye';
+  const isCalling = match.status === 'calling';
+  const isInProgress = match.status === 'in_progress';
+  const isCompleted = match.status === 'completed' || match.status === 'walkover';
+  const isCancelled = match.status === 'cancelled';
+  const isPlayable = Boolean(p1 && p2 && !isBye && !isCancelled && (match.phase_index ?? 0) === activePhaseIndex);
+
+  const p1IsWinner = match.winner_id === match.player1_id && (isCompleted || isBye);
+  const p2IsWinner = match.winner_id === match.player2_id && isCompleted;
+
+  return (
+    <div
+      onClick={() => isPlayable && onSelect(match)}
+      className={`rounded-2xl border transition-all duration-200 overflow-hidden relative ${
+        isPlayable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
+      } ${
+        isCalling
+          ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-sm ring-1 ring-amber-500/30'
+          : isInProgress
+          ? 'border-emerald-500/50 bg-emerald-500/[0.04] shadow-sm'
+          : isCompleted
+          ? 'border-border/80 bg-card/60'
+          : isBye
+          ? 'border-border/40 bg-muted/20 opacity-80'
+          : isCancelled
+          ? 'border-border/40 bg-muted/10 opacity-60'
+          : 'border-border/60 bg-card/40'
+      }`}
+    >
+      {/* Top Match Tag / Board Indicator */}
+      <div className="px-3.5 py-1.5 border-b border-border/40 bg-muted/20 flex items-center justify-between text-[11px]">
+        <span className="font-semibold text-muted-foreground">
+          {tBracket('match', { order: match.match_order })}
+        </span>
+        {match.group_number ? (
+          <span className="text-[10px] text-muted-foreground">
+            {tBracket('groupNumber', { number: match.group_number })}
+          </span>
+        ) : null}
+
+        <div className="flex items-center gap-1.5">
+          {board && (
+            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${
+              isCalling
+                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+            }`}>
+              <Target className="w-2.5 h-2.5" />
+              {tBracket('boardBadge', { number: board.board_number })}
+            </span>
+          )}
+
+          <span
+            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
+              isCalling
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse'
+                : isInProgress
+                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                : isCompleted
+                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                : isBye
+                ? 'bg-muted text-muted-foreground border-border/40'
+                : 'bg-muted/50 text-muted-foreground border-border/40'
+            }`}
+          >
+            {isCalling
+              ? 'Zapraszamy'
+              : isInProgress
+              ? tBracket('matchStatus.in_progress')
+              : isCompleted
+              ? tBracket('matchStatus.completed')
+              : isBye
+              ? tBracket('matchStatus.bye')
+              : isCancelled
+              ? tBracket('matchStatus.cancelled')
+              : tBracket('matchStatus.pending')}
+          </span>
+        </div>
+      </div>
+
+      {/* Players Block */}
+      <div className="p-3 flex flex-col gap-2">
+        {/* Player 1 Row */}
+        <div
+          className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors ${
+            p1IsWinner
+              ? 'bg-primary/10 border border-primary/20 font-bold'
+              : 'bg-muted/30 border border-border/30'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {p1?.seed_number && (
+              <span className="text-[10px] font-mono text-muted-foreground">
+                #{p1.seed_number}
+              </span>
+            )}
+            <span className="truncate">
+              {p1 ? p1.nickname : tBracket('tbd')}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 font-mono shrink-0">
+            {isCompleted && (
+              <span className="font-bold">{match.player1_legs_won}</span>
+            )}
+            {p1IsWinner && (
+              <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
+            )}
+          </div>
+        </div>
+
+        {/* Player 2 Row */}
+        <div
+          className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors ${
+            p2IsWinner
+              ? 'bg-primary/10 border border-primary/20 font-bold'
+              : 'bg-muted/30 border border-border/30'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            {p2?.seed_number && (
+              <span className="text-[10px] font-mono text-muted-foreground">
+                #{p2.seed_number}
+              </span>
+            )}
+            <span
+              className={`truncate ${
+                isBye ? 'italic text-muted-foreground' : ''
+              }`}
+            >
+              {isBye
+                ? tBracket('bye')
+                : p2
+                ? p2.nickname
+                : tBracket('tbd')}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 font-mono shrink-0">
+            {isCompleted && !isBye && (
+              <span className="font-bold">{match.player2_legs_won}</span>
+            )}
+            {p2IsWinner && (
+              <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Settle Hint on Hover */}
+      {isPlayable && (
+        <div className="px-3 py-1 bg-muted/10 border-t border-border/20 text-[10px] text-muted-foreground/80 flex items-center justify-between">
+          <span>{tBracket('manageMatch')}</span>
+          <ChevronRight className="w-3 h-3" />
+        </div>
+      )}
+    </div>
+  );
+}

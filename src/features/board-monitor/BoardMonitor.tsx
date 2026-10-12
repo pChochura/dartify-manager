@@ -15,7 +15,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
-import { BoardQRCodeModal } from '@/components/BoardQRCodeModal';
+import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface BoardMonitorProps {
