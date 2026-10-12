@@ -11,6 +11,9 @@ export interface StoredPlayer {
   nickname: string;
   seed_number: number | null;
   tournament_id: string;
+  check_in_status?: string | null;
+  fee_paid?: boolean | null;
+  registration_data?: Record<string, string | number | boolean> | null;
 }
 
 type JoinValidationError = 'tooShort' | 'tooLong' | 'full' | 'passwordRequired';
@@ -31,6 +34,7 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
 
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
+  const [registrationData, setRegistrationData] = useState<Record<string, string | number | boolean>>({});
   const [isJoining, setIsJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [storedPlayer, setStoredPlayer] = useState<StoredPlayer | null>(null);
@@ -52,14 +56,23 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
     });
   }, [router]);
 
-  // Restore the remembered player and detect removal by the organizer while away
+  // Restore the remembered player and detect removal or status updates by organizer
   useEffect(() => {
     try {
       const raw = localStorage.getItem(storageKey);
       if (!raw) return;
       const parsed: StoredPlayer = JSON.parse(raw);
-      if (players.some((p) => p.id === parsed.id)) {
-        setStoredPlayer(parsed);
+      const matched = players.find((p) => p.id === parsed.id);
+      if (matched) {
+        const synced: StoredPlayer = {
+          ...parsed,
+          check_in_status: matched.check_in_status,
+          fee_paid: matched.fee_paid,
+          registration_data:
+            (matched.registration_data as Record<string, string | number | boolean>) ||
+            parsed.registration_data,
+        };
+        setStoredPlayer(synced);
       } else {
         localStorage.removeItem(storageKey);
         setStoredPlayer(null);
@@ -111,6 +124,11 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
     if (joinError) setJoinError(null);
   };
 
+  const changeRegistrationField = (fieldId: string, value: string | number | boolean) => {
+    setRegistrationData((prev) => ({ ...prev, [fieldId]: value }));
+    if (joinError) setJoinError(null);
+  };
+
   const join = async () => {
     const trimmed = nickname.trim();
     if (!trimmed) return;
@@ -129,7 +147,8 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
       const res = await joinTournamentBySlugAction(
         tournament.public_slug,
         trimmed,
-        password.trim() || undefined
+        password.trim() || undefined,
+        registrationData
       );
       if (res?.error) {
         setJoinError(res.error);
@@ -138,6 +157,7 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
         setStoredPlayer(res.player);
         setNickname('');
         setPassword('');
+        setRegistrationData({});
         refresh();
       }
     } catch {
@@ -169,6 +189,8 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
     changeNickname,
     password,
     changePassword,
+    registrationData,
+    changeRegistrationField,
     requiresPassword: !!tournament.password,
     isJoining,
     joinError,

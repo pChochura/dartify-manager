@@ -15,6 +15,7 @@ import { TournamentConfigurationFields } from '@/components/TournamentConfigurat
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
 import { createDefaultTournamentPhases, recommendGroupCount, serializeTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { 
   Trophy, 
   ArrowLeft, 
@@ -34,6 +35,7 @@ export default function NewTournamentPage() {
   const [legsToWin, setLegsToWin] = useState(2);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState('');
+  const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
       ...phase,
@@ -96,6 +98,7 @@ export default function NewTournamentPage() {
       formData.append('password', password.trim());
     }
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
+    formData.append('registration_fields', JSON.stringify(registrationFields));
 
     try {
       const res = await createTournamentAction(formData);
@@ -210,6 +213,8 @@ export default function NewTournamentPage() {
                 setIsPrivate={setIsPrivate}
                 password={password}
                 setPassword={setPassword}
+                registrationFields={registrationFields}
+                setRegistrationFields={setRegistrationFields}
                 idPrefix="new-tournament"
                 t={t}
               />

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { Translator } from './model';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -17,6 +18,7 @@ interface Props {
   nickname: string;
   password?: string;
   requiresPassword?: boolean;
+  registrationData?: Record<string, string | number | boolean>;
   isJoining: boolean;
   joinError: string | null;
   isOpen: boolean;
@@ -26,6 +28,7 @@ interface Props {
   removedNotice: string | null;
   onNicknameChange: (value: string) => void;
   onPasswordChange?: (value: string) => void;
+  onRegistrationFieldChange?: (fieldId: string, value: string | number | boolean) => void;
   onSubmit: () => void;
   onDismissRemovedNotice: () => void;
 }
@@ -39,6 +42,7 @@ export function RegistrationView({
   nickname,
   password = '',
   requiresPassword = false,
+  registrationData = {},
   isJoining,
   joinError,
   isOpen,
@@ -48,9 +52,18 @@ export function RegistrationView({
   removedNotice,
   onNicknameChange,
   onPasswordChange,
+  onRegistrationFieldChange,
   onSubmit,
   onDismissRemovedNotice,
 }: Props) {
+  const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
+  const hasMissingRequiredField = registrationFields.some((f) => {
+    if (!f.required) return false;
+    const val = registrationData[f.id];
+    if (f.type === 'checkbox') return val !== true;
+    return val === undefined || val === null || String(val).trim() === '';
+  });
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit();
@@ -185,6 +198,119 @@ export function RegistrationView({
                 </div>
               )}
 
+              {/* Dynamic Custom Registration Fields */}
+              {registrationFields.length > 0 && (
+                <div className="flex flex-col gap-3.5 pt-2 border-t border-border/50">
+                  <span className="text-xs font-bold text-foreground">
+                    {t('additionalInfoTitle') || 'Dodatkowe informacje'}
+                  </span>
+
+                  {registrationFields.map((field) => {
+                    const value = registrationData[field.id] ?? '';
+
+                    if (field.type === 'checkbox') {
+                      return (
+                        <label
+                          key={field.id}
+                          className="flex items-start gap-2.5 p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(value)}
+                            onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.checked)}
+                            disabled={isJoining}
+                            className="mt-0.5 rounded border-border text-primary focus:ring-primary size-4 cursor-pointer"
+                          />
+                          <div className="flex flex-col gap-0.5 select-none">
+                            <span className="text-xs font-semibold text-foreground">
+                              {field.label}{' '}
+                              {field.required ? (
+                                <span className="text-destructive">*</span>
+                              ) : (
+                                <span className="text-[11px] font-normal text-muted-foreground">
+                                  ({t('optional') || 'opcjonalne'})
+                                </span>
+                              )}
+                            </span>
+                            {field.description && (
+                              <span className="text-[11px] text-muted-foreground leading-normal">
+                                {field.description}
+                              </span>
+                            )}
+                          </div>
+                        </label>
+                      );
+                    }
+
+                    if (field.type === 'select') {
+                      return (
+                        <div key={field.id} className="flex flex-col gap-1.5">
+                          <label htmlFor={`field-${field.id}`} className="text-xs font-semibold text-foreground flex items-center justify-between">
+                            <span>
+                              {field.label}{' '}
+                              {field.required ? (
+                                <span className="text-destructive">*</span>
+                              ) : (
+                                <span className="text-[11px] font-normal text-muted-foreground">
+                                  ({t('optional') || 'opcjonalne'})
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                          <select
+                            id={`field-${field.id}`}
+                            value={String(value)}
+                            onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.value)}
+                            disabled={isJoining}
+                            className="flex h-12 w-full rounded-xl border border-input bg-background/50 px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <option value="">
+                              -- {field.placeholder || t('selectOption') || 'Wybierz opcję'} --
+                            </option>
+                            {(field.options || []).map((opt) => (
+                              <option key={opt} value={opt}>
+                                {opt}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={field.id} className="flex flex-col gap-1.5">
+                        <label htmlFor={`field-${field.id}`} className="text-xs font-semibold text-foreground flex items-center justify-between">
+                          <span>
+                            {field.label}{' '}
+                            {field.required ? (
+                              <span className="text-destructive">*</span>
+                            ) : (
+                              <span className="text-[11px] font-normal text-muted-foreground">
+                                ({t('optional') || 'opcjonalne'})
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                        <Input
+                          id={`field-${field.id}`}
+                          type={field.type}
+                          value={String(value)}
+                          onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.value)}
+                          placeholder={field.placeholder}
+                          disabled={isJoining}
+                          className="h-12 text-sm rounded-xl bg-background/50"
+                        />
+                        {field.description && (
+                          <span className="text-[11px] text-muted-foreground leading-normal">
+                            {field.description}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
               {joinError && (
                 <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -195,7 +321,12 @@ export function RegistrationView({
               <Button
                 type="submit"
                 size="lg"
-                disabled={isJoining || nickname.trim().length < 2 || (requiresPassword && password.trim().length === 0)}
+                disabled={
+                  isJoining ||
+                  nickname.trim().length < 2 ||
+                  (requiresPassword && password.trim().length === 0) ||
+                  hasMissingRequiredField
+                }
                 className="rounded-xl h-12 text-sm font-bold shadow-md shadow-primary/20 gap-2 mt-2"
               >
                 {isJoining ? (

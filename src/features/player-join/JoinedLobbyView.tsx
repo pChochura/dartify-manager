@@ -1,6 +1,6 @@
 'use client';
 
-import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio } from 'lucide-react';
+import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio, Banknote, UserX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -23,6 +23,9 @@ interface Props {
 
 /** Waiting room shown once the player has checked in. */
 export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, isOpen, isInProgress, modeLabel, onRequestLeave }: Props) {
+  const isConfirmed = storedPlayer.check_in_status === 'confirmed';
+  const isAbsent = storedPlayer.check_in_status === 'absent';
+
   return (
     <div className="flex flex-col gap-6">
       {/* Joined Confirmation Card */}
@@ -32,7 +35,7 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
             <CheckCircle2 className="w-8 h-8" />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 items-center">
             <Badge variant="outline" className="w-fit mx-auto font-mono text-xs border-emerald-500/40 text-emerald-400 bg-emerald-500/10 rounded-lg">
               {t('seedBadge', { seed: storedPlayer.seed_number || 1 })}
             </Badge>
@@ -42,6 +45,38 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
             <CardDescription className="text-xs">
               {t('lobbySubtitle')}
             </CardDescription>
+
+            {/* Attendance & Fee Status Chips */}
+            <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
+              {isConfirmed ? (
+                <Badge variant="outline" className="font-semibold text-xs border-emerald-500/40 text-emerald-400 bg-emerald-500/10 rounded-lg gap-1.5 py-1 px-3">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{t('checkInStatusConfirmed') || 'Obecność potwierdzona'}</span>
+                </Badge>
+              ) : isAbsent ? (
+                <Badge variant="outline" className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-lg gap-1.5 py-1 px-3">
+                  <UserX className="w-3.5 h-3.5" />
+                  <span>{t('checkInStatusAbsent') || 'Nieobecny'}</span>
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="font-semibold text-xs border-amber-500/40 text-amber-400 bg-amber-500/10 rounded-lg gap-1.5 py-1 px-3">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>{t('checkInStatusWaiting') || 'Oczekuje na potwierdzenie obecności'}</span>
+                </Badge>
+              )}
+
+              {storedPlayer.fee_paid ? (
+                <Badge variant="outline" className="font-semibold text-xs border-emerald-500/40 text-emerald-400 bg-emerald-500/10 rounded-lg gap-1.5 py-1 px-3">
+                  <Banknote className="w-3.5 h-3.5" />
+                  <span>{t('feeStatusPaid') || 'Wpisowe opłacone'}</span>
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="font-semibold text-xs border-border/70 text-muted-foreground bg-muted/20 rounded-lg gap-1.5 py-1 px-3">
+                  <Banknote className="w-3.5 h-3.5 text-muted-foreground/60" />
+                  <span>{t('feeStatusUnpaid') || 'Wpisowe nieopłacone'}</span>
+                </Badge>
+              )}
+            </div>
           </div>
         </CardHeader>
 

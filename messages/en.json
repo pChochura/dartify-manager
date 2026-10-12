@@ -310,7 +310,70 @@
       "slotsRemaining": "{count} slot(s) remaining",
       "searchPlaceholder": "Filter players...",
       "noSearchResults": "No players found matching your search.",
+      "willReachLimitNotice": "This list will reach the tournament capacity limit ({count} of {max}).",
       "cancel": "Cancel"
+    },
+    "registrationFields": {
+      "title": "Custom Player Registration Fields",
+      "countBadge": "{count} fields",
+      "desc": "Specify data players must or can provide when joining the tournament (e.g. date of birth, age, phone number, t-shirt size, club).",
+      "presetsTitle": "1-Click Presets",
+      "addField": "Add custom field",
+      "noFieldsNotice": "No custom registration fields configured. Players only enter their nickname.",
+      "fieldNamePlaceholder": "Field label (e.g. Club)",
+      "placeholderInput": "Placeholder text...",
+      "requiredToggle": "Required",
+      "optionsPlaceholder": "Comma-separated options (e.g. S, M, L, XL)",
+      "removeField": "Remove field",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "tel": "Phone",
+        "email": "Email",
+        "select": "Select dropdown",
+        "checkbox": "Checkbox (Consent)"
+      }
+    },
+    "rosterStats": {
+      "confirmedBadge": "confirmed"
+    },
+    "rosterFilter": {
+      "all": "All",
+      "confirmed": "Confirmed",
+      "registered": "Waiting",
+      "absent": "Absent"
+    },
+    "checkIn": {
+      "confirmed": "Confirmed",
+      "registered": "Waiting",
+      "absent": "Absent",
+      "confirmedPlayers": "Confirmed",
+      "confirmAll": "Confirm check-in for all waiting players",
+      "confirmAllBtn": "Confirm ({count})",
+      "toggleConfirmed": "Confirm attendance",
+      "toggleRegistered": "Revert check-in confirmation",
+      "markAbsent": "Mark as absent",
+      "restorePresence": "Restore presence"
+    },
+    "feeStatusPaid": "Paid",
+    "feeStatusUnpaid": "Unpaid",
+    "feeStatusPaidToggle": "Paid (click to revert)",
+    "feeStatusUnpaidToggle": "Mark fee as paid",
+    "playerDetails": {
+      "title": "Player Details",
+      "desc": "Manage attendance status, entry fee, and registration data.",
+      "open": "Player details",
+      "accountLinked": "User account",
+      "guestPlayer": "Guest",
+      "nicknameLabel": "Nickname",
+      "seedLabel": "Seed",
+      "checkInStatus": "Attendance status",
+      "feePaidLabel": "Entry fee paid",
+      "registeredAt": "Registered at:",
+      "checkedInAt": "Checked in at:",
+      "call": "Call",
+      "sendEmail": "Email"
     },
     "qrCode": {
       "title": "Player Check-In QR Code",
@@ -464,6 +527,11 @@
       "shuffleLabel": "Randomize player seeds (Random draw)",
       "shuffleDesc": "If checked, players will be shuffled randomly instead of keeping registration order.",
       "startConfirm": "Start Tournament & Generate Pairs",
+      "startConfirmedOnly": "Start with confirmed ({count})",
+      "confirmAllAndStartBtn": "Confirm all ({count}) and start",
+      "unconfirmedWarningTitle": "Unconfirmed players in lobby",
+      "unconfirmedWarningDesc": "{count} players have not confirmed attendance yet. Only confirmed players ({confirmed}) will be seeded into the bracket.",
+      "minConfirmedNotice": "At least 2 confirmed players are required to generate the bracket and start the tournament.",
       "starting": "Generating bracket..."
     },
     "manageMatchModal": {
@@ -527,6 +595,14 @@
     "lobbyTitle": "You're In!",
     "lobbySubtitle": "Registered & waiting in the live lobby",
     "seedBadge": "Seed #{seed}",
+    "checkInStatusConfirmed": "Attendance confirmed",
+    "checkInStatusWaiting": "Waiting for check-in confirmation at venue",
+    "checkInStatusAbsent": "Marked as absent",
+    "feeStatusPaid": "Entry fee paid",
+    "feeStatusUnpaid": "Entry fee unpaid",
+    "additionalInfoTitle": "Additional registration info",
+    "optional": "optional",
+    "selectOption": "Select an option",
     "waitingForHost": "Waiting for the organizer to start the tournament...",
     "livePlayersCount": "{count} / {max} Players Registered",
     "otherPlayers": "Players in the Lobby",

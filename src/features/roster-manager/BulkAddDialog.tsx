@@ -45,7 +45,7 @@ export function BulkAddDialog({
   isAdding,
   onSubmit,
 }: Props) {
-  const { uniqueNames, hasInternalDuplicates, conflictsWithExisting, exceedsCapacity } = analysis;
+  const { uniqueNames, hasInternalDuplicates, conflictsWithExisting, exceedsCapacity, willReachLimit } = analysis;
 
   return (
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -77,7 +77,13 @@ export function BulkAddDialog({
               onChange={(e) => onTextChange(e.target.value)}
               placeholder={t('playersManagement.bulkAddPlaceholder')}
               rows={6}
-              className="font-mono text-xs leading-relaxed w-full min-w-0"
+              className={`font-mono text-xs leading-relaxed w-full min-w-0 transition-colors ${
+                willReachLimit
+                  ? 'border-amber-500/80 focus-visible:ring-amber-500/30'
+                  : exceedsCapacity
+                  ? 'border-destructive/80'
+                  : ''
+              }`}
             />
 
             {/* Live Preview Info */}
@@ -87,6 +93,16 @@ export function BulkAddDialog({
                   <span className="truncate">{t('playersManagement.bulkAddCount', { count: uniqueNames.length })}</span>
                   <span className="shrink-0">{t('playersManagement.slotsRemaining', { count: remainingSlots })}</span>
                 </div>
+
+                {willReachLimit && !exceedsCapacity && (
+                  <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span className="min-w-0 break-words">
+                      {t('playersManagement.willReachLimitNotice', { count: uniqueNames.length, max: maxPlayers }) ||
+                        `Ta lista zapełni turniej do maksymalnego limitu (${uniqueNames.length} z ${maxPlayers}).`}
+                    </span>
+                  </div>
+                )}
 
                 {hasInternalDuplicates && (
                   <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">

@@ -21,6 +21,7 @@ import { TournamentConfigurationFields } from '@/components/TournamentConfigurat
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
 import { createDefaultTournamentPhases, parseTournamentPhases, recommendGroupCount, serializeTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { parseRegistrationFieldsJson, type RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { 
   Settings, 
   Loader2, 
@@ -44,6 +45,9 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
   const [isPrivate, setIsPrivate] = useState(tournament.is_private);
   const [password, setPassword] = useState(tournament.password || '');
+  const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>(() =>
+    parseRegistrationFieldsJson(tournament.registration_fields)
+  );
   const [phases, setPhases] = useState(() => {
     const storedPhases = parseTournamentPhases(tournament.phases);
     return storedPhases.length
@@ -118,6 +122,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
       formData.append('password', password.trim());
     }
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
+    formData.append('registration_fields', JSON.stringify(registrationFields));
 
     try {
       const res = await updateTournamentAction(tournament.id, formData);
@@ -186,6 +191,8 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             setIsPrivate={setIsPrivate}
             password={password}
             setPassword={setPassword}
+            registrationFields={registrationFields}
+            setRegistrationFields={setRegistrationFields}
             idPrefix="edit-tournament"
             t={t}
           />

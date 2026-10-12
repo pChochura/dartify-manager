@@ -67,6 +67,8 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
             isCapacityFull={lobby.isCapacityFull}
             remainingSlots={lobby.remainingSlots}
             removedNotice={lobby.removedNotice}
+            registrationData={lobby.registrationData}
+            onRegistrationFieldChange={lobby.changeRegistrationField}
             onNicknameChange={lobby.changeNickname}
             onPasswordChange={lobby.changePassword}
             onSubmit={lobby.join}

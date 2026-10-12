@@ -16,6 +16,7 @@ import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { 
   ArrowLeft, 
   Tv, 
@@ -141,6 +142,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             tournamentName={tournament.name}
             status={tournament.status}
             playerCount={playersList.length}
+            players={playersList}
           />
         </div>
 
@@ -318,6 +320,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 players={playersList}
                 maxPlayers={tournament.max_players}
                 isOpen={isOpen}
+                registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
               />
             </div>
 

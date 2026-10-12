@@ -310,7 +310,70 @@
       "slotsRemaining": "Pozostało {count} wolnych miejsc",
       "searchPlaceholder": "Filtruj graczy...",
       "noSearchResults": "Brak graczy pasujących do wyszukiwania.",
+      "willReachLimitNotice": "Ta lista zapełni turniej do maksymalnego limitu ({count} z {max}).",
       "cancel": "Anuluj"
+    },
+    "registrationFields": {
+      "title": "Dodatkowe pola rejestracji graczy",
+      "countBadge": "{count} pól",
+      "desc": "Określ dane, które gracze muszą lub mogą podać podczas dołączania do turnieju (np. data urodzenia, wiek, numer telefonu, rozmiar koszulki, klub).",
+      "presetsTitle": "Gotowe szablony (1-klik)",
+      "addField": "Dodaj własne pole",
+      "noFieldsNotice": "Brak skonfigurowanych pól rejestracji. Gracze podają tylko swój pseudonim.",
+      "fieldNamePlaceholder": "Nazwa pola (np. Klub)",
+      "placeholderInput": "Tekst zastępczy...",
+      "requiredToggle": "Wymagane",
+      "optionsPlaceholder": "Opcje oddzielone przecinkami (np. S, M, L, XL)",
+      "removeField": "Usuń pole",
+      "types": {
+        "text": "Tekst",
+        "number": "Liczba",
+        "date": "Data",
+        "tel": "Telefon",
+        "email": "E-mail",
+        "select": "Lista wyboru",
+        "checkbox": "Pole wyboru (Zgoda)"
+      }
+    },
+    "rosterStats": {
+      "confirmedBadge": "potwierdzonych"
+    },
+    "rosterFilter": {
+      "all": "Wszyscy",
+      "confirmed": "Potwierdzeni",
+      "registered": "Oczekujący",
+      "absent": "Nieobecni"
+    },
+    "checkIn": {
+      "confirmed": "Potwierdzony",
+      "registered": "Oczekujący",
+      "absent": "Nieobecny",
+      "confirmedPlayers": "Potwierdzeni",
+      "confirmAll": "Potwierdź obecność wszystkich oczekujących graczy",
+      "confirmAllBtn": "Potwierdź ({count})",
+      "toggleConfirmed": "Potwierdź obecność",
+      "toggleRegistered": "Cofnij potwierdzenie obecności",
+      "markAbsent": "Oznacz jako nieobecny",
+      "restorePresence": "Przywróć obecność"
+    },
+    "feeStatusPaid": "Opłacone",
+    "feeStatusUnpaid": "Brak wpłaty",
+    "feeStatusPaidToggle": "Opłacone (kliknij, aby cofnąć)",
+    "feeStatusUnpaidToggle": "Oznacz wpisowe jako opłacone",
+    "playerDetails": {
+      "title": "Szczegóły zawodnika",
+      "desc": "Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.",
+      "open": "Szczegóły zawodnika",
+      "accountLinked": "Konto użytkownika",
+      "guestPlayer": "Gość",
+      "nicknameLabel": "Pseudonim",
+      "seedLabel": "Rozstawienie",
+      "checkInStatus": "Status obecności",
+      "feePaidLabel": "Wpisowe opłacone",
+      "registeredAt": "Data rejestracji:",
+      "checkedInAt": "Potwierdzono obecność:",
+      "call": "Zadzwoń",
+      "sendEmail": "Napisz"
     },
     "qrCode": {
       "title": "Kod QR do rejestracji graczy",
@@ -464,6 +527,11 @@
       "shuffleLabel": "Wylosuj numery startowe graczy (Losowe rozstawienie)",
       "shuffleDesc": "Jeśli zaznaczone, gracze zostaną przemieszani losowo zamiast zachowania kolejności zapisów.",
       "startConfirm": "Wystartuj turniej i generuj pary",
+      "startConfirmedOnly": "Start z potwierdzonymi ({count})",
+      "confirmAllAndStartBtn": "Potwierdź wszystkich ({count}) i wystartuj",
+      "unconfirmedWarningTitle": "Niepotwierdzeni gracze w poczekalni",
+      "unconfirmedWarningDesc": "{count} graczy oczekuje na potwierdzenie obecności. Tylko potwierdzeni zawodnicy ({confirmed}) zostaną uwzględnieni w losowaniu.",
+      "minConfirmedNotice": "Wymagane co najmniej 2 potwierdzonych graczy, aby wygenerować drabinkę i rozpocząć turniej.",
       "starting": "Generowanie drabinki..."
     },
     "manageMatchModal": {
@@ -527,6 +595,14 @@
     "lobbyTitle": "Jesteś na liście!",
     "lobbySubtitle": "Zapisano pomyślnie. Czekaj na start w lokalu.",
     "seedBadge": "Numer #{seed}",
+    "checkInStatusConfirmed": "Obecność potwierdzona",
+    "checkInStatusWaiting": "Oczekuje na potwierdzenie obecności w lokalu",
+    "checkInStatusAbsent": "Oznaczony jako nieobecny",
+    "feeStatusPaid": "Wpisowe opłacone",
+    "feeStatusUnpaid": "Wpisowe nieopłacone",
+    "additionalInfoTitle": "Dodatkowe informacje rejestracyjne",
+    "optional": "opcjonalne",
+    "selectOption": "Wybierz opcję",
     "waitingForHost": "Oczekiwanie na start rozgrywek przez organizatora...",
     "livePlayersCount": "{count} / {max} Zapisanych graczy",
     "otherPlayers": "Gracze w poczekalni",

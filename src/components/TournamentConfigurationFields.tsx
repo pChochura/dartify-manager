@@ -4,6 +4,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import { Flame, Globe, KeyRound, Layers, Lock, Target, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
+import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 
 interface TournamentConfigurationFieldsProps {
   gameMode: string;
@@ -20,8 +22,11 @@ interface TournamentConfigurationFieldsProps {
   setIsPrivate: Dispatch<SetStateAction<boolean>>;
   password: string;
   setPassword: Dispatch<SetStateAction<string>>;
+  registrationFields?: RegistrationFieldDefinition[];
+  setRegistrationFields?: Dispatch<SetStateAction<RegistrationFieldDefinition[]>>;
+  locale?: string;
   idPrefix: string;
-  t: (key: string) => string;
+  t: (key: string, values?: Record<string, string | number>) => string;
 }
 
 export function TournamentConfigurationFields({
@@ -39,6 +44,9 @@ export function TournamentConfigurationFields({
   setIsPrivate,
   password,
   setPassword,
+  registrationFields,
+  setRegistrationFields,
+  locale,
   idPrefix,
   t,
 }: TournamentConfigurationFieldsProps) {
@@ -175,6 +183,15 @@ export function TournamentConfigurationFields({
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
       </div>
+
+      {registrationFields && setRegistrationFields && (
+        <RegistrationFieldsEditor
+          fields={registrationFields}
+          onChange={setRegistrationFields}
+          t={t}
+          locale={locale}
+        />
+      )}
     </div>
   );
 }

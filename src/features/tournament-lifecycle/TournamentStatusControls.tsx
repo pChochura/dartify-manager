@@ -1,9 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useLivePlayerCount } from '@/features/tournament-live/useLivePlayerCount';
 import { 
   Play, 
   Settings, 
@@ -11,7 +10,9 @@ import {
   Trash2, 
   AlertTriangle, 
   Loader2,
-  Dices
+  Dices,
+  CheckCircle2,
+  UserCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,12 +25,18 @@ import {
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
+import { applyChange } from '@/domain/tournament/live-state';
+import { resolveCheckInStatus } from '@/domain/tournament/roster';
+import { subscribeToPlayers } from '@/lib/supabase/realtime';
+import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
+import type { RosterPlayer } from '@/features/roster-manager/model';
 
 interface TournamentStatusControlsProps {
   tournamentId: string;
   tournamentName: string;
   status: string;
   playerCount: number;
+  players?: RosterPlayer[];
 }
 
 export function TournamentStatusControls({
@@ -37,6 +44,7 @@ export function TournamentStatusControls({
   tournamentName,
   status,
   playerCount,
+  players,
 }: TournamentStatusControlsProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -48,12 +56,57 @@ export function TournamentStatusControls({
   const handleStart = lifecycle.start;
   const handleReset = lifecycle.reset;
   const handleDelete = lifecycle.remove;
-  const localPlayerCount = useLivePlayerCount(tournamentId, playerCount);
+
+  const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(players || []);
+  const localPlayersRef = useRef(localPlayers);
+  const [isConfirmingAllAndStarting, setIsConfirmingAllAndStarting] = useState(false);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
 
-  const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(localPlayerCount);
+  useEffect(() => {
+    if (players) setLocalPlayers(players);
+  }, [players]);
+
+  useEffect(() => {
+    localPlayersRef.current = localPlayers;
+  }, [localPlayers]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    return subscribeToPlayers<RosterPlayer>(
+      tournamentId,
+      (id) => localPlayersRef.current.some((p) => p.id === id),
+      (event) => {
+        setLocalPlayers((prev) => applyChange(prev, event, () => 0));
+      }
+    );
+  }, [tournamentId, isOpen]);
+
+  const confirmedPlayers = useMemo(
+    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed'),
+    [localPlayers]
+  );
+  const unconfirmedPlayers = useMemo(
+    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'registered'),
+    [localPlayers]
+  );
+
+  const confirmedCount = players ? confirmedPlayers.length : playerCount;
+  const unconfirmedCount = players ? unconfirmedPlayers.length : 0;
+  const canStart = confirmedCount >= 2;
+
+  const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
+
+  const handleConfirmAllAndStart = async () => {
+    setIsConfirmingAllAndStarting(true);
+    try {
+      await confirmAllPlayersAction(tournamentId);
+      await handleStart();
+    } finally {
+      setIsConfirmingAllAndStarting(false);
+    }
+  };
 
   return (
     <>
@@ -85,8 +138,8 @@ export function TournamentStatusControls({
               type="button"
               size="default"
               onClick={lifecycle.openStartDialog}
-              disabled={isStarting || localPlayerCount < 2}
-              title={localPlayerCount < 2 ? 'Add at least 2 players to start tournament' : undefined}
+              disabled={isStarting || !canStart}
+              title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
               className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
             >
               <Play className="w-4 h-4 fill-current" />
@@ -123,7 +176,7 @@ export function TournamentStatusControls({
           </Button>
         )}
 
-        {/* Delete Tournament Action (Discreet but accessible) */}
+        {/* Delete Tournament Action */}
         <Button
           type="button"
           variant="ghost"
@@ -153,10 +206,11 @@ export function TournamentStatusControls({
             {/* Metric overview */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center min-w-0 w-full">
               <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                  {t('bracketSimulation.metrics.players')}
+                <span className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
+                  <UserCheck className="size-3 text-emerald-400" />
+                  {t('checkIn.confirmedPlayers') || 'Potwierdzeni'}
                 </span>
-                <span className="font-mono font-bold text-sm">{localPlayerCount}</span>
+                <span className="font-mono font-bold text-sm text-emerald-400">{confirmedCount}</span>
               </div>
               <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
@@ -179,6 +233,53 @@ export function TournamentStatusControls({
                 <span className="font-mono font-bold text-sm text-emerald-400">{r1Matches}</span>
               </div>
             </div>
+
+            {/* Unconfirmed warning banner and 1-click confirm */}
+            {unconfirmedCount > 0 && (
+              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-2.5">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-semibold text-amber-300">
+                      {t('startDialog.unconfirmedWarningTitle') || 'Niepotwierdzeni gracze w poczekalni'}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground leading-relaxed">
+                      {t('startDialog.unconfirmedWarningDesc', { count: unconfirmedCount, confirmed: confirmedCount }) ||
+                        `${unconfirmedCount} graczy oczekuje na potwierdzenie obecności. Tylko potwierdzeni zawodnicy (${confirmedCount}) zostaną uwzględnieni w losowaniu.`}
+                    </span>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isStarting || isConfirmingAllAndStarting}
+                  onClick={handleConfirmAllAndStart}
+                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5"
+                >
+                  {isConfirmingAllAndStarting ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="size-3.5 text-emerald-400" />
+                  )}
+                  <span>
+                    {t('startDialog.confirmAllAndStartBtn', { count: unconfirmedCount }) ||
+                      `Potwierdź wszystkich (${unconfirmedCount}) i wystartuj`}
+                  </span>
+                </Button>
+              </div>
+            )}
+
+            {!canStart && (
+              <div className="p-3 rounded-xl border border-destructive/30 bg-destructive/10 text-xs text-destructive flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>
+                  {t('startDialog.minConfirmedNotice') ||
+                    'Wymagane co najmniej 2 potwierdzonych graczy, aby wygenerować drabinkę i rozpocząć turniej.'}
+                </span>
+              </div>
+            )}
 
             {/* Shuffle seeds toggle */}
             <label className="flex items-start gap-3 p-3 rounded-xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
@@ -205,7 +306,7 @@ export function TournamentStatusControls({
               type="button"
               variant="ghost"
               size="sm"
-              disabled={isStarting}
+              disabled={isStarting || isConfirmingAllAndStarting}
               onClick={() => setShowStartDialog(false)}
               className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
@@ -214,7 +315,7 @@ export function TournamentStatusControls({
             <Button
               type="button"
               size="sm"
-              disabled={isStarting}
+              disabled={isStarting || isConfirmingAllAndStarting || !canStart}
               onClick={handleStart}
               className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs"
             >
@@ -226,7 +327,12 @@ export function TournamentStatusControls({
               ) : (
                 <>
                   <Play className="w-4 h-4 fill-current" />
-                  <span>{t('startDialog.startConfirm')}</span>
+                  <span>
+                    {unconfirmedCount > 0
+                      ? t('startDialog.startConfirmedOnly', { count: confirmedCount }) ||
+                        `Start z potwierdzonymi (${confirmedCount})`
+                      : t('startDialog.startConfirm')}
+                  </span>
                 </>
               )}
             </Button>
@@ -260,21 +366,19 @@ export function TournamentStatusControls({
             </Button>
             <Button
               type="button"
+              variant="outline"
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs"
+              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold"
             >
               {isResetting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
                   <span>{t('cancellingTournament')}</span>
                 </>
               ) : (
-                <>
-                  <RotateCcw className="w-4 h-4" />
-                  <span>{t('cancelStartedConfirm')}</span>
-                </>
+                <span>{t('cancelStartedConfirm')}</span>
               )}
             </Button>
           </DialogFooter>
@@ -294,7 +398,7 @@ export function TournamentStatusControls({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4">
+          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
             <Button
               type="button"
               variant="ghost"
@@ -311,18 +415,15 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs"
+              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm font-bold shadow-xs"
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
                   <span>{t('deletingTournament')}</span>
                 </>
               ) : (
-                <>
-                  <Trash2 className="w-4 h-4" />
-                  <span>{t('deleteConfirm')}</span>
-                </>
+                <span>{t('deleteConfirm')}</span>
               )}
             </Button>
           </DialogFooter>
