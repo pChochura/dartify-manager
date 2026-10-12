@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import type { Database } from '@/types/database';
+import type { ChangeEvent } from '@/domain/tournament/live-state';
 
 type MatchRow = Database['public']['Tables']['matches']['Row'];
 type ThrowRow = Database['public']['Tables']['throws']['Row'];
@@ -31,6 +32,82 @@ export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandler
       }
     )
     .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+type PlayerRow = Database['public']['Tables']['players']['Row'];
+type BoardRow = Database['public']['Tables']['boards']['Row'];
+type AdRow = Database['public']['Tables']['ads']['Row'];
+
+export interface TournamentRealtimeHandlers {
+  onMatches: (event: ChangeEvent<MatchRow>) => void;
+  onBoards: (event: ChangeEvent<BoardRow>) => void;
+  onPlayers: (event: ChangeEvent<PlayerRow>) => void;
+  onTournament: (tournament: TournamentRow) => void;
+  onAds: (event: ChangeEvent<AdRow>) => void;
+  onConnectionChange: (connected: boolean) => void;
+}
+
+function toChangeEvent<T extends { id: string }>(payload: {
+  eventType: string;
+  new: unknown;
+  old: unknown;
+}): ChangeEvent<T> | null {
+  switch (payload.eventType) {
+    case 'INSERT':
+      return { type: 'INSERT', row: payload.new as T };
+    case 'UPDATE':
+      return { type: 'UPDATE', row: payload.new as T };
+    case 'DELETE':
+      return { type: 'DELETE', id: (payload.old as { id: string }).id };
+    default:
+      return null;
+  }
+}
+
+/** Streams every table the TV scoreboard displays; returns an unsubscribe function. */
+export function subscribeToTournament(tournamentId: string, handlers: TournamentRealtimeHandlers): () => void {
+  const supabase = createClient();
+  const forwarder =
+    <T extends { id: string }>(handle: (event: ChangeEvent<T>) => void) =>
+    (payload: { eventType: string; new: unknown; old: unknown }) => {
+      const event = toChangeEvent<T>(payload);
+      if (event) handle(event);
+    };
+
+  const channel = supabase
+    .channel(`tv_stream_${tournamentId}_${Date.now()}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
+      forwarder<MatchRow>(handlers.onMatches)
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'boards', filter: `tournament_id=eq.${tournamentId}` },
+      forwarder<BoardRow>(handlers.onBoards)
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'players', filter: `tournament_id=eq.${tournamentId}` },
+      forwarder<PlayerRow>(handlers.onPlayers)
+    )
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+      (payload) => handlers.onTournament(payload.new as TournamentRow)
+    )
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ads' }, forwarder<AdRow>(handlers.onAds))
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') handlers.onConnectionChange(true);
+      else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
+        handlers.onConnectionChange(false);
+      }
+    });
 
   return () => {
     supabase.removeChannel(channel);

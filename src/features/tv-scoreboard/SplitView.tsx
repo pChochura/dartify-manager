@@ -1,0 +1,141 @@
+'use client';
+
+import React from 'react';
+import { QrCode } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { AutoFitContainer } from './AutoFitContainer';
+import { TVBoardCard } from './TVBoardCard';
+import type { TvViewModel } from './model';
+
+/** Active boards next to the upcoming queue and join QR. */
+export function SplitView({ model }: { model: TvViewModel }) {
+  const {
+    t,
+    tournament,
+    boards,
+    matches,
+    playerMap,
+    queuedMatches,
+    activeBoardsCount,
+    joinUrl,
+    origin,
+    getRoundTitle,
+  } = model;
+
+  return (
+    <AutoFitContainer key="split">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full py-1 items-start">
+        {/* Left 7 cols: Active Dartboards Tiles */}
+        <div className="lg:col-span-7 flex flex-col gap-3">
+          <div className="flex items-center justify-between shrink-0">
+            <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2.5">
+              {t('boardsTitle')}
+              <span className="px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+                {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
+              </span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {boards.map((board) => {
+              const match = matches.find((m) => m.board_id === board.id);
+              const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
+              const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
+
+              return (
+                <TVBoardCard
+                  key={board.id}
+                  board={board}
+                  match={match}
+                  p1={p1}
+                  p2={p2}
+                  roundTitle={match ? getRoundTitle(match.round, match.phase_index ?? 0) : undefined}
+                  variant="compact"
+                  t={t}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right 5 cols: Upcoming Match Queue & Live Mobile Follow Companion */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          {/* Next Up Queue */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between shrink-0">
+              <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+                {t('upcomingMatches')}
+                {queuedMatches.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                    {queuedMatches.length}
+                  </span>
+                )}
+              </h2>
+            </div>
+
+            {queuedMatches.length === 0 ? (
+              <div className="p-6 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
+                {t('noUpcoming')}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                {queuedMatches.slice(0, 3).map((qMatch, idx) => {
+                  const qP1 = qMatch.player1_id ? playerMap.get(qMatch.player1_id) : null;
+                  const qP2 = qMatch.player2_id ? playerMap.get(qMatch.player2_id) : null;
+
+                  return (
+                    <div
+                      key={qMatch.id}
+                      className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2 shadow-md hover:border-slate-700 transition-all shrink-0"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
+                          {getRoundTitle(qMatch.round, qMatch.phase_index ?? 0)}
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                          {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-black text-white">
+                        <span className="truncate flex-1 text-right" title={qP1?.nickname}>
+                          {qP1?.nickname || '—'}
+                        </span>
+                        <span className="text-xs font-black text-amber-400 uppercase px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 shrink-0">
+                          VS
+                        </span>
+                        <span className="truncate flex-1 text-left" title={qP2?.nickname}>
+                          {qP2?.nickname || '—'}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Compact Mobile Follow Companion Card */}
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center gap-3.5 shadow-lg shrink-0">
+            <div className="p-2 bg-white rounded-xl shadow-md shrink-0">
+              <QRCodeSVG value={joinUrl} size={80} level="M" />
+            </div>
+
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                <QrCode className="w-3.5 h-3.5" />
+                {t('scanToFollow')}
+              </span>
+              <span className="text-xs text-slate-400 line-clamp-1">
+                {origin ? `${origin.replace(/^https?:\/\//, '')}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`}
+              </span>
+              <span className="text-xs font-mono font-bold text-slate-300 truncate">
+                {joinUrl}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </AutoFitContainer>
+  );
+}

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
-import { TVScoreboardClient } from './TVScoreboardClient';
+import { TVScoreboardClient } from '@/features/tv-scoreboard/TVScoreboardClient';
 import { assignIdleBoardsToQueuedMatches } from '@/infrastructure/supabase/tournament-engine';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';

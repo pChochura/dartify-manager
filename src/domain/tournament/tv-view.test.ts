@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { applyAdChange, applyChange, isMatchNewlySettled } from './live-state';
+import { countRounds, deriveTvBoardView, getFinalMatch, getRoundTitleKey } from './tv-view';
+import { createTournamentPhase } from './phases';
+import { boardRow, matchRow } from './test-fixtures';
+
+describe('applyChange', () => {
+  const list = [{ id: 'a', v: 1 }, { id: 'b', v: 2 }];
+
+  it('inserts, updates and deletes without mutating', () => {
+    expect(applyChange(list, { type: 'INSERT', row: { id: 'c', v: 3 } })).toHaveLength(3);
+    expect(applyChange(list, { type: 'INSERT', row: { id: 'a', v: 9 } })).toEqual([{ id: 'b', v: 2 }, { id: 'a', v: 9 }]);
+    expect(applyChange(list, { type: 'UPDATE', row: { id: 'b', v: 5 } })[1]).toEqual({ id: 'b', v: 5 });
+    expect(applyChange(list, { type: 'DELETE', id: 'a' })).toEqual([{ id: 'b', v: 2 }]);
+    expect(list).toHaveLength(2);
+  });
+
+  it('keeps sorted order and ignores duplicate inserts when a sorter is given', () => {
+    const sorted = [{ id: 'a', n: 1 }, { id: 'c', n: 3 }];
+    const bySeed = (x: { n: number }, y: { n: number }) => x.n - y.n;
+    expect(applyChange(sorted, { type: 'INSERT', row: { id: 'b', n: 2 } }, bySeed).map((r) => r.id)).toEqual(['a', 'b', 'c']);
+    expect(applyChange(sorted, { type: 'INSERT', row: { id: 'a', n: 1 } }, bySeed)).toBe(sorted);
+  });
+});
+
+describe('applyAdChange', () => {
+  const ad = (id: string, active: boolean, tournament: string | null) => ({ id, is_active: active, tournament_id: tournament });
+
+  it('only admits active ads for this tournament or global ones', () => {
+    expect(applyAdChange([], { type: 'INSERT', row: ad('1', true, null) }, 't')).toHaveLength(1);
+    expect(applyAdChange([], { type: 'INSERT', row: ad('1', true, 'other') }, 't')).toHaveLength(0);
+    expect(applyAdChange([], { type: 'INSERT', row: ad('1', false, null) }, 't')).toHaveLength(0);
+  });
+
+  it('removes an ad that is deactivated by an update', () => {
+    expect(applyAdChange([ad('1', true, null)], { type: 'UPDATE', row: ad('1', false, null) }, 't')).toEqual([]);
+  });
+});
+
+describe('isMatchNewlySettled', () => {
+  it('detects only the transition into a settled status', () => {
+    expect(isMatchNewlySettled('in_progress', 'completed')).toBe(true);
+    expect(isMatchNewlySettled('pending', 'walkover')).toBe(true);
+    expect(isMatchNewlySettled('completed', 'completed')).toBe(false);
+    expect(isMatchNewlySettled(undefined, 'completed')).toBe(false);
+  });
+});
+
+describe('tv view derivation', () => {
+  const phases = [createTournamentPhase('single_elimination', 4, 0)];
+  const matches = [
+    matchRow({ id: 'r1a', round: 1, match_order: 1, status: 'completed', winner_id: 'p1' }),
+    matchRow({ id: 'r1b', round: 1, match_order: 2, status: 'completed', winner_id: 'p3' }),
+    matchRow({ id: 'f', round: 2, match_order: 1, status: 'pending', player1_id: 'p1', player2_id: 'p3' }),
+  ];
+
+  it('shows only rounds that still have upcoming matches and queues ready matches', () => {
+    const view = deriveTvBoardView(matches, [], phases);
+    expect(view.visibleRounds.map((r) => r.round)).toEqual([2]);
+    expect(view.queuedMatches.map((m) => m.id)).toEqual(['f']);
+    expect(view.maxMatchesInRound).toBe(1);
+    expect(view.finalMatch?.id).toBe('f');
+  });
+
+  it('counts boards that are active with a live match', () => {
+    const live = [matchRow({ id: 'x', board_id: 'b1', status: 'in_progress' })];
+    const boards = [boardRow('b1', 1, { status: 'active' }), boardRow('b2', 2, { status: 'active' })];
+    expect(deriveTvBoardView(live, boards, phases).activeBoardsCount).toBe(1);
+  });
+
+  it('shows nothing upcoming once every match is finished', () => {
+    expect(deriveTvBoardView(matches.slice(0, 2), [], phases).visibleRounds).toEqual([]);
+  });
+
+  it('uses the reset final for double elimination only once played', () => {
+    const double = [createTournamentPhase('double_elimination', 4, 0)];
+    const gf = matchRow({ id: 'gf', round: 5 });
+    const reset = matchRow({ id: 'reset', round: 6, status: 'pending' });
+    expect(getFinalMatch([gf, reset], double)?.id).toBe('gf');
+    expect(getFinalMatch([gf, { ...reset, status: 'completed' }], double)?.id).toBe('reset');
+  });
+
+  it('labels rounds from the end of the phase', () => {
+    expect(getRoundTitleKey('single_elimination', 3, 3)).toBe('final');
+    expect(getRoundTitleKey('single_elimination', 2, 3)).toBe('semifinals');
+    expect(getRoundTitleKey('single_elimination', 2, 4)).toBe('quarterfinals');
+    expect(getRoundTitleKey('single_elimination', 1, 5)).toBe('round1');
+    expect(getRoundTitleKey('groups', 2, 2)).toBe('round');
+    expect(getRoundTitleKey('double_elimination', 6, 6)).toBe('resetFinal');
+    expect(countRounds([matchRow({ round: 3 })], 0)).toBe(3);
+  });
+});
