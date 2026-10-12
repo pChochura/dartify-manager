@@ -2,6 +2,14 @@ import { createClient } from '@/lib/supabase/client';
 import type { ChangeEvent } from '@/domain/tournament/live-state';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
+let channelSequence = 0;
+
+function createUniqueChannelName(prefix: string): string {
+  channelSequence += 1;
+  const rand = Math.random().toString(36).substring(2, 9);
+  return `${prefix}_${Date.now()}_${channelSequence}_${rand}`;
+}
+
 export interface MatchRealtimeHandlers {
   onMatchUpdate: (match: MatchRow) => void;
   onThrowInserted: (newThrow: ThrowRow) => void;
@@ -12,7 +20,7 @@ export interface MatchRealtimeHandlers {
 export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandlers): () => void {
   const supabase = createClient();
   const channel = supabase
-    .channel(`scorer_match_${matchId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`scorer_match_${matchId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'matches', filter: `id=eq.${matchId}` },
@@ -72,7 +80,7 @@ export function subscribeToTournament(tournamentId: string, handlers: Tournament
     };
 
   const channel = supabase
-    .channel(`tv_stream_${tournamentId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`tv_stream_${tournamentId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
@@ -124,7 +132,7 @@ export function subscribeToLobby(
 ): () => void {
   const supabase = createClient();
   const channel = supabase
-    .channel(`player_lobby_${tournamentId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`player_lobby_${tournamentId}`))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
       const oldRow = payload.old as { id?: string; tournament_id?: string; nickname?: string } | undefined;
       const newRow = payload.new as { tournament_id?: string } | undefined;
@@ -165,7 +173,7 @@ export function subscribeToStation(
 ): () => void {
   const supabase = createClient();
   const boardChannel = supabase
-    .channel(`station_board_${boardId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`station_board_${boardId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'boards', filter: `id=eq.${boardId}` },
@@ -177,7 +185,7 @@ export function subscribeToStation(
 
   const matchChannel = matchId
     ? supabase
-        .channel(`station_match_${matchId}_${Date.now()}`)
+        .channel(createUniqueChannelName(`station_match_${matchId}`))
         .on(
           'postgres_changes',
           { event: '*', schema: 'public', table: 'matches', filter: `id=eq.${matchId}` },
@@ -202,7 +210,7 @@ export function subscribeToPlayers<T extends { id: string; tournament_id?: strin
 ): () => void {
   const supabase = createClient();
   const channel = supabase
-    .channel(`organizer_lobby_players_${tournamentId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`organizer_lobby_players_${tournamentId}`))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
       const newRow = payload.new as T | undefined;
       const oldRow = payload.old as { id?: string; tournament_id?: string } | undefined;
@@ -239,7 +247,7 @@ export function subscribeToBoardsAndMatches(tournamentId: string, handlers: Boar
     };
 
   const channel = supabase
-    .channel(`organizer_boards_matches_${tournamentId}_${Date.now()}`)
+    .channel(createUniqueChannelName(`organizer_boards_matches_${tournamentId}`))
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'boards', filter: `tournament_id=eq.${tournamentId}` },
