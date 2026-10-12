@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { BracketPreview } from '@/components/BracketPreview';
+import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
@@ -35,6 +35,7 @@ export default function NewTournamentPage() {
   const [legsToWin, setLegsToWin] = useState(2);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState('');
+  const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
@@ -97,6 +98,7 @@ export default function NewTournamentPage() {
     if (password.trim()) {
       formData.append('password', password.trim());
     }
+    formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
 
@@ -213,6 +215,8 @@ export default function NewTournamentPage() {
                 setIsPrivate={setIsPrivate}
                 password={password}
                 setPassword={setPassword}
+                hasGroupReferees={hasGroupReferees}
+                setHasGroupReferees={setHasGroupReferees}
                 registrationFields={registrationFields}
                 setRegistrationFields={setRegistrationFields}
                 idPrefix="new-tournament"
@@ -227,8 +231,16 @@ export default function NewTournamentPage() {
                 t={t}
               />
 
-              {/* Dynamic Bracket & Bye Simulation Preview */}
-              <BracketPreview playerCount={maxPlayers} />
+              {/* Dynamic Interactive Tournament Structure Visualizer */}
+              <TournamentStructureVisualizer
+                playerCount={maxPlayers}
+                boardsCount={boardsCount}
+                phases={phases}
+                baseGameMode={gameMode}
+                baseLegsToWin={legsToWin}
+                tournamentHasGroupReferees={hasGroupReferees}
+                t={t}
+              />
 
               {/* Submit Buttons */}
               <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border/50">

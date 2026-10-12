@@ -129,10 +129,11 @@ export function TournamentPhasesEditor({
                   value={phase.gameMode ?? ''}
                   onChange={(event) => updatePhase(index, { gameMode: event.target.value || null })}
                 >
-                  <option value="">{t('phases.inherit', { setting: t(`modes.${baseGameMode}`) })}</option>
+                  <option value="">{t('phases.inherit', { setting: t(`modes.${baseGameMode}`) || baseGameMode })}</option>
                   <option value="501">{t('modes.501')}</option>
                   <option value="301">{t('modes.301')}</option>
                   <option value="701">{t('modes.701')}</option>
+                  <option value="1001">{t('modes.1001')}</option>
                   <option value="cricket">{t('modes.cricket')}</option>
                 </select>
               </div>
@@ -157,6 +158,21 @@ export function TournamentPhasesEditor({
                   <div className="flex flex-col gap-2">
                     <Label htmlFor={`phase-${index}-qualifiers`}>{t('phases.qualifiers')}</Label>
                     <Input id={`phase-${index}-qualifiers`} type="number" min="1" max={playerCount} value={phase.qualifiersPerGroup} onChange={(event) => updatePhase(index, { qualifiersPerGroup: Math.max(1, Number(event.target.value) || 1) })} />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <Label htmlFor={`phase-${index}-referees`}>{t('phases.refereesLabel')}</Label>
+                    <select
+                      id={`phase-${index}-referees`}
+                      className="flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      value={phase.hasGroupReferees === null || phase.hasGroupReferees === undefined ? '' : phase.hasGroupReferees ? 'true' : 'false'}
+                      onChange={(event) => updatePhase(index, {
+                        hasGroupReferees: event.target.value === '' ? null : event.target.value === 'true'
+                      })}
+                    >
+                      <option value="">{t('phases.inheritReferee')}</option>
+                      <option value="true">{t('phases.refereesEnabled')}</option>
+                      <option value="false">{t('phases.refereesDisabled')}</option>
+                    </select>
                   </div>
                 </>
               )}

@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { BracketPreview } from '@/components/BracketPreview';
+import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
@@ -45,6 +45,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
   const [isPrivate, setIsPrivate] = useState(tournament.is_private);
   const [password, setPassword] = useState(tournament.password || '');
+  const [hasGroupReferees, setHasGroupReferees] = useState(tournament.has_group_referees ?? true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>(() =>
     parseRegistrationFieldsJson(tournament.registration_fields)
   );
@@ -121,6 +122,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
     if (password.trim()) {
       formData.append('password', password.trim());
     }
+    formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
 
@@ -191,6 +193,8 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             setIsPrivate={setIsPrivate}
             password={password}
             setPassword={setPassword}
+            hasGroupReferees={hasGroupReferees}
+            setHasGroupReferees={setHasGroupReferees}
             registrationFields={registrationFields}
             setRegistrationFields={setRegistrationFields}
             idPrefix="edit-tournament"
@@ -205,8 +209,16 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             t={t}
           />
 
-          {/* Dynamic Bracket & Bye Simulation Preview */}
-          <BracketPreview playerCount={maxPlayers} />
+          {/* Dynamic Interactive Tournament Structure Visualizer */}
+          <TournamentStructureVisualizer
+            playerCount={maxPlayers}
+            boardsCount={boardsCount}
+            phases={phases}
+            baseGameMode={gameMode}
+            baseLegsToWin={legsToWin}
+            tournamentHasGroupReferees={hasGroupReferees}
+            t={t}
+          />
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/50">

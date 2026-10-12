@@ -1,11 +1,14 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Flame, Globe, KeyRound, Layers, Lock, Target, Users } from 'lucide-react';
+import { Flame, Globe, KeyRound, Layers, Lock, Scale, Target, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
+
+const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
+const CUSTOM_PRESETS = [201, 601, 801, 1501];
 
 interface TournamentConfigurationFieldsProps {
   gameMode: string;
@@ -22,6 +25,8 @@ interface TournamentConfigurationFieldsProps {
   setIsPrivate: Dispatch<SetStateAction<boolean>>;
   password: string;
   setPassword: Dispatch<SetStateAction<string>>;
+  hasGroupReferees?: boolean;
+  setHasGroupReferees?: Dispatch<SetStateAction<boolean>>;
   registrationFields?: RegistrationFieldDefinition[];
   setRegistrationFields?: Dispatch<SetStateAction<RegistrationFieldDefinition[]>>;
   locale?: string;
@@ -44,6 +49,8 @@ export function TournamentConfigurationFields({
   setIsPrivate,
   password,
   setPassword,
+  hasGroupReferees = true,
+  setHasGroupReferees,
   registrationFields,
   setRegistrationFields,
   locale,
@@ -54,6 +61,8 @@ export function TournamentConfigurationFields({
   const labelClassName = "flex items-center gap-1.5 text-sm font-semibold";
   const selectClassName = "flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
+  const isCustomMode = !STANDARD_MODES.includes(gameMode);
+
   return (
     <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
       <div className={fieldClassName}>
@@ -63,16 +72,65 @@ export function TournamentConfigurationFields({
         </Label>
         <select
           id={`${idPrefix}-game-mode`}
-          name="game_mode"
-          value={gameMode}
-          onChange={(event) => setGameMode(event.target.value)}
+          name={isCustomMode ? undefined : 'game_mode'}
+          value={isCustomMode ? 'custom' : gameMode}
+          onChange={(event) => {
+            const val = event.target.value;
+            if (val === 'custom') {
+              setGameMode('601');
+            } else {
+              setGameMode(val);
+            }
+          }}
           className={selectClassName}
         >
           <option value="501">{t('modes.501')}</option>
           <option value="301">{t('modes.301')}</option>
           <option value="701">{t('modes.701')}</option>
+          <option value="1001">{t('modes.1001')}</option>
           <option value="cricket">{t('modes.cricket')}</option>
+          <option value="custom">{t('modes.custom')}</option>
         </select>
+
+        {isCustomMode && (
+          <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/20 p-3">
+            <Label htmlFor={`${idPrefix}-custom-game-mode`} className="text-xs font-semibold">
+              {t('customScoreLabel')}
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id={`${idPrefix}-custom-game-mode`}
+                name="game_mode"
+                type="number"
+                min="101"
+                max="9999"
+                value={gameMode}
+                onChange={(e) => setGameMode(e.target.value)}
+                placeholder={t('customScorePlaceholder')}
+                className="font-mono"
+              />
+              <span className="text-xs font-semibold text-muted-foreground uppercase">pkt</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[11px] text-muted-foreground">Szybki wybór:</span>
+              {CUSTOM_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setGameMode(String(preset))}
+                  className={`rounded-md px-2 py-0.5 text-xs font-mono transition-colors ${
+                    gameMode === String(preset)
+                      ? 'bg-primary text-primary-foreground font-bold'
+                      : 'bg-muted hover:bg-muted/80 text-foreground'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <span className="text-xs leading-relaxed text-muted-foreground">{t('gameModeDesc')}</span>
       </div>
 
@@ -183,6 +241,26 @@ export function TournamentConfigurationFields({
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
       </div>
+
+      {setHasGroupReferees && (
+        <div className={fieldClassName}>
+          <Label htmlFor={`${idPrefix}-group-referees`} className={labelClassName}>
+            <Scale className="size-4 text-primary" />
+            {t('groupRefereesLabel')}
+          </Label>
+          <select
+            id={`${idPrefix}-group-referees`}
+            name="has_group_referees"
+            value={hasGroupReferees ? 'true' : 'false'}
+            onChange={(event) => setHasGroupReferees(event.target.value === 'true')}
+            className={selectClassName}
+          >
+            <option value="true">{t('groupRefereesEnabled')}</option>
+            <option value="false">{t('groupRefereesDisabled')}</option>
+          </select>
+          <span className="text-xs leading-relaxed text-muted-foreground">{t('groupRefereesDesc')}</span>
+        </div>
+      )}
 
       {registrationFields && setRegistrationFields && (
         <RegistrationFieldsEditor
