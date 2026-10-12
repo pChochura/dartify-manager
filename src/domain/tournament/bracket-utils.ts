@@ -8,17 +8,14 @@ export interface BracketDimensions {
 }
 
 export function getStartingScore(gameMode: string): number {
-  switch (gameMode) {
-    case '301':
-      return 301;
-    case '701':
-      return 701;
-    case 'cricket':
-      return 0;
-    case '501':
-    default:
-      return 501;
+  if (gameMode === 'cricket') {
+    return 0;
   }
+  const parsed = parseInt(gameMode, 10);
+  if (!isNaN(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return 501;
 }
 
 export function calculateBracketDimensions(playerCount: number): BracketDimensions {

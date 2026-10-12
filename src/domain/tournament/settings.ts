@@ -1,5 +1,5 @@
 import { err, ok, type Result } from '@/lib/result';
-import { validateTournamentPhases, type TournamentPhase } from './phases';
+import { isValidGameMode, validateTournamentPhases, type TournamentPhase } from './phases';
 import {
   parseRegistrationFieldsJson,
   type RegistrationFieldDefinition,
@@ -14,6 +14,7 @@ export interface TournamentSettingsInput {
   phasesJson?: string | null;
   isPrivate?: boolean | string | null;
   password?: string | null;
+  hasGroupReferees?: boolean | string | null;
   registrationFieldsJson?: string | null;
   registrationFields?: RegistrationFieldDefinition[] | null;
 }
@@ -27,6 +28,7 @@ export interface TournamentSettings {
   phases: TournamentPhase[];
   isPrivate: boolean;
   password: string | null;
+  hasGroupReferees: boolean;
   registrationFields: RegistrationFieldDefinition[];
 }
 
@@ -61,13 +63,23 @@ export function parsePhasesJson(json: string | null | undefined, maxPlayers: num
 
 export function validateTournamentSettings(input: TournamentSettingsInput): Result<TournamentSettings> {
   const name = input.name?.trim();
-  const gameMode = input.gameMode || '501';
+  const gameMode = input.gameMode?.trim() || '501';
+  if (!isValidGameMode(gameMode)) {
+    return err('invalid_input', 'Invalid game mode. Expected cricket or a numeric score between 101 and 9999.');
+  }
+
   const boardsCount = toInt(input.boardsCount, 2);
   const maxPlayers = toInt(input.maxPlayers, 16);
   const legsToWin = toInt(input.legsToWin, 2);
   const isPrivate = input.isPrivate === true || input.isPrivate === 'true' || input.isPrivate === 'on';
   const rawPassword = typeof input.password === 'string' ? input.password.trim() : null;
   const password = rawPassword && rawPassword.length > 0 ? rawPassword : null;
+  const hasGroupReferees =
+    input.hasGroupReferees === false ||
+    input.hasGroupReferees === 'false' ||
+    input.hasGroupReferees === 'off'
+      ? false
+      : true;
 
   if (!name || name.length < 3) return err('invalid_input', 'Tournament name must be at least 3 characters long.');
   if (outOfRange(boardsCount, 1, 32)) return err('invalid_input', 'Number of boards must be between 1 and 32.');
@@ -92,6 +104,7 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     phases,
     isPrivate,
     password,
+    hasGroupReferees,
     registrationFields,
   });
 }

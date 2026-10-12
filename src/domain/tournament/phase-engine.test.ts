@@ -46,4 +46,32 @@ describe('buildTournamentPhaseMatches', () => {
     expect(matches.length).toBeGreaterThan(3);
     expect(matches.some((m) => m.next_loser_match_id)).toBe(true);
   });
+
+  it('assigns group referees when has_group_referees is true', () => {
+    const phase = { ...createTournamentPhase('groups', 6, 0), groupCount: 2 };
+    const matches = buildTournamentPhaseMatches(
+      { ...tournament, has_group_referees: true } as TournamentRow,
+      phase,
+      0,
+      players(6)
+    );
+    // 6 players into 2 groups => 3 players per group => 3 matches per group = 6 matches total
+    expect(matches).toHaveLength(6);
+    expect(matches.every((m) => m.referee_id !== null)).toBe(true);
+    for (const match of matches) {
+      expect(match.referee_id).not.toBe(match.player1_id);
+      expect(match.referee_id).not.toBe(match.player2_id);
+    }
+  });
+
+  it('does not assign group referees when has_group_referees is false', () => {
+    const phase = { ...createTournamentPhase('groups', 6, 0), groupCount: 2, hasGroupReferees: false };
+    const matches = buildTournamentPhaseMatches(
+      { ...tournament, has_group_referees: true } as TournamentRow,
+      phase,
+      0,
+      players(6)
+    );
+    expect(matches.every((m) => m.referee_id === null)).toBe(true);
+  });
 });

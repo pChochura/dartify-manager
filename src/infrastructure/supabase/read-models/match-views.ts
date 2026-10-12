@@ -6,16 +6,18 @@ export interface MatchContext {
   tournament: TournamentRow;
   player1: PlayerRow | null;
   player2: PlayerRow | null;
+  referee?: PlayerRow | null;
   throws: ThrowRow[];
 }
 
 async function loadPlayersForMatch(db: Db, match: MatchRow) {
-  const playerIds = [match.player1_id, match.player2_id].filter(Boolean) as string[];
-  if (playerIds.length === 0) return { player1: null, player2: null };
+  const playerIds = [match.player1_id, match.player2_id, match.referee_id].filter(Boolean) as string[];
+  if (playerIds.length === 0) return { player1: null, player2: null, referee: null };
   const { data: players } = await db.from('players').select('*').in('id', playerIds);
   return {
     player1: players?.find((p) => p.id === match.player1_id) ?? null,
     player2: players?.find((p) => p.id === match.player2_id) ?? null,
+    referee: players?.find((p) => p.id === match.referee_id) ?? null,
   };
 }
 
@@ -41,7 +43,7 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
   const { data: tournament } = await db.from('tournaments').select('*').eq('id', match.tournament_id).single();
   if (!tournament) return { status: 'tournament_not_found' };
 
-  const { player1, player2 } = await loadPlayersForMatch(db, match);
+  const { player1, player2, referee } = await loadPlayersForMatch(db, match);
 
   let board: BoardRow | null = null;
   if (match.board_id) {
@@ -52,7 +54,7 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
   return {
     status: 'ok',
     board,
-    context: { match, tournament, player1, player2, throws: await loadThrows(db, matchId) },
+    context: { match, tournament, player1, player2, referee, throws: await loadThrows(db, matchId) },
   };
 }
 
@@ -66,6 +68,7 @@ export type BoardStationViewResult =
       match: MatchRow | null;
       player1: PlayerRow | null;
       player2: PlayerRow | null;
+      referee?: PlayerRow | null;
       throws: ThrowRow[];
     };
 
@@ -94,8 +97,8 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
     match = data ?? null;
   }
 
-  if (!match) return { status: 'ok', board, tournament, match: null, player1: null, player2: null, throws: [] };
+  if (!match) return { status: 'ok', board, tournament, match: null, player1: null, player2: null, referee: null, throws: [] };
 
-  const { player1, player2 } = await loadPlayersForMatch(db, match);
-  return { status: 'ok', board, tournament, match, player1, player2, throws: await loadThrows(db, match.id) };
+  const { player1, player2, referee } = await loadPlayersForMatch(db, match);
+  return { status: 'ok', board, tournament, match, player1, player2, referee, throws: await loadThrows(db, match.id) };
 }

@@ -19,6 +19,7 @@ function createMatch(overrides: Partial<Match> = {}): Match {
     legsToWin: null,
     player1Id: 'p1',
     player2Id: 'p2',
+    refereeId: null,
     player1Score: 501,
     player2Score: 501,
     player1LegsWon: 0,

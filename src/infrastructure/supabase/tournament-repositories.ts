@@ -41,6 +41,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           phases: serializeTournamentPhases(input.phases),
           is_private: input.isPrivate,
           password: input.password,
+          has_group_referees: input.hasGroupReferees,
           registration_fields: (input.registrationFields ?? []) as unknown as Json,
           status: 'open',
         })
@@ -80,6 +81,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         phases: parseTournamentPhases(data.phases),
         isPrivate: data.is_private,
         password: data.password,
+        hasGroupReferees: data.has_group_referees ?? true,
         registrationFields: parseRegistrationFieldsJson(data.registration_fields),
       };
     },
@@ -97,6 +99,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           phases: serializeTournamentPhases(settings.phases),
           is_private: settings.isPrivate,
           password: settings.password,
+          has_group_referees: settings.hasGroupReferees,
           registration_fields: (settings.registrationFields ?? []) as unknown as Json,
           updated_at: new Date().toISOString(),
         })

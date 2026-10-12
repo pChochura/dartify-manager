@@ -24,6 +24,7 @@ export function matchRow(overrides: Partial<MatchRow> = {}): MatchRow {
     player2_legs_won: 0,
     player2_score: 501,
     round: 1,
+    referee_id: null,
     started_at: null,
     status: 'pending',
     updated_at: null,

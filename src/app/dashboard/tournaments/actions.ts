@@ -41,6 +41,11 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const phases = formData.get('phases');
   const isPrivateRaw = formData.get('is_private');
   const isPrivate = isPrivateRaw === 'true' || isPrivateRaw === 'on';
+  const hasGroupRefereesRaw = formData.get('has_group_referees');
+  const hasGroupReferees =
+    hasGroupRefereesRaw === null
+      ? true
+      : hasGroupRefereesRaw === 'true' || hasGroupRefereesRaw === 'on';
   const registrationFields = formData.get('registration_fields');
   return {
     name: text('name'),
@@ -51,6 +56,7 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     phasesJson: typeof phases === 'string' ? phases : null,
     isPrivate,
     password: text('password'),
+    hasGroupReferees,
     registrationFieldsJson: typeof registrationFields === 'string' ? registrationFields : null,
   };
 }

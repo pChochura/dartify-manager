@@ -6,11 +6,16 @@ describe('getStartingScore', () => {
     expect(getStartingScore('301')).toBe(301);
     expect(getStartingScore('501')).toBe(501);
     expect(getStartingScore('701')).toBe(701);
+    expect(getStartingScore('1001')).toBe(1001);
     expect(getStartingScore('cricket')).toBe(0);
+    expect(getStartingScore('201')).toBe(201);
+    expect(getStartingScore('801')).toBe(801);
   });
 
   it('defaults to 501', () => {
     expect(getStartingScore('unknown')).toBe(501);
+    expect(getStartingScore('')).toBe(501);
+    expect(getStartingScore('-5')).toBe(501);
   });
 });
 

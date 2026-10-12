@@ -13,6 +13,7 @@ export interface Match {
   legsToWin: number | null;
   player1Id: string | null;
   player2Id: string | null;
+  refereeId: string | null;
   player1Score: number;
   player2Score: number;
   player1LegsWon: number;

@@ -60,6 +60,8 @@ export async function cloneTournament(
     phasesJson: JSON.stringify(serializeTournamentPhases(source.phases)),
     isPrivate: source.isPrivate,
     password: source.password,
+    hasGroupReferees: source.hasGroupReferees,
+    registrationFields: source.registrationFields,
   });
 }
 

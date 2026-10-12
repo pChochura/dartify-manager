@@ -121,6 +121,7 @@ export type Database = {
           player2_id: string | null
           player2_legs_won: number
           player2_score: number
+          referee_id: string | null
           round: number
           started_at: string | null
           status: string
@@ -149,6 +150,7 @@ export type Database = {
           player2_id?: string | null
           player2_legs_won?: number
           player2_score?: number
+          referee_id?: string | null
           round: number
           started_at?: string | null
           status?: string
@@ -177,6 +179,7 @@ export type Database = {
           player2_id?: string | null
           player2_legs_won?: number
           player2_score?: number
+          referee_id?: string | null
           round?: number
           started_at?: string | null
           status?: string
@@ -377,6 +380,7 @@ export type Database = {
           bracket_type: string
           created_at: string | null
           game_mode: string
+          has_group_referees: boolean
           id: string
           is_private: boolean
           legs_to_win: number
@@ -395,6 +399,7 @@ export type Database = {
           bracket_type?: string
           created_at?: string | null
           game_mode?: string
+          has_group_referees?: boolean
           id?: string
           is_private?: boolean
           legs_to_win?: number
@@ -413,6 +418,7 @@ export type Database = {
           bracket_type?: string
           created_at?: string | null
           game_mode?: string
+          has_group_referees?: boolean
           id?: string
           is_private?: boolean
           legs_to_win?: number

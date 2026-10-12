@@ -13,6 +13,7 @@ export interface TournamentPhase {
   legsToWin: number | null;
   groupCount: number;
   qualifiersPerGroup: number;
+  hasGroupReferees?: boolean | null;
 }
 
 const validFormats = new Set<TournamentPhaseFormat>([
@@ -21,6 +22,14 @@ const validFormats = new Set<TournamentPhaseFormat>([
   'double_elimination',
   'round_robin',
 ]);
+
+export function isValidGameMode(mode: unknown): boolean {
+  if (typeof mode !== 'string') return false;
+  const trimmed = mode.trim();
+  if (trimmed === 'cricket') return true;
+  const num = parseInt(trimmed, 10);
+  return !isNaN(num) && num >= 101 && num <= 9999 && String(num) === trimmed;
+}
 
 export function recommendGroupCount(playerCount: number): number {
   if (playerCount < 2) return 1;
@@ -48,6 +57,7 @@ export function createTournamentPhase(
     legsToWin: null,
     groupCount: recommendGroupCount(playerCount),
     qualifiersPerGroup: Math.min(2, Math.max(1, Math.floor(playerCount / recommendGroupCount(playerCount)))),
+    hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
   };
 }
 
@@ -85,8 +95,8 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
       name: item.name.trim() || `Phase ${index + 1}`,
     };
 
-    if (typeof item.gameMode === 'string' && ['501', '301', '701', 'cricket'].includes(item.gameMode)) {
-      phase.gameMode = item.gameMode;
+    if (isValidGameMode(item.gameMode)) {
+      phase.gameMode = (item.gameMode as string).trim();
     }
     if (typeof item.legsToWin === 'number' && Number.isInteger(item.legsToWin) && item.legsToWin >= 1 && item.legsToWin <= 10) {
       phase.legsToWin = item.legsToWin;
@@ -96,6 +106,9 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     }
     if (typeof item.qualifiersPerGroup === 'number' && Number.isInteger(item.qualifiersPerGroup) && item.qualifiersPerGroup >= 1 && item.qualifiersPerGroup <= 32) {
       phase.qualifiersPerGroup = item.qualifiersPerGroup;
+    }
+    if (typeof item.hasGroupReferees === 'boolean') {
+      phase.hasGroupReferees = item.hasGroupReferees;
     }
 
     return [phase];
@@ -110,6 +123,7 @@ export function serializeTournamentPhases(phases: TournamentPhase[]): Json {
     legsToWin: phase.legsToWin,
     groupCount: phase.groupCount,
     qualifiersPerGroup: phase.qualifiersPerGroup,
+    hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
   }));
 }
 
@@ -133,7 +147,7 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
     if (
       phase.gameMode !== null &&
       phase.gameMode !== undefined &&
-      !['501', '301', '701', 'cricket'].includes(String(phase.gameMode))
+      !isValidGameMode(phase.gameMode)
     ) {
       return null;
     }
@@ -154,13 +168,21 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
     ) {
       return null;
     }
+    if (
+      phase.hasGroupReferees !== null &&
+      phase.hasGroupReferees !== undefined &&
+      typeof phase.hasGroupReferees !== 'boolean'
+    ) {
+      return null;
+    }
     phases.push({
       name: phase.name.trim(),
       format: phase.format as TournamentPhaseFormat,
-      gameMode: (phase.gameMode as string | null | undefined) ?? null,
+      gameMode: (phase.gameMode as string | null | undefined) ? String(phase.gameMode).trim() : null,
       legsToWin: (phase.legsToWin as number | null | undefined) ?? null,
       groupCount: Number(phase.groupCount),
       qualifiersPerGroup: Number(phase.qualifiersPerGroup),
+      hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
     });
   }
 

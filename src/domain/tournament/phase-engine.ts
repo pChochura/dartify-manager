@@ -5,6 +5,7 @@ import {
   getStartingScore,
 } from '@/domain/tournament/bracket-utils';
 import type { TournamentPhase } from '@/domain/tournament/phases';
+import { assignGroupReferees } from '@/domain/tournament/referee-scheduler';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
@@ -17,7 +18,8 @@ function createMatch(
   matchOrder: number,
   player1Id: string | null,
   player2Id: string | null,
-  groupNumber: number | null = null
+  groupNumber: number | null = null,
+  refereeId: string | null = null
 ): MatchInsert {
   const gameMode = phase.gameMode || tournament.game_mode;
   return {
@@ -38,6 +40,7 @@ function createMatch(
     current_leg: 1,
     current_turn_player_id: player1Id,
     board_id: null,
+    referee_id: refereeId,
     status: 'pending',
     winner_id: null,
     next_match_id: null,
@@ -65,10 +68,12 @@ function createRoundRobinMatches(
   phaseIndex: number,
   groups: PlayerRow[][]
 ): MatchInsert[] {
-  const matches: MatchInsert[] = [];
+  const allMatches: MatchInsert[] = [];
   let matchOrder = 1;
+  const hasReferees = phase.hasGroupReferees ?? tournament.has_group_referees ?? true;
 
   groups.forEach((group, groupIndex) => {
+    const groupMatches: MatchInsert[] = [];
     const rotation: Array<PlayerRow | null> = [...group];
     if (rotation.length % 2 === 1) rotation.push(null);
     const rounds = rotation.length - 1;
@@ -80,7 +85,7 @@ function createRoundRobinMatches(
         const player2 = rotation[rotation.length - 1 - pairing];
         if (player1 && player2) {
           const swapHome = (round + pairing) % 2 === 1;
-          matches.push(createMatch(
+          groupMatches.push(createMatch(
             tournament,
             phase,
             phaseIndex,
@@ -98,9 +103,15 @@ function createRoundRobinMatches(
       remainder.unshift(remainder.pop()!);
       rotation.splice(0, rotation.length, fixed, ...remainder);
     }
+
+    if (hasReferees) {
+      allMatches.push(...assignGroupReferees(group, groupMatches));
+    } else {
+      allMatches.push(...groupMatches);
+    }
   });
 
-  return matches;
+  return allMatches;
 }
 
 function buildGroupPhase(
