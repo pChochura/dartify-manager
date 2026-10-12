@@ -20,6 +20,7 @@ export interface TournamentRepository {
   slugExists(slug: string): Promise<boolean>;
   create(input: NewTournament): Promise<Result<{ id: string }>>;
   findOwned(tournamentId: string, ownerId: string): Promise<OwnedTournament | null>;
+  findSettings(tournamentId: string, ownerId: string): Promise<TournamentSettings | null>;
   updateSettings(tournamentId: string, ownerId: string, settings: TournamentSettings): Promise<Result<true>>;
   reopen(tournamentId: string, ownerId: string): Promise<Result<true>>;
   delete(tournamentId: string, ownerId: string): Promise<Result<true>>;

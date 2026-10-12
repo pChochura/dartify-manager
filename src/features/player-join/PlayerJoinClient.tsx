@@ -58,6 +58,8 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
             players={players}
             modeLabel={modeLabel}
             nickname={lobby.nickname}
+            password={lobby.password}
+            requiresPassword={lobby.requiresPassword}
             isJoining={lobby.isJoining}
             joinError={lobby.joinError}
             isOpen={lobby.isOpen}
@@ -66,6 +68,7 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
             remainingSlots={lobby.remainingSlots}
             removedNotice={lobby.removedNotice}
             onNicknameChange={lobby.changeNickname}
+            onPasswordChange={lobby.changePassword}
             onSubmit={lobby.join}
             onDismissRemovedNotice={lobby.dismissRemovedNotice}
           />

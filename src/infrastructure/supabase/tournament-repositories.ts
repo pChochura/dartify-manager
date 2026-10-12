@@ -7,7 +7,7 @@ import type {
   TournamentRepository,
 } from '@/application/tournament/ports';
 import { err, ok } from '@/lib/result';
-import { serializeTournamentPhases } from '@/domain/tournament/phases';
+import { parseTournamentPhases, serializeTournamentPhases } from '@/domain/tournament/phases';
 import type { Db } from './match-mappers';
 import { assignIdleBoardsToQueuedMatches } from './tournament-engine';
 
@@ -35,6 +35,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           max_players: input.maxPlayers,
           legs_to_win: input.legsToWin,
           phases: serializeTournamentPhases(input.phases),
+          is_private: input.isPrivate,
+          password: input.password,
           status: 'open',
         })
         .select()
@@ -56,6 +58,26 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       return data ? { id: data.id, status: data.status, maxPlayers: data.max_players } : null;
     },
 
+    async findSettings(tournamentId, ownerId) {
+      const { data } = await db
+        .from('tournaments')
+        .select('*')
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId)
+        .single();
+      if (!data) return null;
+      return {
+        name: data.name,
+        gameMode: data.game_mode,
+        boardsCount: data.boards_count,
+        maxPlayers: data.max_players,
+        legsToWin: data.legs_to_win,
+        phases: parseTournamentPhases(data.phases),
+        isPrivate: data.is_private,
+        password: data.password,
+      };
+    },
+
     async updateSettings(tournamentId, ownerId, settings) {
       const { error } = await db
         .from('tournaments')
@@ -67,6 +89,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           max_players: settings.maxPlayers,
           legs_to_win: settings.legsToWin,
           phases: serializeTournamentPhases(settings.phases),
+          is_private: settings.isPrivate,
+          password: settings.password,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)

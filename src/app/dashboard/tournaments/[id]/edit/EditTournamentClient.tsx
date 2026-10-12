@@ -42,6 +42,8 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   const [boardsCount, setBoardsCount] = useState(tournament.boards_count);
   const [maxPlayers, setMaxPlayers] = useState(tournament.max_players);
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
+  const [isPrivate, setIsPrivate] = useState(tournament.is_private);
+  const [password, setPassword] = useState(tournament.password || '');
   const [phases, setPhases] = useState(() => {
     const storedPhases = parseTournamentPhases(tournament.phases);
     return storedPhases.length
@@ -111,6 +113,10 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
     formData.append('boards_count', boardsCount.toString());
     formData.append('max_players', maxPlayers.toString());
     formData.append('legs_to_win', legsToWin.toString());
+    formData.append('is_private', isPrivate ? 'true' : 'false');
+    if (password.trim()) {
+      formData.append('password', password.trim());
+    }
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
 
     try {
@@ -176,6 +182,10 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             setMaxPlayers={updateMaxPlayers}
             legsToWin={legsToWin}
             setLegsToWin={setLegsToWin}
+            isPrivate={isPrivate}
+            setIsPrivate={setIsPrivate}
+            password={password}
+            setPassword={setPassword}
             idPrefix="edit-tournament"
             t={t}
           />

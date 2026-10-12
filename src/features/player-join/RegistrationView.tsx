@@ -1,7 +1,7 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import { ArrowRight, UserPlus, Loader2, AlertCircle, UserX } from 'lucide-react';
+import { ArrowRight, UserPlus, Loader2, AlertCircle, UserX, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,8 @@ interface Props {
   players: PlayerRow[];
   modeLabel: string;
   nickname: string;
+  password?: string;
+  requiresPassword?: boolean;
   isJoining: boolean;
   joinError: string | null;
   isOpen: boolean;
@@ -23,6 +25,7 @@ interface Props {
   remainingSlots: number;
   removedNotice: string | null;
   onNicknameChange: (value: string) => void;
+  onPasswordChange?: (value: string) => void;
   onSubmit: () => void;
   onDismissRemovedNotice: () => void;
 }
@@ -34,6 +37,8 @@ export function RegistrationView({
   players,
   modeLabel,
   nickname,
+  password = '',
+  requiresPassword = false,
   isJoining,
   joinError,
   isOpen,
@@ -42,6 +47,7 @@ export function RegistrationView({
   remainingSlots,
   removedNotice,
   onNicknameChange,
+  onPasswordChange,
   onSubmit,
   onDismissRemovedNotice,
 }: Props) {
@@ -156,6 +162,29 @@ export function RegistrationView({
                 </span>
               </div>
 
+              {requiresPassword && (
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="tournament-password" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 text-primary" />
+                    <span>{t('tournamentPasswordLabel')}</span>
+                    <span className="text-destructive">*</span>
+                  </label>
+                  <Input
+                    id="tournament-password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => onPasswordChange?.(e.target.value)}
+                    placeholder={t('tournamentPasswordPlaceholder')}
+                    maxLength={64}
+                    disabled={isJoining}
+                    className="h-12 text-base rounded-xl bg-background/50 font-mono"
+                  />
+                  <span className="text-[11px] text-muted-foreground leading-normal">
+                    {t('tournamentPasswordHelp')}
+                  </span>
+                </div>
+              )}
+
               {joinError && (
                 <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -166,7 +195,7 @@ export function RegistrationView({
               <Button
                 type="submit"
                 size="lg"
-                disabled={isJoining || nickname.trim().length < 2}
+                disabled={isJoining || nickname.trim().length < 2 || (requiresPassword && password.trim().length === 0)}
                 className="rounded-xl h-12 text-sm font-bold shadow-md shadow-primary/20 gap-2 mt-2"
               >
                 {isJoining ? (

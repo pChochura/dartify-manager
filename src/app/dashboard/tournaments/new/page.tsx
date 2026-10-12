@@ -32,6 +32,8 @@ export default function NewTournamentPage() {
   const [boardsCount, setBoardsCount] = useState(2);
   const [maxPlayers, setMaxPlayers] = useState(16);
   const [legsToWin, setLegsToWin] = useState(2);
+  const [isPrivate, setIsPrivate] = useState(false);
+  const [password, setPassword] = useState('');
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
       ...phase,
@@ -89,6 +91,10 @@ export default function NewTournamentPage() {
     formData.append('boards_count', boardsCount.toString());
     formData.append('max_players', maxPlayers.toString());
     formData.append('legs_to_win', legsToWin.toString());
+    formData.append('is_private', isPrivate ? 'true' : 'false');
+    if (password.trim()) {
+      formData.append('password', password.trim());
+    }
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
 
     try {
@@ -200,6 +206,10 @@ export default function NewTournamentPage() {
                 setMaxPlayers={updateMaxPlayers}
                 legsToWin={legsToWin}
                 setLegsToWin={setLegsToWin}
+                isPrivate={isPrivate}
+                setIsPrivate={setIsPrivate}
+                password={password}
+                setPassword={setPassword}
                 idPrefix="new-tournament"
                 t={t}
               />

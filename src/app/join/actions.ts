@@ -21,8 +21,12 @@ function revalidateJoinPaths(slug: string, tournamentId: string) {
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
 }
 
-export async function joinTournamentBySlugAction(slug: string, nickname: string): Promise<JoinResult> {
-  const result = await joinTournament(createJoinRepository(createClient()), slug, nickname);
+export async function joinTournamentBySlugAction(
+  slug: string,
+  nickname: string,
+  password?: string
+): Promise<JoinResult> {
+  const result = await joinTournament(createJoinRepository(createClient()), slug, nickname, password);
   if (!result.ok) return { error: result.error.message };
 
   revalidateJoinPaths(slug, result.value.tournamentId);

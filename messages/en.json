@@ -152,7 +152,15 @@
     "createFirst": "Create First Tournament",
     "manageBracket": "Manage Bracket",
     "boards": "Boards",
-    "max": "Max"
+    "max": "Max",
+    "activeAndUpcoming": "Active & Upcoming",
+    "history": "History",
+    "activeTournaments": "Active Tournaments",
+    "historicalTournaments": "Past Tournaments",
+    "noActiveTournamentsTitle": "No active tournaments",
+    "noActiveTournamentsDesc": "You don't have any open or in-progress tournaments right now.",
+    "historyEmptyTitle": "No tournament history",
+    "historyEmptyDesc": "Completed and archived tournaments will appear here."
   },
   "Tournament": {
     "createNewTitle": "Create New Tournament",
@@ -220,6 +228,28 @@
     "dangerZone": "Danger Zone",
     "dangerZoneDesc": "Irreversible actions for this tournament",
     "reopenSetup": "Reopen Setup",
+    "cloneBtn": "Clone",
+    "cloneDialog": {
+      "title": "Clone Tournament",
+      "desc": "Create a new tournament copying all configuration settings (game mode, boards, phases, match length) without players or matches.",
+      "nameLabel": "New Tournament Name",
+      "copySuffix": "(Copy)",
+      "submit": "Clone Tournament",
+      "submitting": "Cloning..."
+    },
+    "visibilityLabel": "Tournament Visibility",
+    "visibilityPublic": "Public",
+    "visibilityPublicDesc": "Listed on the public join page. Anyone with the link or QR code can find and enter.",
+    "visibilityPrivate": "Private",
+    "visibilityPrivateDesc": "Hidden from public listings. Players must have the direct link or QR code to join.",
+    "passwordLabel": "Entry Password (Optional)",
+    "passwordPlaceholder": "Leave empty for no password",
+    "passwordHelp": "If set, players must enter this password to check in via the join page.",
+    "copyPassword": "Copy Password",
+    "passwordCopied": "Password copied!",
+    "noPasswordSet": "No password required",
+    "tournamentPassword": "Tournament Password",
+    "tournamentPasswordDesc": "Share this password with players who want to join this tournament.",
     "quickPresets": "Quick Venue Presets",
     "presets": {
       "p8b2": "8 Players • 2 Boards (Fast)",
@@ -480,6 +510,9 @@
     "nicknameLabel": "Enter your Nickname / Name",
     "nicknamePlaceholder": "e.g. John 'Bullseye' or Alex",
     "nicknameHelp": "This nickname will appear on the TV scoreboard and venue boards.",
+    "tournamentPasswordLabel": "Tournament Password",
+    "tournamentPasswordPlaceholder": "Enter entry password",
+    "tournamentPasswordHelp": "This tournament is protected by an entry password set by the organizer.",
     "joinBtn": "Join Tournament",
     "joining": "Joining lobby...",
     "slotsLeft": "{count} of {max} slots remaining",
@@ -516,7 +549,9 @@
       "tooLong": "Nickname cannot exceed 30 characters.",
       "taken": "Nickname '{name}' is already taken. Please choose another one.",
       "full": "Tournament reached maximum capacity.",
-      "notOpen": "Tournament is not open for registration."
+      "notOpen": "Tournament is not open for registration.",
+      "passwordRequired": "Tournament password is required to join.",
+      "invalidPassword": "Incorrect tournament password. Please try again."
     }
   },
   "TV": {

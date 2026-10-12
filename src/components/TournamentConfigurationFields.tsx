@@ -1,7 +1,7 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Flame, Layers, Target, Users } from 'lucide-react';
+import { Flame, Globe, KeyRound, Layers, Lock, Target, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
@@ -16,6 +16,10 @@ interface TournamentConfigurationFieldsProps {
   setMaxPlayers: Dispatch<SetStateAction<number>>;
   legsToWin: number;
   setLegsToWin: Dispatch<SetStateAction<number>>;
+  isPrivate: boolean;
+  setIsPrivate: Dispatch<SetStateAction<boolean>>;
+  password: string;
+  setPassword: Dispatch<SetStateAction<string>>;
   idPrefix: string;
   t: (key: string) => string;
 }
@@ -31,6 +35,10 @@ export function TournamentConfigurationFields({
   setMaxPlayers,
   legsToWin,
   setLegsToWin,
+  isPrivate,
+  setIsPrivate,
+  password,
+  setPassword,
   idPrefix,
   t,
 }: TournamentConfigurationFieldsProps) {
@@ -47,6 +55,7 @@ export function TournamentConfigurationFields({
         </Label>
         <select
           id={`${idPrefix}-game-mode`}
+          name="game_mode"
           value={gameMode}
           onChange={(event) => setGameMode(event.target.value)}
           className={selectClassName}
@@ -66,6 +75,7 @@ export function TournamentConfigurationFields({
         </Label>
         <select
           id={`${idPrefix}-bracket-type`}
+          name="bracket_type"
           value={bracketType}
           onChange={(event) => setBracketType(event.target.value)}
           className={selectClassName}
@@ -85,6 +95,7 @@ export function TournamentConfigurationFields({
         </Label>
         <Input
           id={`${idPrefix}-boards-count`}
+          name="boards_count"
           type="number"
           min="1"
           max="16"
@@ -101,6 +112,7 @@ export function TournamentConfigurationFields({
         </Label>
         <Input
           id={`${idPrefix}-max-players`}
+          name="max_players"
           type="number"
           min="2"
           max="128"
@@ -116,6 +128,7 @@ export function TournamentConfigurationFields({
         </Label>
         <Input
           id={`${idPrefix}-legs-to-win`}
+          name="legs_to_win"
           type="number"
           min="1"
           max="10"
@@ -123,6 +136,44 @@ export function TournamentConfigurationFields({
           onChange={(event) => setLegsToWin(parseInt(event.target.value, 10) || 1)}
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('legsToWinDesc')}</span>
+      </div>
+
+      <div className={fieldClassName}>
+        <Label htmlFor={`${idPrefix}-visibility`} className={labelClassName}>
+          {isPrivate ? <Lock className="size-4 text-amber-400" /> : <Globe className="size-4 text-emerald-400" />}
+          {t('visibilityLabel')}
+        </Label>
+        <select
+          id={`${idPrefix}-visibility`}
+          name="is_private"
+          value={isPrivate ? 'true' : 'false'}
+          onChange={(event) => setIsPrivate(event.target.value === 'true')}
+          className={selectClassName}
+        >
+          <option value="false">{t('visibilityPublic')}</option>
+          <option value="true">{t('visibilityPrivate')}</option>
+        </select>
+        <span className="text-xs leading-relaxed text-muted-foreground">
+          {isPrivate ? t('visibilityPrivateDesc') : t('visibilityPublicDesc')}
+        </span>
+      </div>
+
+      <div className={fieldClassName}>
+        <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
+          <KeyRound className="size-4 text-muted-foreground" />
+          {t('passwordLabel')}
+        </Label>
+        <Input
+          id={`${idPrefix}-password`}
+          name="password"
+          type="text"
+          maxLength={64}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder={t('passwordPlaceholder')}
+          className="font-mono"
+        />
+        <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
       </div>
     </div>
   );

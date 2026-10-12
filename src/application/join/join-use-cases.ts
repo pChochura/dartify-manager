@@ -1,17 +1,21 @@
-import { canLeave, planJoin, validateJoinNickname } from '@/domain/tournament/join';
+import { canLeave, planJoin, validateJoinNickname, verifyTournamentPassword } from '@/domain/tournament/join';
 import { err, ok, type Result } from '@/lib/result';
 import type { JoinRepository, JoinedPlayer } from './ports';
 
 export async function joinTournament(
   repo: JoinRepository,
   slug: string,
-  nickname: string
+  nickname: string,
+  password?: string | null
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
   const name = validateJoinNickname(nickname);
   if (!name.ok) return name;
 
   const tournament = await repo.findBySlug(slug);
   if (!tournament) return err('not_found', 'Tournament not found.');
+
+  const passCheck = verifyTournamentPassword(tournament.password, password);
+  if (!passCheck.ok) return passCheck;
 
   const plan = planJoin(tournament, await repo.countPlayers(tournament.id));
   if (!plan.ok) return plan;

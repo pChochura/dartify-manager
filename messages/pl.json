@@ -152,7 +152,15 @@
     "createFirst": "Stwórz pierwszy turniej",
     "manageBracket": "Zarządzaj drabinką",
     "boards": "Tarcz",
-    "max": "Maks"
+    "max": "Maks",
+    "activeAndUpcoming": "Aktywne i nadchodzące",
+    "history": "Historia",
+    "activeTournaments": "Aktywne turnieje",
+    "historicalTournaments": "Zakończone turnieje",
+    "noActiveTournamentsTitle": "Brak aktywnych turniejów",
+    "noActiveTournamentsDesc": "Nie masz obecnie żadnych otwartych ani trwających turniejów.",
+    "historyEmptyTitle": "Brak historii turniejów",
+    "historyEmptyDesc": "Zakończone i zarchiwizowane turnieje pojawią się w tym miejscu."
   },
   "Tournament": {
     "createNewTitle": "Stwórz nowy turniej",
@@ -220,6 +228,28 @@
     "dangerZone": "Strefa niebezpieczna",
     "dangerZoneDesc": "Nieodwracalne operacje dotyczące tego turnieju",
     "reopenSetup": "Wznów konfigurację",
+    "cloneBtn": "Klonuj",
+    "cloneDialog": {
+      "title": "Klonowanie turnieju",
+      "desc": "Utwórz nowy turniej kopiując wszystkie parametry konfiguracyjne (tryb gry, tarcze, fazy, format) bez graczy i meczów.",
+      "nameLabel": "Nazwa nowego turnieju",
+      "copySuffix": "(Kopia)",
+      "submit": "Klonuj turniej",
+      "submitting": "Klonowanie..."
+    },
+    "visibilityLabel": "Widoczność turnieju",
+    "visibilityPublic": "Publiczny",
+    "visibilityPublicDesc": "Widoczny na liście dołączenia. Każdy z linkiem lub kodem QR może go wyszukać i dołączyć.",
+    "visibilityPrivate": "Prywatny",
+    "visibilityPrivateDesc": "Ukryty na publicznej liście. Gracze muszą posiadać bezpośredni link lub kod QR, aby dołączyć.",
+    "passwordLabel": "Hasło wstępu (opcjonalne)",
+    "passwordPlaceholder": "Pozostaw puste, aby nie wymagać hasła",
+    "passwordHelp": "Jeśli ustawione, gracze muszą podać to hasło, aby zarejestrować się do turnieju.",
+    "copyPassword": "Kopiuj hasło",
+    "passwordCopied": "Hasło skopiowane!",
+    "noPasswordSet": "Brak hasła",
+    "tournamentPassword": "Hasło turnieju",
+    "tournamentPasswordDesc": "Przekaż to hasło zawodnikom, którzy mają dołączyć do turnieju.",
     "quickPresets": "Szybkie konfiguracje lokalu",
     "presets": {
       "p8b2": "8 graczy • 2 tarcze (Szybki)",
@@ -480,6 +510,9 @@
     "nicknameLabel": "Wpisz swój Nick / Imię",
     "nicknamePlaceholder": "np. Janek 'Oko' lub Aleks",
     "nicknameHelp": "Ten pseudonim będzie wyświetlany na ekranach TV oraz tablicach meczowych.",
+    "tournamentPasswordLabel": "Hasło turnieju",
+    "tournamentPasswordPlaceholder": "Wpisz hasło dołączenia",
+    "tournamentPasswordHelp": "Ten turniej jest chroniony hasłem ustalonym przez organizatora.",
     "joinBtn": "Dołącz do turnieju",
     "joining": "Dołączanie do poczekalni...",
     "slotsLeft": "Pozostało {count} z {max} wolnych miejsc",
@@ -516,7 +549,9 @@
       "tooLong": "Nick nie może przekraczać 30 znaków.",
       "taken": "Pseudonim '{name}' jest już zajęty. Wybierz inny.",
       "full": "Limit miejsc w turnieju został wyczerpany.",
-      "notOpen": "Zapisy do tego turnieju nie są otwarte."
+      "notOpen": "Zapisy do tego turnieju nie są otwarte.",
+      "passwordRequired": "Hasło do turnieju jest wymagane, aby dołączyć.",
+      "invalidPassword": "Nieprawidłowe hasło turnieju. Spróbuj ponownie."
     }
   },
   "TV": {

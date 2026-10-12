@@ -21,8 +21,11 @@ import {
   Tv, 
   Target, 
   Layers, 
-  Flame
+  Flame,
+  Globe,
+  Lock
 } from 'lucide-react';
+import { TournamentPasswordTile } from '@/components/TournamentPasswordTile';
 
 interface TournamentDetailPageProps {
   params: {
@@ -124,6 +127,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   : tournament.status}
               </StatusBadge>
               <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
+              {tournament.is_private && (
+                <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 rounded-lg">
+                  <Lock className="size-3" />
+                  <span>{t('visibilityPrivate')}</span>
+                </Badge>
+              )}
             </div>
             <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">{tournament.name}</h1>
           </div>
@@ -173,7 +182,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6 pt-0 flex flex-col gap-4">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className={`grid grid-cols-2 ${tournament.password ? 'sm:grid-cols-3 lg:grid-cols-5' : 'sm:grid-cols-4'} gap-3`}>
                     <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
                       <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
                         <Target className="w-3.5 h-3.5 text-primary" />
@@ -203,6 +212,29 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                         {t('firstToLegs', { count: tournament.legs_to_win })}
                       </span>
                     </div>
+
+                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col gap-1">
+                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5">
+                        {tournament.is_private ? (
+                          <Lock className="w-3.5 h-3.5 text-amber-400" />
+                        ) : (
+                          <Globe className="w-3.5 h-3.5 text-emerald-400" />
+                        )}
+                        {t('visibilityLabel')}
+                      </span>
+                      <span className="font-bold text-sm truncate">
+                        {tournament.is_private ? t('visibilityPrivate') : t('visibilityPublic')}
+                      </span>
+                    </div>
+
+                    {tournament.password && (
+                      <TournamentPasswordTile
+                        password={tournament.password}
+                        label={t('passwordLabel')}
+                        copyLabel={t('copyPassword')}
+                        copiedLabel={t('passwordCopied')}
+                      />
+                    )}
                   </div>
 
                   <div className="flex flex-col gap-2">

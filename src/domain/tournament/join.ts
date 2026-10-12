@@ -5,6 +5,19 @@ export interface JoinableTournament {
   id: string;
   status: string;
   maxPlayers: number;
+  isPrivate?: boolean;
+  password?: string | null;
+}
+
+export function verifyTournamentPassword(
+  tournamentPassword: string | null | undefined,
+  enteredPassword: string | null | undefined
+): Result<true> {
+  if (!tournamentPassword || tournamentPassword.trim() === '') return ok(true);
+  if (!enteredPassword || enteredPassword.trim() !== tournamentPassword.trim()) {
+    return err('unauthorized', 'Incorrect tournament password.');
+  }
+  return ok(true);
 }
 
 export function planJoin(tournament: JoinableTournament, currentCount: number): Result<{ seedNumber: number }> {

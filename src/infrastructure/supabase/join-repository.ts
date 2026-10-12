@@ -7,8 +7,20 @@ const UNIQUE_VIOLATION = '23505';
 export function createJoinRepository(db: Db): JoinRepository {
   return {
     async findBySlug(slug) {
-      const { data } = await db.from('tournaments').select('id, status, max_players').eq('public_slug', slug).single();
-      return data ? { id: data.id, status: data.status, maxPlayers: data.max_players } : null;
+      const { data } = await db
+        .from('tournaments')
+        .select('id, status, max_players, is_private, password')
+        .eq('public_slug', slug)
+        .single();
+      return data
+        ? {
+            id: data.id,
+            status: data.status,
+            maxPlayers: data.max_players,
+            isPrivate: data.is_private,
+            password: data.password,
+          }
+        : null;
     },
 
     async countPlayers(tournamentId) {

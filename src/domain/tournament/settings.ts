@@ -8,6 +8,8 @@ export interface TournamentSettingsInput {
   maxPlayers?: string | number | null;
   legsToWin?: string | number | null;
   phasesJson?: string | null;
+  isPrivate?: boolean | string | null;
+  password?: string | null;
 }
 
 export interface TournamentSettings {
@@ -17,6 +19,8 @@ export interface TournamentSettings {
   maxPlayers: number;
   legsToWin: number;
   phases: TournamentPhase[];
+  isPrivate: boolean;
+  password: string | null;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -54,18 +58,22 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
   const boardsCount = toInt(input.boardsCount, 2);
   const maxPlayers = toInt(input.maxPlayers, 16);
   const legsToWin = toInt(input.legsToWin, 2);
+  const isPrivate = input.isPrivate === true || input.isPrivate === 'true' || input.isPrivate === 'on';
+  const rawPassword = typeof input.password === 'string' ? input.password.trim() : null;
+  const password = rawPassword && rawPassword.length > 0 ? rawPassword : null;
 
   if (!name || name.length < 3) return err('invalid_input', 'Tournament name must be at least 3 characters long.');
   if (outOfRange(boardsCount, 1, 32)) return err('invalid_input', 'Number of boards must be between 1 and 32.');
   if (outOfRange(maxPlayers, 2, 128)) return err('invalid_input', 'Max players must be between 2 and 128.');
   if (outOfRange(legsToWin, 1, 10)) return err('invalid_input', 'Legs to win must be between 1 and 10.');
+  if (password && password.length > 64) return err('invalid_input', 'Password must not exceed 64 characters.');
 
   const phases = parsePhasesJson(input.phasesJson, maxPlayers);
   if (!phases) {
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
   }
 
-  return ok({ name, gameMode, boardsCount, maxPlayers, legsToWin, phases });
+  return ok({ name, gameMode, boardsCount, maxPlayers, legsToWin, phases, isPrivate, password });
 }
 
 /** Describes how the number of boards has to change to reach the desired count. */

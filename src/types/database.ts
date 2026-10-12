@@ -363,10 +363,12 @@ export type Database = {
           created_at: string | null
           game_mode: string
           id: string
+          is_private: boolean
           legs_to_win: number
           max_players: number
           name: string
           organizer_id: string
+          password: string | null
           phases: Json
           public_slug: string
           status: string
@@ -378,10 +380,12 @@ export type Database = {
           created_at?: string | null
           game_mode?: string
           id?: string
+          is_private?: boolean
           legs_to_win?: number
           max_players?: number
           name: string
           organizer_id: string
+          password?: string | null
           phases?: Json
           public_slug: string
           status?: string
@@ -393,10 +397,12 @@ export type Database = {
           created_at?: string | null
           game_mode?: string
           id?: string
+          is_private?: boolean
           legs_to_win?: number
           max_players?: number
           name?: string
           organizer_id?: string
+          password?: string | null
           phases?: Json
           public_slug?: string
           status?: string

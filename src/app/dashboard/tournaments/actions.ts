@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import {
   addPlayer,
   bulkAddPlayers,
+  cloneTournament,
   createTournament,
   deleteTournament,
   reassignMatchBoard,
@@ -34,6 +35,8 @@ const UNAUTHORIZED = 'Unauthorized';
 function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const text = (key: string) => (formData.get(key) as string | null) ?? null;
   const phases = formData.get('phases');
+  const isPrivateRaw = formData.get('is_private');
+  const isPrivate = isPrivateRaw === 'true' || isPrivateRaw === 'on';
   return {
     name: text('name'),
     gameMode: text('game_mode'),
@@ -41,6 +44,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     maxPlayers: text('max_players'),
     legsToWin: text('legs_to_win'),
     phasesJson: typeof phases === 'string' ? phases : null,
+    isPrivate,
+    password: text('password'),
   };
 }
 
@@ -205,4 +210,18 @@ export async function deleteTournamentAction(tournamentId: string) {
 
   revalidatePath('/dashboard');
   redirect('/dashboard');
+}
+
+export async function cloneTournamentAction(
+  sourceTournamentId: string,
+  customName?: string
+): Promise<CreateTournamentResult> {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: 'You must be logged in as an organizer to clone a tournament.' };
+
+  const result = await cloneTournament(deps, user.id, sourceTournamentId, customName);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(result.value.id, true);
+  redirect(`/dashboard/tournaments/${result.value.id}`);
 }

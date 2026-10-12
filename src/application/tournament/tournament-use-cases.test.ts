@@ -4,6 +4,7 @@ import { createTournamentPhase, serializeTournamentPhases } from '@/domain/tourn
 import type { TournamentDeps } from './ports';
 import {
   addPlayer,
+  cloneTournament,
   createTournament,
   deleteTournament,
   reassignMatchBoard,
@@ -21,12 +22,28 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
     calls.push(entry);
   };
   const players = [...(options.players ?? [])];
+  const createdTournaments: Array<{ name: string; isPrivate?: boolean; password?: string | null }> = [];
 
   const deps: TournamentDeps = {
     tournaments: {
       slugExists: async () => !!options.slugTaken,
-      create: async (t) => (log(`create:${t.slug}`), ok({ id: 't1' })),
+      create: async (t) => {
+        log(`create:${t.slug}`);
+        createdTournaments.push(t);
+        return ok({ id: 't1' });
+      },
       findOwned: async () => (options.owned === false ? null : { id: 't1', status: options.status ?? 'open', maxPlayers: 8 }),
+      findSettings: async () => (options.owned === false ? null : {
+        name: 'Friday Open',
+        gameMode: '501',
+        bracketType: 'single_elimination',
+        boardsCount: 3,
+        maxPlayers: 8,
+        legsToWin: 2,
+        phases: [createTournamentPhase('single_elimination', 8, 0)],
+        isPrivate: true,
+        password: 'secret',
+      }),
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
       reopen: async () => (log('reopen'), ok(true as const)),
       delete: async () => (log('delete'), ok(true as const)),
@@ -57,7 +74,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
     clock: { now: () => '2026-01-01T00:00:00Z' },
     random: () => 0.5,
   };
-  return { deps, calls };
+  return { deps, calls, createdTournaments };
 }
 
 describe('tournament use-cases', () => {
@@ -122,5 +139,37 @@ describe('tournament use-cases', () => {
   it('reports unknown matches', async () => {
     const { deps } = createFakes();
     expect(await reassignMatchBoard(deps, 'u1', 't1', 'nope', null)).toEqual(err('not_found', 'Match not found.'));
+  });
+
+  it('clones an existing tournament with default (Copy) name', async () => {
+    const { deps, calls, createdTournaments } = createFakes();
+    const result = await cloneTournament(deps, 'u1', 't1');
+    expect(result.ok).toBe(true);
+    expect(createdTournaments[0]).toMatchObject({
+      name: 'Friday Open (Copy)',
+      isPrivate: true,
+      password: 'secret',
+    });
+    expect(calls[1]).toBe('boards.create:1,2,3');
+  });
+
+  it('clones an existing tournament with a custom name', async () => {
+    const { deps, calls, createdTournaments } = createFakes();
+    const result = await cloneTournament(deps, 'u1', 't1', 'Saturday Rematch');
+    expect(result.ok).toBe(true);
+    expect(createdTournaments[0]).toMatchObject({
+      name: 'Saturday Rematch',
+      isPrivate: true,
+      password: 'secret',
+    });
+    expect(calls[1]).toBe('boards.create:1,2,3');
+  });
+
+  it('refuses to clone if tournament is not found or not owned', async () => {
+    const { deps, calls } = createFakes({ owned: false });
+    const result = await cloneTournament(deps, 'u1', 't1');
+    expect(result.ok).toBe(false);
+    expect(result).toEqual(err('not_found', 'Tournament not found or unauthorized.'));
+    expect(calls).toEqual([]);
   });
 });

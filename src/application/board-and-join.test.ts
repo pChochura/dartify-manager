@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ok } from '@/lib/result';
+import { err, ok } from '@/lib/result';
 import { authorizeOrganizer, generatePin, planPinRotation, planPinVerification } from '@/domain/board/pin';
 import { canLeave, planJoin } from '@/domain/tournament/join';
 import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
@@ -108,5 +108,25 @@ describe('join rules', () => {
     expect((await joinTournament(repo({ nicknameTaken: async () => true }), 's', 'Ann')).ok).toBe(false);
     expect((await joinTournament(repo({ findBySlug: async () => null }), 's', 'Ann')).ok).toBe(false);
     expect((await joinTournament(repo(), 's', 'a')).ok).toBe(false);
+  });
+
+  it('enforces tournament password gate', async () => {
+    const protectedRepo = repo({
+      findBySlug: async () => ({ ...open, password: 'darts' }),
+    });
+
+    // Fails with no password or wrong password
+    const noPass = await joinTournament(protectedRepo, 's', 'Ann');
+    expect(noPass.ok).toBe(false);
+    expect(noPass).toEqual(err('unauthorized', 'Incorrect tournament password.'));
+
+    const wrongPass = await joinTournament(protectedRepo, 's', 'Ann', 'wrong');
+    expect(wrongPass.ok).toBe(false);
+    expect(wrongPass).toEqual(err('unauthorized', 'Incorrect tournament password.'));
+
+    // Succeeds with correct password
+    const valid = await joinTournament(protectedRepo, 's', 'Ann', 'darts');
+    expect(valid.ok).toBe(true);
+    expect(valid).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann' } } });
   });
 });

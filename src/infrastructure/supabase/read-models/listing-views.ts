@@ -8,6 +8,7 @@ export async function listJoinableTournaments(db: Db, limit = 16): Promise<Tourn
   const { data } = await db
     .from('tournaments')
     .select('*, players(count)')
+    .eq('is_private', false)
     .in('status', ['open', 'in_progress'])
     .order('created_at', { ascending: false })
     .limit(limit);

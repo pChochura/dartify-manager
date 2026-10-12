@@ -1,3 +1,4 @@
+import { serializeTournamentPhases } from '@/domain/tournament/phases';
 import { generateTournamentSlug } from '@/lib/slug';
 import { planBoardReassignment } from '@/domain/tournament/board-reassignment';
 import { planAddPlayer, planBulkAddPlayers, parseNicknameList, validateNickname } from '@/domain/tournament/roster';
@@ -38,6 +39,28 @@ export async function createTournament(
   if (!boards.ok) console.error('Error creating tournament boards:', boards.error.message);
 
   return ok({ id: created.value.id, slug });
+}
+
+export async function cloneTournament(
+  deps: TournamentDeps,
+  ownerId: string,
+  sourceTournamentId: string,
+  customName?: string | null
+): Promise<Result<{ id: string; slug: string }>> {
+  const source = await deps.tournaments.findSettings(sourceTournamentId, ownerId);
+  if (!source) return err('not_found', NOT_FOUND);
+
+  const cloneName = customName?.trim() || `${source.name} (Copy)`;
+  return createTournament(deps, ownerId, {
+    name: cloneName,
+    gameMode: source.gameMode,
+    boardsCount: source.boardsCount,
+    maxPlayers: source.maxPlayers,
+    legsToWin: source.legsToWin,
+    phasesJson: JSON.stringify(serializeTournamentPhases(source.phases)),
+    isPrivate: source.isPrivate,
+    password: source.password,
+  });
 }
 
 export async function updateTournament(

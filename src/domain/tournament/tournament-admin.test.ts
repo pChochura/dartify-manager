@@ -10,7 +10,18 @@ const valid = { name: 'Friday Open', boardsCount: '4', maxPlayers: '16', legsToW
 describe('validateTournamentSettings', () => {
   it('accepts valid input and applies defaults', () => {
     const result = validateTournamentSettings({ name: ' Cup ', phasesJson });
-    expect(result).toMatchObject({ ok: true, value: { name: 'Cup', gameMode: '501', boardsCount: 2, maxPlayers: 16, legsToWin: 2 } });
+    expect(result).toMatchObject({
+      ok: true,
+      value: { name: 'Cup', gameMode: '501', boardsCount: 2, maxPlayers: 16, legsToWin: 2, isPrivate: false, password: null },
+    });
+  });
+
+  it('accepts private tournament with password', () => {
+    const result = validateTournamentSettings({ ...valid, isPrivate: true, password: '  secret123  ' });
+    expect(result).toMatchObject({
+      ok: true,
+      value: { isPrivate: true, password: 'secret123' },
+    });
   });
 
   it.each([
@@ -22,6 +33,7 @@ describe('validateTournamentSettings', () => {
     [{ legsToWin: '11' }, 'Legs to win'],
     [{ phasesJson: null }, 'Phase settings'],
     [{ phasesJson: '{bad' }, 'Phase settings'],
+    [{ password: 'a'.repeat(65) }, 'Password must not exceed 64 characters'],
   ])('rejects %j', (override, message) => {
     const result = validateTournamentSettings({ ...valid, ...override });
     expect(result.ok).toBe(false);

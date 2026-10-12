@@ -13,7 +13,7 @@ export interface StoredPlayer {
   tournament_id: string;
 }
 
-type JoinValidationError = 'tooShort' | 'tooLong' | 'full';
+type JoinValidationError = 'tooShort' | 'tooLong' | 'full' | 'passwordRequired';
 
 const POLL_INTERVAL_MS = 12000;
 
@@ -30,6 +30,7 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
   const [, startTransition] = useTransition();
 
   const [nickname, setNickname] = useState('');
+  const [password, setPassword] = useState('');
   const [isJoining, setIsJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
   const [storedPlayer, setStoredPlayer] = useState<StoredPlayer | null>(null);
@@ -105,25 +106,38 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
     if (joinError) setJoinError(null);
   };
 
+  const changePassword = (value: string) => {
+    setPassword(value);
+    if (joinError) setJoinError(null);
+  };
+
   const join = async () => {
     const trimmed = nickname.trim();
     if (!trimmed) return;
     if (trimmed.length < 2) return setJoinError(translateError('tooShort'));
     if (trimmed.length > 30) return setJoinError(translateError('tooLong'));
     if (isCapacityFull) return setJoinError(translateError('full'));
+    if (tournament.password && !password.trim()) {
+      return setJoinError(translateError('passwordRequired'));
+    }
 
     setJoinError(null);
     setIsJoining(true);
     userInitiatedLeave.current = false;
 
     try {
-      const res = await joinTournamentBySlugAction(tournament.public_slug, trimmed);
+      const res = await joinTournamentBySlugAction(
+        tournament.public_slug,
+        trimmed,
+        password.trim() || undefined
+      );
       if (res?.error) {
         setJoinError(res.error);
       } else if (res?.player) {
         localStorage.setItem(storageKey, JSON.stringify(res.player));
         setStoredPlayer(res.player);
         setNickname('');
+        setPassword('');
         refresh();
       }
     } catch {
@@ -153,6 +167,9 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
   return {
     nickname,
     changeNickname,
+    password,
+    changePassword,
+    requiresPassword: !!tournament.password,
     isJoining,
     joinError,
     storedPlayer,
