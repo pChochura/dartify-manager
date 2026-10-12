@@ -1,0 +1,101 @@
+import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
+import type { Db } from '../match-mappers';
+
+export interface MatchContext {
+  match: MatchRow;
+  tournament: TournamentRow;
+  player1: PlayerRow | null;
+  player2: PlayerRow | null;
+  throws: ThrowRow[];
+}
+
+async function loadPlayersForMatch(db: Db, match: MatchRow) {
+  const playerIds = [match.player1_id, match.player2_id].filter(Boolean) as string[];
+  if (playerIds.length === 0) return { player1: null, player2: null };
+  const { data: players } = await db.from('players').select('*').in('id', playerIds);
+  return {
+    player1: players?.find((p) => p.id === match.player1_id) ?? null,
+    player2: players?.find((p) => p.id === match.player2_id) ?? null,
+  };
+}
+
+async function loadThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
+  const { data } = await db
+    .from('throws')
+    .select('*')
+    .eq('match_id', matchId)
+    .order('created_at', { ascending: false });
+  return data ?? [];
+}
+
+export type ScorerViewResult =
+  | { status: 'match_not_found' }
+  | { status: 'tournament_not_found' }
+  | { status: 'ok'; context: MatchContext; board: BoardRow | null };
+
+/** Everything the scorer screen needs to render one match. */
+export async function loadScorerView(db: Db, matchId: string): Promise<ScorerViewResult> {
+  const { data: match } = await db.from('matches').select('*').eq('id', matchId).single();
+  if (!match) return { status: 'match_not_found' };
+
+  const { data: tournament } = await db.from('tournaments').select('*').eq('id', match.tournament_id).single();
+  if (!tournament) return { status: 'tournament_not_found' };
+
+  const { player1, player2 } = await loadPlayersForMatch(db, match);
+
+  let board: BoardRow | null = null;
+  if (match.board_id) {
+    const { data } = await db.from('boards').select('*').eq('id', match.board_id).single();
+    board = data ?? null;
+  }
+
+  return {
+    status: 'ok',
+    board,
+    context: { match, tournament, player1, player2, throws: await loadThrows(db, matchId) },
+  };
+}
+
+export type BoardStationViewResult =
+  | { status: 'board_not_found' }
+  | { status: 'tournament_not_found' }
+  | {
+      status: 'ok';
+      board: BoardRow;
+      tournament: TournamentRow;
+      match: MatchRow | null;
+      player1: PlayerRow | null;
+      player2: PlayerRow | null;
+      throws: ThrowRow[];
+    };
+
+/** Board, its tournament and the match currently assigned to it (falling back to an active one). */
+export async function loadBoardStationView(db: Db, boardId: string): Promise<BoardStationViewResult> {
+  const { data: board } = await db.from('boards').select('*').eq('id', boardId).single();
+  if (!board) return { status: 'board_not_found' };
+
+  const { data: tournament } = await db.from('tournaments').select('*').eq('id', board.tournament_id).single();
+  if (!tournament) return { status: 'tournament_not_found' };
+
+  let match: MatchRow | null = null;
+  if (board.current_match_id) {
+    const { data } = await db.from('matches').select('*').eq('id', board.current_match_id).single();
+    match = data ?? null;
+  }
+  if (!match) {
+    const { data } = await db
+      .from('matches')
+      .select('*')
+      .eq('board_id', board.id)
+      .in('status', ['calling', 'in_progress'])
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    match = data ?? null;
+  }
+
+  if (!match) return { status: 'ok', board, tournament, match: null, player1: null, player2: null, throws: [] };
+
+  const { player1, player2 } = await loadPlayersForMatch(db, match);
+  return { status: 'ok', board, tournament, match, player1, player2, throws: await loadThrows(db, match.id) };
+}

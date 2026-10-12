@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { listJoinableTournaments } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -24,13 +25,7 @@ export default async function JoinHubPage() {
 
   const supabase = createClient();
 
-  // Fetch open and in_progress tournaments
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('*, players(count)')
-    .in('status', ['open', 'in_progress'])
-    .order('created_at', { ascending: false })
-    .limit(16);
+  const tournaments = await listJoinableTournaments(supabase);
 
   return (
     <AppFrame className="overflow-x-hidden">

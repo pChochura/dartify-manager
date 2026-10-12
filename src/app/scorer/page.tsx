@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { loadScorerHub } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -22,16 +23,7 @@ export default async function ScorerHubPage() {
 
   const supabase = createClient();
 
-  // Fetch in-progress tournaments where matches are currently being scored
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('*, boards(*), matches(*)')
-    .eq('status', 'in_progress')
-    .order('created_at', { ascending: false });
-
-  // Fetch all players for active matches
-  const { data: players } = await supabase.from('players').select('*');
-  const playerMap = new Map((players || []).map((p) => [p.id, p]));
+  const { tournaments, playerMap } = await loadScorerHub(supabase);
 
   return (
     <AppFrame className="overflow-x-hidden">

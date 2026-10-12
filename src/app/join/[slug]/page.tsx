@@ -1,4 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
+import {
+  findTournamentByPublicSlug,
+  listPlayersOfTournament,
+} from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
@@ -16,11 +20,7 @@ export async function generateMetadata({ params }: PlayerJoinPageProps): Promise
   const { slug } = params;
   const supabase = createClient();
 
-  const { data: tournament } = await supabase
-    .from('tournaments')
-    .select('name')
-    .eq('public_slug', slug)
-    .maybeSingle();
+  const tournament = await findTournamentByPublicSlug(supabase, slug);
 
   if (!tournament) {
     return {
@@ -40,14 +40,9 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
 
   const supabase = createClient();
 
-  // Fetch tournament by public slug
-  const { data: tournament, error: tournError } = await supabase
-    .from('tournaments')
-    .select('*')
-    .eq('public_slug', slug)
-    .maybeSingle();
+  const tournament = await findTournamentByPublicSlug(supabase, slug);
 
-  if (tournError || !tournament) {
+  if (!tournament) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm flex flex-col items-center gap-4">
@@ -75,17 +70,12 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
     );
   }
 
-  // Fetch registered players
-  const { data: players } = await supabase
-    .from('players')
-    .select('*')
-    .eq('tournament_id', tournament.id)
-    .order('created_at', { ascending: true });
+  const players = await listPlayersOfTournament(supabase, tournament.id);
 
   return (
     <PlayerJoinClient
       tournament={tournament}
-      players={players || []}
+      players={players}
     />
   );
 }

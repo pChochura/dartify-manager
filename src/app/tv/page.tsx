@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
+import { listRecentTournaments } from '@/infrastructure/supabase/read-models/listing-views';
+import { sortTournamentsForDisplay } from '@/domain/tournament/listing';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -25,26 +27,8 @@ export default async function TVHubPage() {
 
   const supabase = createClient();
 
-  // Fetch recent tournaments (in_progress, open, completed)
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('*, players(count)')
-    .order('created_at', { ascending: false })
-    .limit(24);
-
-  // Prioritize active and open tournaments at the top
-  const sortedTournaments = [...(tournaments || [])].sort((a, b) => {
-    const statusScore: Record<string, number> = {
-      in_progress: 3,
-      open: 2,
-      completed: 1,
-      cancelled: 0,
-    };
-    const scoreA = statusScore[a.status] || 0;
-    const scoreB = statusScore[b.status] || 0;
-    if (scoreA !== scoreB) return scoreB - scoreA;
-    return new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime();
-  });
+  const tournaments = await listRecentTournaments(supabase);
+  const sortedTournaments = sortTournamentsForDisplay(tournaments);
 
   return (
     <AppFrame className="overflow-x-hidden">

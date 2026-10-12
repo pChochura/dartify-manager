@@ -14,7 +14,7 @@ import { TournamentBracket } from '@/components/TournamentBracket';
 import { BoardMonitor } from '@/components/BoardMonitor';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
-import { assignIdleBoardsToQueuedMatches } from '@/infrastructure/supabase/tournament-engine';
+import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { 
   ArrowLeft, 
@@ -41,64 +41,15 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     redirect('/auth/login');
   }
 
-  // Fetch tournament
-  const { data: tournament, error } = await supabase
-    .from('tournaments')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error || !tournament) {
+  const tournament = await findTournamentById(supabase, id);
+  if (!tournament) {
     notFound();
   }
 
-  // If tournament is in progress, automatically assign any available idle boards to queued matches
-  if (tournament.status === 'in_progress') {
-    await assignIdleBoardsToQueuedMatches(supabase, id);
-  }
-
-  // Fetch registered players
-  const { data: players } = await supabase
-    .from('players')
-    .select('*')
-    .eq('tournament_id', id)
-    .order('created_at', { ascending: true });
-
-  // Fetch venue boards
-  let { data: boards } = await supabase
-    .from('boards')
-    .select('*')
-    .eq('tournament_id', id)
-    .order('board_number', { ascending: true });
-
-  // Self-heal: If boards were not provisioned yet, provision them on demand
-  if ((!boards || boards.length === 0) && tournament.boards_count > 0) {
-    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
-      tournament_id: id,
-      board_number: i + 1,
-      status: 'idle',
-    }));
-    const { data: insertedBoards } = await supabase
-      .from('boards')
-      .insert(initialBoards)
-      .select('*')
-      .order('board_number', { ascending: true });
-    if (insertedBoards && insertedBoards.length > 0) {
-      boards = insertedBoards;
-    }
-  }
-
-  // Fetch tournament matches
-  const { data: matches } = await supabase
-    .from('matches')
-    .select('*')
-    .eq('tournament_id', id)
-    .order('round', { ascending: true })
-    .order('match_order', { ascending: true });
-
-  const playersList = players || [];
-  const boardsList = boards || [];
-  const matchesList = matches || [];
+  const { players: playersList, boards: boardsList, matches: matchesList } = await loadTournamentLiveData(
+    supabase,
+    tournament
+  );
   const isOpen = tournament.status === 'open';
   const tournamentPhases = parseTournamentPhases(tournament.phases);
   const configuredPhases = tournamentPhases.length

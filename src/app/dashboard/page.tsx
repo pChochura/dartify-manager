@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/listing-views';
 import { redirect } from 'next/navigation';
 import { signOutAction } from '@/app/auth/actions';
 import { getTranslations } from 'next-intl/server';
@@ -29,19 +30,7 @@ export default async function DashboardPage() {
     redirect('/auth/login');
   }
 
-  // Fetch organizer profile
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single();
-
-  // Fetch organizer's tournaments
-  const { data: tournaments } = await supabase
-    .from('tournaments')
-    .select('*')
-    .eq('organizer_id', user.id)
-    .order('created_at', { ascending: false });
+  const { profile, tournaments } = await loadOrganizerDashboard(supabase, user.id);
 
   const getModeLabel = (mode: string) => {
     switch (mode) {

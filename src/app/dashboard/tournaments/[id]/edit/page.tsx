@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { findTournamentById } from '@/infrastructure/supabase/read-models/tournament-views';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -27,13 +28,8 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
     redirect('/auth/login');
   }
 
-  const { data: tournament, error } = await supabase
-    .from('tournaments')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error || !tournament) {
+  const tournament = await findTournamentById(supabase, id);
+  if (!tournament) {
     notFound();
   }
 

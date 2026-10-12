@@ -34,6 +34,18 @@
       }
     },
     {
+      "files": ["src/app/**/page.tsx"],
+      "rules": {
+        "no-restricted-syntax": [
+          "error",
+          {
+            "selector": "CallExpression[callee.property.name=/^(from|rpc)$/][callee.object.name='supabase']",
+            "message": "Pages must not query Supabase directly; use a read model in @/infrastructure/supabase/read-models."
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/components/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}"],
       "rules": {
         "no-restricted-imports": [
