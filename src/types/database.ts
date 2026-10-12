@@ -245,28 +245,43 @@ export type Database = {
       }
       players: {
         Row: {
+          check_in_status: string
           checked_in: boolean | null
+          checked_in_at: string | null
           created_at: string | null
+          fee_paid: boolean
           id: string
           nickname: string
+          registration_data: Json
           seed_number: number | null
           tournament_id: string
+          user_id: string | null
         }
         Insert: {
+          check_in_status?: string
           checked_in?: boolean | null
+          checked_in_at?: string | null
           created_at?: string | null
+          fee_paid?: boolean
           id?: string
           nickname: string
+          registration_data?: Json
           seed_number?: number | null
           tournament_id: string
+          user_id?: string | null
         }
         Update: {
+          check_in_status?: string
           checked_in?: boolean | null
+          checked_in_at?: string | null
           created_at?: string | null
+          fee_paid?: boolean
           id?: string
           nickname?: string
+          registration_data?: Json
           seed_number?: number | null
           tournament_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -371,6 +386,7 @@ export type Database = {
           password: string | null
           phases: Json
           public_slug: string
+          registration_fields: Json
           status: string
           updated_at: string | null
         }
@@ -388,6 +404,7 @@ export type Database = {
           password?: string | null
           phases?: Json
           public_slug: string
+          registration_fields?: Json
           status?: string
           updated_at?: string | null
         }
@@ -405,6 +422,7 @@ export type Database = {
           password?: string | null
           phases?: Json
           public_slug?: string
+          registration_fields?: Json
           status?: string
           updated_at?: string | null
         }

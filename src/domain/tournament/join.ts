@@ -1,5 +1,6 @@
 import { err, ok, type Result } from '@/lib/result';
 import { validateNickname } from '@/domain/tournament/roster';
+import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 
 export interface JoinableTournament {
   id: string;
@@ -7,6 +8,7 @@ export interface JoinableTournament {
   maxPlayers: number;
   isPrivate?: boolean;
   password?: string | null;
+  registrationFields?: RegistrationFieldDefinition[];
 }
 
 export function verifyTournamentPassword(

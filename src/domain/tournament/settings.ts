@@ -1,5 +1,9 @@
 import { err, ok, type Result } from '@/lib/result';
 import { validateTournamentPhases, type TournamentPhase } from './phases';
+import {
+  parseRegistrationFieldsJson,
+  type RegistrationFieldDefinition,
+} from './registration-fields';
 
 export interface TournamentSettingsInput {
   name?: string | null;
@@ -10,6 +14,8 @@ export interface TournamentSettingsInput {
   phasesJson?: string | null;
   isPrivate?: boolean | string | null;
   password?: string | null;
+  registrationFieldsJson?: string | null;
+  registrationFields?: RegistrationFieldDefinition[] | null;
 }
 
 export interface TournamentSettings {
@@ -21,6 +27,7 @@ export interface TournamentSettings {
   phases: TournamentPhase[];
   isPrivate: boolean;
   password: string | null;
+  registrationFields: RegistrationFieldDefinition[];
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -73,7 +80,20 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
   }
 
-  return ok({ name, gameMode, boardsCount, maxPlayers, legsToWin, phases, isPrivate, password });
+  const registrationFields =
+    input.registrationFields ?? parseRegistrationFieldsJson(input.registrationFieldsJson);
+
+  return ok({
+    name,
+    gameMode,
+    boardsCount,
+    maxPlayers,
+    legsToWin,
+    phases,
+    isPrivate,
+    password,
+    registrationFields,
+  });
 }
 
 /** Describes how the number of boards has to change to reach the desired count. */

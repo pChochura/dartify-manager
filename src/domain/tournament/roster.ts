@@ -59,11 +59,105 @@ export function planBulkAddPlayers(
   return ok({ records: names.map((nickname, index) => ({ nickname, seedNumber: existingCount + index + 1 })) });
 }
 
+export type PlayerCheckInStatus = 'registered' | 'confirmed' | 'absent';
+
+export interface RosterPlayerItem {
+  id: string;
+  nickname: string;
+  seed_number?: number | null;
+  check_in_status?: PlayerCheckInStatus | string | null;
+  checked_in?: boolean | null;
+  fee_paid?: boolean | null;
+  checked_in_at?: string | null;
+  created_at?: string | null;
+  registration_data?: unknown;
+  user_id?: string | null;
+}
+
+export function resolveCheckInStatus(player: {
+  check_in_status?: string | null;
+  checked_in?: boolean | null;
+}): PlayerCheckInStatus {
+  if (
+    player.check_in_status === 'confirmed' ||
+    player.check_in_status === 'absent' ||
+    player.check_in_status === 'registered'
+  ) {
+    return player.check_in_status;
+  }
+  return player.checked_in ? 'confirmed' : 'registered';
+}
+
+export interface RosterStats {
+  total: number;
+  confirmed: number;
+  registered: number;
+  absent: number;
+  feePaidCount: number;
+  remainingSlots: number;
+  isFull: boolean;
+  canStart: boolean;
+}
+
+export function computeRosterStats(players: RosterPlayerItem[], maxPlayers: number): RosterStats {
+  let confirmed = 0;
+  let registered = 0;
+  let absent = 0;
+  let feePaidCount = 0;
+
+  for (const p of players) {
+    const status = resolveCheckInStatus(p);
+    if (status === 'confirmed') confirmed++;
+    else if (status === 'absent') absent++;
+    else registered++;
+
+    if (p.fee_paid) feePaidCount++;
+  }
+
+  const total = players.length;
+  const remainingSlots = Math.max(0, maxPlayers - total);
+  const isFull = total >= maxPlayers;
+  const canStart = confirmed >= 2;
+
+  return {
+    total,
+    confirmed,
+    registered,
+    absent,
+    feePaidCount,
+    remainingSlots,
+    isFull,
+    canStart,
+  };
+}
+
+export interface CapacityThresholdAnalysis {
+  isFull: boolean;
+  willReachLimit: boolean;
+  exceedsCapacity: boolean;
+  remainingAfter: number;
+}
+
+export function analyzeCapacityThreshold(
+  currentCount: number,
+  addingCount: number,
+  maxPlayers: number
+): CapacityThresholdAnalysis {
+  const totalAfter = currentCount + addingCount;
+  return {
+    isFull: currentCount >= maxPlayers,
+    willReachLimit: addingCount > 0 && totalAfter === maxPlayers,
+    exceedsCapacity: totalAfter > maxPlayers,
+    remainingAfter: Math.max(0, maxPlayers - totalAfter),
+  };
+}
+
 export interface BulkNameAnalysis {
   uniqueNames: string[];
   hasInternalDuplicates: boolean;
   conflictsWithExisting: string[];
   exceedsCapacity: boolean;
+  willReachLimit: boolean;
 }
 
 /** Live validation of pasted nicknames against the current roster and free slots. */
@@ -81,7 +175,24 @@ export function analyzeBulkNames(
     hasInternalDuplicates: validCount > uniqueNames.length,
     conflictsWithExisting: uniqueNames.filter((n) => existing.has(n.toLowerCase())),
     exceedsCapacity: uniqueNames.length > remainingSlots,
+    willReachLimit: uniqueNames.length > 0 && uniqueNames.length === remainingSlots,
   };
+}
+
+export type RosterFilterOption = 'all' | 'confirmed' | 'registered' | 'absent';
+
+export function filterRosterPlayers<T extends RosterPlayerItem>(
+  players: T[],
+  filter: RosterFilterOption,
+  searchQuery: string
+): T[] {
+  const query = searchQuery.trim().toLowerCase();
+  return players.filter((p) => {
+    const status = resolveCheckInStatus(p);
+    if (filter !== 'all' && status !== filter) return false;
+    if (query && !p.nickname.toLowerCase().includes(query)) return false;
+    return true;
+  });
 }
 
 /** Whether a nickname is already taken (case-insensitive). */
@@ -89,3 +200,4 @@ export function isNicknameTaken(nickname: string, existingNicknames: string[]): 
   const key = nickname.trim().toLowerCase();
   return existingNicknames.some((n) => n.toLowerCase() === key);
 }
+
