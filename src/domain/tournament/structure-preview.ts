@@ -1,0 +1,226 @@
+import { calculateBracketDimensions } from './bracket-utils';
+import type { TournamentPhase, TournamentPhaseFormat } from './phases';
+
+export interface GroupPreview {
+  index: number;
+  name: string;
+  size: number;
+  qualifiersCount: number;
+  matchesCount: number;
+}
+
+export interface RoundPreview {
+  roundNumber: number;
+  roundName: string;
+  matchesCount: number;
+}
+
+export interface StagePreview {
+  phaseIndex: number;
+  name: string;
+  format: TournamentPhaseFormat;
+  gameMode: string;
+  legsToWin: number;
+  hasGroupReferees: boolean;
+  incomingPlayers: number;
+  advancingPlayers: number;
+  totalMatches: number;
+  groups?: GroupPreview[];
+  bracket?: {
+    bracketSize: number;
+    totalRounds: number;
+    byes: number;
+    rounds: RoundPreview[];
+  };
+}
+
+export interface PacingMetrics {
+  totalMatches: number;
+  boardsCount: number;
+  estimatedRounds: number;
+  estimatedMinutes: number;
+}
+
+export interface StructurePreview {
+  stages: StagePreview[];
+  pacing: PacingMetrics;
+  warnings: string[];
+}
+
+export interface StructurePreviewInput {
+  playerCount: number;
+  boardsCount: number;
+  phases: TournamentPhase[];
+  baseGameMode?: string;
+  baseLegsToWin?: number;
+  tournamentHasGroupReferees?: boolean;
+}
+
+function getEliminationRoundName(roundIndex: number, totalRounds: number): string {
+  const fromEnd = totalRounds - roundIndex;
+  if (fromEnd === 1) return 'Finał';
+  if (fromEnd === 2) return 'Półfinał';
+  if (fromEnd === 3) return 'Ćwierćfinał';
+  if (fromEnd === 4) return '1/8 Finału';
+  if (fromEnd === 5) return '1/16 Finału';
+  return `Runda ${roundIndex + 1}`;
+}
+
+/**
+ * Computes a pure structure preview model for live visualization during tournament creation or editing.
+ */
+export function calculateStructurePreview(input: StructurePreviewInput): StructurePreview {
+  const {
+    playerCount,
+    boardsCount,
+    phases,
+    baseGameMode = '501',
+    baseLegsToWin = 2,
+    tournamentHasGroupReferees = true,
+  } = input;
+
+  const warnings: string[] = [];
+  const stages: StagePreview[] = [];
+  let currentIncomingPlayers = Math.max(2, playerCount);
+
+  let grandTotalMatches = 0;
+  let weightedLegsSum = 0;
+
+  for (let phaseIndex = 0; phaseIndex < phases.length; phaseIndex++) {
+    const phase = phases[phaseIndex];
+    const format = phase.format;
+    const gameMode = phase.gameMode || baseGameMode;
+    const legsToWin = phase.legsToWin || baseLegsToWin;
+    const hasGroupReferees = phase.hasGroupReferees ?? tournamentHasGroupReferees;
+
+    if (format === 'groups' || format === 'round_robin') {
+      const groupCount = format === 'round_robin' ? 1 : Math.max(1, phase.groupCount);
+      const qualifiersPerGroup = Math.max(1, phase.qualifiersPerGroup);
+
+      if (groupCount > Math.floor(currentIncomingPlayers / 2)) {
+        warnings.push(`Faza ${phaseIndex + 1}: Za dużo grup (${groupCount}) dla ${currentIncomingPlayers} graczy. Każda grupa musi mieć min. 2 graczy.`);
+      }
+
+      // Distribute incoming players across groups
+      const groups: GroupPreview[] = [];
+      const baseGroupSize = Math.floor(currentIncomingPlayers / groupCount);
+      const remainder = currentIncomingPlayers % groupCount;
+
+      let phaseMatches = 0;
+      let totalQualifiers = 0;
+
+      for (let g = 0; g < groupCount; g++) {
+        const size = baseGroupSize + (g < remainder ? 1 : 0);
+        const qualifiers = Math.min(size, qualifiersPerGroup);
+        const groupMatches = size >= 2 ? (size * (size - 1)) / 2 : 0;
+        phaseMatches += groupMatches;
+        totalQualifiers += qualifiers;
+
+        const groupLetter = String.fromCharCode(65 + (g % 26)) + (g >= 26 ? Math.floor(g / 26) : '');
+        groups.push({
+          index: g + 1,
+          name: format === 'round_robin' ? 'Każdy z każdym' : `Grupa ${groupLetter}`,
+          size,
+          qualifiersCount: qualifiers,
+          matchesCount: groupMatches,
+        });
+      }
+
+      const advancingPlayers = totalQualifiers;
+      grandTotalMatches += phaseMatches;
+      weightedLegsSum += phaseMatches * legsToWin;
+
+      stages.push({
+        phaseIndex,
+        name: phase.name || (format === 'round_robin' ? 'Każdy z każdym' : 'Faza grupowa'),
+        format,
+        gameMode,
+        legsToWin,
+        hasGroupReferees,
+        incomingPlayers: currentIncomingPlayers,
+        advancingPlayers,
+        totalMatches: phaseMatches,
+        groups,
+      });
+
+      currentIncomingPlayers = advancingPlayers;
+    } else {
+      // Elimination phases
+      if (currentIncomingPlayers < 2) {
+        warnings.push(`Faza ${phaseIndex + 1}: Wymaganych jest co najmniej 2 graczy do drabinki pucharowej.`);
+      }
+
+      const dimensions = currentIncomingPlayers >= 2
+        ? calculateBracketDimensions(currentIncomingPlayers)
+        : { bracketSize: 2, totalRounds: 1, byes: 0, competingInR1: 2, matchesInR1: 1 };
+
+      const rounds: RoundPreview[] = [];
+      let roundMatches = dimensions.bracketSize / 2;
+      let phaseMatches = 0;
+
+      if (format === 'single_elimination') {
+        for (let r = 0; r < dimensions.totalRounds; r++) {
+          const rMatches = Math.max(1, roundMatches);
+          rounds.push({
+            roundNumber: r + 1,
+            roundName: getEliminationRoundName(r, dimensions.totalRounds),
+            matchesCount: rMatches,
+          });
+          phaseMatches += rMatches;
+          roundMatches = Math.floor(roundMatches / 2);
+        }
+      } else {
+        // Double elimination: ~2 * bracketSize - 1 matches
+        phaseMatches = Math.max(3, dimensions.bracketSize * 2 - 1);
+        for (let r = 0; r < dimensions.totalRounds; r++) {
+          rounds.push({
+            roundNumber: r + 1,
+            roundName: getEliminationRoundName(r, dimensions.totalRounds),
+            matchesCount: Math.max(1, Math.floor(dimensions.bracketSize / Math.pow(2, r + 1))),
+          });
+        }
+      }
+
+      grandTotalMatches += phaseMatches;
+      weightedLegsSum += phaseMatches * legsToWin;
+
+      stages.push({
+        phaseIndex,
+        name: phase.name || (format === 'double_elimination' ? 'Podwójna eliminacja' : 'Drabinka pucharowa'),
+        format,
+        gameMode,
+        legsToWin,
+        hasGroupReferees: false, // Referees are only self-scheduled in group phases
+        incomingPlayers: currentIncomingPlayers,
+        advancingPlayers: 1,
+        totalMatches: phaseMatches,
+        bracket: {
+          bracketSize: dimensions.bracketSize,
+          totalRounds: dimensions.totalRounds,
+          byes: dimensions.byes,
+          rounds,
+        },
+      });
+
+      currentIncomingPlayers = 1;
+    }
+  }
+
+  const effectiveBoards = Math.max(1, boardsCount);
+  const estimatedRounds = Math.ceil(grandTotalMatches / effectiveBoards);
+  const avgLegs = grandTotalMatches > 0 ? weightedLegsSum / grandTotalMatches : baseLegsToWin;
+  // Estimated minutes: ~3.5 min per leg + 2 min changeover
+  const minutesPerMatch = Math.round(avgLegs * 3.5 + 2);
+  const estimatedMinutes = estimatedRounds * minutesPerMatch;
+
+  return {
+    stages,
+    pacing: {
+      totalMatches: grandTotalMatches,
+      boardsCount: effectiveBoards,
+      estimatedRounds,
+      estimatedMinutes,
+    },
+    warnings,
+  };
+}

@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { calculateStructurePreview } from './structure-preview';
+import { createTournamentPhase } from './phases';
+
+describe('calculateStructurePreview', () => {
+  it('calculates single elimination structure and pacing', () => {
+    const phases = [createTournamentPhase('single_elimination', 16, 0)];
+    const preview = calculateStructurePreview({
+      playerCount: 16,
+      boardsCount: 4,
+      phases,
+      baseGameMode: '501',
+      baseLegsToWin: 2,
+    });
+
+    expect(preview.stages).toHaveLength(1);
+    expect(preview.stages[0].bracket?.bracketSize).toBe(16);
+    expect(preview.stages[0].bracket?.totalRounds).toBe(4);
+    expect(preview.stages[0].bracket?.byes).toBe(0);
+    expect(preview.stages[0].totalMatches).toBe(15);
+    expect(preview.pacing.totalMatches).toBe(15);
+    expect(preview.pacing.boardsCount).toBe(4);
+    expect(preview.pacing.estimatedRounds).toBe(4); // ceil(15 / 4)
+    expect(preview.pacing.estimatedMinutes).toBeGreaterThan(0);
+    expect(preview.warnings).toHaveLength(0);
+  });
+
+  it('calculates group phase into knockout phase with byes', () => {
+    const phases = [
+      { ...createTournamentPhase('groups', 12, 0), groupCount: 3, qualifiersPerGroup: 2 },
+      createTournamentPhase('single_elimination', 6, 1),
+    ];
+    const preview = calculateStructurePreview({
+      playerCount: 12,
+      boardsCount: 3,
+      phases,
+      baseGameMode: '501',
+      baseLegsToWin: 3,
+    });
+
+    expect(preview.stages).toHaveLength(2);
+
+    // Group stage: 3 groups of 4 players
+    const groupStage = preview.stages[0];
+    expect(groupStage.groups).toHaveLength(3);
+    expect(groupStage.groups![0].size).toBe(4);
+    expect(groupStage.groups![0].matchesCount).toBe(6); // 4 * 3 / 2
+    expect(groupStage.totalMatches).toBe(18); // 3 * 6
+    expect(groupStage.advancingPlayers).toBe(6); // 3 groups * 2 qualifiers
+
+    // Elimination stage: 6 players into bracket of 8 (2 byes)
+    const bracketStage = preview.stages[1];
+    expect(bracketStage.incomingPlayers).toBe(6);
+    expect(bracketStage.bracket?.bracketSize).toBe(8);
+    expect(bracketStage.bracket?.byes).toBe(2);
+    expect(bracketStage.totalMatches).toBe(7);
+
+    // Grand totals
+    expect(preview.pacing.totalMatches).toBe(25); // 18 + 7
+  });
+
+  it('detects warnings when groups have too few players', () => {
+    const phases = [
+      { ...createTournamentPhase('groups', 4, 0), groupCount: 3, qualifiersPerGroup: 1 },
+    ];
+    const preview = calculateStructurePreview({
+      playerCount: 4,
+      boardsCount: 2,
+      phases,
+    });
+
+    expect(preview.warnings.length).toBeGreaterThan(0);
+  });
+});
