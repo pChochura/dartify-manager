@@ -1,0 +1,25 @@
+import { err, ok, type Result } from '@/lib/result';
+import { validateNickname } from '@/domain/tournament/roster';
+
+export interface JoinableTournament {
+  id: string;
+  status: string;
+  maxPlayers: number;
+}
+
+export function planJoin(tournament: JoinableTournament, currentCount: number): Result<{ seedNumber: number }> {
+  if (tournament.status === 'in_progress') return err('invalid_state', 'Tournament has already started.');
+  if (tournament.status !== 'open') return err('invalid_state', 'Registration is closed for this tournament.');
+  if (currentCount >= tournament.maxPlayers) {
+    return err('invalid_state', `Tournament capacity (${tournament.maxPlayers} players) has been reached.`);
+  }
+  return ok({ seedNumber: currentCount + 1 });
+}
+
+export function validateJoinNickname(nickname: string | null | undefined): Result<string> {
+  return validateNickname(nickname ?? '');
+}
+
+export function canLeave(status: string): Result<true> {
+  return status === 'open' ? ok(true) : err('invalid_state', 'Cannot leave after tournament has started.');
+}

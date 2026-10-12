@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { ok } from '@/lib/result';
+import { authorizeOrganizer, generatePin, planPinRotation, planPinVerification } from '@/domain/board/pin';
+import { canLeave, planJoin } from '@/domain/tournament/join';
+import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
+import { joinTournament, leaveTournament } from '@/application/join/join-use-cases';
+import type { BoardAccessDeps, BoardAccessRecord } from '@/application/board/ports';
+import type { JoinRepository } from '@/application/join/ports';
+
+describe('pin rules', () => {
+  it('generates four-digit pins', () => {
+    expect(generatePin(() => 0)).toBe('1000');
+    expect(generatePin(() => 0.9999)).toBe('9999');
+  });
+
+  it('verifies against the stored pin ignoring whitespace', () => {
+    const creds = { pin: '1234', pinVersion: null, sessionToken: null };
+    expect(planPinVerification(creds, ' 1234 ')).toMatchObject({ kind: 'granted', pinVersion: 1, needsNewSessionToken: true });
+    expect(planPinVerification(creds, '0000')).toEqual({ kind: 'denied' });
+  });
+
+  it('generates a pin for boards without one', () => {
+    expect(planPinVerification({ pin: null, pinVersion: null, sessionToken: null }, '1000', () => 0)).toEqual({
+      kind: 'pin_generated',
+      pin: '1000',
+      granted: true,
+    });
+  });
+
+  it('bumps the version when rotating', () => {
+    expect(planPinRotation(3, () => 0)).toEqual({ pin: '1000', pinVersion: 4 });
+    expect(planPinRotation(null, () => 0).pinVersion).toBe(2);
+  });
+
+  it('only blocks organizers who do not own the tournament', () => {
+    expect(authorizeOrganizer('a', 'b').ok).toBe(false);
+    expect(authorizeOrganizer('a', 'a').ok).toBe(true);
+    expect(authorizeOrganizer(null, 'a').ok).toBe(true);
+  });
+});
+
+function boardDeps(record: Partial<BoardAccessRecord> | null) {
+  const calls: string[] = [];
+  const deps: BoardAccessDeps = {
+    boards: {
+      findForVerification: async () => (record ? { id: 'b', tournamentId: 't', boardNumber: 2, pin: '1234', pinVersion: 2, sessionToken: null, ...record } : null),
+      findWithOrganizer: async () => (record ? { id: 'b', tournamentId: 't', pinVersion: 2, organizerId: 'owner' } : null),
+      setPin: async (_id, pin) => void calls.push(`pin:${pin}`),
+      setSessionToken: async (_id, token) => void calls.push(`token:${token}`),
+      rotateCredentials: async (_id, c) => (calls.push(`rotate:${c.pin}:${c.pinVersion}:${c.sessionToken}`), ok(true as const)),
+    },
+    clock: { now: () => 'now' },
+    random: () => 0,
+    newToken: () => 'tok',
+  };
+  return { deps, calls };
+}
+
+describe('board access use-cases', () => {
+  it('grants access and issues a session token once', async () => {
+    const { deps, calls } = boardDeps({});
+    const result = await verifyBoardPin(deps, 'b', '1234');
+    expect(result).toEqual(ok({ boardNumber: 2, tournamentId: 't', pinVersion: 2, sessionToken: 'tok' }));
+    expect(calls).toEqual(['token:tok']);
+  });
+
+  it('rejects wrong pins, empty input and unknown boards', async () => {
+    expect((await verifyBoardPin(boardDeps({}).deps, 'b', '9999')).ok).toBe(false);
+    expect((await verifyBoardPin(boardDeps({}).deps, 'b', '')).ok).toBe(false);
+    expect((await verifyBoardPin(boardDeps(null).deps, 'b', '1234')).ok).toBe(false);
+  });
+
+  it('rotates credentials only for the owning organizer', async () => {
+    const { deps, calls } = boardDeps({});
+    expect((await regenerateBoardPin(deps, 'intruder', 'b')).ok).toBe(false);
+    expect(calls).toEqual([]);
+    expect(await regenerateBoardPin(deps, 'owner', 'b')).toEqual(ok({ pin: '1000', pinVersion: 3, tournamentId: 't' }));
+    expect(calls).toEqual(['rotate:1000:3:tok']);
+  });
+});
+
+describe('join rules', () => {
+  const open = { id: 't', status: 'open', maxPlayers: 2 };
+
+  it('gates joining by status and capacity', () => {
+    expect(planJoin(open, 1)).toEqual(ok({ seedNumber: 2 }));
+    expect(planJoin(open, 2).ok).toBe(false);
+    expect(planJoin({ ...open, status: 'in_progress' }, 0)).toMatchObject({ error: { message: 'Tournament has already started.' } });
+    expect(planJoin({ ...open, status: 'completed' }, 0)).toMatchObject({ error: { message: 'Registration is closed for this tournament.' } });
+    expect(canLeave('in_progress').ok).toBe(false);
+  });
+
+  const repo = (overrides: Partial<JoinRepository> = {}): JoinRepository => ({
+    findBySlug: async () => open,
+    countPlayers: async () => 0,
+    nicknameTaken: async () => false,
+    addPlayer: async (t, nickname, seed) => ok({ id: 'p', nickname, seed_number: seed, tournament_id: t }),
+    removePlayer: async () => ok(true as const),
+    ...overrides,
+  });
+
+  it('joins and leaves', async () => {
+    expect(await joinTournament(repo(), 's', ' Ann ')).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann', seed_number: 1 } } });
+    expect(await leaveTournament(repo(), 's', 'p')).toEqual(ok({ tournamentId: 't' }));
+  });
+
+  it('reports taken nicknames, unknown tournaments and bad nicknames', async () => {
+    expect((await joinTournament(repo({ nicknameTaken: async () => true }), 's', 'Ann')).ok).toBe(false);
+    expect((await joinTournament(repo({ findBySlug: async () => null }), 's', 'Ann')).ok).toBe(false);
+    expect((await joinTournament(repo(), 's', 'a')).ok).toBe(false);
+  });
+});
