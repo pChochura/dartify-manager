@@ -113,3 +113,49 @@ export function subscribeToTournament(tournamentId: string, handlers: Tournament
     supabase.removeChannel(channel);
   };
 }
+
+export interface LobbyRealtimeHandlers {
+  /** `removedPlayerId` is set when a player row was deleted. */
+  onPlayersChange: (change: { eventType: string; removedPlayerId?: string; removedNickname?: string }) => void;
+  onTournamentUpdate: () => void;
+}
+
+/**
+ * Subscribes to player roster and tournament changes for the join lobby.
+ * `isRelevantPlayer` lets the caller also accept events for rows it knows about
+ * (DELETE payloads may lack the tournament id).
+ */
+export function subscribeToLobby(
+  tournamentId: string,
+  isRelevantPlayer: (playerId: string) => boolean,
+  handlers: LobbyRealtimeHandlers
+): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(`player_lobby_${tournamentId}_${Date.now()}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
+      const oldRow = payload.old as { id?: string; tournament_id?: string; nickname?: string } | undefined;
+      const newRow = payload.new as { tournament_id?: string } | undefined;
+      const relevant =
+        newRow?.tournament_id === tournamentId ||
+        oldRow?.tournament_id === tournamentId ||
+        Boolean(oldRow?.id && isRelevantPlayer(oldRow.id));
+      if (!relevant) return;
+
+      handlers.onPlayersChange({
+        eventType: payload.eventType,
+        removedPlayerId: payload.eventType === 'DELETE' ? oldRow?.id : undefined,
+        removedNickname: oldRow?.nickname,
+      });
+    })
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+      () => handlers.onTournamentUpdate()
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

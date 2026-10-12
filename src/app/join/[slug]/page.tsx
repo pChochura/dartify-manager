@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { PlayerJoinClient } from './PlayerJoinClient';
+import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';

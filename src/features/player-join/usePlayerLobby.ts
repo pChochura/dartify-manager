@@ -1,0 +1,174 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Database } from '@/types/database';
+import { subscribeToLobby } from '@/lib/supabase/realtime';
+import { joinTournamentBySlugAction, leaveTournamentAction } from '@/app/join/actions';
+
+type TournamentRow = Database['public']['Tables']['tournaments']['Row'];
+type PlayerRow = Database['public']['Tables']['players']['Row'];
+
+export interface StoredPlayer {
+  id: string;
+  nickname: string;
+  seed_number: number | null;
+  tournament_id: string;
+}
+
+type JoinValidationError = 'tooShort' | 'tooLong' | 'full';
+
+const POLL_INTERVAL_MS = 12000;
+
+interface Options {
+  tournament: TournamentRow;
+  players: PlayerRow[];
+  /** Translates validation error codes into display text. */
+  translateError: (code: JoinValidationError) => string;
+}
+
+/** Owns the lobby session: the locally remembered player, join/leave, and live roster refresh. */
+export function usePlayerLobby({ tournament, players, translateError }: Options) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  const [nickname, setNickname] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [storedPlayer, setStoredPlayer] = useState<StoredPlayer | null>(null);
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const [removedNotice, setRemovedNotice] = useState<string | null>(null);
+
+  const storageKey = `dartify_player_${tournament.id}`;
+  const userInitiatedLeave = useRef(false);
+  const storedPlayerRef = useRef<StoredPlayer | null>(storedPlayer);
+
+  useEffect(() => {
+    storedPlayerRef.current = storedPlayer;
+  }, [storedPlayer]);
+
+  const refresh = useCallback(() => {
+    startTransition(() => {
+      router.refresh();
+    });
+  }, [router]);
+
+  // Restore the remembered player and detect removal by the organizer while away
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return;
+      const parsed: StoredPlayer = JSON.parse(raw);
+      if (players.some((p) => p.id === parsed.id)) {
+        setStoredPlayer(parsed);
+      } else {
+        localStorage.removeItem(storageKey);
+        setStoredPlayer(null);
+        if (!userInitiatedLeave.current) setRemovedNotice(parsed.nickname);
+      }
+    } catch {
+      localStorage.removeItem(storageKey);
+    }
+  }, [players, storageKey]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToLobby(
+      tournament.id,
+      (playerId) => storedPlayerRef.current?.id === playerId,
+      {
+        onPlayersChange: ({ removedPlayerId, removedNickname }) => {
+          const me = storedPlayerRef.current;
+          if (removedPlayerId && !userInitiatedLeave.current && me && me.id === removedPlayerId) {
+            localStorage.removeItem(storageKey);
+            setStoredPlayer(null);
+            setRemovedNotice(me.nickname || removedNickname || 'Player');
+          }
+          refresh();
+        },
+        onTournamentUpdate: refresh,
+      }
+    );
+
+    // Fallback polling in case WebSockets drop
+    const poll = setInterval(refresh, POLL_INTERVAL_MS);
+    return () => {
+      unsubscribe();
+      clearInterval(poll);
+    };
+  }, [tournament.id, storageKey, refresh]);
+
+  const isOpen = tournament.status === 'open';
+  const isInProgress = tournament.status === 'in_progress';
+  const remainingSlots = Math.max(0, tournament.max_players - players.length);
+  const isCapacityFull = players.length >= tournament.max_players;
+
+  const changeNickname = (value: string) => {
+    setNickname(value);
+    if (joinError) setJoinError(null);
+  };
+
+  const join = async () => {
+    const trimmed = nickname.trim();
+    if (!trimmed) return;
+    if (trimmed.length < 2) return setJoinError(translateError('tooShort'));
+    if (trimmed.length > 30) return setJoinError(translateError('tooLong'));
+    if (isCapacityFull) return setJoinError(translateError('full'));
+
+    setJoinError(null);
+    setIsJoining(true);
+    userInitiatedLeave.current = false;
+
+    try {
+      const res = await joinTournamentBySlugAction(tournament.public_slug, trimmed);
+      if (res?.error) {
+        setJoinError(res.error);
+      } else if (res?.player) {
+        localStorage.setItem(storageKey, JSON.stringify(res.player));
+        setStoredPlayer(res.player);
+        setNickname('');
+        refresh();
+      }
+    } catch {
+      setJoinError('Failed to join tournament. Please try again.');
+    } finally {
+      setIsJoining(false);
+    }
+  };
+
+  const leave = async () => {
+    if (!storedPlayer) return;
+    userInitiatedLeave.current = true;
+    setIsLeaving(true);
+    try {
+      await leaveTournamentAction(tournament.public_slug, storedPlayer.id);
+      refresh();
+    } catch {
+      // Clean up locally regardless of the server outcome
+    } finally {
+      localStorage.removeItem(storageKey);
+      setStoredPlayer(null);
+      setShowLeaveDialog(false);
+      setIsLeaving(false);
+    }
+  };
+
+  return {
+    nickname,
+    changeNickname,
+    isJoining,
+    joinError,
+    storedPlayer,
+    showLeaveDialog,
+    setShowLeaveDialog,
+    isLeaving,
+    removedNotice,
+    dismissRemovedNotice: () => setRemovedNotice(null),
+    isOpen,
+    isInProgress,
+    remainingSlots,
+    isCapacityFull,
+    join,
+    leave,
+  };
+}
