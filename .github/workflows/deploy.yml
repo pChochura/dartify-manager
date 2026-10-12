@@ -47,7 +47,10 @@ jobs:
         run: npm run lint
 
       - name: Type check (TypeScript)
-        run: npx tsc --noEmit
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
   deploy:
     name: Deploy to Vercel
