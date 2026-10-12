@@ -58,3 +58,34 @@ export function planBulkAddPlayers(
 
   return ok({ records: names.map((nickname, index) => ({ nickname, seedNumber: existingCount + index + 1 })) });
 }
+
+export interface BulkNameAnalysis {
+  uniqueNames: string[];
+  hasInternalDuplicates: boolean;
+  conflictsWithExisting: string[];
+  exceedsCapacity: boolean;
+}
+
+/** Live validation of pasted nicknames against the current roster and free slots. */
+export function analyzeBulkNames(
+  rawText: string,
+  existingNicknames: string[],
+  remainingSlots: number
+): BulkNameAnalysis {
+  const uniqueNames = parseNicknameList(rawText);
+  const validCount = rawText.split(/[\n,;]+/).filter((n) => n.trim().length >= 2).length;
+  const existing = new Set(existingNicknames.map((n) => n.toLowerCase()));
+
+  return {
+    uniqueNames,
+    hasInternalDuplicates: validCount > uniqueNames.length,
+    conflictsWithExisting: uniqueNames.filter((n) => existing.has(n.toLowerCase())),
+    exceedsCapacity: uniqueNames.length > remainingSlots,
+  };
+}
+
+/** Whether a nickname is already taken (case-insensitive). */
+export function isNicknameTaken(nickname: string, existingNicknames: string[]): boolean {
+  const key = nickname.trim().toLowerCase();
+  return existingNicknames.some((n) => n.toLowerCase() === key);
+}

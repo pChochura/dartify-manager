@@ -201,3 +201,32 @@ export function subscribeToStation(
     if (matchChannel) supabase.removeChannel(matchChannel);
   };
 }
+
+/** Subscribes to roster changes for one tournament; DELETE events are matched through `isKnownPlayer`. */
+export function subscribeToPlayers<T extends { id: string; tournament_id?: string | null }>(
+  tournamentId: string,
+  isKnownPlayer: (playerId: string) => boolean,
+  onChange: (event: ChangeEvent<T>) => void
+): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(`organizer_lobby_players_${tournamentId}_${Date.now()}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
+      const newRow = payload.new as T | undefined;
+      const oldRow = payload.old as { id?: string; tournament_id?: string } | undefined;
+      const relevant =
+        newRow?.tournament_id === tournamentId ||
+        oldRow?.tournament_id === tournamentId ||
+        Boolean(oldRow?.id && isKnownPlayer(oldRow.id));
+      if (!relevant) return;
+
+      if (payload.eventType === 'INSERT' && newRow) onChange({ type: 'INSERT', row: newRow });
+      else if (payload.eventType === 'UPDATE' && newRow) onChange({ type: 'UPDATE', row: newRow });
+      else if (payload.eventType === 'DELETE' && oldRow?.id) onChange({ type: 'DELETE', id: oldRow.id });
+    })
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

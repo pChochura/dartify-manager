@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { TournamentQRCodeCard } from '@/components/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
-import { ManualPlayerManager } from '@/components/ManualPlayerManager';
+import { ManualPlayerManager } from '@/features/roster-manager/ManualPlayerManager';
 import { TournamentStatusControls } from '@/components/TournamentStatusControls';
 import { TournamentBracket } from '@/components/TournamentBracket';
 import { BoardMonitor } from '@/components/BoardMonitor';
