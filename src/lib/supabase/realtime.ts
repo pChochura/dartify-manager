@@ -230,3 +230,37 @@ export function subscribeToPlayers<T extends { id: string; tournament_id?: strin
     supabase.removeChannel(channel);
   };
 }
+
+export interface BoardsAndMatchesHandlers {
+  onBoards: (event: ChangeEvent<BoardRow>) => void;
+  onMatches: (event: ChangeEvent<MatchRow>) => void;
+}
+
+/** Streams the organizer-facing board and match changes of one tournament. */
+export function subscribeToBoardsAndMatches(tournamentId: string, handlers: BoardsAndMatchesHandlers): () => void {
+  const supabase = createClient();
+  const forward =
+    <T extends { id: string }>(handle: (event: ChangeEvent<T>) => void) =>
+    (payload: { eventType: string; new: unknown; old: unknown }) => {
+      const event = toChangeEvent<T>(payload);
+      if (event) handle(event);
+    };
+
+  const channel = supabase
+    .channel(`organizer_boards_matches_${tournamentId}_${Date.now()}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'boards', filter: `tournament_id=eq.${tournamentId}` },
+      forward<BoardRow>(handlers.onBoards)
+    )
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
+      forward<MatchRow>(handlers.onMatches)
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

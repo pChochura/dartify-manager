@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { createClient } from '@/lib/supabase/client';
+import { useLivePlayerCount } from '@/features/tournament-live/useLivePlayerCount';
 import { 
   Play, 
   Settings, 
@@ -55,45 +55,7 @@ export function TournamentStatusControls({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [localPlayerCount, setLocalPlayerCount] = useState(playerCount);
-
-  useEffect(() => {
-    setLocalPlayerCount(playerCount);
-  }, [playerCount]);
-
-  // Real-time listener for player count
-  useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`status_controls_players_${tournamentId}_${Date.now()}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'players',
-        },
-        (payload) => {
-          const oldPlayer = payload.old as { id?: string; tournament_id?: string } | undefined;
-          const newPlayer = payload.new as { id?: string; tournament_id?: string } | undefined;
-          const isForThis =
-            oldPlayer?.tournament_id === tournamentId ||
-            newPlayer?.tournament_id === tournamentId;
-          if (!isForThis) return;
-
-          if (payload.eventType === 'INSERT') {
-            setLocalPlayerCount((prev) => prev + 1);
-          } else if (payload.eventType === 'DELETE') {
-            setLocalPlayerCount((prev) => Math.max(0, prev - 1));
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [tournamentId]);
+  const localPlayerCount = useLivePlayerCount(tournamentId, playerCount);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';

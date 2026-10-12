@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { createClient } from '@/lib/supabase/client';
+import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { 
   Trophy, 
   Target, 
@@ -41,84 +40,11 @@ export function TournamentBracket({
   boards,
 }: TournamentBracketProps) {
   const tBracket = useTranslations('Tournament.bracket');
-  const router = useRouter();
-  const [, startTransition] = useTransition();
 
-  const [localMatches, setLocalMatches] = useState<MatchRow[]>(initialMatches);
-  const [localBoards, setLocalBoards] = useState<BoardRow[]>(boards);
+  const { boards: localBoards, matches: localMatches } = useLiveBoardsAndMatches(tournamentId, boards, initialMatches);
 
   // Selected match for ManageMatchModal
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
-
-  useEffect(() => {
-    setLocalMatches(initialMatches);
-  }, [initialMatches]);
-
-  useEffect(() => {
-    setLocalBoards(boards);
-  }, [boards]);
-
-  // Real-time listener for matches and boards
-  useEffect(() => {
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel(`bracket_realtime_${tournamentId}_${Date.now()}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'matches',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'UPDATE') {
-            const updated = payload.new as MatchRow;
-            setLocalMatches((prev) =>
-              prev.map((m) => (m.id === updated.id ? updated : m))
-            );
-          }
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'boards',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'UPDATE') {
-            const updated = payload.new as BoardRow;
-            setLocalBoards((prev) =>
-              prev.map((b) => (b.id === updated.id ? updated : b))
-            );
-          } else if (payload.eventType === 'INSERT') {
-            const inserted = payload.new as BoardRow;
-            setLocalBoards((prev) => {
-              if (prev.some((b) => b.id === inserted.id)) return prev;
-              return [...prev, inserted].sort((a, b) => a.board_number - b.board_number);
-            });
-          } else if (payload.eventType === 'DELETE') {
-            const oldRow = payload.old as { id: string };
-            setLocalBoards((prev) => prev.filter((b) => b.id !== oldRow.id));
-          }
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [tournamentId, router]);
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const boardMap = new Map(localBoards.map((b) => [b.id, b]));

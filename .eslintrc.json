@@ -41,8 +41,8 @@
           {
             "patterns": [
               {
-                "group": ["@/infrastructure/*", "@/lib/supabase/server"],
-                "message": "UI must not import infrastructure or server clients; use hooks or server actions."
+                "group": ["@/infrastructure/*", "@/lib/supabase/server", "@/lib/supabase/client"],
+                "message": "UI must not import infrastructure or server clients; use server actions or the helpers in @/lib/supabase/realtime."
               }
             ]
           }

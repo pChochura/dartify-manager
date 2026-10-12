@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useTransition } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { createClient } from '@/lib/supabase/client';
+import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { 
   Target, 
   CheckCircle2, 
@@ -42,86 +41,13 @@ export function BoardMonitor({
 }: BoardMonitorProps) {
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
-  const router = useRouter();
-  const [, startTransition] = useTransition();
 
-  const [localBoards, setLocalBoards] = useState<BoardRow[]>(initialBoards);
-  const [localMatches, setLocalMatches] = useState<MatchRow[]>(matches);
+  const { boards: localBoards, matches: localMatches, updateBoard } = useLiveBoardsAndMatches(tournamentId, initialBoards, matches);
 
   // Settlement and manage match dialog state
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   // QR Code and PIN modal state
   const [qrModalBoard, setQrModalBoard] = useState<BoardRow | null>(null);
-
-  useEffect(() => {
-    setLocalBoards(initialBoards);
-  }, [initialBoards]);
-
-  useEffect(() => {
-    setLocalMatches(matches);
-  }, [matches]);
-
-  // Real-time listener for boards and matches
-  useEffect(() => {
-    const supabase = createClient();
-
-    const channel = supabase
-      .channel(`board_monitor_${tournamentId}_${Date.now()}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'boards',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'UPDATE') {
-            const updated = payload.new as BoardRow;
-            setLocalBoards((prev) =>
-              prev.map((b) => (b.id === updated.id ? updated : b))
-            );
-          } else if (payload.eventType === 'INSERT') {
-            const inserted = payload.new as BoardRow;
-            setLocalBoards((prev) => {
-              if (prev.some((b) => b.id === inserted.id)) return prev;
-              return [...prev, inserted].sort((a, b) => a.board_number - b.board_number);
-            });
-          } else if (payload.eventType === 'DELETE') {
-            const oldRow = payload.old as { id: string };
-            setLocalBoards((prev) => prev.filter((b) => b.id !== oldRow.id));
-          }
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'matches',
-          filter: `tournament_id=eq.${tournamentId}`,
-        },
-        (payload) => {
-          if (payload.eventType === 'UPDATE') {
-            const updated = payload.new as MatchRow;
-            setLocalMatches((prev) =>
-              prev.map((m) => (m.id === updated.id ? updated : m))
-            );
-          }
-          startTransition(() => {
-            router.refresh();
-          });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [tournamentId, router]);
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
 
@@ -330,17 +256,11 @@ export function BoardMonitor({
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
         onPinUpdated={(bId, newPin, newPinVersion) => {
-          setLocalBoards((prev) =>
-            prev.map((b) =>
-              b.id === bId
-                ? {
-                    ...b,
-                    pin: newPin,
-                    pin_version: newPinVersion ?? ((b.pin_version || 1) + 1),
-                  }
-                : b
-            )
-          );
+          updateBoard(bId, (b) => ({
+            ...b,
+            pin: newPin,
+            pin_version: newPinVersion ?? ((b.pin_version || 1) + 1),
+          }));
         }}
       />
     </div>
