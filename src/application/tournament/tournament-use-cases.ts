@@ -158,6 +158,58 @@ export async function removePlayer(
   return deps.players.delete(tournamentId, playerId);
 }
 
+export async function updatePlayerCheckIn(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  playerId: string,
+  checkInStatus: string,
+  feePaid?: boolean
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.players.updateCheckIn(tournamentId, playerId, checkInStatus, feePaid);
+}
+
+export async function updatePlayerFeePaid(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  playerId: string,
+  feePaid: boolean
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.players.updateFeePaid(tournamentId, playerId, feePaid);
+}
+
+export async function confirmAllPlayers(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string
+): Promise<Result<{ count: number }>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.players.confirmAll(tournamentId);
+}
+
+export async function updatePlayerDetails(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  playerId: string,
+  data: {
+    nickname?: string;
+    registrationData?: Record<string, string | number | boolean>;
+    feePaid?: boolean;
+    checkInStatus?: string;
+  }
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.players.updatePlayerData(tournamentId, playerId, data);
+}
+
 export async function reassignMatchBoard(
   deps: TournamentDeps,
   ownerId: string,

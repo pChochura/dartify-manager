@@ -1,4 +1,5 @@
 import type { JoinRepository } from '@/application/join/ports';
+import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { err, ok } from '@/lib/result';
 import type { Db } from './match-mappers';
 
@@ -9,7 +10,7 @@ export function createJoinRepository(db: Db): JoinRepository {
     async findBySlug(slug) {
       const { data } = await db
         .from('tournaments')
-        .select('id, status, max_players, is_private, password')
+        .select('id, status, max_players, is_private, password, registration_fields')
         .eq('public_slug', slug)
         .single();
       return data
@@ -19,6 +20,7 @@ export function createJoinRepository(db: Db): JoinRepository {
             maxPlayers: data.max_players,
             isPrivate: data.is_private,
             password: data.password,
+            registrationFields: parseRegistrationFieldsJson(data.registration_fields),
           }
         : null;
     },
@@ -38,11 +40,19 @@ export function createJoinRepository(db: Db): JoinRepository {
       return !!data;
     },
 
-    async addPlayer(tournamentId, nickname, seedNumber) {
+    async addPlayer(tournamentId, nickname, seedNumber, registrationData) {
       const { data, error } = await db
         .from('players')
-        .insert({ tournament_id: tournamentId, nickname, checked_in: true, seed_number: seedNumber })
-        .select('id, nickname, seed_number, tournament_id')
+        .insert({
+          tournament_id: tournamentId,
+          nickname,
+          check_in_status: 'registered',
+          checked_in: false,
+          fee_paid: false,
+          seed_number: seedNumber,
+          registration_data: registrationData ?? {},
+        })
+        .select('id, nickname, seed_number, tournament_id, check_in_status, fee_paid, registration_data')
         .single();
       if (error || !data) {
         if (error?.code === UNIQUE_VIOLATION) {
@@ -50,7 +60,15 @@ export function createJoinRepository(db: Db): JoinRepository {
         }
         return err('unexpected', error?.message || 'Failed to join tournament.');
       }
-      return ok(data);
+      return ok({
+        id: data.id,
+        nickname: data.nickname,
+        seed_number: data.seed_number,
+        tournament_id: data.tournament_id,
+        check_in_status: data.check_in_status,
+        fee_paid: data.fee_paid,
+        registration_data: data.registration_data as Record<string, string | number | boolean> | null,
+      });
     },
 
     async removePlayer(tournamentId, playerId) {

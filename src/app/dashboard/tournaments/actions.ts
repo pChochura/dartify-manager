@@ -6,11 +6,15 @@ import {
   addPlayer,
   bulkAddPlayers,
   cloneTournament,
+  confirmAllPlayers,
   createTournament,
   deleteTournament,
   reassignMatchBoard,
   removePlayer,
   resetTournament,
+  updatePlayerCheckIn,
+  updatePlayerDetails,
+  updatePlayerFeePaid,
   updateTournament,
 } from '@/application/tournament/tournament-use-cases';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
@@ -37,6 +41,7 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const phases = formData.get('phases');
   const isPrivateRaw = formData.get('is_private');
   const isPrivate = isPrivateRaw === 'true' || isPrivateRaw === 'on';
+  const registrationFields = formData.get('registration_fields');
   return {
     name: text('name'),
     gameMode: text('game_mode'),
@@ -46,6 +51,7 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     phasesJson: typeof phases === 'string' ? phases : null,
     isPrivate,
     password: text('password'),
+    registrationFieldsJson: typeof registrationFields === 'string' ? registrationFields : null,
   };
 }
 
@@ -184,6 +190,68 @@ export async function removePlayerAction(tournamentId: string, playerId: string)
   if (!user) return { error: UNAUTHORIZED };
 
   const result = await removePlayer(deps, user.id, tournamentId, playerId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function updatePlayerCheckInAction(
+  tournamentId: string,
+  playerId: string,
+  checkInStatus: string,
+  feePaid?: boolean
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await updatePlayerCheckIn(deps, user.id, tournamentId, playerId, checkInStatus, feePaid);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function updatePlayerFeePaidAction(
+  tournamentId: string,
+  playerId: string,
+  feePaid: boolean
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await updatePlayerFeePaid(deps, user.id, tournamentId, playerId, feePaid);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function confirmAllPlayersAction(tournamentId: string) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await confirmAllPlayers(deps, user.id, tournamentId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true, count: result.value.count };
+}
+
+export async function updatePlayerDetailsAction(
+  tournamentId: string,
+  playerId: string,
+  data: {
+    nickname?: string;
+    registrationData?: Record<string, string | number | boolean>;
+    feePaid?: boolean;
+    checkInStatus?: string;
+  }
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await updatePlayerDetails(deps, user.id, tournamentId, playerId, data);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId);

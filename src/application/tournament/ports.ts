@@ -41,6 +41,19 @@ export interface PlayerRepository {
   insert(tournamentId: string, nickname: string, seedNumber: number): Promise<Result<PlayerRecord>>;
   insertMany(tournamentId: string, records: { nickname: string; seedNumber: number }[]): Promise<Result<true>>;
   delete(tournamentId: string, playerId: string): Promise<Result<true>>;
+  updateCheckIn(tournamentId: string, playerId: string, checkInStatus: string, feePaid?: boolean): Promise<Result<true>>;
+  updateFeePaid(tournamentId: string, playerId: string, feePaid: boolean): Promise<Result<true>>;
+  confirmAll(tournamentId: string): Promise<Result<{ count: number }>>;
+  updatePlayerData(
+    tournamentId: string,
+    playerId: string,
+    data: {
+      nickname?: string;
+      registrationData?: Record<string, string | number | boolean>;
+      feePaid?: boolean;
+      checkInStatus?: string;
+    }
+  ): Promise<Result<true>>;
 }
 
 export interface MatchAdminRepository {

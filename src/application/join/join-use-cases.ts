@@ -1,4 +1,5 @@
 import { canLeave, planJoin, validateJoinNickname, verifyTournamentPassword } from '@/domain/tournament/join';
+import { validatePlayerRegistrationData } from '@/domain/tournament/registration-fields';
 import { err, ok, type Result } from '@/lib/result';
 import type { JoinRepository, JoinedPlayer } from './ports';
 
@@ -6,7 +7,8 @@ export async function joinTournament(
   repo: JoinRepository,
   slug: string,
   nickname: string,
-  password?: string | null
+  password?: string | null,
+  registrationData?: Record<string, unknown>
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
   const name = validateJoinNickname(nickname);
   if (!name.ok) return name;
@@ -24,7 +26,22 @@ export async function joinTournament(
     return err('invalid_input', `Nickname "${name.value}" is already taken in this tournament.`);
   }
 
-  const player = await repo.addPlayer(tournament.id, name.value, plan.value.seedNumber);
+  let cleanedRegistrationData: Record<string, string | number | boolean> = {};
+  if (tournament.registrationFields && tournament.registrationFields.length > 0) {
+    const validatedData = validatePlayerRegistrationData(
+      tournament.registrationFields,
+      registrationData ?? {}
+    );
+    if (!validatedData.ok) return validatedData;
+    cleanedRegistrationData = validatedData.value;
+  }
+
+  const player = await repo.addPlayer(
+    tournament.id,
+    name.value,
+    plan.value.seedNumber,
+    cleanedRegistrationData
+  );
   if (!player.ok) return player;
   return ok({ player: player.value, tournamentId: tournament.id });
 }

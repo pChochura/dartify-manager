@@ -8,8 +8,12 @@ import type {
 } from '@/application/tournament/ports';
 import { err, ok } from '@/lib/result';
 import { parseTournamentPhases, serializeTournamentPhases } from '@/domain/tournament/phases';
+import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { Db } from './match-mappers';
+import type { Database, Json } from '@/types/database';
 import { assignIdleBoardsToQueuedMatches } from './tournament-engine';
+
+type PlayerUpdate = Database['public']['Tables']['players']['Update'];
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -37,6 +41,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           phases: serializeTournamentPhases(input.phases),
           is_private: input.isPrivate,
           password: input.password,
+          registration_fields: (input.registrationFields ?? []) as unknown as Json,
           status: 'open',
         })
         .select()
@@ -75,6 +80,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         phases: parseTournamentPhases(data.phases),
         isPrivate: data.is_private,
         password: data.password,
+        registrationFields: parseRegistrationFieldsJson(data.registration_fields),
       };
     },
 
@@ -91,6 +97,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           phases: serializeTournamentPhases(settings.phases),
           is_private: settings.isPrivate,
           password: settings.password,
+          registration_fields: (settings.registrationFields ?? []) as unknown as Json,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)
@@ -180,7 +187,15 @@ export function createPlayerRepository(db: Db): PlayerRepository {
     async insert(tournamentId, nickname, seedNumber) {
       const { data, error } = await db
         .from('players')
-        .insert({ tournament_id: tournamentId, nickname, checked_in: true, seed_number: seedNumber })
+        .insert({
+          tournament_id: tournamentId,
+          nickname,
+          check_in_status: 'registered',
+          checked_in: false,
+          fee_paid: false,
+          seed_number: seedNumber,
+          registration_data: {},
+        })
         .select()
         .single();
       if (error || !data) {
@@ -194,13 +209,83 @@ export function createPlayerRepository(db: Db): PlayerRepository {
 
     async insertMany(tournamentId, records) {
       const { error } = await db.from('players').insert(
-        records.map((r) => ({ tournament_id: tournamentId, nickname: r.nickname, checked_in: true, seed_number: r.seedNumber }))
+        records.map((r) => ({
+          tournament_id: tournamentId,
+          nickname: r.nickname,
+          check_in_status: 'registered',
+          checked_in: false,
+          fee_paid: false,
+          seed_number: r.seedNumber,
+          registration_data: {},
+        }))
       );
       return error ? err('unexpected', error.message) : ok(true as const);
     },
 
     async delete(tournamentId, playerId) {
       const { error } = await db.from('players').delete().eq('id', playerId).eq('tournament_id', tournamentId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async updateCheckIn(tournamentId, playerId, checkInStatus, feePaid) {
+      const updateData: PlayerUpdate = {
+        check_in_status: checkInStatus,
+        checked_in: checkInStatus === 'confirmed',
+      };
+      if (checkInStatus === 'confirmed') {
+        updateData.checked_in_at = new Date().toISOString();
+      }
+      if (feePaid !== undefined) {
+        updateData.fee_paid = feePaid;
+      }
+      const { error } = await db
+        .from('players')
+        .update(updateData)
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async updateFeePaid(tournamentId, playerId, feePaid) {
+      const { error } = await db
+        .from('players')
+        .update({ fee_paid: feePaid })
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async confirmAll(tournamentId) {
+      const { data, error } = await db
+        .from('players')
+        .update({
+          check_in_status: 'confirmed',
+          checked_in: true,
+          checked_in_at: new Date().toISOString(),
+        })
+        .eq('tournament_id', tournamentId)
+        .eq('check_in_status', 'registered')
+        .select('id');
+      if (error) return err('unexpected', error.message);
+      return ok({ count: data?.length ?? 0 });
+    },
+
+    async updatePlayerData(tournamentId, playerId, data) {
+      const updatePayload: PlayerUpdate = {};
+      if (data.nickname) updatePayload.nickname = data.nickname;
+      if (data.registrationData !== undefined) updatePayload.registration_data = data.registrationData as unknown as Json;
+      if (data.feePaid !== undefined) updatePayload.fee_paid = data.feePaid;
+      if (data.checkInStatus !== undefined) {
+        updatePayload.check_in_status = data.checkInStatus;
+        updatePayload.checked_in = data.checkInStatus === 'confirmed';
+        if (data.checkInStatus === 'confirmed') updatePayload.checked_in_at = new Date().toISOString();
+      }
+
+      const { error } = await db
+        .from('players')
+        .update(updatePayload)
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
   };

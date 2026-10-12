@@ -184,13 +184,22 @@ export async function startTournamentWithEngine(
     return { error: 'Tournament has already been started or completed.' };
   }
 
-  const { data: players, error: playersError } = await supabase
+  const { data: rawPlayers, error: playersError } = await supabase
     .from('players')
     .select('*')
     .eq('tournament_id', tournamentId)
     .order('created_at', { ascending: true });
-  if (playersError || !players || players.length < 2) {
-    return { error: 'At least 2 players are required to start the tournament.' };
+  if (playersError || !rawPlayers) {
+    return { error: 'Failed to load tournament players.' };
+  }
+
+  const players = rawPlayers.filter(
+    (p) => p.check_in_status === 'confirmed' || (p.checked_in && p.check_in_status !== 'absent')
+  );
+  if (players.length < 2) {
+    return {
+      error: 'At least 2 confirmed players are required to start the tournament. Please confirm attendance before starting.',
+    };
   }
 
   const { data: boards } = await supabase

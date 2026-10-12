@@ -5,11 +5,15 @@ import type { TournamentDeps } from './ports';
 import {
   addPlayer,
   cloneTournament,
+  confirmAllPlayers,
   createTournament,
   deleteTournament,
   reassignMatchBoard,
   removePlayer,
   resetTournament,
+  updatePlayerCheckIn,
+  updatePlayerDetails,
+  updatePlayerFeePaid,
   updateTournament,
 } from './tournament-use-cases';
 
@@ -62,6 +66,10 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       insert: async (_t, nickname, seed) => (log(`player:${nickname}:${seed}`), ok({ id: 'p', nickname } as never)),
       insertMany: async () => ok(true as const),
       delete: async () => (log('player.delete'), ok(true as const)),
+      updateCheckIn: async (_t, id, status, fee) => (log(`checkIn:${id}:${status}:${fee}`), ok(true as const)),
+      updateFeePaid: async (_t, id, fee) => (log(`feePaid:${id}:${fee}`), ok(true as const)),
+      confirmAll: async () => (log('confirmAll'), ok({ count: players.length })),
+      updatePlayerData: async (_t, id, data) => (log(`playerData:${id}:${JSON.stringify(data)}`), ok(true as const)),
     },
     matches: {
       findInTournament: async (_t, id) => (id === 'm1' ? { id: 'm1', boardId: 'old', startedAt: null } : null),
@@ -172,4 +180,29 @@ describe('tournament use-cases', () => {
     expect(result).toEqual(err('not_found', 'Tournament not found or unauthorized.'));
     expect(calls).toEqual([]);
   });
+
+  it('handles player check-in, fee paid, confirm all, and updating details', async () => {
+    const { deps, calls } = createFakes({ players: ['p1', 'p2'] });
+
+    const checkInRes = await updatePlayerCheckIn(deps, 'u1', 't1', 'p1', 'confirmed', true);
+    expect(checkInRes.ok).toBe(true);
+    expect(calls).toContain('checkIn:p1:confirmed:true');
+
+    const feeRes = await updatePlayerFeePaid(deps, 'u1', 't1', 'p2', true);
+    expect(feeRes.ok).toBe(true);
+    expect(calls).toContain('feePaid:p2:true');
+
+    const confirmAllRes = await confirmAllPlayers(deps, 'u1', 't1');
+    expect(confirmAllRes.ok).toBe(true);
+    expect(calls).toContain('confirmAll');
+
+    const updateRes = await updatePlayerDetails(deps, 'u1', 't1', 'p1', {
+      nickname: 'NewName',
+      feePaid: true,
+      registrationData: { age: 30 },
+    });
+    expect(updateRes.ok).toBe(true);
+    expect(calls.some((c) => c.startsWith('playerData:p1:'))).toBe(true);
+  });
 });
+

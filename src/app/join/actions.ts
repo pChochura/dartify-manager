@@ -13,6 +13,9 @@ export interface JoinResult {
     nickname: string;
     seed_number: number | null;
     tournament_id: string;
+    check_in_status?: string | null;
+    fee_paid?: boolean | null;
+    registration_data?: Record<string, string | number | boolean> | null;
   };
 }
 
@@ -24,9 +27,16 @@ function revalidateJoinPaths(slug: string, tournamentId: string) {
 export async function joinTournamentBySlugAction(
   slug: string,
   nickname: string,
-  password?: string
+  password?: string,
+  registrationData?: Record<string, unknown>
 ): Promise<JoinResult> {
-  const result = await joinTournament(createJoinRepository(createClient()), slug, nickname, password);
+  const result = await joinTournament(
+    createJoinRepository(createClient()),
+    slug,
+    nickname,
+    password,
+    registrationData
+  );
   if (!result.ok) return { error: result.error.message };
 
   revalidateJoinPaths(slug, result.value.tournamentId);

@@ -129,4 +129,34 @@ describe('join rules', () => {
     expect(valid.ok).toBe(true);
     expect(valid).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann' } } });
   });
+
+  it('validates custom registration fields when configured', async () => {
+    let capturedData: Record<string, unknown> | undefined;
+    const customRepo = repo({
+      findBySlug: async () => ({
+        ...open,
+        registrationFields: [
+          { id: 'birth_date', label: 'Birth date', type: 'date', required: true },
+          { id: 'tshirt', label: 'T-shirt', type: 'select', required: false, options: ['M', 'L'] },
+        ],
+      }),
+      addPlayer: async (t, nickname, seed, data) => {
+        capturedData = data;
+        return ok({ id: 'p', nickname, seed_number: seed, tournament_id: t });
+      },
+    });
+
+    // Fails when required field missing
+    const missing = await joinTournament(customRepo, 's', 'Ann', null, {});
+    expect(missing.ok).toBe(false);
+
+    // Succeeds when required field provided
+    const valid = await joinTournament(customRepo, 's', 'Ann', null, {
+      birth_date: '1990-01-01',
+      tshirt: 'L',
+    });
+    expect(valid.ok).toBe(true);
+    expect(capturedData).toEqual({ birth_date: '1990-01-01', tshirt: 'L' });
+  });
 });
+
