@@ -23,7 +23,7 @@ ESLint (`no-restricted-imports` in `.eslintrc.json`) enforces the domain, applic
 Match scoring is the reference implementation: `domain/match/scoring.ts` → `application/match/*` → `infrastructure/supabase/match-repositories.ts` → `app/match/actions.ts` → `features/match-scorer/*`.
 
 ## Still to migrate
-Code not yet moved to this structure: the large clients (`BoardPanelClient`). Follow the steps above when touching them.
+All large clients have been migrated to `src/features`; `src/components` now holds shared UI and a few smaller tournament widgets that may move to features when they grow.
 
 ## Commands
 `npm test` (Vitest), `npm run typecheck`, `npm run lint`.

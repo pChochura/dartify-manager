@@ -159,3 +159,45 @@ export function subscribeToLobby(
     supabase.removeChannel(channel);
   };
 }
+
+export interface StationRealtimeHandlers {
+  onBoardUpdate: (board: BoardRow) => void;
+  onMatchUpdate: (match: MatchRow) => void;
+}
+
+/** Subscribes to a referee station's board and (optionally) its current match. */
+export function subscribeToStation(
+  boardId: string,
+  matchId: string | null,
+  handlers: StationRealtimeHandlers
+): () => void {
+  const supabase = createClient();
+  const boardChannel = supabase
+    .channel(`station_board_${boardId}_${Date.now()}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'boards', filter: `id=eq.${boardId}` },
+      (payload) => {
+        if (payload.eventType === 'UPDATE') handlers.onBoardUpdate(payload.new as BoardRow);
+      }
+    )
+    .subscribe();
+
+  const matchChannel = matchId
+    ? supabase
+        .channel(`station_match_${matchId}_${Date.now()}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'matches', filter: `id=eq.${matchId}` },
+          (payload) => {
+            if (payload.eventType === 'UPDATE') handlers.onMatchUpdate(payload.new as MatchRow);
+          }
+        )
+        .subscribe()
+    : null;
+
+  return () => {
+    supabase.removeChannel(boardChannel);
+    if (matchChannel) supabase.removeChannel(matchChannel);
+  };
+}

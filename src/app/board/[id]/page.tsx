@@ -6,7 +6,7 @@ import { Target, ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { ThrowRow } from '@/app/match/actions';
-import { BoardPanelClient } from './BoardPanelClient';
+import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
 
 interface BoardPageProps {
   params: {

@@ -1,0 +1,93 @@
+'use client';
+
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import type { Database } from '@/types/database';
+import { startMatchAction, type ThrowRow } from '@/app/match/actions';
+import { subscribeToStation } from '@/lib/supabase/realtime';
+
+type BoardRow = Database['public']['Tables']['boards']['Row'];
+type MatchRow = Database['public']['Tables']['matches']['Row'];
+type PlayerRow = Database['public']['Tables']['players']['Row'];
+
+interface Options {
+  initialBoard: BoardRow;
+  initialMatch: MatchRow | null;
+  initialPlayer1: PlayerRow | null;
+  initialPlayer2: PlayerRow | null;
+  initialThrows: ThrowRow[];
+  /** Return true when the board update was fully handled (e.g. the station got locked). */
+  onBoardUpdated: (board: BoardRow) => boolean;
+}
+
+/** Server-provided station data kept fresh through realtime updates. */
+export function useStationLiveData({
+  initialBoard,
+  initialMatch,
+  initialPlayer1,
+  initialPlayer2,
+  initialThrows,
+  onBoardUpdated,
+}: Options) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+
+  const [board, setBoard] = useState(initialBoard);
+  const [currentMatch, setCurrentMatch] = useState(initialMatch);
+  const [player1, setPlayer1] = useState(initialPlayer1);
+  const [player2, setPlayer2] = useState(initialPlayer2);
+  const [throws, setThrows] = useState(initialThrows);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
+
+  useEffect(() => setBoard(initialBoard), [initialBoard]);
+  useEffect(() => setCurrentMatch(initialMatch), [initialMatch]);
+  useEffect(() => setPlayer1(initialPlayer1), [initialPlayer1]);
+  useEffect(() => setPlayer2(initialPlayer2), [initialPlayer2]);
+  useEffect(() => setThrows(initialThrows), [initialThrows]);
+
+  const refresh = () => startTransition(() => router.refresh());
+
+  const handlersRef = useRef({ onBoardUpdated, currentMatchId: currentMatch?.id, refresh });
+  useEffect(() => {
+    handlersRef.current = { onBoardUpdated, currentMatchId: currentMatch?.id, refresh };
+  });
+
+  const boardId = board.id;
+  const currentMatchId = currentMatch?.id ?? null;
+
+  useEffect(() => {
+    return subscribeToStation(boardId, currentMatchId, {
+      onBoardUpdate: (updated) => {
+        setBoard(updated);
+        const h = handlersRef.current;
+        if (h.onBoardUpdated(updated)) return;
+        if (updated.current_match_id !== h.currentMatchId) h.refresh();
+      },
+      onMatchUpdate: (updated) => {
+        setCurrentMatch(updated);
+        if (updated.status === 'completed') handlersRef.current.refresh();
+      },
+    });
+  }, [boardId, currentMatchId]);
+
+  const startMatch = async () => {
+    if (!currentMatch || isStartingMatch) return;
+    setIsStartingMatch(true);
+    try {
+      await startMatchAction(currentMatch.id);
+      setCurrentMatch((prev) => (prev ? { ...prev, status: 'in_progress' } : null));
+      setBoard((prev) => ({ ...prev, status: 'active' }));
+    } catch (err) {
+      console.error('Failed to start match:', err);
+    } finally {
+      setIsStartingMatch(false);
+    }
+  };
+
+  const finalizeMatch = () => {
+    setCurrentMatch(null);
+    refresh();
+  };
+
+  return { board, currentMatch, player1, player2, throws, isStartingMatch, startMatch, finalizeMatch };
+}
