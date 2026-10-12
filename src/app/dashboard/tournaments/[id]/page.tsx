@@ -14,7 +14,7 @@ import { TournamentBracket } from '@/components/TournamentBracket';
 import { BoardMonitor } from '@/components/BoardMonitor';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
-import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
+import { assignIdleBoardsToQueuedMatches } from '@/infrastructure/supabase/tournament-engine';
 import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { 
   ArrowLeft, 

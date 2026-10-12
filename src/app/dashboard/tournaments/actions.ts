@@ -112,7 +112,7 @@ import {
   resetMatchResult,
   assignIdleBoardsToQueuedMatches,
   GenerateBracketOptions,
-} from '@/lib/tournament/engine';
+} from '@/infrastructure/supabase/tournament-engine';
 
 export async function startTournamentAction(
   tournamentId: string,

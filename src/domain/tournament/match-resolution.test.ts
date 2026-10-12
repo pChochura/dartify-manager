@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { planMatchResolution } from './match-resolution';
+import { matchRow } from './test-fixtures';
+
+const NOW = '2026-01-01T00:00:00.000Z';
+
+function bracket() {
+  return [
+    matchRow({ id: 'a', board_id: 'b1', status: 'in_progress', player1_id: 'p1', player2_id: 'p2', next_match_id: 'f', next_match_slot: 1 }),
+    matchRow({ id: 'b', status: 'completed', winner_id: 'p3', player1_id: 'p3', player2_id: 'p4', next_match_id: 'f', next_match_slot: 2, match_order: 2 }),
+    matchRow({ id: 'f', round: 2, player2_id: 'p3' }),
+  ];
+}
+
+const plan = (matches = bracket(), matchId = 'a', resolution: Parameters<typeof planMatchResolution>[0]['resolution'] = { type: 'settle', winnerId: 'p1' }) =>
+  planMatchResolution({ tournamentGameMode: '501', matches, matchId, resolution, now: NOW });
+
+describe('planMatchResolution', () => {
+  it('rejects unknown matches and invalid winners', () => {
+    expect(plan(bracket(), 'zzz')).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    expect(plan(bracket(), 'a', { type: 'settle', winnerId: 'other' })).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
+    expect(plan(bracket(), 'a', { type: 'settle' })).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
+  });
+
+  it('refuses to edit byes and locked earlier phases', () => {
+    const byes = [matchRow({ id: 'a', status: 'bye', player1_id: 'p1' })];
+    expect(plan(byes, 'a', { type: 'reset' })).toMatchObject({ ok: false, error: { code: 'invalid_state' } });
+
+    const phased = [matchRow({ id: 'a', phase_index: 0, player1_id: 'p1', player2_id: 'p2' }), matchRow({ id: 'x', phase_index: 1 })];
+    expect(plan(phased)).toMatchObject({ ok: false, error: { code: 'invalid_state' } });
+  });
+
+  it('settles the match, frees its board and advances the winner', () => {
+    const result = plan();
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(Array.from(result.value.boardsToFree)).toEqual(['b1']);
+    expect(result.value.matchUpdates.get('a')).toMatchObject({ status: 'completed', winner_id: 'p1', board_id: null, ended_at: NOW });
+    expect(result.value.matchUpdates.get('f')).toMatchObject({ player1_id: 'p1', player2_id: 'p3', current_turn_player_id: 'p1', status: 'pending' });
+  });
+
+  it('clears downstream results when a settled match is edited', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], status: 'completed', winner_id: 'p1', board_id: null };
+    matches[2] = { ...matches[2], player1_id: 'p1', status: 'completed', winner_id: 'p1', board_id: 'b2' };
+
+    const result = plan(matches, 'a', { type: 'settle', winnerId: 'p2' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.matchUpdates.get('f')).toMatchObject({ player1_id: 'p2', winner_id: null, status: 'pending', board_id: null });
+    expect(result.value.boardsToFree.has('b2')).toBe(true);
+  });
+
+  it('resets a match back to its starting state', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], status: 'completed', winner_id: 'p1', player1_score: 0 };
+    const result = plan(matches, 'a', { type: 'reset' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.matchUpdates.get('a')).toMatchObject({ status: 'pending', winner_id: null, player1_score: 501, player2_score: 501, current_turn_player_id: 'p1' });
+  });
+
+  it('only reopens the reset final when the lower-bracket finalist wins', () => {
+    const matches = [
+      matchRow({ id: 'gf', status: 'in_progress', player1_id: 'w', player2_id: 'l', next_match_id: 'reset', next_match_slot: 1, next_loser_match_id: 'reset', next_loser_match_slot: 2 }),
+      matchRow({ id: 'reset', round: 2 }),
+    ];
+    const lowerWins = plan(matches, 'gf', { type: 'settle', winnerId: 'l' });
+    const upperWins = plan(matches, 'gf', { type: 'settle', winnerId: 'w' });
+    expect(lowerWins.ok && lowerWins.value.matchUpdates.get('reset')?.status).toBe('pending');
+    expect(upperWins.ok && upperWins.value.matchUpdates.get('reset')?.status).toBe('cancelled');
+  });
+});

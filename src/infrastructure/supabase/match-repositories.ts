@@ -1,5 +1,5 @@
 import type { Clock, MatchCompletionService, MatchDeps, MatchRepository, ThrowRepository } from '@/application/match/ports';
-import { completeMatchAndAdvance } from '@/lib/tournament/engine';
+import { completeMatchAndAdvance } from '@/infrastructure/supabase/tournament-engine';
 import {
   matchFromRow,
   matchPatchToRow,

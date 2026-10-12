@@ -1,0 +1,356 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/types/database';
+import { calculateBracketDimensions } from '@/domain/tournament/bracket-utils';
+import { planAutomaticByeAdvancement } from '@/domain/tournament/bye-advancement';
+import { planBoardAllocations } from '@/domain/tournament/board-allocation';
+import { planMatchResolution, type MatchResolution } from '@/domain/tournament/match-resolution';
+import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
+import {
+  evaluatePhaseProgress,
+  getEliminationPhaseWinnerId,
+  orderPlayersBySeed,
+  resolvePhaseGroupCount,
+  shuffleAndSeedPlayers,
+} from '@/domain/tournament/phase-progression';
+import {
+  createDefaultTournamentPhases,
+  parseTournamentPhases,
+  serializeTournamentPhases,
+  type TournamentPhaseFormat,
+} from '@/domain/tournament/phases';
+import { rankGroupPlayers } from '@/domain/tournament/phase-engine';
+
+type Db = SupabaseClient<Database>;
+type PlayerRow = Database['public']['Tables']['players']['Row'];
+type MatchInsert = Database['public']['Tables']['matches']['Insert'];
+
+export interface GenerateBracketOptions {
+  shuffleSeeds?: boolean;
+}
+
+export interface MatchResolutionOptions {
+  status?: 'completed' | 'walkover';
+  player1LegsWon?: number;
+  player2LegsWon?: number;
+}
+
+const errorMessage = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
+
+/** Calls queued playable matches to idle boards using the smart allocator. */
+export async function assignIdleBoardsToQueuedMatches(supabase: Db, tournamentId: string) {
+  const { data: boards } = await supabase
+    .from('boards')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .eq('status', 'idle')
+    .order('board_number', { ascending: true });
+  if (!boards || boards.length === 0) return { assigned: 0 };
+
+  const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
+  if (!allMatches || allMatches.length === 0) return { assigned: 0 };
+
+  const allocations = planBoardAllocations(boards, allMatches);
+  const now = new Date().toISOString();
+
+  for (const { boardId, matchId } of allocations) {
+    await supabase.from('matches').update({ board_id: boardId, status: 'calling', updated_at: now }).eq('id', matchId);
+    await supabase
+      .from('boards')
+      .update({ status: 'calling', current_match_id: matchId, updated_at: now })
+      .eq('id', boardId);
+  }
+
+  return { assigned: allocations.length };
+}
+
+async function advanceAutomaticBracketByes(supabase: Db, tournamentId: string): Promise<{ error?: string }> {
+  const { data: rows, error } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
+  if (error || !rows) return { error: error?.message || 'Failed to load bracket matches.' };
+
+  for (const match of planAutomaticByeAdvancement(rows, new Date().toISOString())) {
+    const { error: updateError } = await supabase
+      .from('matches')
+      .update({
+        player1_id: match.player1_id,
+        player2_id: match.player2_id,
+        current_turn_player_id: match.current_turn_player_id,
+        status: match.status,
+        winner_id: match.winner_id,
+        ended_at: match.ended_at,
+        updated_at: match.updated_at,
+      })
+      .eq('id', match.id);
+    if (updateError) return { error: updateError.message };
+  }
+
+  return {};
+}
+
+async function applyMatchResolutionAndCascade(
+  supabase: Db,
+  tournamentId: string,
+  matchId: string,
+  resolution: MatchResolution
+): Promise<{ error?: string; success?: boolean }> {
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', tournamentId)
+    .single();
+  if (tournError || !tournament) return { error: 'Tournament not found.' };
+
+  const { data: allMatches, error: allMatchesError } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId);
+  if (allMatchesError || !allMatches || allMatches.length === 0) {
+    return { error: 'Failed to fetch tournament matches.' };
+  }
+
+  const now = new Date().toISOString();
+  const plan = planMatchResolution({
+    tournamentGameMode: tournament.game_mode,
+    matches: allMatches,
+    matchId,
+    resolution,
+    now,
+  });
+  if (!plan.ok) return { error: plan.error.message };
+
+  for (const boardId of Array.from(plan.value.boardsToFree)) {
+    await supabase.from('boards').update({ status: 'idle', current_match_id: null, updated_at: now }).eq('id', boardId);
+  }
+
+  for (const [id, update] of Array.from(plan.value.matchUpdates.entries())) {
+    const { error: updateError } = await supabase.from('matches').update(update).eq('id', id);
+    if (updateError) {
+      console.error(`Error updating match ${id} during cascade:`, updateError);
+      return { error: updateError.message };
+    }
+  }
+
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+
+  const phaseResult = await advanceTournamentPhaseIfComplete(supabase, tournamentId);
+  if (phaseResult.error) return { error: phaseResult.error };
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  return { success: true };
+}
+
+/**
+ * Completes or edits a match, advances the winner, frees boards and cascades participant
+ * changes through later bracket matches.
+ */
+export async function completeMatchAndAdvance(
+  supabase: Db,
+  tournamentId: string,
+  matchId: string,
+  winnerId: string,
+  options?: MatchResolutionOptions
+) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, {
+    type: 'settle',
+    winnerId,
+    status: options?.status || 'completed',
+    player1LegsWon: options?.player1LegsWon,
+    player2LegsWon: options?.player2LegsWon,
+  });
+}
+
+/** Resets a match to pending and removes its participants from later matches. */
+export async function resetMatchResult(supabase: Db, tournamentId: string, matchId: string) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, { type: 'reset' });
+}
+
+/** Seeds players, builds the first phase, persists it and calls the first matches to boards. */
+export async function startTournamentWithEngine(
+  supabase: Db,
+  tournamentId: string,
+  organizerId: string,
+  options?: GenerateBracketOptions
+) {
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== organizerId) {
+    return { error: 'Tournament not found or unauthorized.' };
+  }
+  if (tournament.status !== 'open') {
+    return { error: 'Tournament has already been started or completed.' };
+  }
+
+  const { data: players, error: playersError } = await supabase
+    .from('players')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .order('created_at', { ascending: true });
+  if (playersError || !players || players.length < 2) {
+    return { error: 'At least 2 players are required to start the tournament.' };
+  }
+
+  const { data: boards } = await supabase
+    .from('boards')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .order('board_number', { ascending: true });
+
+  if ((boards || []).length === 0 && tournament.boards_count > 0) {
+    const initialBoards = Array.from({ length: tournament.boards_count }, (_, i) => ({
+      tournament_id: tournamentId,
+      board_number: i + 1,
+      status: 'idle' as const,
+      pin: String(Math.floor(1000 + Math.random() * 9000)),
+    }));
+    await supabase.from('boards').insert(initialBoards);
+  }
+
+  let orderedPlayers: PlayerRow[];
+  let seedUpdates: Array<{ id: string; seed_number: number }> = [];
+  if (options?.shuffleSeeds) {
+    const shuffled = shuffleAndSeedPlayers(players);
+    orderedPlayers = shuffled.players;
+    seedUpdates = shuffled.seedUpdates;
+  } else {
+    orderedPlayers = orderPlayersBySeed(players);
+  }
+
+  let phases = parseTournamentPhases(tournament.phases);
+  if (phases.length === 0) {
+    phases = createDefaultTournamentPhases(tournament.bracket_type as TournamentPhaseFormat, tournament.max_players);
+  }
+  const firstPhase = resolvePhaseGroupCount(phases[0], tournament.max_players, orderedPlayers.length);
+  phases[0] = firstPhase;
+
+  let phaseMatches: MatchInsert[];
+  try {
+    phaseMatches = buildTournamentPhaseMatches(tournament, firstPhase, 0, orderedPlayers);
+  } catch (error) {
+    return { error: errorMessage(error, 'Failed to prepare tournament phase.') };
+  }
+
+  for (const update of seedUpdates) {
+    await supabase.from('players').update({ seed_number: update.seed_number }).eq('id', update.id);
+  }
+
+  // Defensive: clear stale matches before inserting the first phase.
+  await supabase.from('matches').delete().eq('tournament_id', tournamentId);
+
+  const { error: insertMatchesError } = await supabase.from('matches').insert(phaseMatches);
+  if (insertMatchesError) {
+    return { error: `Failed to insert bracket matches: ${insertMatchesError.message}` };
+  }
+
+  const { error: tournUpdateError } = await supabase
+    .from('tournaments')
+    .update({
+      status: 'in_progress',
+      phases: serializeTournamentPhases(phases),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', tournamentId);
+  if (tournUpdateError) return { error: tournUpdateError.message };
+
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+  const allocation = await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+
+  return {
+    success: true,
+    dimensions: calculateBracketDimensions(orderedPlayers.length),
+    activeMatches: allocation.assigned,
+  };
+}
+
+async function advanceTournamentPhaseIfComplete(
+  supabase: Db,
+  tournamentId: string
+): Promise<{ error?: string; complete?: boolean }> {
+  const [{ data: tournament, error: tournamentError }, { data: matches, error: matchesError }] = await Promise.all([
+    supabase.from('tournaments').select('*').eq('id', tournamentId).single(),
+    supabase.from('matches').select('*').eq('tournament_id', tournamentId),
+  ]);
+
+  if (tournamentError || !tournament || matchesError || !matches?.length) {
+    return { error: tournamentError?.message || matchesError?.message || 'Failed to load tournament phases.' };
+  }
+
+  let phases = parseTournamentPhases(tournament.phases);
+  if (phases.length === 0) {
+    phases = createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }
+
+  const progress = evaluatePhaseProgress(phases, matches);
+  if (progress.status === 'in_progress') return { complete: false };
+
+  if (progress.status === 'tournament_complete') {
+    const { error } = await supabase
+      .from('tournaments')
+      .update({ status: 'completed', updated_at: new Date().toISOString() })
+      .eq('id', tournamentId);
+    if (error) return { error: error.message };
+    return { complete: true };
+  }
+
+  const { currentPhaseIndex, currentPhaseMatches } = progress;
+  const priorPhase = phases[currentPhaseIndex];
+
+  let qualifiers: PlayerRow[] = [];
+  if (priorPhase.format === 'groups' || priorPhase.format === 'round_robin') {
+    const { data: players, error: playersError } = await supabase
+      .from('players')
+      .select('*')
+      .eq('tournament_id', tournamentId);
+    if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
+    const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
+    qualifiers = rankGroupPlayers(currentPhaseMatches, players, groupCount, priorPhase.qualifiersPerGroup);
+  } else {
+    const winnerId = getEliminationPhaseWinnerId(currentPhaseMatches);
+    if (winnerId) {
+      const { data: player, error: playerError } = await supabase.from('players').select('*').eq('id', winnerId).single();
+      if (playerError || !player) return { error: playerError?.message || 'Failed to load phase winner.' };
+      qualifiers = [player];
+    }
+  }
+
+  if (qualifiers.length < 2) {
+    return { error: 'A following elimination phase needs at least two qualifiers.' };
+  }
+
+  const nextPhase = resolvePhaseGroupCount(phases[currentPhaseIndex + 1], tournament.max_players, qualifiers.length);
+  phases[currentPhaseIndex + 1] = nextPhase;
+
+  let nextMatches: MatchInsert[];
+  try {
+    nextMatches = buildTournamentPhaseMatches(tournament, nextPhase, currentPhaseIndex + 1, qualifiers);
+  } catch (error) {
+    return { error: errorMessage(error, 'Failed to prepare the next tournament phase.') };
+  }
+
+  const { error: phaseSaveError } = await supabase
+    .from('tournaments')
+    .update({ phases: serializeTournamentPhases(phases), updated_at: new Date().toISOString() })
+    .eq('id', tournamentId);
+  if (phaseSaveError) return { error: phaseSaveError.message };
+
+  const { error: insertError } = await supabase.from('matches').insert(nextMatches);
+  if (insertError) {
+    // Concurrent advancement may already have inserted this phase; only fail if it did not.
+    const { count, error: countError } = await supabase
+      .from('matches')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId)
+      .eq('phase_index', currentPhaseIndex + 1);
+    if (countError || count !== nextMatches.length) return { error: insertError.message };
+  }
+
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  return { complete: true };
+}

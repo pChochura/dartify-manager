@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
 import { TVScoreboardClient } from './TVScoreboardClient';
-import { assignIdleBoardsToQueuedMatches } from '@/lib/tournament/engine';
+import { assignIdleBoardsToQueuedMatches } from '@/infrastructure/supabase/tournament-engine';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Tv } from 'lucide-react';

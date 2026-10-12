@@ -1,0 +1,176 @@
+import type { Database } from '@/types/database';
+import { err, ok, type Result } from '@/lib/result';
+import { getStartingScore } from './bracket-utils';
+
+type MatchRow = Database['public']['Tables']['matches']['Row'];
+
+export interface MatchResolution {
+  type: 'settle' | 'reset';
+  winnerId?: string;
+  status?: 'completed' | 'walkover';
+  player1LegsWon?: number;
+  player2LegsWon?: number;
+}
+
+export interface MatchResolutionPlan {
+  matchUpdates: Map<string, Partial<MatchRow>>;
+  boardsToFree: Set<string>;
+}
+
+export interface PlanMatchResolutionInput {
+  tournamentGameMode: string;
+  matches: MatchRow[];
+  matchId: string;
+  resolution: MatchResolution;
+  now: string;
+}
+
+const getOutcome = (match: MatchRow, isLoser: boolean): string | null => {
+  if (!match.winner_id) return null;
+  if (!isLoser) return match.winner_id;
+  if (!match.player1_id || !match.player2_id) return null;
+  return match.winner_id === match.player1_id ? match.player2_id : match.player1_id;
+};
+
+/**
+ * Computes every change needed to settle or reset a match, cascading participant changes
+ * through later bracket matches (resetting their scores, clearing winners, freeing boards).
+ */
+export function planMatchResolution(input: PlanMatchResolutionInput): Result<MatchResolutionPlan> {
+  const { tournamentGameMode, matches, matchId, resolution, now } = input;
+
+  if (matches.length === 0) return err('not_found', 'Failed to fetch tournament matches.');
+
+  const matchMap = new Map<string, MatchRow>(matches.map((m) => [m.id, { ...m }]));
+  const originalMatchMap = new Map<string, MatchRow>(matches.map((m) => [m.id, { ...m }]));
+  const targetMatch = matchMap.get(matchId);
+  if (!targetMatch) return err('not_found', 'Match not found.');
+
+  const startingScore = getStartingScore(targetMatch.game_mode || tournamentGameMode);
+
+  const latestPhaseIndex = Math.max(...matches.map((match) => match.phase_index ?? 0));
+  if ((targetMatch.phase_index ?? 0) < latestPhaseIndex) {
+    return err('invalid_state', 'Completed tournament phases are locked after the next phase begins.');
+  }
+  if (targetMatch.status === 'bye') return err('invalid_state', 'Bye matches cannot be edited.');
+
+  if (resolution.type === 'settle') {
+    if (!resolution.winnerId) return err('invalid_input', 'Winner ID is required.');
+    if (resolution.winnerId !== targetMatch.player1_id && resolution.winnerId !== targetMatch.player2_id) {
+      return err('invalid_input', 'Winner must be one of the match players.');
+    }
+  }
+
+  const boardsToFree = new Set<string>();
+  const matchUpdates = new Map<string, Partial<MatchRow>>();
+  const newWinnerId = resolution.type === 'settle' ? resolution.winnerId! : null;
+
+  if (targetMatch.board_id) boardsToFree.add(targetMatch.board_id);
+
+  if (resolution.type === 'settle') {
+    const targetUpdate: Partial<MatchRow> = {
+      status: resolution.status || 'completed',
+      winner_id: newWinnerId,
+      player1_legs_won: resolution.player1LegsWon ?? targetMatch.player1_legs_won ?? 0,
+      player2_legs_won: resolution.player2LegsWon ?? targetMatch.player2_legs_won ?? 0,
+      board_id: null,
+      ended_at: now,
+      updated_at: now,
+    };
+    matchUpdates.set(targetMatch.id, targetUpdate);
+    targetMatch.winner_id = newWinnerId;
+    targetMatch.status = targetUpdate.status!;
+    targetMatch.board_id = null;
+  } else {
+    matchUpdates.set(targetMatch.id, {
+      status: 'pending',
+      winner_id: null,
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      player1_score: startingScore,
+      player2_score: startingScore,
+      current_leg: 1,
+      current_turn_player_id: targetMatch.player1_id || null,
+      board_id: null,
+      ended_at: null,
+      updated_at: now,
+    });
+    targetMatch.winner_id = null;
+    targetMatch.status = 'pending';
+    targetMatch.board_id = null;
+  }
+
+  const outcomeQueue = [targetMatch];
+  const visited = new Set<string>();
+  while (outcomeQueue.length > 0) {
+    const source = outcomeQueue.shift()!;
+    if (visited.has(source.id)) continue;
+    visited.add(source.id);
+
+    const originalSource = originalMatchMap.get(source.id)!;
+    const edges = [
+      { matchId: source.next_match_id, slot: source.next_match_slot, isLoser: false },
+      { matchId: source.next_loser_match_id, slot: source.next_loser_match_slot, isLoser: true },
+    ];
+
+    for (const edge of edges) {
+      if (!edge.matchId || (edge.slot !== 1 && edge.slot !== 2)) continue;
+      const parentMatch = matchMap.get(edge.matchId);
+      const originalParent = originalMatchMap.get(edge.matchId);
+      if (!parentMatch || !originalParent) continue;
+
+      const priorPlayerId = getOutcome(originalSource, edge.isLoser);
+      const nextPlayerId = getOutcome(source, edge.isLoser);
+      const currentSlotPlayerId = edge.slot === 1 ? parentMatch.player1_id : parentMatch.player2_id;
+      if (currentSlotPlayerId !== priorPlayerId && !matchUpdates.has(parentMatch.id)) continue;
+      if (currentSlotPlayerId === nextPlayerId) continue;
+
+      const oldParentWinnerId = parentMatch.winner_id;
+      const newPlayer1Id = edge.slot === 1 ? nextPlayerId : parentMatch.player1_id;
+      const newPlayer2Id = edge.slot === 2 ? nextPlayerId : parentMatch.player2_id;
+      if (parentMatch.board_id) boardsToFree.add(parentMatch.board_id);
+      const parentStartingScore = getStartingScore(parentMatch.game_mode || tournamentGameMode);
+
+      matchUpdates.set(parentMatch.id, {
+        ...(matchUpdates.get(parentMatch.id) || {}),
+        player1_id: newPlayer1Id,
+        player2_id: newPlayer2Id,
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        player1_score: parentStartingScore,
+        player2_score: parentStartingScore,
+        current_leg: 1,
+        current_turn_player_id: newPlayer1Id && newPlayer2Id ? newPlayer1Id : newPlayer1Id || newPlayer2Id,
+        board_id: null,
+        status: 'pending',
+        winner_id: null,
+        ended_at: null,
+        updated_at: now,
+      });
+      parentMatch.player1_id = newPlayer1Id;
+      parentMatch.player2_id = newPlayer2Id;
+      parentMatch.winner_id = null;
+      parentMatch.board_id = null;
+      parentMatch.status = 'pending';
+      if (oldParentWinnerId) outcomeQueue.push(parentMatch);
+    }
+  }
+
+  // The grand final only needs a reset match when the lower-bracket finalist wins.
+  if (
+    resolution.type === 'settle' &&
+    targetMatch.next_match_id &&
+    targetMatch.next_match_id === targetMatch.next_loser_match_id
+  ) {
+    const resetMatch = matchMap.get(targetMatch.next_match_id);
+    if (resetMatch) {
+      matchUpdates.set(resetMatch.id, {
+        ...(matchUpdates.get(resetMatch.id) || {}),
+        status: resolution.winnerId === targetMatch.player2_id ? 'pending' : 'cancelled',
+        updated_at: now,
+      });
+    }
+  }
+
+  return ok({ matchUpdates, boardsToFree });
+}
