@@ -1,0 +1,93 @@
+import { describe, it, expect } from 'vitest';
+import { IntlMessageFormat } from 'intl-messageformat';
+import enMessages from '../../messages/en.json';
+import plMessages from '../../messages/pl.json';
+
+function validateMessageTree(
+  obj: Record<string, unknown>,
+  locale: string,
+  path = ''
+): { path: string; error?: string; raw: string; formatted: string }[] {
+  const issues: { path: string; error?: string; raw: string; formatted: string }[] = [];
+
+  for (const [key, value] of Object.entries(obj)) {
+    const currentPath = path ? `${path}.${key}` : key;
+    if (typeof value === 'object' && value !== null) {
+      issues.push(
+        ...validateMessageTree(value as Record<string, unknown>, locale, currentPath)
+      );
+    } else if (typeof value === 'string') {
+      const matches = value.match(/\{([a-zA-Z0-9_]+)\}/g);
+      if (matches) {
+        const dummyParams: Record<string, string> = {};
+        for (const m of matches) {
+          const varName = m.slice(1, -1);
+          dummyParams[varName] = 'TEST_VALUE';
+        }
+        try {
+          const mf = new IntlMessageFormat(value, locale);
+          const formatted = mf.format(dummyParams) as string;
+          if (formatted.includes('{') || formatted.includes('}')) {
+            issues.push({
+              path: currentPath,
+              error: 'Formatted string still contains literal curly braces',
+              raw: value,
+              formatted,
+            });
+          }
+        } catch (err) {
+          issues.push({
+            path: currentPath,
+            error: (err as Error).message,
+            raw: value,
+            formatted: '',
+          });
+        }
+      }
+    }
+  }
+
+  return issues;
+}
+
+describe('i18n message interpolation', () => {
+  it('correctly interpolates nicknameTaken in English and Polish', () => {
+    const mfEn = new IntlMessageFormat(
+      enMessages.Tournament.playersManagement.nicknameTaken,
+      'en'
+    );
+    expect(mfEn.format({ name: 'DartMaster' })).toBe(
+      'Player with nickname "DartMaster" is already registered in this tournament.'
+    );
+
+    const mfPl = new IntlMessageFormat(
+      plMessages.Tournament.playersManagement.nicknameTaken,
+      'pl'
+    );
+    expect(mfPl.format({ name: 'DartMaster' })).toBe(
+      'Gracz o pseudonimie "DartMaster" jest już zapisany w tym turnieju.'
+    );
+  });
+
+  it('correctly interpolates PlayerJoin taken error in English and Polish', () => {
+    const mfEn = new IntlMessageFormat(enMessages.PlayerJoin.errors.taken, 'en');
+    expect(mfEn.format({ name: 'DartMaster' })).toBe(
+      'Nickname "DartMaster" is already taken. Please choose another one.'
+    );
+
+    const mfPl = new IntlMessageFormat(plMessages.PlayerJoin.errors.taken, 'pl');
+    expect(mfPl.format({ name: 'DartMaster' })).toBe(
+      'Pseudonim "DartMaster" jest już zajęty. Wybierz inny.'
+    );
+  });
+
+  it('contains no uninterpolated placeholders across all English messages', () => {
+    const issues = validateMessageTree(enMessages, 'en');
+    expect(issues).toEqual([]);
+  });
+
+  it('contains no uninterpolated placeholders across all Polish messages', () => {
+    const issues = validateMessageTree(plMessages, 'pl');
+    expect(issues).toEqual([]);
+  });
+});

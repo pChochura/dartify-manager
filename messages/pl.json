@@ -323,7 +323,7 @@
       "removing": "Usuwanie...",
       "capacityReached": "Osiągnięto limit uczestników turnieju ({max}).",
       "nicknameTooShort": "Nick musi mieć co najmniej 2 znaki.",
-      "nicknameTaken": "Gracz o pseudonimie '{name}' jest już zapisany w tym turnieju.",
+      "nicknameTaken": "Gracz o pseudonimie \"{name}\" jest już zapisany w tym turnieju.",
       "duplicateInList": "Na wklejonej liście znajdują się zduplikowane pseudonimy.",
       "addedCount": "Pomyślnie dodano {count} graczy.",
       "removeSuccess": "Gracz został usunięty.",
@@ -656,7 +656,7 @@
     "errors": {
       "tooShort": "Nick musi mieć co najmniej 2 znaki.",
       "tooLong": "Nick nie może przekraczać 30 znaków.",
-      "taken": "Pseudonim '{name}' jest już zajęty. Wybierz inny.",
+      "taken": "Pseudonim \"{name}\" jest już zajęty. Wybierz inny.",
       "full": "Limit miejsc w turnieju został wyczerpany.",
       "notOpen": "Zapisy do tego turnieju nie są otwarte.",
       "passwordRequired": "Hasło do turnieju jest wymagane, aby dołączyć.",

@@ -323,7 +323,7 @@
       "removing": "Removing...",
       "capacityReached": "Player capacity ({max}) has been reached.",
       "nicknameTooShort": "Nickname must be at least 2 characters long.",
-      "nicknameTaken": "Player with nickname '{name}' is already registered in this tournament.",
+      "nicknameTaken": "Player with nickname \"{name}\" is already registered in this tournament.",
       "duplicateInList": "Found duplicate nicknames in the pasted list.",
       "addedCount": "Successfully added {count} players.",
       "removeSuccess": "Player removed.",
@@ -656,7 +656,7 @@
     "errors": {
       "tooShort": "Nickname must be at least 2 characters long.",
       "tooLong": "Nickname cannot exceed 30 characters.",
-      "taken": "Nickname '{name}' is already taken. Please choose another one.",
+      "taken": "Nickname \"{name}\" is already taken. Please choose another one.",
       "full": "Tournament reached maximum capacity.",
       "notOpen": "Tournament is not open for registration.",
       "passwordRequired": "Tournament password is required to join.",
