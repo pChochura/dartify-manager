@@ -24,6 +24,14 @@ export function useTournamentLifecycle(tournamentId: string) {
 
   const refresh = () => startTransition(() => router.refresh());
 
+  const reloadPage = () => {
+    if (typeof window !== 'undefined') {
+      window.location.reload();
+    } else {
+      refresh();
+    }
+  };
+
   const openStartDialog = () => {
     setActionError(null);
     setShowStartDialog(true);
@@ -44,13 +52,13 @@ export function useTournamentLifecycle(tournamentId: string) {
       const res = await startTournamentAction(tournamentId, { shuffleSeeds });
       if (res?.error) {
         setActionError(res.error);
+        setIsStarting(false);
       } else {
         setShowStartDialog(false);
-        refresh();
+        reloadPage();
       }
     } catch {
       setActionError('Failed to start tournament.');
-    } finally {
       setIsStarting(false);
     }
   };
@@ -62,13 +70,13 @@ export function useTournamentLifecycle(tournamentId: string) {
       const res = await resetTournamentAction(tournamentId);
       if (res?.error) {
         setActionError(res.error);
+        setIsResetting(false);
       } else {
         setShowResetDialog(false);
-        refresh();
+        reloadPage();
       }
     } catch {
       setActionError('Failed to reset tournament.');
-    } finally {
       setIsResetting(false);
     }
   };

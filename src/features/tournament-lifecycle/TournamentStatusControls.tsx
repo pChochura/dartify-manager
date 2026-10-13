@@ -301,6 +301,13 @@ export function TournamentStatusControls({
             </label>
           </div>
 
+          {actionError && (
+            <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 mt-1">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{actionError}</span>
+            </div>
+          )}
+
           <DialogFooter className="gap-2 sm:gap-0 mt-3">
             <Button
               type="button"
@@ -352,6 +359,13 @@ export function TournamentStatusControls({
               {t('cancelStartedDesc')}
             </DialogDescription>
           </DialogHeader>
+
+          {actionError && (
+            <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 mt-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>{actionError}</span>
+            </div>
+          )}
 
           <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
             <Button

@@ -71,6 +71,7 @@ async function organizerContext() {
 function revalidateTournament(tournamentId: string, includeDashboard = false) {
   if (includeDashboard) revalidatePath('/dashboard');
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`, 'page');
 }
 
 export async function createTournamentAction(formData: FormData): Promise<CreateTournamentResult> {
