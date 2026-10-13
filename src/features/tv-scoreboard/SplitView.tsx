@@ -28,9 +28,9 @@ export function SplitView({ model }: { model: TvViewModel }) {
         {/* Left 7 cols: Active Dartboards Tiles */}
         <div className="lg:col-span-7 flex flex-col gap-3">
           <div className="flex items-center justify-between shrink-0">
-            <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2.5">
+            <h2 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2.5">
               {t('boardsTitle')}
-              <span className="px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+              <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/50 text-xs font-mono font-bold text-muted-foreground">
                 {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
               </span>
             </h2>
@@ -65,10 +65,10 @@ export function SplitView({ model }: { model: TvViewModel }) {
           {/* Next Up Queue */}
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between shrink-0">
-              <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2">
                 {t('upcomingMatches')}
                 {queuedMatches.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                  <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/50 text-xs font-mono font-bold text-muted-foreground">
                     {queuedMatches.length}
                   </span>
                 )}
@@ -76,7 +76,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
             </div>
 
             {queuedMatches.length === 0 ? (
-              <div className="p-6 rounded-2xl border border-dashed border-slate-800 text-center text-slate-500 text-sm">
+              <div className="p-6 rounded-2xl border border-dashed border-border/50 bg-card/15 text-center text-muted-foreground text-sm">
                 {t('noUpcoming')}
               </div>
             ) : (
@@ -88,7 +88,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                   return (
                     <div
                       key={qMatch.id}
-                      className="p-3 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col gap-2 shadow-md hover:border-slate-700 transition-all shrink-0"
+                      className="p-3 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col gap-2 shadow-xs hover:border-border/80 transition-all shrink-0"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
@@ -99,7 +99,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-black text-white">
+                      <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-black text-foreground">
                         <span className="truncate flex-1 text-right" title={qP1?.nickname}>
                           {qP1?.nickname || '—'}
                         </span>
@@ -118,20 +118,20 @@ export function SplitView({ model }: { model: TvViewModel }) {
           </div>
 
           {/* Compact Mobile Follow Companion Card */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 flex items-center gap-3.5 shadow-lg shrink-0">
-            <div className="p-2 bg-white rounded-xl shadow-md shrink-0">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex items-center gap-3.5 shadow-xs shrink-0">
+            <div className="p-2 bg-white rounded-xl shadow-xs shrink-0">
               <QRCodeSVG value={joinUrl} size={80} level="M" />
             </div>
 
             <div className="flex flex-col gap-0.5 min-w-0">
               <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <QrCode className="w-3.5 h-3.5" />
+                <QrCode className="size-3.5" />
                 {t('scanToFollow')}
               </span>
-              <span className="text-xs text-slate-400 line-clamp-1">
+              <span className="text-xs text-muted-foreground line-clamp-1">
                 {origin ? `${origin.replace(/^https?:\/\//, '')}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`}
               </span>
-              <span className="text-xs font-mono font-bold text-slate-300 truncate">
+              <span className="text-xs font-mono font-bold text-foreground/80 truncate">
                 {joinUrl}
               </span>
             </div>

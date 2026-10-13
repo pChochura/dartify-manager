@@ -12,10 +12,10 @@ export function QueueView({ model }: { model: TvViewModel }) {
     <AutoFitContainer key="queue">
       <div className="max-w-5xl mx-auto w-full flex flex-col gap-4 py-1">
         <div className="flex items-center justify-between shrink-0">
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
+          <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-3">
             {t('upcomingMatches')}
             {queuedMatches.length > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+              <span className="px-2.5 py-0.5 rounded-full bg-muted/30 border border-border/50 text-xs font-mono font-bold text-muted-foreground">
                 {queuedMatches.length}
               </span>
             )}
@@ -23,7 +23,7 @@ export function QueueView({ model }: { model: TvViewModel }) {
         </div>
 
         {queuedMatches.length === 0 ? (
-          <div className="p-12 rounded-3xl border border-dashed border-slate-800 text-center text-slate-500 text-base">
+          <div className="p-12 rounded-3xl border border-dashed border-border/50 bg-card/15 text-center text-muted-foreground text-base">
             {t('noUpcoming')}
           </div>
         ) : (
@@ -35,9 +35,9 @@ export function QueueView({ model }: { model: TvViewModel }) {
               return (
                 <div
                   key={m.id}
-                  className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col gap-2.5 shadow-xl hover:border-slate-700 transition-all"
+                  className="p-4 sm:p-5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col gap-2.5 shadow-xs hover:border-border/80 transition-all"
                 >
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                  <div className="flex items-center justify-between pb-2 border-b border-border/40">
                     <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-sky-400">
                       {getRoundTitle(m.round, m.phase_index ?? 0)}
                     </span>
@@ -47,8 +47,8 @@ export function QueueView({ model }: { model: TvViewModel }) {
                   </div>
 
                   <div className="flex items-center justify-between gap-3 py-1">
-                    <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
-                      <span className="font-black text-base sm:text-lg text-white truncate block">
+                    <div className="flex-1 p-3 rounded-xl bg-background/50 border border-border/40 text-center">
+                      <span className="font-black text-base sm:text-lg text-foreground truncate block">
                         {p1?.nickname || '—'}
                       </span>
                     </div>
@@ -57,8 +57,8 @@ export function QueueView({ model }: { model: TvViewModel }) {
                       VS
                     </span>
 
-                    <div className="flex-1 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-center">
-                      <span className="font-black text-base sm:text-lg text-white truncate block">
+                    <div className="flex-1 p-3 rounded-xl bg-background/50 border border-border/40 text-center">
+                      <span className="font-black text-base sm:text-lg text-foreground truncate block">
                         {p2?.nickname || '—'}
                       </span>
                     </div>

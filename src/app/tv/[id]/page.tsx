@@ -25,15 +25,15 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
 
   if (!tournament) {
     return (
-      <div className="min-h-screen bg-[#07090e] text-white flex flex-col items-center justify-center p-6 text-center">
-        <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 mb-4">
-          <Tv className="w-10 h-10 text-slate-500" />
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center">
+        <div className="p-4 rounded-2xl bg-card/25 border border-border/50 mb-4 shadow-xs">
+          <Tv className="w-10 h-10 text-muted-foreground" />
         </div>
-        <h1 className="text-2xl font-bold mb-2">{t('tournamentNotFound')}</h1>
-        <p className="text-slate-400 text-sm max-w-sm mb-6">
+        <h1 className="text-2xl font-bold mb-2 tracking-tight">{t('tournamentNotFound')}</h1>
+        <p className="text-muted-foreground text-sm max-w-sm mb-6">
           {t('tournamentNotFoundDesc')}
         </p>
-        <Button asChild variant="outline" className="rounded-xl border-slate-800 bg-slate-900">
+        <Button asChild variant="outline" className="rounded-xl border-border/60 hover:bg-muted/30">
           <Link href="/dashboard" className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" />
             <span>{t('backToDashboard')}</span>

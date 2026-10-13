@@ -118,7 +118,7 @@ export default async function TVHubPage() {
                     actions={
                       <Button
                         asChild
-                        className="w-full"
+                        className="w-full rounded-xl font-semibold shadow-xs enabled:active:scale-[0.97]"
                       >
                         <Link href={`/tv/${targetSlug}`}>
                           <span>{t('openBoard')}</span>

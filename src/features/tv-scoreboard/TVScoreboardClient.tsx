@@ -94,7 +94,7 @@ export function TVScoreboardClient({
   return (
     <div
       ref={containerRef}
-      className="h-screen max-h-screen overflow-hidden bg-[#07090e] text-slate-100 flex flex-col justify-between select-none font-sans"
+      className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-background text-foreground flex flex-col justify-between select-none font-sans"
     >
       <TVHeader
         t={t}

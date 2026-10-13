@@ -23,20 +23,20 @@ export function CompletedView({ model }: { model: TvViewModel }) {
           <h2 className="text-4xl sm:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-200 tracking-tight">
             {championPlayer ? championPlayer.nickname : t('champion')}
           </h2>
-          <p className="text-slate-400 text-sm sm:text-base max-w-md mx-auto">
+          <p className="text-muted-foreground text-sm sm:text-base max-w-md mx-auto">
             {t('tournamentFinished')} • {tournament.name}
           </p>
         </div>
 
         {finalMatch && (
-          <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-slate-800 flex items-center gap-6 sm:gap-8 text-xl sm:text-2xl font-black font-mono shadow-2xl">
-            <span className="text-white text-lg sm:text-xl">
+          <div className="p-5 sm:p-6 rounded-3xl bg-card/25 border border-border/70 backdrop-blur-[2px] flex items-center gap-6 sm:gap-8 text-xl sm:text-2xl font-black font-mono shadow-xl">
+            <span className="text-foreground text-lg sm:text-xl">
               {playerMap.get(finalMatch.player1_id || '')?.nickname || 'P1'}
             </span>
-            <span className="px-4 py-1.5 bg-amber-500/20 text-amber-300 rounded-2xl border border-amber-500/40 text-2xl sm:text-3xl font-black">
+            <span className="px-4 py-1.5 bg-amber-500/15 text-amber-400 rounded-2xl border border-amber-500/30 text-2xl sm:text-3xl font-black">
               {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
             </span>
-            <span className="text-white text-lg sm:text-xl">
+            <span className="text-foreground text-lg sm:text-xl">
               {playerMap.get(finalMatch.player2_id || '')?.nickname || 'P2'}
             </span>
           </div>

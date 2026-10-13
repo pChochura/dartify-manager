@@ -32,16 +32,16 @@ export function TVHubSearchForm({ placeholder, openText }: TVHubSearchFormProps)
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="pl-10 h-11 bg-background/80 border-border/70 text-foreground rounded-2xl placeholder:text-muted-foreground focus:border-primary text-sm shadow-inner"
+          className="pl-10 h-11 bg-background/50 border-border/60 text-foreground rounded-xl placeholder:text-muted-foreground focus-visible:border-primary text-base sm:text-sm"
         />
       </div>
       <Button
         type="submit"
         disabled={!query.trim()}
-        className="h-11 px-5 rounded-2xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/20 transition-all shrink-0"
+        className="h-11 px-5 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition-all shrink-0 enabled:active:scale-[0.96]"
       >
         <span>{openText}</span>
-        <ArrowRight className="w-4 h-4 ml-1.5" />
+        <ArrowRight className="size-4 ml-1.5" />
       </Button>
     </form>
   );

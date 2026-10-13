@@ -16,29 +16,29 @@ export function TVFooter({
   currentAdIndex: number;
 }) {
   return (
-    <footer className="border-t border-slate-800/80 bg-slate-950/90 px-6 py-2 flex items-center justify-between gap-4 shrink-0 z-30">
+    <footer className="border-t border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 py-2 flex items-center justify-between gap-4 shrink-0 z-30">
       {/* Left: Sponsor / Venue Banner Content */}
       <div className="flex items-center gap-3 min-w-0">
         {ads.length > 0 && ads[currentAdIndex] ? (
-          <div className="flex items-center gap-3 min-w-0 animate-in fade-in duration-500">
+          <div className="flex items-center gap-3 min-w-0 motion-safe:animate-in motion-safe:fade-in duration-500">
             {ads[currentAdIndex].image_url && (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={ads[currentAdIndex].image_url}
                 alt={ads[currentAdIndex].title || 'Sponsor'}
-                className="h-5 max-w-[100px] object-contain rounded shrink-0"
+                className="h-5 max-w-[100px] object-contain rounded outline outline-1 -outline-offset-1 outline-white/10 shrink-0"
               />
             )}
-            <span className="font-extrabold text-xs text-slate-200 truncate">
+            <span className="font-extrabold text-xs text-foreground truncate">
               {ads[currentAdIndex].title || t('defaultSponsorText')}
             </span>
           </div>
         ) : (
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-extrabold text-xs text-slate-200 truncate">
+            <span className="font-extrabold text-xs text-foreground truncate">
               {t('defaultSponsorText')}
             </span>
-            <span className="text-xs text-slate-400 hidden sm:inline truncate">
+            <span className="text-xs text-muted-foreground hidden sm:inline truncate">
               • {t('defaultSponsorSubtext')}
             </span>
           </div>
@@ -46,7 +46,7 @@ export function TVFooter({
       </div>
 
       {/* Right: Quick Join Slug */}
-      <span className="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono font-bold text-xs shrink-0">
+      <span className="px-2.5 py-1 rounded-xl bg-card/40 border border-border/50 text-foreground font-mono font-bold text-xs shrink-0 shadow-xs">
         /{tournament.public_slug}
       </span>
     </footer>

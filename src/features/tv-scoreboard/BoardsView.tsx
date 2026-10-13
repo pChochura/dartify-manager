@@ -13,9 +13,9 @@ export function BoardsView({ model }: { model: TvViewModel }) {
     <AutoFitContainer key="boards">
       <div className="flex flex-col gap-3.5 w-full max-w-7xl mx-auto py-1">
         <div className="flex items-center justify-between shrink-0">
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-3">
+          <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-3">
             {t('boardsTitle')}
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-xs font-bold text-slate-300">
+            <span className="px-2.5 py-0.5 rounded-full bg-muted/30 border border-border/50 text-xs font-mono font-bold text-muted-foreground">
               {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
             </span>
           </h2>

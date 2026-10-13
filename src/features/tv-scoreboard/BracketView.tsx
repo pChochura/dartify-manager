@@ -25,19 +25,19 @@ export function BracketView({ model }: { model: TvViewModel }) {
     <AutoFitContainer key="bracket" minimumScale={0}>
       <div className="w-full flex flex-col justify-between py-1">
         {/* Compact Section Header */}
-        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0 w-full">
+        <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/40 shrink-0 w-full">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wider">
+            <h2 className="text-base sm:text-lg font-black text-foreground uppercase tracking-wider">
               {t('views.bracket')}
             </h2>
-            <span className="text-xs font-bold text-slate-400 hidden sm:inline">
+            <span className="text-xs font-bold text-muted-foreground hidden sm:inline">
               • {tournament.name}
             </span>
           </div>
 
           {championPlayer && (
             <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black">
-              <Crown className="w-3.5 h-3.5" />
+              <Crown className="size-3.5" />
               <span>{t('champion')}: {championPlayer.nickname}</span>
             </div>
           )}
@@ -51,11 +51,11 @@ export function BracketView({ model }: { model: TvViewModel }) {
             return (
               <div key={`${phaseIndex}-${currentRound}`} className="flex min-w-0 flex-1 flex-col">
                 {/* Round Header */}
-                <div className="mb-2 flex shrink-0 items-center justify-between gap-1.5 rounded-xl border border-slate-800/90 bg-slate-900/90 px-2 py-1.5">
-                  <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-slate-200 sm:text-xs">
+                <div className="mb-2 flex shrink-0 items-center justify-between gap-1.5 rounded-xl border border-border/50 bg-card/25 px-2 py-1.5 backdrop-blur-[2px]">
+                  <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-foreground sm:text-xs">
                     {phase ? `${phase.name} · ` : ''}{roundTitle}
                   </span>
-                  <span className="shrink-0 rounded-md border border-slate-700/70 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-400">
+                  <span className="shrink-0 rounded-md border border-border/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-muted-foreground">
                     {roundMatches.length}
                   </span>
                 </div>
@@ -91,21 +91,21 @@ export function BracketView({ model }: { model: TvViewModel }) {
                     return (
                       <div
                         key={match.id}
-                        className={`relative flex flex-col justify-center overflow-hidden rounded-xl border shadow-sm ${
+                        className={`relative flex flex-col justify-center overflow-hidden rounded-xl border shadow-xs backdrop-blur-[2px] ${
                           isCalling
                             ? 'border-amber-500/60 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
                             : isLive
                             ? 'border-emerald-500/50 bg-emerald-500/[0.04]'
                             : isCompleted
-                            ? 'border-slate-700/80 bg-slate-900/60'
+                            ? 'border-border/60 bg-card/30'
                             : isBye
-                            ? 'border-slate-800/60 bg-slate-900/30 opacity-80'
-                            : 'border-slate-800/80 bg-slate-900/40'
+                            ? 'border-border/40 bg-card/15 opacity-80'
+                            : 'border-border/50 bg-card/25'
                         } ${bracketCardPadding}`}
                       >
                         {/* Match label, live board, and state */}
-                        <div className="mb-1 flex min-w-0 items-center justify-between gap-1.5 border-b border-slate-800/60 pb-1 text-[10px] font-bold leading-tight">
-                          <span className="truncate text-slate-400">
+                        <div className="mb-1 flex min-w-0 items-center justify-between gap-1.5 border-b border-border/40 pb-1 text-[10px] font-bold leading-tight">
+                          <span className="truncate text-muted-foreground">
                             {t('match', { order: match.match_order })}
                             {match.group_number ? ` · ${tBracket('groupNumber', { number: match.group_number })}` : ''}
                           </span>
@@ -116,7 +116,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                                   : isLive
                                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                                  : 'border-slate-700/60 bg-slate-800/60 text-slate-300'
+                                  : 'border-border/60 bg-muted/40 text-muted-foreground'
                               }`}>
                                 {t('board', { number: board.board_number })}
                               </span>
@@ -126,7 +126,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                 ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
                                 : isLive || isCompleted
                                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                                : 'border-slate-700/60 bg-slate-800/60 text-slate-400'
+                                : 'border-border/60 bg-muted/40 text-muted-foreground'
                             }`}>
                               {statusLabel}
                             </span>
@@ -142,15 +142,15 @@ export function BracketView({ model }: { model: TvViewModel }) {
                             key={playerIndex}
                             className={`flex min-w-0 items-center justify-between gap-1.5 rounded-lg border px-2 py-1 transition-colors ${
                               entry.winner
-                                ? 'border-primary/30 bg-primary/10 font-bold text-white'
+                                ? 'border-primary/30 bg-primary/10 font-bold text-foreground'
                                 : isBye && playerIndex === 1
-                                ? 'border-slate-800/30 bg-slate-950/25 italic text-slate-500'
-                                : 'border-slate-800/40 bg-slate-950/40 text-slate-200'
+                                ? 'border-border/30 bg-muted/10 italic text-muted-foreground/60'
+                                : 'border-border/40 bg-muted/15 text-foreground/90'
                             } ${playerIndex === 1 ? 'mt-1' : ''}`}
                           >
                             <div className="flex min-w-0 items-center gap-1.5">
                               {entry.player?.seed_number ? (
-                                <span className="shrink-0 font-mono text-[9px] text-slate-500">
+                                <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
                                   #{entry.player.seed_number}
                                 </span>
                               ) : null}
@@ -160,7 +160,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                             </div>
                             <div className="flex shrink-0 items-center gap-1 font-mono">
                               {hasStarted ? (
-                                <span className={`${bracketScoreFontSize} ${entry.winner ? 'text-primary' : 'text-slate-300'}`}>
+                                <span className={`${bracketScoreFontSize} ${entry.winner ? 'text-primary' : 'text-foreground/90'}`}>
                                   {entry.score ?? 0}
                                 </span>
                               ) : null}
