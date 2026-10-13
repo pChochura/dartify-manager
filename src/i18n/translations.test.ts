@@ -90,4 +90,28 @@ describe('i18n message interpolation', () => {
     const issues = validateMessageTree(plMessages, 'pl');
     expect(issues).toEqual([]);
   });
+
+  it('enforces 100% translation key parity between English and Polish', () => {
+    function getAllKeys(obj: Record<string, unknown>, prefix = ''): string[] {
+      const keys: string[] = [];
+      for (const [key, value] of Object.entries(obj)) {
+        const fullPath = prefix ? `${prefix}.${key}` : key;
+        if (typeof value === 'object' && value !== null) {
+          keys.push(...getAllKeys(value as Record<string, unknown>, fullPath));
+        } else {
+          keys.push(fullPath);
+        }
+      }
+      return keys.sort();
+    }
+
+    const enKeys = getAllKeys(enMessages);
+    const plKeys = getAllKeys(plMessages);
+
+    const missingInPl = enKeys.filter((k) => !plKeys.includes(k));
+    const missingInEn = plKeys.filter((k) => !enKeys.includes(k));
+
+    expect(missingInPl, 'Keys present in en.json but missing in pl.json').toEqual([]);
+    expect(missingInEn, 'Keys present in pl.json but missing in en.json').toEqual([]);
+  });
 });
