@@ -17,7 +17,7 @@ interface Props {
 
 export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmittingResult, isResetting: isResettingMatch, canConfirm, onReset: handleResetMatch, onClose, onConfirm: handleConfirmWinner }: Props) {
   return (
-    <div className="p-4 sm:p-5 pt-3.5 shrink-0 border-t border-border/60 bg-muted/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div className="p-4 sm:p-5 pt-3.5 shrink-0 border-t border-border/50 bg-background/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
       {isCompleted && (
         <Button
           type="button"
@@ -25,7 +25,7 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
           size="sm"
           disabled={isSubmittingResult || isResettingMatch}
           onClick={handleResetMatch}
-          className="h-10 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold shrink-0 justify-center order-2 sm:order-1"
+          className="h-10 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold shrink-0 justify-center enabled:active:scale-[0.96]"
         >
           {isResettingMatch ? (
             <>
@@ -41,14 +41,14 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
         </Button>
       )}
 
-      <div className="flex items-center gap-2.5 justify-end sm:ml-auto order-1 sm:order-2 w-full sm:w-auto">
+      <div className="flex items-center gap-2.5 justify-end sm:ml-auto w-full sm:w-auto">
         <Button
           type="button"
           variant="outline"
           size="sm"
           disabled={isSubmittingResult || isResettingMatch}
           onClick={onClose}
-          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none justify-center"
+          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none justify-center enabled:active:scale-[0.96]"
         >
           {tModal('close')}
         </Button>
@@ -58,7 +58,7 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
           size="sm"
           disabled={isSubmittingResult || isResettingMatch || !canConfirm}
           onClick={handleConfirmWinner}
-          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs flex-1 sm:flex-none justify-center"
+          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs flex-1 sm:flex-none justify-center enabled:active:scale-[0.96]"
         >
           {isSubmittingResult ? (
             <>

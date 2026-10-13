@@ -54,7 +54,7 @@ export function BulkAddDialog({
             variant="outline" 
             size="sm" 
             disabled={isFull}
-            className="rounded-xl gap-2 text-xs sm:text-sm h-9 sm:h-10 px-3.5 border-border/80 hover:bg-muted/50 font-semibold"
+            className="rounded-xl gap-2 text-xs sm:text-sm h-9 sm:h-10 px-3.5 border-border/80 hover:bg-muted/50 font-semibold enabled:active:scale-[0.96]"
           >
             <ClipboardList className="w-4 h-4 text-primary" />
             <span>{t('playersManagement.bulkAdd')}</span>
@@ -77,7 +77,7 @@ export function BulkAddDialog({
               onChange={(e) => onTextChange(e.target.value)}
               placeholder={t('playersManagement.bulkAddPlaceholder')}
               rows={6}
-              className={`font-mono text-xs leading-relaxed w-full min-w-0 transition-colors ${
+              className={`font-mono text-base sm:text-sm leading-relaxed w-full min-w-0 transition-colors ${
                 willReachLimit
                   ? 'border-amber-500/80 focus-visible:ring-amber-500/30'
                   : exceedsCapacity

@@ -43,7 +43,7 @@ export function BoardAssignmentSection({
   const conflictBoard = selectedBoardId ? boardMap.get(selectedBoardId) : null;
 
   return (
-      <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5 min-w-0">
+      <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/70 backdrop-blur-[2px] flex flex-col gap-2.5 min-w-0">
         <div className="flex items-center justify-between gap-2 min-w-0">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 shrink-0">
             <Target className="w-3.5 h-3.5 text-primary" />
@@ -67,7 +67,7 @@ export function BoardAssignmentSection({
             onChange={(e) => {
               onSelectBoard(e.target.value);
             }}
-            className="min-w-0 flex-1 px-3 py-1.5 h-10 rounded-xl border border-border bg-background text-xs sm:text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none truncate"
+            className="min-w-0 flex-1 px-3 py-1.5 h-10 rounded-xl border border-border/70 bg-background text-base sm:text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none truncate"
           >
             <option value="">{tModal('noBoard')}</option>
             {boards.map((b) => {
@@ -106,7 +106,7 @@ export function BoardAssignmentSection({
             variant="outline"
             disabled={isSavingBoard || selectedBoardId === (match.board_id || '')}
             onClick={handleSaveBoard}
-            className="rounded-xl text-xs sm:text-sm gap-1.5 shrink-0 font-semibold h-10 px-3.5"
+            className="rounded-xl text-xs sm:text-sm gap-1.5 shrink-0 font-semibold h-10 px-3.5 enabled:active:scale-[0.96]"
           >
             {isSavingBoard ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

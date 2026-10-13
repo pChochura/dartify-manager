@@ -36,7 +36,7 @@ export function ManualPlayerManager({
   const hasUnconfirmed = roster.rosterStats.registered > 0;
 
   return (
-    <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
+    <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
       <CardHeader className="p-6 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>

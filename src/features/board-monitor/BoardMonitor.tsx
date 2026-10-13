@@ -98,12 +98,12 @@ export function BoardMonitor({
           return (
             <div
               key={board.id}
-              className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between ${
+              className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] ${
                 isCalling
-                  ? 'border-amber-500/60 bg-gradient-to-b from-amber-500/15 via-card/85 to-card/60 shadow-md shadow-amber-500/10'
+                  ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-md shadow-amber-500/5'
                   : isActive
-                  ? 'border-emerald-500/40 bg-gradient-to-b from-emerald-500/10 via-card/80 to-card/60 shadow-md shadow-emerald-500/5'
-                  : 'border-border/60 bg-card/40'
+                  ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-md shadow-emerald-500/5'
+                  : 'border-border/60 bg-card/25'
               }`}
             >
               <div className="p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
@@ -125,7 +125,7 @@ export function BoardMonitor({
                   </div>
 
                   {isCalling ? (
-                    <span className="text-[10px] uppercase font-black tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 animate-pulse">
+                    <span className="text-[10px] uppercase font-black tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                       {tMonitor('callingBadge')}
                     </span>
@@ -204,7 +204,7 @@ export function BoardMonitor({
                   <Button
                     asChild
                     size="sm"
-                    className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 text-white shadow-xs ${
+                    className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 text-white shadow-xs enabled:active:scale-[0.96] ${
                       isCalling
                         ? 'bg-amber-600 hover:bg-amber-500'
                         : 'bg-rose-600 hover:bg-rose-500'
@@ -221,7 +221,7 @@ export function BoardMonitor({
                     size="sm"
                     variant="outline"
                     onClick={() => handleOpenSettle(currentMatch)}
-                    className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 sm:h-10 gap-2 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
+                    className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 sm:h-10 gap-2 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{tMonitor('settleMatch')}</span>

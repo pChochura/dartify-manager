@@ -40,7 +40,7 @@ export function ScoreSettlementSection({
   const handleSetP2Legs = (val: number) => onSetLegs('p2', val);
 
   return (
-      <div className="p-3 sm:p-3.5 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-2.5 min-w-0 w-full">
+      <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/70 backdrop-blur-[2px] flex flex-col gap-2.5 min-w-0 w-full">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 min-w-0 truncate">
           <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
           <span className="truncate">{tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})</span>
@@ -49,7 +49,7 @@ export function ScoreSettlementSection({
         {/* Players Comparison & Score Inputs */}
         <div className="grid grid-cols-2 gap-2.5 min-w-0 w-full">
           {/* Player 1 Box */}
-          <div className="p-2.5 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+          <div className="p-2.5 rounded-xl border border-border/60 bg-background/50 flex flex-col gap-1.5 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between min-w-0 gap-1">
               <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                 Player 1
@@ -72,7 +72,7 @@ export function ScoreSettlementSection({
                 max={legsToWin}
                 value={p1Legs}
                 onChange={(e) => handleSetP1Legs(parseInt(e.target.value, 10) || 0)}
-                className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border bg-background text-base font-mono font-bold text-center shrink-0"
+                className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border/70 bg-background text-base font-mono font-bold text-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 {scoreOptions.map((num) => (
@@ -82,7 +82,7 @@ export function ScoreSettlementSection({
                     size="sm"
                     variant={p1Legs === num ? 'default' : 'outline'}
                     onClick={() => handleSetP1Legs(num)}
-                    className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 ${
+                    className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 enabled:active:scale-[0.96] ${
                       p1Legs === num ? 'bg-primary text-primary-foreground shadow-xs' : ''
                     }`}
                   >
@@ -94,7 +94,7 @@ export function ScoreSettlementSection({
           </div>
 
           {/* Player 2 Box */}
-          <div className="p-2.5 sm:p-3 rounded-xl border border-border/60 bg-background/80 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+          <div className="p-2.5 sm:p-3 rounded-xl border border-border/60 bg-background/50 flex flex-col gap-1.5 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between min-w-0 gap-1">
               <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                 Player 2
@@ -117,7 +117,7 @@ export function ScoreSettlementSection({
                 max={legsToWin}
                 value={p2Legs}
                 onChange={(e) => handleSetP2Legs(parseInt(e.target.value, 10) || 0)}
-                className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border bg-background text-base font-mono font-bold text-center shrink-0"
+                className="w-12 h-9 sm:h-10 px-1.5 py-0.5 rounded-xl border border-border/70 bg-background text-base font-mono font-bold text-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                 {scoreOptions.map((num) => (
@@ -127,7 +127,7 @@ export function ScoreSettlementSection({
                     size="sm"
                     variant={p2Legs === num ? 'default' : 'outline'}
                     onClick={() => handleSetP2Legs(num)}
-                    className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 ${
+                    className={`h-8 w-8 sm:h-9 sm:w-9 p-0 text-xs sm:text-sm font-mono font-bold rounded-lg shrink-0 enabled:active:scale-[0.96] ${
                       p2Legs === num ? 'bg-primary text-primary-foreground shadow-xs' : ''
                     }`}
                   >
@@ -150,7 +150,7 @@ export function ScoreSettlementSection({
               <button
                 type="button"
                 onClick={() => onSetWinner(match.player1_id)}
-                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
+                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden enabled:active:scale-[0.98] ${
                   winnerId === match.player1_id
                     ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                     : 'border-border/60 hover:bg-muted/40'
@@ -174,7 +174,7 @@ export function ScoreSettlementSection({
               <button
                 type="button"
                 onClick={() => onSetWinner(match.player2_id)}
-                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden ${
+                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden enabled:active:scale-[0.98] ${
                   winnerId === match.player2_id
                     ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                     : 'border-border/60 hover:bg-muted/40'
@@ -207,7 +207,7 @@ export function ScoreSettlementSection({
                 size="sm"
                 disabled={isSubmittingResult}
                 onClick={() => handleWalkover(match.player1_id!)}
-                className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate"
+                className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate enabled:active:scale-[0.96]"
               >
                 <span className="truncate">{tModal('player1Wins', { name: p1?.nickname || 'P1' })}</span>
               </Button>
@@ -219,7 +219,7 @@ export function ScoreSettlementSection({
                 size="sm"
                 disabled={isSubmittingResult}
                 onClick={() => handleWalkover(match.player2_id!)}
-                className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate"
+                className="h-7.5 sm:h-8 text-xs rounded-lg px-2.5 font-semibold text-destructive hover:bg-destructive/10 max-w-[150px] truncate enabled:active:scale-[0.96]"
               >
                 <span className="truncate">{tModal('player2Wins', { name: p2?.nickname || 'P2' })}</span>
               </Button>

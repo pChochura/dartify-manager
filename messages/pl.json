@@ -11,7 +11,8 @@
     "ready": "Moduł gotowy",
     "language": "Język",
     "english": "English",
-    "polish": "Polski"
+    "polish": "Polski",
+    "moreActions": "Więcej opcji"
   },
   "Nav": {
     "organizerConsole": "Panel Organizatora",
@@ -499,11 +500,12 @@
       "confirmResult": "Zatwierdź wynik i awansuj",
       "savingResult": "Zapisywanie wyniku...",
       "matchStatus": {
+        "calling": "Zapraszamy",
         "in_progress": "W grze",
         "pending": "Oczekuje",
         "completed": "Zakończony",
         "bye": "Wolny los",
-        "walkover": "Walkower",
+        "walkover": "Walkover",
         "cancelled": "Nie rozgrywa się"
       }
     },

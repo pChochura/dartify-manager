@@ -48,7 +48,7 @@ export function ManageMatchModal({
       <DialogContent className="sm:max-w-xl w-full max-h-[90vh] flex flex-col p-0 gap-0 overflow-hidden box-border rounded-3xl border border-border/80 shadow-2xl bg-card">
         <ManageMatchHeader tModal={tModal} match={match} isCompleted={isCompleted} />
 
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-3 min-w-0 stylized-scrollbar">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain flex-1 flex flex-col gap-3 min-w-0 stylized-scrollbar">
           {state.actionError && (
             <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2 min-w-0">
               <AlertCircle className="w-4 h-4 shrink-0" />

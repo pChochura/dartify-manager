@@ -116,7 +116,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   };
 
   return (
-    <Card className="border border-border/70 bg-card/50 backdrop-blur-sm overflow-hidden flex flex-col justify-between rounded-3xl shadow-sm">
+    <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] overflow-hidden flex flex-col justify-between rounded-3xl shadow-sm">
       <CardHeader className="p-6 pb-4 gap-1.5">
         <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
           <QrCode className="w-4 h-4" />
@@ -134,7 +134,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         {/* Crisp QR Code Container */}
         <div 
           ref={qrRef} 
-          className="p-4 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center transition-transform hover:scale-[1.02]"
+          className="p-4 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center"
         >
           <QRCodeSVG
             value={joinUrl}
@@ -149,7 +149,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         {/* Local Hub Network Status Badge */}
         {lanIp && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
             <span>Wi-Fi LAN: {lanIp}</span>
           </div>
         )}
@@ -164,7 +164,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
             variant="ghost"
             size="sm"
             onClick={handleCopy}
-            className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5"
+            className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
           >
             {copied ? (
               <>
@@ -191,7 +191,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
           variant="secondary"
           size="sm"
           onClick={handleDownloadPoster}
-          className="w-full sm:flex-1 rounded-xl text-xs font-semibold gap-1.5 h-9"
+          className="w-full sm:flex-1 rounded-xl text-xs font-semibold gap-1.5 h-9 enabled:active:scale-[0.96]"
         >
           <Download className="w-3.5 h-3.5" />
           <span>{t('downloadPng')}</span>
@@ -201,7 +201,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
           asChild
           variant="outline"
           size="sm"
-          className="w-full sm:w-auto rounded-xl text-xs gap-1.5 h-9 border-border/70"
+          className="w-full sm:w-auto rounded-xl text-xs gap-1.5 h-9 border-border/70 enabled:active:scale-[0.96]"
         >
           <a href={joinUrl} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-3.5 h-3.5 text-sky-400" />

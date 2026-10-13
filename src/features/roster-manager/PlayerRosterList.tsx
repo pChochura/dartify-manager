@@ -12,8 +12,10 @@ import {
   Trash2,
   UserX,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,6 +55,7 @@ export function PlayerRosterList({
   onMarkAbsent,
   onSelectPlayer,
 }: Props) {
+  const tCommon = useTranslations('Common');
   return (
     <>
       {localPlayers.length === 0 ? (
@@ -151,93 +154,114 @@ export function PlayerRosterList({
                   </div>
                 </div>
 
-                {/* Action buttons */}
-                <div className="flex items-center gap-1 shrink-0">
+                {/* Action buttons with >= 8px gap */}
+                <div className="flex items-center gap-2 shrink-0">
                   {/* Check-in toggle */}
                   {onToggleCheckIn && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={isUpdatingCheckIn}
-                      onClick={() => onToggleCheckIn(player.id)}
-                      title={
+                    <TooltipGuide
+                      content={
                         isConfirmed
                           ? t('checkIn.toggleRegistered') || 'Cofnij potwierdzenie obecności'
                           : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
                       }
-                      className={`w-8 h-8 rounded-xl transition-all ${
-                        isConfirmed
-                          ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                          : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
-                      }`}
                     >
-                      {isUpdatingCheckIn ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                      ) : (
-                        <CheckCircle2
-                          className={`w-4 h-4 ${isConfirmed ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
-                        />
-                      )}
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={isUpdatingCheckIn}
+                        onClick={() => onToggleCheckIn(player.id)}
+                        aria-label={
+                          isConfirmed
+                            ? t('checkIn.toggleRegistered') || 'Cofnij potwierdzenie obecności'
+                            : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
+                        }
+                        className={`w-8 h-8 rounded-xl transition-all enabled:active:scale-[0.96] ${
+                          isConfirmed
+                            ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
+                            : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        {isUpdatingCheckIn ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        ) : (
+                          <CheckCircle2
+                            className={`w-4 h-4 ${isConfirmed ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
+                          />
+                        )}
+                      </Button>
+                    </TooltipGuide>
                   )}
 
                   {/* Fee paid toggle */}
                   {onToggleFee && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      disabled={isUpdatingFee}
-                      onClick={() => onToggleFee(player.id)}
-                      title={
+                    <TooltipGuide
+                      content={
                         hasFeePaid
                           ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
                           : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
                       }
-                      className={`w-8 h-8 rounded-xl transition-all ${
-                        hasFeePaid
-                          ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                          : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
-                      }`}
                     >
-                      {isUpdatingFee ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                      ) : (
-                        <Banknote
-                          className={`w-4 h-4 ${hasFeePaid ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
-                        />
-                      )}
-                    </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={isUpdatingFee}
+                        onClick={() => onToggleFee(player.id)}
+                        aria-label={
+                          hasFeePaid
+                            ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
+                            : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
+                        }
+                        className={`w-8 h-8 rounded-xl transition-all enabled:active:scale-[0.96] ${
+                          hasFeePaid
+                            ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
+                            : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
+                        }`}
+                      >
+                        {isUpdatingFee ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        ) : (
+                          <Banknote
+                            className={`w-4 h-4 ${hasFeePaid ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
+                          />
+                        )}
+                      </Button>
+                    </TooltipGuide>
                   )}
 
                   {/* Player details modal trigger */}
                   {onSelectPlayer && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onSelectPlayer(player)}
-                      title={t('playerDetails.open') || 'Szczegóły zawodnika'}
-                      className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors"
-                    >
-                      <FileText className="w-4 h-4" />
-                    </Button>
+                    <TooltipGuide content={t('playerDetails.open') || 'Szczegóły zawodnika'}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onSelectPlayer(player)}
+                        aria-label={t('playerDetails.open') || 'Szczegóły zawodnika'}
+                        className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors enabled:active:scale-[0.96]"
+                      >
+                        <FileText className="w-4 h-4" />
+                      </Button>
+                    </TooltipGuide>
                   )}
 
                   {/* Dropdown for Absent / Remove */}
                   {isOpen && (
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors"
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
+                      <TooltipGuide content={tCommon('moreActions')}>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={tCommon('moreActions')}
+                            className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors enabled:active:scale-[0.96]"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipGuide>
                       <DropdownMenuContent align="end" className="w-48">
                         {onSelectPlayer && (
                           <DropdownMenuItem onClick={() => onSelectPlayer(player)}>

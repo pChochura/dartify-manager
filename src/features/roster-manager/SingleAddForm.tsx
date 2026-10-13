@@ -38,7 +38,7 @@ export function SingleAddForm({ t, nickname, onNicknameChange, isFull, maxPlayer
             }
             disabled={isFull || isAdding}
             maxLength={30}
-            className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 bg-background/60"
+            className="rounded-xl text-base sm:text-sm h-10 sm:h-11 bg-background/60"
           />
         </div>
 
@@ -46,7 +46,7 @@ export function SingleAddForm({ t, nickname, onNicknameChange, isFull, maxPlayer
           type="submit"
           size="sm"
           disabled={isFull || isAdding || nickname.trim().length < 2}
-          className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 px-4 sm:px-5 shrink-0 gap-2 shadow-xs font-semibold"
+          className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 px-4 sm:px-5 shrink-0 gap-2 shadow-xs font-semibold enabled:active:scale-[0.96]"
         >
           {isAdding ? (
             <>

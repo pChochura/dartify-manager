@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   Dialog,
   DialogContent,
@@ -127,7 +128,7 @@ export function TournamentStatusControls({
               asChild
               variant="outline"
               size="default"
-              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm"
+              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
             >
               <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
                 <Settings className="w-4 h-4 text-muted-foreground" />
@@ -141,9 +142,9 @@ export function TournamentStatusControls({
               onClick={lifecycle.openStartDialog}
               disabled={isStarting || !canStart}
               title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
-              className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm"
+              className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
             >
-              <Play className="w-4 h-4 fill-current" />
+              <Play className="w-4 h-4 fill-current translate-x-0.5" />
               <span>{t('startTournament')}</span>
             </Button>
           </>
@@ -156,7 +157,7 @@ export function TournamentStatusControls({
             variant="outline"
             size="default"
             onClick={lifecycle.openResetDialog}
-            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm"
+            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('cancelStartedTournament')}</span>
@@ -170,7 +171,7 @@ export function TournamentStatusControls({
             variant="outline"
             size="default"
             onClick={lifecycle.openResetDialog}
-            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm"
+            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]"
           >
             <RotateCcw className="w-4 h-4" />
             <span>{t('reopenSetup')}</span>
@@ -178,16 +179,18 @@ export function TournamentStatusControls({
         )}
 
         {/* Delete Tournament Action */}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={lifecycle.openDeleteDialog}
-          title={t('deleteTournament')}
-          className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-        >
-          <Trash2 className="w-4 h-4" />
-        </Button>
+        <TooltipGuide content={t('deleteTournament')}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={lifecycle.openDeleteDialog}
+            aria-label={t('deleteTournament')}
+            className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </TooltipGuide>
       </div>
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
@@ -195,7 +198,7 @@ export function TournamentStatusControls({
         <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
           <DialogHeader className="min-w-0">
             <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary min-w-0">
-              <Play className="w-5 h-5 fill-current shrink-0" />
+              <Play className="w-5 h-5 fill-current shrink-0 translate-x-0.5" />
               <span className="truncate">{t('startDialog.title')}</span>
             </DialogTitle>
             <DialogDescription className="text-xs leading-relaxed mt-1 text-muted-foreground">
@@ -206,20 +209,20 @@ export function TournamentStatusControls({
           <div className="flex flex-col gap-3.5 py-2 min-w-0 w-full">
             {/* Metric overview */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center min-w-0 w-full">
-              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
                   <UserCheck className="size-3 text-emerald-400" />
                   {t('checkIn.confirmedPlayers') || 'Potwierdzeni'}
                 </span>
                 <span className="font-mono font-bold text-sm text-emerald-400">{confirmedCount}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.gridSize')}
                 </span>
                 <span className="font-mono font-bold text-sm text-primary">{bracketSize}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.byes')}
                 </span>
@@ -227,7 +230,7 @@ export function TournamentStatusControls({
                   {byes}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/60 border border-border/50 flex flex-col items-center">
+              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.r1Matches')}
                 </span>
@@ -333,7 +336,7 @@ export function TournamentStatusControls({
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4 fill-current" />
+                  <Play className="w-4 h-4 fill-current translate-x-0.5" />
                   <span>
                     {unconfirmedCount > 0
                       ? t('startDialog.startConfirmedOnly', { count: confirmedCount }) ||

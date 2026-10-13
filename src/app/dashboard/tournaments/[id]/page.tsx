@@ -176,7 +176,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             {/* Left Column: Config, Boards & Players Lobby (7 cols) */}
             <div className="lg:col-span-7 flex flex-col gap-8">
               {/* Tournament Parameters Card */}
-              <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
+              <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
                 <CardHeader className="p-6 pb-4">
                   <CardTitle className="text-base font-bold flex items-center gap-2">
                     <Target className="w-4 h-4 text-primary" />
@@ -276,7 +276,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               </Card>
 
               {/* Venue Physical Boards */}
-              <Card className="border border-border/70 bg-card/50 backdrop-blur-sm rounded-3xl shadow-sm">
+              <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
                 <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="text-base font-bold">

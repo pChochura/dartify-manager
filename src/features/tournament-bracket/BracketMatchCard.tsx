@@ -31,7 +31,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
   return (
     <div
       onClick={() => isPlayable && onSelect(match)}
-      className={`rounded-2xl border transition-all duration-200 overflow-hidden relative ${
+      className={`rounded-2xl border transition-all duration-200 overflow-hidden relative backdrop-blur-[2px] ${
         isPlayable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
       } ${
         isCalling
@@ -39,12 +39,12 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
           : isInProgress
           ? 'border-emerald-500/50 bg-emerald-500/[0.04] shadow-sm'
           : isCompleted
-          ? 'border-border/80 bg-card/60'
+          ? 'border-border/80 bg-card/25'
           : isBye
           ? 'border-border/40 bg-muted/20 opacity-80'
           : isCancelled
           ? 'border-border/40 bg-muted/10 opacity-60'
-          : 'border-border/60 bg-card/40'
+          : 'border-border/60 bg-card/25'
       }`}
     >
       {/* Top Match Tag / Board Indicator */}
@@ -73,7 +73,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
           <span
             className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
               isCalling
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse'
+                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 motion-safe:animate-pulse'
                 : isInProgress
                 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
                 : isCompleted
@@ -84,7 +84,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
             }`}
           >
             {isCalling
-              ? 'Zapraszamy'
+              ? tBracket('matchStatus.calling')
               : isInProgress
               ? tBracket('matchStatus.in_progress')
               : isCompleted

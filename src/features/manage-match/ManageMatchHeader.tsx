@@ -22,7 +22,7 @@ export function ManageMatchHeader({ tModal, match, isCompleted }: { tModal: Tran
                 {tModal('completedMatchBadge')}
               </Badge>
             ) : match.status === 'calling' ? (
-              <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 animate-pulse">
+              <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 motion-safe:animate-pulse">
                 {tModal('callingMatchBadge')}
               </Badge>
             ) : null}
@@ -48,7 +48,7 @@ export function KeypadBanner({ tModal, matchId }: { tModal: Translator; matchId:
         <Button
           asChild
           size="sm"
-          className="h-9 sm:h-9.5 text-xs sm:text-sm rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3.5 sm:px-4 gap-1.5 shadow-xs"
+          className="h-9 sm:h-9.5 text-xs sm:text-sm rounded-xl font-bold bg-rose-600 hover:bg-rose-500 text-white shrink-0 px-3.5 sm:px-4 gap-1.5 shadow-xs enabled:active:scale-[0.96]"
         >
           <Link href={`/match/${matchId}`} target="_blank">
             <span>{tModal('launchKeypad')}</span>

@@ -11,7 +11,8 @@
     "ready": "Module Ready",
     "language": "Language",
     "english": "English",
-    "polish": "Polski"
+    "polish": "Polski",
+    "moreActions": "More actions"
   },
   "Nav": {
     "organizerConsole": "Organizer Console",
@@ -499,6 +500,7 @@
       "confirmResult": "Confirm & Advance Winner",
       "savingResult": "Saving result...",
       "matchStatus": {
+        "calling": "Calling",
         "in_progress": "In Progress",
         "pending": "Pending",
         "completed": "Completed",

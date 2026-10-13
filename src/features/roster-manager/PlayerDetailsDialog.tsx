@@ -128,7 +128,7 @@ export function PlayerDetailsDialog({
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
                 required
-                className="h-9 text-xs sm:text-sm font-semibold"
+                className="h-10 text-base sm:text-sm font-semibold rounded-xl bg-background/50 border-border/70"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -246,7 +246,7 @@ export function PlayerDetailsDialog({
                         <select
                           value={String(val)}
                           onChange={(e) => handleFieldChange(field.id, e.target.value)}
-                          className="h-9 px-3 rounded-xl border border-border/70 bg-background text-xs"
+                          className="h-10 px-3 rounded-xl border border-border/70 bg-background text-base sm:text-sm"
                         >
                           <option value="">-- {field.placeholder || t('selectOption') || 'Wybierz'} --</option>
                           {field.options?.map((opt) => (
@@ -256,7 +256,7 @@ export function PlayerDetailsDialog({
                           ))}
                         </select>
                       ) : field.type === 'checkbox' ? (
-                        <label className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/70 bg-background text-xs cursor-pointer hover:border-border transition-colors">
+                        <label className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/70 bg-background text-sm cursor-pointer hover:border-border transition-colors">
                           <Checkbox
                             checked={Boolean(val)}
                             onCheckedChange={(checked) => handleFieldChange(field.id, Boolean(checked))}
@@ -274,7 +274,7 @@ export function PlayerDetailsDialog({
                             )
                           }
                           placeholder={field.placeholder}
-                          className="h-9 text-xs"
+                          className="h-10 text-base sm:text-sm rounded-xl bg-background/50 border-border/70"
                         />
                       )}
                     </div>
@@ -321,7 +321,7 @@ export function PlayerDetailsDialog({
               type="submit"
               size="sm"
               disabled={isSaving || !nickname.trim()}
-              className="h-9 sm:h-10 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs"
+              className="h-9 sm:h-10 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
             >
               {isSaving ? (
                 <>
