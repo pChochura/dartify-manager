@@ -1,0 +1,59 @@
+# Dartify Engineering & Design Guardrails
+
+These guidelines are strictly enforced for all code modifications in Dartify. Refer to `Design.md` and `docs/ARCHITECTURE.md` as primary sources of truth.
+
+---
+
+## 1. Architectural Layer Boundaries
+
+Dartify strictly follows an inward-pointing layered architecture:
+
+- **Domain (`src/domain/`)**:
+  - Pure TypeScript business rules, calculations, and data models.
+  - ZERO imports from React, Next.js, `@supabase`, or `@/infrastructure`.
+  - Language-agnostic: Never hardcode localized strings in domain functions. Return semantic keys (e.g. `roundTitleKey: 'final'`, `letter: 'A'`) and let the UI handle translation.
+- **Application (`src/application/`)**:
+  - Use cases and ports. Coordinates domain logic and returns typed `Result` objects.
+  - Zero JSX or visual UI dependencies.
+- **Infrastructure (`src/infrastructure/`)**:
+  - Supabase client, repository implementations, DB queries, and external APIs.
+  - NEVER import infrastructure directly into UI components or feature hooks.
+- **Features (`src/features/`) & Shared UI (`src/components/`)**:
+  - Feature UI encapsulates workflow screens and components.
+  - Interacts with data strictly via server actions, use cases, or custom hooks.
+  - Dependencies must point inward only.
+
+---
+
+## 2. Localization & Content (i18n)
+
+- **100% Translation Parity**: Always maintain identical keys in `messages/en.json` and `messages/pl.json`. When adding a key, add both versions immediately.
+- **Zero Hardcoded Strings**: All user-visible text, tooltips, validation messages, and button labels must use `next-intl` (`t('key')`).
+- **Parameter Interpolation**: Always verify placeholder syntax in message strings (e.g. `{name}`, `{number}`) and ensure parameters are passed correctly in the calling component.
+- **Separation of Tokens**: Keep database/domain tokens (e.g. status keys, game modes) distinct from their localized display labels.
+
+---
+
+## 3. Design System & Styling (Dark-First)
+
+- **Semantic Tokens Only**: Dartify uses dark-first Tailwind semantic tokens (`bg-background`, `text-foreground`, `border-border/40`, `bg-muted/20`, `text-muted-foreground`, `bg-primary`, `text-destructive`). Never use arbitrary one-off hex colors.
+- **Custom Round Checkboxes**: All checkboxes must use the rounded circular style (`rounded-full`) matching the design system, rather than standard square browser checkboxes.
+- **Responsive Layout & Spacing**:
+  - Design mobile-first for player join and scoring views.
+  - Ensure dialogs, inputs, and cards have proper gutters and padding without horizontal clipping.
+  - Use mono font (`font-mono`) for scores, PINs, and numeric metrics.
+
+---
+
+## 4. Realtime Channels & Page Lifecycle
+
+- When performing major lifecycle transitions (e.g. starting a tournament, reopening a completed tournament), ensure WebSocket/Realtime subscriptions are cleanly torn down and re-initialized (e.g., via `window.location.reload()`) to prevent stale channel collisions and dangling memory listeners.
+
+---
+
+## 5. Mandatory Verification Checklist
+
+Before finishing any feature or bugfix, the following verification suite MUST pass:
+1. `npm test` — all Vitest unit and integration tests pass.
+2. `npm run typecheck` — TypeScript compiler (`tsc --noEmit`) passes with 0 errors.
+3. `npm run build` — Next.js production build compiles successfully.
