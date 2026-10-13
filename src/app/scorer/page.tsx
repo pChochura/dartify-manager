@@ -48,7 +48,7 @@ export default async function ScorerHubPage() {
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold flex items-center gap-2">
-              <Swords className="w-4 h-4 text-rose-400" />
+              <Swords className="w-4 h-4 text-primary" />
               <span>{t('scorerHubSectionTitle')}</span>
             </h3>
           </div>
@@ -103,7 +103,7 @@ export default async function ScorerHubPage() {
                   >
                     <div className="flex flex-col gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                        <Target className="w-3.5 h-3.5 text-rose-400" />
+                        <Target className="w-3.5 h-3.5 text-primary" />
                         <span>{t('scorerHubActiveBoardsLabel')}</span>
                       </span>
 
@@ -122,10 +122,10 @@ export default async function ScorerHubPage() {
                               <Link
                                 key={am.id}
                                 href={`/match/${am.id}`}
-                                className="p-3 sm:p-3.5 rounded-2xl border border-rose-500/30 bg-rose-500/5 hover:bg-rose-500/15 hover:border-rose-500 transition-all flex items-center justify-between gap-3 group/match"
+                                className="p-3 sm:p-3.5 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all flex items-center justify-between gap-3 group/match"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">
+                                  <div className="w-8 h-8 rounded-xl bg-primary/15 text-primary font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">
                                     #{b ? b.board_number : '?'}
                                   </div>
                                   <div className="flex flex-col min-w-0">
@@ -144,7 +144,7 @@ export default async function ScorerHubPage() {
                                   </div>
                                 </div>
 
-                                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-400 shrink-0 group-hover/match:translate-x-0.5 transition-transform">
+                                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary shrink-0 group-hover/match:translate-x-0.5 transition-transform">
                                   <span>{t('scorerHubScoreBtn')}</span>
                                   <ArrowRight className="w-4 h-4" />
                                 </div>

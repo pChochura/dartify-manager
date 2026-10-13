@@ -1,3 +1,9 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Badge } from '@/components/ui/badge';
+import { TooltipGuide } from '@/components/ui/tooltip';
+
 interface PlayerScoreCardProps {
   name: string;
   score: number;
@@ -7,21 +13,52 @@ interface PlayerScoreCardProps {
   checkout: string | null;
 }
 
-export function PlayerScoreCard({ name, score, legsWon, legsToWin, isActive, checkout }: PlayerScoreCardProps) {
+export function PlayerScoreCard({
+  name,
+  score,
+  legsWon,
+  legsToWin,
+  isActive,
+  checkout,
+}: PlayerScoreCardProps) {
+  const t = useTranslations('MatchScorer');
+
   return (
     <div
-      className={`rounded-2xl p-3 sm:p-4 flex flex-col justify-between transition-colors border ${
-        isActive ? 'border-primary/80 bg-primary/5 shadow-sm' : 'border-border/60 bg-card/40 opacity-70'
+      className={`rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition-all border min-w-0 ${
+        isActive
+          ? 'border-primary/70 bg-primary/10 shadow-xs'
+          : 'border-border/50 bg-card/25'
       }`}
     >
-      <div className="flex items-center justify-between gap-1.5">
-        <span className="font-bold text-xs sm:text-sm truncate">{name}</span>
-        <span className={`w-2 h-2 shrink-0 ${isActive ? 'rounded-full bg-primary' : ''}`} />
+      <div className="flex items-center justify-between gap-1.5 min-w-0">
+        <TooltipGuide content={name} side="top">
+          <span className="font-bold text-xs sm:text-sm truncate min-w-0 text-foreground">
+            {name}
+          </span>
+        </TooltipGuide>
+
+        {isActive ? (
+          <Badge
+            variant="outline"
+            className="border-primary/40 bg-primary/20 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-md gap-1 shrink-0"
+          >
+            <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
+            <span>{t('throwing')}</span>
+          </Badge>
+        ) : (
+          <Badge
+            variant="outline"
+            className="border-border/40 bg-muted/20 text-muted-foreground text-[10px] font-medium px-1.5 py-0.5 rounded-md shrink-0"
+          >
+            <span>{t('waiting')}</span>
+          </Badge>
+        )}
       </div>
 
       <div className="py-2.5 sm:py-3.5 text-center">
         <div
-          className={`font-mono font-black text-4xl sm:text-5xl tracking-tight ${
+          className={`font-mono font-black text-4xl sm:text-5xl md:text-6xl tracking-tight ${
             isActive ? 'text-foreground' : 'text-muted-foreground/80'
           }`}
         >
@@ -29,12 +66,16 @@ export function PlayerScoreCard({ name, score, legsWon, legsToWin, isActive, che
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-1 pt-1.5 border-t border-border/40 text-xs">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-1 pt-2 border-t border-border/30 text-xs">
+        <div className="flex items-center gap-1.5">
           {Array.from({ length: legsToWin }).map((_, idx) => (
             <span
               key={idx}
-              className={`w-2 h-2 rounded-full ${idx < legsWon ? 'bg-primary' : 'bg-muted-foreground/20'}`}
+              className={`size-2 sm:size-2.5 rounded-full transition-colors ${
+                idx < legsWon
+                  ? 'bg-primary'
+                  : 'bg-muted/30 border border-border/50'
+              }`}
             />
           ))}
         </div>
@@ -42,11 +83,11 @@ export function PlayerScoreCard({ name, score, legsWon, legsToWin, isActive, che
         {/* Fixed-height slot keeps the card height stable when no checkout exists */}
         <div className="h-5 flex items-center justify-end">
           {checkout ? (
-            <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/30 text-primary font-mono text-[10px] sm:text-xs font-bold">
               {checkout}
             </span>
           ) : (
-            <span className="text-[10px] text-muted-foreground/40 font-mono">-</span>
+            <span className="text-[10px] text-muted-foreground/30 font-mono">-</span>
           )}
         </div>
       </div>
