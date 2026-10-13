@@ -41,7 +41,7 @@ export function PlayerJoinClient({ tournament, players, currentUser }: PlayerJoi
         <LanguageSwitcher />
       </AppHeader>
 
-      <PageContainer width="max-w-xl" className="gap-6 py-6 sm:py-10">
+      <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-10">
         {lobby.storedPlayer ? (
           <JoinedLobbyView
             t={t}
@@ -58,6 +58,7 @@ export function PlayerJoinClient({ tournament, players, currentUser }: PlayerJoi
         ) : (
           <RegistrationView
             t={t}
+            tTourn={tTourn}
             tournament={tournament}
             players={players}
             modeLabel={modeLabel}
