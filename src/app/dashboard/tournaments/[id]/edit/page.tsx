@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
-import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { EditTournamentClient } from './EditTournamentClient';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { ArrowLeft, Lock } from 'lucide-react';
@@ -55,24 +54,24 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
       {/* Main Content */}
       <PageContainer>
         {!isEditable ? (
-          <Card className="border border-border/70 bg-card/60 backdrop-blur-sm p-8 text-center flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive">
+          <div className="border border-border/50 bg-card/25 backdrop-blur-[2px] rounded-2xl p-8 text-center flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive shadow-xs">
               <Lock className="w-6 h-6" />
             </div>
-            <div className="flex flex-col gap-1 max-w-md">
-              <CardTitle className="text-xl font-bold">
+            <div className="flex flex-col gap-1.5 max-w-md">
+              <h2 className="text-xl font-bold tracking-tight text-foreground">
                 {t('editLockedTitle')}
-              </CardTitle>
-              <CardDescription className="text-sm">
+              </h2>
+              <p className="text-sm text-muted-foreground">
                 {t('editLockedDesc')}
-              </CardDescription>
+              </p>
             </div>
-            <Button asChild variant="outline" size="sm" className="rounded-xl mt-2">
+            <Button asChild variant="outline" size="sm" className="rounded-xl mt-2 font-semibold enabled:active:scale-[0.97]">
               <Link href={`/dashboard/tournaments/${tournament.id}`}>
                 {tCommon('back')}
               </Link>
             </Button>
-          </Card>
+          </div>
         ) : (
           <EditTournamentClient tournament={tournament} />
         )}

@@ -8,7 +8,6 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
@@ -131,23 +130,23 @@ export default function NewTournamentPage() {
 
       {/* Main Content */}
       <PageContainer>
-        <Card className="border-border/70 bg-card">
-          <CardHeader className="gap-4 p-6 pb-4 sm:p-8 sm:pb-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-              <Trophy className="w-6 h-6" />
+        <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-sm overflow-hidden">
+          <div className="flex flex-col gap-4 p-5 pb-4 sm:p-7 sm:pb-5 border-b border-border/40">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+              <Trophy className="w-5 h-5" />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <div className="flex flex-col gap-1">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
                 {t('createNewTitle')}
-              </CardTitle>
-              <CardDescription className="text-sm">
+              </h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 {t('createNewSubtitle')}
-              </CardDescription>
+              </p>
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent className="p-6 pt-2 sm:p-8 sm:pt-2">
+          <div className="p-5 pt-6 sm:p-7 sm:pt-6">
             {serverError ? <InlineNotice className="mb-6">{serverError}</InlineNotice> : null}
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-8">
@@ -162,13 +161,13 @@ export default function NewTournamentPage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('namePlaceholder')}
                   required
-                  className="h-12 text-base rounded-2xl bg-background/60"
+                  className="h-12 text-base rounded-2xl bg-background/50 border-border/60 focus-visible:border-primary"
                   autoFocus
                 />
               </div>
 
               {/* Quick Venue Presets */}
-              <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/20 p-4">
+              <div className="flex flex-col gap-3 rounded-2xl border border-border/50 bg-muted/15 p-4">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <Sparkles className="w-3.5 h-3.5 text-primary" />
                   <span>{t('quickPresets')}</span>
@@ -186,10 +185,10 @@ export default function NewTournamentPage() {
                         key={preset.label}
                         type="button"
                         onClick={() => handleApplyPreset(preset.p, preset.b)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all enabled:active:scale-[0.96] ${
                           isActive
                             ? 'border-primary bg-primary/15 text-primary shadow-xs'
-                            : 'border-border/70 bg-card/60 text-muted-foreground hover:text-foreground hover:border-border'
+                            : 'border-border/60 bg-card/60 text-muted-foreground hover:text-foreground hover:border-border'
                         }`}
                       >
                         {preset.label}
@@ -243,12 +242,12 @@ export default function NewTournamentPage() {
               />
 
               {/* Submit Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border/50">
+              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border/40">
                 <Button
                   asChild
                   variant="outline"
                   size="lg"
-                  className="w-full sm:w-auto rounded-xl px-6"
+                  className="w-full sm:w-auto rounded-xl px-6 font-semibold enabled:active:scale-[0.97]"
                 >
                   <Link href="/dashboard">
                     {tCommon('cancel')}
@@ -259,7 +258,7 @@ export default function NewTournamentPage() {
                   type="submit"
                   size="lg"
                   disabled={submitting}
-                  className="w-full sm:w-auto rounded-xl px-8 font-semibold shadow-md shadow-primary/20 gap-2"
+                  className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
                 >
                   {submitting ? (
                     <>
@@ -275,8 +274,8 @@ export default function NewTournamentPage() {
                 </Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </PageContainer>
     </AppFrame>
   );

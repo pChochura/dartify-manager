@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   REGISTRATION_FIELD_PRESETS,
   type RegistrationFieldDefinition,
@@ -168,9 +169,9 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
       </div>
 
       {/* Configured Fields List */}
-      <div className="flex flex-col gap-3 mt-1">
+      <div className="flex flex-col gap-3.5 mt-1">
         {fields.length === 0 ? (
-          <div className="p-6 border border-dashed border-border/60 rounded-2xl bg-card/20 text-center flex flex-col items-center justify-center gap-2">
+          <div className="p-6 border border-dashed border-border/50 rounded-2xl bg-card/15 text-center flex flex-col items-center justify-center gap-2">
             <Users className="size-7 text-muted-foreground/40" />
             <p className="text-xs text-muted-foreground max-w-sm">
               {tr(
@@ -184,13 +185,13 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
           fields.map((field, index) => (
             <div
               key={field.id}
-              className="p-4 sm:p-5 rounded-2xl border border-border/70 bg-card/40 hover:border-border transition-all flex flex-col gap-4 shadow-sm"
+              className="p-4 sm:p-5 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] hover:border-border/80 transition-all flex flex-col gap-4 shadow-xs"
             >
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
                 {/* Field Label Input */}
                 <div className="sm:col-span-6 flex flex-col gap-1.5">
-                  <Label className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
-                    <Text className="size-3.5 text-muted-foreground" />
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Text className="size-3 text-muted-foreground" />
                     <span>{tr('registrationFields.labelTitle', 'Nazwa pola', 'Field Label')}</span>
                   </Label>
                   <Input
@@ -201,13 +202,13 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                       'Nazwa pola (np. Klub lub Rozmiar koszulki)',
                       'Field label (e.g. Club or T-shirt size)'
                     )}
-                    className="h-10 text-sm rounded-xl bg-background/60 border-input"
+                    className="h-10 text-base sm:text-sm rounded-xl bg-background/50 border-border/60 focus-visible:border-primary"
                   />
                 </div>
 
                 {/* Field Type Select */}
                 <div className="sm:col-span-5 flex flex-col gap-1.5">
-                  <Label className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     {TYPE_ICONS[field.type]}
                     <span>{tr('registrationFields.typeTitle', 'Typ danych', 'Data Type')}</span>
                   </Label>
@@ -216,7 +217,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                     onChange={(e) =>
                       updateField(index, { type: e.target.value as RegistrationFieldType })
                     }
-                    className="flex h-10 w-full rounded-xl border border-input bg-background/60 px-3 py-1.5 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
+                    className="flex h-10 w-full rounded-xl border border-border/60 bg-background/50 px-3 py-1.5 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
                   >
                     <option value="text">{tr('registrationFields.types.text', 'Tekst', 'Text')}</option>
                     <option value="number">{tr('registrationFields.types.number', 'Liczba', 'Number')}</option>
@@ -230,21 +231,23 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
 
                 {/* Delete Button */}
                 <div className="sm:col-span-1 flex items-center justify-end pb-0.5">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => removeField(index)}
-                    title={tr('registrationFields.removeField', 'Usuń pole', 'Remove field')}
-                    className="h-9 w-9 rounded-xl text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 shrink-0"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
+                  <TooltipGuide content={tr('registrationFields.removeField', 'Usuń pole', 'Remove field')}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeField(index)}
+                      aria-label={tr('registrationFields.removeField', 'Usuń pole', 'Remove field')}
+                      className="size-9 rounded-xl text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 shrink-0"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </TooltipGuide>
                 </div>
               </div>
 
               {/* Supporting Options row (Required toggle, Placeholder) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/50 text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/40 text-xs">
                 {/* Required toggle */}
                 <label className="flex items-center gap-2.5 cursor-pointer select-none py-1">
                   <Checkbox
@@ -273,7 +276,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                         'Tekst podpowiedzi (opcjonalny)...',
                         'Placeholder hint (optional)...'
                       )}
-                      className="h-9 text-xs rounded-xl bg-background/50 w-full"
+                      className="h-9 text-base sm:text-xs rounded-xl bg-background/50 border-border/60 w-full"
                     />
                   </div>
                 )}
@@ -281,7 +284,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
 
               {/* Comma-separated options for select */}
               {field.type === 'select' && (
-                <div className="flex flex-col gap-1.5 pt-3 border-t border-border/50">
+                <div className="flex flex-col gap-1.5 pt-3 border-t border-border/40">
                   <Label className="text-xs text-muted-foreground font-medium">
                     {tr(
                       'registrationFields.selectOptionsHelp',
@@ -304,7 +307,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                       'np. S, M, L, XL, 2XL',
                       'e.g. S, M, L, XL, 2XL'
                     )}
-                    className="h-9 text-xs font-mono rounded-xl bg-background/50"
+                    className="h-9 text-base sm:text-xs font-mono rounded-xl bg-background/50 border-border/60"
                   />
                 </div>
               )}
@@ -318,7 +321,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
           variant="outline"
           size="sm"
           onClick={addCustomField}
-          className="rounded-xl gap-2 text-xs font-medium h-10 px-4 self-start border-dashed border-border/80 hover:border-primary/60 hover:bg-primary/5 mt-3 transition-colors"
+          className="rounded-xl gap-2 text-xs font-semibold h-10 px-4 self-start border-dashed border-border/70 hover:border-primary/60 hover:bg-primary/5 mt-2 transition-all enabled:active:scale-[0.97]"
         >
           <Plus className="size-4 text-primary" />
           <span>{tr('registrationFields.addCustomField', 'Dodaj własne pole', 'Add custom field')}</span>

@@ -113,7 +113,7 @@ export function CloneTournamentDialog({
               required
               maxLength={60}
               disabled={isCloning}
-              className="h-11 rounded-xl bg-background/60 text-sm"
+              className="h-11 rounded-xl bg-background/60 text-base sm:text-sm"
               autoFocus
             />
           </div>

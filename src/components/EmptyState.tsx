@@ -15,9 +15,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <section className={cn("flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card/30 px-5 py-10 text-center sm:px-8", className)}>
+    <section className={cn("flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border/60 bg-card/20 backdrop-blur-xs px-5 py-10 text-center sm:px-8", className)}>
       {icon ? (
-        <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground">
+        <div className="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/30 text-muted-foreground shadow-xs">
           {icon}
         </div>
       ) : null}

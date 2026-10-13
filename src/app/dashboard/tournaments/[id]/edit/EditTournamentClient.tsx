@@ -7,7 +7,6 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -142,23 +141,23 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   };
 
   return (
-    <Card className="border-border/70 bg-card">
-      <CardHeader className="gap-4 p-6 pb-4 sm:p-8 sm:pb-4">
-        <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-          <Settings className="w-6 h-6" />
+    <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-sm overflow-hidden">
+      <div className="flex flex-col gap-4 p-5 pb-4 sm:p-7 sm:pb-5 border-b border-border/40">
+        <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
+          <Settings className="w-5 h-5" />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
             {t('editTitle')}
-          </CardTitle>
-          <CardDescription className="text-sm">
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground">
             {t('editSubtitle')}
-          </CardDescription>
+          </p>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent className="p-6 pt-2 sm:p-8 sm:pt-2">
+      <div className="p-5 pt-6 sm:p-7 sm:pt-6">
         {serverError ? <InlineNotice className="mb-6">{serverError}</InlineNotice> : null}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
@@ -173,7 +172,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
               onChange={(e) => setName(e.target.value)}
               placeholder={t('namePlaceholder')}
               required
-              className="h-12 text-base rounded-2xl bg-background/60"
+              className="h-12 text-base rounded-2xl bg-background/50 border-border/60 focus-visible:border-primary"
               autoFocus
             />
           </div>
@@ -221,13 +220,13 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
           />
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-border/40">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={() => setShowDeleteDialog(true)}
-              className="text-xs text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl w-full sm:w-auto"
+              className="text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl w-full sm:w-auto enabled:active:scale-[0.97]"
             >
               <Trash2 className="w-4 h-4" />
               <span>{t('deleteTournament')}</span>
@@ -238,7 +237,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 asChild
                 variant="outline"
                 size="lg"
-                className="flex-1 sm:flex-none rounded-xl px-6"
+                className="flex-1 sm:flex-none rounded-xl px-6 font-semibold enabled:active:scale-[0.97]"
               >
                 <Link href={`/dashboard/tournaments/${tournament.id}`}>
                   {tCommon('cancel')}
@@ -249,7 +248,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 type="submit"
                 size="lg"
                 disabled={submitting}
-                className="flex-1 sm:flex-none rounded-xl px-8 font-semibold shadow-md shadow-primary/20 gap-2"
+                className="flex-1 sm:flex-none rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
               >
                 {submitting ? (
                   <>
@@ -287,7 +286,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 size="sm"
                 disabled={isDeleting}
                 onClick={() => setShowDeleteDialog(false)}
-                className="rounded-xl text-xs"
+                className="rounded-xl text-xs font-semibold"
               >
                 {tCommon('cancel')}
               </Button>
@@ -297,7 +296,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 size="sm"
                 disabled={isDeleting}
                 onClick={handleDelete}
-                className="rounded-xl text-xs gap-1.5"
+                className="rounded-xl text-xs font-bold gap-1.5 shadow-xs enabled:active:scale-[0.97]"
               >
                 {isDeleting ? (
                   <>
@@ -314,7 +313,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

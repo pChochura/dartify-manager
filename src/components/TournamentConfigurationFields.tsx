@@ -58,8 +58,9 @@ export function TournamentConfigurationFields({
   t,
 }: TournamentConfigurationFieldsProps) {
   const fieldClassName = "flex flex-col gap-2";
-  const labelClassName = "flex items-center gap-1.5 text-sm font-semibold";
-  const selectClassName = "flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0";
+  const labelClassName = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground";
+  const selectClassName = "flex h-11 w-full rounded-xl border border-border/60 bg-background/50 px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
+  const inputClassName = "h-11 rounded-xl bg-background/50 border-border/60 text-base sm:text-sm font-mono focus-visible:border-primary";
 
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
 
@@ -67,8 +68,8 @@ export function TournamentConfigurationFields({
     <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-game-mode`} className={labelClassName}>
-          <Target className="size-4 text-primary" />
-          {t('gameModeLabel')}
+          <Target className="size-3.5 text-primary" />
+          <span>{t('gameModeLabel')}</span>
         </Label>
         <select
           id={`${idPrefix}-game-mode`}
@@ -93,8 +94,8 @@ export function TournamentConfigurationFields({
         </select>
 
         {isCustomMode && (
-          <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/20 p-3">
-            <Label htmlFor={`${idPrefix}-custom-game-mode`} className="text-xs font-semibold">
+          <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border/50 bg-muted/15 p-3">
+            <Label htmlFor={`${idPrefix}-custom-game-mode`} className="text-xs font-semibold text-foreground">
               {t('customScoreLabel')}
             </Label>
             <div className="flex items-center gap-2">
@@ -107,7 +108,7 @@ export function TournamentConfigurationFields({
                 value={gameMode}
                 onChange={(e) => setGameMode(e.target.value)}
                 placeholder={t('customScorePlaceholder')}
-                className="font-mono"
+                className={inputClassName}
               />
               <span className="text-xs font-semibold text-muted-foreground uppercase">{t('pts')}</span>
             </div>
@@ -118,10 +119,10 @@ export function TournamentConfigurationFields({
                   key={preset}
                   type="button"
                   onClick={() => setGameMode(String(preset))}
-                  className={`rounded-md px-2 py-0.5 text-xs font-mono transition-colors ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-mono transition-all enabled:active:scale-[0.96] ${
                     gameMode === String(preset)
-                      ? 'bg-primary text-primary-foreground font-bold'
-                      : 'bg-muted hover:bg-muted/80 text-foreground'
+                      ? 'bg-primary text-primary-foreground font-bold shadow-xs'
+                      : 'bg-muted/40 hover:bg-muted/70 text-foreground border border-border/40'
                   }`}
                 >
                   {preset}
@@ -136,8 +137,8 @@ export function TournamentConfigurationFields({
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-bracket-type`} className={labelClassName}>
-          <Layers className="size-4 text-primary" />
-          {t('bracketTypeLabel')}
+          <Layers className="size-3.5 text-primary" />
+          <span>{t('bracketTypeLabel')}</span>
         </Label>
         <select
           id={`${idPrefix}-bracket-type`}
@@ -156,8 +157,8 @@ export function TournamentConfigurationFields({
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-boards-count`} className={labelClassName}>
-          <Flame className="size-4 text-muted-foreground" />
-          {t('boardsCountLabel')}
+          <Flame className="size-3.5 text-muted-foreground" />
+          <span>{t('boardsCountLabel')}</span>
         </Label>
         <Input
           id={`${idPrefix}-boards-count`}
@@ -167,14 +168,15 @@ export function TournamentConfigurationFields({
           max="16"
           value={boardsCount}
           onChange={(event) => setBoardsCount(parseInt(event.target.value, 10) || 1)}
+          className={inputClassName}
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('boardsCountDesc')}</span>
       </div>
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-max-players`} className={labelClassName}>
-          <Users className="size-4 text-muted-foreground" />
-          {t('maxPlayersLabel')}
+          <Users className="size-3.5 text-muted-foreground" />
+          <span>{t('maxPlayersLabel')}</span>
         </Label>
         <Input
           id={`${idPrefix}-max-players`}
@@ -184,13 +186,15 @@ export function TournamentConfigurationFields({
           max="128"
           value={maxPlayers}
           onChange={(event) => setMaxPlayers(parseInt(event.target.value, 10) || 2)}
+          className={inputClassName}
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('maxPlayersDesc')}</span>
       </div>
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-legs-to-win`} className={labelClassName}>
-          {t('legsToWinLabel')}
+          <Target className="size-3.5 text-muted-foreground" />
+          <span>{t('legsToWinLabel')}</span>
         </Label>
         <Input
           id={`${idPrefix}-legs-to-win`}
@@ -200,14 +204,15 @@ export function TournamentConfigurationFields({
           max="10"
           value={legsToWin}
           onChange={(event) => setLegsToWin(parseInt(event.target.value, 10) || 1)}
+          className={inputClassName}
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('legsToWinDesc')}</span>
       </div>
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-visibility`} className={labelClassName}>
-          {isPrivate ? <Lock className="size-4 text-amber-400" /> : <Globe className="size-4 text-emerald-400" />}
-          {t('visibilityLabel')}
+          {isPrivate ? <Lock className="size-3.5 text-amber-400" /> : <Globe className="size-3.5 text-emerald-400" />}
+          <span>{t('visibilityLabel')}</span>
         </Label>
         <select
           id={`${idPrefix}-visibility`}
@@ -226,8 +231,8 @@ export function TournamentConfigurationFields({
 
       <div className={fieldClassName}>
         <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
-          <KeyRound className="size-4 text-muted-foreground" />
-          {t('passwordLabel')}
+          <KeyRound className="size-3.5 text-muted-foreground" />
+          <span>{t('passwordLabel')}</span>
         </Label>
         <Input
           id={`${idPrefix}-password`}
@@ -237,7 +242,7 @@ export function TournamentConfigurationFields({
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder={t('passwordPlaceholder')}
-          className="font-mono"
+          className={inputClassName}
         />
         <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
       </div>
@@ -245,8 +250,8 @@ export function TournamentConfigurationFields({
       {setHasGroupReferees && (
         <div className={fieldClassName}>
           <Label htmlFor={`${idPrefix}-group-referees`} className={labelClassName}>
-            <Scale className="size-4 text-primary" />
-            {t('groupRefereesLabel')}
+            <Scale className="size-3.5 text-primary" />
+            <span>{t('groupRefereesLabel')}</span>
           </Label>
           <select
             id={`${idPrefix}-group-referees`}
