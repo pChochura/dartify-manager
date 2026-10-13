@@ -9,6 +9,7 @@ import {
 } from '@/app/match/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import {
   calculateMatchLiveStats,
   type PlayerLiveStats,
@@ -122,7 +123,20 @@ export function useMatchScorer({
           });
         }
       },
-      onThrowInserted: (newThrow) => setThrows((prev) => [newThrow, ...prev.filter((th) => th.id !== newThrow.id)]),
+      onThrowInserted: (newThrow) =>
+        setThrows((prev) => [
+          newThrow,
+          ...prev.filter(
+            (th) =>
+              th.id !== newThrow.id &&
+              !(
+                th.id.startsWith('temp-') &&
+                th.player_id === newThrow.player_id &&
+                th.leg_number === newThrow.leg_number &&
+                th.round_number === newThrow.round_number
+              )
+          ),
+        ]),
       onThrowDeleted: (id) => setThrows((prev) => prev.filter((th) => th.id !== id)),
     });
   }, [match.id, player1, player2]);
@@ -189,59 +203,85 @@ export function useMatchScorer({
 
     const targetPlayerId = activePlayerId!;
     const scoreVal = enteredNum;
+    const previousMatch = match;
+    const previousThrows = throws;
+    const previousInputScore = inputScore;
+
+    // Immediately clear input for instant tactile response
     setInputScore('');
 
-    // Optimistic immediate UI update
+    // Compute validation
     const validation = validateDartThrow(activeScore, scoreVal, false);
     const opponentId = isP1Active ? match.player2_id : match.player1_id;
 
+    // Compute round number for current leg
+    const currentLegThrows = throws.filter((th) => th.leg_number === match.current_leg);
+    const roundNumber = Math.floor(currentLegThrows.length / 2) + 1;
+
+    // Construct optimistic throw row
+    const tempThrowId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const optimisticThrow: ThrowRow = {
+      id: tempThrowId,
+      match_id: match.id,
+      player_id: targetPlayerId,
+      leg_number: match.current_leg,
+      round_number: roundNumber,
+      score_before: activeScore,
+      points_scored: validation.isBust ? 0 : scoreVal,
+      score_after: validation.isBust ? activeScore : validation.scoreAfter,
+      is_bust: validation.isBust,
+      created_at: new Date().toISOString(),
+    };
+
+    // Construct optimistic match row
+    let optimisticMatch: MatchRow = { ...match };
     if (validation.isValid) {
       if (validation.isBust) {
-        setMatch((prev) => ({
-          ...prev,
+        optimisticMatch = {
+          ...optimisticMatch,
           current_turn_player_id: opponentId,
-        }));
-      } else if (!validation.isWinningCheckout) {
-        setMatch((prev) => ({
-          ...prev,
-          player1_score: isP1Active ? validation.scoreAfter : prev.player1_score,
-          player2_score: !isP1Active ? validation.scoreAfter : prev.player2_score,
-          current_turn_player_id: opponentId,
-        }));
-      }
-    }
+        };
+        triggerHaptic(40);
+        setBustAlert({
+          restoredScore: activeScore,
+          playerNickname: activePlayer?.nickname || 'Player',
+        });
+        setTimeout(() => setBustAlert(null), 2500);
+      } else if (validation.isWinningCheckout) {
+        const p1LegsWon = isP1Active ? match.player1_legs_won + 1 : match.player1_legs_won;
+        const p2LegsWon = !isP1Active ? match.player2_legs_won + 1 : match.player2_legs_won;
+        const winnerLegs = isP1Active ? p1LegsWon : p2LegsWon;
 
-    try {
-      const res = await recordThrowAction(match.id, targetPlayerId, scoreVal, false);
-
-      if (res.error) {
-        setErrorMessage(res.error);
-        router.refresh();
-      } else {
-        // Authoritative server state update
-        if (res.updatedMatch) {
-          setMatch(res.updatedMatch);
-        }
-        if (res.newThrow) {
-          setThrows((prev) => [res.newThrow!, ...prev.filter((th) => th.id !== res.newThrow!.id)]);
-        }
-
-        if (res.bust) {
-          triggerHaptic(40);
-          setBustAlert({
-            restoredScore: res.restoredScore ?? activeScore,
-            playerNickname: activePlayer?.nickname || 'Player',
-          });
-          setTimeout(() => setBustAlert(null), 2500);
-        } else if (res.matchWon) {
+        if (winnerLegs >= legsToWin) {
+          optimisticMatch = {
+            ...optimisticMatch,
+            player1_legs_won: p1LegsWon,
+            player2_legs_won: p2LegsWon,
+            player1_score: isP1Active ? 0 : match.player1_score,
+            player2_score: !isP1Active ? 0 : match.player2_score,
+            status: 'completed',
+            winner_id: targetPlayerId,
+          };
           triggerHaptic(60);
           setMatchWonData({
             winnerName: activePlayer?.nickname || 'Champion',
             winnerId: targetPlayerId,
-            p1Legs: res.player1LegsWon ?? match.player1_legs_won,
-            p2Legs: res.player2LegsWon ?? match.player2_legs_won,
+            p1Legs: p1LegsWon,
+            p2Legs: p2LegsWon,
           });
-        } else if (res.legWon) {
+        } else {
+          const nextLeg = match.current_leg + 1;
+          const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
+          const nextTurnPlayerId = nextLeg % 2 === 1 ? match.player1_id : match.player2_id;
+          optimisticMatch = {
+            ...optimisticMatch,
+            player1_legs_won: p1LegsWon,
+            player2_legs_won: p2LegsWon,
+            current_leg: nextLeg,
+            player1_score: startingScore,
+            player2_score: startingScore,
+            current_turn_player_id: nextTurnPlayerId,
+          };
           triggerHaptic(30);
           setLegWonData({
             winnerName: activePlayer?.nickname || 'Player',
@@ -249,10 +289,75 @@ export function useMatchScorer({
             checkoutScore: scoreVal,
           });
         }
+      } else {
+        optimisticMatch = {
+          ...optimisticMatch,
+          player1_score: isP1Active ? validation.scoreAfter : match.player1_score,
+          player2_score: !isP1Active ? validation.scoreAfter : match.player2_score,
+          current_turn_player_id: opponentId,
+        };
+      }
+    }
+
+    // Apply optimistic updates immediately to match, throws, and stats!
+    setMatch(optimisticMatch);
+    setThrows((prev) => [optimisticThrow, ...prev]);
+
+    try {
+      const res = await recordThrowAction(match.id, targetPlayerId, scoreVal, false);
+
+      if (res.error) {
+        // Revert immediately to previous state!
+        setMatch(previousMatch);
+        setThrows(previousThrows);
+        setInputScore(previousInputScore);
+        setBustAlert(null);
+        setLegWonData(null);
+        setMatchWonData(null);
+        setErrorMessage(res.error);
+        triggerHaptic(50);
+      } else {
+        // Authoritative server state reconciliation
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+        if (res.newThrow) {
+          setThrows((prev) => [
+            res.newThrow!,
+            ...prev.filter((th) => th.id !== tempThrowId && th.id !== res.newThrow!.id),
+          ]);
+        }
+        if (res.bust) {
+          setBustAlert({
+            restoredScore: res.restoredScore ?? activeScore,
+            playerNickname: activePlayer?.nickname || 'Player',
+          });
+          setTimeout(() => setBustAlert(null), 2500);
+        } else if (res.matchWon) {
+          setMatchWonData({
+            winnerName: activePlayer?.nickname || 'Champion',
+            winnerId: targetPlayerId,
+            p1Legs: res.player1LegsWon ?? optimisticMatch.player1_legs_won,
+            p2Legs: res.player2LegsWon ?? optimisticMatch.player2_legs_won,
+          });
+        } else if (res.legWon) {
+          setLegWonData({
+            winnerName: activePlayer?.nickname || 'Player',
+            legNumber: previousMatch.current_leg,
+            checkoutScore: scoreVal,
+          });
+        }
       }
     } catch {
+      // Revert immediately on network or unexpected error!
+      setMatch(previousMatch);
+      setThrows(previousThrows);
+      setInputScore(previousInputScore);
+      setBustAlert(null);
+      setLegWonData(null);
+      setMatchWonData(null);
       setErrorMessage('Failed to record score. Please try again.');
-      router.refresh();
+      triggerHaptic(50);
     } finally {
       setIsSubmitting(false);
     }
@@ -267,35 +372,68 @@ export function useMatchScorer({
 
     const targetPlayerId = activePlayerId!;
     const opponentId = isP1Active ? match.player2_id : match.player1_id;
+    const previousMatch = match;
+    const previousThrows = throws;
+    const previousInputScore = inputScore;
     setInputScore('');
 
-    // Optimistic turn switch
+    const currentLegThrows = throws.filter((th) => th.leg_number === match.current_leg);
+    const roundNumber = Math.floor(currentLegThrows.length / 2) + 1;
+
+    const tempThrowId = `temp-bust-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const optimisticThrow: ThrowRow = {
+      id: tempThrowId,
+      match_id: match.id,
+      player_id: targetPlayerId,
+      leg_number: match.current_leg,
+      round_number: roundNumber,
+      score_before: activeScore,
+      points_scored: 0,
+      score_after: activeScore,
+      is_bust: true,
+      created_at: new Date().toISOString(),
+    };
+
+    // Optimistically switch turn and insert throw immediately
     setMatch((prev) => ({
       ...prev,
       current_turn_player_id: opponentId,
     }));
+    setThrows((prev) => [optimisticThrow, ...prev]);
+
+    setBustAlert({
+      restoredScore: activeScore,
+      playerNickname: activePlayer?.nickname || 'Player',
+    });
+    setTimeout(() => setBustAlert(null), 2500);
 
     try {
       const res = await recordThrowAction(match.id, targetPlayerId, 0, true);
       if (res.error) {
+        setMatch(previousMatch);
+        setThrows(previousThrows);
+        setInputScore(previousInputScore);
+        setBustAlert(null);
         setErrorMessage(res.error);
-        router.refresh();
+        triggerHaptic(50);
       } else {
         if (res.updatedMatch) {
           setMatch(res.updatedMatch);
         }
         if (res.newThrow) {
-          setThrows((prev) => [res.newThrow!, ...prev.filter((th) => th.id !== res.newThrow!.id)]);
+          setThrows((prev) => [
+            res.newThrow!,
+            ...prev.filter((th) => th.id !== tempThrowId && th.id !== res.newThrow!.id),
+          ]);
         }
-        setBustAlert({
-          restoredScore: activeScore,
-          playerNickname: activePlayer?.nickname || 'Player',
-        });
-        setTimeout(() => setBustAlert(null), 2500);
       }
     } catch {
+      setMatch(previousMatch);
+      setThrows(previousThrows);
+      setInputScore(previousInputScore);
+      setBustAlert(null);
       setErrorMessage('Failed to record bust.');
-      router.refresh();
+      triggerHaptic(50);
     } finally {
       setIsSubmitting(false);
     }

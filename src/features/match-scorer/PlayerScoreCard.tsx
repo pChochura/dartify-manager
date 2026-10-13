@@ -69,34 +69,19 @@ export function PlayerScoreCard({
         </div>
       </div>
 
-      {/* Live Match Metrics */}
-      <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground px-0.5 pb-2">
-        <div className="flex items-center gap-1 min-w-0">
-          <span className="text-[10px] uppercase font-sans text-muted-foreground/70 font-semibold tracking-wider">
-            {t('avgShort')}
-          </span>
-          <span className="font-bold text-foreground">
-            {stats ? stats.threeDartAvg.toFixed(1) : '0.0'}
-          </span>
-        </div>
+      {/* Live Match Metrics (Subtle, less prominent, decreased font size) */}
+      <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/60 px-0.5 pb-1">
+        <span>
+          {t('avgShort')}: <strong className="font-medium text-muted-foreground/90">{stats ? stats.threeDartAvg.toFixed(1) : '0.0'}</strong>
+        </span>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <TooltipGuide
-            content={`${t('legDartsShort')}: ${stats?.currentLegDarts ?? 0} • ${t('totalDarts')}: ${stats?.dartsThrown ?? 0}`}
-          >
-            <div className="flex items-center gap-1 cursor-default">
-              <span className="text-[10px] uppercase font-sans text-muted-foreground/70 font-semibold tracking-wider">
-                {t('dartsShort')}
-              </span>
-              <span className="font-semibold text-foreground/90">
-                {stats ? stats.currentLegDarts : 0}
-                <span className="text-muted-foreground/50 text-[10px] font-normal ml-0.5">
-                  ({stats ? stats.dartsThrown : 0})
-                </span>
-              </span>
-            </div>
-          </TooltipGuide>
-        </div>
+        <TooltipGuide
+          content={`${t('legDartsShort')}: ${stats?.currentLegDarts ?? 0} • ${t('totalDarts')}: ${stats?.dartsThrown ?? 0}`}
+        >
+          <span className="cursor-default">
+            {t('dartsShort')}: <strong className="font-medium text-muted-foreground/90">{stats ? stats.currentLegDarts : 0}</strong>
+          </span>
+        </TooltipGuide>
       </div>
 
       <div className="flex items-center justify-between gap-1 pt-2 border-t border-border/30 text-xs">

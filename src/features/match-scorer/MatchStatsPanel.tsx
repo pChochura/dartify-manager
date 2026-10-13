@@ -99,7 +99,13 @@ export function MatchStatsPanel({
   ];
 
   return (
-    <div className="w-full h-full rounded-2xl sm:rounded-3xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-sm p-4 sm:p-6 flex flex-col justify-between overflow-hidden">
+    <div
+      className={`w-full h-full rounded-2xl sm:rounded-3xl border border-border/50 p-4 sm:p-6 flex flex-col justify-between overflow-hidden ${
+        isOverlay
+          ? 'shadow-2xl bg-card/40 backdrop-blur-xl'
+          : 'shadow-sm bg-card/25 backdrop-blur-[2px]'
+      }`}
+    >
       {/* 1. Header */}
       <div className="flex items-center justify-between pb-3.5 border-b border-border/40 shrink-0">
         <div className="flex flex-col">
@@ -108,6 +114,7 @@ export function MatchStatsPanel({
           </h3>
           <span className="text-xs text-muted-foreground font-mono">
             {t('leg', { current: match.current_leg })} • {t('firstToLegs', { count: legsToWin })}
+            {tournamentName && ` • ${tournamentName}`}
           </span>
         </div>
         {onClose && (
@@ -124,47 +131,47 @@ export function MatchStatsPanel({
       </div>
 
       {/* 2. Players Header with Legs Won */}
-      <div className="grid grid-cols-2 gap-4 py-3.5 border-b border-border/40 shrink-0">
+      <div className="grid grid-cols-2 gap-4 py-2.5 border-b border-border/40 shrink-0">
         <div className="flex flex-col min-w-0">
-          <span className="text-[11px] uppercase font-bold tracking-widest text-muted-foreground/70 truncate">
+          <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
             {player1?.nickname || 'Player 1'}
           </span>
-          <div className="flex items-baseline gap-2 mt-0.5">
-            <span className="font-mono font-black text-2xl sm:text-3xl text-foreground">
+          <div className="flex items-baseline gap-1.5 mt-0.5">
+            <span className="font-mono font-bold text-lg sm:text-xl text-foreground">
               {match.player1_legs_won}
             </span>
-            <span className="text-xs text-muted-foreground font-semibold">
+            <span className="text-[11px] text-muted-foreground">
               {t('legsWon', { count: match.player1_legs_won })}
             </span>
           </div>
         </div>
 
         <div className="flex flex-col items-end min-w-0 text-right">
-          <span className="text-[11px] uppercase font-bold tracking-widest text-muted-foreground/70 truncate">
+          <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
             {player2?.nickname || 'Player 2'}
           </span>
-          <div className="flex items-baseline gap-2 mt-0.5 justify-end">
-            <span className="text-xs text-muted-foreground font-semibold">
+          <div className="flex items-baseline gap-1.5 mt-0.5 justify-end">
+            <span className="text-[11px] text-muted-foreground">
               {t('legsWon', { count: match.player2_legs_won })}
             </span>
-            <span className="font-mono font-black text-2xl sm:text-3xl text-foreground">
+            <span className="font-mono font-bold text-lg sm:text-xl text-foreground">
               {match.player2_legs_won}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. Stat rows separated by dividers (no boxes, no icons) */}
-      <div className="flex-1 overflow-y-auto stylized-scrollbar divide-y divide-border/30 pr-1 py-1">
+      {/* 3. Stat rows separated by dividers (no boxes, no icons, decreased font size) */}
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y stylized-scrollbar divide-y divide-border/30 pr-1 py-1">
         {statRows.map((row, i) => (
           <div
             key={i}
-            className="py-3 sm:py-3.5 flex items-center justify-between gap-3 first:pt-2 last:pb-2"
+            className="py-2 sm:py-2.5 flex items-center justify-between gap-2 first:pt-1 last:pb-1"
           >
             {/* Player 1 value */}
             <div
-              className={`w-1/3 text-left font-mono text-xl sm:text-2xl font-black truncate tracking-tight ${
-                row.p1Win ? 'text-primary' : 'text-foreground'
+              className={`w-1/3 text-left font-mono text-sm sm:text-base font-semibold truncate ${
+                row.p1Win ? 'text-primary font-bold' : 'text-foreground/90'
               }`}
             >
               {row.v1}
@@ -172,15 +179,15 @@ export function MatchStatsPanel({
 
             {/* Stat label in center */}
             <div className="w-1/3 text-center flex flex-col items-center min-w-0 px-1">
-              <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-foreground truncate max-w-full">
+              <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground/80 truncate max-w-full">
                 {row.label}
               </span>
             </div>
 
             {/* Player 2 value */}
             <div
-              className={`w-1/3 text-right font-mono text-xl sm:text-2xl font-black truncate tracking-tight ${
-                row.p2Win ? 'text-primary' : 'text-foreground'
+              className={`w-1/3 text-right font-mono text-sm sm:text-base font-semibold truncate ${
+                row.p2Win ? 'text-primary' : 'text-foreground/90'
               }`}
             >
               {row.v2}
@@ -190,25 +197,17 @@ export function MatchStatsPanel({
       </div>
 
       {/* 4. Footer */}
-      {isOverlay && onClose ? (
-        <div className="pt-4 border-t border-border/40 shrink-0">
+      {onClose && (
+        <div className="pt-3 border-t border-border/40 shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="w-full h-11 sm:h-12 rounded-xl text-xs sm:text-sm font-bold border-border/60 hover:bg-muted/30"
+            className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             {t('close')}
           </Button>
-        </div>
-      ) : (
-        <div className="pt-3 border-t border-border/40 shrink-0 flex items-center justify-between text-xs text-muted-foreground">
-          <span className="truncate max-w-[180px]">{tournamentName || ''}</span>
-          <span className="text-primary font-semibold flex items-center gap-1.5 shrink-0">
-            <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
-            {t('liveConnected')}
-          </span>
         </div>
       )}
     </div>
