@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Award, Loader2, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { claimGuestEntryAction } from '@/app/join/actions';
 import { useTranslations } from 'next-intl';
 
@@ -79,7 +80,7 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground animate-in fade-in">
+    <div className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground motion-safe:animate-in motion-safe:fade-in duration-200">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary">
@@ -94,14 +95,16 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          className="text-muted-foreground hover:text-foreground transition-colors p-1"
-          aria-label={t('claim.dismiss')}
-        >
-          <X className="size-4" />
-        </button>
+        <TooltipGuide content={t('claim.dismiss')}>
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-white/5 active:scale-[0.96]"
+            aria-label={t('claim.dismiss')}
+          >
+            <X className="size-4" />
+          </button>
+        </TooltipGuide>
       </div>
 
       <div className="flex flex-wrap gap-2 pt-1">
@@ -112,10 +115,10 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
             size="sm"
             onClick={() => handleClaim(entry)}
             disabled={isClaiming === entry.playerId}
-            className="h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-sm"
+            className="h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-sm enabled:active:scale-[0.96]"
           >
             {isClaiming === entry.playerId ? (
-              <Loader2 className="size-3.5 animate-spin" />
+              <Loader2 className="size-3.5 motion-safe:animate-spin" />
             ) : (
               <Award className="size-3.5" />
             )}

@@ -2,7 +2,7 @@
 
 import { Flame, Target, Calendar } from 'lucide-react';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface Props {
   matches: PlayerMatchRecord[];
@@ -10,10 +10,11 @@ interface Props {
 
 export function PlayerMatchesTab({ matches }: Props) {
   const t = useTranslations('PlayerDashboard');
+  const locale = useLocale();
 
   if (matches.length === 0) {
     return (
-      <div className="rounded-2xl border border-border/40 bg-card/40 p-8 text-center text-xs text-muted-foreground">
+      <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-8 text-center text-xs text-muted-foreground">
         {t('matches.noMatches')}
       </div>
     );
@@ -24,7 +25,7 @@ export function PlayerMatchesTab({ matches }: Props) {
       {matches.map((m) => (
         <div
           key={m.id}
-          className="flex flex-col gap-3 rounded-2xl border border-border/40 bg-card/60 p-4 transition-colors hover:bg-card/80"
+          className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-4 transition-colors hover:bg-card/40"
         >
           {/* Header row: Status pill, opponent, score */}
           <div className="flex items-center justify-between gap-3">
@@ -46,7 +47,7 @@ export function PlayerMatchesTab({ matches }: Props) {
             </div>
 
             {/* Final Leg Score */}
-            <div className="flex items-center gap-1.5 font-mono text-base sm:text-lg font-black text-foreground shrink-0">
+            <div className="flex items-center gap-1.5 font-mono tabular-nums text-base sm:text-lg font-black text-foreground shrink-0">
               <span className={m.isWinner ? 'text-emerald-400' : 'text-foreground'}>
                 {m.playerScore}
               </span>
@@ -64,12 +65,12 @@ export function PlayerMatchesTab({ matches }: Props) {
               <span>•</span>
               <span className="flex items-center gap-1 text-[11px]">
                 <Calendar className="size-3" />
-                <span>{new Date(m.createdAt).toLocaleDateString()}</span>
+                <span>{new Intl.DateTimeFormat(locale).format(new Date(m.createdAt))}</span>
               </span>
             </div>
 
             {/* Match Stats Strip */}
-            <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+            <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-xs">
               {m.threeDartAvg > 0 && (
                 <span className="flex items-center gap-1 text-foreground" title={t('matches.average')}>
                   <Flame className="size-3 text-rose-500" />

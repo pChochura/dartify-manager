@@ -51,19 +51,19 @@ export function PlayerDashboardClient({ initialData }: Props) {
         <PlayerHeroCard profile={profile} careerStats={careerStats} />
 
         {/* Segmented Tab Controls */}
-        <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/40 bg-muted/20 p-1.5 max-w-full">
+        <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-1.5 max-w-full">
           <button
             type="button"
             onClick={() => setActiveTab('tournaments')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
               activeTab === 'tournaments'
-                ? 'bg-card text-foreground shadow-sm border border-border/40'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-card text-foreground shadow-sm border border-border/60'
+                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
             }`}
           >
             <Trophy className="size-3.5 text-primary" />
             <span>{t('tabs.tournaments')}</span>
-            <span className="font-mono text-[10px] rounded-full bg-muted/40 px-1.5 py-0.2">
+            <span className="font-mono tabular-nums text-[10px] rounded-full bg-muted/40 px-1.5 py-0.5">
               {tournaments.length}
             </span>
           </button>
@@ -71,15 +71,15 @@ export function PlayerDashboardClient({ initialData }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab('matches')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
               activeTab === 'matches'
-                ? 'bg-card text-foreground shadow-sm border border-border/40'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-card text-foreground shadow-sm border border-border/60'
+                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
             }`}
           >
             <History className="size-3.5 text-rose-500" />
             <span>{t('tabs.matches')}</span>
-            <span className="font-mono text-[10px] rounded-full bg-muted/40 px-1.5 py-0.2">
+            <span className="font-mono tabular-nums text-[10px] rounded-full bg-muted/40 px-1.5 py-0.5">
               {matches.length}
             </span>
           </button>
@@ -87,10 +87,10 @@ export function PlayerDashboardClient({ initialData }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
               activeTab === 'stats'
-                ? 'bg-card text-foreground shadow-sm border border-border/40'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-card text-foreground shadow-sm border border-border/60'
+                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
             }`}
           >
             <BarChart3 className="size-3.5 text-emerald-400" />
@@ -100,10 +100,10 @@ export function PlayerDashboardClient({ initialData }: Props) {
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all shrink-0 ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
               activeTab === 'settings'
-                ? 'bg-card text-foreground shadow-sm border border-border/40'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-card text-foreground shadow-sm border border-border/60'
+                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
             }`}
           >
             <Settings className="size-3.5" />

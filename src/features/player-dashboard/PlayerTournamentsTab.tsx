@@ -5,7 +5,7 @@ import { Trophy, Medal, ArrowRight, Calendar, Target, ShieldCheck, CheckCircle2 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlayerTournamentSummary } from '@/domain/player/stats';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface Props {
   tournaments: PlayerTournamentSummary[];
@@ -13,6 +13,7 @@ interface Props {
 
 export function PlayerTournamentsTab({ tournaments }: Props) {
   const t = useTranslations('PlayerDashboard');
+  const locale = useLocale();
 
   const activeTournaments = tournaments.filter(
     (t) => t.tournamentStatus === 'open' || t.tournamentStatus === 'in_progress'
@@ -33,8 +34,8 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
         );
       case 'runner_up':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-400/15 border border-slate-400/30 px-3 py-1 text-xs font-bold text-slate-300">
-            <Medal className="size-3.5 text-slate-300" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/40 border border-border/70 px-3 py-1 text-xs font-bold text-foreground">
+            <Medal className="size-3.5 text-muted-foreground" />
             <span>{t('tournaments.runnerUp')}</span>
           </span>
         );
@@ -75,7 +76,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
         </h3>
 
         {activeTournaments.length === 0 ? (
-          <div className="rounded-2xl border border-border/40 bg-card/40 p-6 text-center text-xs text-muted-foreground">
+          <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 text-center text-xs text-muted-foreground">
             {t('tournaments.noActive')}
           </div>
         ) : (
@@ -83,7 +84,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
             {activeTournaments.map((tourn) => (
               <div
                 key={tourn.tournamentId}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/30 bg-card/70 p-4 sm:p-5 shadow-sm hover:border-primary/50 transition-colors"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/30 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-sm hover:border-primary/50 transition-colors"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
@@ -108,7 +109,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                     <span>•</span>
                     <span className="flex items-center gap-1">
                       <Calendar className="size-3" />
-                      <span>{new Date(tourn.joinedAt).toLocaleDateString()}</span>
+                      <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
                     </span>
                     {tourn.checkInStatus === 'confirmed' && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
@@ -129,13 +130,13 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                   <div className="flex items-center gap-3 text-xs">
                     <span className="text-muted-foreground">
                       {t('tournaments.matchesPlayed')}:{' '}
-                      <span className="font-mono font-bold text-foreground">
+                      <span className="font-mono tabular-nums font-bold text-foreground">
                         {tourn.matchesPlayed}
                       </span>
                     </span>
                   </div>
 
-                  <Button asChild size="sm" className="h-8 rounded-xl text-xs font-semibold gap-1.5">
+                  <Button asChild size="sm" className="h-8 rounded-xl text-xs font-semibold gap-1.5 enabled:active:scale-[0.96]">
                     <Link href={`/join/${tourn.tournamentSlug}`}>
                       <span>{t('tournaments.viewLobby')}</span>
                       <ArrowRight className="size-3.5" />
@@ -155,7 +156,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
         </h3>
 
         {completedTournaments.length === 0 ? (
-          <div className="rounded-2xl border border-border/40 bg-card/40 p-6 text-center text-xs text-muted-foreground">
+          <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 text-center text-xs text-muted-foreground">
             {t('tournaments.noHistory')}
           </div>
         ) : (
@@ -163,7 +164,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
             {completedTournaments.map((tourn) => (
               <div
                 key={tourn.tournamentId}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-border/40 bg-card/50 p-4 transition-colors hover:bg-card/70"
+                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-4 transition-colors hover:bg-card/40"
               >
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -176,14 +177,14 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <Calendar className="size-3" />
-                      <span>{new Date(tourn.joinedAt).toLocaleDateString()}</span>
+                      <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
                     </span>
                     <span>•</span>
                     <span>{tourn.gameMode}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-mono shrink-0">
+                <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
                   <div className="flex flex-col sm:items-end">
                     <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
                       {t('tournaments.matchesRecord')}

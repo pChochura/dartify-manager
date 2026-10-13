@@ -43,8 +43,8 @@ export function PlayerProfileTab({ profile }: Props) {
   };
 
   return (
-    <div className="max-w-xl mx-auto rounded-3xl border border-border/40 bg-card/60 p-6 sm:p-7 shadow-sm">
-      <div className="flex flex-col gap-1 pb-5 border-b border-border/30">
+    <div className="max-w-xl mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-7 shadow-sm">
+      <div className="flex flex-col gap-1 pb-5 border-b border-border/40">
         <h3 className="text-base font-bold text-foreground">
           {t('settings.title')}
         </h3>
@@ -77,7 +77,7 @@ export function PlayerProfileTab({ profile }: Props) {
             name="nickname"
             defaultValue={profile.nickname || ''}
             required
-            className="rounded-xl font-medium"
+            className="rounded-xl font-medium text-base sm:text-sm"
             placeholder={t('settings.nicknamePlaceholder')}
           />
           <p className="text-[11px] text-muted-foreground">
@@ -94,7 +94,7 @@ export function PlayerProfileTab({ profile }: Props) {
             id="fullName"
             name="fullName"
             defaultValue={profile.fullName || ''}
-            className="rounded-xl"
+            className="rounded-xl text-base sm:text-sm"
             placeholder={t('settings.fullNamePlaceholder')}
           />
         </div>
@@ -108,7 +108,7 @@ export function PlayerProfileTab({ profile }: Props) {
             id="club"
             name="club"
             defaultValue={profile.club || ''}
-            className="rounded-xl"
+            className="rounded-xl text-base sm:text-sm"
             placeholder={t('settings.clubPlaceholder')}
           />
         </div>
@@ -123,7 +123,7 @@ export function PlayerProfileTab({ profile }: Props) {
             name="phone"
             type="tel"
             defaultValue={profile.phone || ''}
-            className="rounded-xl font-mono text-xs"
+            className="rounded-xl font-mono text-base sm:text-sm"
             placeholder={t('settings.phonePlaceholder')}
           />
         </div>
@@ -137,7 +137,7 @@ export function PlayerProfileTab({ profile }: Props) {
             id="email"
             value={profile.email}
             disabled
-            className="rounded-xl bg-muted/20 font-mono text-xs cursor-not-allowed"
+            className="rounded-xl bg-muted/20 font-mono text-base sm:text-sm cursor-not-allowed"
           />
         </div>
 
@@ -145,10 +145,10 @@ export function PlayerProfileTab({ profile }: Props) {
           <Button
             type="submit"
             disabled={isSaving}
-            className="w-full sm:w-auto rounded-xl px-6 font-bold gap-2 text-xs"
+            className="w-full sm:w-auto rounded-xl px-6 font-bold gap-2 text-xs enabled:active:scale-[0.96]"
           >
             {isSaving ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 className="size-4 motion-safe:animate-spin" />
             ) : (
               <Save className="size-4" />
             )}
