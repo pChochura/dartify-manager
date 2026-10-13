@@ -143,7 +143,10 @@
     "newPasswordSubtitle": "Wybierz nowe hasło, aby zabezpieczyć swoje konto.",
     "passwordMinLength": "Hasło musi mieć co najmniej 8 znaków.",
     "saveNewPassword": "Zapisz hasło",
-    "savingPassword": "Zapisywanie hasła..."
+    "savingPassword": "Zapisywanie hasła...",
+    "passwordResetSent": "Link do resetowania hasła został wysłany na Twój adres e-mail.",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło"
   },
   "Dashboard": {
     "welcome": "Witaj",

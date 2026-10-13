@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from 'lucide-react';
 
 function LoginForm() {
@@ -85,32 +86,37 @@ function LoginForm() {
         </span>
       }
     >
-      {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
+      {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Email Field */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('email')}
           </Label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
               placeholder={t('emailPlaceholder')}
-              className={`pl-10 h-12 rounded-2xl bg-background/60 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+              className={`pl-10 h-11 rounded-xl bg-background/60 border-border/70 ${
+                emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
+              }`}
             />
           </div>
           {emailError && (
-            <span className="text-xs text-destructive">{emailError}</span>
+            <span className="text-xs font-medium text-destructive">{emailError}</span>
           )}
         </div>
 
+        {/* Password Field */}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -124,40 +130,47 @@ function LoginForm() {
             </Link>
           </div>
           <div className="relative">
-            <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="password"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="pl-10 pr-10 h-12 rounded-2xl bg-background/60"
+              className="pl-10 pr-11 h-11 rounded-xl bg-background/60 border-border/70"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <TooltipGuide content={showPassword ? t('hidePassword') : t('showPassword')} side="left">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                  className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </TooltipGuide>
+            </div>
           </div>
         </div>
 
+        {/* Submit CTA */}
         <Button
           type="submit"
           size="default"
           disabled={loading}
-          className="w-full mt-2 h-12 rounded-2xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+          className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {t('signingIn')}
+              <Loader2 className="size-4 animate-spin" />
+              <span>{t('signingIn')}</span>
             </>
           ) : (
             <>
-              {t('signInBtn')}
-              <ArrowRight className="w-4 h-4" />
+              <span>{t('signInBtn')}</span>
+              <ArrowRight className="size-4" />
             </>
           )}
         </Button>

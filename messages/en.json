@@ -143,7 +143,10 @@
     "newPasswordSubtitle": "Choose a new password to secure your account.",
     "passwordMinLength": "Password must be at least 8 characters long.",
     "saveNewPassword": "Save password",
-    "savingPassword": "Saving password..."
+    "savingPassword": "Saving password...",
+    "passwordResetSent": "Password reset link sent to your email.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "Dashboard": {
     "welcome": "Welcome",

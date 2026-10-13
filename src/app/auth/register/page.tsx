@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { 
   Eye, 
   EyeOff, 
@@ -92,7 +93,7 @@ function RegisterForm() {
   };
 
   const getStrengthBarColor = (index: number) => {
-    if (index >= strength.score) return 'bg-muted/80';
+    if (index >= strength.score) return 'bg-muted/60';
     if (strength.score === 1) return 'bg-rose-500';
     if (strength.score === 2) return 'bg-amber-500';
     if (strength.score === 3) return 'bg-yellow-400';
@@ -116,7 +117,7 @@ function RegisterForm() {
         </span>
       }
     >
-      {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
+      {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {/* Full Name / Nickname */}
@@ -125,14 +126,15 @@ function RegisterForm() {
             {t('fullName')}
           </Label>
           <div className="relative">
-            <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="fullName"
               type="text"
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder={t('fullNamePlaceholder')}
-              className="pl-10 h-12 rounded-2xl bg-background/60"
+              className="pl-10 h-11 rounded-xl bg-background/60 border-border/70"
             />
           </div>
         </div>
@@ -143,21 +145,24 @@ function RegisterForm() {
             {t('email')}
           </Label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="email"
               type="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
               placeholder={t('emailPlaceholder')}
-              className={`pl-10 h-12 rounded-2xl bg-background/60 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+              className={`pl-10 h-11 rounded-xl bg-background/60 border-border/70 ${
+                emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
+              }`}
             />
           </div>
           {emailError && (
-            <span className="text-xs text-destructive">{emailError}</span>
+            <span className="text-xs font-medium text-destructive">{emailError}</span>
           )}
         </div>
 
@@ -167,22 +172,28 @@ function RegisterForm() {
             {t('password')}
           </Label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="password"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="pl-10 pr-10 h-12 rounded-2xl bg-background/60"
+              className="pl-10 pr-11 h-11 rounded-xl bg-background/60 border-border/70"
             />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <TooltipGuide content={showPassword ? t('hidePassword') : t('showPassword')} side="left">
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                  className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </TooltipGuide>
+            </div>
           </div>
 
           {/* Password Strength Meter */}
@@ -201,33 +212,33 @@ function RegisterForm() {
               <div className="grid grid-cols-2 gap-1.5 text-[11px] text-muted-foreground">
                 <div className="flex items-center gap-1.5">
                   {strength.hasMinLength ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-400" />
                   ) : (
-                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                    <X className="size-3.5 text-muted-foreground/60" />
                   )}
                   <span>{t('minChars')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {strength.hasUpper && strength.hasLower ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-400" />
                   ) : (
-                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                    <X className="size-3.5 text-muted-foreground/60" />
                   )}
                   <span>{t('upperLower')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {strength.hasNumber ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-400" />
                   ) : (
-                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                    <X className="size-3.5 text-muted-foreground/60" />
                   )}
                   <span>{t('number')}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   {strength.hasSpecial ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-400" />
                   ) : (
-                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                    <X className="size-3.5 text-muted-foreground/60" />
                   )}
                   <span>{t('special')}</span>
                 </div>
@@ -242,14 +253,15 @@ function RegisterForm() {
             {t('confirmPassword')}
           </Label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="confirmPassword"
               type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••••••"
-              className={`pl-10 h-12 rounded-2xl bg-background/60 ${
+              className={`pl-10 h-11 rounded-xl bg-background/60 border-border/70 ${
                 confirmPassword && !passwordsMatch
                   ? 'border-destructive focus-visible:ring-destructive/30'
                   : ''
@@ -257,25 +269,26 @@ function RegisterForm() {
             />
           </div>
           {confirmPassword && !passwordsMatch && (
-            <span className="text-xs text-destructive">{t('passwordsDoNotMatch')}</span>
+            <span className="text-xs font-medium text-destructive">{t('passwordsDoNotMatch')}</span>
           )}
         </div>
 
+        {/* Submit CTA */}
         <Button
           type="submit"
           size="default"
           disabled={loading}
-          className="w-full mt-2 h-12 rounded-2xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+          className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {t('creatingAccount')}
+              <Loader2 className="size-4 animate-spin" />
+              <span>{t('creatingAccount')}</span>
             </>
           ) : (
             <>
-              {t('createAccount')}
-              <ArrowRight className="w-4 h-4" />
+              <span>{t('createAccount')}</span>
+              <ArrowRight className="size-4" />
             </>
           )}
         </Button>

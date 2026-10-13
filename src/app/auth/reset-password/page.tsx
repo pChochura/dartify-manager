@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { Eye, EyeOff, Lock, ArrowRight, Loader2 } from 'lucide-react';
 
 export default function ResetPasswordPage() {
@@ -35,7 +36,7 @@ export default function ResetPasswordPage() {
     }
 
     if (password !== confirmPassword) {
-      setServerError('Passwords do not match');
+      setServerError(t('passwordsDoNotMatch'));
       return;
     }
 
@@ -54,7 +55,7 @@ export default function ResetPasswordPage() {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
         return;
       }
-      setServerError('An unexpected error occurred. Please try again.');
+      setServerError(t('unexpectedError'));
       setLoading(false);
     }
   };
@@ -64,81 +65,91 @@ export default function ResetPasswordPage() {
       title={t('newPasswordTitle')}
       description={t('newPasswordSubtitle')}
       footer={
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost" size="sm" className="h-9 rounded-xl px-3 text-xs font-semibold">
           <Link href="/auth/login">{tCommon('cancel')}</Link>
         </Button>
       }
     >
-          {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
+      {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t('password')}
-              </Label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="pl-10 pr-10 h-12 rounded-2xl bg-background/50 border-border/80"
-                />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Password */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('password')}
+          </Label>
+          <div className="relative">
+            <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="pl-10 pr-11 h-11 rounded-xl bg-background/60 border-border/70"
+            />
+            <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+              <TooltipGuide content={showPassword ? t('hidePassword') : t('showPassword')} side="left">
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+                  className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
-              </div>
+              </TooltipGuide>
             </div>
+          </div>
+        </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="confirmPassword" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t('confirmPassword')}
-              </Label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className={`pl-10 pr-10 h-12 rounded-2xl bg-background/50 border-border/80 ${
-                    confirmPassword && !passwordsMatch
-                      ? 'border-destructive focus-visible:ring-destructive/30'
-                      : ''
-                  }`}
-                />
-              </div>
-              {confirmPassword && !passwordsMatch && (
-                <span className="text-xs text-destructive">{t('passwordsDoNotMatch')}</span>
-              )}
-            </div>
+        {/* Confirm Password */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="confirmPassword" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('confirmPassword')}
+          </Label>
+          <div className="relative">
+            <Lock className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className={`pl-10 h-11 rounded-xl bg-background/60 border-border/70 ${
+                confirmPassword && !passwordsMatch
+                  ? 'border-destructive focus-visible:ring-destructive/30'
+                  : ''
+              }`}
+            />
+          </div>
+          {confirmPassword && !passwordsMatch && (
+            <span className="text-xs font-medium text-destructive">{t('passwordsDoNotMatch')}</span>
+          )}
+        </div>
 
-            <Button
-              type="submit"
-              size="lg"
-              disabled={loading}
-              className="w-full mt-2 h-12 rounded-2xl font-semibold gap-2 shadow-sm"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t('savingPassword')}
-                </>
-              ) : (
-                <>
-                  {t('saveNewPassword')}
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </Button>
-          </form>
+        {/* Submit CTA */}
+        <Button
+          type="submit"
+          size="default"
+          disabled={loading}
+          className="w-full mt-2 h-11 rounded-xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              <span>{t('savingPassword')}</span>
+            </>
+          ) : (
+            <>
+              <span>{t('saveNewPassword')}</span>
+              <ArrowRight className="size-4" />
+            </>
+          )}
+        </Button>
+      </form>
     </AuthLayout>
   );
 }
