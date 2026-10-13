@@ -18,9 +18,9 @@ export function AuthLayout({
 }) {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 relative z-10">
-      <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/70 backdrop-blur-md shadow-xs overflow-hidden flex flex-col">
+      <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
         {/* Flat Top Bar: Brand + Equal-Height Language Switcher */}
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border/40">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border/40 bg-card/10">
           <BrandLink icon={<Target className="size-5 text-white" />} />
           <LanguageSwitcher />
         </div>
@@ -45,7 +45,7 @@ export function AuthLayout({
 
         {/* Flat Footer with Hairline Divider */}
         {footer ? (
-          <div className="border-t border-border/40 px-6 py-4 text-center text-sm text-muted-foreground sm:px-8 bg-muted/5">
+          <div className="border-t border-border/40 px-6 py-4 text-center text-sm text-muted-foreground sm:px-8 bg-card/10">
             {footer}
           </div>
         ) : null}

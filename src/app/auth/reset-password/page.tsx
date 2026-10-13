@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••••••"
-              className="pl-10 pr-11 h-11 rounded-xl bg-background/60 border-border/70"
+              className="pl-10 pr-11 h-11 rounded-xl bg-background/35 border-border/70"
             />
             <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
               <TooltipGuide content={showPassword ? t('hidePassword') : t('showPassword')} side="left">
@@ -118,7 +118,7 @@ export default function ResetPasswordPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••••••"
-              className={`pl-10 h-11 rounded-xl bg-background/60 border-border/70 ${
+              className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
                 confirmPassword && !passwordsMatch
                   ? 'border-destructive focus-visible:ring-destructive/30'
                   : ''
