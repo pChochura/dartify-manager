@@ -8,7 +8,8 @@ export async function joinTournament(
   slug: string,
   nickname: string,
   password?: string | null,
-  registrationData?: Record<string, unknown>
+  registrationData?: Record<string, unknown>,
+  userId?: string | null
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
   const name = validateJoinNickname(nickname);
   if (!name.ok) return name;
@@ -40,7 +41,8 @@ export async function joinTournament(
     tournament.id,
     name.value,
     plan.value.seedNumber,
-    cleanedRegistrationData
+    cleanedRegistrationData,
+    userId
   );
   if (!player.ok) return player;
   return ok({ player: player.value, tournamentId: tournament.id });

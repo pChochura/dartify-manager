@@ -1,6 +1,7 @@
 'use client';
 
-import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio, Banknote, UserX, Scale } from 'lucide-react';
+import Link from 'next/link';
+import { Target, Users, Flame, Tv, CheckCircle2, Clock, LogOut, Radio, Banknote, UserX, Scale, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -18,11 +19,23 @@ interface Props {
   isOpen: boolean;
   isInProgress: boolean;
   modeLabel: string;
+  currentUser?: { id: string; nickname?: string | null } | null;
   onRequestLeave: () => void;
 }
 
 /** Waiting room shown once the player has checked in. */
-export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, isOpen, isInProgress, modeLabel, onRequestLeave }: Props) {
+export function JoinedLobbyView({
+  t,
+  tTourn,
+  tournament,
+  players,
+  storedPlayer,
+  isOpen,
+  isInProgress,
+  modeLabel,
+  currentUser,
+  onRequestLeave,
+}: Props) {
   const isConfirmed = storedPlayer.check_in_status === 'confirmed';
   const isAbsent = storedPlayer.check_in_status === 'absent';
 
@@ -127,19 +140,29 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
             )}
           </div>
 
-          {/* Leave / Change Nickname Button */}
-          {isOpen && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onRequestLeave}
-              className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl mt-1 self-center"
-            >
-              <LogOut className="w-3.5 h-3.5 mr-1.5" />
-              <span>{t('leaveLobby')}</span>
-            </Button>
-          )}
+          {/* Player Actions: Dashboard link & Leave */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
+            {currentUser && (
+              <Button asChild variant="outline" size="sm" className="rounded-xl text-xs gap-1.5 w-full sm:w-auto">
+                <Link href="/player">
+                  <Trophy className="size-3.5 text-primary" />
+                  <span>{t('viewDashboardBtn')}</span>
+                </Link>
+              </Button>
+            )}
+            {isOpen && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onRequestLeave}
+                className="text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl"
+              >
+                <LogOut className="w-3.5 h-3.5 mr-1.5" />
+                <span>{t('leaveLobby')}</span>
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 

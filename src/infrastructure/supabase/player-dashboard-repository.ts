@@ -1,0 +1,317 @@
+import type { PlayerDashboardRepository } from '@/application/player/ports';
+import {
+  calculateTurnStats,
+  determineTournamentPlacement,
+  type PlayerMatchRecord,
+  type PlayerTournamentSummary,
+} from '@/domain/player/stats';
+import { err, ok } from '@/lib/result';
+import type { Database } from '@/types/database';
+import type { Db } from './match-mappers';
+
+export function createPlayerDashboardRepository(db: Db): PlayerDashboardRepository {
+  return {
+    async getPlayerProfile(userId) {
+      let { data } = await db
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!data) {
+        // Fetch user from auth to auto-seed profile row
+        const { data: authData } = await db.auth.getUser();
+        if (authData?.user && authData.user.id === userId) {
+          const user = authData.user;
+          const defaultNickname = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Player';
+          const { data: newProfile } = await db
+            .from('profiles')
+            .upsert({
+              id: userId,
+              email: user.email || '',
+              full_name: user.user_metadata?.full_name || null,
+              nickname: defaultNickname,
+            })
+            .select('*')
+            .single();
+          data = newProfile;
+        }
+      }
+
+      if (!data) {
+        return null;
+      }
+
+      return {
+        id: data.id,
+        email: data.email,
+        fullName: data.full_name,
+        nickname: data.nickname,
+        avatarUrl: data.avatar_url,
+        club: data.club,
+        phone: data.phone,
+        createdAt: data.created_at,
+      };
+    },
+
+    async getPlayerTournaments(userId) {
+      // 1. Get all players entries for this user
+      const { data: playerEntries } = await db
+        .from('players')
+        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, tournaments(*)')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
+
+      if (!playerEntries || playerEntries.length === 0) {
+        return [];
+      }
+
+      const tournamentSummaries: PlayerTournamentSummary[] = [];
+
+      for (const entry of playerEntries) {
+        const tournament = entry.tournaments as unknown as {
+          id: string;
+          name: string;
+          public_slug: string;
+          status: string;
+          is_private: boolean;
+          game_mode: string;
+        } | null;
+
+        if (!tournament) continue;
+
+        // Fetch tournament matches to determine placement and score records
+        const { data: matches } = await db
+          .from('matches')
+          .select('id, round, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, next_match_id')
+          .eq('tournament_id', tournament.id);
+
+        const tournamentMatches = matches ?? [];
+
+        // Determine final placement
+        const placementKey = determineTournamentPlacement(
+          tournament.status,
+          tournamentMatches.map((m) => ({
+            id: m.id,
+            roundNumber: m.round,
+            winnerId: m.winner_id,
+            player1Id: m.player1_id,
+            player2Id: m.player2_id,
+            nextMatchId: m.next_match_id,
+          })),
+          entry.id
+        );
+
+        // Calculate player performance in this tournament
+        let matchesPlayed = 0;
+        let matchesWon = 0;
+        let legsWon = 0;
+        let legsLost = 0;
+
+        for (const m of tournamentMatches) {
+          const isP1 = m.player1_id === entry.id;
+          const isP2 = m.player2_id === entry.id;
+
+          if (isP1 || isP2) {
+            matchesPlayed++;
+            if (m.winner_id === entry.id) {
+              matchesWon++;
+            }
+            if (isP1) {
+              legsWon += m.player1_legs_won || 0;
+              legsLost += m.player2_legs_won || 0;
+            } else {
+              legsWon += m.player2_legs_won || 0;
+              legsLost += m.player1_legs_won || 0;
+            }
+          }
+        }
+
+        tournamentSummaries.push({
+          tournamentId: tournament.id,
+          tournamentName: tournament.name,
+          tournamentSlug: tournament.public_slug,
+          tournamentStatus: tournament.status,
+          isPrivate: tournament.is_private,
+          gameMode: tournament.game_mode,
+          joinedAt: entry.created_at || new Date().toISOString(),
+          checkInStatus: entry.check_in_status,
+          feePaid: entry.fee_paid,
+          placementKey,
+          matchesPlayed,
+          matchesWon,
+          legsWon,
+          legsLost,
+        });
+      }
+
+      return tournamentSummaries;
+    },
+
+    async getPlayerMatches(userId) {
+      // 1. Get all player IDs belonging to user
+      const { data: playerEntries } = await db
+        .from('players')
+        .select('id, tournament_id')
+        .eq('user_id', userId);
+
+      if (!playerEntries || playerEntries.length === 0) {
+        return [];
+      }
+
+      const playerIds = new Set(playerEntries.map((p) => p.id));
+      const playerIdsArray = Array.from(playerIds);
+
+      // 2. Fetch matches where player was P1 or P2
+      const { data: matches } = await db
+        .from('matches')
+        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status)')
+        .or(`player1_id.in.(${playerIdsArray.join(',')}),player2_id.in.(${playerIdsArray.join(',')})`)
+        .order('updated_at', { ascending: false });
+
+      if (!matches || matches.length === 0) {
+        return [];
+      }
+
+      // Fetch all players for these matches to resolve opponent names
+      const opponentIds = new Set<string>();
+      matches.forEach((m) => {
+        if (m.player1_id && !playerIds.has(m.player1_id)) opponentIds.add(m.player1_id);
+        if (m.player2_id && !playerIds.has(m.player2_id)) opponentIds.add(m.player2_id);
+      });
+
+      const opponentMap = new Map<string, string>();
+      if (opponentIds.size > 0) {
+        const { data: opponentRows } = await db
+          .from('players')
+          .select('id, nickname')
+          .in('id', Array.from(opponentIds));
+        (opponentRows ?? []).forEach((row) => opponentMap.set(row.id, row.nickname));
+      }
+
+      // Fetch throws for each match for this player
+      const matchRecords: PlayerMatchRecord[] = [];
+
+      for (const m of matches) {
+        const isP1 = playerIds.has(m.player1_id || '');
+        const currentPlayerId = isP1 ? m.player1_id : m.player2_id;
+        const opponentId = isP1 ? m.player2_id : m.player1_id;
+        const opponentName = opponentId ? opponentMap.get(opponentId) || 'Przeciwnik' : 'Bye';
+
+        const playerScore = isP1 ? m.player1_legs_won || 0 : m.player2_legs_won || 0;
+        const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
+        const isWinner = m.winner_id === currentPlayerId;
+
+        const tournamentData = m.tournaments as unknown as { name?: string; status?: string } | null;
+        const tournamentName = tournamentData?.name || 'Turniej';
+        const tournamentStatus = tournamentData?.status || 'completed';
+
+        // Fetch throws for this player in this match
+        let throwsCount = 0;
+        let threeDartAvg = 0;
+        let highestCheckout = 0;
+        let count100Plus = 0;
+        let count140Plus = 0;
+        let count180 = 0;
+
+        if (currentPlayerId) {
+          const { data: throws } = await db
+            .from('throws')
+            .select('points_scored, is_bust, score_before, score_after')
+            .eq('match_id', m.id)
+            .eq('player_id', currentPlayerId);
+
+          if (throws && throws.length > 0) {
+            throwsCount = throws.length;
+            const turnStats = calculateTurnStats(
+              throws.map((th) => ({
+                pointsScored: th.points_scored,
+                isBust: !!th.is_bust,
+                scoreBefore: th.score_before,
+                scoreAfter: th.score_after,
+              }))
+            );
+            threeDartAvg = turnStats.threeDartAvg;
+            highestCheckout = turnStats.highestCheckout;
+            count100Plus = turnStats.count100Plus;
+            count140Plus = turnStats.count140Plus;
+            count180 = turnStats.count180;
+          }
+        }
+
+        matchRecords.push({
+          id: m.id,
+          tournamentId: m.tournament_id,
+          tournamentName,
+          tournamentStatus,
+          createdAt: m.updated_at || new Date().toISOString(),
+          isWinner,
+          playerScore,
+          opponentScore,
+          opponentName,
+          opponentId,
+          throwsCount,
+          threeDartAvg,
+          highestCheckout,
+          count100Plus,
+          count140Plus,
+          count180,
+        });
+      }
+
+      return matchRecords;
+    },
+
+    async updatePlayerProfile(userId, updateData) {
+      type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
+      const updatePayload: ProfileUpdate = {};
+      if (updateData.nickname !== undefined) updatePayload.nickname = updateData.nickname;
+      if (updateData.fullName !== undefined) updatePayload.full_name = updateData.fullName;
+      if (updateData.club !== undefined) updatePayload.club = updateData.club;
+      if (updateData.phone !== undefined) updatePayload.phone = updateData.phone;
+      if (updateData.avatarUrl !== undefined) updatePayload.avatar_url = updateData.avatarUrl;
+      updatePayload.updated_at = new Date().toISOString();
+
+      const { data, error } = await db
+        .from('profiles')
+        .update(updatePayload)
+        .eq('id', userId)
+        .select('*')
+        .single();
+
+      if (error || !data) {
+        return err('unexpected', error?.message || 'Failed to update profile.');
+      }
+
+      return ok({
+        id: data.id,
+        email: data.email,
+        fullName: data.full_name,
+        nickname: data.nickname,
+        avatarUrl: data.avatar_url,
+        club: data.club,
+        phone: data.phone,
+        createdAt: data.created_at,
+      });
+    },
+
+    async claimGuestPlayer(userId, playerId) {
+      const { data, error } = await db
+        .from('players')
+        .update({ user_id: userId })
+        .eq('id', playerId)
+        .is('user_id', null)
+        .select('id')
+        .maybeSingle();
+
+      if (error) {
+        return err('unexpected', error.message);
+      }
+      if (!data) {
+        return err('invalid_input', 'This tournament entry has already been claimed or does not exist.');
+      }
+
+      return ok(true);
+    },
+  };
+}

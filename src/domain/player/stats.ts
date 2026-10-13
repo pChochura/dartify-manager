@@ -1,0 +1,312 @@
+// Pure TypeScript domain logic for player stats, tournament placements, and history calculations.
+// Zero imports from React, Next.js, or Supabase.
+
+export type PlacementKey =
+  | 'winner'
+  | 'runner_up'
+  | 'semifinals'
+  | 'quarterfinals'
+  | 'round_of_16'
+  | 'round_of_32'
+  | 'group_stage'
+  | 'participant';
+
+export interface PlayerTournamentPlacement {
+  tournamentId: string;
+  placementKey: PlacementKey;
+  placeRank?: number;
+}
+
+export interface ThrowSummary {
+  pointsScored: number;
+  isBust: boolean;
+  scoreBefore: number;
+  scoreAfter: number;
+}
+
+export interface PlayerMatchRecord {
+  id: string;
+  tournamentId: string;
+  tournamentName: string;
+  tournamentStatus: string;
+  createdAt: string;
+  isWinner: boolean;
+  playerScore: number;
+  opponentScore: number;
+  opponentName: string;
+  opponentId?: string | null;
+  throwsCount: number;
+  threeDartAvg: number;
+  highestCheckout: number;
+  count100Plus: number;
+  count140Plus: number;
+  count180: number;
+}
+
+export interface PlayerCareerStats {
+  totalTournaments: number;
+  tournamentsWon: number;
+  podiumsCount: number;
+  totalMatches: number;
+  matchesWon: number;
+  matchesLost: number;
+  matchWinRate: number; // 0 - 100 percentage
+  totalLegsWon: number;
+  totalLegsLost: number;
+  legWinRate: number; // 0 - 100 percentage
+  overallThreeDartAvg: number;
+  total180s: number;
+  total140Plus: number;
+  total100Plus: number;
+  highestCheckout: number;
+}
+
+export interface PlayerTournamentSummary {
+  tournamentId: string;
+  tournamentName: string;
+  tournamentSlug: string;
+  tournamentStatus: string;
+  isPrivate: boolean;
+  gameMode: string;
+  joinedAt: string;
+  checkInStatus: string;
+  feePaid: boolean;
+  placementKey: PlacementKey;
+  matchesPlayed: number;
+  matchesWon: number;
+  legsWon: number;
+  legsLost: number;
+}
+
+export interface PlayerProfile {
+  id: string;
+  email: string;
+  fullName: string | null;
+  nickname: string | null;
+  avatarUrl: string | null;
+  club: string | null;
+  phone: string | null;
+  createdAt: string | null;
+}
+
+/**
+ * Calculates throw statistics for a collection of turns (180s, checkouts, average).
+ */
+export function calculateTurnStats(throws: ThrowSummary[]): {
+  threeDartAvg: number;
+  highestCheckout: number;
+  count100Plus: number;
+  count140Plus: number;
+  count180: number;
+} {
+  if (!throws || throws.length === 0) {
+    return {
+      threeDartAvg: 0,
+      highestCheckout: 0,
+      count100Plus: 0,
+      count140Plus: 0,
+      count180: 0,
+    };
+  }
+
+  let totalPoints = 0;
+  let count100Plus = 0;
+  let count140Plus = 0;
+  let count180 = 0;
+  let highestCheckout = 0;
+
+  for (const th of throws) {
+    const pts = th.pointsScored || 0;
+    totalPoints += pts;
+
+    if (pts === 180) {
+      count180++;
+    } else if (pts >= 140) {
+      count140Plus++;
+    } else if (pts >= 100) {
+      count100Plus++;
+    }
+
+    // Checkout detection: turn ended the leg (scoreAfter === 0 and not a bust)
+    if (th.scoreAfter === 0 && !th.isBust && pts > highestCheckout) {
+      highestCheckout = pts;
+    }
+  }
+
+  const threeDartAvg = Math.round((totalPoints / throws.length) * 10) / 10;
+
+  return {
+    threeDartAvg,
+    highestCheckout,
+    count100Plus,
+    count140Plus,
+    count180,
+  };
+}
+
+/**
+ * Aggregates career statistics across tournament entries, matches, and throw records.
+ */
+export function calculatePlayerCareerStats(
+  tournamentSummaries: PlayerTournamentSummary[],
+  matches: PlayerMatchRecord[]
+): PlayerCareerStats {
+  const totalTournaments = tournamentSummaries.length;
+  let tournamentsWon = 0;
+  let podiumsCount = 0;
+
+  for (const t of tournamentSummaries) {
+    if (t.placementKey === 'winner') {
+      tournamentsWon++;
+      podiumsCount++;
+    } else if (t.placementKey === 'runner_up' || t.placementKey === 'semifinals') {
+      podiumsCount++;
+    }
+  }
+
+  const totalMatches = matches.length;
+  let matchesWon = 0;
+  let matchesLost = 0;
+  let totalLegsWon = 0;
+  let totalLegsLost = 0;
+  let totalPointsWeighted = 0;
+  let totalThrows = 0;
+  let total180s = 0;
+  let total140Plus = 0;
+  let total100Plus = 0;
+  let highestCheckout = 0;
+
+  for (const m of matches) {
+    if (m.isWinner) {
+      matchesWon++;
+    } else {
+      matchesLost++;
+    }
+
+    totalLegsWon += m.playerScore;
+    totalLegsLost += m.opponentScore;
+
+    if (m.throwsCount > 0) {
+      totalPointsWeighted += m.threeDartAvg * m.throwsCount;
+      totalThrows += m.throwsCount;
+    }
+
+    total180s += m.count180;
+    total140Plus += m.count140Plus;
+    total100Plus += m.count100Plus;
+
+    if (m.highestCheckout > highestCheckout) {
+      highestCheckout = m.highestCheckout;
+    }
+  }
+
+  const matchWinRate =
+    totalMatches > 0 ? Math.round((matchesWon / totalMatches) * 1000) / 10 : 0;
+
+  const totalLegs = totalLegsWon + totalLegsLost;
+  const legWinRate =
+    totalLegs > 0 ? Math.round((totalLegsWon / totalLegs) * 1000) / 10 : 0;
+
+  const overallThreeDartAvg =
+    totalThrows > 0 ? Math.round((totalPointsWeighted / totalThrows) * 10) / 10 : 0;
+
+  return {
+    totalTournaments,
+    tournamentsWon,
+    podiumsCount,
+    totalMatches,
+    matchesWon,
+    matchesLost,
+    matchWinRate,
+    totalLegsWon,
+    totalLegsLost,
+    legWinRate,
+    overallThreeDartAvg,
+    total180s,
+    total140Plus,
+    total100Plus,
+    highestCheckout,
+  };
+}
+
+/**
+ * Determines a player's final placement in a tournament based on match progression.
+ */
+export function determineTournamentPlacement(
+  tournamentStatus: string,
+  matches: Array<{
+    id: string;
+    roundNumber?: number;
+    winnerId?: string | null;
+    player1Id?: string | null;
+    player2Id?: string | null;
+    nextMatchId?: string | null;
+  }>,
+  playerId: string
+): PlacementKey {
+  if (tournamentStatus !== 'completed') {
+    return 'participant';
+  }
+
+  // Find final match (the match with no nextMatchId, or highest round number)
+  const playerMatches = matches.filter(
+    (m) => m.player1Id === playerId || m.player2Id === playerId
+  );
+
+  if (playerMatches.length === 0) {
+    return 'participant';
+  }
+
+  // If player won the final match
+  const finalMatch = matches.find((m) => m.nextMatchId === null);
+  if (finalMatch) {
+    if (finalMatch.winnerId === playerId) {
+      return 'winner';
+    }
+    if (finalMatch.player1Id === playerId || finalMatch.player2Id === playerId) {
+      return 'runner_up';
+    }
+  }
+
+  // Find the deepest match the player reached
+  let maxRound = 1;
+  let lostInFinalRounds = false;
+
+  for (const m of playerMatches) {
+    const round = m.roundNumber || 1;
+    if (round > maxRound) {
+      maxRound = round;
+    }
+    if (m.nextMatchId === null && m.winnerId !== playerId) {
+      lostInFinalRounds = true;
+    }
+  }
+
+  // Calculate total rounds from all matches
+  let totalRounds = 1;
+  for (const m of matches) {
+    if ((m.roundNumber || 1) > totalRounds) {
+      totalRounds = m.roundNumber || 1;
+    }
+  }
+
+  const roundsFromEnd = totalRounds - maxRound;
+
+  if (roundsFromEnd === 0) {
+    return lostInFinalRounds ? 'runner_up' : 'winner';
+  }
+  if (roundsFromEnd === 1) {
+    return 'semifinals';
+  }
+  if (roundsFromEnd === 2) {
+    return 'quarterfinals';
+  }
+  if (roundsFromEnd === 3) {
+    return 'round_of_16';
+  }
+  if (roundsFromEnd === 4) {
+    return 'round_of_32';
+  }
+
+  return 'participant';
+}

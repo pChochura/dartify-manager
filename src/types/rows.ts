@@ -8,3 +8,4 @@ export type BoardRow = Tables['boards']['Row'];
 export type TournamentRow = Tables['tournaments']['Row'];
 export type AdRow = Tables['ads']['Row'];
 export type ThrowRow = Tables['throws']['Row'];
+export type ProfileRow = Tables['profiles']['Row'];

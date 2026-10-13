@@ -19,6 +19,7 @@
     "signOut": "Sign Out",
     "register": "Register",
     "dashboard": "Dashboard",
+    "playerDashboard": "Player Dashboard",
     "supabaseConnected": "Supabase eu-central-1"
   },
   "Home": {
@@ -664,6 +665,12 @@
     "refereeDuty": "Referee duty: Board #{board} ({p1} vs {p2})",
     "groupRefereeing": "Refereeing",
     "groupRefereeingActive": "In Group",
+    "loggedInAs": "Logged in as {name}",
+    "account": "Account",
+    "statsLinkedNotice": "Match history & career stats will be saved to your dashboard.",
+    "guestNotice": "Want to track your stats & matches?",
+    "signInLink": "Log in or register",
+    "viewDashboardBtn": "My Player Dashboard",
     "tournamentStartedNotice": "Tournament has started! Keep an eye on the venue screens.",
     "removedByOrganizerTitle": "Removed from Tournament",
     "removedByOrganizerDesc": "Your nickname \"{name}\" was removed from the tournament lobby by the organizer. You can enter a new nickname and register again if you wish to participate.",
@@ -793,5 +800,85 @@
     "avgPerTurn": "3-Dart Avg",
     "totalDarts": "Darts Thrown",
     "scoreWillBe": "Remaining: {score}"
+  },
+  "PlayerDashboard": {
+    "title": "Player Dashboard",
+    "defaultPlayerName": "Player",
+    "joinAnotherTournament": "Join Tournament",
+    "memberSince": "Member since {date}",
+    "tabs": {
+      "tournaments": "My Tournaments",
+      "matches": "Match History",
+      "stats": "Career Stats",
+      "settings": "Profile Settings"
+    },
+    "tournaments": {
+      "activeSectionTitle": "Active & Upcoming Tournaments",
+      "historySectionTitle": "Historical Tournaments",
+      "noActive": "You have no active tournaments right now.",
+      "noHistory": "No historical tournaments found yet.",
+      "statusOpen": "Registration Open",
+      "statusInProgress": "In Progress",
+      "confirmed": "Confirmed",
+      "feePaid": "Fee Paid",
+      "matchesPlayed": "Matches played",
+      "viewLobby": "Open Lobby",
+      "winner": "Winner 🏆",
+      "runnerUp": "Runner-Up 🥈",
+      "semifinals": "Semifinalist 🥉",
+      "quarterfinals": "Quarterfinalist",
+      "roundOf16": "Round of 16",
+      "participant": "Participant",
+      "matchesRecord": "Matches",
+      "legsRecord": "Legs"
+    },
+    "matches": {
+      "noMatches": "No matches recorded yet. Enter a tournament to start your match log!",
+      "won": "Won",
+      "lost": "Lost",
+      "vs": "vs",
+      "average": "3-Dart Turn Average",
+      "avgShort": "Avg",
+      "highCheckout": "Highest Checkout",
+      "checkoutShort": "High Checkout"
+    },
+    "stats": {
+      "winRate": "Win Rate",
+      "matches": "matches",
+      "overallAvg": "3-Dart Overall Avg",
+      "pointsPer3Darts": "points per 3 darts",
+      "legsRecord": "Legs Win Rate",
+      "podiums": "Podium Finishes",
+      "firstPlaces": "1st place",
+      "tournamentsWon": "Tournaments Won",
+      "scoringMilestones": "Scoring Milestones",
+      "maximums": "Maximum Scores",
+      "highScores": "Scores of 140+",
+      "tons": "Scores of 100+",
+      "highestCheckout": "Highest Checkout",
+      "highCheckoutLabel": "best finish"
+    },
+    "settings": {
+      "title": "Player Profile Settings",
+      "subtitle": "Customize your default tournament nickname and personal details",
+      "savedSuccess": "Profile updated successfully!",
+      "nicknameLabel": "Default Nickname",
+      "nicknamePlaceholder": "e.g. Bullseye, Viper",
+      "nicknameDesc": "This nickname will be prefilled automatically whenever you join a tournament.",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "Your real name (optional)",
+      "clubLabel": "Club / Team Affiliation",
+      "clubPlaceholder": "e.g. Dart Club London",
+      "phoneLabel": "Phone Number",
+      "phonePlaceholder": "+48 ...",
+      "emailLabel": "Account Email",
+      "saveBtn": "Save Changes"
+    },
+    "claim": {
+      "foundGuestEntriesTitle": "Unclaimed Guest Tournament Entries",
+      "foundGuestEntriesDesc": "We found {count} tournament(s) played on this device before signing in. Link them to your account to preserve your stats!",
+      "claimEntryBtn": "Claim \"{slug}\"",
+      "dismiss": "Dismiss"
+    }
   }
 }

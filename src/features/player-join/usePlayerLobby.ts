@@ -23,16 +23,17 @@ const POLL_INTERVAL_MS = 12000;
 interface Options {
   tournament: TournamentRow;
   players: PlayerRow[];
+  initialNickname?: string | null;
   /** Translates validation error codes into display text. */
   translateError: (code: JoinValidationError) => string;
 }
 
 /** Owns the lobby session: the locally remembered player, join/leave, and live roster refresh. */
-export function usePlayerLobby({ tournament, players, translateError }: Options) {
+export function usePlayerLobby({ tournament, players, initialNickname, translateError }: Options) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  const [nickname, setNickname] = useState('');
+  const [nickname, setNickname] = useState(initialNickname || '');
   const [password, setPassword] = useState('');
   const [registrationData, setRegistrationData] = useState<Record<string, string | number | boolean>>({});
   const [isJoining, setIsJoining] = useState(false);
@@ -154,6 +155,7 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
         setJoinError(res.error);
       } else if (res?.player) {
         localStorage.setItem(storageKey, JSON.stringify(res.player));
+        localStorage.setItem(`dartify_player_id_${tournament.public_slug}`, res.player.id);
         setStoredPlayer(res.player);
         setNickname('');
         setPassword('');
@@ -178,6 +180,7 @@ export function usePlayerLobby({ tournament, players, translateError }: Options)
       // Clean up locally regardless of the server outcome
     } finally {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(`dartify_player_id_${tournament.public_slug}`);
       setStoredPlayer(null);
       setShowLeaveDialog(false);
       setIsLeaving(false);

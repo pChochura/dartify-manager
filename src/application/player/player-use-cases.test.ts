@@ -1,0 +1,155 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  loadPlayerDashboard,
+  updatePlayerProfile,
+  claimPlayerEntry,
+} from './player-use-cases';
+import type { PlayerDashboardRepository } from './ports';
+import { ok } from '@/lib/result';
+
+describe('Player Use Cases', () => {
+  const mockProfile = {
+    id: 'user-1',
+    email: 'player@example.com',
+    fullName: 'Dominik Gaweł',
+    nickname: 'Dominik',
+    avatarUrl: null,
+    club: 'Dart Club Kraków',
+    phone: null,
+    createdAt: '2026-01-01',
+  };
+
+  const createMockRepo = (overrides?: Partial<PlayerDashboardRepository>): PlayerDashboardRepository => ({
+    getPlayerProfile: vi.fn().mockResolvedValue(mockProfile),
+    getPlayerTournaments: vi.fn().mockResolvedValue([]),
+    getPlayerMatches: vi.fn().mockResolvedValue([]),
+    updatePlayerProfile: vi.fn().mockResolvedValue(ok(mockProfile)),
+    claimGuestPlayer: vi.fn().mockResolvedValue(ok(true)),
+    ...overrides,
+  });
+
+  describe('loadPlayerDashboard', () => {
+    it('returns error when userId is missing', async () => {
+      const repo = createMockRepo();
+      const res = await loadPlayerDashboard(repo, '');
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.error.code).toBe('unauthorized');
+      }
+    });
+
+    it('returns error when profile is not found', async () => {
+      const repo = createMockRepo({
+        getPlayerProfile: vi.fn().mockResolvedValue(null),
+      });
+      const res = await loadPlayerDashboard(repo, 'user-1');
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.error.code).toBe('not_found');
+      }
+    });
+
+    it('loads profile, tournaments, matches, and calculates career stats', async () => {
+      const repo = createMockRepo({
+        getPlayerTournaments: vi.fn().mockResolvedValue([
+          {
+            tournamentId: 't-1',
+            tournamentName: 'Open',
+            tournamentSlug: 'open',
+            tournamentStatus: 'completed',
+            isPrivate: false,
+            gameMode: '501',
+            joinedAt: '2026-05-01',
+            checkInStatus: 'confirmed',
+            feePaid: true,
+            placementKey: 'winner',
+            matchesPlayed: 2,
+            matchesWon: 2,
+            legsWon: 6,
+            legsLost: 1,
+          },
+        ]),
+        getPlayerMatches: vi.fn().mockResolvedValue([
+          {
+            id: 'm-1',
+            tournamentId: 't-1',
+            tournamentName: 'Open',
+            tournamentStatus: 'completed',
+            createdAt: '2026-05-01',
+            isWinner: true,
+            playerScore: 3,
+            opponentScore: 0,
+            opponentName: 'Jan',
+            throwsCount: 12,
+            threeDartAvg: 70.0,
+            highestCheckout: 80,
+            count100Plus: 2,
+            count140Plus: 1,
+            count180: 0,
+          },
+        ]),
+      });
+
+      const res = await loadPlayerDashboard(repo, 'user-1');
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.value.profile.nickname).toBe('Dominik');
+        expect(res.value.tournaments).toHaveLength(1);
+        expect(res.value.matches).toHaveLength(1);
+        expect(res.value.careerStats.tournamentsWon).toBe(1);
+        expect(res.value.careerStats.matchesWon).toBe(1);
+        expect(res.value.careerStats.overallThreeDartAvg).toBe(70.0);
+      }
+    });
+  });
+
+  describe('updatePlayerProfile', () => {
+    it('rejects empty nickname if provided', async () => {
+      const repo = createMockRepo();
+      const res = await updatePlayerProfile(repo, 'user-1', { nickname: '   ' });
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.error.code).toBe('invalid_input');
+      }
+    });
+
+    it('trims fields and delegates to repository', async () => {
+      const updateFn = vi.fn().mockResolvedValue(ok({ ...mockProfile, nickname: 'Domi' }));
+      const repo = createMockRepo({ updatePlayerProfile: updateFn });
+
+      const res = await updatePlayerProfile(repo, 'user-1', {
+        nickname: ' Domi ',
+        club: ' Steel Club ',
+      });
+
+      expect(res.ok).toBe(true);
+      expect(updateFn).toHaveBeenCalledWith('user-1', {
+        nickname: 'Domi',
+        club: 'Steel Club',
+        fullName: undefined,
+        phone: undefined,
+        avatarUrl: undefined,
+      });
+    });
+  });
+
+  describe('claimPlayerEntry', () => {
+    it('rejects empty playerId', async () => {
+      const repo = createMockRepo();
+      const res = await claimPlayerEntry(repo, 'user-1', '');
+      expect(res.ok).toBe(false);
+      if (!res.ok) {
+        expect(res.error.code).toBe('invalid_input');
+      }
+    });
+
+    it('calls repository claimGuestPlayer', async () => {
+      const claimFn = vi.fn().mockResolvedValue(ok(true));
+      const repo = createMockRepo({ claimGuestPlayer: claimFn });
+
+      const res = await claimPlayerEntry(repo, 'user-1', 'player-guest-1');
+      expect(res.ok).toBe(true);
+      expect(claimFn).toHaveBeenCalledWith('user-1', 'player-guest-1');
+    });
+  });
+});

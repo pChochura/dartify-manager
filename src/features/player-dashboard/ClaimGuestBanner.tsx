@@ -1,0 +1,107 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Award, Loader2, Sparkles, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { claimGuestEntryAction } from '@/app/join/actions';
+import { useTranslations } from 'next-intl';
+
+interface Props {
+  existingTournamentIds: string[];
+}
+
+interface StoredGuestEntry {
+  slug: string;
+  playerId: string;
+}
+
+export function ClaimGuestBanner({ existingTournamentIds }: Props) {
+  const t = useTranslations('PlayerDashboard');
+  const [candidates, setCandidates] = useState<StoredGuestEntry[]>([]);
+  const [isClaiming, setIsClaiming] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const found: StoredGuestEntry[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('dartify_player_id_')) {
+          const slug = key.replace('dartify_player_id_', '');
+          const playerId = localStorage.getItem(key);
+          if (playerId) {
+            found.push({ slug, playerId });
+          }
+        }
+      }
+      setCandidates(found);
+    } catch {
+      // localStorage may fail in private mode
+    }
+  }, [existingTournamentIds]);
+
+  if (dismissed || candidates.length === 0) {
+    return null;
+  }
+
+  const handleClaim = async (entry: StoredGuestEntry) => {
+    setIsClaiming(entry.playerId);
+    try {
+      const res = await claimGuestEntryAction(entry.playerId);
+      if (res.success) {
+        localStorage.removeItem(`dartify_player_id_${entry.slug}`);
+        setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
+      }
+    } finally {
+      setIsClaiming(null);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground animate-in fade-in">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary">
+            <Sparkles className="size-4" />
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <h4 className="text-xs sm:text-sm font-bold text-foreground">
+              {t('claim.foundGuestEntriesTitle')}
+            </h4>
+            <p className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
+              {t('claim.foundGuestEntriesDesc', { count: candidates.length })}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setDismissed(true)}
+          className="text-muted-foreground hover:text-foreground transition-colors p-1"
+          aria-label={t('claim.dismiss')}
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2 pt-1">
+        {candidates.map((entry) => (
+          <Button
+            key={entry.playerId}
+            type="button"
+            size="sm"
+            onClick={() => handleClaim(entry)}
+            disabled={isClaiming === entry.playerId}
+            className="h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-sm"
+          >
+            {isClaiming === entry.playerId ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Award className="size-3.5" />
+            )}
+            <span>{t('claim.claimEntryBtn', { slug: entry.slug })}</span>
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}

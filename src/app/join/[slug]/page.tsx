@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import {
   findTournamentByPublicSlug,
+  findUserProfile,
   listPlayersOfTournament,
 } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
@@ -72,10 +73,24 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
 
   const players = await listPlayersOfTournament(supabase, tournament.id);
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  let currentUser: { id: string; nickname?: string | null } | null = null;
+  if (user) {
+    const profile = await findUserProfile(supabase, user.id);
+    currentUser = {
+      id: user.id,
+      nickname: profile?.nickname || profile?.full_name || null,
+    };
+  }
+
   return (
     <PlayerJoinClient
       tournament={tournament}
       players={players}
+      currentUser={currentUser}
     />
   );
 }

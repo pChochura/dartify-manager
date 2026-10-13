@@ -19,6 +19,7 @@
     "signOut": "Wyloguj się",
     "register": "Zarejestruj się",
     "dashboard": "Dashboard",
+    "playerDashboard": "Panel Gracza",
     "supabaseConnected": "Supabase eu-central-1"
   },
   "Home": {
@@ -664,6 +665,12 @@
     "refereeDuty": "Twoje sędziowanie: Tarcza #{board} ({p1} vs {p2})",
     "groupRefereeing": "Sędziowanie",
     "groupRefereeingActive": "W grupie",
+    "loggedInAs": "Zalogowano jako {name}",
+    "account": "Konto",
+    "statsLinkedNotice": "Historia meczów i statystyki kariery zostaną zapisane na Twoim koncie.",
+    "guestNotice": "Chcesz zbierać historię meczów i statystyki?",
+    "signInLink": "Zaloguj się lub utwórz konto",
+    "viewDashboardBtn": "Mój Panel Gracza",
     "tournamentStartedNotice": "Turniej wystartował! Zwróć uwagę na ekrany w lokalu.",
     "removedByOrganizerTitle": "Usunięto z turnieju",
     "removedByOrganizerDesc": "Twój pseudonim \"{name}\" został usunięty z poczekalni turnieju przez organizatora. Możesz wpisać nowy nick i zapisać się ponownie, jeśli chcesz zagrać.",
@@ -793,5 +800,85 @@
     "avgPerTurn": "Śr. 3 lotek",
     "totalDarts": "Rzuconych lotek",
     "scoreWillBe": "Pozostanie: {score}"
+  },
+  "PlayerDashboard": {
+    "title": "Panel Gracza",
+    "defaultPlayerName": "Gracz",
+    "joinAnotherTournament": "Dołącz do turnieju",
+    "memberSince": "W Dartify od {date}",
+    "tabs": {
+      "tournaments": "Moje turnieje",
+      "matches": "Historia meczów",
+      "stats": "Statystyki kariery",
+      "settings": "Ustawienia profilu"
+    },
+    "tournaments": {
+      "activeSectionTitle": "Aktywne i nadchodzące turnieje",
+      "historySectionTitle": "Zakończone turnieje",
+      "noActive": "Nie uczestniczysz obecnie w żadnym aktywnym turnieju.",
+      "noHistory": "Brak zakończonych turniejów w historii.",
+      "statusOpen": "Zapisy otwarte",
+      "statusInProgress": "W trakcie",
+      "confirmed": "Obecność potwierdzona",
+      "feePaid": "Wpisowe opłacone",
+      "matchesPlayed": "Rozegrane mecze",
+      "viewLobby": "Przejdź do poczekalni",
+      "winner": "Zwycięzca 🏆",
+      "runnerUp": "Finalista 🥈",
+      "semifinals": "Półfinalista 🥉",
+      "quarterfinals": "Ćwierćfinalista",
+      "roundOf16": "1/8 Finału",
+      "participant": "Uczestnik",
+      "matchesRecord": "Mecze",
+      "legsRecord": "Legi"
+    },
+    "matches": {
+      "noMatches": "Brak rozegranych meczów w historii. Dołącz do turnieju, aby rozpocząć zbieranie statystyk!",
+      "won": "Wygrana",
+      "lost": "Przegrana",
+      "vs": "vs",
+      "average": "Średnia 3 rzutów",
+      "avgShort": "Średnia",
+      "highCheckout": "Najwyższy checkout",
+      "checkoutShort": "Najw. finisz"
+    },
+    "stats": {
+      "winRate": "Skuteczność meczów",
+      "matches": "meczów",
+      "overallAvg": "Średnia 3 rzutów",
+      "pointsPer3Darts": "punktów na kolejkę (3 rzuty)",
+      "legsRecord": "Skuteczność legów",
+      "podiums": "Miejsca na podium",
+      "firstPlaces": "1. miejsce",
+      "tournamentsWon": "Wygrane turnieje",
+      "scoringMilestones": "Kamienie milowe punktacji",
+      "maximums": "Maksymalne rzuty 180",
+      "highScores": "Kolejki 140+",
+      "tons": "Kolejki 100+",
+      "highestCheckout": "Najwyższy finisz",
+      "highCheckoutLabel": "rekord zejścia"
+    },
+    "settings": {
+      "title": "Ustawienia profilu gracza",
+      "subtitle": "Dostosuj swój domyślny pseudonim turniejowy i dane personalne",
+      "savedSuccess": "Profil został pomyślnie zaktualizowany!",
+      "nicknameLabel": "Domyślny pseudonim",
+      "nicknamePlaceholder": "np. Snajper, Viper",
+      "nicknameDesc": "Ten pseudonim zostanie automatycznie wpisany podczas dołączania do turniejów.",
+      "fullNameLabel": "Imię i nazwisko",
+      "fullNamePlaceholder": "Twoje imię i nazwisko (opcjonalne)",
+      "clubLabel": "Klub / Przynależność",
+      "clubPlaceholder": "np. Dart Club Kraków",
+      "phoneLabel": "Numer telefonu",
+      "phonePlaceholder": "+48 ...",
+      "emailLabel": "Adres e-mail konta",
+      "saveBtn": "Zapisz zmiany"
+    },
+    "claim": {
+      "foundGuestEntriesTitle": "Nieprzypisane turnieje z tego urządzenia",
+      "foundGuestEntriesDesc": "Znaleziono {count} turniej(e) rozegrany(e) jako gość przed zalogowaniem. Przypisz je do swojego konta, aby zachować statystyki!",
+      "claimEntryBtn": "Przypisz \"{slug}\"",
+      "dismiss": "Odrzuć"
+    }
   }
 }

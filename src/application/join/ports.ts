@@ -7,6 +7,7 @@ export interface JoinedPlayer {
   nickname: string;
   seed_number: number | null;
   tournament_id: string;
+  user_id?: string | null;
   check_in_status?: string | null;
   fee_paid?: boolean | null;
   registration_data?: RegistrationData | null;
@@ -20,7 +21,8 @@ export interface JoinRepository {
     tournamentId: string,
     nickname: string,
     seedNumber: number,
-    registrationData?: RegistrationData
+    registrationData?: RegistrationData,
+    userId?: string | null
   ): Promise<Result<JoinedPlayer>>;
   removePlayer(tournamentId: string, playerId: string): Promise<Result<true>>;
 }

@@ -62,3 +62,9 @@ export async function loadOrganizerDashboard(db: Db, organizerId: string) {
     .order('created_at', { ascending: false });
   return { profile: profile ?? null, tournaments: tournaments ?? [] };
 }
+
+export async function findUserProfile(db: Db, userId: string) {
+  const { data } = await db.from('profiles').select('*').eq('id', userId).maybeSingle();
+  return data ?? null;
+}
+

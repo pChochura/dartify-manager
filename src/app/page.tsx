@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, BrandLink, PageContainer } from "@/components/AppLayout";
@@ -14,10 +15,14 @@ import {
   CheckCircle2,
   Layers,
   Radio,
-  Users
+  Users,
+  User
 } from "lucide-react";
 
 export default async function Home() {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
   const t = await getTranslations("Home");
   const tNav = await getTranslations("Nav");
   const tCommon = await getTranslations("Common");
@@ -89,9 +94,23 @@ export default async function Home() {
         }
       >
         <LanguageSwitcher />
-        <Button asChild size="sm" className="rounded-full px-4 text-xs font-bold shadow-sm">
-          <Link href="/auth/login">{tNav("signIn")}</Link>
-        </Button>
+        {user ? (
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="rounded-full px-3 text-xs font-bold gap-1.5 hidden sm:inline-flex">
+              <Link href="/player">
+                <User className="size-3.5 text-primary" />
+                <span>{tNav("playerDashboard")}</span>
+              </Link>
+            </Button>
+            <Button asChild size="sm" className="rounded-full px-4 text-xs font-bold shadow-sm">
+              <Link href="/dashboard">{tNav("dashboard")}</Link>
+            </Button>
+          </div>
+        ) : (
+          <Button asChild size="sm" className="rounded-full px-4 text-xs font-bold shadow-sm">
+            <Link href="/auth/login">{tNav("signIn")}</Link>
+          </Button>
+        )}
       </AppHeader>
 
       <PageContainer className="gap-16 py-10 md:gap-24 md:py-20">

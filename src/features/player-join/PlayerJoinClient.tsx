@@ -13,11 +13,12 @@ import type { PlayerRow, TournamentRow } from '@/types/rows';
 interface PlayerJoinClientProps {
   tournament: TournamentRow;
   players: PlayerRow[];
+  currentUser?: { id: string; nickname?: string | null } | null;
 }
 
 const KNOWN_MODES = ['501', '301', '701', 'cricket'];
 
-export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps) {
+export function PlayerJoinClient({ tournament, players, currentUser }: PlayerJoinClientProps) {
   const t = useTranslations('PlayerJoin') as unknown as Translator;
   const tTourn = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common') as unknown as Translator;
@@ -25,6 +26,7 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
   const lobby = usePlayerLobby({
     tournament,
     players,
+    initialNickname: currentUser?.nickname,
     translateError: (code) => t(`errors.${code}`),
   });
 
@@ -49,6 +51,7 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
             isOpen={lobby.isOpen}
             isInProgress={lobby.isInProgress}
             modeLabel={modeLabel}
+            currentUser={currentUser}
             onRequestLeave={() => lobby.setShowLeaveDialog(true)}
           />
         ) : (
@@ -68,6 +71,7 @@ export function PlayerJoinClient({ tournament, players }: PlayerJoinClientProps)
             remainingSlots={lobby.remainingSlots}
             removedNotice={lobby.removedNotice}
             registrationData={lobby.registrationData}
+            currentUser={currentUser}
             onRegistrationFieldChange={lobby.changeRegistrationField}
             onNicknameChange={lobby.changeNickname}
             onPasswordChange={lobby.changePassword}

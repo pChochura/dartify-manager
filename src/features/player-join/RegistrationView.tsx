@@ -1,7 +1,8 @@
 'use client';
 
 import type { FormEvent } from 'react';
-import { ArrowRight, UserPlus, Loader2, AlertCircle, UserX, Lock } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, UserPlus, Loader2, AlertCircle, UserX, Lock, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +28,7 @@ interface Props {
   isCapacityFull: boolean;
   remainingSlots: number;
   removedNotice: string | null;
+  currentUser?: { id: string; nickname?: string | null } | null;
   onNicknameChange: (value: string) => void;
   onPasswordChange?: (value: string) => void;
   onRegistrationFieldChange?: (fieldId: string, value: string | number | boolean) => void;
@@ -51,6 +53,7 @@ export function RegistrationView({
   isCapacityFull,
   remainingSlots,
   removedNotice,
+  currentUser,
   onNicknameChange,
   onPasswordChange,
   onRegistrationFieldChange,
@@ -157,6 +160,22 @@ export function RegistrationView({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {currentUser ? (
+                <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center gap-2">
+                    <User className="size-4 text-primary shrink-0" />
+                    <div className="flex flex-col">
+                      <span className="font-bold text-foreground">
+                        {t('loggedInAs', { name: currentUser.nickname || t('account') })}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {t('statsLinkedNotice')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="flex flex-col gap-2">
                 <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
                   {t('nicknameLabel')} <span className="text-destructive">*</span>
@@ -344,6 +363,18 @@ export function RegistrationView({
                   </>
                 )}
               </Button>
+
+              {!currentUser && (
+                <div className="pt-1 text-center text-xs text-muted-foreground">
+                  <span>{t('guestNotice')} </span>
+                  <Link
+                    href={`/auth/login?next=/join/${tournament.public_slug}`}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {t('signInLink')}
+                  </Link>
+                </div>
+              )}
             </form>
           )}
         </CardContent>

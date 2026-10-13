@@ -40,19 +40,20 @@ export function createJoinRepository(db: Db): JoinRepository {
       return !!data;
     },
 
-    async addPlayer(tournamentId, nickname, seedNumber, registrationData) {
+    async addPlayer(tournamentId, nickname, seedNumber, registrationData, userId) {
       const { data, error } = await db
         .from('players')
         .insert({
           tournament_id: tournamentId,
           nickname,
+          user_id: userId ?? null,
           check_in_status: 'registered',
           checked_in: false,
           fee_paid: false,
           seed_number: seedNumber,
           registration_data: registrationData ?? {},
         })
-        .select('id, nickname, seed_number, tournament_id, check_in_status, fee_paid, registration_data')
+        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data')
         .single();
       if (error || !data) {
         if (error?.code === UNIQUE_VIOLATION) {
@@ -65,6 +66,7 @@ export function createJoinRepository(db: Db): JoinRepository {
         nickname: data.nickname,
         seed_number: data.seed_number,
         tournament_id: data.tournament_id,
+        user_id: data.user_id,
         check_in_status: data.check_in_status,
         fee_paid: data.fee_paid,
         registration_data: data.registration_data as Record<string, string | number | boolean> | null,
