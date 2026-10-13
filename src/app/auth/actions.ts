@@ -16,6 +16,7 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
   const password = formData.get('password') as string;
   const confirmPassword = formData.get('confirmPassword') as string;
   const fullName = (formData.get('fullName') as string)?.trim();
+  const next = (formData.get('next') as string)?.trim();
 
   // Client / Server Validation
   if (!email || !validateEmail(email)) {
@@ -33,14 +34,18 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
 
   const supabase = createClient();
   const origin = headers().get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const callbackUrl = next && next.startsWith('/') && !next.startsWith('//')
+    ? `${origin}/auth/callback?next=${encodeURIComponent(next)}`
+    : `${origin}/auth/callback`;
 
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback`,
+      emailRedirectTo: callbackUrl,
       data: {
         full_name: fullName || '',
+        nickname: fullName || '',
       },
     },
   });
@@ -55,6 +60,7 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
 export async function signInAction(formData: FormData): Promise<AuthActionResult> {
   const email = (formData.get('email') as string)?.trim();
   const password = formData.get('password') as string;
+  const next = (formData.get('next') as string)?.trim();
 
   if (!email || !validateEmail(email)) {
     return { error: 'Please enter a valid email address.' };
@@ -100,14 +106,15 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
     });
   }
 
-  redirect('/dashboard');
+  const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+  redirect(target);
 }
 
 export async function signOutAction(): Promise<void> {
   const supabase = createClient();
   await supabase.auth.signOut();
   cookies().delete('dartify_session_token');
-  redirect('/auth/login');
+  redirect('/');
 }
 
 export async function forgotPasswordAction(formData: FormData): Promise<AuthActionResult> {

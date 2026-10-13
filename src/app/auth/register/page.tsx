@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { signUpAction } from '../actions';
 import { validateEmail, evaluatePassword, PasswordStrength } from '@/lib/auth-validation';
 import { useTranslations } from 'next-intl';
@@ -22,8 +23,10 @@ import {
   X 
 } from 'lucide-react';
 
-export default function RegisterPage() {
+function RegisterForm() {
   const t = useTranslations('Auth');
+  const searchParams = useSearchParams();
+  const nextUrl = searchParams.get('next') || '';
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -44,22 +47,22 @@ export default function RegisterPage() {
     setEmailError('');
 
     if (!email) {
-      setEmailError('Email is required');
+      setEmailError(t('emailRequired'));
       return;
     }
 
     if (!validateEmail(email)) {
-      setEmailError('Please enter a valid email address');
+      setEmailError(t('emailInvalid'));
       return;
     }
 
     if (!strength.hasMinLength) {
-      setServerError('Password must be at least 8 characters long');
+      setServerError(t('passwordMinLength'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setServerError('Passwords do not match');
+      setServerError(t('passwordsDoNotMatch'));
       return;
     }
 
@@ -69,6 +72,9 @@ export default function RegisterPage() {
     formData.append('email', email);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
+    if (nextUrl) {
+      formData.append('next', nextUrl);
+    }
 
     try {
       const res = await signUpAction(formData);
@@ -80,7 +86,7 @@ export default function RegisterPage() {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
         return;
       }
-      setServerError('An unexpected error occurred. Please try again.');
+      setServerError(t('unexpectedError'));
       setLoading(false);
     }
   };
@@ -93,6 +99,10 @@ export default function RegisterPage() {
     return 'bg-emerald-500';
   };
 
+  const loginHref = nextUrl
+    ? `/auth/login?next=${encodeURIComponent(nextUrl)}`
+    : '/auth/login';
+
   return (
     <AuthLayout
       title={t('registerTitle')}
@@ -100,176 +110,184 @@ export default function RegisterPage() {
       footer={
         <span>
           {t('alreadyRegistered')}{' '}
-          <Link href="/auth/login" className="font-semibold text-primary hover:underline">
+          <Link href={loginHref} className="font-semibold text-primary hover:underline">
             {t('signInTitle')}
           </Link>
         </span>
       }
     >
-          {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
+      {serverError ? <InlineNotice>{serverError}</InlineNotice> : null}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Full Name */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('fullName')}
-              </Label>
-              <div className="relative">
-                <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="fullName"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder={t('fullNamePlaceholder')}
-                  className="pl-10 h-12 rounded-2xl bg-background/60"
-                />
-              </div>
-            </div>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Full Name / Nickname */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('fullName')}
+          </Label>
+          <div className="relative">
+            <User className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="fullName"
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder={t('fullNamePlaceholder')}
+              className="pl-10 h-12 rounded-2xl bg-background/60"
+            />
+          </div>
+        </div>
 
-            {/* Email */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('email')}
-              </Label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailError) setEmailError('');
-                  }}
-                  placeholder={t('emailPlaceholder')}
-                  className={`pl-10 h-12 rounded-2xl bg-background/60 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
-                />
-              </div>
-              {emailError && (
-                <span className="text-xs text-destructive">{emailError}</span>
-              )}
-            </div>
+        {/* Email */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('email')}
+          </Label>
+          <div className="relative">
+            <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (emailError) setEmailError('');
+              }}
+              placeholder={t('emailPlaceholder')}
+              className={`pl-10 h-12 rounded-2xl bg-background/60 ${emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''}`}
+            />
+          </div>
+          {emailError && (
+            <span className="text-xs text-destructive">{emailError}</span>
+          )}
+        </div>
 
-            {/* Password */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('password')}
-              </Label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="pl-10 pr-10 h-12 rounded-2xl bg-background/60"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {/* Password Strength Meter */}
-              {password.length > 0 && (
-                <div className="flex flex-col gap-2 pt-1">
-                  <div className="grid grid-cols-4 gap-1.5 h-1.5">
-                    {[0, 1, 2, 3].map((idx) => (
-                      <div
-                        key={idx}
-                        className={`h-full rounded-full transition-all duration-300 ${getStrengthBarColor(
-                          idx
-                        )}`}
-                      />
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px] text-muted-foreground">
-                    <div className="flex items-center gap-1.5">
-                      {strength.hasMinLength ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-muted-foreground/60" />
-                      )}
-                      <span>{t('minChars')}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {strength.hasUpper && strength.hasLower ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-muted-foreground/60" />
-                      )}
-                      <span>{t('upperLower')}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {strength.hasNumber ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-muted-foreground/60" />
-                      )}
-                      <span>{t('number')}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {strength.hasSpecial ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-muted-foreground/60" />
-                      )}
-                      <span>{t('special')}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Confirm Password */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="confirmPassword" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('confirmPassword')}
-              </Label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="confirmPassword"
-                  type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className={`pl-10 h-12 rounded-2xl bg-background/60 ${
-                    confirmPassword && !passwordsMatch
-                      ? 'border-destructive focus-visible:ring-destructive/30'
-                      : ''
-                  }`}
-                />
-              </div>
-              {confirmPassword && !passwordsMatch && (
-                <span className="text-xs text-destructive">{t('passwordsDoNotMatch')}</span>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              size="default"
-              disabled={loading}
-              className="w-full mt-2 h-12 rounded-2xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+        {/* Password */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('password')}
+          </Label>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className="pl-10 pr-10 h-12 rounded-2xl bg-background/60"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {t('creatingAccount')}
-                </>
-              ) : (
-                <>
-                  {t('createAccount')}
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </Button>
-          </form>
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+
+          {/* Password Strength Meter */}
+          {password.length > 0 && (
+            <div className="flex flex-col gap-2 pt-1">
+              <div className="grid grid-cols-4 gap-1.5 h-1.5">
+                {[0, 1, 2, 3].map((idx) => (
+                  <div
+                    key={idx}
+                    className={`h-full rounded-full transition-all duration-300 ${getStrengthBarColor(
+                      idx
+                    )}`}
+                  />
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-1.5 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-1.5">
+                  {strength.hasMinLength ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                  )}
+                  <span>{t('minChars')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {strength.hasUpper && strength.hasLower ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                  )}
+                  <span>{t('upperLower')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {strength.hasNumber ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                  )}
+                  <span>{t('number')}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {strength.hasSpecial ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-muted-foreground/60" />
+                  )}
+                  <span>{t('special')}</span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Confirm Password */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="confirmPassword" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('confirmPassword')}
+          </Label>
+          <div className="relative">
+            <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••••••"
+              className={`pl-10 h-12 rounded-2xl bg-background/60 ${
+                confirmPassword && !passwordsMatch
+                  ? 'border-destructive focus-visible:ring-destructive/30'
+                  : ''
+              }`}
+            />
+          </div>
+          {confirmPassword && !passwordsMatch && (
+            <span className="text-xs text-destructive">{t('passwordsDoNotMatch')}</span>
+          )}
+        </div>
+
+        <Button
+          type="submit"
+          size="default"
+          disabled={loading}
+          className="w-full mt-2 h-12 rounded-2xl font-bold gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              {t('creatingAccount')}
+            </>
+          ) : (
+            <>
+              {t('createAccount')}
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </Button>
+      </form>
     </AuthLayout>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterForm />
+    </Suspense>
   );
 }

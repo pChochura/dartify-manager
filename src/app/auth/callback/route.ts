@@ -11,6 +11,9 @@ export async function GET(request: Request) {
     await supabase.auth.exchangeCodeForSession(code);
   }
 
+  const next = requestUrl.searchParams.get('next');
+  const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
+
   // URL to redirect to after sign in process completes
-  return NextResponse.redirect(`${origin}/dashboard`);
+  return NextResponse.redirect(`${origin}${target}`);
 }
