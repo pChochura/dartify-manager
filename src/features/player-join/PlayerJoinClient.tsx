@@ -27,6 +27,7 @@ export function PlayerJoinClient({ tournament, players, currentUser }: PlayerJoi
     tournament,
     players,
     initialNickname: currentUser?.nickname,
+    currentUser,
     translateError: (code) => t(`errors.${code}`),
   });
 

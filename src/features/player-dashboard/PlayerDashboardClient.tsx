@@ -27,7 +27,7 @@ export function PlayerDashboardClient({ initialData }: Props) {
   const [activeTab, setActiveTab] = useState<TabKey>('tournaments');
 
   const { profile, tournaments, matches, careerStats } = initialData;
-  const existingTournamentIds = tournaments.map((t) => t.tournamentId);
+  const existingTournamentSlugs = tournaments.map((t) => t.tournamentSlug);
 
   return (
     <AppFrame>
@@ -45,7 +45,7 @@ export function PlayerDashboardClient({ initialData }: Props) {
 
       <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-8">
         {/* Guest Claim Banner (if localStorage has unclaimed entries) */}
-        <ClaimGuestBanner existingTournamentIds={existingTournamentIds} />
+        <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />
 
         {/* Hero Banner */}
         <PlayerHeroCard profile={profile} careerStats={careerStats} />

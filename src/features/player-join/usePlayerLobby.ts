@@ -24,12 +24,13 @@ interface Options {
   tournament: TournamentRow;
   players: PlayerRow[];
   initialNickname?: string | null;
+  currentUser?: { id: string; nickname?: string | null } | null;
   /** Translates validation error codes into display text. */
   translateError: (code: JoinValidationError) => string;
 }
 
 /** Owns the lobby session: the locally remembered player, join/leave, and live roster refresh. */
-export function usePlayerLobby({ tournament, players, initialNickname, translateError }: Options) {
+export function usePlayerLobby({ tournament, players, initialNickname, currentUser, translateError }: Options) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -50,6 +51,17 @@ export function usePlayerLobby({ tournament, players, initialNickname, translate
   useEffect(() => {
     storedPlayerRef.current = storedPlayer;
   }, [storedPlayer]);
+
+  // If user is already logged in, remove any guest claim token for this tournament from localStorage
+  useEffect(() => {
+    if (currentUser) {
+      try {
+        localStorage.removeItem(`dartify_player_id_${tournament.public_slug}`);
+      } catch {
+        // ignore
+      }
+    }
+  }, [currentUser, tournament.public_slug]);
 
   const refresh = useCallback(() => {
     startTransition(() => {
@@ -155,7 +167,11 @@ export function usePlayerLobby({ tournament, players, initialNickname, translate
         setJoinError(res.error);
       } else if (res?.player) {
         localStorage.setItem(storageKey, JSON.stringify(res.player));
-        localStorage.setItem(`dartify_player_id_${tournament.public_slug}`, res.player.id);
+        if (currentUser || res.player.user_id) {
+          localStorage.removeItem(`dartify_player_id_${tournament.public_slug}`);
+        } else {
+          localStorage.setItem(`dartify_player_id_${tournament.public_slug}`, res.player.id);
+        }
         setStoredPlayer(res.player);
         setNickname('');
         setPassword('');

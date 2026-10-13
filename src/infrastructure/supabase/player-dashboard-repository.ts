@@ -296,6 +296,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
     },
 
     async claimGuestPlayer(userId, playerId) {
+      const { data: existing } = await db
+        .from('players')
+        .select('id, user_id')
+        .eq('id', playerId)
+        .maybeSingle();
+
+      if (existing && existing.user_id === userId) {
+        return ok(true);
+      }
+
       const { data, error } = await db
         .from('players')
         .update({ user_id: userId })

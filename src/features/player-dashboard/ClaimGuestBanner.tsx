@@ -7,7 +7,7 @@ import { claimGuestEntryAction } from '@/app/join/actions';
 import { useTranslations } from 'next-intl';
 
 interface Props {
-  existingTournamentIds: string[];
+  existingTournamentSlugs: string[];
 }
 
 interface StoredGuestEntry {
@@ -15,7 +15,7 @@ interface StoredGuestEntry {
   playerId: string;
 }
 
-export function ClaimGuestBanner({ existingTournamentIds }: Props) {
+export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
   const t = useTranslations('PlayerDashboard');
   const [candidates, setCandidates] = useState<StoredGuestEntry[]>([]);
   const [isClaiming, setIsClaiming] = useState<string | null>(null);
@@ -23,22 +23,38 @@ export function ClaimGuestBanner({ existingTournamentIds }: Props) {
 
   useEffect(() => {
     try {
+      const existingSlugsSet = new Set(existingTournamentSlugs);
       const found: StoredGuestEntry[] = [];
+      const keysToRemove: string[] = [];
+
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && key.startsWith('dartify_player_id_')) {
           const slug = key.replace('dartify_player_id_', '');
           const playerId = localStorage.getItem(key);
+
+          // If the player's dashboard already contains this tournament,
+          // it's already part of the user's account. Clean up stale key and do not show banner.
+          if (existingSlugsSet.has(slug)) {
+            keysToRemove.push(key);
+            continue;
+          }
+
           if (playerId) {
             found.push({ slug, playerId });
           }
         }
       }
+
+      for (const k of keysToRemove) {
+        localStorage.removeItem(k);
+      }
+
       setCandidates(found);
     } catch {
       // localStorage may fail in private mode
     }
-  }, [existingTournamentIds]);
+  }, [existingTournamentSlugs]);
 
   if (dismissed || candidates.length === 0) {
     return null;
@@ -48,10 +64,15 @@ export function ClaimGuestBanner({ existingTournamentIds }: Props) {
     setIsClaiming(entry.playerId);
     try {
       const res = await claimGuestEntryAction(entry.playerId);
-      if (res.success) {
-        localStorage.removeItem(`dartify_player_id_${entry.slug}`);
-        setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
+      // Remove from localStorage whether newly claimed or already claimed
+      localStorage.removeItem(`dartify_player_id_${entry.slug}`);
+      setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
+      if (res?.success) {
+        window.location.reload();
       }
+    } catch {
+      localStorage.removeItem(`dartify_player_id_${entry.slug}`);
+      setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
     } finally {
       setIsClaiming(null);
     }
@@ -98,7 +119,7 @@ export function ClaimGuestBanner({ existingTournamentIds }: Props) {
             ) : (
               <Award className="size-3.5" />
             )}
-            <span>{t('claim.claimEntryBtn', { slug: entry.slug })}</span>
+            <span>{t('claim.claimButton', { slug: entry.slug })}</span>
           </Button>
         ))}
       </div>
