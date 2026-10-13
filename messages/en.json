@@ -186,6 +186,8 @@
     "customScoreLabel": "Custom Starting Score (points)",
     "customScorePlaceholder": "e.g. 601, 801, 1501",
     "customScoreHelp": "Enter any starting score between 101 and 9999.",
+    "quickSelect": "Quick select:",
+    "pts": "pts",
     "visualizer": {
       "title": "Tournament Structure Preview",
       "subtitle": "Dynamic calculation of phases, matches, and pacing",
@@ -193,7 +195,19 @@
       "matchesShort": "matches",
       "players": "players",
       "boards": "boards",
-      "rounds": "rounds"
+      "rounds": "rounds",
+      "firstToLegs": "First to {count} legs",
+      "groupReferees": "Group stage refereeing",
+      "position": "Position #{slot}",
+      "advanceQ": "Advance Q{slot}",
+      "bracketSize": "Bracket size: {size} slots",
+      "byes": "{count} Byes (BYE)",
+      "totalRounds": "{count} rounds",
+      "advanceToNextStage": "Advance {count} players to next phase",
+      "groupLetter": "Group {letter}",
+      "warnings": {
+        "tooManyGroups": "Phase {phase}: Too many groups ({groups}) for {players} players. Each group must have at least 2 players."
+      }
     },
     "phases": {
       "title": "Tournament phases and rules",
@@ -648,6 +662,8 @@
     "leaving": "Withdrawing...",
     "liveIndicator": "LIVE",
     "refereeDuty": "Referee duty: Board #{board} ({p1} vs {p2})",
+    "groupRefereeing": "Refereeing",
+    "groupRefereeingActive": "In Group",
     "tournamentStartedNotice": "Tournament has started! Keep an eye on the venue screens.",
     "removedByOrganizerTitle": "Removed from Tournament",
     "removedByOrganizerDesc": "Your nickname \"{name}\" was removed from the tournament lobby by the organizer. You can enter a new nickname and register again if you wish to participate.",
@@ -694,6 +710,8 @@
     "final": "Final",
     "bye": "Bye",
     "tbd": "Waiting for opponent",
+    "referee": "Referee: {name}",
+    "refereeShort": "Referee",
     "match": "Match #{order}",
     "vs": "VS",
     "legs": "legs",
@@ -731,6 +749,8 @@
     "board": "Board #{number}",
     "noBoard": "Unassigned Board",
     "roundMatch": "Round {round} • Match #{order}",
+    "referee": "Referee: {name}",
+    "refereeShort": "Referee",
     "leg": "Leg {current}",
     "legOf": "Leg {current} of {total}",
     "firstToLegs": "First to {count} legs",

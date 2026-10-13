@@ -171,7 +171,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
         <div className="px-3 py-1 bg-muted/20 border-t border-border/20 text-[10px] text-muted-foreground flex items-center justify-between">
           <span className="flex items-center gap-1.5 truncate font-medium">
             <Scale className="size-3 text-emerald-400 shrink-0" />
-            <span className="text-muted-foreground">{tBracket('refereeShort') || 'Sędzia'}:</span>
+            <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
             <span className="text-foreground font-semibold truncate">{referee.nickname}</span>
           </span>
         </div>

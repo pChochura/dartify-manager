@@ -109,10 +109,10 @@ export function TournamentConfigurationFields({
                 placeholder={t('customScorePlaceholder')}
                 className="font-mono"
               />
-              <span className="text-xs font-semibold text-muted-foreground uppercase">pkt</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase">{t('pts')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[11px] text-muted-foreground">Szybki wybór:</span>
+              <span className="text-[11px] text-muted-foreground">{t('quickSelect')}</span>
               {CUSTOM_PRESETS.map((preset) => (
                 <button
                   key={preset}

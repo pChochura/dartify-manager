@@ -186,6 +186,8 @@
     "customScoreLabel": "Własny wynik początkowy (punkty)",
     "customScorePlaceholder": "np. 601, 801, 1501",
     "customScoreHelp": "Wprowadź dowolną liczbę punktów początkowych od 101 do 9999.",
+    "quickSelect": "Szybki wybór:",
+    "pts": "pkt",
     "visualizer": {
       "title": "Podgląd struktury turnieju",
       "subtitle": "Dynamiczna kalkulacja faz, meczów i czasu trwania",
@@ -193,7 +195,19 @@
       "matchesShort": "meczów",
       "players": "graczy",
       "boards": "tarcz",
-      "rounds": "kolejek"
+      "rounds": "kolejek",
+      "firstToLegs": "Do {count} wygranych",
+      "groupReferees": "Sędziowanie w grupie",
+      "position": "Pozycja #{slot}",
+      "advanceQ": "Awans Q{slot}",
+      "bracketSize": "Rozmiar drabinki: {size} miejsc",
+      "byes": "{count} wolnych losów (BYE)",
+      "totalRounds": "{count} rundy",
+      "advanceToNextStage": "Awans {count} graczy do kolejnej fazy",
+      "groupLetter": "Grupa {letter}",
+      "warnings": {
+        "tooManyGroups": "Faza {phase}: Za dużo grup ({groups}) dla {players} graczy. Każda grupa musi mieć min. 2 graczy."
+      }
     },
     "phases": {
       "title": "Fazy turnieju i reguły",
@@ -648,6 +662,8 @@
     "leaving": "Wypisywanie...",
     "liveIndicator": "NA ŻYWO",
     "refereeDuty": "Twoje sędziowanie: Tarcza #{board} ({p1} vs {p2})",
+    "groupRefereeing": "Sędziowanie",
+    "groupRefereeingActive": "W grupie",
     "tournamentStartedNotice": "Turniej wystartował! Zwróć uwagę na ekrany w lokalu.",
     "removedByOrganizerTitle": "Usunięto z turnieju",
     "removedByOrganizerDesc": "Twój pseudonim \"{name}\" został usunięty z poczekalni turnieju przez organizatora. Możesz wpisać nowy nick i zapisać się ponownie, jeśli chcesz zagrać.",
@@ -694,6 +710,8 @@
     "final": "Finał",
     "bye": "Wolny los",
     "tbd": "Oczekuje na rywala",
+    "referee": "Sędzia: {name}",
+    "refereeShort": "Sędzia",
     "match": "Mecz #{order}",
     "vs": "VS",
     "legs": "legi",
@@ -731,6 +749,8 @@
     "board": "Tarcza #{number}",
     "noBoard": "Brak przypisanej tarczy",
     "roundMatch": "Runda {round} • Mecz #{order}",
+    "referee": "Sędzia: {name}",
+    "refereeShort": "Sędzia",
     "leg": "Leg {current}",
     "legOf": "Leg {current} z {total}",
     "firstToLegs": "Do {count} wygranych legów",

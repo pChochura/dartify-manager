@@ -3,15 +3,19 @@ import type { TournamentPhase, TournamentPhaseFormat } from './phases';
 
 export interface GroupPreview {
   index: number;
+  letter?: string;
   name: string;
   size: number;
   qualifiersCount: number;
   matchesCount: number;
 }
 
+export type EliminationRoundKey = 'final' | 'semifinals' | 'quarterfinals' | 'round1' | 'round';
+
 export interface RoundPreview {
   roundNumber: number;
   roundName: string;
+  roundTitleKey?: EliminationRoundKey;
   matchesCount: number;
 }
 
@@ -56,14 +60,16 @@ export interface StructurePreviewInput {
   tournamentHasGroupReferees?: boolean;
 }
 
-function getEliminationRoundName(roundIndex: number, totalRounds: number): string {
+function getEliminationRoundInfo(roundIndex: number, totalRounds: number): {
+  roundName: string;
+  roundTitleKey: EliminationRoundKey;
+} {
   const fromEnd = totalRounds - roundIndex;
-  if (fromEnd === 1) return 'Finał';
-  if (fromEnd === 2) return 'Półfinał';
-  if (fromEnd === 3) return 'Ćwierćfinał';
-  if (fromEnd === 4) return '1/8 Finału';
-  if (fromEnd === 5) return '1/16 Finału';
-  return `Runda ${roundIndex + 1}`;
+  if (fromEnd === 1) return { roundName: 'Final', roundTitleKey: 'final' };
+  if (fromEnd === 2) return { roundName: 'Semifinals', roundTitleKey: 'semifinals' };
+  if (fromEnd === 3) return { roundName: 'Quarterfinals', roundTitleKey: 'quarterfinals' };
+  if (roundIndex === 0) return { roundName: 'Round 1', roundTitleKey: 'round1' };
+  return { roundName: `Round ${roundIndex + 1}`, roundTitleKey: 'round' };
 }
 
 /**
@@ -119,7 +125,8 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         const groupLetter = String.fromCharCode(65 + (g % 26)) + (g >= 26 ? Math.floor(g / 26) : '');
         groups.push({
           index: g + 1,
-          name: format === 'round_robin' ? 'Każdy z każdym' : `Grupa ${groupLetter}`,
+          letter: groupLetter,
+          name: format === 'round_robin' ? 'Round Robin' : `Group ${groupLetter}`,
           size,
           qualifiersCount: qualifiers,
           matchesCount: groupMatches,
@@ -161,9 +168,11 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
       if (format === 'single_elimination') {
         for (let r = 0; r < dimensions.totalRounds; r++) {
           const rMatches = Math.max(1, roundMatches);
+          const roundInfo = getEliminationRoundInfo(r, dimensions.totalRounds);
           rounds.push({
             roundNumber: r + 1,
-            roundName: getEliminationRoundName(r, dimensions.totalRounds),
+            roundName: roundInfo.roundName,
+            roundTitleKey: roundInfo.roundTitleKey,
             matchesCount: rMatches,
           });
           phaseMatches += rMatches;
@@ -173,9 +182,11 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         // Double elimination: ~2 * bracketSize - 1 matches
         phaseMatches = Math.max(3, dimensions.bracketSize * 2 - 1);
         for (let r = 0; r < dimensions.totalRounds; r++) {
+          const roundInfo = getEliminationRoundInfo(r, dimensions.totalRounds);
           rounds.push({
             roundNumber: r + 1,
-            roundName: getEliminationRoundName(r, dimensions.totalRounds),
+            roundName: roundInfo.roundName,
+            roundTitleKey: roundInfo.roundTitleKey,
             matchesCount: Math.max(1, Math.floor(dimensions.bracketSize / Math.pow(2, r + 1))),
           });
         }
@@ -186,7 +197,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
 
       stages.push({
         phaseIndex,
-        name: phase.name || (format === 'double_elimination' ? 'Podwójna eliminacja' : 'Drabinka pucharowa'),
+        name: phase.name || (format === 'double_elimination' ? 'Double Elimination' : 'Single Elimination'),
         format,
         gameMode,
         legsToWin,

@@ -121,8 +121,8 @@ export function JoinedLobbyView({ t, tTourn, tournament, players, storedPlayer, 
             {tournament.has_group_referees && (
               <div className="p-2.5 rounded-2xl bg-muted/20 border border-border/40 text-center flex flex-col items-center gap-0.5">
                 <Scale className="w-3.5 h-3.5 text-emerald-400 mb-0.5" />
-                <span className="text-[10px] text-muted-foreground">Sędziowanie</span>
-                <span className="text-xs font-bold text-emerald-400">W grupie</span>
+                <span className="text-[10px] text-muted-foreground">{t('groupRefereeing')}</span>
+                <span className="text-xs font-bold text-emerald-400">{t('groupRefereeingActive')}</span>
               </div>
             )}
           </div>

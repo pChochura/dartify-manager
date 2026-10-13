@@ -155,13 +155,13 @@ export function TournamentStructureVisualizer({
                       {stage.gameMode.toUpperCase()}
                     </span>
                     <span>•</span>
-                    <span>Do {stage.legsToWin} wygranych</span>
+                    <span>{translate('visualizer.firstToLegs', `First to ${stage.legsToWin} legs`, { count: stage.legsToWin })}</span>
                     {stage.hasGroupReferees && (
                       <>
                         <span>•</span>
                         <span className="inline-flex items-center gap-1 text-emerald-400">
                           <Scale className="size-3" />
-                          Sędziowanie w grupie
+                          <span>{translate('visualizer.groupReferees', 'Group stage refereeing')}</span>
                         </span>
                       </>
                     )}
@@ -177,9 +177,11 @@ export function TournamentStructureVisualizer({
                         className="flex flex-col gap-2 rounded-lg border border-border/50 bg-card/70 p-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-foreground">{group.name}</span>
+                          <span className="text-xs font-semibold text-foreground">
+                            {group.letter ? translate('visualizer.groupLetter', `Group ${group.letter}`, { letter: group.letter }) : group.name}
+                          </span>
                           <span className="text-[11px] text-muted-foreground font-mono">
-                            {group.matchesCount} {translate('visualizer.matchesShort', 'meczów')}
+                            {group.matchesCount} {translate('visualizer.matchesShort', 'matches')}
                           </span>
                         </div>
 
@@ -196,10 +198,10 @@ export function TournamentStructureVisualizer({
                                     : 'bg-muted/30 text-muted-foreground'
                                 }`}
                               >
-                                <span>Pozycja #{slotIdx + 1}</span>
+                                <span>{translate('visualizer.position', `Position #${slotIdx + 1}`, { slot: slotIdx + 1 })}</span>
                                 {isQualifier && (
                                   <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
-                                    Awans Q{slotIdx + 1}
+                                    {translate('visualizer.advanceQ', `Advance Q${slotIdx + 1}`, { slot: slotIdx + 1 })}
                                   </span>
                                 )}
                               </div>
@@ -215,17 +217,17 @@ export function TournamentStructureVisualizer({
                 {stage.bracket && (
                   <div className="mt-3 flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <span>Rozmiar drabinki: {stage.bracket.bracketSize} miejsc</span>
+                      <span>{translate('visualizer.bracketSize', `Bracket size: ${stage.bracket.bracketSize} slots`, { size: stage.bracket.bracketSize })}</span>
                       {stage.bracket.byes > 0 && (
                         <>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1 rounded bg-amber-500/10 px-1.5 py-0.5 text-amber-400">
-                            {stage.bracket.byes} wolnych losów (BYE)
+                            {translate('visualizer.byes', `${stage.bracket.byes} Byes (BYE)`, { count: stage.bracket.byes })}
                           </span>
                         </>
                       )}
                       <span>•</span>
-                      <span>{stage.bracket.totalRounds} rundy</span>
+                      <span>{translate('visualizer.totalRounds', `${stage.bracket.totalRounds} rounds`, { count: stage.bracket.totalRounds })}</span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -238,10 +240,10 @@ export function TournamentStructureVisualizer({
                             {round.roundNumber === stage.bracket?.totalRounds && (
                               <Trophy className="size-3.5 text-amber-400" />
                             )}
-                            {round.roundName}
+                            {round.roundTitleKey ? translate('bracket.' + round.roundTitleKey, round.roundName) : round.roundName}
                           </div>
                           <span className="text-[11px] text-muted-foreground">
-                            {round.matchesCount} {round.matchesCount === 1 ? 'mecz' : 'meczów'}
+                            {round.matchesCount} {translate('visualizer.matchesShort', 'matches')}
                           </span>
                         </div>
                       ))}
@@ -253,7 +255,7 @@ export function TournamentStructureVisualizer({
               {/* Transition arrow to next stage */}
               {!isLastStage && (
                 <div className="flex items-center justify-center gap-2 py-1 text-xs font-medium text-muted-foreground">
-                  <span>Awansuje {stage.advancingPlayers} graczy do kolejnej fazy</span>
+                  <span>{translate('visualizer.advanceToNextStage', `Advance ${stage.advancingPlayers} players to next phase`, { count: stage.advancingPlayers })}</span>
                   <ArrowRight className="size-3.5 text-primary" />
                 </div>
               )}

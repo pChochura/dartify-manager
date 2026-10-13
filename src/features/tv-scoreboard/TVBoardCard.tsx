@@ -154,7 +154,7 @@ export function TVBoardCard({
             <div className="flex items-center justify-between pt-1.5 px-1 border-t border-slate-800/80 text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5 font-medium truncate">
                 <Scale className="size-3 text-emerald-400 shrink-0" />
-                <span className="text-slate-500 font-semibold">{t('refereeShort') || 'Sędzia'}:</span>
+                <span className="text-slate-500 font-semibold">{t('refereeShort')}:</span>
                 <span className="text-slate-300 font-bold truncate">{referee.nickname}</span>
               </span>
             </div>
