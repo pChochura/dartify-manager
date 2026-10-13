@@ -61,7 +61,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100vw-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-2xl duration-150 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 no-scrollbar overflow-x-hidden",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100vw-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-2xl duration-150 outline-none overscroll-contain data-open:animate-in data-open:fade-in-0 motion-safe:data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 motion-safe:data-closed:zoom-out-95 no-scrollbar overflow-x-hidden",
           className
         )}
         {...props}
@@ -71,8 +71,9 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-3 right-3 h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors z-50"
+              className="absolute top-3 right-3 h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-[color,background-color] z-50"
               size="icon"
+              aria-label="Close"
             >
               <XIcon className="w-4 h-4" />
               <span className="sr-only">Close</span>
@@ -106,7 +107,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-6 -mb-6 flex flex-col gap-2.5 rounded-b-2xl border-t border-border/50 bg-muted/20 p-5 sm:flex-row sm:justify-end",
         className
       )}
       {...props}

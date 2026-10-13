@@ -4,11 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, BrandLink, PageContainer } from "@/components/AppLayout";
-import { 
-  Trophy, 
-  Tv, 
-  Smartphone, 
-  QrCode, 
+import { TooltipGuide } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
+import {
+  Trophy,
+  Tv,
+  Smartphone,
+  QrCode,
   ArrowRight,
   Target,
   AlertCircle,
@@ -16,12 +18,25 @@ import {
   Layers,
   Radio,
   Users,
-  User
+  User,
 } from "lucide-react";
+import {
+  DashboardIllustration,
+  CheckInIllustration,
+  ScorerIllustration,
+  TvIllustration,
+  HeroBackgroundArtwork,
+  WorkflowBackgroundArtwork,
+  MissionBackgroundArtwork,
+  RolesBackgroundArtwork,
+  CtaBackgroundArtwork,
+} from "@/components/LandingIllustrations";
 
 export default async function Home() {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   const t = await getTranslations("Home");
   const tNav = await getTranslations("Nav");
@@ -31,30 +46,60 @@ export default async function Home() {
     {
       title: t("modules.dashboardTitle"),
       description: t("modules.dashboardDesc"),
+      badge: t("modules.dashboardBadge"),
       href: "/dashboard",
       icon: Trophy,
-      iconColor: "text-amber-400 bg-amber-500/15 border-amber-500/30",
+      iconColor: "text-amber-400",
+      tooltip: t("modules.dashboardDesc"),
+      illustration: DashboardIllustration,
     },
     {
       title: t("modules.joinTitle"),
       description: t("modules.joinDesc"),
+      badge: t("modules.joinBadge"),
       href: "/join",
       icon: QrCode,
-      iconColor: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30",
+      iconColor: "text-emerald-400",
+      tooltip: t("modules.joinDesc"),
+      illustration: CheckInIllustration,
     },
     {
       title: t("modules.scorerTitle"),
       description: t("modules.scorerDesc"),
+      badge: t("modules.scorerBadge"),
       href: "/scorer",
       icon: Smartphone,
-      iconColor: "text-primary bg-primary/15 border-primary/30",
+      iconColor: "text-primary",
+      tooltip: t("modules.scorerDesc"),
+      illustration: ScorerIllustration,
     },
     {
       title: t("modules.tvTitle"),
       description: t("modules.tvDesc"),
+      badge: t("modules.tvBadge"),
       href: "/tv",
       icon: Tv,
-      iconColor: "text-sky-400 bg-sky-500/15 border-sky-500/30",
+      iconColor: "text-sky-400",
+      tooltip: t("modules.tvDesc"),
+      illustration: TvIllustration,
+    },
+  ];
+
+  const pillars = [
+    {
+      title: t("mission.pillar1Title"),
+      description: t("mission.pillar1Desc"),
+      icon: QrCode,
+    },
+    {
+      title: t("mission.pillar2Title"),
+      description: t("mission.pillar2Desc"),
+      icon: Smartphone,
+    },
+    {
+      title: t("mission.pillar3Title"),
+      description: t("mission.pillar3Desc"),
+      icon: Tv,
     },
   ];
 
@@ -64,21 +109,18 @@ export default async function Home() {
       title: t("workflow.step1Title"),
       description: t("workflow.step1Desc"),
       icon: Layers,
-      color: "text-amber-400 border-amber-500/30 bg-amber-500/10",
     },
     {
       number: t("workflow.step2Number"),
       title: t("workflow.step2Title"),
       description: t("workflow.step2Desc"),
       icon: Smartphone,
-      color: "text-primary border-primary/30 bg-primary/10",
     },
     {
       number: t("workflow.step3Number"),
       title: t("workflow.step3Title"),
       description: t("workflow.step3Desc"),
       icon: Radio,
-      color: "text-sky-400 border-sky-500/30 bg-sky-500/10",
     },
   ];
 
@@ -96,85 +138,121 @@ export default async function Home() {
         <LanguageSwitcher />
         {user ? (
           <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="rounded-full px-3 text-xs font-bold gap-1.5 hidden sm:inline-flex">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 hidden sm:inline-flex border-border/60"
+            >
               <Link href="/player">
                 <User className="size-3.5 text-primary" />
                 <span>{tNav("playerDashboard")}</span>
               </Link>
             </Button>
-            <Button asChild size="sm" className="rounded-full px-4 text-xs font-bold shadow-sm">
+            <Button asChild size="sm" className="h-9 rounded-xl px-4 text-xs font-semibold shadow-xs">
               <Link href="/dashboard">{tNav("dashboard")}</Link>
             </Button>
           </div>
         ) : (
-          <Button asChild size="sm" className="rounded-full px-4 text-xs font-bold shadow-sm">
+          <Button asChild size="sm" className="h-9 rounded-xl px-4 text-xs font-semibold shadow-xs">
             <Link href="/auth/login">{tNav("signIn")}</Link>
           </Button>
         )}
       </AppHeader>
 
       <PageContainer className="gap-16 py-10 md:gap-24 md:py-20">
-        {/* Editorial Storytelling Hero */}
-        <section className="flex flex-col items-center text-center gap-6 max-w-3xl mx-auto">
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] text-foreground">
+        {/* Editorial Storytelling Hero with Grand Wireframe Artwork */}
+        <section className="relative flex flex-col items-center text-center gap-6 max-w-3xl mx-auto pt-6 sm:pt-10">
+          <HeroBackgroundArtwork />
+          <h1 className="relative z-10 text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.08] text-foreground">
             {t("titlePrefix")}{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-red-500 to-amber-500">
               {t("titleHighlight")}
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl font-normal">
+          <p className="relative z-10 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl font-normal">
             {t("description")}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pt-2">
             <Button
               asChild
               size="lg"
-              className="rounded-full bg-primary hover:bg-primary/90 text-white px-8 py-3.5 font-bold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-md shadow-primary/20"
             >
               <Link href="/dashboard">
-                {tNav("organizerConsole")}
-                <ArrowRight className="w-4 h-4 ml-2" />
+                <span>{tNav("organizerConsole")}</span>
+                <ArrowRight className="size-4 ms-2" />
               </Link>
             </Button>
             <Button
               asChild
               variant="outline"
               size="lg"
-              className="rounded-full border-2 border-secondary bg-secondary/20 hover:bg-secondary/40 text-foreground px-8 py-3.5 font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold"
             >
               <Link href="/join">
-                {t("modules.joinTitle")}
+                <QrCode className="size-4 me-2 text-muted-foreground" />
+                <span>{t("modules.joinTitle")}</span>
               </Link>
             </Button>
           </div>
         </section>
 
-        {/* The 4 Product Surfaces with Complete Descriptions */}
+        {/* The 4 Product Surfaces - Unified Architectural Grid with Rounded-xl Boundary */}
         <section className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {modules.map((module) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
+            {modules.map((module, idx) => {
               const Icon = module.icon;
+              const Illustration = module.illustration;
               return (
                 <Link
                   key={module.title}
                   href={module.href}
-                  className="group flex flex-col justify-between gap-4 rounded-2xl border-2 border-secondary/60 bg-card p-6 sm:p-7 transition-all duration-200 hover:border-primary hover:bg-card/90 hover:shadow-xl hover:shadow-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn(
+                    "group flex flex-col justify-between gap-6 p-7 sm:p-9 transition-colors hover:bg-muted/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                    idx > 0 && "border-t border-border/40",
+                    idx % 2 === 0 && "md:border-r md:border-border/40",
+                    idx < 2 && "md:border-t-0",
+                    idx >= 2 && "md:border-t md:border-border/40"
+                  )}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className={`size-12 rounded-xl border flex items-center justify-center shrink-0 ${module.iconColor} transition-transform duration-200 group-hover:scale-105 shadow-sm`}>
-                      <Icon className="size-6" />
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-2.5">
+                        <TooltipGuide content={module.tooltip} side="right">
+                          <span className="inline-flex items-center cursor-help">
+                            <Icon className={cn("size-6 transition-colors", module.iconColor)} />
+                          </span>
+                        </TooltipGuide>
+                        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground/70 font-semibold">
+                          {module.badge}
+                        </span>
+                      </div>
+                      <ArrowRight className="size-4.5 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary mt-0.5" />
                     </div>
-                    <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary mt-1" />
+
+                    <div className="flex flex-col gap-1.5">
+                      <h2 className="text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                        {module.title}
+                      </h2>
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        {module.description}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <h2 className="text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
-                      {module.title}
-                    </h2>
-                    <p className="text-sm leading-relaxed text-muted-foreground">
-                      {module.description}
-                    </p>
+
+                  {/* Feature Abstract SVG Schematic Illustration (Zero Literal Text) */}
+                  <div className="w-full h-36 sm:h-40 rounded-lg border border-border/30 bg-background/40 overflow-hidden p-2 flex items-center justify-center transition-colors group-hover:border-border/60">
+                    <Illustration />
+                  </div>
+
+                  <div className="pt-1">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary/80 transition-colors group-hover:text-primary">
+                      {tCommon("launch")}
+                      <ArrowRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </Link>
               );
@@ -183,8 +261,8 @@ export default async function Home() {
         </section>
 
         {/* The Mission: From Pub Chaos to Broadcast-Grade Tournaments */}
-        <section className="flex flex-col gap-8 pt-6 border-t border-border/50">
-          <div className="flex flex-col items-center text-center gap-3 max-w-2xl mx-auto">
+        <section className="flex flex-col gap-8 pt-8 border-t border-border/40">
+          <div className="flex flex-col items-center text-center gap-2.5 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               {t("mission.tagline")}
             </span>
@@ -193,14 +271,18 @@ export default async function Home() {
             </h2>
           </div>
 
-          {/* Problem vs Solution Side-by-Side */}
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {/* Problem vs Solution Comparative Grid with Harmonic Split Artwork */}
+          <div className="relative rounded-xl border border-border/40 divide-y md:divide-y-0 md:grid md:grid-cols-2 md:divide-x divide-border/40 bg-card/10 overflow-hidden">
+            <MissionBackgroundArtwork />
+
             {/* The Problem */}
-            <div className="flex flex-col gap-3.5 rounded-2xl border-2 border-secondary/60 bg-card p-6 sm:p-8">
+            <div className="relative z-10 flex flex-col gap-4 p-7 sm:p-10">
               <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl border border-destructive/30 bg-destructive/15 flex items-center justify-center text-destructive">
-                  <AlertCircle className="size-5" />
-                </div>
+                <TooltipGuide content={t("mission.problemTitle")} side="top">
+                  <span className="inline-flex items-center cursor-help">
+                    <AlertCircle className="size-5 text-destructive shrink-0" />
+                  </span>
+                </TooltipGuide>
                 <h3 className="text-lg sm:text-xl font-bold text-foreground">
                   {t("mission.problemTitle")}
                 </h3>
@@ -211,11 +293,13 @@ export default async function Home() {
             </div>
 
             {/* The Solution */}
-            <div className="flex flex-col gap-3.5 rounded-2xl border-2 border-primary/50 bg-card p-6 sm:p-8 shadow-lg shadow-primary/5">
+            <div className="relative z-10 flex flex-col gap-4 p-7 sm:p-10 bg-primary/[0.02]">
               <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl border border-primary/30 bg-primary/15 flex items-center justify-center text-primary">
-                  <CheckCircle2 className="size-5" />
-                </div>
+                <TooltipGuide content={t("mission.solutionTitle")} side="top">
+                  <span className="inline-flex items-center cursor-help">
+                    <CheckCircle2 className="size-5 text-primary shrink-0" />
+                  </span>
+                </TooltipGuide>
                 <h3 className="text-lg sm:text-xl font-bold text-foreground">
                   {t("mission.solutionTitle")}
                 </h3>
@@ -225,11 +309,35 @@ export default async function Home() {
               </p>
             </div>
           </div>
+
+          {/* 3 Pillars Flat Divider Grid with Rounded-xl Boundary */}
+          <div className="rounded-xl border border-border/40 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/5 overflow-hidden">
+            {pillars.map((pillar) => {
+              const PillarIcon = pillar.icon;
+              return (
+                <div key={pillar.title} className="p-6 sm:p-8 flex flex-col gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <TooltipGuide content={pillar.title} side="top">
+                      <span className="inline-flex items-center cursor-help">
+                        <PillarIcon className="size-5 text-primary shrink-0" />
+                      </span>
+                    </TooltipGuide>
+                    <h4 className="text-sm font-bold tracking-tight text-foreground">
+                      {pillar.title}
+                    </h4>
+                  </div>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </section>
 
         {/* Storytelling Workflow: From Setup to the Final Dart */}
-        <section className="flex flex-col gap-8 pt-6 border-t border-border/50">
-          <div className="flex flex-col items-center text-center gap-3 max-w-2xl mx-auto">
+        <section className="flex flex-col gap-8 pt-8 border-t border-border/40">
+          <div className="flex flex-col items-center text-center gap-2.5 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               {t("workflow.tagline")}
             </span>
@@ -238,21 +346,24 @@ export default async function Home() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="relative rounded-xl border border-border/40 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/10 overflow-hidden">
+            <WorkflowBackgroundArtwork />
             {workflowSteps.map((step) => {
               const Icon = step.icon;
               return (
                 <div
                   key={step.number}
-                  className="relative flex flex-col justify-between gap-6 rounded-2xl border-2 border-secondary/60 bg-card p-6 sm:p-7"
+                  className="relative z-10 flex flex-col justify-between gap-8 p-7 sm:p-10"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-3xl font-black text-primary/70">
+                    <span className="font-mono text-3xl sm:text-4xl font-black text-muted-foreground/30">
                       {step.number}
                     </span>
-                    <div className={`size-10 rounded-xl border flex items-center justify-center ${step.color}`}>
-                      <Icon className="size-5" />
-                    </div>
+                    <TooltipGuide content={`Stage ${step.number}: ${step.title}`} side="top">
+                      <span className="size-9 rounded-xl border border-border/60 bg-muted/20 flex items-center justify-center text-muted-foreground cursor-help">
+                        <Icon className="size-4.5" />
+                      </span>
+                    </TooltipGuide>
                   </div>
 
                   <div className="flex flex-col gap-2">
@@ -270,8 +381,8 @@ export default async function Home() {
         </section>
 
         {/* Balanced Platform: Built for Both Organizers and Players */}
-        <section className="flex flex-col gap-8 pt-6 border-t border-border/50">
-          <div className="flex flex-col items-center text-center gap-3 max-w-2xl mx-auto">
+        <section className="flex flex-col gap-8 pt-8 border-t border-border/40">
+          <div className="flex flex-col items-center text-center gap-2.5 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               {t("roles.tagline")}
             </span>
@@ -280,14 +391,18 @@ export default async function Home() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="relative rounded-xl border border-border/40 divide-y md:divide-y-0 md:grid md:grid-cols-2 md:divide-x divide-border/40 bg-card/10 overflow-hidden">
+            <RolesBackgroundArtwork />
+
             {/* For Organizers */}
-            <div className="flex flex-col justify-between gap-5 rounded-2xl border-2 border-secondary/60 bg-card p-6 sm:p-8">
-              <div className="flex flex-col gap-3">
+            <div className="relative z-10 flex flex-col justify-between gap-8 p-7 sm:p-10">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-xl border border-amber-500/30 bg-amber-500/15 flex items-center justify-center text-amber-400">
-                    <Trophy className="size-5" />
-                  </div>
+                  <TooltipGuide content={t("roles.organizerTitle")} side="top">
+                    <span className="inline-flex items-center cursor-help">
+                      <Trophy className="size-5 text-amber-400 shrink-0" />
+                    </span>
+                  </TooltipGuide>
                   <h3 className="text-xl font-bold text-foreground">
                     {t("roles.organizerTitle")}
                   </h3>
@@ -298,22 +413,24 @@ export default async function Home() {
               </div>
 
               <div>
-                <Button asChild size="sm" className="rounded-full bg-primary hover:bg-primary/90 text-white font-bold px-6">
+                <Button asChild size="sm" className="h-9 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold ps-5 pe-4">
                   <Link href="/dashboard">
                     <span>{tNav("organizerConsole")}</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    <ArrowRight className="size-3.5 ms-1.5" />
                   </Link>
                 </Button>
               </div>
             </div>
 
             {/* For Players */}
-            <div className="flex flex-col justify-between gap-5 rounded-2xl border-2 border-secondary/60 bg-card p-6 sm:p-8">
-              <div className="flex flex-col gap-3">
+            <div className="relative z-10 flex flex-col justify-between gap-8 p-7 sm:p-10">
+              <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="size-10 rounded-xl border border-emerald-500/30 bg-emerald-500/15 flex items-center justify-center text-emerald-400">
-                    <Users className="size-5" />
-                  </div>
+                  <TooltipGuide content={t("roles.playerTitle")} side="top">
+                    <span className="inline-flex items-center cursor-help">
+                      <Users className="size-5 text-emerald-400 shrink-0" />
+                    </span>
+                  </TooltipGuide>
                   <h3 className="text-xl font-bold text-foreground">
                     {t("roles.playerTitle")}
                   </h3>
@@ -324,10 +441,15 @@ export default async function Home() {
               </div>
 
               <div>
-                <Button asChild variant="outline" size="sm" className="rounded-full border-2 border-secondary hover:bg-secondary/40 font-bold px-6">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-9 rounded-xl border border-border/60 hover:bg-muted/30 font-bold ps-5 pe-4"
+                >
                   <Link href="/join">
                     <span>{t("modules.joinTitle")}</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                    <ArrowRight className="size-3.5 ms-1.5" />
                   </Link>
                 </Button>
               </div>
@@ -335,9 +457,10 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Closing Action Banner */}
-        <section className="rounded-3xl border-2 border-primary/40 bg-gradient-to-br from-card via-card to-primary/10 p-8 sm:p-12 text-center flex flex-col items-center gap-6 shadow-xl">
-          <div className="flex flex-col gap-3 max-w-2xl">
+        {/* Closing Action Banner - Unified Rounded-xl Boundary with Converging Radial Artwork */}
+        <section className="relative rounded-xl border border-border/40 py-16 sm:py-20 bg-card/10 text-center flex flex-col items-center gap-6 px-4 overflow-hidden">
+          <CtaBackgroundArtwork />
+          <div className="relative z-10 flex flex-col gap-3 max-w-2xl">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
               {t("cta.heading")}
             </h2>
@@ -346,42 +469,37 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pt-2">
             <Button
               asChild
               size="lg"
-              className="rounded-full bg-primary hover:bg-primary/90 text-white px-8 py-3.5 font-bold shadow-lg shadow-primary/25 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-md shadow-primary/20"
             >
               <Link href="/dashboard">
-                {t("cta.primaryBtn")}
-                <ArrowRight className="w-4 h-4 ml-2" />
+                <span>{t("cta.primaryBtn")}</span>
+                <ArrowRight className="size-4 ms-2" />
               </Link>
             </Button>
             <Button
               asChild
               variant="outline"
               size="lg"
-              className="rounded-full border-2 border-secondary bg-secondary/20 hover:bg-secondary/40 text-foreground px-8 py-3.5 font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold"
             >
               <Link href="/join">
-                {t("cta.secondaryBtn")}
+                <QrCode className="size-4 me-2 text-muted-foreground" />
+                <span>{t("cta.secondaryBtn")}</span>
               </Link>
             </Button>
           </div>
         </section>
       </PageContainer>
 
-      {/* Clean Footer */}
-      <footer className="border-t border-border/50 py-8 mt-auto bg-card/30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-foreground">{tCommon("appName")}</span>
-            <span>•</span>
-            <span>{t("footer")}</span>
-          </div>
-          <div>
-            <span>{t("infraDesc")}</span>
-          </div>
+      {/* Clean Minimalist Footer */}
+      <footer className="border-t border-border/40 py-8 mt-auto bg-card/5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">{tCommon("appName")}</span>
+          <span>© {new Date().getFullYear()}</span>
         </div>
       </footer>
     </AppFrame>

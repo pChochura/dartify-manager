@@ -10,7 +10,7 @@ export function AppFrame({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-h-screen flex-col bg-background text-foreground antialiased", className)}>
+    <div className={cn("flex min-h-screen flex-col bg-transparent text-foreground antialiased relative z-10", className)}>
       {children}
     </div>
   );

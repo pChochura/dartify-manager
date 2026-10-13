@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AppBackgroundAtmosphere } from "@/components/AppBackgroundAtmosphere";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -51,10 +53,12 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={cn("dark", geistSans.variable, geistMono.variable)}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/30 selection:text-white relative">
-        {/* Subtle ambient lighting with Dartify brand crimson accent */}
-        <div className="fixed inset-0 pointer-events-none -z-10 bg-[radial-gradient(ellipse_80%_40%_at_50%_-15%,rgba(239,63,54,0.10),transparent)]" />
+        {/* Full-app architectural background atmosphere & precision floating elements */}
+        <AppBackgroundAtmosphere />
         <NextIntlClientProvider messages={messages} locale={locale}>
-          {children}
+          <TooltipProvider delayDuration={150}>
+            {children}
+          </TooltipProvider>
         </NextIntlClientProvider>
       </body>
     </html>
