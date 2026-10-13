@@ -48,14 +48,14 @@ export function LobbyDialogs({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
+          <DialogFooter className="gap-2 sm:gap-2 mt-4 min-w-0">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={isLeaving}
               onClick={() => onLeaveDialogChange(false)}
-              className="rounded-xl text-xs"
+              className="h-9 rounded-xl text-xs"
             >
               {tCommon('cancel')}
             </Button>
@@ -65,7 +65,7 @@ export function LobbyDialogs({
               size="sm"
               disabled={isLeaving}
               onClick={onConfirmLeave}
-              className="rounded-xl text-xs gap-1.5"
+              className="h-9 rounded-xl text-xs font-semibold gap-1.5"
             >
               {isLeaving ? (
                 <>
@@ -74,7 +74,7 @@ export function LobbyDialogs({
                 </>
               ) : (
                 <>
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3.5 h-3.5 rtl:-scale-x-100" />
                   <span>{t('leaveLobby')}</span>
                 </>
               )}
@@ -100,7 +100,7 @@ export function LobbyDialogs({
             <Button
               type="button"
               onClick={() => onDismissRemovedNotice()}
-              className="rounded-xl text-xs w-full sm:w-auto px-5 font-semibold"
+              className="h-9 rounded-xl text-xs w-full sm:w-auto px-5 font-bold bg-primary hover:bg-primary/90 text-white shadow-sm"
             >
               {t('dismissAndRejoin')}
             </Button>

@@ -32,16 +32,16 @@ export function JoinHubSearchForm({ placeholder, submitText }: JoinHubSearchForm
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder={placeholder}
-          className="pl-10 h-11 rounded-2xl bg-card/60 border-border/80 text-sm focus-visible:ring-primary/30"
+          className="pl-10 h-11 rounded-xl bg-background/40 border-border/70 text-base sm:text-sm focus-visible:ring-primary/30"
         />
       </div>
       <Button
         type="submit"
         disabled={!slug.trim()}
-        className="h-11 px-5 rounded-2xl font-semibold gap-1.5 shrink-0 shadow-sm"
+        className="h-11 px-5 rounded-xl font-bold gap-1.5 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-sm"
       >
         <span>{submitText}</span>
-        <ArrowRight className="w-4 h-4" />
+        <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
       </Button>
     </form>
   );

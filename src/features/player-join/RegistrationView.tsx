@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { Translator } from './model';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
@@ -76,57 +75,57 @@ export function RegistrationView({
   return (
     <div className="flex flex-col gap-6">
       {/* Tournament Header Summary */}
-      <div className="flex flex-col gap-2 text-center p-7 rounded-3xl border border-border/70 bg-card/50 backdrop-blur-md shadow-lg">
-        <span className="text-[11px] uppercase tracking-widest text-primary font-extrabold">
+      <div className="flex flex-col gap-2.5 text-center p-6 sm:p-7 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs">
+        <span className="text-[11px] uppercase tracking-widest text-primary font-bold">
           {t('pubTournament')}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
           {tournament.name}
         </h1>
 
-        <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
-          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
+        <div className="flex items-center justify-center gap-2 flex-wrap pt-1">
+          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/60 bg-muted/20 text-foreground">
             {modeLabel}
           </Badge>
-          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
+          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/60 bg-muted/20 text-foreground">
             {t('matchLength', { count: tournament.legs_to_win })}
           </Badge>
-          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/70 bg-muted/20">
+          <Badge variant="outline" className="text-xs font-semibold rounded-lg border-border/60 bg-muted/20 text-foreground">
             {t('boards', { count: tournament.boards_count })}
           </Badge>
         </div>
       </div>
 
       {/* Check-In Card */}
-      <Card className="border border-border/70 bg-card/50 backdrop-blur-md shadow-xl rounded-3xl">
-        <CardHeader className="p-7 pb-4">
-          <div className="flex items-center justify-between mb-1">
-            <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-primary" />
+      <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+        <div className="p-6 pb-4 sm:p-7 sm:pb-4 border-b border-border/40 bg-card/10 flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
+              <UserPlus className="w-4 h-4 text-primary shrink-0" />
               <span>{t('pageTitle')}</span>
-            </CardTitle>
+            </h2>
             <Badge 
               variant="outline" 
               className={`font-mono text-xs px-2.5 py-0.5 rounded-lg ${
                 isCapacityFull 
-                  ? 'border-amber-500/30 text-amber-400 bg-amber-500/10' 
-                  : 'border-border/70 bg-muted/20'
+                  ? 'border-destructive/30 text-destructive bg-destructive/10' 
+                  : 'border-border/60 bg-muted/20 text-muted-foreground'
               }`}
             >
               {players.length} / {tournament.max_players}
             </Badge>
           </div>
-          <CardDescription className="text-xs">
+          <p className="text-xs text-muted-foreground">
             {isOpen 
               ? t('slotsLeft', { count: remainingSlots, max: tournament.max_players })
               : t('statusClosed')
             }
-          </CardDescription>
-        </CardHeader>
+          </p>
+        </div>
 
-        <CardContent className="p-6 pt-2">
+        <div className="p-6 sm:p-7 flex flex-col gap-4">
           {removedNotice && (
-            <div className="p-3.5 mb-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center justify-between gap-2.5">
+            <div className="p-3.5 mb-2 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <UserX className="w-4 h-4 shrink-0" />
                 <span className="leading-relaxed">
@@ -145,16 +144,16 @@ export function RegistrationView({
             </div>
           )}
           {!isOpen ? (
-            <div className="p-6 rounded-xl border border-dashed border-border/70 bg-muted/20 text-center flex flex-col items-center gap-2">
+            <div className="p-6 rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center gap-2">
               <AlertCircle className="w-6 h-6 text-muted-foreground" />
               <p className="text-xs text-muted-foreground font-medium">
                 {isInProgress ? t('statusInProgress') : t('statusClosed')}
               </p>
             </div>
           ) : isCapacityFull ? (
-            <div className="p-6 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/10 text-center flex flex-col items-center gap-2">
-              <AlertCircle className="w-6 h-6 text-amber-400" />
-              <p className="text-xs text-amber-400 font-medium">
+            <div className="p-6 rounded-xl border border-dashed border-destructive/30 bg-destructive/10 text-center flex flex-col items-center gap-2">
+              <AlertCircle className="w-6 h-6 text-destructive" />
+              <p className="text-xs text-destructive font-medium">
                 {t('capacityFull', { max: tournament.max_players })}
               </p>
             </div>
@@ -188,7 +187,7 @@ export function RegistrationView({
                   maxLength={30}
                   autoFocus
                   disabled={isJoining}
-                  className="h-12 text-base rounded-xl bg-background/50"
+                  className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
                 />
                 <span className="text-[11px] text-muted-foreground leading-normal">
                   {t('nicknameHelp')}
@@ -210,7 +209,7 @@ export function RegistrationView({
                     placeholder={t('tournamentPasswordPlaceholder')}
                     maxLength={64}
                     disabled={isJoining}
-                    className="h-12 text-base rounded-xl bg-background/50 font-mono"
+                    className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70 font-mono"
                   />
                   <span className="text-[11px] text-muted-foreground leading-normal">
                     {t('tournamentPasswordHelp')}
@@ -220,9 +219,9 @@ export function RegistrationView({
 
               {/* Dynamic Custom Registration Fields */}
               {registrationFields.length > 0 && (
-                <div className="flex flex-col gap-3.5 pt-2 border-t border-border/50">
+                <div className="flex flex-col gap-3.5 pt-2 border-t border-border/40">
                   <span className="text-xs font-bold text-foreground">
-                    {t('additionalInfoTitle') || 'Dodatkowe informacje'}
+                    {t('additionalInfoTitle')}
                   </span>
 
                   {registrationFields.map((field) => {
@@ -232,7 +231,7 @@ export function RegistrationView({
                       return (
                         <label
                           key={field.id}
-                          className="flex items-start gap-3 p-3.5 rounded-2xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors"
+                          className="flex items-start gap-3 p-3.5 rounded-xl border border-border/60 bg-muted/15 hover:bg-muted/25 cursor-pointer transition-colors"
                         >
                           <Checkbox
                             id={`field-${field.id}`}
@@ -241,7 +240,7 @@ export function RegistrationView({
                               onRegistrationFieldChange?.(field.id, Boolean(checked))
                             }
                             disabled={isJoining}
-                            className="mt-0.5"
+                            className="mt-0.5 rounded-full"
                           />
                           <div className="flex flex-col gap-0.5 select-none">
                             <span className="text-xs font-semibold text-foreground">
@@ -250,7 +249,7 @@ export function RegistrationView({
                                 <span className="text-destructive">*</span>
                               ) : (
                                 <span className="text-[11px] font-normal text-muted-foreground">
-                                  ({t('optional') || 'opcjonalne'})
+                                  ({t('optional')})
                                 </span>
                               )}
                             </span>
@@ -274,7 +273,7 @@ export function RegistrationView({
                                 <span className="text-destructive">*</span>
                               ) : (
                                 <span className="text-[11px] font-normal text-muted-foreground">
-                                  ({t('optional') || 'opcjonalne'})
+                                  ({t('optional')})
                                 </span>
                               )}
                             </span>
@@ -284,10 +283,10 @@ export function RegistrationView({
                             value={String(value)}
                             onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.value)}
                             disabled={isJoining}
-                            className="flex h-12 w-full rounded-xl border border-input bg-background/50 px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            className="flex h-11 w-full rounded-xl border border-border/70 bg-background/40 px-3.5 py-2 text-base sm:text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <option value="">
-                              -- {field.placeholder || t('selectOption') || 'Wybierz opcję'} --
+                              -- {field.placeholder || t('selectOption')} --
                             </option>
                             {(field.options || []).map((opt) => (
                               <option key={opt} value={opt}>
@@ -308,7 +307,7 @@ export function RegistrationView({
                               <span className="text-destructive">*</span>
                             ) : (
                               <span className="text-[11px] font-normal text-muted-foreground">
-                                ({t('optional') || 'opcjonalne'})
+                                ({t('optional')})
                               </span>
                             )}
                           </span>
@@ -320,7 +319,7 @@ export function RegistrationView({
                           onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.value)}
                           placeholder={field.placeholder}
                           disabled={isJoining}
-                          className="h-12 text-sm rounded-xl bg-background/50"
+                          className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
                         />
                         {field.description && (
                           <span className="text-[11px] text-muted-foreground leading-normal">
@@ -349,7 +348,7 @@ export function RegistrationView({
                   (requiresPassword && password.trim().length === 0) ||
                   hasMissingRequiredField
                 }
-                className="rounded-xl h-12 text-sm font-bold shadow-md shadow-primary/20 gap-2 mt-2"
+                className="rounded-xl h-11 text-sm font-bold bg-primary hover:bg-primary/90 text-white shadow-sm gap-2 mt-2"
               >
                 {isJoining ? (
                   <>
@@ -359,7 +358,7 @@ export function RegistrationView({
                 ) : (
                   <>
                     <span>{t('joinBtn')}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                   </>
                 )}
               </Button>
@@ -377,31 +376,29 @@ export function RegistrationView({
               )}
             </form>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Registered Players Teaser List */}
       {players.length > 0 && (
-        <Card className="border border-border/70 bg-card/60 backdrop-blur-sm">
-          <CardHeader className="p-5 pb-3 flex flex-row items-center justify-between">
-            <CardTitle className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+          <div className="px-6 py-3.5 border-b border-border/40 bg-card/10 flex items-center justify-between">
+            <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
               {t('otherPlayers')} ({players.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-5 pt-0">
-            <div className="flex flex-wrap gap-2">
-              {players.map((p, idx) => (
-                <span
-                  key={p.id}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-muted/30 border border-border/50 text-xs font-medium"
-                >
-                  <span className="text-[10px] text-muted-foreground font-mono">#{idx + 1}</span>
-                  <span>{p.nickname}</span>
-                </span>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+            </h3>
+          </div>
+          <div className="p-5 flex flex-wrap gap-2">
+            {players.map((p, idx) => (
+              <span
+                key={p.id}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-muted/20 border border-border/40 text-xs font-medium text-foreground"
+              >
+                <span className="text-[10px] text-muted-foreground font-mono">#{idx + 1}</span>
+                <span>{p.nickname}</span>
+              </span>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

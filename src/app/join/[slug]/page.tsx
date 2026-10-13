@@ -46,23 +46,23 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
   if (!tournament) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
-        <div className="max-w-md w-full p-8 rounded-2xl border border-border/80 bg-card/60 backdrop-blur-sm flex flex-col items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive">
-            <AlertCircle className="w-8 h-8" />
+        <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive">
+            <AlertCircle className="w-6 h-6" />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-xl font-extrabold tracking-tight">
+            <h1 className="text-xl font-bold tracking-tight">
               {t('notFoundTitle')}
             </h1>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               {t('notFoundDesc')}
             </p>
           </div>
 
-          <Button asChild variant="outline" size="sm" className="rounded-xl mt-2 gap-2 text-xs">
+          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl mt-2 gap-2 text-xs">
             <Link href="/">
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 rtl:-scale-x-100" />
               <span>{t('backHome')}</span>
             </Link>
           </Button>

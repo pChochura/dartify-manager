@@ -57,7 +57,7 @@ export default async function JoinHubPage() {
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold flex items-center gap-2">
-              <Target className="w-4 h-4 text-emerald-400" />
+              <Target className="w-4 h-4 text-primary" />
               <span>{t('availableTournaments')}</span>
             </h3>
           </div>
@@ -94,20 +94,20 @@ export default async function JoinHubPage() {
                           <Layers className="size-3.5" />
                           {t('boards', { count: tourn.boards_count })}
                         </span>
-                        <span>                        {t('formatDoubleOut', { mode: tourn.game_mode })}</span>
+                        <span>{t('formatDoubleOut', { mode: tourn.game_mode })}</span>
                       </>
                     }
                     actions={
                       <>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-xs text-muted-foreground font-mono">
                           {tTourn('firstToLegs', { count: tourn.legs_to_win })}
                         </span>
-                      <Button asChild size="sm" className="rounded-xl gap-1.5 font-semibold text-xs px-4">
-                        <Link href={`/join/${tourn.public_slug}`}>
-                          <span>{t('joinBtn')}</span>
-                          <ArrowRight className="size-4" />
-                        </Link>
-                      </Button>
+                        <Button asChild size="sm" className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm">
+                          <Link href={`/join/${tourn.public_slug}`}>
+                            <span>{t('joinBtn')}</span>
+                            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                          </Link>
+                        </Button>
                       </>
                     }
                   />
