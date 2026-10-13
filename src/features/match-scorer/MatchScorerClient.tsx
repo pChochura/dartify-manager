@@ -544,35 +544,70 @@ export function MatchScorerClient({
         </div>
       )}
 
-      {/* 9. HEAD-TO-HEAD MATCH STATS DRAWER */}
+      {/* 9. HEAD-TO-HEAD MATCH STATS OVERLAY */}
       {showStats && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex justify-end overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-sm sm:max-w-md h-full bg-card/95 backdrop-blur-md border-l border-border/60 p-4 sm:p-5 flex flex-col justify-between overscroll-contain">
-            <div className="flex items-center justify-between pb-3.5 border-b border-border/50">
-              <div className="flex items-center gap-2">
-                <BarChart2 className="size-4 text-primary" />
-                <h3 className="font-bold text-sm text-foreground">{t('statsTitle')}</h3>
+        <div
+          onClick={() => setShowStats(false)}
+          className="fixed inset-0 z-50 bg-background/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overscroll-contain motion-safe:animate-in motion-safe:fade-in select-none"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl sm:rounded-3xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-2xl p-5 sm:p-7 flex flex-col justify-between max-h-[90dvh] relative overflow-hidden"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-border/40">
+              <div className="flex flex-col">
+                <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight">
+                  {t('statsTitle')}
+                </h3>
+                <span className="text-xs text-muted-foreground font-mono">
+                  {t('leg', { current: match.current_leg })} • {t('firstToLegs', { count: legsToWin })}
+                </span>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowStats(false)}
-                aria-label={t('clear')}
-                className="size-8 p-0 rounded-lg text-muted-foreground hover:text-foreground"
+                aria-label={t('close')}
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground"
               >
-                <X className="size-4" />
+                <X className="size-5" />
               </Button>
             </div>
 
-            <div className="flex-1 overflow-y-auto stylized-scrollbar py-3 flex flex-col gap-2 pr-1 overscroll-contain">
-              {/* Players header columns */}
-              <div className="grid grid-cols-3 gap-2 px-3 py-2 rounded-xl bg-background/50 border border-border/40 text-center font-bold text-xs items-center">
-                <div className="text-left text-foreground truncate">{player1?.nickname || 'Player 1'}</div>
-                <div className="text-muted-foreground/60 font-semibold uppercase text-[10px] tracking-wider">VS</div>
-                <div className="text-right text-foreground truncate">{player2?.nickname || 'Player 2'}</div>
+            {/* Players Header with Legs Won */}
+            <div className="grid grid-cols-2 gap-4 py-3.5 border-b border-border/40">
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] uppercase font-bold tracking-widest text-muted-foreground/70 truncate">
+                  {player1?.nickname || 'Player 1'}
+                </span>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                  <span className="font-mono font-black text-2xl sm:text-3xl text-foreground">
+                    {match.player1_legs_won}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-semibold">
+                    {t('legsWon', { count: match.player1_legs_won })}
+                  </span>
+                </div>
               </div>
 
-              {/* Stat rows */}
+              <div className="flex flex-col items-end min-w-0 text-right">
+                <span className="text-[11px] uppercase font-bold tracking-widest text-muted-foreground/70 truncate">
+                  {player2?.nickname || 'Player 2'}
+                </span>
+                <div className="flex items-baseline gap-2 mt-0.5 justify-end">
+                  <span className="text-xs text-muted-foreground font-semibold">
+                    {t('legsWon', { count: match.player2_legs_won })}
+                  </span>
+                  <span className="font-mono font-black text-2xl sm:text-3xl text-foreground">
+                    {match.player2_legs_won}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat rows separated by dividers (no boxes, no icons) */}
+            <div className="flex-1 overflow-y-auto stylized-scrollbar divide-y divide-border/30 pr-1 py-1">
               {[
                 {
                   label: t('avgPerTurn'),
@@ -640,21 +675,28 @@ export function MatchScorerClient({
               ].map((row, i) => (
                 <div
                   key={i}
-                  className="grid grid-cols-3 gap-2 px-3 py-2.5 rounded-xl bg-background/30 border border-border/40 items-center text-xs font-mono"
+                  className="py-3.5 sm:py-4 flex items-center justify-between gap-3 first:pt-2 last:pb-2"
                 >
+                  {/* Player 1 value */}
                   <div
-                    className={`text-left font-bold truncate ${
-                      row.p1Win ? 'text-primary font-black' : 'text-foreground'
+                    className={`w-1/3 text-left font-mono text-xl sm:text-2xl font-black truncate tracking-tight ${
+                      row.p1Win ? 'text-primary' : 'text-foreground'
                     }`}
                   >
                     {row.v1}
                   </div>
-                  <div className="text-center font-sans text-[11px] text-muted-foreground font-medium">
-                    {row.label}
+
+                  {/* Stat label in center */}
+                  <div className="w-1/3 text-center flex flex-col items-center min-w-0 px-1">
+                    <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-muted-foreground truncate max-w-full">
+                      {row.label}
+                    </span>
                   </div>
+
+                  {/* Player 2 value */}
                   <div
-                    className={`text-right font-bold truncate ${
-                      row.p2Win ? 'text-primary font-black' : 'text-foreground'
+                    className={`w-1/3 text-right font-mono text-xl sm:text-2xl font-black truncate tracking-tight ${
+                      row.p2Win ? 'text-primary' : 'text-foreground'
                     }`}
                   >
                     {row.v2}
@@ -663,15 +705,16 @@ export function MatchScorerClient({
               ))}
             </div>
 
-            <div className="pt-3 border-t border-border/50">
+            {/* Close footer button */}
+            <div className="pt-4 border-t border-border/40">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setShowStats(false)}
-                className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold"
+                className="w-full h-11 sm:h-12 rounded-xl text-xs sm:text-sm font-bold border-border/60 hover:bg-muted/30"
               >
-                {t('clear')}
+                {t('close')}
               </Button>
             </div>
           </div>
