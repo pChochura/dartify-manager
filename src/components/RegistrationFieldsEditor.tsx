@@ -216,7 +216,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                     onChange={(e) =>
                       updateField(index, { type: e.target.value as RegistrationFieldType })
                     }
-                    className="flex h-10 w-full rounded-xl border border-input bg-background/60 px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors cursor-pointer"
+                    className="flex h-10 w-full rounded-xl border border-input bg-background/60 px-3 py-1.5 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
                   >
                     <option value="text">{tr('registrationFields.types.text', 'Tekst', 'Text')}</option>
                     <option value="number">{tr('registrationFields.types.number', 'Liczba', 'Number')}</option>

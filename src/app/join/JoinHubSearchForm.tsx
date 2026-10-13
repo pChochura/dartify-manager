@@ -32,7 +32,7 @@ export function JoinHubSearchForm({ placeholder, submitText }: JoinHubSearchForm
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder={placeholder}
-          className="pl-10 h-11 rounded-xl bg-background/40 border-border/70 text-base sm:text-sm focus-visible:ring-primary/30"
+          className="pl-10 h-11 rounded-xl bg-background/40 border-border/70 text-base sm:text-sm"
         />
       </div>
       <Button

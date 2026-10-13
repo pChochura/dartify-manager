@@ -59,7 +59,7 @@ export function TournamentConfigurationFields({
 }: TournamentConfigurationFieldsProps) {
   const fieldClassName = "flex flex-col gap-2";
   const labelClassName = "flex items-center gap-1.5 text-sm font-semibold";
-  const selectClassName = "flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  const selectClassName = "flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0";
 
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
 

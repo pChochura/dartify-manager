@@ -103,7 +103,7 @@ export function TournamentPhasesEditor({
                 <Label htmlFor={`phase-${index}-format`}>{t('phases.format')}</Label>
                 <select
                   id={`phase-${index}-format`}
-                  className="flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0"
                   value={phase.format}
                   onChange={(event) => updatePhase(index, { format: event.target.value as TournamentPhaseFormat })}
                 >
@@ -125,7 +125,7 @@ export function TournamentPhasesEditor({
                 <Label htmlFor={`phase-${index}-mode`}>{t('gameModeLabel')}</Label>
                 <select
                   id={`phase-${index}-mode`}
-                  className="flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0"
                   value={phase.gameMode ?? ''}
                   onChange={(event) => updatePhase(index, { gameMode: event.target.value || null })}
                 >
@@ -163,7 +163,7 @@ export function TournamentPhasesEditor({
                     <Label htmlFor={`phase-${index}-referees`}>{t('phases.refereesLabel')}</Label>
                     <select
                       id={`phase-${index}-referees`}
-                      className="flex min-h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="flex h-11 w-full rounded-xl border border-input bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0"
                       value={phase.hasGroupReferees === null || phase.hasGroupReferees === undefined ? '' : phase.hasGroupReferees ? 'true' : 'false'}
                       onChange={(event) => updatePhase(index, {
                         hasGroupReferees: event.target.value === '' ? null : event.target.value === 'true'

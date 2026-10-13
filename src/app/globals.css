@@ -61,6 +61,20 @@
     @apply bg-background text-foreground;
   }
 
+  input,
+  textarea,
+  select {
+    outline: none;
+  }
+  input:focus,
+  input:focus-visible,
+  textarea:focus,
+  textarea:focus-visible,
+  select:focus,
+  select:focus-visible {
+    outline: none;
+  }
+
   input[type="checkbox"] {
     @apply appearance-none size-5 rounded-full border border-border/80 bg-background/60 cursor-pointer transition-[background-color,border-color,box-shadow] duration-150 inline-flex items-center justify-center shrink-0 align-middle shadow-sm;
     background-position: center;
@@ -73,7 +87,7 @@
   }
 
   input[type="checkbox"]:focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+    @apply outline-none ring-1 ring-primary/40 ring-offset-0;
   }
 
   input[type="checkbox"]:checked {
