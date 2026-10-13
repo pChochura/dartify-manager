@@ -91,7 +91,7 @@ export function MatchScorerClient({
   const quickScorePresets = [26, 41, 45, 60, 81, 85, 100, 140, 180, 0];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-y-auto sm:overflow-hidden font-sans">
+    <div className="h-[100dvh] max-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-y-auto sm:overflow-hidden font-sans relative z-10">
       {/* FLOATING FIXED BUST NOTIFICATION (ZERO LAYOUT DISPLACEMENT) */}
       {bustAlert && (
         <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">

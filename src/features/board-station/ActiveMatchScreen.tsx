@@ -38,13 +38,13 @@ export function ActiveMatchScreen({
   const isCalling = currentMatch.status === 'calling';
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col bg-background text-foreground">
+    <div className="relative min-h-[100dvh] flex flex-col bg-transparent text-foreground z-10">
       {/* Calling Top Banner if match was called and not yet started */}
       {isCalling && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border-b border-amber-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
+        <div className="bg-gradient-to-r from-primary/20 via-primary/10 to-transparent border-b border-primary/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-            <span className="font-bold text-amber-300">
+            <span className="size-2.5 rounded-full bg-primary motion-safe:animate-pulse" />
+            <span className="font-bold text-foreground">
               {t('callingBanner', {
                 p1: player1?.nickname || t('playerFallback1'),
                 p2: player2?.nickname || t('playerFallback2'),
@@ -57,12 +57,12 @@ export function ActiveMatchScreen({
             size="sm"
             onClick={handleStartMatch}
             disabled={isStartingMatch}
-            className="h-8 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs gap-1.5 shadow-xs"
+            className="h-8 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] transition-all"
           >
             {isStartingMatch ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
             ) : (
-              <Play className="w-3.5 h-3.5 fill-current" />
+              <Play className="size-3.5 fill-current" />
             )}
             <span>{t('startMatch')}</span>
           </Button>

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Target, ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
+import { AppFrame, AppHeader, BrandLink } from '@/components/AppLayout';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { loadBoardStationView } from '@/infrastructure/supabase/read-models/match-views';
 import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
 
@@ -17,6 +19,7 @@ interface BoardPageProps {
 export default async function BoardStationPage({ params }: BoardPageProps) {
   const boardId = params.id;
   const t = await getTranslations('Tournament.boardPanel');
+  const tCommon = await getTranslations('Common');
   const supabase = createClient();
 
   const view = await loadBoardStationView(supabase, boardId);
@@ -24,21 +27,32 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
 
   if (view.status === 'board_not_found') {
     return (
-      <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-4">
-          <Target className="w-8 h-8" />
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight mb-2">{t('boardNotFound')}</h1>
-        <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
-          {t('boardNotFoundDesc')}
-        </p>
-        <Button asChild className="rounded-xl">
-          <Link href="/" className="flex items-center gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            <span>{t('returnHome')}</span>
-          </Link>
-        </Button>
-      </div>
+      <AppFrame>
+        <AppHeader
+          brand={<BrandLink label={tCommon('appName')} icon={<Target className="size-4" />} />}
+          context={t('boardNotFound')}
+        >
+          <LanguageSwitcher />
+        </AppHeader>
+
+        <main className="flex flex-1 items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">
+            <div className="size-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-4">
+              <Target className="size-7" />
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight mb-2 text-foreground">{t('boardNotFound')}</h1>
+            <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
+              {t('boardNotFoundDesc')}
+            </p>
+            <Button asChild className="rounded-xl h-11 px-5 font-bold gap-2">
+              <Link href="/">
+                <ArrowLeft className="size-4 rtl:-scale-x-100" />
+                <span>{t('returnHome')}</span>
+              </Link>
+            </Button>
+          </div>
+        </main>
+      </AppFrame>
     );
   }
 

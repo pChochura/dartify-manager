@@ -35,27 +35,27 @@ export function PinLockScreen({
   onClear: handleClear,
 }: Props) {
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans">
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10">
       {/* Top Header */}
-      <header className="w-full max-w-sm mx-auto flex items-center justify-between pb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black">
+      <header className="w-full max-w-sm mx-auto flex items-center justify-between pb-4 border-b border-border/40">
+        <div className="flex items-center gap-2.5">
+          <div className="size-8 rounded-xl bg-primary text-primary-foreground font-black flex items-center justify-center text-sm shadow-sm">
             🎯
           </div>
-          <span className="font-extrabold tracking-tight text-base sm:text-lg">
-            DARTIFY
+          <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
+            Dartify
           </span>
         </div>
 
         <LanguageSwitcher />
       </header>
 
-      {/* Center Card */}
-      <div className="w-full max-w-sm mx-auto flex flex-col items-center gap-5 my-auto">
+      {/* Center Translucent Glass Card */}
+      <div className="w-full max-w-sm mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-6 sm:p-7 flex flex-col items-center gap-5 my-auto">
         {/* Realtime Revocation Notice Banner */}
         {isPinRevoked && (
-          <div className="w-full p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-start gap-2.5 shadow-sm animate-in fade-in duration-200">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="w-full p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2.5 shadow-xs motion-safe:animate-in motion-safe:fade-in">
+            <AlertTriangle className="size-4 shrink-0 mt-0.5" />
             <span className="leading-relaxed">
               {t('pinRevokedNotice')}
             </span>
@@ -66,13 +66,13 @@ export function PinLockScreen({
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
             variant="outline"
-            className="font-mono text-sm font-bold px-3 py-1 bg-amber-500/15 border-amber-500/30 text-amber-400 gap-1.5"
+            className="font-mono text-xs font-bold px-3 py-1 bg-primary/10 border-primary/30 text-primary gap-1.5"
           >
-            <Target className="w-4 h-4" />
+            <Target className="size-3.5" />
             <span>{t('boardTitle', { number: board.board_number })}</span>
           </Badge>
 
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight mt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             {t('pinRequired', { number: board.board_number })}
           </h1>
           <p className="text-xs text-muted-foreground leading-relaxed max-w-[280px]">
@@ -82,8 +82,8 @@ export function PinLockScreen({
 
         {/* 4-Digit PIN Indicators */}
         <div
-          className={`flex items-center gap-3.5 my-2 transition-transform duration-150 ${
-            isShaking ? 'translate-x-[-8px] animate-pulse' : ''
+          className={`flex items-center gap-3 my-1 transition-transform duration-150 ${
+            isShaking ? 'translate-x-[-8px] motion-safe:animate-pulse' : ''
           }`}
         >
           {[0, 1, 2, 3].map((index) => {
@@ -91,10 +91,10 @@ export function PinLockScreen({
             return (
               <div
                 key={index}
-                className={`w-12 h-14 rounded-2xl border flex items-center justify-center font-mono text-2xl font-black transition-all duration-200 ${
+                className={`size-12 sm:w-12 sm:h-14 rounded-xl border flex items-center justify-center font-mono text-2xl font-black transition-all duration-200 ${
                   isFilled
-                    ? 'border-amber-500 bg-amber-500/15 text-amber-400 shadow-md shadow-amber-500/10 scale-105'
-                    : 'border-border/70 bg-card/50 text-muted-foreground/30'
+                    ? 'border-primary bg-primary/20 text-primary shadow-xs scale-105'
+                    : 'border-border/60 bg-background/40 text-muted-foreground/30'
                 }`}
               >
                 {isFilled ? enteredPin[index] : '•'}
@@ -106,27 +106,27 @@ export function PinLockScreen({
         {/* Error / Verifying Message */}
         <div className="h-6 flex items-center justify-center text-center">
           {isVerifying ? (
-            <span className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <span className="text-xs font-semibold text-primary flex items-center gap-1.5">
+              <Loader2 className="size-3.5 animate-spin" />
               <span>{t('verifying')}</span>
             </span>
           ) : pinError ? (
             <span className="text-xs font-semibold text-destructive flex items-center gap-1.5">
-              <AlertCircle className="w-3.5 h-3.5" />
+              <AlertCircle className="size-3.5" />
               <span>{pinError}</span>
             </span>
           ) : null}
         </div>
 
         {/* Touch Numeric Keypad */}
-        <div className="grid grid-cols-3 gap-2.5 w-full">
+        <div className="grid grid-cols-3 gap-2 w-full">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
             <button
               key={digit}
               type="button"
               disabled={isVerifying}
               onClick={() => handleDigit(digit)}
-              className="h-14 sm:h-16 rounded-2xl bg-card border border-border/80 font-mono font-bold text-xl sm:text-2xl text-foreground hover:bg-muted active:scale-95 transition-all shadow-xs flex items-center justify-center"
+              className="h-13 sm:h-14 rounded-xl bg-card/30 hover:bg-card/50 border border-border/60 font-mono font-bold text-xl sm:text-2xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-xs flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
             >
               {digit}
             </button>
@@ -136,7 +136,7 @@ export function PinLockScreen({
             type="button"
             disabled={isVerifying || enteredPin.length === 0}
             onClick={handleClear}
-            className="h-14 sm:h-16 rounded-2xl bg-muted/40 border border-border/60 text-xs sm:text-sm font-bold text-muted-foreground hover:bg-muted active:scale-95 transition-all flex items-center justify-center uppercase tracking-wider disabled:opacity-30"
+            className="h-13 sm:h-14 rounded-xl bg-muted/20 hover:bg-muted/35 border border-border/60 text-xs sm:text-sm font-bold text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center uppercase tracking-wider disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
           >
             C
           </button>
@@ -145,7 +145,7 @@ export function PinLockScreen({
             type="button"
             disabled={isVerifying}
             onClick={() => handleDigit('0')}
-            className="h-14 sm:h-16 rounded-2xl bg-card border border-border/80 font-mono font-bold text-xl sm:text-2xl text-foreground hover:bg-muted active:scale-95 transition-all shadow-xs flex items-center justify-center"
+            className="h-13 sm:h-14 rounded-xl bg-card/30 hover:bg-card/50 border border-border/60 font-mono font-bold text-xl sm:text-2xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-xs flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
           >
             0
           </button>
@@ -154,16 +154,17 @@ export function PinLockScreen({
             type="button"
             disabled={isVerifying || enteredPin.length === 0}
             onClick={handleDelete}
-            className="h-14 sm:h-16 rounded-2xl bg-muted/40 border border-border/60 text-muted-foreground hover:bg-muted active:scale-95 transition-all flex items-center justify-center disabled:opacity-30"
+            aria-label="Delete"
+            className="h-13 sm:h-14 rounded-xl bg-muted/20 hover:bg-muted/35 border border-border/60 text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
           >
-            <Delete className="w-5 h-5 sm:w-6 sm:h-6" />
+            <Delete className="size-5 sm:size-6" />
           </button>
         </div>
       </div>
 
       {/* Footer info */}
-      <footer className="w-full max-w-sm mx-auto text-center pt-4">
-        <p className="text-[11px] text-muted-foreground/70">
+      <footer className="w-full max-w-sm mx-auto text-center pt-4 border-t border-border/40">
+        <p className="text-[11px] text-muted-foreground">
           {tournament.name} • {t('refereeStation')}
         </p>
       </footer>
