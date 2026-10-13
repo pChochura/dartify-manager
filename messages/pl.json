@@ -811,7 +811,19 @@
     "liveConnected": "Połączono na żywo",
     "avgPerTurn": "Śr. 3 lotek",
     "totalDarts": "Rzuconych lotek",
-    "scoreWillBe": "Pozostanie: {score}"
+    "scoreWillBe": "Pozostanie: {score}",
+    "matchStats": "Statystyki meczu",
+    "statsTitle": "Statystyki meczu na żywo",
+    "avgShort": "Średnia",
+    "dartsShort": "Lotki",
+    "currentLegAvg": "Śr. w bieżącym legu",
+    "highestCheckout": "Najwyższe zejście",
+    "tons": "100+",
+    "highTons": "140+",
+    "maxes": "180-tki",
+    "bestLeg": "Najlepszy leg",
+    "bestLegDarts": "{count} lotek",
+    "noCheckoutsYet": "Brak"
   },
   "PlayerDashboard": {
     "title": "Panel Gracza",

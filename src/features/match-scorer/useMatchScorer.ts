@@ -9,7 +9,13 @@ import {
 } from '@/app/match/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import {
+  calculateMatchLiveStats,
+  type PlayerLiveStats,
+} from '@/domain/match/stats';
 import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+
+export type { PlayerLiveStats };
 
 export interface UseMatchScorerOptions {
   initialMatch: MatchRow;
@@ -79,6 +85,22 @@ export function useMatchScorer({
 
   // History sheet state
   const [showHistory, setShowHistory] = useState(false);
+
+  // Match stats drawer state
+  const [showStats, setShowStats] = useState(false);
+
+  // Live match statistics for both players
+  const matchStats = useMemo(() => {
+    return calculateMatchLiveStats(
+      player1?.id,
+      player2?.id,
+      throws,
+      match.current_leg
+    );
+  }, [player1?.id, player2?.id, throws, match.current_leg]);
+
+  const p1Stats = matchStats.player1;
+  const p2Stats = matchStats.player2;
 
   // Active Thrower Determination
   const activePlayerId = match.current_turn_player_id || match.player1_id;
@@ -336,6 +358,7 @@ export function useMatchScorer({
   return {
     match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, errorMessage,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
+    showStats, setShowStats, p1Stats, p2Stats,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
     handleSubmitScore, handleManualBust, handleUndo, handleFinalizeMatch,

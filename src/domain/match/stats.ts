@@ -1,0 +1,171 @@
+// Pure TypeScript domain logic for live match calculations & player statistics.
+// ZERO imports from React, Next.js, or Supabase.
+
+export interface RawOrDomainThrow {
+  id?: string;
+  playerId?: string | null;
+  player_id?: string | null;
+  pointsScored?: number | null;
+  points_scored?: number | null;
+  scoreAfter?: number | null;
+  score_after?: number | null;
+  scoreBefore?: number | null;
+  score_before?: number | null;
+  isBust?: boolean | null;
+  is_bust?: boolean | null;
+  legNumber?: number | null;
+  leg_number?: number | null;
+}
+
+export interface PlayerLiveStats {
+  threeDartAvg: number;
+  dartsThrown: number;
+  currentLegDarts: number;
+  currentLegAvg: number;
+  tons: number; // 100 - 139
+  highTons: number; // 140 - 179
+  maxes: number; // 180
+  highestCheckout: number;
+  bestLegDarts: number | null;
+}
+
+export const EMPTY_PLAYER_STATS: PlayerLiveStats = {
+  threeDartAvg: 0,
+  dartsThrown: 0,
+  currentLegDarts: 0,
+  currentLegAvg: 0,
+  tons: 0,
+  highTons: 0,
+  maxes: 0,
+  highestCheckout: 0,
+  bestLegDarts: null,
+};
+
+/**
+ * Normalizes a throw entry from either domain Throw or database ThrowRow.
+ */
+function normalizeThrow(th: RawOrDomainThrow) {
+  return {
+    playerId: th.playerId ?? th.player_id ?? '',
+    pointsScored: th.pointsScored ?? th.points_scored ?? 0,
+    scoreAfter: th.scoreAfter ?? th.score_after ?? 0,
+    isBust: Boolean(th.isBust ?? th.is_bust ?? false),
+    legNumber: th.legNumber ?? th.leg_number ?? 1,
+  };
+}
+
+/**
+ * Calculates live match and leg statistics for a specific player based on recorded throws.
+ */
+export function calculatePlayerLiveStats(
+  playerId: string | null | undefined,
+  throws: RawOrDomainThrow[],
+  currentLegNumber: number = 1
+): PlayerLiveStats {
+  if (!playerId || !throws || throws.length === 0) {
+    return { ...EMPTY_PLAYER_STATS };
+  }
+
+  const normalized = throws.map(normalizeThrow);
+  const playerThrows = normalized.filter((t) => t.playerId === playerId);
+
+  if (playerThrows.length === 0) {
+    return { ...EMPTY_PLAYER_STATS };
+  }
+
+  let totalPoints = 0;
+  let tons = 0;
+  let highTons = 0;
+  let maxes = 0;
+  let highestCheckout = 0;
+
+  // Track darts thrown per leg to compute best leg
+  const legThrowsCount: Record<number, number> = {};
+  const legsWon: number[] = [];
+
+  for (const th of playerThrows) {
+    const pts = th.pointsScored;
+    totalPoints += pts;
+
+    // Milestones
+    if (pts === 180) {
+      maxes++;
+    } else if (pts >= 140) {
+      highTons++;
+    } else if (pts >= 100) {
+      tons++;
+    }
+
+    // Checkout detection: leg finished with scoreAfter 0 and not busted
+    if (th.scoreAfter === 0 && !th.isBust) {
+      if (pts > highestCheckout) {
+        highestCheckout = pts;
+      }
+      legsWon.push(th.legNumber);
+    }
+
+    legThrowsCount[th.legNumber] = (legThrowsCount[th.legNumber] || 0) + 1;
+  }
+
+  const dartsThrown = playerThrows.length * 3;
+  const threeDartAvg =
+    playerThrows.length > 0
+      ? Math.round((totalPoints / playerThrows.length) * 10) / 10
+      : 0;
+
+  // Current leg stats
+  const currentLegThrows = playerThrows.filter(
+    (t) => t.legNumber === currentLegNumber
+  );
+  const currentLegDarts = currentLegThrows.length * 3;
+  const currentLegPoints = currentLegThrows.reduce(
+    (sum, t) => sum + t.pointsScored,
+    0
+  );
+  const currentLegAvg =
+    currentLegThrows.length > 0
+      ? Math.round((currentLegPoints / currentLegThrows.length) * 10) / 10
+      : 0;
+
+  // Best leg (fewest darts thrown to win a leg)
+  let bestLegDarts: number | null = null;
+  for (const wonLeg of legsWon) {
+    const visits = legThrowsCount[wonLeg] || 0;
+    if (visits > 0) {
+      const darts = visits * 3;
+      if (bestLegDarts === null || darts < bestLegDarts) {
+        bestLegDarts = darts;
+      }
+    }
+  }
+
+  return {
+    threeDartAvg,
+    dartsThrown,
+    currentLegDarts,
+    currentLegAvg,
+    tons,
+    highTons,
+    maxes,
+    highestCheckout,
+    bestLegDarts,
+  };
+}
+
+/**
+ * Calculates live stats for both players in a match.
+ */
+export function calculateMatchLiveStats(
+  player1Id: string | null | undefined,
+  player2Id: string | null | undefined,
+  throws: RawOrDomainThrow[],
+  currentLegNumber: number = 1
+): {
+  player1: PlayerLiveStats;
+  player2: PlayerLiveStats;
+} {
+  return {
+    player1: calculatePlayerLiveStats(player1Id, throws, currentLegNumber),
+    player2: calculatePlayerLiveStats(player2Id, throws, currentLegNumber),
+  };
+}

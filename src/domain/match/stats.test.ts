@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import {
+  calculatePlayerLiveStats,
+  calculateMatchLiveStats,
+  EMPTY_PLAYER_STATS,
+} from './stats';
+
+describe('Match Live Stats Domain', () => {
+  it('returns empty stats for null player or empty throws', () => {
+    expect(calculatePlayerLiveStats(null, [])).toEqual(EMPTY_PLAYER_STATS);
+    expect(calculatePlayerLiveStats('p1', [])).toEqual(EMPTY_PLAYER_STATS);
+  });
+
+  it('calculates accurate single player stats across visits', () => {
+    const throws = [
+      {
+        player_id: 'p1',
+        points_scored: 100,
+        score_after: 401,
+        leg_number: 1,
+        is_bust: false,
+      },
+      {
+        player_id: 'p1',
+        points_scored: 140,
+        score_after: 261,
+        leg_number: 1,
+        is_bust: false,
+      },
+      {
+        player_id: 'p1',
+        points_scored: 180,
+        score_after: 81,
+        leg_number: 1,
+        is_bust: false,
+      },
+      {
+        player_id: 'p1',
+        points_scored: 81,
+        score_after: 0,
+        leg_number: 1,
+        is_bust: false,
+      },
+    ];
+
+    const stats = calculatePlayerLiveStats('p1', throws, 1);
+
+    expect(stats.dartsThrown).toBe(12); // 4 visits * 3 darts
+    expect(stats.currentLegDarts).toBe(12);
+    // (100 + 140 + 180 + 81) / 4 = 501 / 4 = 125.25 -> 125.3
+    expect(stats.threeDartAvg).toBe(125.3);
+    expect(stats.currentLegAvg).toBe(125.3);
+    expect(stats.tons).toBe(1);
+    expect(stats.highTons).toBe(1);
+    expect(stats.maxes).toBe(1);
+    expect(stats.highestCheckout).toBe(81);
+    expect(stats.bestLegDarts).toBe(12);
+  });
+
+  it('handles bust throws correctly without attributing checkout', () => {
+    const throws = [
+      {
+        playerId: 'p1',
+        pointsScored: 0,
+        scoreAfter: 32,
+        legNumber: 1,
+        isBust: true,
+      },
+      {
+        playerId: 'p1',
+        pointsScored: 32,
+        scoreAfter: 0,
+        legNumber: 1,
+        isBust: false,
+      },
+    ];
+
+    const stats = calculatePlayerLiveStats('p1', throws, 1);
+
+    expect(stats.dartsThrown).toBe(6);
+    expect(stats.threeDartAvg).toBe(16); // 32 / 2 visits = 16.0
+    expect(stats.highestCheckout).toBe(32);
+    expect(stats.bestLegDarts).toBe(6);
+  });
+
+  it('correctly tracks stats across multiple legs and calculates best leg', () => {
+    const throws = [
+      // Leg 1: p1 wins in 5 visits (15 darts)
+      { player_id: 'p1', points_scored: 100, score_after: 401, leg_number: 1 },
+      { player_id: 'p1', points_scored: 100, score_after: 301, leg_number: 1 },
+      { player_id: 'p1', points_scored: 100, score_after: 201, leg_number: 1 },
+      { player_id: 'p1', points_scored: 101, score_after: 100, leg_number: 1 },
+      { player_id: 'p1', points_scored: 100, score_after: 0, leg_number: 1 },
+
+      // Leg 2: p2 wins, p1 had 4 visits
+      { player_id: 'p1', points_scored: 60, score_after: 441, leg_number: 2 },
+      { player_id: 'p2', points_scored: 180, score_after: 321, leg_number: 2 },
+      { player_id: 'p1', points_scored: 60, score_after: 381, leg_number: 2 },
+      { player_id: 'p2', points_scored: 180, score_after: 141, leg_number: 2 },
+      { player_id: 'p1', points_scored: 60, score_after: 321, leg_number: 2 },
+      { player_id: 'p2', points_scored: 141, score_after: 0, leg_number: 2 },
+
+      // Leg 3: currently in progress (leg 3)
+      { player_id: 'p1', points_scored: 140, score_after: 361, leg_number: 3 },
+      { player_id: 'p2', points_scored: 100, score_after: 401, leg_number: 3 },
+    ];
+
+    const matchStats = calculateMatchLiveStats('p1', 'p2', throws, 3);
+
+    // P1 checks
+    expect(matchStats.player1.dartsThrown).toBe(27); // (5 + 3 + 1) * 3 = 9 visits * 3 = 27
+    expect(matchStats.player1.currentLegDarts).toBe(3); // 1 visit in leg 3
+    expect(matchStats.player1.currentLegAvg).toBe(140);
+    expect(matchStats.player1.bestLegDarts).toBe(15);
+    expect(matchStats.player1.highestCheckout).toBe(100);
+
+    // P2 checks
+    expect(matchStats.player2.dartsThrown).toBe(12); // (3 + 1) visits * 3 = 12
+    expect(matchStats.player2.currentLegDarts).toBe(3);
+    expect(matchStats.player2.maxes).toBe(2);
+    expect(matchStats.player2.highestCheckout).toBe(141);
+    expect(matchStats.player2.bestLegDarts).toBe(9); // 3 visits to win Leg 2!
+  });
+});

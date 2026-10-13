@@ -21,6 +21,7 @@ import {
   Loader2,
   Scale,
   X,
+  BarChart2,
 } from 'lucide-react';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -65,6 +66,10 @@ export function MatchScorerClient({
     matchWonData,
     showHistory,
     setShowHistory,
+    showStats,
+    setShowStats,
+    p1Stats,
+    p2Stats,
     isP1Active,
     previewCalculation,
     p1Checkout,
@@ -164,6 +169,20 @@ export function MatchScorerClient({
             </Button>
           </TooltipGuide>
 
+          {/* Match Stats Button with TooltipGuide */}
+          <TooltipGuide content={t('matchStats')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowStats(true)}
+              aria-label={t('matchStats')}
+              className="size-9 sm:size-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
+            >
+              <BarChart2 className="size-4 sm:size-5" />
+            </Button>
+          </TooltipGuide>
+
           {/* Throw History Button with TooltipGuide */}
           <TooltipGuide content={t('history')}>
             <Button
@@ -192,6 +211,7 @@ export function MatchScorerClient({
             legsToWin={legsToWin}
             isActive={isP1Active}
             checkout={p1Checkout}
+            stats={p1Stats}
           />
           <PlayerScoreCard
             name={player2?.nickname || 'Player 2'}
@@ -200,6 +220,7 @@ export function MatchScorerClient({
             legsToWin={legsToWin}
             isActive={!isP1Active}
             checkout={p2Checkout}
+            stats={p2Stats}
           />
         </div>
       </section>
@@ -514,6 +535,140 @@ export function MatchScorerClient({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowHistory(false)}
+                className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold"
+              >
+                {t('clear')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 9. HEAD-TO-HEAD MATCH STATS DRAWER */}
+      {showStats && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex justify-end overscroll-contain motion-safe:animate-in motion-safe:fade-in">
+          <div className="w-full max-w-sm sm:max-w-md h-full bg-card/95 backdrop-blur-md border-l border-border/60 p-4 sm:p-5 flex flex-col justify-between overscroll-contain">
+            <div className="flex items-center justify-between pb-3.5 border-b border-border/50">
+              <div className="flex items-center gap-2">
+                <BarChart2 className="size-4 text-primary" />
+                <h3 className="font-bold text-sm text-foreground">{t('statsTitle')}</h3>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowStats(false)}
+                aria-label={t('clear')}
+                className="size-8 p-0 rounded-lg text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto stylized-scrollbar py-3 flex flex-col gap-2 pr-1 overscroll-contain">
+              {/* Players header columns */}
+              <div className="grid grid-cols-3 gap-2 px-3 py-2 rounded-xl bg-background/50 border border-border/40 text-center font-bold text-xs items-center">
+                <div className="text-left text-foreground truncate">{player1?.nickname || 'Player 1'}</div>
+                <div className="text-muted-foreground/60 font-semibold uppercase text-[10px] tracking-wider">VS</div>
+                <div className="text-right text-foreground truncate">{player2?.nickname || 'Player 2'}</div>
+              </div>
+
+              {/* Stat rows */}
+              {[
+                {
+                  label: t('avgPerTurn'),
+                  v1: p1Stats.threeDartAvg.toFixed(1),
+                  v2: p2Stats.threeDartAvg.toFixed(1),
+                  p1Win: p1Stats.threeDartAvg > p2Stats.threeDartAvg,
+                  p2Win: p2Stats.threeDartAvg > p1Stats.threeDartAvg,
+                },
+                {
+                  label: t('currentLegAvg'),
+                  v1: p1Stats.currentLegAvg.toFixed(1),
+                  v2: p2Stats.currentLegAvg.toFixed(1),
+                  p1Win: p1Stats.currentLegAvg > p2Stats.currentLegAvg,
+                  p2Win: p2Stats.currentLegAvg > p1Stats.currentLegAvg,
+                },
+                {
+                  label: t('totalDarts'),
+                  v1: String(p1Stats.dartsThrown),
+                  v2: String(p2Stats.dartsThrown),
+                  p1Win: false,
+                  p2Win: false,
+                },
+                {
+                  label: t('legDartsShort'),
+                  v1: String(p1Stats.currentLegDarts),
+                  v2: String(p2Stats.currentLegDarts),
+                  p1Win: false,
+                  p2Win: false,
+                },
+                {
+                  label: t('tons'),
+                  v1: String(p1Stats.tons),
+                  v2: String(p2Stats.tons),
+                  p1Win: p1Stats.tons > p2Stats.tons,
+                  p2Win: p2Stats.tons > p1Stats.tons,
+                },
+                {
+                  label: t('highTons'),
+                  v1: String(p1Stats.highTons),
+                  v2: String(p2Stats.highTons),
+                  p1Win: p1Stats.highTons > p2Stats.highTons,
+                  p2Win: p2Stats.highTons > p1Stats.highTons,
+                },
+                {
+                  label: t('maxes'),
+                  v1: String(p1Stats.maxes),
+                  v2: String(p2Stats.maxes),
+                  p1Win: p1Stats.maxes > p2Stats.maxes,
+                  p2Win: p2Stats.maxes > p1Stats.maxes,
+                },
+                {
+                  label: t('highestCheckout'),
+                  v1: p1Stats.highestCheckout > 0 ? String(p1Stats.highestCheckout) : t('noCheckoutsYet'),
+                  v2: p2Stats.highestCheckout > 0 ? String(p2Stats.highestCheckout) : t('noCheckoutsYet'),
+                  p1Win: p1Stats.highestCheckout > p2Stats.highestCheckout && p1Stats.highestCheckout > 0,
+                  p2Win: p2Stats.highestCheckout > p1Stats.highestCheckout && p2Stats.highestCheckout > 0,
+                },
+                {
+                  label: t('bestLeg'),
+                  v1: p1Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p1Stats.bestLegDarts }) : t('noCheckoutsYet'),
+                  v2: p2Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p2Stats.bestLegDarts }) : t('noCheckoutsYet'),
+                  p1Win: p1Stats.bestLegDarts !== null && (p2Stats.bestLegDarts === null || p1Stats.bestLegDarts < p2Stats.bestLegDarts),
+                  p2Win: p2Stats.bestLegDarts !== null && (p1Stats.bestLegDarts === null || p2Stats.bestLegDarts < p1Stats.bestLegDarts),
+                },
+              ].map((row, i) => (
+                <div
+                  key={i}
+                  className="grid grid-cols-3 gap-2 px-3 py-2.5 rounded-xl bg-background/30 border border-border/40 items-center text-xs font-mono"
+                >
+                  <div
+                    className={`text-left font-bold truncate ${
+                      row.p1Win ? 'text-primary font-black' : 'text-foreground'
+                    }`}
+                  >
+                    {row.v1}
+                  </div>
+                  <div className="text-center font-sans text-[11px] text-muted-foreground font-medium">
+                    {row.label}
+                  </div>
+                  <div
+                    className={`text-right font-bold truncate ${
+                      row.p2Win ? 'text-primary font-black' : 'text-foreground'
+                    }`}
+                  >
+                    {row.v2}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-border/50">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowStats(false)}
                 className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold"
               >
                 {t('clear')}

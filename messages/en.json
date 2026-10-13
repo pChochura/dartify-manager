@@ -811,7 +811,19 @@
     "liveConnected": "Live Synced",
     "avgPerTurn": "3-Dart Avg",
     "totalDarts": "Darts Thrown",
-    "scoreWillBe": "Remaining: {score}"
+    "scoreWillBe": "Remaining: {score}",
+    "matchStats": "Match Stats",
+    "statsTitle": "Live Match Statistics",
+    "avgShort": "Avg",
+    "dartsShort": "Darts",
+    "currentLegAvg": "Current Leg Avg",
+    "highestCheckout": "Highest Checkout",
+    "tons": "100+",
+    "highTons": "140+",
+    "maxes": "180s",
+    "bestLeg": "Best Leg",
+    "bestLegDarts": "{count} darts",
+    "noCheckoutsYet": "None"
   },
   "PlayerDashboard": {
     "title": "Player Dashboard",
