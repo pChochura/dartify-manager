@@ -1,10 +1,7 @@
 'use client';
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { AppFrame, AppHeader, BrandLink } from "@/components/AppLayout";
-import { Target } from "lucide-react";
+import { AppFrame, AppHeader } from "@/components/AppLayout";
 
 export function AuthLayout({
   title,
@@ -19,20 +16,9 @@ export function AuthLayout({
   footer?: ReactNode;
   illustration?: ReactNode;
 }) {
-  const tCommon = useTranslations("Common");
-
   return (
     <AppFrame>
-      <AppHeader
-        brand={
-          <BrandLink
-            icon={<Target className="size-5 text-white" />}
-            label={tCommon("appName")}
-          />
-        }
-      >
-        <LanguageSwitcher />
-      </AppHeader>
+      <AppHeader showPlayerNav={false} />
 
       <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
         <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">

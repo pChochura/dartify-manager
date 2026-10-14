@@ -1,11 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Trophy, History, BarChart3, Settings, Plus } from 'lucide-react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { AppFrame, AppHeader, BrandLink, PageContainer } from '@/components/AppLayout';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Trophy, History, BarChart3, Settings } from 'lucide-react';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
@@ -24,7 +21,6 @@ type TabKey = 'tournaments' | 'matches' | 'stats' | 'settings';
 
 export function PlayerDashboardClient({ initialData }: Props) {
   const t = useTranslations('PlayerDashboard');
-  const tCommon = useTranslations('Common');
   const [activeTab, setActiveTab] = useState<TabKey>('tournaments');
 
   const { profile, tournaments, matches, careerStats } = initialData;
@@ -32,17 +28,7 @@ export function PlayerDashboardClient({ initialData }: Props) {
 
   return (
     <AppFrame>
-      <AppHeader brand={<BrandLink label={tCommon('appName')} />}>
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="rounded-xl text-xs gap-1.5 hidden sm:inline-flex">
-            <Link href="/join">
-              <Plus className="size-3.5" />
-              <span>{t('joinAnotherTournament')}</span>
-            </Link>
-          </Button>
-          <LanguageSwitcher />
-        </div>
-      </AppHeader>
+      <AppHeader context={t('title')} isAuthenticated={true} />
 
       <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-8">
         {/* Guest Claim Banner (if localStorage has unclaimed entries) */}

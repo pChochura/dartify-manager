@@ -5,8 +5,7 @@ import { notFound } from 'next/navigation';
 import { loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { Button } from '@/components/ui/button';
-import { AppFrame, AppHeader, BrandLink } from '@/components/AppLayout';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Smartphone, ArrowLeft } from 'lucide-react';
 
 interface MatchPageProps {
@@ -18,7 +17,6 @@ interface MatchPageProps {
 export default async function MatchScorerPage({ params }: MatchPageProps) {
   const matchId = params.id;
   const t = await getTranslations('MatchScorer');
-  const tCommon = await getTranslations('Common');
   const supabase = createClient();
 
   const view = await loadScorerView(supabase, matchId);
@@ -27,12 +25,7 @@ export default async function MatchScorerPage({ params }: MatchPageProps) {
   if (view.status === 'match_not_found') {
     return (
       <AppFrame>
-        <AppHeader
-          brand={<BrandLink label={tCommon('appName')} icon={<Smartphone className="size-4" />} />}
-          context={t('title')}
-        >
-          <LanguageSwitcher />
-        </AppHeader>
+        <AppHeader context={t('title')} showPlayerNav={false} />
 
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">

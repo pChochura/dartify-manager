@@ -3,11 +3,10 @@ import { findTournamentById } from '@/infrastructure/supabase/read-models/tourna
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { EditTournamentClient } from './EditTournamentClient';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 
 interface EditTournamentPageProps {
   params: {
@@ -41,15 +40,13 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
 
   return (
     <AppFrame>
-      <AppHeader>
-        <Button asChild variant="ghost" size="sm">
-          <Link href={`/dashboard/tournaments/${tournament.id}`}>
-            <ArrowLeft className="size-4" />
-            <span>{tCommon('back')}</span>
-          </Link>
-        </Button>
-        <LanguageSwitcher />
-      </AppHeader>
+      <AppHeader
+        context={tournament.name}
+        backHref={`/dashboard/tournaments/${tournament.id}`}
+        backLabel={tCommon('back')}
+        showPlayerNav={false}
+        isAuthenticated={true}
+      />
 
       {/* Main Content */}
       <PageContainer>

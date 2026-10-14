@@ -2,7 +2,6 @@ import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { TournamentQRCodeCard } from '@/features/sharing/TournamentQRCodeCard';
@@ -17,7 +16,6 @@ import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/sup
 import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { 
-  ArrowLeft, 
   Tv, 
   Target, 
   Layers, 
@@ -92,15 +90,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
   return (
     <AppFrame>
-      <AppHeader context={tournament.name}>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard">
-            <ArrowLeft className="size-4" />
-            <span className="hidden sm:inline">{t('backToDashboard')}</span>
-          </Link>
-        </Button>
-        <LanguageSwitcher />
-        <Button asChild variant="outline" size="sm">
+      <AppHeader
+        context={tournament.name}
+        backHref="/dashboard"
+        backLabel={t('backToDashboard')}
+        showPlayerNav={false}
+        isAuthenticated={true}
+      >
+        <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5">
           <Link href={`/tv/${tournament.id}`} target="_blank">
             <Tv className="size-4" />
             <span className="hidden sm:inline">{t('tvView')}</span>

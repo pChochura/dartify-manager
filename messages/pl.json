@@ -22,6 +22,16 @@
     "dashboard": "Dashboard",
     "playerDashboard": "Panel Gracza",
     "dartifyTv": "Dartify TV",
+    "joinTournament": "Dołącz do turnieju",
+    "scorer": "Licznik tarczy",
+    "openMenu": "Otwórz menu",
+    "closeMenu": "Zamknij menu",
+    "navigation": "Nawigacja",
+    "playerDashboardDesc": "Statystyki kariery, turnieje i historia meczów",
+    "organizerConsoleDesc": "Turnieje, tarcze i zarządzanie drabinką",
+    "dartifyTvDesc": "Tablica wyników na żywo do pubu",
+    "joinTournamentDesc": "Wpisz PIN lub zeskanuj kod QR, aby dołączyć",
+    "scorerDesc": "Dotykowy panel sędziowski tarczy",
     "supabaseConnected": "Supabase eu-central-1"
   },
   "Home": {

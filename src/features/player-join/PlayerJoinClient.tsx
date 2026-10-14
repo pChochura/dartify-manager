@@ -1,8 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { AppFrame, AppHeader, BrandLink, PageContainer } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { JoinedLobbyView } from './JoinedLobbyView';
 import { LobbyDialogs } from './LobbyDialogs';
 import { RegistrationView } from './RegistrationView';
@@ -37,9 +36,7 @@ export function PlayerJoinClient({ tournament, players, currentUser }: PlayerJoi
 
   return (
     <AppFrame>
-      <AppHeader brand={<BrandLink label={tCommon('appName')} />}>
-        <LanguageSwitcher />
-      </AppHeader>
+      <AppHeader context={tournament.name} />
 
       <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-10">
         {lobby.storedPlayer ? (

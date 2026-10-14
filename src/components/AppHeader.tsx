@@ -1,0 +1,347 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState, useEffect, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  ArrowLeft,
+  LayoutDashboard,
+  User,
+  Tv,
+  QrCode,
+  Smartphone,
+  Menu,
+  X,
+  ChevronRight,
+  LogOut,
+} from 'lucide-react';
+import { signOutAction } from '@/app/auth/actions';
+import { DartifyLogo } from '@/components/DartifyLogo';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Button } from '@/components/ui/button';
+import { TooltipGuide } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+
+export function BrandLink({
+  href = '/',
+  label = 'Dartify',
+  className,
+}: {
+  href?: string;
+  label?: string;
+  className?: string;
+  icon?: ReactNode; // Kept for backward compatibility but unified logo is always rendered
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        'inline-flex min-w-0 items-center gap-2.5 font-bold tracking-tight text-foreground hover:opacity-90 transition-opacity',
+        className
+      )}
+    >
+      <DartifyLogo size={32} />
+      <span className="truncate text-base sm:text-lg font-black tracking-tight">{label}</span>
+    </Link>
+  );
+}
+
+export interface AppHeaderProps {
+  children?: ReactNode;
+  brand?: ReactNode;
+  context?: ReactNode;
+  backHref?: string;
+  backLabel?: string;
+  showPlayerNav?: boolean;
+  hideNavLinks?: boolean; // Kept for backward compatibility
+  hideLanguageSwitcher?: boolean;
+  isAuthenticated?: boolean;
+  user?: { email?: string | null } | null;
+  className?: string;
+}
+
+export function AppHeader({
+  children,
+  brand,
+  context,
+  backHref,
+  backLabel,
+  showPlayerNav = true,
+  hideLanguageSwitcher = false,
+  isAuthenticated = false,
+  user,
+  className,
+}: AppHeaderProps) {
+  const pathname = usePathname();
+  const tNav = useTranslations('Nav');
+  const tCommon = useTranslations('Common');
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close overlay on route transition
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Handle ESC key and scroll lock
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [mobileOpen]);
+
+  const isPlayerSection = pathname.startsWith('/player');
+  const isLoggedIn = isAuthenticated || Boolean(user);
+
+  const overlayNavItems = [
+    {
+      href: '/dashboard',
+      label: tNav('dashboard'),
+      fullLabel: tNav('organizerConsole'),
+      desc: tNav('organizerConsoleDesc'),
+      icon: LayoutDashboard,
+      isActive: pathname === '/dashboard' || pathname.startsWith('/dashboard/tournaments'),
+    },
+    {
+      href: '/player',
+      label: tNav('playerDashboard'),
+      fullLabel: tNav('playerDashboard'),
+      desc: tNav('playerDashboardDesc'),
+      icon: User,
+      isActive: pathname === '/player',
+    },
+    {
+      href: '/tv',
+      label: tNav('dartifyTv'),
+      fullLabel: tNav('dartifyTv'),
+      desc: tNav('dartifyTvDesc'),
+      icon: Tv,
+      isActive: pathname === '/tv' || pathname.startsWith('/tv/'),
+    },
+    {
+      href: '/join',
+      label: tNav('joinTournament'),
+      fullLabel: tNav('joinTournament'),
+      desc: tNav('joinTournamentDesc'),
+      icon: QrCode,
+      isActive: pathname === '/join' || pathname.startsWith('/join/'),
+    },
+    {
+      href: '/scorer',
+      label: tNav('scorer'),
+      fullLabel: tNav('scorer'),
+      desc: tNav('scorerDesc'),
+      icon: Smartphone,
+      isActive: pathname === '/scorer',
+    },
+  ];
+
+  return (
+    <>
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl',
+          className
+        )}
+      >
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Left section: Optional Contextual Back Button + Brand Logo + Context */}
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            {backHref && (
+              <TooltipGuide content={backLabel ?? tCommon('back')}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 rounded-xl shrink-0 -ml-1 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                  aria-label={backLabel ?? tCommon('back')}
+                >
+                  <Link href={backHref}>
+                    <ArrowLeft className="size-4 rtl:-scale-x-100" />
+                  </Link>
+                </Button>
+              </TooltipGuide>
+            )}
+
+            {brand ?? <BrandLink />}
+
+            {context && (
+              <>
+                <div className="h-4 w-px bg-border/60 mx-0.5 sm:mx-1 hidden sm:block shrink-0" />
+                <div className="hidden sm:flex items-center min-w-0 max-w-[200px] lg:max-w-xs truncate text-xs sm:text-sm font-semibold text-muted-foreground">
+                  {context}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Right section: Contextual Player/Organizer Toggle + Children + Language Switcher + Mobile Menu Trigger */}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Direct Player Dashboard / Organizer Console toggle button on desktop (Height = h-9) */}
+            {showPlayerNav && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-xl border-border/60 px-3 text-xs font-semibold gap-1.5 hidden md:inline-flex"
+              >
+                {isPlayerSection ? (
+                  <Link href="/dashboard">
+                    <LayoutDashboard className="size-3.5 text-primary" />
+                    <span>{tNav('dashboard')}</span>
+                  </Link>
+                ) : (
+                  <Link href="/player">
+                    <User className="size-3.5 text-primary" />
+                    <span>{tNav('playerDashboard')}</span>
+                  </Link>
+                )}
+              </Button>
+            )}
+
+            {/* Custom page-specific actions/children (all standardized to h-9) */}
+            {children ? <div className="flex items-center gap-2">{children}</div> : null}
+
+            {/* Language Switcher (Desktop) (Height = h-9) */}
+            {!hideLanguageSwitcher && (
+              <div className="hidden md:inline-flex">
+                <LanguageSwitcher />
+              </div>
+            )}
+
+            {/* Mobile Menu Button (Height = h-9 w-9) */}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setMobileOpen(true)}
+              className="md:hidden h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
+              aria-label={tNav('openMenu')}
+            >
+              <Menu className="size-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Overlay Menu */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          {/* Backdrop Blur */}
+          <div
+            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Sliding Dialog Sheet */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tNav('navigation')}
+            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
+          >
+            {/* Header: Logo, Context & Close Button */}
+            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+              <div className="flex items-center gap-2.5">
+                <BrandLink />
+                {context && (
+                  <span className="text-xs px-2 py-0.5 rounded-lg bg-muted/40 border border-border/50 text-muted-foreground font-mono truncate max-w-[150px]">
+                    {context}
+                  </span>
+                )}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileOpen(false)}
+                className="h-9 w-9 rounded-xl border border-border/40 hover:bg-muted/40"
+                aria-label={tNav('closeMenu')}
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            {/* Navigation Category Label */}
+            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/70 px-1">
+              {tNav('navigation')}
+            </div>
+
+            {/* Navigation Items List */}
+            <div className="flex flex-col gap-2">
+              {overlayNavItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center justify-between p-3 rounded-2xl border transition-all active:scale-[0.98]',
+                      item.isActive
+                        ? 'bg-primary/10 border-primary/30 text-foreground'
+                        : 'bg-muted/20 hover:bg-muted/40 border-border/40 text-foreground'
+                    )}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={cn(
+                          'size-9 rounded-xl flex items-center justify-center shrink-0 border',
+                          item.isActive
+                            ? 'bg-primary text-primary-foreground border-primary/40'
+                            : 'bg-card border-border/50 text-muted-foreground'
+                        )}
+                      >
+                        <Icon className="size-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-sm font-bold truncate">
+                          {item.fullLabel}
+                        </span>
+                        <span className="text-xs text-muted-foreground truncate">
+                          {item.desc}
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight className="size-4 text-muted-foreground shrink-0 rtl:-scale-x-100" />
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* If authenticated, show Sign Out in mobile overlay */}
+            {isLoggedIn && (
+              <form action={signOutAction} className="w-full pt-1 border-t border-border/40">
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="w-full h-11 justify-start gap-3 rounded-2xl text-destructive hover:text-destructive hover:bg-destructive/10 font-bold text-sm"
+                >
+                  <LogOut className="size-4" />
+                  <span>{tNav('signOut')}</span>
+                </Button>
+              </form>
+            )}
+
+            {/* Footer Utilities Divider */}
+            <div className="border-t border-border/40 pt-3 flex items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {tCommon('language')}
+              </span>
+              <LanguageSwitcher />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

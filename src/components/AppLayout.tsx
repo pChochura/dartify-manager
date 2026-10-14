@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -16,48 +15,8 @@ export function AppFrame({
   );
 }
 
-export function BrandLink({
-  href = "/",
-  label = "Dartify",
-  icon = "🎯",
-}: {
-  href?: string;
-  label?: string;
-  icon?: ReactNode;
-}) {
-  return (
-    <Link href={href} className="inline-flex min-w-0 items-center gap-2.5 font-bold tracking-tight text-foreground">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm text-primary-foreground shadow-sm">
-        {icon}
-      </span>
-      <span className="truncate text-lg">{label}</span>
-    </Link>
-  );
-}
-
-export function AppHeader({
-  children,
-  brand,
-  context,
-  className,
-}: {
-  children?: ReactNode;
-  brand?: ReactNode;
-  context?: ReactNode;
-  className?: string;
-}) {
-  return (
-    <header className={cn("sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md", className)}>
-      <div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          {brand ?? <BrandLink />}
-          {context ? <div className="hidden min-w-0 items-center gap-3 truncate text-sm text-muted-foreground sm:flex">{context}</div> : null}
-        </div>
-        {children ? <div className="ml-auto flex shrink-0 items-center gap-2">{children}</div> : null}
-      </div>
-    </header>
-  );
-}
+export { BrandLink, AppHeader, type AppHeaderProps } from "./AppHeader";
+export { DartifyLogo, type DartifyLogoProps } from "./DartifyLogo";
 
 export function PageContainer({
   children,

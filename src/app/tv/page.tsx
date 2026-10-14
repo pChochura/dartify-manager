@@ -3,10 +3,9 @@ import { listRecentTournaments } from '@/infrastructure/supabase/read-models/lis
 import { sortTournamentsForDisplay } from '@/domain/tournament/listing';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { TournamentCard } from '@/components/TournamentCard';
-import { AppFrame, AppHeader, BrandLink, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { EmptyState } from '@/components/EmptyState';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -18,7 +17,6 @@ import {
   Users, 
   ArrowRight, 
   Trophy, 
-  LayoutDashboard,
   Radio,
   Sparkles,
   LayoutGrid,
@@ -168,18 +166,7 @@ export default async function TVHubPage() {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader
-        brand={<BrandLink label="Dartify TV" icon={<Tv className="size-4" />} />}
-        context={t('liveScoreboard')}
-      >
-        <LanguageSwitcher />
-        <Button asChild variant="outline" size="sm" className="rounded-xl border-border/60">
-          <Link href="/dashboard">
-            <LayoutDashboard className="size-4" />
-            <span className="hidden sm:inline">{t('backToDashboard')}</span>
-          </Link>
-        </Button>
-      </AppHeader>
+      <AppHeader context={t('liveScoreboard')} />
 
       {/* Main Content Area */}
       <PageContainer className="gap-8">
@@ -271,10 +258,10 @@ export default async function TVHubPage() {
                 <Trophy className="w-5 h-5 text-amber-500" />
                 <h2 className="text-lg font-bold">{t('activeTournaments')}</h2>
               </div>
-              <TabsList className="bg-muted/20 border border-border/40 p-1 rounded-xl h-auto gap-1">
+              <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">
                 <TabsTrigger
                   value="active"
-                  className="group rounded-lg text-xs font-medium px-3.5 py-1.5 gap-2 text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs border border-transparent data-[state=active]:border-border/50 hover:text-foreground enabled:active:scale-[0.97]"
+                  className="group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
                 >
                   <Sparkles className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors" />
                   <span>{tDash('activeAndUpcoming')}</span>
@@ -284,7 +271,7 @@ export default async function TVHubPage() {
                 </TabsTrigger>
                 <TabsTrigger
                   value="history"
-                  className="group rounded-lg text-xs font-medium px-3.5 py-1.5 gap-2 text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs border border-transparent data-[state=active]:border-border/50 hover:text-foreground enabled:active:scale-[0.97]"
+                  className="group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
                 >
                   <History className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors" />
                   <span>{tDash('history')}</span>

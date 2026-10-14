@@ -4,7 +4,6 @@ import { useState, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { createTournamentAction } from '../actions';
 import { useTranslations } from 'next-intl';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,7 +16,6 @@ import { createDefaultTournamentPhases, recommendGroupCount, serializeTournament
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { 
   Trophy, 
-  ArrowLeft, 
   Loader2, 
   Sparkles,
   ChevronDown,
@@ -122,15 +120,7 @@ export default function NewTournamentPage() {
 
   return (
     <AppFrame>
-      <AppHeader>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard">
-            <ArrowLeft className="size-4" />
-            <span>{t('backToDashboard')}</span>
-          </Link>
-        </Button>
-        <LanguageSwitcher />
-      </AppHeader>
+      <AppHeader backHref="/dashboard" backLabel={t('backToDashboard')} showPlayerNav={false} isAuthenticated={true} />
 
       {/* Main Content - Unboxed layout with responsive 2-column grid */}
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
@@ -193,10 +183,10 @@ export default function NewTournamentPage() {
                         key={preset.label}
                         type="button"
                         onClick={() => handleApplyPreset(preset.p, preset.b)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all enabled:active:scale-[0.96] ${
+                        className={`h-8 px-3 rounded-xl text-xs font-semibold border transition-all enabled:active:scale-[0.96] ${
                           isActive
-                            ? 'border-primary bg-primary/15 text-primary shadow-xs'
-                            : 'border-border/60 bg-muted/20 text-muted-foreground hover:text-foreground hover:border-border'
+                            ? 'bg-card text-foreground font-semibold shadow-xs border-border/50'
+                            : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                         }`}
                       >
                         {preset.label}

@@ -2,9 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { listJoinableTournaments } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
-import { AppFrame, AppHeader, BrandLink, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { EmptyState } from '@/components/EmptyState';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { TournamentCard } from '@/components/TournamentCard';
@@ -13,14 +12,12 @@ import {
   Target, 
   Users, 
   Layers, 
-  ArrowRight, 
-  Home
+  ArrowRight
 } from 'lucide-react';
 import { JoinHubSearchForm } from './JoinHubSearchForm';
 
 export default async function JoinHubPage() {
   const t = await getTranslations('PlayerJoin');
-  const tCommon = await getTranslations('Common');
   const tTourn = await getTranslations('Tournament');
 
   const supabase = createClient();
@@ -29,15 +26,7 @@ export default async function JoinHubPage() {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader brand={<BrandLink label={tCommon('appName')} icon={<QrCode className="size-4" />} />} context={t('pageTitle')}>
-        <LanguageSwitcher />
-        <Button asChild variant="outline" size="sm">
-          <Link href="/">
-            <Home className="size-4" />
-            <span className="hidden sm:inline">{tCommon('back')}</span>
-          </Link>
-        </Button>
-      </AppHeader>
+      <AppHeader context={t('pageTitle')} />
 
       {/* Main Content Area */}
       <PageContainer>

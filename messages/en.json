@@ -22,6 +22,16 @@
     "dashboard": "Dashboard",
     "playerDashboard": "Player Dashboard",
     "dartifyTv": "Dartify TV",
+    "joinTournament": "Join Tournament",
+    "scorer": "Board Scorer",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "navigation": "Navigation",
+    "playerDashboardDesc": "Career stats, tournaments & match records",
+    "organizerConsoleDesc": "Tournaments, boards & bracket management",
+    "dartifyTvDesc": "Live spectator pub scoreboard & screen",
+    "joinTournamentDesc": "Enter PIN or scan QR code to join lobby",
+    "scorerDesc": "Touch-optimized refereeing keypad",
     "supabaseConnected": "Supabase eu-central-1"
   },
   "Home": {

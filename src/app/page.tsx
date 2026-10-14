@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { signOutAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
-import { AppFrame, AppHeader, BrandLink, PageContainer } from "@/components/AppLayout";
+import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import { TooltipGuide } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import {
@@ -12,13 +12,12 @@ import {
   Smartphone,
   QrCode,
   ArrowRight,
-  Target,
   AlertCircle,
   CheckCircle2,
   Layers,
   Radio,
   Users,
-  User,
+  LogOut,
 } from "lucide-react";
 import {
   DashboardIllustration,
@@ -127,34 +126,29 @@ export default async function Home() {
   return (
     <AppFrame className="selection:bg-primary/30 selection:text-white">
       {/* Navigation Header */}
-      <AppHeader
-        brand={
-          <BrandLink
-            icon={<Target className="size-5 text-white" />}
-            label={tCommon("appName")}
-          />
-        }
-      >
-        <LanguageSwitcher />
+      <AppHeader user={user}>
         {user ? (
           <div className="flex items-center gap-2">
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 hidden sm:inline-flex border-border/60"
-            >
-              <Link href="/player">
-                <User className="size-3.5 text-primary" />
-                <span>{tNav("playerDashboard")}</span>
-              </Link>
-            </Button>
-            <Button asChild size="sm" className="h-9 rounded-xl px-4 text-xs font-semibold shadow-xs">
+            <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
               <Link href="/dashboard">{tNav("dashboard")}</Link>
             </Button>
+            <form action={signOutAction} className="inline-flex">
+              <TooltipGuide content={tNav("signOut")}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 rounded-xl px-2.5 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
+                  aria-label={tNav("signOut")}
+                >
+                  <LogOut className="size-4" />
+                  <span className="hidden sm:inline">{tNav("signOut")}</span>
+                </Button>
+              </TooltipGuide>
+            </form>
           </div>
         ) : (
-          <Button asChild size="sm" className="h-9 rounded-xl px-4 text-xs font-semibold shadow-xs">
+          <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
             <Link href="/auth/login">{tNav("signIn")}</Link>
           </Button>
         )}

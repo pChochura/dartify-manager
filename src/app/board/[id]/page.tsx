@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { Target, ArrowLeft } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
-import { AppFrame, AppHeader, BrandLink } from '@/components/AppLayout';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { loadBoardStationView } from '@/infrastructure/supabase/read-models/match-views';
 import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
 
@@ -19,7 +18,6 @@ interface BoardPageProps {
 export default async function BoardStationPage({ params }: BoardPageProps) {
   const boardId = params.id;
   const t = await getTranslations('Tournament.boardPanel');
-  const tCommon = await getTranslations('Common');
   const supabase = createClient();
 
   const view = await loadBoardStationView(supabase, boardId);
@@ -28,12 +26,7 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
   if (view.status === 'board_not_found') {
     return (
       <AppFrame>
-        <AppHeader
-          brand={<BrandLink label={tCommon('appName')} icon={<Target className="size-4" />} />}
-          context={t('boardNotFound')}
-        >
-          <LanguageSwitcher />
-        </AppHeader>
+        <AppHeader context={t('boardNotFound')} showPlayerNav={false} />
 
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">

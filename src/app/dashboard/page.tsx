@@ -3,7 +3,6 @@ import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/li
 import { redirect } from 'next/navigation';
 import { signOutAction } from '@/app/auth/actions';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
@@ -199,19 +198,18 @@ export default async function DashboardPage() {
 
   return (
     <AppFrame>
-      <AppHeader context={tNav('organizerConsole')}>
-        <LanguageSwitcher />
+      <AppHeader context={tNav('organizerConsole')} isAuthenticated={true}>
         <TooltipGuide content={tNav('dartifyTv')}>
-          <Button asChild variant="outline" size="sm" className="rounded-xl border-border/60">
+          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5">
             <Link href="/tv" target="_blank">
               <Tv className="size-4" />
               <span className="hidden sm:inline">{tNav('dartifyTv')}</span>
             </Link>
           </Button>
         </TooltipGuide>
-        <form action={signOutAction}>
+        <form action={signOutAction} className="inline-flex">
           <TooltipGuide content={tNav('signOut')}>
-            <Button type="submit" variant="ghost" size="sm" className="rounded-xl" aria-label={tNav('signOut')}>
+            <Button type="submit" variant="ghost" size="sm" className="h-9 rounded-xl px-2.5 text-xs gap-1.5" aria-label={tNav('signOut')}>
               <LogOut className="size-4" />
               <span className="hidden sm:inline">{tNav('signOut')}</span>
             </Button>
@@ -314,10 +312,10 @@ export default async function DashboardPage() {
                 <Trophy className="w-5 h-5 text-amber-500" />
                 <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
               </div>
-              <TabsList className="bg-muted/20 border border-border/40 p-1 rounded-xl h-auto gap-1">
+              <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">
                 <TabsTrigger
                   value="active"
-                  className="group rounded-lg text-xs font-medium px-3.5 py-1.5 gap-2 text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs border border-transparent data-[state=active]:border-border/50 hover:text-foreground enabled:active:scale-[0.97]"
+                  className="group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
                 >
                   <Sparkles className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors" />
                   <span>{t('activeAndUpcoming')}</span>
@@ -327,7 +325,7 @@ export default async function DashboardPage() {
                 </TabsTrigger>
                 <TabsTrigger
                   value="history"
-                  className="group rounded-lg text-xs font-medium px-3.5 py-1.5 gap-2 text-muted-foreground transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs border border-transparent data-[state=active]:border-border/50 hover:text-foreground enabled:active:scale-[0.97]"
+                  className="group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
                 >
                   <History className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors" />
                   <span>{t('history')}</span>

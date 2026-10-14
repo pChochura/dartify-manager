@@ -2,9 +2,8 @@ import { createClient } from '@/lib/supabase/server';
 import { loadScorerHub } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
-import { AppFrame, AppHeader, BrandLink, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusBadge } from '@/components/StatusBadge';
 import { TournamentCard } from '@/components/TournamentCard';
@@ -12,13 +11,11 @@ import {
   Smartphone, 
   Swords, 
   ArrowRight, 
-  Home,
   Target
 } from 'lucide-react';
 
 export default async function ScorerHubPage() {
   const t = await getTranslations('Home.modules');
-  const tCommon = await getTranslations('Common');
   const tTourn = await getTranslations('Tournament');
 
   const supabase = createClient();
@@ -27,18 +24,7 @@ export default async function ScorerHubPage() {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader
-        brand={<BrandLink label={tCommon('appName')} icon={<Smartphone className="size-4" />} />}
-        context={t('scorerTitle')}
-      >
-        <LanguageSwitcher />
-        <Button asChild variant="outline" size="sm">
-          <Link href="/">
-            <Home className="size-4" />
-            <span className="hidden sm:inline">{tCommon('back')}</span>
-          </Link>
-        </Button>
-      </AppHeader>
+      <AppHeader context={t('scorerTitle')} />
 
       {/* Main Content Area */}
       <PageContainer>
