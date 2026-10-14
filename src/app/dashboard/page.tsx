@@ -13,6 +13,7 @@ import { TournamentCard } from '@/components/TournamentCard';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
+import { TournamentDetailsOverlay } from '@/features/tournament-details/TournamentDetailsOverlay';
 import { 
   Trophy, 
   LogOut, 
@@ -27,11 +28,8 @@ import {
   Target,
   LayoutGrid,
   Radio,
-  Calendar,
-  UserCheck,
-  QrCode,
-  ExternalLink,
   ArrowRight,
+  Info,
 } from 'lucide-react';
 
 export default async function DashboardPage() {
@@ -89,7 +87,6 @@ export default async function DashboardPage() {
     return (
       <TournamentCard
         key={tournament.id}
-        contentClassName="p-0 gap-0"
         title={
           <Link
             href={`/dashboard/tournaments/${tournament.id}`}
@@ -122,15 +119,45 @@ export default async function DashboardPage() {
             </span>
           )
         }
+        metadata={
+          <>
+            <span className="inline-flex items-center gap-1.5">
+              <Target className="size-3.5 text-primary" />
+              {getModeLabel(tournament.game_mode)}
+            </span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <LayoutGrid className="size-3.5 text-emerald-400" />
+              {tournament.boards_count} {t('boards')}
+            </span>
+            <span>•</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="size-3.5 text-sky-400" />
+              {t('max')} {tournament.max_players}
+            </span>
+          </>
+        }
         actions={
           <>
-            <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]">
-              <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                <span>{t('manageBracket')}</span>
-                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-              </Link>
-            </Button>
+            {/* Secondary actions on the LEFT */}
             <div className="flex items-center gap-1.5">
+              <TournamentDetailsOverlay
+                tournament={tournament}
+                createdFormatted={createdFormatted}
+                trigger={
+                  <TooltipGuide content={t('viewDetails')}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-8 rounded-xl border-border/40 hover:bg-muted/30 enabled:active:scale-[0.96]"
+                      aria-label={t('viewDetails')}
+                    >
+                      <Info className="size-3.5 text-muted-foreground" />
+                    </Button>
+                  </TooltipGuide>
+                }
+              />
               <CloneTournamentDialog
                 tournamentId={tournament.id}
                 tournamentName={tournament.name}
@@ -156,75 +183,17 @@ export default async function DashboardPage() {
                 </Button>
               </TooltipGuide>
             </div>
+
+            {/* Manage Bracket on the RIGHT */}
+            <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]">
+              <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                <span>{t('manageBracket')}</span>
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+              </Link>
+            </Button>
           </>
         }
-      >
-        {/* Full-bleed Divided Specs: Mode & Match Length */}
-        <div className="grid grid-cols-2 divide-x divide-border/40 border-t border-border/40 text-xs font-mono">
-          <div className="flex items-center gap-2 px-4 py-2.5 sm:px-5">
-            <Target className="size-3.5 text-primary shrink-0" />
-            <span className="truncate text-foreground font-semibold">
-              {getModeLabel(tournament.game_mode)}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2.5 sm:px-5">
-            <Trophy className="size-3.5 text-amber-400 shrink-0" />
-            <span className="truncate text-muted-foreground">
-              {tTourn('firstToLegs', { count: tournament.legs_to_win })}
-            </span>
-          </div>
-        </div>
-
-        {/* Full-bleed Divided Specs: Boards & Capacity */}
-        <div className="grid grid-cols-2 divide-x divide-border/40 border-t border-border/40 text-xs font-mono">
-          <div className="flex items-center gap-2 px-4 py-2.5 sm:px-5">
-            <LayoutGrid className="size-3.5 text-emerald-400 shrink-0" />
-            <span className="truncate text-muted-foreground">
-              {tournament.boards_count} {t('boards')}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2.5 sm:px-5">
-            <Users className="size-3.5 text-sky-400 shrink-0" />
-            <span className="truncate text-muted-foreground">
-              {t('max')} {tournament.max_players}
-            </span>
-          </div>
-        </div>
-
-        {/* Full-bleed Metadata Info: Date, Referees & Check-in URL */}
-        {(createdFormatted || tournament.has_group_referees || tournament.public_slug) && (
-          <div className="flex flex-col gap-2 border-t border-border/40 px-4 py-2.5 sm:px-5 text-xs font-mono">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
-              {createdFormatted ? (
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="size-3 text-muted-foreground/70 shrink-0" />
-                  <span>{t('created', { date: createdFormatted })}</span>
-                </div>
-              ) : <div />}
-              {tournament.has_group_referees && (
-                <div className="flex items-center gap-1 text-amber-400/90 font-medium">
-                  <UserCheck className="size-3 shrink-0" />
-                  <span>{t('groupReferees')}</span>
-                </div>
-              )}
-            </div>
-
-            {tournament.public_slug && (
-              <Link
-                href={`/join/${tournament.public_slug}`}
-                target="_blank"
-                className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground hover:text-foreground transition-colors group/slug"
-              >
-                <div className="flex items-center gap-1.5 truncate">
-                  <QrCode className="size-3 text-purple-400 shrink-0" />
-                  <span className="truncate">/join/{tournament.public_slug}</span>
-                </div>
-                <ExternalLink className="size-3 text-muted-foreground group-hover/slug:text-foreground shrink-0 transition-colors" />
-              </Link>
-            )}
-          </div>
-        )}
-      </TournamentCard>
+      />
     );
   };
 

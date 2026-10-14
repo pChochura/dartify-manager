@@ -173,7 +173,12 @@
     "historyEmptyDesc": "Completed and archived tournaments will appear here.",
     "publicCheckIn": "Public Check-in",
     "groupReferees": "Idle Player Referees",
-    "created": "Created {date}"
+    "created": "Created {date}",
+    "viewDetails": "View Details",
+    "close": "Close",
+    "copyLink": "Copy Check-in Link",
+    "linkCopied": "Link copied!",
+    "createdDate": "Created"
   },
   "Tournament": {
     "createNewTitle": "Create New Tournament",

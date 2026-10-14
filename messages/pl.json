@@ -173,7 +173,12 @@
     "historyEmptyDesc": "Zakończone i zarchiwizowane turnieje pojawią się w tym miejscu.",
     "publicCheckIn": "Zapisy graczy",
     "groupReferees": "Sędziowanie wolnych graczy",
-    "created": "Utworzono: {date}"
+    "created": "Utworzono: {date}",
+    "viewDetails": "Szczegóły turnieju",
+    "close": "Zamknij",
+    "copyLink": "Kopiuj link do zapisów",
+    "linkCopied": "Skopiowano link!",
+    "createdDate": "Utworzono"
   },
   "Tournament": {
     "createNewTitle": "Stwórz nowy turniej",
