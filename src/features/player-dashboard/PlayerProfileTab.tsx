@@ -145,7 +145,7 @@ export function PlayerProfileTab({ profile }: Props) {
           <Button
             type="submit"
             disabled={isSaving}
-            className="w-full sm:w-auto rounded-xl px-6 font-bold gap-2 text-xs enabled:active:scale-[0.96]"
+            className="w-full h-11 rounded-xl font-bold gap-2 text-sm shadow-md shadow-primary/20 enabled:active:scale-[0.96]"
           >
             {isSaving ? (
               <Loader2 className="size-4 motion-safe:animate-spin" />
