@@ -8,6 +8,9 @@ export interface MatchContext {
   player2: PlayerRow | null;
   referee?: PlayerRow | null;
   throws: ThrowRow[];
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
 }
 
 async function loadPlayersForMatch(db: Db, match: MatchRow) {
@@ -51,10 +54,34 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
     board = data ?? null;
   }
 
+  let tournamentMatches: MatchRow[] = [];
+  let tournamentPlayers: PlayerRow[] = [];
+  let tournamentBoards: BoardRow[] = [];
+  if (match.group_number != null) {
+    const [matchesRes, playersRes, boardsRes] = await Promise.all([
+      db.from('matches').select('*').eq('tournament_id', tournament.id).order('round', { ascending: true }).order('match_order', { ascending: true }),
+      db.from('players').select('*').eq('tournament_id', tournament.id),
+      db.from('boards').select('*').eq('tournament_id', tournament.id),
+    ]);
+    tournamentMatches = matchesRes.data ?? [];
+    tournamentPlayers = playersRes.data ?? [];
+    tournamentBoards = boardsRes.data ?? [];
+  }
+
   return {
     status: 'ok',
     board,
-    context: { match, tournament, player1, player2, referee, throws: await loadThrows(db, matchId) },
+    context: {
+      match,
+      tournament,
+      player1,
+      player2,
+      referee,
+      throws: await loadThrows(db, matchId),
+      tournamentMatches,
+      tournamentPlayers,
+      tournamentBoards,
+    },
   };
 }
 

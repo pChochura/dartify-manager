@@ -12,6 +12,9 @@ import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
+import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
+import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import {
   Trophy,
   ArrowLeft,
@@ -36,6 +39,9 @@ interface MatchScorerClientProps {
   referee?: PlayerRow | null;
   board: BoardRow | null;
   initialThrows: ThrowRow[];
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
   backHref?: string;
   returnHref?: string;
   onMatchFinalized?: () => void;
@@ -49,11 +55,33 @@ export function MatchScorerClient({
   referee,
   board,
   initialThrows,
+  tournamentMatches,
+  tournamentPlayers,
+  tournamentBoards,
   backHref,
   returnHref,
   onMatchFinalized,
 }: MatchScorerClientProps) {
   const t = useTranslations('MatchScorer');
+  const tGroup = useTranslations('GroupStage');
+  const [showGroupStandings, setShowGroupStandings] = React.useState(false);
+
+  const phases = React.useMemo(() => {
+    const stored = parseTournamentPhases(tournament.phases);
+    return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }, [tournament.phases, tournament.max_players]);
+
+  const playerInPlayState = React.useMemo(() => {
+    if (!tournamentMatches || tournamentMatches.length === 0 || !player1) return null;
+    return derivePlayerInPlayState(
+      player1.id,
+      tournament,
+      tournamentMatches,
+      tournamentPlayers || [],
+      tournamentBoards || [],
+      phases
+    );
+  }, [player1, tournament, tournamentMatches, tournamentPlayers, tournamentBoards, phases]);
   const {
     match,
     throws,
@@ -190,6 +218,25 @@ export function MatchScorerClient({
               )}
             </Button>
           </TooltipGuide>
+
+          {/* Group Standings Button with TooltipGuide */}
+          {match.group_number != null && playerInPlayState && (
+            <TooltipGuide content={tGroup('viewStandingsBtn')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowGroupStandings(true)}
+                aria-label={tGroup('viewStandingsBtn')}
+                className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5"
+              >
+                <Trophy className="size-4 text-primary" />
+                <span className="hidden sm:inline">
+                  {tGroup('groupTitle', { number: match.group_number })}
+                </span>
+              </Button>
+            </TooltipGuide>
+          )}
 
           {/* Match Stats Button with TooltipGuide */}
           <div>
@@ -678,6 +725,20 @@ export function MatchScorerClient({
             />
           </div>
         </div>
+      )}
+
+      {/* 10. GROUP STANDINGS DIALOG */}
+      {playerInPlayState && (
+        <GroupStandingsDialog
+          open={showGroupStandings}
+          onOpenChange={setShowGroupStandings}
+          groups={playerInPlayState.allGroups}
+          qualifiersPerGroup={playerInPlayState.groupContext?.qualifiersPerGroup ?? 2}
+          highlightPlayerId={match.player1_id}
+          defaultGroupNumber={match.group_number ?? 1}
+          playerMap={new Map((tournamentPlayers || []).map((p) => [p.id, p]))}
+          boardMap={new Map((tournamentBoards || []).map((b) => [b.id, b]))}
+        />
       )}
     </div>
   );

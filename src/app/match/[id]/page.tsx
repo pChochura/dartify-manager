@@ -50,7 +50,17 @@ export default async function MatchScorerPage({ params }: MatchPageProps) {
     );
   }
 
-  const { match, tournament, player1, player2, referee, throws } = view.context;
+  const {
+    match,
+    tournament,
+    player1,
+    player2,
+    referee,
+    throws,
+    tournamentMatches,
+    tournamentPlayers,
+    tournamentBoards,
+  } = view.context;
 
   return (
     <MatchScorerClient
@@ -61,6 +71,9 @@ export default async function MatchScorerPage({ params }: MatchPageProps) {
       referee={referee}
       board={view.board}
       initialThrows={throws}
+      tournamentMatches={tournamentMatches}
+      tournamentPlayers={tournamentPlayers}
+      tournamentBoards={tournamentBoards}
     />
   );
 }
