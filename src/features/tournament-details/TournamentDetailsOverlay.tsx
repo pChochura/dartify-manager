@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
@@ -38,6 +39,11 @@ export function TournamentDetailsOverlay({
   const tTourn = useTranslations('Tournament');
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -48,7 +54,12 @@ export function TournamentDetailsOverlay({
   useEffect(() => {
     if (open) {
       document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.removeEventListener('keydown', handleKeyDown);
+        document.body.style.overflow = originalOverflow;
+      };
     }
   }, [open, handleKeyDown]);
 
@@ -92,7 +103,7 @@ export function TournamentDetailsOverlay({
         </span>
       )}
 
-      {open && (
+      {open && mounted && createPortal(
         <div
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overscroll-contain motion-safe:animate-in motion-safe:fade-in select-none"
@@ -284,7 +295,8 @@ export function TournamentDetailsOverlay({
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
