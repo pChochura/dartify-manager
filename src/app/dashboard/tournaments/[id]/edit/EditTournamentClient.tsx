@@ -10,10 +10,6 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
@@ -24,7 +20,8 @@ import { parseRegistrationFieldsJson, type RegistrationFieldDefinition } from '@
 import { 
   Settings, 
   Loader2, 
-  Trash2
+  Trash2,
+  X,
 } from 'lucide-react';
 import type { TournamentRow } from '@/types/rows';
 
@@ -268,25 +265,44 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
 
         {/* Confirmation Dialog: Delete Tournament Permanently */}
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
-                <Trash2 className="w-5 h-5 shrink-0" />
-                <span className="truncate">{t('deleteTitle')}</span>
-              </DialogTitle>
-              <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
-                {t('deleteDesc', { name: tournament.name })}
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent
+            showCloseButton={false}
+            className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+          >
+            {/* Header */}
+            <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                <Trash2 className="size-5 text-destructive shrink-0" />
+                <h3 className="font-extrabold text-base sm:text-lg text-destructive tracking-tight truncate">
+                  {t('deleteTitle')}
+                </h3>
+              </div>
 
-            <DialogFooter className="gap-2 sm:gap-0 mt-4">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowDeleteDialog(false)}
+                aria-label={tCommon('cancel')}
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+              >
+                <X className="size-5" />
+              </Button>
+            </div>
+
+            <div className="p-5 flex flex-col gap-3">
+              <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+                {t('deleteDesc', { name: tournament.name })}
+              </p>
+            </div>
+
+            <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 disabled={isDeleting}
                 onClick={() => setShowDeleteDialog(false)}
-                className="rounded-xl text-xs font-semibold"
+                className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
               >
                 {tCommon('cancel')}
               </Button>
@@ -296,21 +312,21 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
                 size="sm"
                 disabled={isDeleting}
                 onClick={handleDelete}
-                className="rounded-xl text-xs font-bold gap-1.5 shadow-xs enabled:active:scale-[0.97]"
+                className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
               >
                 {isDeleting ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     <span>{t('deletingTournament')}</span>
                   </>
                 ) : (
                   <>
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="size-3.5" />
                     <span>{t('deleteConfirm')}</span>
                   </>
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </DialogContent>
         </Dialog>
       </div>

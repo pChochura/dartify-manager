@@ -13,6 +13,7 @@ import {
   Dices,
   CheckCircle2,
   UserCheck,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -20,10 +21,6 @@ import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
@@ -195,18 +192,35 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-          <DialogHeader className="min-w-0">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary min-w-0">
-              <Play className="w-5 h-5 fill-current shrink-0 translate-x-0.5" />
-              <span className="truncate">{t('startDialog.title')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-1 text-muted-foreground">
-              {t('startDialog.desc')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+        >
+          {/* Header */}
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <Play className="size-5 text-primary fill-current shrink-0 translate-x-0.5" />
+              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+                {t('startDialog.title')}
+              </h3>
+            </div>
 
-          <div className="flex flex-col gap-3.5 py-2 min-w-0 w-full">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowStartDialog(false)}
+              aria-label={tCommon('cancel')}
+              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="size-5" />
+            </Button>
+          </div>
+
+          <div className="p-5 flex flex-col gap-3.5 overflow-y-auto overscroll-contain max-h-[70dvh] stylized-scrollbar">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t('startDialog.desc')}
+            </p>
+
             {/* Metric overview - Unified Divided Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden text-center min-w-0 w-full">
               <div className="p-2.5 flex flex-col items-center">
@@ -294,7 +308,7 @@ export function TournamentStatusControls({
               />
               <div className="flex flex-col gap-0.5 select-none">
                 <span className="text-xs font-semibold flex items-center gap-1.5">
-                  <Dices className="w-3.5 h-3.5 text-primary" />
+                  <Dices className="size-3.5 text-primary" />
                   {t('startDialog.shuffleLabel')}
                 </span>
                 <span className="text-[11px] text-muted-foreground leading-normal">
@@ -305,20 +319,20 @@ export function TournamentStatusControls({
           </div>
 
           {actionError && (
-            <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 mt-1">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+            <div className="px-5 py-2.5 bg-destructive/10 text-destructive text-xs flex items-center gap-2">
+              <AlertTriangle className="size-4 shrink-0" />
               <span>{actionError}</span>
             </div>
           )}
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-3">
+          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting}
               onClick={() => setShowStartDialog(false)}
-              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -327,16 +341,16 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting || !canStart}
               onClick={handleStart}
-              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs"
+              className="h-10 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
             >
               {isStarting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                   <span>{t('startDialog.starting')}</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                  <Play className="size-4 fill-current translate-x-0.5" />
                   <span>
                     {unconfirmedCount > 0
                       ? t('startDialog.startConfirmedOnly', { count: confirmedCount }) ||
@@ -346,38 +360,57 @@ export function TournamentStatusControls({
                 </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Confirmation Dialog: Cancel started tournament / Reopen Setup */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-          <DialogHeader className="min-w-0">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-amber-400 min-w-0">
-              <RotateCcw className="w-5 h-5 shrink-0" />
-              <span className="truncate">{t('cancelStartedTitle')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
-              {t('cancelStartedDesc')}
-            </DialogDescription>
-          </DialogHeader>
-
-          {actionError && (
-            <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 mt-2">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{actionError}</span>
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+        >
+          {/* Header */}
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <RotateCcw className="size-5 text-amber-400 shrink-0" />
+              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+                {t('cancelStartedTitle')}
+              </h3>
             </div>
-          )}
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowResetDialog(false)}
+              aria-label={tCommon('cancel')}
+              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="size-5" />
+            </Button>
+          </div>
+
+          <div className="p-5 flex flex-col gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('cancelStartedDesc')}
+            </p>
+
+            {actionError && (
+              <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>{actionError}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isResetting}
               onClick={() => setShowResetDialog(false)}
-              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -387,42 +420,64 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold"
+              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold gap-1.5 enabled:active:scale-[0.96]"
             >
               {isResetting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  <Loader2 className="size-3.5 animate-spin" />
                   <span>{t('cancellingTournament')}</span>
                 </>
               ) : (
-                <span>{t('cancelStartedConfirm')}</span>
+                <>
+                  <RotateCcw className="size-3.5" />
+                  <span>{t('cancelStartedConfirm')}</span>
+                </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-          <DialogHeader className="min-w-0">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
-              <Trash2 className="w-5 h-5 shrink-0" />
-              <span className="truncate">{t('deleteTitle')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
-              {t('deleteDesc', { name: tournamentName })}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+        >
+          {/* Header */}
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <Trash2 className="size-5 text-destructive shrink-0" />
+              <h3 className="font-extrabold text-base sm:text-lg text-destructive tracking-tight truncate">
+                {t('deleteTitle')}
+              </h3>
+            </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-4 min-w-0">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDeleteDialog(false)}
+              aria-label={tCommon('cancel')}
+              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="size-5" />
+            </Button>
+          </div>
+
+          <div className="p-5 flex flex-col gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('deleteDesc', { name: tournamentName })}
+            </p>
+          </div>
+
+          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-10 sm:h-11 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -432,18 +487,21 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-10 sm:h-11 px-5 rounded-xl text-xs sm:text-sm font-bold shadow-xs"
+              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  <Loader2 className="size-3.5 animate-spin" />
                   <span>{t('deletingTournament')}</span>
                 </>
               ) : (
-                <span>{t('deleteConfirm')}</span>
+                <>
+                  <Trash2 className="size-3.5" />
+                  <span>{t('deleteConfirm')}</span>
+                </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
     </>
