@@ -8,20 +8,26 @@ const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
 const ROTATE_EVERY_MS = 22_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
-/** Presentation-only state: view rotation, clock, fullscreen, ad cycling and keyboard shortcuts. */
+/** Presentation-only state: view rotation, auto-scroll, clock, fullscreen, ad cycling, cast detection and keyboard shortcuts. */
 export function useTvPresentation(options: {
   isInProgress: boolean;
   adCount: number;
   fullscreenTarget: RefObject<HTMLElement>;
   hasGroups?: boolean;
+  onTriggerCast?: () => void;
 }) {
-  const { isInProgress, adCount, fullscreenTarget, hasGroups = false } = options;
+  const { isInProgress, adCount, fullscreenTarget, hasGroups = false, onTriggerCast } = options;
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
   const [autoRotate, setAutoRotate] = useState(true);
+  const [autoScroll, setAutoScroll] = useState(true);
+  const [isCastReceiver, setIsCastReceiver] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [currentAdIndex, setCurrentAdIndex] = useState(0);
   const [origin, setOrigin] = useState('');
+
+  const onTriggerCastRef = useRef(onTriggerCast);
+  onTriggerCastRef.current = onTriggerCast;
 
   const rotationModes = useMemo(
     () =>
@@ -31,8 +37,24 @@ export function useTvPresentation(options: {
     [hasGroups]
   );
 
+  // Initialize clock, origin & parse URL flags (?mode=cast, ?autoscroll=true)
   useEffect(() => {
     setOrigin(window.location.origin);
+
+    const params = new URLSearchParams(window.location.search);
+    const isCast = params.get('mode') === 'cast' || params.get('cast') === 'true';
+    if (isCast) {
+      setIsCastReceiver(true);
+      setAutoRotate(true);
+      setAutoScroll(true);
+    } else {
+      if (params.get('autoscroll') === 'false') {
+        setAutoScroll(false);
+      } else if (params.get('autoscroll') === 'true') {
+        setAutoScroll(true);
+      }
+    }
+
     const tick = () =>
       setCurrentTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     tick();
@@ -83,6 +105,10 @@ export function useTvPresentation(options: {
       } else if (e.key === ' ') {
         e.preventDefault();
         setAutoRotate((prev) => !prev);
+      } else if (e.key === 's' || e.key === 'S') {
+        setAutoScroll((prev) => !prev);
+      } else if (e.key === 'c' || e.key === 'C') {
+        onTriggerCastRef.current?.();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -96,10 +122,13 @@ export function useTvPresentation(options: {
   }, []);
 
   const toggleAutoRotate = useCallback(() => setAutoRotate((prev) => !prev), []);
+  const toggleAutoScroll = useCallback(() => setAutoScroll((prev) => !prev), []);
 
   return {
     viewMode,
     autoRotate,
+    autoScroll,
+    isCastReceiver,
     isFullscreen,
     currentTime,
     currentAdIndex,
@@ -107,5 +136,6 @@ export function useTvPresentation(options: {
     toggleFullscreen,
     selectView,
     toggleAutoRotate,
+    toggleAutoScroll,
   };
 }

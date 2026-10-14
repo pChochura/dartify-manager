@@ -10,7 +10,7 @@ export function BoardsView({ model }: { model: TvViewModel }) {
   const { t, boards, matches, playerMap, activeBoardsCount, getRoundTitle } = model;
 
   return (
-    <AutoFitContainer key="boards">
+    <AutoFitContainer key="boards" autoScroll={model.autoScroll}>
       <div className="flex flex-col gap-3.5 w-full max-w-7xl mx-auto py-1">
         <div className="flex items-center justify-between shrink-0">
           <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-3">

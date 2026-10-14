@@ -22,7 +22,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
   } = model;
 
   return (
-    <AutoFitContainer key="bracket" minimumScale={0}>
+    <AutoFitContainer key="bracket" minimumScale={0} autoScroll={model.autoScroll}>
       <div className="w-full flex flex-col justify-between py-1">
         {/* Compact Section Header */}
         <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/40 shrink-0 w-full">

@@ -1,19 +1,24 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { useTvAutoScroll } from './useTvAutoScroll';
 
-/** Scales its content down to fit the available space so nothing is ever cut off on the TV. */
+/** Scales its content down to fit the available space and auto-scrolls indefinitely if still overflowing on TV screens. */
 export function AutoFitContainer({
   children,
   className = '',
   minimumScale = 0.65,
+  autoScroll = true,
 }: {
   children: React.ReactNode;
   className?: string;
   minimumScale?: number;
+  autoScroll?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  useTvAutoScroll(containerRef, { enabled: autoScroll });
 
   useEffect(() => {
     let isAdjusting = false;
@@ -84,7 +89,9 @@ export function AutoFitContainer({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full flex-1 min-h-0 overflow-y-hidden overflow-x-hidden stylized-scrollbar flex flex-col items-center ${className}`}
+      className={`w-full h-full flex-1 min-h-0 overflow-y-hidden overflow-x-hidden ${
+        autoScroll ? 'no-scrollbar' : 'stylized-scrollbar'
+      } flex flex-col items-center ${className}`}
     >
       <div
         ref={contentRef}

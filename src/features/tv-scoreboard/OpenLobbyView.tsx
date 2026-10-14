@@ -11,7 +11,7 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
   const { t, tournament, players, boards, joinUrl } = model;
 
   return (
-    <AutoFitContainer key="open">
+    <AutoFitContainer key="open" autoScroll={model.autoScroll}>
       <div className="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-4">
         {/* Left 7 cols: Tournament Rules & Registered Players List */}
         <div className="lg:col-span-7 flex flex-col gap-5">

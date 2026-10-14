@@ -6,6 +6,7 @@ import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/t
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
+import { CastDialog } from './CastDialog';
 import { CompletedView } from './CompletedView';
 import { GroupsView } from './GroupsView';
 import { OpenLobbyView } from './OpenLobbyView';
@@ -17,6 +18,7 @@ import { VictoryToast } from './VictoryToast';
 import { getBracketDensity } from './bracketDensity';
 import type { TvViewModel, Translator } from './model';
 import { useTournamentLiveData } from './useTournamentLiveData';
+import { useTvCast } from './useTvCast';
 import { useTvPresentation } from './useTvPresentation';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -49,11 +51,14 @@ export function TVScoreboardClient({
 
   const hasGroups = matches.some((m) => m.group_number != null);
 
+  const cast = useTvCast(tournament.public_slug || tournament.id);
+
   const presentation = useTvPresentation({
     isInProgress: tournament.status === 'in_progress',
     adCount: ads.length,
     fullscreenTarget: containerRef,
     hasGroups,
+    onTriggerCast: () => cast.setIsDialogOpen(true),
   });
 
   const model = useMemo<TvViewModel>(() => {
@@ -90,8 +95,20 @@ export function TVScoreboardClient({
       bracketCardPadding: density.cardPadding,
       bracketNameFontSize: density.nameFontSize,
       bracketScoreFontSize: density.scoreFontSize,
+      autoScroll: presentation.autoScroll,
+      isCastReceiver: presentation.isCastReceiver,
     };
-  }, [t, tBracket, tournament, players, boards, matches, presentation.origin]);
+  }, [
+    t,
+    tBracket,
+    tournament,
+    players,
+    boards,
+    matches,
+    presentation.origin,
+    presentation.autoScroll,
+    presentation.isCastReceiver,
+  ]);
 
   const { viewMode } = presentation;
 
@@ -106,12 +123,30 @@ export function TVScoreboardClient({
         isOffline={isOffline}
         viewMode={viewMode}
         autoRotate={presentation.autoRotate}
+        autoScroll={presentation.autoScroll}
+        isCastReceiver={presentation.isCastReceiver}
+        isCasting={cast.isCasting}
+        isCastConnecting={cast.connectionState === 'connecting'}
+        deviceName={cast.deviceName}
         isFullscreen={presentation.isFullscreen}
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
         onSelectView={presentation.selectView}
         onToggleAutoRotate={presentation.toggleAutoRotate}
+        onToggleAutoScroll={presentation.toggleAutoScroll}
         onToggleFullscreen={presentation.toggleFullscreen}
+        onOpenCast={() => cast.setIsDialogOpen(true)}
+      />
+
+      <CastDialog
+        isOpen={cast.isDialogOpen}
+        onClose={() => cast.setIsDialogOpen(false)}
+        tournamentName={tournament.name}
+        isCasting={cast.isCasting}
+        deviceName={cast.deviceName}
+        castUrl={cast.castUrl}
+        onStartCast={cast.startCast}
+        onStopCast={cast.stopCast}
       />
 
       {settledMatch && (

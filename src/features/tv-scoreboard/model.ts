@@ -24,4 +24,6 @@ export interface TvViewModel {
   bracketCardPadding: string;
   bracketNameFontSize: string;
   bracketScoreFontSize: string;
+  autoScroll?: boolean;
+  isCastReceiver?: boolean;
 }

@@ -9,7 +9,7 @@ export function QueueView({ model }: { model: TvViewModel }) {
   const { t, playerMap, queuedMatches, getRoundTitle } = model;
 
   return (
-    <AutoFitContainer key="queue">
+    <AutoFitContainer key="queue" autoScroll={model.autoScroll}>
       <div className="max-w-7xl mx-auto w-full flex flex-col gap-3.5 py-1">
         <div className="flex items-center justify-between shrink-0">
           <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-3">

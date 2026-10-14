@@ -10,7 +10,7 @@ export function CompletedView({ model }: { model: TvViewModel }) {
   const { t, tournament, playerMap, finalMatch, championPlayer } = model;
 
   return (
-    <AutoFitContainer key="completed">
+    <AutoFitContainer key="completed" autoScroll={model.autoScroll}>
       <div className="max-w-4xl w-full mx-auto flex flex-col items-center justify-center text-center gap-6 py-4">
         <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30">
           <Crown className="w-10 h-10" />

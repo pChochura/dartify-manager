@@ -23,7 +23,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
   } = model;
 
   return (
-    <AutoFitContainer key="split">
+    <AutoFitContainer key="split" autoScroll={model.autoScroll}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full py-1 items-start">
         {/* Left 7 cols: Active Dartboards Tiles */}
         <div className="lg:col-span-7 flex flex-col gap-3">

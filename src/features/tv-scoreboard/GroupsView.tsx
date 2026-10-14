@@ -53,7 +53,7 @@ export function GroupsView({ model }: GroupsViewProps) {
       : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4';
 
   return (
-    <AutoFitContainer className="w-full h-full">
+    <AutoFitContainer className="w-full h-full" autoScroll={model.autoScroll}>
       <div className={`grid ${gridColsClass} gap-5 w-full items-start`}>
         {allGroupStandings.map((standings, idx) => {
           const groupNumber = idx + 1;
