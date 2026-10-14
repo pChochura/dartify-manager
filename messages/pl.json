@@ -222,6 +222,7 @@
       "players": "graczy",
       "boards": "tarcz",
       "rounds": "kolejek",
+      "duration": "czas",
       "firstToLegs": "Do {count} wygranych",
       "groupReferees": "Sędziowanie w grupie",
       "position": "Pozycja #{slot}",

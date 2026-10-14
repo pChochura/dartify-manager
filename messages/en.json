@@ -222,6 +222,7 @@
       "players": "players",
       "boards": "boards",
       "rounds": "rounds",
+      "duration": "duration",
       "firstToLegs": "First to {count} legs",
       "groupReferees": "Group stage refereeing",
       "position": "Position #{slot}",
