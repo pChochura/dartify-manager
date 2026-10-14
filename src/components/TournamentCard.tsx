@@ -9,6 +9,7 @@ export function TournamentCard({
   children,
   actions,
   className,
+  contentClassName,
 }: {
   title: ReactNode;
   status?: ReactNode;
@@ -17,11 +18,12 @@ export function TournamentCard({
   children?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  contentClassName?: string;
 }) {
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] transition-all duration-150 hover:border-border/70 hover:bg-card/20 select-none",
+        "flex min-w-0 flex-col rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] transition-all duration-150 hover:border-border/70 hover:bg-card/20 select-none overflow-hidden",
         className
       )}
     >
@@ -49,7 +51,7 @@ export function TournamentCard({
       </div>
 
       {children ? (
-        <div className="flex flex-col gap-3 px-4 pb-3 sm:px-5 sm:pb-4 pt-1">
+        <div className={cn("flex flex-col gap-3 px-4 pb-3 sm:px-5 sm:pb-4 pt-1", contentClassName)}>
           {children}
         </div>
       ) : null}
