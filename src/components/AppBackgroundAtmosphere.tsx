@@ -121,7 +121,7 @@ export function AppBackgroundAtmosphere() {
           const alpha = (0.12 + factor * 0.35).toFixed(3);
           ctx.strokeStyle = `rgba(239, 63, 54, ${alpha})`;
         } else {
-          ctx.strokeStyle = isDark ? "rgba(215, 225, 235, 0.09)" : "rgba(30, 41, 59, 0.07)";
+          ctx.strokeStyle = isDark ? "rgba(215, 225, 235, 0.09)" : "rgba(30, 41, 59, 0.08)";
         }
 
         // Render "+" sign

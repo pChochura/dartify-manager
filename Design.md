@@ -54,18 +54,20 @@ These surfaces share one visual system, but not one identical layout. Keep the p
 
 Dartify is a **dark-first** interface with full light-theme support via `next-themes` and semantic CSS variables. Both light and dark semantic values are defined in `src/app/globals.css`, and users can toggle themes seamlessly across all surfaces using the `ThemeToggle` control. Use the semantic Tailwind classes backed by those variables (`bg-background`, `text-foreground`, `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-destructive`) rather than copying raw values into components.
 
-The current dark theme establishes these core roles:
+The semantic color tokens establish consistent roles across both themes:
 
-| Role | Current token | Intended use |
-| --- | --- | --- |
-| Canvas | `background` | Main page background |
-| Primary text | `foreground` | Headings, important values, and readable body text |
-| Raised surface | `card` | Cards, panels, and grouped content |
-| Supporting surface | `secondary`, `muted`, `accent` | Low-emphasis controls, selected areas, and quiet groupings |
-| Brand action | `primary` | The main brand accent and the primary action |
-| Destructive | `destructive` | Errors and irreversible or dangerous actions |
-| Focus | `ring` | Visible keyboard focus, matching the brand accent |
-| Dividers and controls | `border`, `input` | Outlines, separators, and form-control boundaries |
+| Role | Dark Token | Light Token | Intended use |
+| --- | --- | --- | --- |
+| Canvas | `background` (13% dark slate) | `background` (88% calm slate) | Main page background (prevents pure white glare) |
+| Primary text | `foreground` (82% light gray) | `foreground` (9% deep charcoal) | Headings, important values, and readable body text (13:1+ contrast) |
+| Raised surface | `card` (17% slate surface) | `card` (pure white elevated card) | Cards, panels, and grouped content with clear contrast against canvas |
+| Supporting surface | `secondary`, `muted`, `accent` | `secondary`, `muted`, `accent` | Low-emphasis controls, selected areas, and quiet groupings |
+| Brand action | `primary` (signature crimson) | `primary` (signature crimson) | The main brand accent and the primary action |
+| Destructive | `destructive` | `destructive` | Errors and irreversible or dangerous actions |
+| Focus | `ring` | `ring` | Visible keyboard focus, matching the brand accent |
+| Dividers and controls | `border`, `input` | `border`, `input` (72% defined slate) | Outlines, hairline separators, and form-control boundaries |
+
+Status badges and indicators automatically adjust for contrast in light theme (e.g. `emerald-600` and `amber-600` in light mode for full WCAG AA compliance).
 
 Use color consistently by **meaning**, not by component or page:
 

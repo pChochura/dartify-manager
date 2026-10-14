@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 206 20% 97%;
-    --foreground: 206 25% 12%;
+    --background: 215 18% 88%;
+    --foreground: 215 30% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 206 25% 12%;
+    --card-foreground: 215 30% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 206 25% 12%;
+    --popover-foreground: 215 30% 9%;
     --primary: 3 85% 57%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 206 18% 91%;
-    --secondary-foreground: 206 25% 14%;
-    --muted: 206 18% 93%;
-    --muted-foreground: 206 12% 42%;
-    --accent: 206 18% 90%;
-    --accent-foreground: 206 25% 12%;
+    --secondary: 215 16% 80%;
+    --secondary-foreground: 215 30% 9%;
+    --muted: 215 16% 82%;
+    --muted-foreground: 215 16% 32%;
+    --accent: 215 16% 80%;
+    --accent-foreground: 215 30% 9%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 206 15% 86%;
-    --input: 206 15% 86%;
+    --border: 215 16% 72%;
+    --input: 215 16% 72%;
     --ring: 3 85% 57%;
     --radius: 0.875rem;
   }
@@ -98,6 +98,64 @@
   input[type="checkbox"]:disabled {
     @apply cursor-not-allowed opacity-50;
   }
+}
+
+/* Light theme card surface enhancement for optimal contrast and readability */
+html:not(.dark) .bg-card\/10 {
+  background-color: hsl(var(--card) / 0.72);
+}
+html:not(.dark) .bg-card\/15 {
+  background-color: hsl(var(--card) / 0.80);
+}
+html:not(.dark) .bg-card\/20 {
+  background-color: hsl(var(--card) / 0.85);
+}
+html:not(.dark) .bg-card\/25 {
+  background-color: hsl(var(--card) / 0.92);
+}
+html:not(.dark) .bg-card\/30 {
+  background-color: hsl(var(--card) / 0.94);
+}
+html:not(.dark) .bg-card\/40 {
+  background-color: hsl(var(--card) / 0.96);
+}
+html:not(.dark) .bg-card\/60 {
+  background-color: hsl(var(--card) / 0.98);
+}
+html:not(.dark) .hover\:bg-card\/20:hover {
+  background-color: hsl(var(--card) / 0.95);
+}
+html:not(.dark) .hover\:bg-card\/50:hover {
+  background-color: hsl(var(--card) / 0.98);
+}
+html:not(.dark) .hover\:bg-card\/70:hover {
+  background-color: hsl(var(--card) / 1);
+}
+
+/* Light theme accessible status colors (WCAG AA compliant contrast on light canvas) */
+html:not(.dark) .text-emerald-400 {
+  color: rgb(5 150 105); /* emerald-600 */
+}
+html:not(.dark) .text-amber-400 {
+  color: rgb(217 119 6); /* amber-600 */
+}
+html:not(.dark) .text-sky-400 {
+  color: rgb(2 132 199); /* sky-600 */
+}
+html:not(.dark) .border-emerald-500\/30 {
+  border-color: rgb(16 185 129 / 0.45);
+}
+html:not(.dark) .border-amber-500\/30 {
+  border-color: rgb(245 158 11 / 0.45);
+}
+html:not(.dark) .bg-emerald-500\/10 {
+  background-color: rgb(16 185 129 / 0.12);
+}
+html:not(.dark) .bg-amber-500\/10 {
+  background-color: rgb(245 158 11 / 0.12);
+}
+html:not(.dark) .bg-amber-500\/20 {
+  background-color: rgb(245 158 11 / 0.20);
 }
 
 /* Glassmorphism and modern card utilities */
