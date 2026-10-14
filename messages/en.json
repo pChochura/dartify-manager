@@ -464,7 +464,9 @@
       "registeredAt": "Registered at:",
       "checkedInAt": "Checked in at:",
       "call": "Call",
-      "sendEmail": "Email"
+      "sendEmail": "Email",
+      "additionalInfoTitle": "Registration data",
+      "fee": "Entry fee"
     },
     "qrCode": {
       "title": "Player Check-In QR Code",

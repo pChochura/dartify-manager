@@ -37,37 +37,37 @@ export function SingleAddForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div className="flex items-center gap-2">
         <div className="relative flex-1 min-w-0">
           <Input
             value={nickname}
             onChange={(e) => onNicknameChange(e.target.value)}
             placeholder={
-              isFull 
-                ? t('playersManagement.capacityReached', { max: maxPlayers }) 
+              isFull
+                ? t('playersManagement.capacityReached', { max: maxPlayers })
                 : t('playersManagement.addPlayerPlaceholder')
             }
             disabled={isFull || isAdding}
             maxLength={30}
-            className="rounded-xl text-sm h-10 sm:h-11 bg-background/60"
+            className="rounded-xl text-xs sm:text-sm h-9 bg-background/50 border-border/50"
           />
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <Button
             type="submit"
             size="sm"
             disabled={isFull || isAdding || nickname.trim().length < 2}
-            className="rounded-xl text-xs sm:text-sm h-10 sm:h-11 px-4 sm:px-5 shrink-0 gap-2 shadow-xs font-bold enabled:active:scale-[0.96]"
+            className="rounded-xl text-xs font-bold h-9 px-3.5 sm:px-4 shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.96]"
           >
             {isAdding ? (
               <>
-                <Loader2 className="size-4 animate-spin" />
-                <span>{t('playersManagement.adding')}</span>
+                <Loader2 className="size-3.5 animate-spin" />
+                <span className="hidden sm:inline">{t('playersManagement.adding')}</span>
               </>
             ) : (
               <>
-                <Plus className="size-4" />
+                <Plus className="size-3.5" />
                 <span>{t('playersManagement.addPlayer')}</span>
               </>
             )}

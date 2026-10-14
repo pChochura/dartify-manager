@@ -464,7 +464,9 @@
       "registeredAt": "Data rejestracji:",
       "checkedInAt": "Potwierdzono obecność:",
       "call": "Zadzwoń",
-      "sendEmail": "Napisz"
+      "sendEmail": "Napisz",
+      "additionalInfoTitle": "Dane rejestracyjne",
+      "fee": "Wpisowe"
     },
     "qrCode": {
       "title": "Kod QR do rejestracji graczy",

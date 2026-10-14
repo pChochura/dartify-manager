@@ -56,249 +56,237 @@ export function PlayerRosterList({
   onSelectPlayer,
 }: Props) {
   const tCommon = useTranslations('Common');
+
+  if (localPlayers.length === 0) {
+    return (
+      <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2.5 text-muted-foreground/60">
+        <Clock className="size-8 stroke-[1.5] text-muted-foreground/40" />
+        <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
+          {t('noPlayersYet')}
+        </p>
+      </div>
+    );
+  }
+
+  if (filteredPlayers.length === 0) {
+    return (
+      <div className="py-8 px-4 text-center text-xs text-muted-foreground">
+        {t('playersManagement.noSearchResults') || 'Nie znaleziono graczy pasujących do wyszukiwania.'}
+      </div>
+    );
+  }
+
   return (
-    <>
-      {localPlayers.length === 0 ? (
-        <div className="p-8 border border-dashed border-border/70 rounded-xl bg-card/20 text-center flex flex-col items-center gap-2">
-          <Clock className="w-8 h-8 text-muted-foreground/60" />
-          <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-            {t('noPlayersYet')}
-          </p>
-        </div>
-      ) : filteredPlayers.length === 0 ? (
-        <div className="p-6 text-center text-xs text-muted-foreground border border-dashed border-border/50 rounded-xl">
-          {t('playersManagement.noSearchResults') || 'No players found matching your search.'}
-        </div>
-      ) : (
-        <div className="divide-y divide-border/40 max-h-[520px] overflow-y-auto stylized-scrollbar">
-          {filteredPlayers.map((player) => {
-            const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
-            const isRemoving = removingId === player.id;
-            const isUpdatingCheckIn = updatingCheckInId === player.id;
-            const isUpdatingFee = updatingFeeId === player.id;
-            const status = resolveCheckInStatus(player);
-            const isConfirmed = status === 'confirmed';
-            const isAbsent = status === 'absent';
-            const hasFeePaid = Boolean(player.fee_paid);
+    <div className="divide-y divide-border/40 max-h-[520px] overflow-y-auto stylized-scrollbar">
+      {filteredPlayers.map((player) => {
+        const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
+        const isRemoving = removingId === player.id;
+        const isUpdatingCheckIn = updatingCheckInId === player.id;
+        const isUpdatingFee = updatingFeeId === player.id;
+        const status = resolveCheckInStatus(player);
+        const isConfirmed = status === 'confirmed';
+        const isAbsent = status === 'absent';
+        const hasFeePaid = Boolean(player.fee_paid);
 
-            return (
-              <div
-                key={player.id}
-                className={`p-3 sm:px-5 sm:py-3 transition-colors flex items-center justify-between group gap-3 hover:bg-card/20 ${
-                  isAbsent
-                    ? 'opacity-70 bg-muted/10'
-                    : isConfirmed
-                    ? 'bg-emerald-500/[0.04]'
-                    : ''
-                } ${isRemoving ? 'opacity-40 pointer-events-none' : ''}`}
+        return (
+          <div
+            key={player.id}
+            className={`px-4 sm:px-5 py-3 transition-colors flex items-center justify-between group gap-3 hover:bg-muted/10 ${
+              isAbsent
+                ? 'opacity-60 bg-muted/5'
+                : isConfirmed
+                ? 'bg-emerald-500/[0.02]'
+                : ''
+            } ${isRemoving ? 'opacity-40 pointer-events-none' : ''}`}
+          >
+            {/* Player Seed & Name (Clicking opens details) */}
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <span className="font-mono text-xs font-bold text-muted-foreground/50 w-6 text-right shrink-0">
+                #{originalIndex + 1}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => onSelectPlayer?.(player)}
+                className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
+                title={t('playerDetails.open') || 'Szczegóły zawodnika'}
               >
-                {/* Player identity & status pills */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs font-bold text-muted-foreground/60 w-6 text-right shrink-0">
-                    #{originalIndex + 1}
-                  </span>
+                <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                  {player.nickname}
+                </span>
+              </button>
+            </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center min-w-0 gap-1 sm:gap-2.5">
-                    <span
-                      className={`font-semibold text-sm truncate ${
-                        isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'
-                      }`}
-                      title={player.nickname}
-                    >
-                      {player.nickname}
+            {/* Interactive Status Pills & Actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Attendance Interactive Pill */}
+              {isOpen && onToggleCheckIn ? (
+                <TooltipGuide
+                  content={
+                    isConfirmed
+                      ? t('checkIn.toggleRegistered') || 'Cofnij potwierdzenie obecności'
+                      : isAbsent
+                      ? t('checkIn.restorePresence') || 'Przywróć obecność'
+                      : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
+                  }
+                >
+                  <button
+                    type="button"
+                    disabled={isUpdatingCheckIn}
+                    onClick={() => onToggleCheckIn(player.id)}
+                    className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                      isConfirmed
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
+                        : isAbsent
+                        ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:border-destructive/40'
+                        : 'border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40'
+                    }`}
+                  >
+                    {isUpdatingCheckIn ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : isConfirmed ? (
+                      <CheckCircle2 className="size-3.5" />
+                    ) : isAbsent ? (
+                      <UserX className="size-3.5" />
+                    ) : (
+                      <Clock className="size-3.5" />
+                    )}
+                    <span>
+                      {isConfirmed
+                        ? t('checkIn.confirmed') || 'Potwierdzony'
+                        : isAbsent
+                        ? t('checkIn.absent') || 'Nieobecny'
+                        : t('checkIn.registered') || 'Oczekujący'}
                     </span>
-
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {isConfirmed && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-medium py-0 px-1.5 h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        >
-                          {t('checkIn.confirmed') || 'Potwierdzony'}
-                        </Badge>
-                      )}
-                      {status === 'registered' && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-medium py-0 px-1.5 h-4 bg-amber-500/10 text-amber-400 border-amber-500/20"
-                        >
-                          {t('checkIn.registered') || 'Oczekujący'}
-                        </Badge>
-                      )}
-                      {isAbsent && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-medium py-0 px-1.5 h-4 bg-destructive/10 text-destructive border-destructive/20"
-                        >
-                          {t('checkIn.absent') || 'Nieobecny'}
-                        </Badge>
-                      )}
-                      {hasFeePaid && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-medium py-0 px-1.5 h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/20 gap-0.5"
-                        >
-                          <Banknote className="size-2.5" />
-                          <span>{t('feeStatusPaid') || 'Opłacone'}</span>
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Action buttons with >= 8px gap */}
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Check-in toggle */}
-                  {onToggleCheckIn && (
-                    <TooltipGuide
-                      content={
-                        isConfirmed
-                          ? t('checkIn.toggleRegistered') || 'Cofnij potwierdzenie obecności'
-                          : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
-                      }
-                    >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={isUpdatingCheckIn}
-                        onClick={() => onToggleCheckIn(player.id)}
-                        aria-label={
-                          isConfirmed
-                            ? t('checkIn.toggleRegistered') || 'Cofnij potwierdzenie obecności'
-                            : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
-                        }
-                        className={`w-8 h-8 rounded-xl transition-all enabled:active:scale-[0.96] ${
-                          isConfirmed
-                            ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                            : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
-                        }`}
-                      >
-                        {isUpdatingCheckIn ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                        ) : (
-                          <CheckCircle2
-                            className={`w-4 h-4 ${isConfirmed ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
-                          />
-                        )}
-                      </Button>
-                    </TooltipGuide>
+                  </button>
+                </TooltipGuide>
+              ) : (
+                <Badge
+                  variant="outline"
+                  className={`h-6 text-[10px] font-medium px-2 rounded-full gap-1 ${
+                    isConfirmed
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                      : isAbsent
+                      ? 'border-destructive/30 bg-destructive/10 text-destructive'
+                      : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                  }`}
+                >
+                  {isConfirmed ? (
+                    <CheckCircle2 className="size-3" />
+                  ) : isAbsent ? (
+                    <UserX className="size-3" />
+                  ) : (
+                    <Clock className="size-3" />
                   )}
+                  <span>
+                    {isConfirmed
+                      ? t('checkIn.confirmed') || 'Potwierdzony'
+                      : isAbsent
+                      ? t('checkIn.absent') || 'Nieobecny'
+                      : t('checkIn.registered') || 'Oczekujący'}
+                  </span>
+                </Badge>
+              )}
 
-                  {/* Fee paid toggle */}
-                  {onToggleFee && (
-                    <TooltipGuide
-                      content={
-                        hasFeePaid
-                          ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
-                          : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
-                      }
+              {/* Fee Interactive Pill */}
+              {isOpen && onToggleFee ? (
+                <TooltipGuide
+                  content={
+                    hasFeePaid
+                      ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
+                      : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
+                  }
+                >
+                  <button
+                    type="button"
+                    disabled={isUpdatingFee}
+                    onClick={() => onToggleFee(player.id)}
+                    className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                      hasFeePaid
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
+                        : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
+                    }`}
+                  >
+                    {isUpdatingFee ? (
+                      <Loader2 className="size-3 animate-spin" />
+                    ) : (
+                      <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
+                    )}
+                    <span>
+                      {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
+                    </span>
+                  </button>
+                </TooltipGuide>
+              ) : hasFeePaid ? (
+                <Badge
+                  variant="outline"
+                  className="h-6 text-[10px] font-medium px-2 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1"
+                >
+                  <Banknote className="size-3" />
+                  <span>{t('feeStatusPaid') || 'Opłacone'}</span>
+                </Badge>
+              ) : null}
+
+              {/* Action Dropdown Menu */}
+              <DropdownMenu>
+                <TooltipGuide content={tCommon('moreActions')}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={tCommon('moreActions')}
+                      className="size-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/40 transition-colors enabled:active:scale-[0.96]"
                     >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={isUpdatingFee}
-                        onClick={() => onToggleFee(player.id)}
-                        aria-label={
-                          hasFeePaid
-                            ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
-                            : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
-                        }
-                        className={`w-8 h-8 rounded-xl transition-all enabled:active:scale-[0.96] ${
-                          hasFeePaid
-                            ? 'text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10'
-                            : 'text-muted-foreground/40 hover:text-emerald-400 hover:bg-emerald-500/10'
-                        }`}
-                      >
-                        {isUpdatingFee ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                        ) : (
-                          <Banknote
-                            className={`w-4 h-4 ${hasFeePaid ? 'stroke-[2.5]' : 'stroke-[1.75]'}`}
-                          />
-                        )}
-                      </Button>
-                    </TooltipGuide>
-                  )}
-
-                  {/* Player details modal trigger */}
+                      <MoreVertical className="w-4 h-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipGuide>
+                <DropdownMenuContent align="end" className="w-48">
                   {onSelectPlayer && (
-                    <TooltipGuide content={t('playerDetails.open') || 'Szczegóły zawodnika'}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => onSelectPlayer(player)}
-                        aria-label={t('playerDetails.open') || 'Szczegóły zawodnika'}
-                        className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors enabled:active:scale-[0.96]"
-                      >
-                        <FileText className="w-4 h-4" />
-                      </Button>
-                    </TooltipGuide>
+                    <DropdownMenuItem onClick={() => onSelectPlayer(player)}>
+                      <FileText className="size-4 mr-2" />
+                      <span>{t('playerDetails.open') || 'Szczegóły zawodnika'}</span>
+                    </DropdownMenuItem>
                   )}
 
-                  {/* Dropdown for Absent / Remove */}
+                  {isOpen && onMarkAbsent && !isAbsent && (
+                    <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>
+                      <UserX className="size-4 mr-2 text-destructive" />
+                      <span>{t('checkIn.markAbsent') || 'Oznacz jako nieobecny'}</span>
+                    </DropdownMenuItem>
+                  )}
+
+                  {isOpen && onToggleCheckIn && isAbsent && (
+                    <DropdownMenuItem onClick={() => onToggleCheckIn(player.id)}>
+                      <RotateCcw className="size-4 mr-2 text-emerald-400" />
+                      <span>{t('checkIn.restorePresence') || 'Przywróć obecność'}</span>
+                    </DropdownMenuItem>
+                  )}
+
                   {isOpen && (
-                    <DropdownMenu>
-                      <TooltipGuide content={tCommon('moreActions')}>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            aria-label={tCommon('moreActions')}
-                            className="w-8 h-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/50 transition-colors enabled:active:scale-[0.96]"
-                          >
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipGuide>
-                      <DropdownMenuContent align="end" className="w-48">
-                        {onSelectPlayer && (
-                          <DropdownMenuItem onClick={() => onSelectPlayer(player)}>
-                            <FileText className="size-4 mr-2" />
-                            <span>{t('playerDetails.open') || 'Szczegóły i dane'}</span>
-                          </DropdownMenuItem>
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onClick={() => handleRemovePlayer(player.id)}
+                        disabled={isRemoving}
+                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                      >
+                        {isRemoving ? (
+                          <Loader2 className="size-4 mr-2 animate-spin" />
+                        ) : (
+                          <Trash2 className="size-4 mr-2" />
                         )}
-
-                        {onMarkAbsent && !isAbsent && (
-                          <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>
-                            <UserX className="size-4 mr-2 text-destructive" />
-                            <span>{t('checkIn.markAbsent') || 'Oznacz jako nieobecny'}</span>
-                          </DropdownMenuItem>
-                        )}
-
-                        {onToggleCheckIn && isAbsent && (
-                          <DropdownMenuItem onClick={() => onToggleCheckIn(player.id)}>
-                            <RotateCcw className="size-4 mr-2 text-emerald-400" />
-                            <span>{t('checkIn.restorePresence') || 'Przywróć obecność'}</span>
-                          </DropdownMenuItem>
-                        )}
-
-                        <DropdownMenuSeparator />
-
-                        <DropdownMenuItem
-                          onClick={() => handleRemovePlayer(player.id)}
-                          disabled={isRemoving}
-                          className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                        >
-                          {isRemoving ? (
-                            <Loader2 className="size-4 mr-2 animate-spin" />
-                          ) : (
-                            <Trash2 className="size-4 mr-2" />
-                          )}
-                          <span>{t('playersManagement.removePlayer')}</span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        <span>{t('playersManagement.removePlayer')}</span>
+                      </DropdownMenuItem>
+                    </>
                   )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
