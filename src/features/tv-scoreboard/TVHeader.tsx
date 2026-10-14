@@ -18,6 +18,7 @@ interface TVHeaderProps {
   autoRotate: boolean;
   isFullscreen: boolean;
   currentTime: string;
+  hasGroups?: boolean;
   onSelectView: (mode: TVViewMode) => void;
   onToggleAutoRotate: () => void;
   onToggleFullscreen: () => void;
@@ -31,10 +32,15 @@ export function TVHeader({
   autoRotate,
   isFullscreen,
   currentTime,
+  hasGroups = false,
   onSelectView,
   onToggleAutoRotate,
   onToggleFullscreen,
 }: TVHeaderProps) {
+  const modes: TVViewMode[] = hasGroups
+    ? ['split', 'boards', 'groups', 'bracket', 'queue']
+    : ['split', 'boards', 'bracket', 'queue'];
+
   return (
     <header className="h-16 border-b border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
       {/* Left: Brand & Tournament Name */}
@@ -57,7 +63,7 @@ export function TVHeader({
       {/* Center: View Switcher Tabs (when in progress) */}
       {tournament.status === 'in_progress' && (
         <div className="h-9 hidden md:flex items-center gap-1.5 bg-transparent border-0 p-0 shrink-0">
-          {(['split', 'boards', 'bracket', 'queue'] as TVViewMode[]).map((mode) => (
+          {modes.map((mode) => (
             <button
               key={mode}
               onClick={() => {

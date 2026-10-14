@@ -7,6 +7,7 @@ import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tourn
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CompletedView } from './CompletedView';
+import { GroupsView } from './GroupsView';
 import { OpenLobbyView } from './OpenLobbyView';
 import { QueueView } from './QueueView';
 import { SplitView } from './SplitView';
@@ -46,10 +47,13 @@ export function TVScoreboardClient({
     ads: initialAds,
   });
 
+  const hasGroups = matches.some((m) => m.group_number != null);
+
   const presentation = useTvPresentation({
     isInProgress: tournament.status === 'in_progress',
     adCount: ads.length,
     fullscreenTarget: containerRef,
+    hasGroups,
   });
 
   const model = useMemo<TvViewModel>(() => {
@@ -104,6 +108,7 @@ export function TVScoreboardClient({
         autoRotate={presentation.autoRotate}
         isFullscreen={presentation.isFullscreen}
         currentTime={presentation.currentTime}
+        hasGroups={hasGroups}
         onSelectView={presentation.selectView}
         onToggleAutoRotate={presentation.toggleAutoRotate}
         onToggleFullscreen={presentation.toggleFullscreen}
@@ -125,6 +130,7 @@ export function TVScoreboardClient({
             {viewMode === 'bracket' && <BracketView model={model} />}
             {viewMode === 'split' && <SplitView model={model} />}
             {viewMode === 'queue' && <QueueView model={model} />}
+            {viewMode === 'groups' && <GroupsView model={model} />}
           </div>
         )}
 

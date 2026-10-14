@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 
-export type TVViewMode = 'split' | 'boards' | 'bracket' | 'queue';
+export type TVViewMode = 'split' | 'boards' | 'bracket' | 'queue' | 'groups';
 
-const ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
+const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
 const ROTATE_EVERY_MS = 22_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
@@ -13,14 +13,23 @@ export function useTvPresentation(options: {
   isInProgress: boolean;
   adCount: number;
   fullscreenTarget: RefObject<HTMLElement>;
+  hasGroups?: boolean;
 }) {
-  const { isInProgress, adCount, fullscreenTarget } = options;
+  const { isInProgress, adCount, fullscreenTarget, hasGroups = false } = options;
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
   const [autoRotate, setAutoRotate] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentTime, setCurrentTime] = useState('');
   const [currentAdIndex, setCurrentAdIndex] = useState(0);
   const [origin, setOrigin] = useState('');
+
+  const rotationModes = useMemo(
+    () =>
+      hasGroups
+        ? (['split', 'boards', 'groups', 'bracket'] as TVViewMode[])
+        : DEFAULT_ROTATION,
+    [hasGroups]
+  );
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -40,10 +49,10 @@ export function useTvPresentation(options: {
   useEffect(() => {
     if (!autoRotate || !isInProgress) return;
     const timer = setInterval(() => {
-      setViewMode((current) => ROTATION[(ROTATION.indexOf(current) + 1) % ROTATION.length]);
+      setViewMode((current) => rotationModes[(rotationModes.indexOf(current) + 1) % rotationModes.length]);
     }, ROTATE_EVERY_MS);
     return () => clearInterval(timer);
-  }, [autoRotate, isInProgress]);
+  }, [autoRotate, isInProgress, rotationModes]);
 
   useEffect(() => {
     if (adCount <= 1) return;
