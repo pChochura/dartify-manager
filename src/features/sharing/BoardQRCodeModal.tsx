@@ -7,9 +7,6 @@ import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +19,7 @@ import {
   RotateCcw,
   Target,
   Wifi,
+  X,
 } from 'lucide-react';
 import { downloadBoardSticker } from '@/lib/browser/board-sticker';
 import { regenerateBoardPinAction } from '@/app/match/actions';
@@ -43,6 +41,7 @@ export function BoardQRCodeModal({
   onPinUpdated,
 }: BoardQRCodeModalProps) {
   const t = useTranslations('Tournament.boardQrModal');
+  const tCommon = useTranslations('Common');
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedPin, setCopiedPin] = useState(false);
   const [currentPin, setCurrentPin] = useState<string>(board?.pin || '----');
@@ -119,62 +118,99 @@ export function BoardQRCodeModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md w-full bg-card border-border/80 p-0 overflow-hidden rounded-3xl shadow-2xl">
-        <DialogHeader className="p-6 pb-4 bg-muted/20 border-b border-border/50">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                <Target className="w-5 h-5" />
-              </div>
-              <div>
-                <DialogTitle className="text-lg font-bold">
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+      >
+        {/* Header matching overlay style */}
+        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+            <Target className="size-5 text-amber-400 shrink-0" />
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
                   {t('title', { number: board.board_number })}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
-                  {t('subtitle')}
-                </DialogDescription>
+                </h3>
+                <Badge
+                  variant="outline"
+                  className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
+                >
+                  #{board.board_number}
+                </Badge>
               </div>
+              <p className="text-xs text-muted-foreground truncate mt-0.5">
+                {t('subtitle')}
+              </p>
             </div>
-
-            <Badge
-              variant="outline"
-              className="font-mono text-xs font-semibold px-2.5 py-0.5 border-amber-500/30 text-amber-400 bg-amber-500/10"
-            >
-              #{board.board_number}
-            </Badge>
           </div>
-        </DialogHeader>
 
-        <div className="p-6 flex flex-col items-center gap-5">
-          {/* QR Code Container */}
-          <div
-            ref={qrRef}
-            className="p-4 rounded-2xl bg-white border border-border/70 shadow-md flex items-center justify-center transition-transform hover:scale-[1.02]"
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            aria-label={tCommon('close')}
+            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
           >
-            <QRCodeSVG
-              value={boardUrl}
-              size={190}
-              level="H"
-              includeMargin={true}
-              bgColor="#ffffff"
-              fgColor="#09090b"
-            />
+            <X className="size-5" />
+          </Button>
+        </div>
+
+        {/* Body with clean divided sections */}
+        <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-border/40 stylized-scrollbar">
+          {/* Section 1: QR Code & Direct URL */}
+          <div className="p-5 flex flex-col items-center gap-3.5">
+            <div
+              ref={qrRef}
+              className="p-3.5 rounded-2xl bg-white border border-border/40 shadow-sm transition-transform hover:scale-[1.02]"
+            >
+              <QRCodeSVG
+                value={boardUrl}
+                size={180}
+                level="H"
+                includeMargin={true}
+                bgColor="#ffffff"
+                fgColor="#09090b"
+              />
+            </div>
+
+            {lanIp && (
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium">
+                <Wifi className="size-3.5" />
+                <span>{t('lanStatus', { ip: lanIp })}</span>
+              </div>
+            )}
+
+            {/* Direct Link Strip */}
+            <div className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
+              <span className="truncate text-muted-foreground select-all">{boardUrl}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleCopyLink}
+                className="h-7 px-2.5 text-xs font-semibold shrink-0 gap-1 rounded-lg hover:bg-card/40"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="size-3.5 text-emerald-400" />
+                    <span className="text-emerald-400 font-sans">{t('linkCopied')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="size-3.5" />
+                    <span className="font-sans">{t('copyLink')}</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
 
-          {/* Wi-Fi LAN status if detected */}
-          {lanIp && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
-              <Wifi className="w-3.5 h-3.5" />
-              <span>{t('lanStatus', { ip: lanIp })}</span>
-            </div>
-          )}
-
-          {/* Board PIN Container */}
-          <div className="w-full rounded-2xl border border-border/40 bg-card/10 overflow-hidden shadow-xs">
-            <div className="px-4 py-2.5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                {t('pinSectionTitle')}
+          {/* Section 2: PIN Station Strip */}
+          <div className="flex flex-col">
+            <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <KeyRound className="size-3.5 text-amber-400" />
+                <span>{t('pinSectionTitle')}</span>
               </span>
 
               <Button
@@ -183,20 +219,20 @@ export function BoardQRCodeModal({
                 size="sm"
                 onClick={handleRegeneratePin}
                 disabled={isPending}
-                className="h-6 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5"
+                className="h-6 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5 rounded-md"
                 title={t('newPinTitle')}
               >
-                <RotateCcw className={`w-3.5 h-3.5 ${isPending ? 'animate-spin' : ''}`} />
-                <span>{t('newPinBtn')}</span>
+                <RotateCcw className={`size-3 ${isPending ? 'animate-spin' : ''}`} />
+                <span className="font-semibold">{t('newPinBtn')}</span>
               </Button>
             </div>
 
-            <div className="flex items-center justify-between p-4 gap-3">
+            <div className="px-5 py-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 {currentPin.split('').map((char, index) => (
                   <span
                     key={index}
-                    className="w-8 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-mono text-xl font-black text-amber-400 shadow-inner"
+                    className="w-10 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-mono text-2xl font-black text-amber-400 shadow-inner"
                   >
                     {char}
                   </span>
@@ -208,16 +244,16 @@ export function BoardQRCodeModal({
                 variant="outline"
                 size="sm"
                 onClick={handleCopyPin}
-                className="rounded-xl h-9 px-3 gap-1.5 border-border/70 text-xs font-semibold"
+                className="rounded-xl h-10 px-3.5 gap-1.5 border-border/40 text-xs font-semibold hover:bg-card/30"
               >
                 {copiedPin ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="size-3.5 text-emerald-400" />
                     <span>{t('pinCopied')}</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" />
+                    <Copy className="size-3.5" />
                     <span>{t('copyPin')}</span>
                   </>
                 )}
@@ -225,59 +261,38 @@ export function BoardQRCodeModal({
             </div>
 
             {pinError && (
-              <p className="text-xs text-destructive text-center pb-2">{pinError}</p>
+              <p className="text-xs text-destructive text-center pb-2 px-5">{pinError}</p>
             )}
 
-            <div className="px-4 py-2 border-t border-border/40 bg-muted/5">
-              <p className="text-[11px] text-muted-foreground/80 leading-relaxed text-center">
+            <div className="px-5 py-2.5 bg-muted/5 border-t border-border/40">
+              <p className="text-[11px] text-muted-foreground/75 leading-relaxed text-center">
                 {t('pinExplanation')}
               </p>
             </div>
           </div>
+        </div>
 
-          {/* Action Buttons */}
-          <div className="w-full flex flex-col gap-2.5">
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleCopyLink}
-                className="flex-1 rounded-xl h-10 text-xs font-semibold gap-1.5 border-border/70"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    <span>{t('linkCopied')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>{t('copyLink')}</span>
-                  </>
-                )}
-              </Button>
+        {/* Section 3: Footer Actions */}
+        <div className="p-4 sm:p-5 border-t border-border/40 bg-muted/5 flex items-center gap-2.5 shrink-0">
+          <Button
+            asChild
+            variant="outline"
+            className="rounded-xl h-10 px-3.5 text-xs font-semibold gap-1.5 border-border/40"
+          >
+            <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="size-3.5" />
+              <span>{t('openPanel')}</span>
+            </a>
+          </Button>
 
-              <Button
-                asChild
-                variant="outline"
-                className="rounded-xl h-10 px-3 text-xs font-semibold gap-1.5 border-border/70"
-              >
-                <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-4 h-4" />
-                  <span>{t('openPanel')}</span>
-                </a>
-              </Button>
-            </div>
-
-            <Button
-              type="button"
-              onClick={handleDownloadSticker}
-              className="w-full rounded-xl h-11 text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-md shadow-amber-600/20 gap-2"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t('downloadSticker')}</span>
-            </Button>
-          </div>
+          <Button
+            type="button"
+            onClick={handleDownloadSticker}
+            className="flex-1 rounded-xl h-10 text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-xs gap-2 enabled:active:scale-[0.98]"
+          >
+            <Download className="size-4" />
+            <span>{t('downloadSticker')}</span>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

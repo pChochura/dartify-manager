@@ -17,7 +17,7 @@ interface Props {
 
 export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmittingResult, isResetting: isResettingMatch, canConfirm, onReset: handleResetMatch, onClose, onConfirm: handleConfirmWinner }: Props) {
   return (
-    <div className="p-4 sm:p-5 pt-3.5 shrink-0 border-t border-border/50 bg-background/50 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div className="p-4 sm:px-6 sm:py-4 shrink-0 border-t border-border/40 bg-muted/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
       {isCompleted && (
         <Button
           type="button"
@@ -29,12 +29,12 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
         >
           {isResettingMatch ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
               <span>{tModal('reopeningMatch')}</span>
             </>
           ) : (
             <>
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="size-3.5" />
               <span>{tModal('reopenMatch')}</span>
             </>
           )}
@@ -48,7 +48,7 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
           size="sm"
           disabled={isSubmittingResult || isResettingMatch}
           onClick={onClose}
-          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex-1 sm:flex-none justify-center enabled:active:scale-[0.96]"
+          className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/40 hover:bg-card/30 flex-1 sm:flex-none justify-center enabled:active:scale-[0.96]"
         >
           {tModal('close')}
         </Button>

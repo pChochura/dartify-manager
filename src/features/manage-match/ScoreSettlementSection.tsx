@@ -40,11 +40,11 @@ export function ScoreSettlementSection({
   const handleSetP2Legs = (val: number) => onSetLegs('p2', val);
 
   return (
-      <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/70 backdrop-blur-[2px] flex flex-col gap-2.5 min-w-0 w-full">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 min-w-0 truncate">
-          <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
-          <span className="truncate">{tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})</span>
-        </span>
+    <div className="px-5 py-4 flex flex-col gap-3.5 min-w-0 w-full">
+      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5 min-w-0 truncate">
+        <Trophy className="size-3.5 text-primary shrink-0" />
+        <span className="truncate">{tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})</span>
+      </span>
 
         {/* Players Comparison & Score Inputs - Unified Divided Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden min-w-0 w-full">
