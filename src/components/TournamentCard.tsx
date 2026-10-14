@@ -5,6 +5,7 @@ export function TournamentCard({
   title,
   status,
   identifier,
+  slug,
   metadata,
   children,
   actions,
@@ -14,6 +15,7 @@ export function TournamentCard({
   title: ReactNode;
   status?: ReactNode;
   identifier?: ReactNode;
+  slug?: ReactNode;
   metadata?: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
@@ -28,13 +30,22 @@ export function TournamentCard({
       )}
     >
       <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3">
-        {status || identifier ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {status}
-            {identifier ? (
-              <span className="max-w-full truncate font-mono text-xs text-muted-foreground">
-                {identifier}
-              </span>
+        {status || identifier || slug ? (
+          <div className="flex flex-col gap-1.5">
+            {status || identifier ? (
+              <div className="flex items-center justify-between gap-2">
+                {status}
+                {identifier ? (
+                  <div className="min-w-0 truncate font-mono text-xs text-muted-foreground text-right">
+                    {identifier}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {slug ? (
+              <div className="font-mono text-xs text-muted-foreground truncate">
+                {slug}
+              </div>
             ) : null}
           </div>
         ) : null}
