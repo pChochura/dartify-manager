@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import {
   createTournamentPhase,
   recommendGroupCount,
@@ -19,6 +20,8 @@ interface TournamentPhasesEditorProps {
   playerCount: number;
   baseGameMode: string;
   t: (key: string, values?: Record<string, string | number>) => string;
+  unboxed?: boolean;
+  className?: string;
 }
 
 const formats: TournamentPhaseFormat[] = [
@@ -34,6 +37,8 @@ export function TournamentPhasesEditor({
   playerCount,
   baseGameMode,
   t,
+  unboxed = false,
+  className,
 }: TournamentPhasesEditorProps) {
   const updatePhase = (index: number, update: Partial<TournamentPhase>) => {
     setPhases((current) => current.map((phase, phaseIndex) =>
@@ -73,15 +78,27 @@ export function TournamentPhasesEditor({
   const labelClassName = "text-xs font-bold uppercase tracking-wider text-muted-foreground";
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border/50 bg-card/20 backdrop-blur-xs p-4 sm:p-5">
-      <div className="flex flex-col gap-1">
+    <section className={cn(
+      "flex flex-col gap-4",
+      unboxed ? "p-0" : "rounded-2xl border border-border/50 bg-card/20 backdrop-blur-xs p-4 sm:p-5",
+      className
+    )}>
+      <div className={cn("flex flex-col gap-1", unboxed && "pb-2 border-b border-border/40")}>
         <h2 className="text-sm font-bold tracking-tight text-foreground">{t('phases.title')}</h2>
         <p className="text-xs leading-relaxed text-muted-foreground">{t('phases.description')}</p>
       </div>
 
       <div className="flex flex-col gap-3.5">
         {phases.map((phase, index) => (
-          <div key={`${index}-${phase.format}`} className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-xs">
+          <div
+            key={`${index}-${phase.format}`}
+            className={cn(
+              "p-4 sm:p-5 shadow-xs",
+              unboxed
+                ? "rounded-xl border border-border/40 bg-card/30 backdrop-blur-[2px]"
+                : "rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px]"
+            )}
+          >
             <div className="mb-4 flex items-center justify-between gap-2 border-b border-border/40 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('phases.phaseNumber', { number: index + 1 })}
