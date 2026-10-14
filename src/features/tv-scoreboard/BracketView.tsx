@@ -50,18 +50,18 @@ export function BracketView({ model }: { model: TvViewModel }) {
 
             return (
               <div key={`${phaseIndex}-${currentRound}`} className="flex min-w-0 flex-1 flex-col">
-                {/* Round Header */}
-                <div className="mb-2 flex shrink-0 items-center justify-between gap-1.5 rounded-xl border border-border/50 bg-card/25 px-2 py-1.5 backdrop-blur-[2px]">
-                  <span className="truncate text-[10px] font-extrabold uppercase tracking-wider text-foreground sm:text-xs">
+                {/* Round Header - Flat hairline divider, zero nested boxes */}
+                <div className="mb-2.5 flex shrink-0 items-center justify-between gap-1.5 border-b border-border/40 pb-1.5 px-0.5">
+                  <span className="truncate text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-foreground">
                     {phase ? `${phase.name} · ` : ''}{roundTitle}
                   </span>
-                  <span className="shrink-0 rounded-md border border-border/40 px-1.5 py-0.5 font-mono text-[9px] font-bold text-muted-foreground">
+                  <span className="shrink-0 font-mono text-[10px] font-semibold text-muted-foreground">
                     {roundMatches.length}
                   </span>
                 </div>
 
                 {/* Matches Column */}
-                <div className="flex flex-1 flex-col justify-around gap-1.5">
+                <div className="flex flex-1 flex-col justify-around gap-2">
                   {roundMatches.map((match) => {
                     const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
                     const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
@@ -91,67 +91,84 @@ export function BracketView({ model }: { model: TvViewModel }) {
                     return (
                       <div
                         key={match.id}
-                        className={`relative flex flex-col justify-center overflow-hidden rounded-xl border shadow-xs backdrop-blur-[2px] ${
+                        className={`relative flex flex-col justify-between overflow-hidden rounded-xl border shadow-xs backdrop-blur-[2px] transition-colors ${
                           isCalling
-                            ? 'border-amber-500/60 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
+                            ? 'border-amber-500/50 bg-card/40 ring-1 ring-amber-500/20'
                             : isLive
-                            ? 'border-emerald-500/50 bg-emerald-500/[0.04]'
+                            ? 'border-emerald-500/50 bg-card/35 ring-1 ring-emerald-500/20'
                             : isCompleted
-                            ? 'border-border/60 bg-card/30'
+                            ? 'border-border/40 bg-card/20'
                             : isBye
-                            ? 'border-border/40 bg-card/15 opacity-80'
-                            : 'border-border/50 bg-card/25'
-                        } ${bracketCardPadding}`}
+                            ? 'border-border/30 bg-card/10 opacity-70'
+                            : 'border-border/40 bg-card/15'
+                        }`}
                       >
-                        {/* Match label, live board, and state */}
-                        <div className="mb-1 flex min-w-0 items-center justify-between gap-1.5 border-b border-border/40 pb-1 text-[10px] font-bold leading-tight">
+                        {/* Match Header: Label, Live Board, and State */}
+                        <div
+                          className={`flex min-w-0 items-center justify-between gap-1.5 border-b px-2.5 py-1 text-[10px] font-bold leading-tight ${
+                            isCalling
+                              ? 'border-amber-500/30 bg-amber-500/10'
+                              : isLive
+                              ? 'border-emerald-500/30 bg-emerald-500/10'
+                              : 'border-border/30 bg-muted/5'
+                          }`}
+                        >
                           <span className="truncate text-muted-foreground">
                             {t('match', { order: match.match_order })}
                             {match.group_number ? ` · ${tBracket('groupNumber', { number: match.group_number })}` : ''}
                           </span>
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-1.5 text-[9px]">
                             {board ? (
-                              <span className={`rounded-md border px-1 py-0.5 text-[9px] font-bold ${
-                                isCalling
-                                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                                  : isLive
-                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                                  : 'border-border/60 bg-muted/40 text-muted-foreground'
-                              }`}>
+                              <span
+                                className={`font-mono font-bold ${
+                                  isCalling
+                                    ? 'text-amber-300'
+                                    : isLive
+                                    ? 'text-emerald-300'
+                                    : 'text-muted-foreground'
+                                }`}
+                              >
                                 {t('board', { number: board.board_number })}
                               </span>
                             ) : null}
-                            <span className={`rounded-md border px-1 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
-                              isCalling
-                                ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                                : isLive || isCompleted
-                                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                                : 'border-border/60 bg-muted/40 text-muted-foreground'
-                            }`}>
+                            {board && <span className="text-border/60">•</span>}
+                            <span
+                              className={`font-bold uppercase tracking-wider ${
+                                isCalling
+                                  ? 'text-amber-300 motion-safe:animate-pulse'
+                                  : isLive
+                                  ? 'text-emerald-300'
+                                  : isCompleted
+                                  ? 'text-muted-foreground'
+                                  : 'text-muted-foreground/60'
+                              }`}
+                            >
                               {statusLabel}
                             </span>
                           </div>
                         </div>
 
-                        {/* Player rows use clean divided rows */}
-                        <div className="flex flex-col divide-y divide-border/30 rounded-lg overflow-hidden border border-border/30">
+                        {/* Player rows use clean divided rows - Zero nested boxes */}
+                        <div className="flex flex-col divide-y divide-border/30">
                           {[
                             { player: p1, name: p1Name, score: match.player1_legs_won, winner: isP1Winner },
                             { player: p2, name: p2Name, score: match.player2_legs_won, winner: isP2Winner },
                           ].map((entry, playerIndex) => (
                             <div
                               key={playerIndex}
-                              className={`flex min-w-0 items-center justify-between gap-1.5 px-2 py-1 transition-colors ${
+                              className={`flex min-w-0 items-center justify-between gap-1.5 px-2.5 transition-colors ${bracketCardPadding} ${
                                 entry.winner
                                   ? 'bg-primary/15 font-bold text-foreground'
                                   : isBye && playerIndex === 1
-                                  ? 'bg-muted/10 italic text-muted-foreground/60'
-                                  : 'bg-muted/10 text-foreground/90'
+                                  ? 'italic text-muted-foreground/50'
+                                  : isCompleted && !entry.winner
+                                  ? 'text-muted-foreground/70'
+                                  : 'text-foreground/90'
                               }`}
                             >
                               <div className="flex min-w-0 items-center gap-1.5">
                                 {entry.player?.seed_number ? (
-                                  <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
+                                  <span className="shrink-0 font-mono text-[9px] text-muted-foreground/70">
                                     #{entry.player.seed_number}
                                   </span>
                                 ) : null}
@@ -161,11 +178,15 @@ export function BracketView({ model }: { model: TvViewModel }) {
                               </div>
                               <div className="flex shrink-0 items-center gap-1 font-mono">
                                 {hasStarted ? (
-                                  <span className={`${bracketScoreFontSize} ${entry.winner ? 'text-primary font-bold' : 'text-foreground/90'}`}>
+                                  <span
+                                    className={`${bracketScoreFontSize} ${
+                                      entry.winner ? 'text-primary font-bold' : 'text-foreground/90'
+                                    }`}
+                                  >
                                     {entry.score ?? 0}
                                   </span>
                                 ) : null}
-                                {entry.winner ? <Trophy className="size-3 text-primary" /> : null}
+                                {entry.winner ? <Trophy className="size-3 text-primary shrink-0" /> : null}
                               </div>
                             </div>
                           ))}

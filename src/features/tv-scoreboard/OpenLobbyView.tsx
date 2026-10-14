@@ -55,11 +55,11 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
               </div>
             ) : (
               <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] overflow-hidden max-h-[300px] shadow-xs">
-                <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-border/40">
+                <div className="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-border/40">
                   {players.slice(0, 15).map((player, idx) => (
                     <div
                       key={player.id}
-                      className="p-2.5 flex items-center gap-2.5 hover:bg-card/20 transition-colors"
+                      className="p-2.5 flex items-center gap-2.5 border-r border-b border-border/40 hover:bg-card/20 transition-colors"
                     >
                       <span className="font-mono font-bold text-xs text-emerald-400 shrink-0">
                         #{idx + 1}
@@ -70,7 +70,7 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
                     </div>
                   ))}
                   {players.length > 15 && (
-                    <div className="p-2.5 flex items-center justify-center text-xs text-muted-foreground font-mono font-bold bg-muted/10">
+                    <div className="p-2.5 flex items-center justify-center text-xs text-muted-foreground font-mono font-bold bg-muted/10 border-r border-b border-border/40">
                       +{players.length - 15}
                     </div>
                   )}
