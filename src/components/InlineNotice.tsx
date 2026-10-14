@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const styles = {
-  error: "border-destructive/30 bg-destructive/10 text-destructive",
-  success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  information: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  error: "border-destructive/40 bg-destructive/10 text-destructive",
+  success:
+    "border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 font-medium",
+  information:
+    "border-sky-600/30 bg-sky-500/10 text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300 font-medium",
 } as const;
 
 export function InlineNotice({

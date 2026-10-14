@@ -86,13 +86,13 @@ export default async function TVHubPage() {
         }
         identifier={
           tournament.is_private ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20">
               <Lock className="size-3 shrink-0" />
               <span>{tTourn('visibilityPrivate')}</span>
               {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-600/30 dark:border-emerald-500/20">
               <Globe className="size-3 shrink-0" />
               <span>{tTourn('visibilityPublic')}</span>
             </span>
@@ -117,12 +117,12 @@ export default async function TVHubPage() {
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <LayoutGrid className="size-3.5 text-emerald-400" />
+              <LayoutGrid className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               {tournament.boards_count} {tDash('boards')}
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5 text-sky-400" />
+              <Users className="size-3.5 text-sky-600 dark:text-sky-400" />
               {playerCount} / {tDash('max')} {tournament.max_players}
             </span>
           </>
@@ -140,10 +140,10 @@ export default async function TVHubPage() {
                       type="button"
                       variant="outline"
                       size="icon"
-                      className="size-8 rounded-xl border-border/40 hover:bg-muted/30 enabled:active:scale-[0.96]"
+                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
                       aria-label={tDash('viewDetails')}
                     >
-                      <Info className="size-3.5 text-muted-foreground" />
+                      <Info className="size-3.5" />
                     </Button>
                   </TooltipGuide>
                 }

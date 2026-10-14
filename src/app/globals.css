@@ -133,29 +133,48 @@ html:not(.dark) .hover\:bg-card\/70:hover {
 }
 
 /* Light theme accessible status colors (WCAG AA compliant contrast on light canvas) */
-html:not(.dark) .text-emerald-400 {
-  color: rgb(5 150 105); /* emerald-600 */
+html:not(.dark) .text-emerald-300,
+html:not(.dark) .text-emerald-400,
+html:not(.dark) .text-emerald-500 {
+  color: rgb(4 120 87); /* emerald-700 */
 }
-html:not(.dark) .text-amber-400 {
-  color: rgb(217 119 6); /* amber-600 */
+html:not(.dark) .text-amber-300,
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-500 {
+  color: rgb(180 83 9); /* amber-700 */
 }
-html:not(.dark) .text-sky-400 {
-  color: rgb(2 132 199); /* sky-600 */
+html:not(.dark) .text-sky-300,
+html:not(.dark) .text-sky-400,
+html:not(.dark) .text-sky-500 {
+  color: rgb(3 105 161); /* sky-700 */
 }
-html:not(.dark) .border-emerald-500\/30 {
-  border-color: rgb(16 185 129 / 0.45);
+html:not(.dark) .border-emerald-500\/20,
+html:not(.dark) .border-emerald-500\/30,
+html:not(.dark) .border-emerald-500\/40 {
+  border-color: rgb(5 150 105 / 0.45);
 }
-html:not(.dark) .border-amber-500\/30 {
-  border-color: rgb(245 158 11 / 0.45);
+html:not(.dark) .border-amber-500\/20,
+html:not(.dark) .border-amber-500\/30,
+html:not(.dark) .border-amber-500\/40 {
+  border-color: rgb(217 119 6 / 0.45);
 }
-html:not(.dark) .bg-emerald-500\/10 {
-  background-color: rgb(16 185 129 / 0.12);
+html:not(.dark) .border-sky-500\/20,
+html:not(.dark) .border-sky-500\/30,
+html:not(.dark) .border-sky-500\/40 {
+  border-color: rgb(2 132 199 / 0.45);
 }
-html:not(.dark) .bg-amber-500\/10 {
-  background-color: rgb(245 158 11 / 0.12);
+html:not(.dark) .bg-emerald-500\/10,
+html:not(.dark) .bg-emerald-500\/15 {
+  background-color: rgb(16 185 129 / 0.14);
 }
+html:not(.dark) .bg-amber-500\/10,
+html:not(.dark) .bg-amber-500\/15,
 html:not(.dark) .bg-amber-500\/20 {
-  background-color: rgb(245 158 11 / 0.20);
+  background-color: rgb(245 158 11 / 0.14);
+}
+html:not(.dark) .bg-sky-500\/10,
+html:not(.dark) .bg-sky-500\/15 {
+  background-color: rgb(14 165 233 / 0.14);
 }
 
 /* Glassmorphism and modern card utilities */
