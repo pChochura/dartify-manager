@@ -112,18 +112,18 @@ export function PlayerStatsTab({ stats }: Props) {
       </div>
 
       {/* 2. Scoring Milestones Section */}
-      <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden p-5 sm:p-6 flex flex-col gap-4">
+      <section className="flex flex-col gap-3">
         <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
           <Zap className="size-4 text-primary" />
           <span>{t('stats.scoringMilestones')}</span>
         </h3>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-lg border border-border/40 bg-background/30 overflow-hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
           {milestoneItems.map((item, idx) => (
             <div
               key={item.label}
               className={cn(
-                'flex flex-col items-center justify-center p-4 text-center',
+                'flex flex-col items-center justify-center p-4 sm:p-5 text-center',
                 // When space is shrunk (2 cols): horizontal divider between row 1 and row 2
                 idx >= 2 ? 'border-t border-border/40 sm:border-t-0' : 'border-t-0',
                 // When space is shrunk (2 cols): vertical divider between col 0 and col 1
@@ -138,13 +138,13 @@ export function PlayerStatsTab({ stats }: Props) {
               <span className={cn('font-mono tabular-nums text-2xl sm:text-3xl font-black mt-1', item.color)}>
                 {item.value}
               </span>
-              <span className="text-[10px] text-muted-foreground mt-0.5">
+              <span className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
                 {item.desc}
               </span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
