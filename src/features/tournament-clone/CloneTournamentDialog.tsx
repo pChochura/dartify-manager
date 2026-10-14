@@ -10,7 +10,8 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogTrigger,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { cloneTournamentAction } from '@/app/dashboard/tournaments/actions';
 
@@ -69,51 +70,61 @@ export function CloneTournamentDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpen}>
-      <DialogTrigger asChild>
-        {trigger || (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="rounded-xl gap-1.5 text-xs font-semibold border-border/70 hover:bg-muted/40"
-            title={t('cloneBtn')}
-          >
-            <Copy className="size-3.5 text-muted-foreground" />
-            <span>{t('cloneBtn')}</span>
-          </Button>
-        )}
-      </DialogTrigger>
+    <>
+      {trigger ? (
+        <span
+          onClick={(e) => {
+            e.stopPropagation();
+            handleOpen(true);
+          }}
+          className="inline-flex cursor-pointer"
+        >
+          {trigger}
+        </span>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => handleOpen(true)}
+          className="rounded-xl gap-1.5 text-xs font-semibold border-border/70 hover:bg-muted/40"
+          title={t('cloneBtn')}
+        >
+          <Copy className="size-3.5 text-muted-foreground" />
+          <span>{t('cloneBtn')}</span>
+        </Button>
+      )}
 
-      <DialogContent
-        showCloseButton={false}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <Sparkles className="size-5 text-primary shrink-0" />
-            <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
-              {t('cloneDialog.title')}
-            </h3>
+      <Dialog open={open} onOpenChange={handleOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+        >
+          {/* Header */}
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              <Sparkles className="size-5 text-primary shrink-0" />
+              <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+                {t('cloneDialog.title')}
+              </DialogTitle>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpen(false)}
+              aria-label={tCommon('cancel')}
+              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <X className="size-5" />
+            </Button>
           </div>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setOpen(false)}
-            aria-label={tCommon('cancel')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <X className="size-5" />
-          </Button>
-        </div>
-
-        <form onSubmit={handleClone} className="flex flex-col min-h-0">
-          <div className="p-5 flex flex-col gap-4 overflow-y-auto">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
-              {t('cloneDialog.desc')}
-            </p>
+          <form onSubmit={handleClone} className="flex flex-col min-h-0">
+            <div className="p-5 flex flex-col gap-4 overflow-y-auto">
+              <DialogDescription className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                {t('cloneDialog.desc')}
+              </DialogDescription>
 
             {error && (
               <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
@@ -172,5 +183,6 @@ export function CloneTournamentDialog({
         </form>
       </DialogContent>
     </Dialog>
+  </>
   );
 }
