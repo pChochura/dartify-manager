@@ -64,7 +64,11 @@ export function ManageMatchModal({
             </div>
           )}
 
-          <KeypadBanner tModal={tModal} matchId={match.id} />
+          <KeypadBanner
+            tModal={tModal}
+            matchId={match.id}
+            tournamentId={match.tournament_id}
+          />
 
           <BoardAssignmentSection
             tModal={tModal}

@@ -12,10 +12,15 @@ interface MatchPageProps {
   params: {
     id: string;
   };
+  searchParams?: {
+    from?: string;
+    returnUrl?: string;
+  };
 }
 
-export default async function MatchScorerPage({ params }: MatchPageProps) {
+export default async function MatchScorerPage({ params, searchParams }: MatchPageProps) {
   const matchId = params.id;
+  const backHref = searchParams?.from || searchParams?.returnUrl;
   const t = await getTranslations('MatchScorer');
   const supabase = createClient();
 
@@ -39,7 +44,7 @@ export default async function MatchScorerPage({ params }: MatchPageProps) {
               {t('matchNotFoundDesc')}
             </p>
             <Button asChild className="rounded-xl h-11 px-5 font-bold gap-2">
-              <Link href="/scorer">
+              <Link href={backHref || "/scorer"}>
                 <ArrowLeft className="size-4 rtl:-scale-x-100" />
                 <span>{t('returnToHub')}</span>
               </Link>
@@ -74,6 +79,8 @@ export default async function MatchScorerPage({ params }: MatchPageProps) {
       tournamentMatches={tournamentMatches}
       tournamentPlayers={tournamentPlayers}
       tournamentBoards={tournamentBoards}
+      backHref={backHref}
+      returnHref={backHref}
     />
   );
 }

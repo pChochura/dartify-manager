@@ -482,7 +482,17 @@ export function useMatchScorer({
           onMatchFinalized();
         } else {
           startTransition(() => {
-            router.push(returnHref || `/dashboard/tournaments/${tournament.id}`);
+            if (returnHref) {
+              router.push(returnHref);
+            } else if (typeof window !== 'undefined' && window.history.length > 1) {
+              router.back();
+            } else {
+              router.push(
+                tournament.public_slug
+                  ? `/join/${tournament.public_slug}`
+                  : `/dashboard/tournaments/${tournament.id}`
+              );
+            }
           });
         }
       }

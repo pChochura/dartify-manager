@@ -63,7 +63,16 @@ export function ManageMatchHeader({
 }
 
 /** Deep link to the keypad scorer for this match. */
-export function KeypadBanner({ tModal, matchId }: { tModal: Translator; matchId: string }) {
+export function KeypadBanner({
+  tModal,
+  matchId,
+  tournamentId,
+}: {
+  tModal: Translator;
+  matchId: string;
+  tournamentId?: string;
+}) {
+  const fromQuery = tournamentId ? `?from=/dashboard/tournaments/${tournamentId}` : '';
   return (
     <div className="px-5 py-3 bg-rose-500/[0.04] flex items-center justify-between gap-3 text-xs">
       <div className="flex items-center gap-2.5 min-w-0">
@@ -78,7 +87,7 @@ export function KeypadBanner({ tModal, matchId }: { tModal: Translator; matchId:
         variant="outline"
         className="h-8 px-3 rounded-lg text-xs font-bold border-rose-500/40 text-rose-300 hover:bg-rose-500/15 gap-1.5 shrink-0 enabled:active:scale-[0.96]"
       >
-        <Link href={`/match/${matchId}`} target="_blank">
+        <Link href={`/match/${matchId}${fromQuery}`} target="_blank">
           <span>{tModal('launchKeypad')}</span>
           <ArrowRight className="size-3" />
         </Link>

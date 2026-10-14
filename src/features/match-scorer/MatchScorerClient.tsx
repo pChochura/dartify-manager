@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { PlayerScoreCard } from '@/features/match-scorer/PlayerScoreCard';
 import { MatchStatsPanel } from '@/features/match-scorer/MatchStatsPanel';
@@ -62,9 +63,24 @@ export function MatchScorerClient({
   returnHref,
   onMatchFinalized,
 }: MatchScorerClientProps) {
+  const router = useRouter();
   const t = useTranslations('MatchScorer');
   const tGroup = useTranslations('GroupStage');
   const [showGroupStandings, setShowGroupStandings] = React.useState(false);
+
+  const fallbackHref = React.useMemo(() => {
+    if (backHref) return backHref;
+    if (tournament.public_slug) return `/join/${tournament.public_slug}`;
+    return `/dashboard/tournaments/${tournament.id}`;
+  }, [backHref, tournament.public_slug, tournament.id]);
+
+  const handleBack = (e: React.MouseEvent) => {
+    if (backHref) return;
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      e.preventDefault();
+      router.back();
+    }
+  };
 
   const phases = React.useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
@@ -168,7 +184,7 @@ export function MatchScorerClient({
             size="sm"
             className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold hover:bg-muted/40 shrink-0 gap-1.5"
           >
-            <Link href={backHref || `/dashboard/tournaments/${tournament.id}`}>
+            <Link href={fallbackHref} onClick={handleBack}>
               <ArrowLeft className="size-4 shrink-0 rtl:-scale-x-100" />
               <span className="truncate">
                 {board ? t('board', { number: board.board_number }) : t('title')}

@@ -167,7 +167,7 @@ export function PlayerInPlayView({
             size="lg"
             className="w-full h-12 rounded-xl text-sm font-extrabold gap-2 shadow-md bg-primary text-primary-foreground hover:bg-primary/90 mt-1"
           >
-            <Link href={`/match/${activeMatch.id}`}>
+            <Link href={`/match/${activeMatch.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}>
               <Target className="size-4" />
               <span>{tPlay('enterMatchScorer')}</span>
               <ArrowRight className="size-4 ml-auto rtl:-scale-x-100" />
@@ -209,7 +209,7 @@ export function PlayerInPlayView({
             size="lg"
             className="w-full h-12 rounded-xl text-sm font-extrabold gap-2 shadow-md bg-amber-500 text-slate-950 hover:bg-amber-400"
           >
-            <Link href={`/match/${activeRefereeDuty.id}`}>
+            <Link href={`/match/${activeRefereeDuty.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}>
               <Scale className="size-4" />
               <span>{tPlay('refereeScorerBtn')}</span>
               <ArrowRight className="size-4 ml-auto rtl:-scale-x-100" />

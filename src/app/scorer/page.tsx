@@ -107,7 +107,7 @@ export default async function ScorerHubPage() {
                             return (
                               <Link
                                 key={am.id}
-                                href={`/match/${am.id}`}
+                                href={`/match/${am.id}?from=/scorer`}
                                 className="p-3 sm:p-3.5 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all flex items-center justify-between gap-3 group/match"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
