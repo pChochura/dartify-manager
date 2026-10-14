@@ -80,7 +80,7 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground motion-safe:animate-in motion-safe:fade-in duration-200">
+    <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground motion-safe:animate-in motion-safe:fade-in duration-200">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/20 text-primary">

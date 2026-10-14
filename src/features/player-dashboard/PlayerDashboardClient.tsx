@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, BrandLink, PageContainer } from '@/components/AppLayout';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
 import { PlayerMatchesTab } from './PlayerMatchesTab';
@@ -47,72 +48,122 @@ export function PlayerDashboardClient({ initialData }: Props) {
         {/* Guest Claim Banner (if localStorage has unclaimed entries) */}
         <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />
 
-        {/* Hero Banner */}
+        {/* Standalone Hero Section with Bottom Divider */}
         <PlayerHeroCard profile={profile} careerStats={careerStats} />
 
-        {/* Segmented Tab Controls */}
-        <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-1.5 max-w-full">
+        {/* Standalone Tab Controls */}
+        <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar -mt-2">
           <button
             type="button"
             onClick={() => setActiveTab('tournaments')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
+            className={cn(
+              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'tournaments'
-                ? 'bg-card text-foreground shadow-sm border border-border/60'
-                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
-            }`}
+                ? "text-foreground font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
-            <Trophy className="size-3.5 text-primary" />
+            <Trophy
+              className={cn(
+                "size-4 transition-colors",
+                activeTab === 'tournaments' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+              )}
+            />
             <span>{t('tabs.tournaments')}</span>
-            <span className="font-mono tabular-nums text-[10px] rounded-full bg-muted/40 px-1.5 py-0.5">
+            <span
+              className={cn(
+                "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
+                activeTab === 'tournaments'
+                  ? "bg-primary/20 text-primary font-bold"
+                  : "bg-muted/40 text-muted-foreground"
+              )}
+            >
               {tournaments.length}
             </span>
+            {activeTab === 'tournaments' && (
+              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('matches')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
+            className={cn(
+              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'matches'
-                ? 'bg-card text-foreground shadow-sm border border-border/60'
-                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
-            }`}
+                ? "text-foreground font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
-            <History className="size-3.5 text-rose-500" />
+            <History
+              className={cn(
+                "size-4 transition-colors",
+                activeTab === 'matches' ? "text-rose-500" : "text-muted-foreground group-hover:text-foreground"
+              )}
+            />
             <span>{t('tabs.matches')}</span>
-            <span className="font-mono tabular-nums text-[10px] rounded-full bg-muted/40 px-1.5 py-0.5">
+            <span
+              className={cn(
+                "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
+                activeTab === 'matches'
+                  ? "bg-rose-500/20 text-rose-400 font-bold"
+                  : "bg-muted/40 text-muted-foreground"
+              )}
+            >
               {matches.length}
             </span>
+            {activeTab === 'matches' && (
+              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-rose-500 rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('stats')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
+            className={cn(
+              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'stats'
-                ? 'bg-card text-foreground shadow-sm border border-border/60'
-                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
-            }`}
+                ? "text-foreground font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
-            <BarChart3 className="size-3.5 text-emerald-400" />
+            <BarChart3
+              className={cn(
+                "size-4 transition-colors",
+                activeTab === 'stats' ? "text-emerald-400" : "text-muted-foreground group-hover:text-foreground"
+              )}
+            />
             <span>{t('tabs.stats')}</span>
+            {activeTab === 'stats' && (
+              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-emerald-500 rounded-full" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('settings')}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-transform duration-150 active:scale-[0.96] shrink-0 ${
+            className={cn(
+              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'settings'
-                ? 'bg-card text-foreground shadow-sm border border-border/60'
-                : 'text-muted-foreground hover:text-foreground hover:bg-card/40'
-            }`}
+                ? "text-foreground font-bold"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
-            <Settings className="size-3.5" />
+            <Settings
+              className={cn(
+                "size-4 transition-colors",
+                activeTab === 'settings' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+              )}
+            />
             <span>{t('tabs.settings')}</span>
+            {activeTab === 'settings' && (
+              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
+            )}
           </button>
-        </div>
+        </nav>
 
         {/* Tab Content Panes */}
-        <div className="pt-1">
+        <div className="pt-2">
           {activeTab === 'tournaments' && (
             <PlayerTournamentsTab tournaments={tournaments} />
           )}

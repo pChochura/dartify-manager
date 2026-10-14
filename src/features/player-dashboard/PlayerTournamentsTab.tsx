@@ -71,24 +71,24 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
     <div className="flex flex-col gap-6">
       {/* Active & Upcoming Section */}
       <section className="flex flex-col gap-3">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('tournaments.activeSectionTitle')} ({activeTournaments.length})
         </h3>
 
         {activeTournaments.length === 0 ? (
-          <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 text-center text-xs text-muted-foreground">
+          <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
             {t('tournaments.noActive')}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
             {activeTournaments.map((tourn) => (
               <div
                 key={tourn.tournamentId}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/30 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-sm hover:border-primary/50 transition-colors"
+                className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-muted/15"
               >
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-base font-bold text-foreground truncate">
+                <div className="flex flex-col gap-1.5 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
                       {tourn.tournamentName}
                     </h4>
                     <Badge
@@ -126,13 +126,11 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/30">
-                  <div className="flex items-center gap-3 text-xs">
-                    <span className="text-muted-foreground">
-                      {t('tournaments.matchesPlayed')}:{' '}
-                      <span className="font-mono tabular-nums font-bold text-foreground">
-                        {tourn.matchesPlayed}
-                      </span>
+                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-muted-foreground">{t('tournaments.matchesPlayed')}:</span>
+                    <span className="font-mono tabular-nums font-bold text-foreground">
+                      {tourn.matchesPlayed}
                     </span>
                   </div>
 
@@ -151,24 +149,24 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
 
       {/* Completed History Section */}
       <section className="flex flex-col gap-3">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {t('tournaments.historySectionTitle')} ({completedTournaments.length})
         </h3>
 
         {completedTournaments.length === 0 ? (
-          <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 text-center text-xs text-muted-foreground">
+          <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
             {t('tournaments.noHistory')}
           </div>
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
             {completedTournaments.map((tourn) => (
               <div
                 key={tourn.tournamentId}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-4 transition-colors hover:bg-card/40"
+                className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5 transition-colors hover:bg-muted/15"
               >
                 <div className="flex flex-col gap-1.5 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-sm sm:text-base font-bold text-foreground truncate">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <h4 className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
                       {tourn.tournamentName}
                     </h4>
                     {getPlacementBadge(tourn.placementKey)}
@@ -184,7 +182,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-mono tabular-nums shrink-0">
+                <div className="flex items-center justify-between sm:justify-end gap-6 text-xs font-mono tabular-nums shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
                   <div className="flex flex-col sm:items-end">
                     <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
                       {t('tournaments.matchesRecord')}

@@ -43,7 +43,7 @@ export function PlayerProfileTab({ profile }: Props) {
   };
 
   return (
-    <div className="max-w-xl mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-7 shadow-sm">
+    <div className="max-w-xl mx-auto rounded-xl border border-border/40 bg-card/10 p-6 sm:p-7">
       <div className="flex flex-col gap-1 pb-5 border-b border-border/40">
         <h3 className="text-base font-bold text-foreground">
           {t('settings.title')}
