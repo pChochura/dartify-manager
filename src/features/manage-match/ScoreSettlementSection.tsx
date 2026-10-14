@@ -46,10 +46,10 @@ export function ScoreSettlementSection({
           <span className="truncate">{tModal('scoreSection')} ({t('firstToLegs', { count: legsToWin })})</span>
         </span>
 
-        {/* Players Comparison & Score Inputs */}
-        <div className="grid grid-cols-2 gap-2.5 min-w-0 w-full">
-          {/* Player 1 Box */}
-          <div className="p-2.5 rounded-xl border border-border/60 bg-background/50 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+        {/* Players Comparison & Score Inputs - Unified Divided Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden min-w-0 w-full">
+          {/* Player 1 Cell */}
+          <div className="p-3 flex flex-col gap-1.5 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between min-w-0 gap-1">
               <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                 Player 1
@@ -61,7 +61,7 @@ export function ScoreSettlementSection({
               )}
             </div>
 
-            <span className="font-bold text-xs truncate" title={p1?.nickname}>
+            <span className="font-bold text-xs sm:text-sm truncate" title={p1?.nickname}>
               {p1 ? p1.nickname : 'Player 1'}
             </span>
 
@@ -93,8 +93,8 @@ export function ScoreSettlementSection({
             </div>
           </div>
 
-          {/* Player 2 Box */}
-          <div className="p-2.5 sm:p-3 rounded-xl border border-border/60 bg-background/50 flex flex-col gap-1.5 min-w-0 overflow-hidden">
+          {/* Player 2 Cell */}
+          <div className="p-3 flex flex-col gap-1.5 min-w-0 overflow-hidden">
             <div className="flex items-center justify-between min-w-0 gap-1">
               <span className="text-[10px] uppercase font-bold text-muted-foreground truncate">
                 Player 2
@@ -145,15 +145,15 @@ export function ScoreSettlementSection({
             {tModal('pickWinner')}:
           </span>
 
-          <div className="grid grid-cols-2 gap-2.5 min-w-0 w-full">
+          <div className="grid grid-cols-2 divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden min-w-0 w-full">
             {match.player1_id && (
               <button
                 type="button"
                 onClick={() => onSetWinner(match.player1_id)}
-                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden enabled:active:scale-[0.98] ${
+                className={`p-2.5 sm:p-3 text-left flex items-center justify-between transition-colors min-w-0 overflow-hidden ${
                   winnerId === match.player1_id
-                    ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
-                    : 'border-border/60 hover:bg-muted/40'
+                    ? 'bg-primary/15 text-primary font-bold'
+                    : 'hover:bg-card/20'
                 }`}
               >
                 <div className="flex flex-col min-w-0 mr-1 truncate">
@@ -174,10 +174,10 @@ export function ScoreSettlementSection({
               <button
                 type="button"
                 onClick={() => onSetWinner(match.player2_id)}
-                className={`p-2.5 sm:p-3 rounded-xl border text-left flex items-center justify-between transition-all min-w-0 overflow-hidden enabled:active:scale-[0.98] ${
+                className={`p-2.5 sm:p-3 text-left flex items-center justify-between transition-colors min-w-0 overflow-hidden ${
                   winnerId === match.player2_id
-                    ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
-                    : 'border-border/60 hover:bg-muted/40'
+                    ? 'bg-primary/15 text-primary font-bold'
+                    : 'hover:bg-card/20'
                 }`}
               >
                 <div className="flex flex-col min-w-0 mr-1 truncate">

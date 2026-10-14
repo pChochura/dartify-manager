@@ -70,7 +70,7 @@ export function PlayerRosterList({
           {t('playersManagement.noSearchResults') || 'No players found matching your search.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[500px] overflow-y-auto stylized-scrollbar pr-1">
+        <div className="divide-y divide-border/40 max-h-[520px] overflow-y-auto stylized-scrollbar">
           {filteredPlayers.map((player) => {
             const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
             const isRemoving = removingId === player.id;
@@ -84,29 +84,21 @@ export function PlayerRosterList({
             return (
               <div
                 key={player.id}
-                className={`p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between group gap-2 ${
+                className={`p-3 sm:px-5 sm:py-3 transition-colors flex items-center justify-between group gap-3 hover:bg-card/20 ${
                   isAbsent
-                    ? 'border-border/40 bg-muted/10 opacity-70'
+                    ? 'opacity-70 bg-muted/10'
                     : isConfirmed
-                    ? 'border-emerald-500/20 bg-muted/20 hover:border-emerald-500/40'
-                    : 'border-border/60 bg-muted/20 hover:border-border/90'
+                    ? 'bg-emerald-500/[0.04]'
+                    : ''
                 } ${isRemoving ? 'opacity-40 pointer-events-none' : ''}`}
               >
                 {/* Player identity & status pills */}
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={`w-7 h-7 rounded-lg border font-bold text-xs flex items-center justify-center shrink-0 ${
-                      isAbsent
-                        ? 'bg-muted text-muted-foreground border-border/50'
-                        : isConfirmed
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                        : 'bg-amber-500/10 border-amber-500/20 text-amber-400'
-                    }`}
-                  >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="font-mono text-xs font-bold text-muted-foreground/60 w-6 text-right shrink-0">
                     #{originalIndex + 1}
-                  </div>
+                  </span>
 
-                  <div className="flex flex-col min-w-0 gap-0.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center min-w-0 gap-1 sm:gap-2.5">
                     <span
                       className={`font-semibold text-sm truncate ${
                         isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'

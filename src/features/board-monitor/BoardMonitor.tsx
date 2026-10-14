@@ -98,59 +98,67 @@ export function BoardMonitor({
           return (
             <div
               key={board.id}
-              className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] ${
+              className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] shadow-xs ${
                 isCalling
-                  ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-md shadow-amber-500/5'
+                  ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5'
                   : isActive
-                  ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-md shadow-emerald-500/5'
-                  : 'border-border/60 bg-card/25'
+                  ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-emerald-500/5'
+                  : 'border-border/40 bg-card/10'
               }`}
             >
-              <div className="p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4">
-                {/* Board Top Tag */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-black font-mono text-xs ${
+              <div className="flex flex-col">
+                {/* Board Top Header */}
+                <div className="px-4 py-3 sm:px-5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`font-mono font-black text-xs px-2 py-0.5 rounded-md border ${
                       isCalling
-                        ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                        ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
                         : isActive 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                        : 'bg-primary/10 text-primary border border-primary/20'
+                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
+                        : 'bg-muted/30 text-muted-foreground border-border/40'
                     }`}>
                       #{board.board_number}
-                    </div>
-                    <span className="font-bold text-sm tracking-tight">
+                    </span>
+                    <span className="font-bold text-sm tracking-tight text-foreground truncate">
                       {tMonitor('board', { number: board.board_number })}
                     </span>
                   </div>
 
                   {isCalling ? (
-                    <span className="text-[10px] uppercase font-black tracking-wider px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
+                    <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                       {tMonitor('callingBadge')}
                     </span>
                   ) : !isActive ? (
-                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2.5 py-1 rounded-full border bg-muted text-muted-foreground border-border/50">
+                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40 shrink-0">
                       {tMonitor('idle')}
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      {t('boardStatus.active')}
+                    </span>
+                  )}
                 </div>
 
-                {/* Match Information */}
+                {/* Match Information / Active Players or Idle State */}
                 {isActive && currentMatch ? (
-                  <div className="flex flex-col gap-3 pt-3 border-t border-border/40">
-                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-amber-400" />
-                      <span>{tMonitor('roundMatch', {
-                        round: currentMatch.round,
-                        order: currentMatch.match_order,
-                      })}</span>
-                    </span>
+                  <div className="flex flex-col">
+                    {/* Match Round Bar */}
+                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        <span>{tMonitor('roundMatch', {
+                          round: currentMatch.round,
+                          order: currentMatch.match_order,
+                        })}</span>
+                      </span>
+                    </div>
 
-                    {/* Players Comparison */}
-                    <div className="p-3 rounded-xl bg-background/90 border border-border/60 flex flex-col gap-2 shadow-xs">
-                      <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="font-bold truncate max-w-[130px]">
+                    {/* Divided Players Rows */}
+                    <div className="divide-y divide-border/40">
+                      <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
+                        <span className="font-semibold text-foreground truncate max-w-[140px]">
                           {p1 ? p1.nickname : 'P1'}
                         </span>
                         <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
@@ -158,8 +166,8 @@ export function BoardMonitor({
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="font-bold truncate max-w-[130px]">
+                      <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
+                        <span className="font-semibold text-foreground truncate max-w-[140px]">
                           {p2 ? p2.nickname : 'P2'}
                         </span>
                         <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
@@ -169,18 +177,20 @@ export function BoardMonitor({
                     </div>
                   </div>
                 ) : (
-                  <div className="py-7 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground/60">
+                  <div className="py-10 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground/60">
                     <Target className="w-6 h-6 stroke-1" />
                     <span className="text-xs font-medium">{tMonitor('idleDesc')}</span>
                   </div>
                 )}
+              </div>
 
-                {/* Station PIN & QR Code Strip */}
-                <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-background/70 border border-border/60 text-xs shadow-2xs">
+              {/* Station PIN & QR Code Strip */}
+              <div className="flex flex-col">
+                <div className="px-4 py-2 sm:px-5 border-t border-border/40 bg-muted/5 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 font-mono">
                     <KeyRound className="w-3.5 h-3.5 text-amber-400" />
                     <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('pinLabel')}</span>
-                    <span className="font-black text-amber-400 tracking-wider bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 text-xs">
+                    <span className="font-black text-amber-400 tracking-wider font-mono text-xs">
                       {board.pin || '----'}
                     </span>
                   </div>
@@ -190,44 +200,44 @@ export function BoardMonitor({
                     variant="ghost"
                     size="sm"
                     onClick={() => setQrModalBoard(board)}
-                    className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-lg"
+                    className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
                     title={tMonitor('qrButtonTitle')}
                   >
                     <QrCode className="w-3 h-3 text-amber-400" />
                     <span>QR & PIN</span>
                   </Button>
                 </div>
+
+                {isActive && currentMatch ? (
+                  <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
+                    <Button
+                      asChild
+                      size="sm"
+                      className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 text-white shadow-xs enabled:active:scale-[0.96] ${
+                        isCalling
+                          ? 'bg-amber-600 hover:bg-amber-500'
+                          : 'bg-rose-600 hover:bg-rose-500'
+                      }`}
+                    >
+                      <Link href={`/board/${board.id}`} target="_blank">
+                        <Smartphone className="w-4 h-4" />
+                        <span>{isCalling ? tMonitor('startScorer') : tMonitor('openScorer')}</span>
+                      </Link>
+                    </Button>
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleOpenSettle(currentMatch)}
+                      className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>{tMonitor('settleMatch')}</span>
+                    </Button>
+                  </div>
+                ) : null}
               </div>
-
-              {isActive && currentMatch ? (
-                <div className="p-4 sm:p-5 pt-0 flex flex-col gap-2.5">
-                  <Button
-                    asChild
-                    size="sm"
-                    className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 sm:h-11 gap-2 text-white shadow-xs enabled:active:scale-[0.96] ${
-                      isCalling
-                        ? 'bg-amber-600 hover:bg-amber-500'
-                        : 'bg-rose-600 hover:bg-rose-500'
-                    }`}
-                  >
-                    <Link href={`/board/${board.id}`} target="_blank">
-                      <Smartphone className="w-4 h-4" />
-                      <span>{isCalling ? tMonitor('startScorer') : tMonitor('openScorer')}</span>
-                    </Link>
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleOpenSettle(currentMatch)}
-                    className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 sm:h-10 gap-2 border-border/70 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{tMonitor('settleMatch')}</span>
-                  </Button>
-                </div>
-              ) : null}
             </div>
           );
         })}

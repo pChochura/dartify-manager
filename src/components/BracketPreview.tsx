@@ -27,7 +27,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
   const isClean = byes === 0;
 
   return (
-    <div className="p-4 rounded-2xl bg-muted/20 border border-border/70 flex flex-col gap-3 shadow-xs">
+    <div className="p-4 rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] flex flex-col gap-3 shadow-xs">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
           <Layers className="w-3.5 h-3.5 text-primary" />
@@ -53,16 +53,16 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
             })}
       </p>
 
-      {/* Grid of Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 border-t border-border/40 text-center">
-        <div className="p-2.5 rounded-xl bg-card/50 border border-border/50 flex flex-col items-center">
+      {/* Grid of Metrics - Unified Divided Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden text-center">
+        <div className="p-2.5 flex flex-col items-center justify-center">
           <span className="text-[10px] uppercase font-semibold text-muted-foreground">
             {t('metrics.players')}
           </span>
           <span className="font-mono font-bold text-sm text-foreground mt-0.5">{playerCount}</span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-card/50 border border-border/50 flex flex-col items-center">
+        <div className="p-2.5 flex flex-col items-center justify-center">
           <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
             <Trophy className="w-3 h-3 text-primary" />
             {t('metrics.gridSize')}
@@ -70,7 +70,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
           <span className="font-mono font-bold text-sm text-foreground mt-0.5">{bracketSize}</span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-card/50 border border-border/50 flex flex-col items-center">
+        <div className="p-2.5 flex flex-col items-center justify-center">
           <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
             <ShieldCheck className="w-3 h-3 text-amber-500" />
             {t('metrics.byes')}
@@ -80,7 +80,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-card/50 border border-border/50 flex flex-col items-center">
+        <div className="p-2.5 flex flex-col items-center justify-center">
           <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
             <Swords className="w-3 h-3 text-emerald-400" />
             {t('metrics.r1Matches')}

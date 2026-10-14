@@ -2,7 +2,6 @@
 
 import { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Copy, Check, Download, QrCode, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -116,29 +115,29 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   };
 
   return (
-    <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] overflow-hidden flex flex-col justify-between rounded-3xl shadow-sm">
-      <CardHeader className="p-6 pb-4 gap-1.5">
+    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col">
+      <div className="p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
           <QrCode className="w-4 h-4" />
           <span>{t('title')}</span>
         </div>
-        <CardTitle className="text-xl font-extrabold tracking-tight">
+        <h3 className="text-lg font-bold tracking-tight text-foreground truncate">
           {tournamentName}
-        </CardTitle>
-        <CardDescription className="text-xs leading-relaxed">
+        </h3>
+        <p className="text-xs text-muted-foreground leading-relaxed">
           {t('subtitle')}
-        </CardDescription>
-      </CardHeader>
+        </p>
+      </div>
 
-      <CardContent className="p-6 pt-2 flex flex-col items-center gap-5">
+      <div className="p-5 flex flex-col items-center gap-4">
         {/* Crisp QR Code Container */}
         <div 
           ref={qrRef} 
-          className="p-4 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center"
+          className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center"
         >
           <QRCodeSVG
             value={joinUrl}
-            size={200}
+            size={180}
             level="H"
             includeMargin={true}
             bgColor="#ffffff"
@@ -154,38 +153,38 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
           </div>
         )}
 
-        {/* Formatted Join URL Pill */}
-        <div className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-muted/30 border border-border/50">
-          <span className="font-mono text-xs text-muted-foreground truncate select-all px-1">
-            {joinUrl}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={handleCopy}
-            className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400 font-semibold">{t('copied')}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>{t('copyLink')}</span>
-              </>
-            )}
-          </Button>
-        </div>
-
         <p className="text-xs text-muted-foreground text-center leading-relaxed">
           {t('instruction')}
         </p>
-      </CardContent>
+      </div>
 
-      <CardFooter className="p-6 pt-0 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 pt-4 mt-1">
+      {/* Formatted Join URL Strip */}
+      <div className="w-full flex items-center justify-between gap-2 px-4 py-2.5 border-t border-border/40 bg-muted/5">
+        <span className="font-mono text-xs text-muted-foreground truncate select-all px-1">
+          {joinUrl}
+        </span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={handleCopy}
+          className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-emerald-400 font-semibold">{t('copied')}</span>
+            </>
+          ) : (
+            <>
+              <Copy className="w-3.5 h-3.5" />
+              <span>{t('copyLink')}</span>
+            </>
+          )}
+        </Button>
+      </div>
+
+      <div className="p-4 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 bg-muted/5">
         <Button
           type="button"
           variant="secondary"
@@ -208,7 +207,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
             <span>{t('joinPreview')}</span>
           </a>
         </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }

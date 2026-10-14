@@ -207,22 +207,22 @@ export function TournamentStatusControls({
           </DialogHeader>
 
           <div className="flex flex-col gap-3.5 py-2 min-w-0 w-full">
-            {/* Metric overview */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center min-w-0 w-full">
-              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
+            {/* Metric overview - Unified Divided Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden text-center min-w-0 w-full">
+              <div className="p-2.5 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
                   <UserCheck className="size-3 text-emerald-400" />
                   {t('checkIn.confirmedPlayers') || 'Potwierdzeni'}
                 </span>
                 <span className="font-mono font-bold text-sm text-emerald-400">{confirmedCount}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
+              <div className="p-2.5 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.gridSize')}
                 </span>
                 <span className="font-mono font-bold text-sm text-primary">{bracketSize}</span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
+              <div className="p-2.5 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.byes')}
                 </span>
@@ -230,7 +230,7 @@ export function TournamentStatusControls({
                   {byes}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col items-center">
+              <div className="p-2.5 flex flex-col items-center">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">
                   {t('bracketSimulation.metrics.r1Matches')}
                 </span>

@@ -170,8 +170,8 @@ export function BoardQRCodeModal({
           )}
 
           {/* Board PIN Container */}
-          <div className="w-full bg-background/90 border border-border/70 rounded-2xl p-4 flex flex-col gap-2.5 shadow-xs">
-            <div className="flex items-center justify-between">
+          <div className="w-full rounded-2xl border border-border/40 bg-card/10 overflow-hidden shadow-xs">
+            <div className="px-4 py-2.5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                 <KeyRound className="w-3.5 h-3.5 text-amber-400" />
                 {t('pinSectionTitle')}
@@ -183,7 +183,7 @@ export function BoardQRCodeModal({
                 size="sm"
                 onClick={handleRegeneratePin}
                 disabled={isPending}
-                className="h-7 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5"
+                className="h-6 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5"
                 title={t('newPinTitle')}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${isPending ? 'animate-spin' : ''}`} />
@@ -191,7 +191,7 @@ export function BoardQRCodeModal({
               </Button>
             </div>
 
-            <div className="flex items-center justify-between bg-card/80 border border-border/60 rounded-xl px-4 py-3">
+            <div className="flex items-center justify-between p-4 gap-3">
               <div className="flex items-center gap-2">
                 {currentPin.split('').map((char, index) => (
                   <span
@@ -225,12 +225,14 @@ export function BoardQRCodeModal({
             </div>
 
             {pinError && (
-              <p className="text-xs text-destructive text-center">{pinError}</p>
+              <p className="text-xs text-destructive text-center pb-2">{pinError}</p>
             )}
 
-            <p className="text-[11px] text-muted-foreground/80 leading-relaxed text-center px-2">
-              {t('pinExplanation')}
-            </p>
+            <div className="px-4 py-2 border-t border-border/40 bg-muted/5">
+              <p className="text-[11px] text-muted-foreground/80 leading-relaxed text-center">
+                {t('pinExplanation')}
+              </p>
+            </div>
           </div>
 
           {/* Action Buttons */}

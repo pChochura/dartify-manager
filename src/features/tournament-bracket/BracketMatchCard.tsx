@@ -31,36 +31,36 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
   return (
     <div
       onClick={() => isPlayable && onSelect(match)}
-      className={`rounded-2xl border transition-all duration-200 overflow-hidden relative backdrop-blur-[2px] ${
+      className={`rounded-2xl border transition-all duration-200 overflow-hidden relative backdrop-blur-[2px] shadow-xs ${
         isPlayable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
       } ${
         isCalling
-          ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-sm ring-1 ring-amber-500/30'
+          ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'
           : isInProgress
-          ? 'border-emerald-500/50 bg-emerald-500/[0.04] shadow-sm'
+          ? 'border-emerald-500/50 bg-emerald-500/[0.04] shadow-emerald-500/5'
           : isCompleted
-          ? 'border-border/80 bg-card/25'
+          ? 'border-border/60 bg-card/15'
           : isBye
-          ? 'border-border/40 bg-muted/20 opacity-80'
+          ? 'border-border/40 bg-muted/10 opacity-70'
           : isCancelled
-          ? 'border-border/40 bg-muted/10 opacity-60'
-          : 'border-border/60 bg-card/25'
+          ? 'border-border/40 bg-muted/5 opacity-50'
+          : 'border-border/40 bg-card/10'
       }`}
     >
       {/* Top Match Tag / Board Indicator */}
-      <div className="px-3.5 py-1.5 border-b border-border/40 bg-muted/20 flex items-center justify-between text-[11px]">
+      <div className="px-3.5 py-2 border-b border-border/40 bg-muted/5 flex items-center justify-between text-[11px]">
         <span className="font-semibold text-muted-foreground">
           {tBracket('match', { order: match.match_order })}
         </span>
         {match.group_number ? (
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-[10px] text-muted-foreground font-mono">
             {tBracket('groupNumber', { number: match.group_number })}
           </span>
         ) : null}
 
         <div className="flex items-center gap-1.5">
           {board && (
-            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${
+            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold font-mono ${
               isCalling
                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
                 : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
@@ -79,8 +79,8 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
                 : isCompleted
                 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
                 : isBye
-                ? 'bg-muted text-muted-foreground border-border/40'
-                : 'bg-muted/50 text-muted-foreground border-border/40'
+                ? 'bg-muted/40 text-muted-foreground border-border/40'
+                : 'bg-muted/30 text-muted-foreground border-border/40'
             }`}
           >
             {isCalling
@@ -98,14 +98,14 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
         </div>
       </div>
 
-      {/* Players Block */}
-      <div className="p-3 flex flex-col gap-2">
+      {/* Players Block - Divided Rows */}
+      <div className="divide-y divide-border/40">
         {/* Player 1 Row */}
         <div
-          className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors ${
+          className={`flex items-center justify-between px-3.5 py-2 text-xs transition-colors ${
             p1IsWinner
-              ? 'bg-primary/10 border border-primary/20 font-bold'
-              : 'bg-muted/30 border border-border/30'
+              ? 'bg-primary/10 text-primary font-bold'
+              : 'text-foreground hover:bg-card/20'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -131,10 +131,10 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
 
         {/* Player 2 Row */}
         <div
-          className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors ${
+          className={`flex items-center justify-between px-3.5 py-2 text-xs transition-colors ${
             p2IsWinner
-              ? 'bg-primary/10 border border-primary/20 font-bold'
-              : 'bg-muted/30 border border-border/30'
+              ? 'bg-primary/10 text-primary font-bold'
+              : 'text-foreground hover:bg-card/20'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -168,7 +168,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
       </div>
 
       {referee && (
-        <div className="px-3 py-1 bg-muted/20 border-t border-border/20 text-[10px] text-muted-foreground flex items-center justify-between">
+        <div className="px-3.5 py-1.5 bg-muted/5 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
           <span className="flex items-center gap-1.5 truncate font-medium">
             <Scale className="size-3 text-emerald-400 shrink-0" />
             <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
@@ -179,7 +179,7 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
 
       {/* Interactive Settle Hint on Hover */}
       {isPlayable && (
-        <div className="px-3 py-1 bg-muted/10 border-t border-border/20 text-[10px] text-muted-foreground/80 flex items-center justify-between">
+        <div className="px-3.5 py-1.5 bg-muted/5 border-t border-border/40 text-[10px] text-muted-foreground/80 flex items-center justify-between">
           <span>{tBracket('manageMatch')}</span>
           <ChevronRight className="w-3 h-3" />
         </div>

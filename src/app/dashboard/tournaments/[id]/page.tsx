@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { TournamentQRCodeCard } from '@/features/sharing/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
 import { ManualPlayerManager } from '@/features/roster-manager/ManualPlayerManager';
@@ -175,145 +174,170 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Config, Boards & Players Lobby (7 cols) */}
             <div className="lg:col-span-7 flex flex-col gap-8">
-              {/* Tournament Parameters Card */}
-              <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
-                <CardHeader className="p-6 pb-4">
-                  <CardTitle className="text-base font-bold flex items-center gap-2">
-                    <Target className="w-4 h-4 text-primary" />
+              {/* Tournament Parameters - Divided Card */}
+              <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col">
+                <div className="p-5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
+                  <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                    <Target className="size-4 text-primary" />
                     <span>{t('overview')}</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 pt-0 flex flex-col gap-6">
-                  <div className={`grid grid-cols-1 sm:grid-cols-2 ${tournament.password ? 'xl:grid-cols-3' : 'xl:grid-cols-4'} gap-3`}>
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
-                        <Target className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">{t('gameModeLabel')}</span>
-                      </span>
-                      <span className="font-bold text-sm leading-snug">
-                        {getModeLabel(tournament.game_mode)}
-                      </span>
-                    </div>
+                  </h2>
+                </div>
 
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
-                        <Layers className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">{t('bracketTypeLabel')}</span>
-                      </span>
-                      <span className="font-bold text-sm leading-snug">
-                        {getBracketLabel(tournament.bracket_type)}
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
-                        <Flame className="size-3.5 text-amber-500 shrink-0" />
-                        <span className="truncate">{t('matchLength')}</span>
-                      </span>
-                      <span className="font-bold text-sm leading-snug">
-                        {t('firstToLegs', { count: tournament.legs_to_win })}
-                      </span>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-muted/20 border border-border/40 flex flex-col justify-between gap-1.5 min-h-[76px]">
-                      <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1.5 min-w-0">
-                        {tournament.is_private ? (
-                          <Lock className="size-3.5 text-amber-400 shrink-0" />
-                        ) : (
-                          <Globe className="size-3.5 text-emerald-400 shrink-0" />
-                        )}
-                        <span className="truncate">{t('visibilityLabel')}</span>
-                      </span>
-                      <span className="font-bold text-sm leading-snug">
-                        {tournament.is_private ? t('visibilityPrivate') : t('visibilityPublic')}
-                      </span>
-                    </div>
-
-                    {tournament.password && (
-                      <TournamentPasswordTile
-                        password={tournament.password}
-                        label={t('tournamentPassword')}
-                        copyLabel={t('copyPassword')}
-                        copiedLabel={t('passwordCopied')}
-                        className="sm:col-span-2 xl:col-span-2"
-                      />
-                    )}
+                {/* Primary Parameters: Unified Divided Strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 border-b border-border/40">
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
+                      <Target className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{t('gameModeLabel')}</span>
+                    </span>
+                    <span className="font-bold text-sm text-foreground">
+                      {getModeLabel(tournament.game_mode)}
+                    </span>
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('phases.title')}</h3>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {configuredPhases.map((phase, index) => (
-                        <div key={`${phase.name}-${index}`} className="rounded-xl border border-border/50 bg-background/50 p-3">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="truncate text-sm font-semibold">{phase.name}</span>
-                            <span className="shrink-0 text-[10px] font-semibold text-primary">
-                              {t(`brackets.${phase.format}`)}
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                            <span>{getModeLabel(phase.gameMode || tournament.game_mode)}</span>
-                            <span>{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
-                            {phase.format === 'groups' ? (
-                              <span>{t('phases.groupsSummary', {
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
+                      <Layers className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{t('bracketTypeLabel')}</span>
+                    </span>
+                    <span className="font-bold text-sm text-foreground">
+                      {getBracketLabel(tournament.bracket_type)}
+                    </span>
+                  </div>
+
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
+                      <Flame className="size-3.5 text-amber-500 shrink-0" />
+                      <span className="truncate">{t('matchLength')}</span>
+                    </span>
+                    <span className="font-bold text-sm text-foreground font-mono">
+                      {t('firstToLegs', { count: tournament.legs_to_win })}
+                    </span>
+                  </div>
+
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
+                      {tournament.is_private ? (
+                        <Lock className="size-3.5 text-amber-400 shrink-0" />
+                      ) : (
+                        <Globe className="size-3.5 text-emerald-400 shrink-0" />
+                      )}
+                      <span className="truncate">{t('visibilityLabel')}</span>
+                    </span>
+                    <span className="font-bold text-sm text-foreground">
+                      {tournament.is_private ? t('visibilityPrivate') : t('visibilityPublic')}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Password Row (if set) */}
+                {tournament.password && (
+                  <div className="px-5 py-3 border-b border-border/40 bg-amber-500/[0.04]">
+                    <TournamentPasswordTile
+                      password={tournament.password}
+                      label={t('tournamentPassword')}
+                      copyLabel={t('copyPassword')}
+                      copiedLabel={t('passwordCopied')}
+                      className="border-0 bg-transparent p-0 min-h-0"
+                    />
+                  </div>
+                )}
+
+                {/* Tournament Phases */}
+                <div className="divide-y divide-border/40 border-b border-border/40">
+                  <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <span>{t('phases.title')}</span>
+                    <span className="font-mono text-[11px]">{configuredPhases.length}</span>
+                  </div>
+                  {configuredPhases.map((phase, index) => (
+                    <div
+                      key={`${phase.name}-${index}`}
+                      className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-card/20 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-xs font-bold text-muted-foreground/60 shrink-0">
+                          #{index + 1}
+                        </span>
+                        <span className="truncate text-sm font-bold text-foreground">{phase.name}</span>
+                        <span className="shrink-0 text-xs font-semibold text-primary font-mono">
+                          • {t(`brackets.${phase.format}`)}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0">
+                        <span>{getModeLabel(phase.gameMode || tournament.game_mode)}</span>
+                        <span>•</span>
+                        <span className="font-mono">{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
+                        {phase.format === 'groups' ? (
+                          <>
+                            <span>•</span>
+                            <span>
+                              {t('phases.groupsSummary', {
                                 groups: phase.groupCount,
                                 qualifiers: phase.qualifiersPerGroup,
-                              })}</span>
-                            ) : phase.format === 'round_robin' ? (
-                              <span>{t('phases.groupsSummary', {
+                              })}
+                            </span>
+                          </>
+                        ) : phase.format === 'round_robin' ? (
+                          <>
+                            <span>•</span>
+                            <span>
+                              {t('phases.groupsSummary', {
                                 groups: 1,
                                 qualifiers: phase.qualifiersPerGroup,
-                              })}</span>
-                            ) : null}
-                          </div>
-                        </div>
-                      ))}
+                              })}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
+                  ))}
+                </div>
 
+                {/* Bracket Simulation */}
+                <div className="p-5">
                   <BracketPreview playerCount={tournament.max_players} />
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
-              {/* Venue Physical Boards */}
-              <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
-                <CardHeader className="p-6 pb-4 flex flex-row items-center justify-between">
+              {/* Venue Physical Boards - Divided Card */}
+              <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs">
+                <div className="p-5 border-b border-border/40 bg-muted/5 flex items-center justify-between gap-4">
                   <div>
-                    <CardTitle className="text-base font-bold">
-                      {t('boardsListTitle', { count: boardsList.length })}
-                    </CardTitle>
-                    <CardDescription className="text-xs mt-0.5">
+                    <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+                      <Layers className="size-4 text-emerald-400" />
+                      <span>{t('boardsListTitle', { count: boardsList.length })}</span>
+                    </h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       {t('boardsListSubtitle')}
-                    </CardDescription>
+                    </p>
                   </div>
-                  <Badge variant="outline" className="font-mono text-xs rounded-lg border-border/70">
+                  <Badge variant="outline" className="font-mono text-xs rounded-md border-border/40 bg-muted/30 text-muted-foreground">
                     {t('boardsActiveBadge', { count: boardsList.length })}
                   </Badge>
-                </CardHeader>
-                <CardContent className="p-6 pt-0">
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    {boardsList.map((board) => (
-                      <div
-                        key={board.id}
-                        className="p-3 rounded-2xl border border-border/60 bg-muted/20 flex flex-col items-center text-center gap-1.5 hover:border-border/90 transition-colors"
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y divide-border/40">
+                  {boardsList.map((board) => (
+                    <div
+                      key={board.id}
+                      className="p-4 flex flex-col items-center text-center gap-2 hover:bg-card/20 transition-colors"
+                    >
+                      <span className="font-mono font-black text-sm text-primary">
+                        #{board.board_number}
+                      </span>
+                      <span className="text-xs font-semibold text-foreground">
+                        {t('boardNumber', { number: board.board_number })}
+                      </span>
+                      <StatusBadge
+                        tone={board.status === 'active' ? 'positive' : 'neutral'}
+                        className="px-2 py-0.5 text-[10px] uppercase font-mono"
                       >
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-black text-xs text-primary">
-                          #{board.board_number}
-                        </div>
-                        <span className="text-xs font-semibold">
-                          {t('boardNumber', { number: board.board_number })}
-                        </span>
-                        <StatusBadge
-                          tone={board.status === 'active' ? 'positive' : 'neutral'}
-                          className="px-2 py-0.5 text-[10px] uppercase"
-                        >
-                          {getBoardStatusLabel(board.status)}
-                        </StatusBadge>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                        {getBoardStatusLabel(board.status)}
+                      </StatusBadge>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               {/* Players Waiting Lobby & Manual Management */}
               <ManualPlayerManager

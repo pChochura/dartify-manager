@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { CheckCircle2, Loader2, Search, UserCheck, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { BulkAddDialog } from './BulkAddDialog';
@@ -36,15 +35,15 @@ export function ManualPlayerManager({
   const hasUnconfirmed = roster.rosterStats.registered > 0;
 
   return (
-    <Card className="border border-border/70 bg-card/25 backdrop-blur-[2px] rounded-3xl shadow-sm">
-      <CardHeader className="p-6 pb-4">
+    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs">
+      <div className="p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <CardTitle className="text-base font-bold flex items-center gap-2">
+            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <Users className="w-5 h-5 text-emerald-400" />
               <span>{t('waitingLobby')}</span>
-            </CardTitle>
-            <CardDescription className="text-xs mt-0.5">{t('waitingLobbySubtitle')}</CardDescription>
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">{t('waitingLobbySubtitle')}</p>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -196,9 +195,9 @@ export function ManualPlayerManager({
             </div>
           </div>
         )}
-      </CardHeader>
+      </div>
 
-      <CardContent className="p-6 pt-0">
+      <div className="p-0">
         <PlayerRosterList
           t={t}
           players={roster.players}
@@ -213,7 +212,7 @@ export function ManualPlayerManager({
           onMarkAbsent={roster.markAbsent}
           onSelectPlayer={roster.setEditingPlayer}
         />
-      </CardContent>
+      </div>
 
       {/* Player details & custom registration fields dialog */}
       <PlayerDetailsDialog
@@ -226,6 +225,6 @@ export function ManualPlayerManager({
         error={roster.detailsError}
         onSave={roster.updatePlayerDetails}
       />
-    </Card>
+    </div>
   );
 }
