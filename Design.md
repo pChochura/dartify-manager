@@ -52,7 +52,7 @@ These surfaces share one visual system, but not one identical layout. Keep the p
 
 ### Theme and color
 
-Dartify is a **dark-first** interface. The app root currently applies the `.dark` theme, while both light and dark semantic values are defined in `src/app/globals.css`. Use the semantic Tailwind classes backed by those variables (`bg-background`, `text-foreground`, `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-destructive`) rather than copying raw values into components.
+Dartify is a **dark-first** interface with full light-theme support via `next-themes` and semantic CSS variables. Both light and dark semantic values are defined in `src/app/globals.css`, and users can toggle themes seamlessly across all surfaces using the `ThemeToggle` control. Use the semantic Tailwind classes backed by those variables (`bg-background`, `text-foreground`, `bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-destructive`) rather than copying raw values into components.
 
 The current dark theme establishes these core roles:
 

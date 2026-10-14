@@ -2,6 +2,7 @@
 
 import { Clock, Lock, Target } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { Translator } from './model';
@@ -57,6 +58,7 @@ export function IdleStationScreen({
             <span className="hidden sm:inline">{t('lockPanel')}</span>
           </Button>
 
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
       </header>

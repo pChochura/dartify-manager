@@ -12,7 +12,11 @@
     "language": "Język",
     "english": "English",
     "polish": "Polski",
-    "moreActions": "Więcej opcji"
+    "moreActions": "Więcej opcji",
+    "theme": "Motyw",
+    "themeLight": "Przełącz na jasny motyw",
+    "themeDark": "Przełącz na ciemny motyw",
+    "themeSystem": "Motyw systemowy"
   },
   "Nav": {
     "organizerConsole": "Panel Organizatora",

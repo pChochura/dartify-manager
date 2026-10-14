@@ -14,6 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import type { TVViewMode } from './useTvPresentation';
 import type { Translator } from './model';
@@ -238,6 +239,7 @@ export function TVHeader({
               </Button>
             </TooltipGuide>
 
+            <ThemeToggle />
             <LanguageSwitcher />
           </>
         )}

@@ -12,7 +12,11 @@
     "language": "Language",
     "english": "English",
     "polish": "Polski",
-    "moreActions": "More actions"
+    "moreActions": "More actions",
+    "theme": "Theme",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
+    "themeSystem": "System theme"
   },
   "Nav": {
     "organizerConsole": "Organizer Console",

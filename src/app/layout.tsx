@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getLocale } from "next-intl/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppBackgroundAtmosphere } from "@/components/AppBackgroundAtmosphere";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -37,7 +38,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1E2225",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f3f6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#1E2225" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -51,15 +55,22 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className={cn("dark", geistSans.variable, geistMono.variable)}>
+    <html lang={locale} suppressHydrationWarning className={cn(geistSans.variable, geistMono.variable)}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/30 selection:text-white relative">
-        {/* Full-app architectural background atmosphere & precision floating elements */}
-        <AppBackgroundAtmosphere />
-        <NextIntlClientProvider messages={messages} locale={locale}>
-          <TooltipProvider delayDuration={150}>
-            {children}
-          </TooltipProvider>
-        </NextIntlClientProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {/* Full-app architectural background atmosphere & precision floating elements */}
+          <AppBackgroundAtmosphere />
+          <NextIntlClientProvider messages={messages} locale={locale}>
+            <TooltipProvider delayDuration={150}>
+              {children}
+            </TooltipProvider>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

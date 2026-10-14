@@ -2,6 +2,7 @@
 
 import { AlertCircle, AlertTriangle, Delete, Loader2, Target } from 'lucide-react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import type { Translator } from './model';
 import type { BoardRow, TournamentRow } from '@/types/rows';
@@ -47,7 +48,10 @@ export function PinLockScreen({
           </span>
         </div>
 
-        <LanguageSwitcher />
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
       </header>
 
       {/* Center Translucent Glass Card */}

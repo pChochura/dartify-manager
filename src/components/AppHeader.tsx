@@ -19,6 +19,7 @@ import {
 import { signOutAction } from '@/app/auth/actions';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -210,12 +211,11 @@ export function AppHeader({
             {/* Custom page-specific actions/children (all standardized to h-9) */}
             {children ? <div className="flex items-center gap-2">{children}</div> : null}
 
-            {/* Language Switcher (Desktop) (Height = h-9) */}
-            {!hideLanguageSwitcher && (
-              <div className="hidden md:inline-flex">
-                <LanguageSwitcher />
-              </div>
-            )}
+            {/* Theme & Language Switchers (Desktop) (Height = h-9) */}
+            <div className="hidden md:inline-flex items-center gap-1.5">
+              <ThemeToggle />
+              {!hideLanguageSwitcher && <LanguageSwitcher />}
+            </div>
 
             {/* Mobile Menu Button (Height = h-9 w-9) */}
             <Button
@@ -333,11 +333,19 @@ export function AppHeader({
             )}
 
             {/* Footer Utilities Divider */}
-            <div className="border-t border-border/40 pt-3 flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-muted-foreground">
-                {tCommon('language')}
-              </span>
-              <LanguageSwitcher />
+            <div className="border-t border-border/40 pt-3 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {tCommon('theme')}
+                </span>
+                <ThemeToggle />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {tCommon('language')}
+                </span>
+                <LanguageSwitcher />
+              </div>
             </div>
           </div>
         </div>

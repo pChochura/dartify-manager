@@ -116,11 +116,12 @@ export function AppBackgroundAtmosphere() {
         }
 
         // Color & Opacity: calm minimalist base, subtle crimson pull
+        const isDark = document.documentElement.classList.contains("dark");
         if (factor > 0.25) {
           const alpha = (0.12 + factor * 0.35).toFixed(3);
           ctx.strokeStyle = `rgba(239, 63, 54, ${alpha})`;
         } else {
-          ctx.strokeStyle = "rgba(215, 225, 235, 0.09)";
+          ctx.strokeStyle = isDark ? "rgba(215, 225, 235, 0.09)" : "rgba(30, 41, 59, 0.07)";
         }
 
         // Render "+" sign
@@ -159,6 +160,14 @@ export function AppBackgroundAtmosphere() {
       startLoop();
     }
 
+    const themeObserver = new MutationObserver(() => {
+      startLoop();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave, { passive: true });
     window.addEventListener("resize", resize, { passive: true });
@@ -166,6 +175,7 @@ export function AppBackgroundAtmosphere() {
     resize();
 
     return () => {
+      themeObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("resize", resize);
@@ -179,8 +189,8 @@ export function AppBackgroundAtmosphere() {
       aria-hidden="true"
     >
       {/* Subtle ambient lighting */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_-10%,rgba(239,63,54,0.10),transparent)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_35%_at_100%_30%,rgba(56,189,248,0.03),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_-10%,rgba(239,63,54,0.06),transparent)] dark:bg-[radial-gradient(ellipse_80%_45%_at_50%_-10%,rgba(239,63,54,0.10),transparent)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_35%_at_100%_30%,rgba(56,189,248,0.02),transparent)] dark:bg-[radial-gradient(ellipse_60%_35%_at_100%_30%,rgba(56,189,248,0.03),transparent)]" />
 
       {/* Interactive magnetic "+" crosshair matrix */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />

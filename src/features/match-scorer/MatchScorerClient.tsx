@@ -11,6 +11,7 @@ import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
 import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
@@ -284,6 +285,7 @@ export function MatchScorerClient({
             </Button>
           </TooltipGuide>
 
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
       </header>
