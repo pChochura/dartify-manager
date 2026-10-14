@@ -325,26 +325,59 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y divide-border/40">
-                  {boardsList.map((board) => (
-                    <div
-                      key={board.id}
-                      className="p-4 flex flex-col items-center text-center gap-2 hover:bg-card/20 transition-colors"
-                    >
-                      <span className="font-mono font-black text-sm text-primary">
-                        #{board.board_number}
-                      </span>
-                      <span className="text-xs font-semibold text-foreground">
-                        {t('boardNumber', { number: board.board_number })}
-                      </span>
-                      <StatusBadge
-                        tone={board.status === 'active' ? 'positive' : 'neutral'}
-                        className="px-2 py-0.5 text-[10px] uppercase font-mono"
+                <div className="grid grid-cols-2 sm:grid-cols-4">
+                  {boardsList.map((board, index) => {
+                    const total = boardsList.length;
+
+                    // Mobile: 2 columns
+                    const totalRowsMobile = Math.ceil(total / 2);
+                    const rowMobile = Math.floor(index / 2);
+                    const isLastRowMobile = rowMobile === totalRowsMobile - 1;
+                    const hasNextInRowMobile = index % 2 === 0 && index < total - 1;
+
+                    // Desktop (sm): 4 columns
+                    const totalRowsDesktop = Math.ceil(total / 4);
+                    const rowDesktop = Math.floor(index / 4);
+                    const isLastRowDesktop = rowDesktop === totalRowsDesktop - 1;
+                    const hasNextInRowDesktop =
+                      index % 4 !== 3 && index < total - 1 && Math.floor((index + 1) / 4) === rowDesktop;
+
+                    const bottomBorderClass = isLastRowMobile
+                      ? isLastRowDesktop
+                        ? 'border-b-0'
+                        : 'border-b-0 sm:border-b sm:border-border/40'
+                      : isLastRowDesktop
+                      ? 'border-b border-border/40 sm:border-b-0'
+                      : 'border-b border-border/40';
+
+                    const rightBorderClass = hasNextInRowMobile
+                      ? hasNextInRowDesktop
+                        ? 'border-r border-border/40'
+                        : 'border-r border-border/40 sm:border-r-0'
+                      : hasNextInRowDesktop
+                      ? 'border-r-0 sm:border-r sm:border-border/40'
+                      : 'border-r-0';
+
+                    return (
+                      <div
+                        key={board.id}
+                        className={`p-4 flex flex-col items-center text-center gap-2 hover:bg-card/20 transition-colors ${bottomBorderClass} ${rightBorderClass}`}
                       >
-                        {getBoardStatusLabel(board.status)}
-                      </StatusBadge>
-                    </div>
-                  ))}
+                        <span className="font-mono font-black text-sm text-primary">
+                          #{board.board_number}
+                        </span>
+                        <span className="text-xs font-semibold text-foreground">
+                          {t('boardNumber', { number: board.board_number })}
+                        </span>
+                        <StatusBadge
+                          tone={board.status === 'active' ? 'positive' : 'neutral'}
+                          className="px-2 py-0.5 text-[10px] uppercase font-mono"
+                        >
+                          {getBoardStatusLabel(board.status)}
+                        </StatusBadge>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
