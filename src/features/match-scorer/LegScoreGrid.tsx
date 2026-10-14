@@ -119,10 +119,10 @@ export function LegScoreGrid({
                 key={legNum}
                 type="button"
                 onClick={() => onSelectLeg(legNum)}
-                className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-all shrink-0 ${
+                className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-all shrink-0 border ${
                   isSelected
-                    ? 'bg-primary/20 text-primary border border-primary/30 shadow-2xs'
-                    : 'bg-muted/10 text-muted-foreground/60 hover:text-foreground hover:bg-muted/25 border border-transparent'
+                    ? 'bg-card text-foreground border-border/50 shadow-2xs'
+                    : 'border-transparent text-muted-foreground/60 hover:text-foreground hover:bg-muted/25'
                 }`}
               >
                 {t('leg', { current: legNum })}

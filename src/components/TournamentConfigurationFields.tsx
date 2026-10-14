@@ -125,10 +125,10 @@ export function TournamentConfigurationFields({
                       key={preset}
                       type="button"
                       onClick={() => setGameMode(String(preset))}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-mono transition-all enabled:active:scale-[0.96] ${
+                      className={`rounded-lg px-2.5 py-1 text-xs font-mono transition-all border enabled:active:scale-[0.96] ${
                         gameMode === String(preset)
-                          ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                          : 'bg-muted/40 hover:bg-muted/70 text-foreground border border-border/40'
+                          ? 'bg-card text-foreground font-bold shadow-xs border-border/50'
+                          : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                       }`}
                     >
                       {preset}

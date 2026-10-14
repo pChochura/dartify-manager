@@ -136,10 +136,10 @@ export function ManualPlayerManager({
               <button
                 type="button"
                 onClick={() => roster.setStatusFilter('all')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border enabled:active:scale-[0.96] ${
                   roster.statusFilter === 'all'
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'bg-muted/40 text-muted-foreground hover:bg-muted/70'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/50'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
                 {t('rosterFilter.all') || 'Wszyscy'} ({roster.rosterStats.total})
@@ -148,10 +148,10 @@ export function ManualPlayerManager({
               <button
                 type="button"
                 onClick={() => roster.setStatusFilter('confirmed')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border enabled:active:scale-[0.96] ${
                   roster.statusFilter === 'confirmed'
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                    : 'bg-muted/40 text-muted-foreground hover:bg-muted/70'
+                    ? 'bg-card text-emerald-400 font-semibold shadow-xs border-emerald-500/30'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
                 {t('rosterFilter.confirmed') || 'Potwierdzeni'} ({roster.rosterStats.confirmed})
@@ -160,10 +160,10 @@ export function ManualPlayerManager({
               <button
                 type="button"
                 onClick={() => roster.setStatusFilter('registered')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border enabled:active:scale-[0.96] ${
                   roster.statusFilter === 'registered'
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                    : 'bg-muted/40 text-muted-foreground hover:bg-muted/70'
+                    ? 'bg-card text-amber-400 font-semibold shadow-xs border-amber-500/30'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
                 {t('rosterFilter.registered') || 'Oczekujący'} ({roster.rosterStats.registered})
@@ -173,10 +173,10 @@ export function ManualPlayerManager({
                 <button
                   type="button"
                   onClick={() => roster.setStatusFilter('absent')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`h-8 px-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border enabled:active:scale-[0.96] ${
                     roster.statusFilter === 'absent'
-                      ? 'bg-destructive/20 text-destructive border border-destructive/30'
-                      : 'bg-muted/40 text-muted-foreground hover:bg-muted/70'
+                      ? 'bg-card text-destructive font-semibold shadow-xs border-destructive/30'
+                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                   }`}
                 >
                   {t('rosterFilter.absent') || 'Nieobecni'} ({roster.rosterStats.absent})
