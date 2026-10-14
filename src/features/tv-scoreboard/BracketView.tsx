@@ -133,41 +133,43 @@ export function BracketView({ model }: { model: TvViewModel }) {
                           </div>
                         </div>
 
-                        {/* Player rows use the same inset treatment as the organizer bracket. */}
-                        {[
-                          { player: p1, name: p1Name, score: match.player1_legs_won, winner: isP1Winner },
-                          { player: p2, name: p2Name, score: match.player2_legs_won, winner: isP2Winner },
-                        ].map((entry, playerIndex) => (
-                          <div
-                            key={playerIndex}
-                            className={`flex min-w-0 items-center justify-between gap-1.5 rounded-lg border px-2 py-1 transition-colors ${
-                              entry.winner
-                                ? 'border-primary/30 bg-primary/10 font-bold text-foreground'
-                                : isBye && playerIndex === 1
-                                ? 'border-border/30 bg-muted/10 italic text-muted-foreground/60'
-                                : 'border-border/40 bg-muted/15 text-foreground/90'
-                            } ${playerIndex === 1 ? 'mt-1' : ''}`}
-                          >
-                            <div className="flex min-w-0 items-center gap-1.5">
-                              {entry.player?.seed_number ? (
-                                <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
-                                  #{entry.player.seed_number}
+                        {/* Player rows use clean divided rows */}
+                        <div className="flex flex-col divide-y divide-border/30 rounded-lg overflow-hidden border border-border/30">
+                          {[
+                            { player: p1, name: p1Name, score: match.player1_legs_won, winner: isP1Winner },
+                            { player: p2, name: p2Name, score: match.player2_legs_won, winner: isP2Winner },
+                          ].map((entry, playerIndex) => (
+                            <div
+                              key={playerIndex}
+                              className={`flex min-w-0 items-center justify-between gap-1.5 px-2 py-1 transition-colors ${
+                                entry.winner
+                                  ? 'bg-primary/15 font-bold text-foreground'
+                                  : isBye && playerIndex === 1
+                                  ? 'bg-muted/10 italic text-muted-foreground/60'
+                                  : 'bg-muted/10 text-foreground/90'
+                              }`}
+                            >
+                              <div className="flex min-w-0 items-center gap-1.5">
+                                {entry.player?.seed_number ? (
+                                  <span className="shrink-0 font-mono text-[9px] text-muted-foreground">
+                                    #{entry.player.seed_number}
+                                  </span>
+                                ) : null}
+                                <span className={`min-w-0 truncate ${bracketNameFontSize}`} title={entry.name}>
+                                  {entry.name}
                                 </span>
-                              ) : null}
-                              <span className={`min-w-0 truncate ${bracketNameFontSize}`} title={entry.name}>
-                                {entry.name}
-                              </span>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1 font-mono">
+                                {hasStarted ? (
+                                  <span className={`${bracketScoreFontSize} ${entry.winner ? 'text-primary font-bold' : 'text-foreground/90'}`}>
+                                    {entry.score ?? 0}
+                                  </span>
+                                ) : null}
+                                {entry.winner ? <Trophy className="size-3 text-primary" /> : null}
+                              </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1 font-mono">
-                              {hasStarted ? (
-                                <span className={`${bracketScoreFontSize} ${entry.winner ? 'text-primary' : 'text-foreground/90'}`}>
-                                  {entry.score ?? 0}
-                                </span>
-                              ) : null}
-                              {entry.winner ? <Trophy className="size-3 text-primary" /> : null}
-                            </div>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
                     );
                   })}

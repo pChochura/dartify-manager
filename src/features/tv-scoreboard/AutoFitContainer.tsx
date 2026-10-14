@@ -16,35 +16,56 @@ export function AutoFitContainer({
   const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let isAdjusting = false;
+
     const handleResize = () => {
+      if (isAdjusting) return;
       const container = containerRef.current;
       const content = contentRef.current;
       if (!container || !content) return;
 
-      // Temporarily remove transform to measure actual unscaled dimensions
-      content.style.transform = 'none';
-      content.style.width = '100%';
-
-      const availableW = container.clientWidth;
-      const availableH = container.clientHeight;
-      const contentW = content.scrollWidth;
-      const contentH = content.scrollHeight;
-
-      if (availableW > 60 && availableH > 60 && (contentH > availableH || contentW > availableW)) {
-        const scaleW = availableW / contentW;
-        const scaleH = availableH / contentH;
-        // Scale to fit both dimensions
-        const fitScale = Math.min(1, scaleW, scaleH);
-        const clampedScale = Math.max(minimumScale, fitScale);
-
-        content.style.transform = `scale(${clampedScale})`;
-        content.style.transformOrigin = 'top center';
-        if (clampedScale < 1) {
-          content.style.width = `${100 / clampedScale}%`;
-        }
-      } else {
+      isAdjusting = true;
+      try {
+        // Temporarily reset transform to measure unscaled dimensions
         content.style.transform = 'none';
         content.style.width = '100%';
+        content.style.marginBottom = '0px';
+
+        const availableW = container.clientWidth;
+        const availableH = container.clientHeight;
+        const contentW = content.scrollWidth;
+        const contentH = content.scrollHeight;
+
+        if (availableW > 60 && availableH > 60 && (contentH > availableH || contentW > availableW)) {
+          const scaleW = availableW / contentW;
+          const scaleH = availableH / contentH;
+          // Scale to fit both dimensions
+          const fitScale = Math.min(1, scaleW, scaleH);
+          const clampedScale = Math.max(minimumScale, fitScale);
+
+          content.style.transform = `scale(${clampedScale})`;
+          content.style.transformOrigin = 'top center';
+          if (clampedScale < 1) {
+            content.style.width = `${100 / clampedScale}%`;
+            // Compensate height difference caused by CSS transform
+            const heightDiff = contentH * (1 - clampedScale);
+            content.style.marginBottom = `-${heightDiff}px`;
+          }
+
+          // If the scaled content fits within available height (with 2px rounding tolerance), lock overflow
+          const scaledH = contentH * clampedScale;
+          const fitsInView = scaledH <= availableH + 2;
+          container.style.overflowY = fitsInView ? 'hidden' : 'auto';
+        } else {
+          content.style.transform = 'none';
+          content.style.width = '100%';
+          content.style.marginBottom = '0px';
+          container.style.overflowY = 'hidden';
+        }
+      } finally {
+        requestAnimationFrame(() => {
+          isAdjusting = false;
+        });
       }
     };
 
@@ -63,7 +84,7 @@ export function AutoFitContainer({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden stylized-scrollbar flex flex-col items-center ${className}`}
+      className={`w-full h-full flex-1 min-h-0 overflow-y-hidden overflow-x-hidden stylized-scrollbar flex flex-col items-center ${className}`}
     >
       <div
         ref={contentRef}

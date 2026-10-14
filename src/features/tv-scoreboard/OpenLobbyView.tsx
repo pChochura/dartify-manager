@@ -27,17 +27,24 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
             </p>
           </div>
 
-          {/* Tournament Specs Summary */}
-          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground p-4 rounded-2xl bg-card/25 border border-border/70 backdrop-blur-[2px] shadow-sm">
-            <span className="font-bold text-foreground">{tournament.game_mode} Double Out</span>
-            <span className="text-muted-foreground/40 font-bold">•</span>
-            <span className="font-bold text-foreground font-mono">{t('firstToLegs', { count: tournament.legs_to_win })}</span>
-            <span className="text-muted-foreground/40 font-bold">•</span>
-            <span className="font-bold text-foreground font-mono">{t('boardsCount', { count: boards.length })}</span>
+          {/* Tournament Specs Summary - Divided Strip */}
+          <div className="grid grid-cols-3 rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] divide-x divide-border/40 overflow-hidden text-center py-2.5 shadow-xs">
+            <div className="px-3">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Format</span>
+              <span className="font-bold text-foreground text-xs sm:text-sm">{tournament.game_mode} Double Out</span>
+            </div>
+            <div className="px-3">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">{t('legs')}</span>
+              <span className="font-bold text-foreground font-mono text-xs sm:text-sm">{t('firstToLegs', { count: tournament.legs_to_win })}</span>
+            </div>
+            <div className="px-3">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">{t('boardsTitle')}</span>
+              <span className="font-bold text-foreground font-mono text-xs sm:text-sm">{t('boardsCount', { count: boards.length })}</span>
+            </div>
           </div>
 
-          {/* Registered Players List */}
-          <div className="flex flex-col gap-3">
+          {/* Registered Players List - Unified Divided Grid */}
+          <div className="flex flex-col gap-2.5">
             <span className="text-sm font-extrabold text-foreground">
               {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
             </span>
@@ -47,25 +54,27 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
                 {t('noPlayersYet')}
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[300px] overflow-hidden">
-                {players.slice(0, 15).map((player, idx) => (
-                  <div
-                    key={player.id}
-                    className="p-2.5 rounded-xl bg-card/25 border border-border/60 backdrop-blur-[2px] flex items-center gap-2.5 shadow-sm"
-                  >
-                    <div className="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
-                      #{idx + 1}
+              <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] overflow-hidden max-h-[300px] shadow-xs">
+                <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-border/40">
+                  {players.slice(0, 15).map((player, idx) => (
+                    <div
+                      key={player.id}
+                      className="p-2.5 flex items-center gap-2.5 hover:bg-card/20 transition-colors"
+                    >
+                      <span className="font-mono font-bold text-xs text-emerald-400 shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <span className="font-bold text-sm truncate text-foreground">
+                        {player.nickname}
+                      </span>
                     </div>
-                    <span className="font-extrabold text-sm truncate text-foreground">
-                      {player.nickname}
-                    </span>
-                  </div>
-                ))}
-                {players.length > 15 && (
-                  <div className="p-2.5 rounded-xl bg-card/15 border border-dashed border-border/60 flex items-center justify-center text-xs text-muted-foreground font-mono font-bold">
-                    +{players.length - 15}
-                  </div>
-                )}
+                  ))}
+                  {players.length > 15 && (
+                    <div className="p-2.5 flex items-center justify-center text-xs text-muted-foreground font-mono font-bold bg-muted/10">
+                      +{players.length - 15}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

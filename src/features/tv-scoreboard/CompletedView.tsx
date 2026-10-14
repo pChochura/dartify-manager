@@ -29,14 +29,14 @@ export function CompletedView({ model }: { model: TvViewModel }) {
         </div>
 
         {finalMatch && (
-          <div className="p-5 sm:p-6 rounded-3xl bg-card/25 border border-border/70 backdrop-blur-[2px] flex items-center gap-6 sm:gap-8 text-xl sm:text-2xl font-black font-mono shadow-xl">
-            <span className="text-foreground text-lg sm:text-xl">
+          <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono shadow-xl overflow-hidden max-w-xl w-full">
+            <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-right truncate">
               {playerMap.get(finalMatch.player1_id || '')?.nickname || 'P1'}
             </span>
-            <span className="px-4 py-1.5 bg-amber-500/15 text-amber-400 rounded-2xl border border-amber-500/30 text-2xl sm:text-3xl font-black">
+            <span className="px-6 py-3.5 bg-amber-500/10 text-amber-400 font-black text-2xl sm:text-3xl shrink-0">
               {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
             </span>
-            <span className="text-foreground text-lg sm:text-xl">
+            <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-left truncate">
               {playerMap.get(finalMatch.player2_id || '')?.nickname || 'P2'}
             </span>
           </div>

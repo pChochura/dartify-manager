@@ -80,31 +80,44 @@ export function SplitView({ model }: { model: TvViewModel }) {
                 {t('noUpcoming')}
               </div>
             ) : (
-              <div className="flex flex-col gap-2.5">
-                {queuedMatches.slice(0, 3).map((qMatch, idx) => {
+              <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] divide-y divide-border/40 overflow-hidden shadow-xs">
+                {queuedMatches.slice(0, 4).map((qMatch, idx) => {
                   const qP1 = qMatch.player1_id ? playerMap.get(qMatch.player1_id) : null;
                   const qP2 = qMatch.player2_id ? playerMap.get(qMatch.player2_id) : null;
 
                   return (
                     <div
                       key={qMatch.id}
-                      className="p-3 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex flex-col gap-2 shadow-xs hover:border-border/80 transition-all shrink-0"
+                      className="p-3 flex flex-col gap-1.5 hover:bg-card/25 transition-colors shrink-0"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400">
-                          {getRoundTitle(qMatch.round, qMatch.phase_index ?? 0)}
-                        </span>
-                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                          {idx === 0 ? 'On Deck' : `#${idx + 1} In Queue`}
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-[10px] font-mono font-bold text-muted-foreground/80 shrink-0">
+                            {t('match', { order: qMatch.match_order })}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/40">•</span>
+                          <span className="text-xs font-extrabold uppercase tracking-wider text-sky-400 truncate">
+                            {getRoundTitle(qMatch.round, qMatch.phase_index ?? 0)}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md shrink-0 ${
+                            idx === 0
+                              ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              : 'bg-muted/30 text-muted-foreground border border-border/40'
+                          }`}
+                        >
+                          {idx === 0 ? 'On Deck' : `#${idx + 1}`}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-black text-foreground">
+                      <div className="flex items-center justify-between gap-3 text-sm sm:text-base font-bold text-foreground">
                         <span className="truncate flex-1 text-right" title={qP1?.nickname}>
                           {qP1?.nickname || '—'}
                         </span>
-                        <span className="text-xs font-black text-amber-400 uppercase px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 shrink-0">
-                          VS
+                        <span className="text-[10px] font-mono font-bold text-amber-400/90 uppercase px-1.5 shrink-0">
+                          vs
                         </span>
                         <span className="truncate flex-1 text-left" title={qP2?.nickname}>
                           {qP2?.nickname || '—'}

@@ -37,16 +37,16 @@ export function TVBoardCard({
 
   return (
     <div
-      className={`rounded-2xl border transition-all flex flex-col justify-between shadow-xs select-none backdrop-blur-[2px] ${
+      className={`rounded-2xl border transition-all flex flex-col justify-between shadow-xs select-none backdrop-blur-[2px] overflow-hidden ${
         isCalling
           ? 'bg-card/35 border-amber-500/50 ring-1 ring-amber-500/20 shadow-amber-950/20'
           : isActive
           ? 'bg-card/25 border-border/70 hover:border-border/90'
           : 'bg-card/15 border-border/40'
-      } ${isLarge ? 'p-3.5 sm:p-4' : 'p-3 sm:p-3.5'}`}
+      }`}
     >
-      {/* Board Card Header - Clean, unified, non-wrapping layout */}
-      <div className="flex items-center justify-between pb-2 border-b border-border/40 gap-2 shrink-0">
+      {/* Board Card Header */}
+      <div className="flex items-center justify-between px-3.5 py-2 sm:py-2.5 border-b border-border/40 bg-muted/5 gap-2 shrink-0">
         {/* Unified Board Badge with live pulsing dot */}
         <div className="flex items-center gap-2 shrink-0">
           <span
@@ -91,19 +91,17 @@ export function TVBoardCard({
         ) : null}
       </div>
 
-      {/* Card Content */}
+      {/* Card Content - Clean Divided Rows */}
       {isActive && match ? (
-        <div className="flex flex-col gap-1.5 my-2">
+        <div className="flex flex-col flex-1 divide-y divide-border/40">
           {/* Player 1 Row */}
           <div
-            className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 border transition-all ${
-              isP1Leading
-                ? 'bg-card/50 border-border/80 shadow-xs'
-                : 'bg-muted/15 border-border/40'
+            className={`flex items-center justify-between px-3.5 py-2 sm:py-2.5 transition-colors ${
+              isP1Leading ? 'bg-emerald-500/[0.08]' : ''
             }`}
           >
             <span
-              className={`font-bold text-foreground truncate max-w-[78%] ${
+              className={`font-bold text-foreground truncate max-w-[80%] ${
                 isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
               }`}
               title={p1?.nickname}
@@ -111,27 +109,23 @@ export function TVBoardCard({
               {p1?.nickname || '—'}
             </span>
 
-            <div className="w-9 h-8 sm:w-10 sm:h-9 rounded-lg bg-background/60 border border-border/50 flex items-center justify-center shrink-0">
-              <span
-                className={`font-mono font-black ${
-                  isP1Leading ? 'text-emerald-400' : 'text-foreground'
-                } ${isLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}
-              >
-                {p1Legs}
-              </span>
-            </div>
+            <span
+              className={`font-mono tabular-nums font-black text-right shrink-0 pl-3 ${
+                isP1Leading ? 'text-emerald-400' : 'text-foreground'
+              } ${isLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'}`}
+            >
+              {p1Legs}
+            </span>
           </div>
 
           {/* Player 2 Row */}
           <div
-            className={`flex items-center justify-between rounded-xl px-2.5 py-1.5 border transition-all ${
-              isP2Leading
-                ? 'bg-card/50 border-border/80 shadow-xs'
-                : 'bg-muted/15 border-border/40'
+            className={`flex items-center justify-between px-3.5 py-2 sm:py-2.5 transition-colors ${
+              isP2Leading ? 'bg-emerald-500/[0.08]' : ''
             }`}
           >
             <span
-              className={`font-bold text-foreground truncate max-w-[78%] ${
+              className={`font-bold text-foreground truncate max-w-[80%] ${
                 isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
               }`}
               title={p2?.nickname}
@@ -139,19 +133,17 @@ export function TVBoardCard({
               {p2?.nickname || '—'}
             </span>
 
-            <div className="w-9 h-8 sm:w-10 sm:h-9 rounded-lg bg-background/60 border border-border/50 flex items-center justify-center shrink-0">
-              <span
-                className={`font-mono font-black ${
-                  isP2Leading ? 'text-emerald-400' : 'text-foreground'
-                } ${isLarge ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`}
-              >
-                {p2Legs}
-              </span>
-            </div>
+            <span
+              className={`font-mono tabular-nums font-black text-right shrink-0 pl-3 ${
+                isP2Leading ? 'text-emerald-400' : 'text-foreground'
+              } ${isLarge ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl'}`}
+            >
+              {p2Legs}
+            </span>
           </div>
 
           {referee && (
-            <div className="flex items-center justify-between pt-1.5 px-1 border-t border-border/40 text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between px-3.5 py-1.5 bg-muted/5 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5 font-medium truncate">
                 <Scale className="size-3 text-emerald-400 shrink-0" />
                 <span className="text-muted-foreground/60 font-semibold">{t('refereeShort')}:</span>
@@ -162,7 +154,7 @@ export function TVBoardCard({
         </div>
       ) : (
         /* Idle Board Placeholder */
-        <div className="flex items-center justify-center text-center gap-2 py-3.5 text-muted-foreground/50">
+        <div className="flex items-center justify-center text-center gap-2 py-6 text-muted-foreground/50">
           <Target className="size-4 text-muted-foreground/40 shrink-0" />
           <span className="font-semibold text-xs text-muted-foreground/60">
             {t('boardWaiting')}
