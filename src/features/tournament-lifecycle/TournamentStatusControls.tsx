@@ -23,6 +23,7 @@ import {
   DialogContent,
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
+import { formatTournamentError } from '@/features/tournament-lifecycle/formatTournamentError';
 import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
 import { applyChange } from '@/domain/tournament/live-state';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
@@ -52,6 +53,7 @@ export function TournamentStatusControls({
     actionError, isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds,
     isResetting, showResetDialog, setShowResetDialog, isDeleting, showDeleteDialog, setShowDeleteDialog,
   } = lifecycle;
+  const formattedActionError = formatTournamentError(actionError, (key) => t(key));
   const handleStart = lifecycle.start;
   const handleReset = lifecycle.reset;
   const handleDelete = lifecycle.remove;
@@ -111,10 +113,10 @@ export function TournamentStatusControls({
     <>
       <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
         {/* Action Error Notice if any */}
-        {actionError && (
+        {formattedActionError && (
           <div className="w-full text-xs text-destructive flex items-center gap-1.5 py-1">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>{actionError}</span>
+            <span>{formattedActionError}</span>
           </div>
         )}
 
@@ -282,8 +284,7 @@ export function TournamentStatusControls({
                     <CheckCircle2 className="size-3.5 text-emerald-400" />
                   )}
                   <span>
-                    {t('startDialog.confirmAllAndStartBtn', { count: unconfirmedCount }) ||
-                      `Potwierdź wszystkich (${unconfirmedCount}) i wystartuj`}
+                    {t('startDialog.confirmAllAndStartBtn', { count: unconfirmedCount })}
                   </span>
                 </Button>
               </div>
@@ -293,8 +294,7 @@ export function TournamentStatusControls({
               <div className="p-3 rounded-xl border border-destructive/30 bg-destructive/10 text-xs text-destructive flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>
-                  {t('startDialog.minConfirmedNotice') ||
-                    'Wymagane co najmniej 2 potwierdzonych graczy, aby wygenerować drabinkę i rozpocząć turniej.'}
+                  {t('startDialog.minConfirmedNotice')}
                 </span>
               </div>
             )}
@@ -318,10 +318,10 @@ export function TournamentStatusControls({
             </label>
           </div>
 
-          {actionError && (
+          {formattedActionError && (
             <div className="px-5 py-2.5 bg-destructive/10 text-destructive text-xs flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0" />
-              <span>{actionError}</span>
+              <span>{formattedActionError}</span>
             </div>
           )}
 
@@ -395,10 +395,10 @@ export function TournamentStatusControls({
               {t('cancelStartedDesc')}
             </p>
 
-            {actionError && (
+            {formattedActionError && (
               <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
-                <span>{actionError}</span>
+                <span>{formattedActionError}</span>
               </div>
             )}
           </div>
@@ -468,6 +468,13 @@ export function TournamentStatusControls({
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {t('deleteDesc', { name: tournamentName })}
             </p>
+
+            {formattedActionError && (
+              <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>{formattedActionError}</span>
+              </div>
+            )}
           </div>
 
           <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">

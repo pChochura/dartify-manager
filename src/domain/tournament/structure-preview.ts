@@ -45,10 +45,17 @@ export interface PacingMetrics {
   estimatedMinutes: number;
 }
 
+export interface StructureWarning {
+  code: 'tooManyGroups' | 'minEliminationPlayers';
+  phaseIndex: number;
+  params: Record<string, string | number>;
+  message: string;
+}
+
 export interface StructurePreview {
   stages: StagePreview[];
   pacing: PacingMetrics;
-  warnings: string[];
+  warnings: StructureWarning[];
 }
 
 export interface StructurePreviewInput {
@@ -85,7 +92,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
     tournamentHasGroupReferees = true,
   } = input;
 
-  const warnings: string[] = [];
+  const warnings: StructureWarning[] = [];
   const stages: StagePreview[] = [];
   let currentIncomingPlayers = Math.max(2, playerCount);
 
@@ -104,7 +111,16 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
       const qualifiersPerGroup = Math.max(1, phase.qualifiersPerGroup);
 
       if (groupCount > Math.floor(currentIncomingPlayers / 2)) {
-        warnings.push(`Faza ${phaseIndex + 1}: Za dużo grup (${groupCount}) dla ${currentIncomingPlayers} graczy. Każda grupa musi mieć min. 2 graczy.`);
+        warnings.push({
+          code: 'tooManyGroups',
+          phaseIndex,
+          params: {
+            phase: phaseIndex + 1,
+            groups: groupCount,
+            players: currentIncomingPlayers,
+          },
+          message: `Phase ${phaseIndex + 1}: Too many groups (${groupCount}) for ${currentIncomingPlayers} players. Each group must have at least 2 players.`,
+        });
       }
 
       // Distribute incoming players across groups
@@ -139,7 +155,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
 
       stages.push({
         phaseIndex,
-        name: phase.name || (format === 'round_robin' ? 'Każdy z każdym' : 'Faza grupowa'),
+        name: phase.name || (format === 'round_robin' ? 'Round Robin' : 'Group Stage'),
         format,
         gameMode,
         legsToWin,
@@ -154,7 +170,14 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
     } else {
       // Elimination phases
       if (currentIncomingPlayers < 2) {
-        warnings.push(`Faza ${phaseIndex + 1}: Wymaganych jest co najmniej 2 graczy do drabinki pucharowej.`);
+        warnings.push({
+          code: 'minEliminationPlayers',
+          phaseIndex,
+          params: {
+            phase: phaseIndex + 1,
+          },
+          message: `Phase ${phaseIndex + 1}: At least 2 players required for an elimination bracket.`,
+        });
       }
 
       const dimensions = currentIncomingPlayers >= 2

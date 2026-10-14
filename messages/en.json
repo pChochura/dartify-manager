@@ -255,7 +255,8 @@
         "groups": "Group Stage"
       },
       "warnings": {
-        "tooManyGroups": "Phase {phase}: Too many groups ({groups}) for {players} players. Each group must have at least 2 players."
+        "tooManyGroups": "Phase {phase}: Too many groups ({groups}) for {players} players. Each group must have at least 2 players.",
+        "minEliminationPlayers": "Phase {phase}: At least 2 players required for an elimination bracket."
       }
     },
     "phases": {
@@ -631,6 +632,22 @@
       "unconfirmedWarningDesc": "{count} players have not confirmed attendance yet. Only confirmed players ({confirmed}) will be seeded into the bracket.",
       "minConfirmedNotice": "At least 2 confirmed players are required to generate the bracket and start the tournament.",
       "starting": "Generating bracket..."
+    },
+    "errors": {
+      "eachGroupNeedsTwoPlayers": "Each group needs at least two registered players.",
+      "groupQualifiersExceedPlayers": "Each group must contain at least as many players as the number of qualifiers.",
+      "minEliminationQualifiers": "At least two players must qualify for an elimination phase.",
+      "minDoubleEliminationQualifiers": "At least two players must qualify for double elimination.",
+      "unableToSeedBracket": "Unable to seed an elimination bracket.",
+      "invalidDoubleEliminationStructure": "Invalid double-elimination bracket structure.",
+      "minConfirmedPlayers": "At least 2 confirmed players are required to start the tournament. Please confirm attendance before starting.",
+      "tournamentNotFound": "Tournament not found or unauthorized.",
+      "alreadyStartedOrCompleted": "Tournament has already been started or completed.",
+      "failedToLoadPlayers": "Failed to load tournament players.",
+      "failedToPreparePhase": "Failed to prepare tournament phase.",
+      "failedToStart": "Failed to start tournament.",
+      "failedToReset": "Failed to reset tournament.",
+      "failedToDelete": "Failed to delete tournament."
     },
     "manageMatchModal": {
       "title": "Manage Match",

@@ -255,7 +255,8 @@
         "groups": "Faza grupowa"
       },
       "warnings": {
-        "tooManyGroups": "Faza {phase}: Za dużo grup ({groups}) dla {players} graczy. Każda grupa musi mieć min. 2 graczy."
+        "tooManyGroups": "Faza {phase}: Za dużo grup ({groups}) dla {players} graczy. Każda grupa musi mieć min. 2 graczy.",
+        "minEliminationPlayers": "Faza {phase}: Wymaganych jest co najmniej 2 graczy do drabinki pucharowej."
       }
     },
     "phases": {
@@ -631,6 +632,22 @@
       "unconfirmedWarningDesc": "{count} graczy oczekuje na potwierdzenie obecności. Tylko potwierdzeni zawodnicy ({confirmed}) zostaną uwzględnieni w losowaniu.",
       "minConfirmedNotice": "Wymagane co najmniej 2 potwierdzonych graczy, aby wygenerować drabinkę i rozpocząć turniej.",
       "starting": "Generowanie drabinki..."
+    },
+    "errors": {
+      "eachGroupNeedsTwoPlayers": "Każda grupa musi liczyć co najmniej dwóch zarejestrowanych graczy.",
+      "groupQualifiersExceedPlayers": "Każda grupa musi zawierać co najmniej tylu graczy, ilu wynosi liczba awansujących.",
+      "minEliminationQualifiers": "Co najmniej dwóch graczy musi zakwalifikować się do fazy pucharowej.",
+      "minDoubleEliminationQualifiers": "Co najmniej dwóch graczy musi zakwalifikować się do drabinki podwójnej eliminacji.",
+      "unableToSeedBracket": "Nie udało się rozstawić drabinki pucharowej.",
+      "invalidDoubleEliminationStructure": "Nieprawidłowa struktura drabinki podwójnej eliminacji.",
+      "minConfirmedPlayers": "Wymaganych jest co najmniej 2 potwierdzonych graczy, aby rozpocząć turniej. Potwierdź obecność przed startem.",
+      "tournamentNotFound": "Turniej nie został znaleziony lub brak uprawnień.",
+      "alreadyStartedOrCompleted": "Turniej został już rozpoczęty lub zakończony.",
+      "failedToLoadPlayers": "Nie udało się załadować listy graczy turnieju.",
+      "failedToPreparePhase": "Nie udało się przygotować fazy turnieju.",
+      "failedToStart": "Nie udało się rozpocząć turnieju.",
+      "failedToReset": "Nie udało się zresetować turnieju.",
+      "failedToDelete": "Nie udało się usunąć turnieju."
     },
     "manageMatchModal": {
       "title": "Zarządzanie meczem",

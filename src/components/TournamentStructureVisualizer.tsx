@@ -173,12 +173,17 @@ export function TournamentStructureVisualizer({
       {/* Warnings Banner if any */}
       {warnings.length > 0 && (
         <div className="flex flex-col gap-1.5 border-y border-amber-500/30 bg-amber-500/10 py-2.5 px-3 text-xs text-amber-500 dark:text-amber-400">
-          {warnings.map((warning, idx) => (
-            <div key={idx} className="flex items-start gap-2">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <span>{warning}</span>
-            </div>
-          ))}
+          {warnings.map((warning, idx) => {
+            const warningText = typeof warning === 'string'
+              ? warning
+              : translate(`visualizer.warnings.${warning.code}`, warning.message, warning.params);
+            return (
+              <div key={idx} className="flex items-start gap-2">
+                <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                <span>{warningText}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
