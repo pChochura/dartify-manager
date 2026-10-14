@@ -61,7 +61,7 @@ export function PlayerHeroCard({ profile, careerStats }: Props) {
       </div>
 
       {/* 3 Most Important Stats - Horizontal Grid Separated by Dividers */}
-      <div className="grid grid-cols-3 divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-3 divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
         {/* Stat 1: Tournaments Won */}
         <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
           <div className="flex items-center gap-2 text-amber-400">
