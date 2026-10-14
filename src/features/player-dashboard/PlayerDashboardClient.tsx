@@ -48,11 +48,11 @@ export function PlayerDashboardClient({ initialData }: Props) {
         {/* Guest Claim Banner (if localStorage has unclaimed entries) */}
         <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />
 
-        {/* Standalone Hero Section with Bottom Divider */}
+        {/* Standalone Hero Section */}
         <PlayerHeroCard profile={profile} careerStats={careerStats} />
 
         {/* Standalone Tab Controls */}
-        <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar -mt-2">
+        <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('tournaments')}

@@ -21,7 +21,7 @@ export function PlayerHeroCard({ profile, careerStats }: Props) {
     : null;
 
   return (
-    <section className="relative flex flex-col gap-6 sm:gap-8 pb-6 sm:pb-8 border-b border-border/40">
+    <section className="relative flex flex-col gap-6 sm:gap-8">
       {/* Subtle ambient brand glow */}
       <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-primary/10 blur-3xl" />
 
