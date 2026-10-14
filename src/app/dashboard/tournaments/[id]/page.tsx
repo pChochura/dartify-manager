@@ -108,7 +108,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
       {/* Main Content */}
       <PageContainer className="gap-8 py-8 md:py-10">
         {/* Header Command Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge

@@ -111,85 +111,95 @@ export function TournamentStatusControls({
 
   return (
     <>
-      <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+      <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
         {/* Action Error Notice if any */}
         {formattedActionError && (
-          <div className="w-full text-xs text-destructive flex items-center gap-1.5 py-1">
+          <div className="text-xs text-destructive flex items-center justify-start sm:justify-end gap-1.5 py-0.5 animate-in fade-in duration-150">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-            <span>{formattedActionError}</span>
+            <span className="text-left sm:text-right">{formattedActionError}</span>
+            <button
+              type="button"
+              onClick={lifecycle.clearActionError}
+              className="text-destructive/70 hover:text-destructive p-0.5 rounded transition-colors ml-0.5"
+              aria-label={tCommon('cancel')}
+            >
+              <X className="size-3" />
+            </button>
           </div>
         )}
 
-        {/* When Status is OPEN: Edit Settings & Start Tournament */}
-        {isOpen && (
-          <>
-            <Button
-              asChild
-              variant="outline"
-              size="default"
-              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
-            >
-              <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
-                <Settings className="w-4 h-4 text-muted-foreground" />
-                <span>{t('editBtn')}</span>
-              </Link>
-            </Button>
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap justify-start sm:justify-end">
+          {/* When Status is OPEN: Edit Settings & Start Tournament */}
+          {isOpen && (
+            <>
+              <Button
+                asChild
+                variant="outline"
+                size="default"
+                className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
+              >
+                <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
+                  <Settings className="w-4 h-4 text-muted-foreground" />
+                  <span>{t('editBtn')}</span>
+                </Link>
+              </Button>
 
+              <Button
+                type="button"
+                size="default"
+                onClick={lifecycle.openStartDialog}
+                disabled={isStarting || !canStart}
+                title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
+                className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
+              >
+                <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                <span>{t('startTournament')}</span>
+              </Button>
+            </>
+          )}
+
+          {/* When Status is IN_PROGRESS: Cancel & Reopen Setup */}
+          {isInProgress && (
             <Button
               type="button"
+              variant="outline"
               size="default"
-              onClick={lifecycle.openStartDialog}
-              disabled={isStarting || !canStart}
-              title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
-              className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
+              onClick={lifecycle.openResetDialog}
+              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
             >
-              <Play className="w-4 h-4 fill-current translate-x-0.5" />
-              <span>{t('startTournament')}</span>
+              <RotateCcw className="w-4 h-4" />
+              <span>{t('cancelStartedTournament')}</span>
             </Button>
-          </>
-        )}
+          )}
 
-        {/* When Status is IN_PROGRESS: Cancel & Reopen Setup */}
-        {isInProgress && (
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            onClick={lifecycle.openResetDialog}
-            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>{t('cancelStartedTournament')}</span>
-          </Button>
-        )}
+          {/* When Status is COMPLETED or CANCELLED: Reopen Setup */}
+          {!isOpen && !isInProgress && (
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              onClick={lifecycle.openResetDialog}
+              className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>{t('reopenSetup')}</span>
+            </Button>
+          )}
 
-        {/* When Status is COMPLETED or CANCELLED: Reopen Setup */}
-        {!isOpen && !isInProgress && (
-          <Button
-            type="button"
-            variant="outline"
-            size="default"
-            onClick={lifecycle.openResetDialog}
-            className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>{t('reopenSetup')}</span>
-          </Button>
-        )}
-
-        {/* Delete Tournament Action */}
-        <TooltipGuide content={t('deleteTournament')}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={lifecycle.openDeleteDialog}
-            aria-label={t('deleteTournament')}
-            className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        </TooltipGuide>
+          {/* Delete Tournament Action */}
+          <TooltipGuide content={t('deleteTournament')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={lifecycle.openDeleteDialog}
+              aria-label={t('deleteTournament')}
+              className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </TooltipGuide>
+        </div>
       </div>
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}

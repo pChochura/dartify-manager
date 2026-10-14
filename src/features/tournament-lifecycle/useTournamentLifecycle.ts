@@ -94,8 +94,12 @@ export function useTournamentLifecycle(tournamentId: string) {
     }
   };
 
+  const clearActionError = () => {
+    setActionError(null);
+  };
+
   return {
-    actionError, openStartDialog, openResetDialog, openDeleteDialog,
+    actionError, clearActionError, openStartDialog, openResetDialog, openDeleteDialog,
     isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds, start,
     isResetting, showResetDialog, setShowResetDialog, reset,
     isDeleting, showDeleteDialog, setShowDeleteDialog, remove,
