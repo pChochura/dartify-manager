@@ -28,8 +28,9 @@ Dartify strictly follows an inward-pointing layered architecture:
 ## 2. Localization & Content (i18n)
 
 - **100% Translation Parity**: Always maintain identical keys in `messages/en.json` and `messages/pl.json`. When adding a key, add both versions immediately.
-- **Zero Hardcoded Strings**: All user-visible text, tooltips, validation messages, and button labels must use `next-intl` (`t('key')`).
-- **Parameter Interpolation**: Always verify placeholder syntax in message strings (e.g. `{name}`, `{number}`) and ensure parameters are passed correctly in the calling component.
+- **Zero Hardcoded Strings**: All user-visible text, tooltips, validation messages, and button labels must use `next-intl` (`t('key')`). Never use `.replace('_', ' ')` or raw English format labels in badges.
+- **Parameter Interpolation**: Always verify placeholder syntax in message strings (e.g. `{name}`, `{number}`, `{round}`) and ensure parameters are passed correctly in the calling component to avoid uninterpolated tokens.
+- **Grammatical Pluralization**: For Polish localization, support natural slavic grammatical inflections (1 item, 2-4 items, 5+ items; e.g. `mecz`/`mecze`/`meczów`, `tarcza`/`tarcze`/`tarcz`) rather than appending a static suffix.
 - **Separation of Tokens**: Keep database/domain tokens (e.g. status keys, game modes) distinct from their localized display labels.
 
 ---
@@ -37,6 +38,12 @@ Dartify strictly follows an inward-pointing layered architecture:
 ## 3. Design System & Styling (Dark-First)
 
 - **Semantic Tokens Only**: Dartify uses dark-first Tailwind semantic tokens (`bg-background`, `text-foreground`, `border-border/40`, `bg-muted/20`, `text-muted-foreground`, `bg-primary`, `text-destructive`). Never use arbitrary one-off hex colors.
+- **Dividers Over Nested Boxes**: Prefer hairline dividers (`divide-x divide-border/40`, `border-y border-border/40`) and clean whitespace over nesting boxes inside boxes.
+- **Unboxed Tabs & Filters**: Tab bars, filter pills, and mode switchers must not sit inside heavy outlined boxes. Use borderless containers (`bg-transparent border-0 p-0 gap-1.5`). Inactive options must be flat/borderless with subtle hover feedback (`border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30`).
+- **Unified Selection Highlighting**: Selected tabs, view switchers, and filter pills must use the elevated card style (`bg-card text-foreground font-semibold shadow-xs border border-border/50 rounded-xl`). Never use solid `bg-primary text-primary-foreground` for selection tabs or filters; reserve solid primary exclusively for primary call-to-action buttons.
+- **Standardized Control Heights**: Top bar interactive controls must share a uniform `h-9` (36px) height (buttons, view switchers, clock badges, fullscreen toggles, language selectors). Secondary form pills and table filters should be `h-8` (32px).
+- **Linear Strips vs. divide-x Wrapping Artifacts**: Never use Tailwind `divide-x` on wrapping grids or flex-wrap containers, as wrapped items will receive an orphaned left border line (`|`). Render linear progressions (such as tournament bracket rounds) as a single continuous horizontal flex strip (`flex items-stretch divide-x ... overflow-x-auto stylized-scrollbar`).
+- **Metric Stacking in Columns**: In stat tiles and pacing strips, avoid horizontal `items-baseline` placements for secondary metadata. Stack secondary labels vertically beneath the centered bold number (`text-[10px] whitespace-nowrap leading-tight`). Use nominative category nouns for stat headers ("Mecze", "Gracze", "Tarcze", "Czas").
 - **Custom Round Checkboxes**: All checkboxes must use the rounded circular style (`rounded-full`) matching the design system, rather than standard square browser checkboxes.
 - **Responsive Layout & Spacing**:
   - Design mobile-first for player join and scoring views.
