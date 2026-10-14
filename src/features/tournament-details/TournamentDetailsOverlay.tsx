@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
+import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
 import type { TournamentRow } from '@/types/rows';
 
 interface TournamentDetailsOverlayProps {
@@ -283,16 +284,33 @@ export function TournamentDetailsOverlay({
                 variant="outline"
                 size="sm"
                 onClick={() => setOpen(false)}
-                className="rounded-xl border-border/40"
+                className="rounded-xl border-border/40 text-xs"
               >
                 {t('close')}
               </Button>
-              <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]">
-                <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                  <span>{t('manageBracket')}</span>
-                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                </Link>
-              </Button>
+              <div className="flex items-center gap-2">
+                <CloneTournamentDialog
+                  tournamentId={tournament.id}
+                  tournamentName={tournament.name}
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="rounded-xl border-border/70 gap-1.5 text-xs font-semibold hover:bg-muted/40"
+                    >
+                      <Copy className="size-3.5 text-muted-foreground" />
+                      <span>{tTourn('cloneBtn')}</span>
+                    </Button>
+                  }
+                />
+                <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs text-xs enabled:active:scale-[0.96]">
+                  <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                    <span>{t('manageBracket')}</span>
+                    <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                  </Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>,

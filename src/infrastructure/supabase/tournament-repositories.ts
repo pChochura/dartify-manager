@@ -7,7 +7,12 @@ import type {
   TournamentRepository,
 } from '@/application/tournament/ports';
 import { err, ok } from '@/lib/result';
-import { parseTournamentPhases, serializeTournamentPhases } from '@/domain/tournament/phases';
+import {
+  parseTournamentPhases,
+  serializeTournamentPhases,
+  createDefaultTournamentPhases,
+  type TournamentPhaseFormat,
+} from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { Db } from './match-mappers';
 import type { Database, Json } from '@/types/database';
@@ -72,13 +77,20 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         .eq('organizer_id', ownerId)
         .single();
       if (!data) return null;
+      const parsedPhases = parseTournamentPhases(data.phases);
+      const phases = parsedPhases.length > 0
+        ? parsedPhases
+        : createDefaultTournamentPhases(
+            (data.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+            data.max_players || 16
+          );
       return {
         name: data.name,
         gameMode: data.game_mode,
         boardsCount: data.boards_count,
         maxPlayers: data.max_players,
         legsToWin: data.legs_to_win,
-        phases: parseTournamentPhases(data.phases),
+        phases,
         isPrivate: data.is_private,
         password: data.password,
         hasGroupReferees: data.has_group_referees ?? true,

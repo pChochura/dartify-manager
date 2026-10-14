@@ -298,5 +298,5 @@ export async function cloneTournamentAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(result.value.id, true);
-  redirect(`/dashboard/tournaments/${result.value.id}`);
+  return { success: true, tournamentId: result.value.id, slug: result.value.slug };
 }

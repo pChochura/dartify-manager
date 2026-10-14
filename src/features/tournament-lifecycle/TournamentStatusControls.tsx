@@ -14,7 +14,9 @@ import {
   CheckCircle2,
   UserCheck,
   X,
+  Copy,
 } from 'lucide-react';
+import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -174,6 +176,26 @@ export function TournamentStatusControls({
             <span>{t('reopenSetup')}</span>
           </Button>
         )}
+
+        {/* Clone Tournament */}
+        <CloneTournamentDialog
+          tournamentId={tournamentId}
+          tournamentName={tournamentName}
+          trigger={
+            <TooltipGuide content={t('cloneBtn')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                aria-label={t('cloneBtn')}
+                className="h-10 sm:h-11 rounded-xl px-3 sm:px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
+              >
+                <Copy className="w-4 h-4 text-muted-foreground" />
+                <span className="hidden sm:inline">{t('cloneBtn')}</span>
+              </Button>
+            </TooltipGuide>
+          }
+        />
 
         {/* Delete Tournament Action */}
         <TooltipGuide content={t('deleteTournament')}>

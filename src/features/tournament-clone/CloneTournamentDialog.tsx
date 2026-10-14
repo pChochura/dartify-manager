@@ -1,18 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Copy, Loader2, Sparkles } from 'lucide-react';
+import { Copy, Loader2, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { cloneTournamentAction } from '@/app/dashboard/tournaments/actions';
@@ -28,6 +25,7 @@ export function CloneTournamentDialog({
   tournamentName,
   trigger,
 }: CloneTournamentDialogProps) {
+  const router = useRouter();
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
 
@@ -57,12 +55,15 @@ export function CloneTournamentDialog({
       if (res?.error) {
         setError(res.error);
         setIsCloning(false);
+      } else if (res?.tournamentId) {
+        setOpen(false);
+        router.push(`/dashboard/tournaments/${res.tournamentId}`);
+      } else {
+        setError('Failed to clone tournament. Please try again.');
+        setIsCloning(false);
       }
     } catch (err: unknown) {
-      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
-        return; // Redirecting to cloned tournament page
-      }
-      setError('Failed to clone tournament. Please try again.');
+      setError(err instanceof Error ? err.message : 'Failed to clone tournament. Please try again.');
       setIsCloning(false);
     }
   };
@@ -84,48 +85,67 @@ export function CloneTournamentDialog({
         )}
       </DialogTrigger>
 
-      <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-        <DialogHeader className="min-w-0">
-          <DialogTitle className="flex items-center gap-2 text-base font-bold text-foreground min-w-0">
-            <Sparkles className="w-5 h-5 text-primary shrink-0" />
-            <span className="truncate">{t('cloneDialog.title')}</span>
-          </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed mt-1 text-muted-foreground">
-            {t('cloneDialog.desc')}
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={handleClone} className="flex flex-col gap-4 py-2">
-          {error && (
-            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
-              {error}
-            </div>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={`clone-name-${tournamentId}`} className="text-xs font-semibold text-foreground">
-              {t('cloneDialog.nameLabel')} <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id={`clone-name-${tournamentId}`}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              maxLength={60}
-              disabled={isCloning}
-              className="h-11 rounded-xl bg-background/60 text-base sm:text-sm"
-              autoFocus
-            />
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
+      >
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+            <Sparkles className="size-5 text-primary shrink-0" />
+            <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+              {t('cloneDialog.title')}
+            </h3>
           </div>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-3 pt-2 border-t border-border/40 flex-col sm:flex-row">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setOpen(false)}
+            aria-label={tCommon('cancel')}
+            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+          >
+            <X className="size-5" />
+          </Button>
+        </div>
+
+        <form onSubmit={handleClone} className="flex flex-col min-h-0">
+          <div className="p-5 flex flex-col gap-4 overflow-y-auto">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
+              {t('cloneDialog.desc')}
+            </p>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+                {error}
+              </div>
+            )}
+
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`clone-name-${tournamentId}`} className="text-xs font-semibold text-foreground">
+                {t('cloneDialog.nameLabel')} <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id={`clone-name-${tournamentId}`}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                maxLength={60}
+                disabled={isCloning}
+                className="h-10 sm:h-11 rounded-xl bg-background/60 text-sm"
+                autoFocus
+              />
+            </div>
+          </div>
+
+          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isCloning}
               onClick={() => setOpen(false)}
-              className="rounded-xl text-xs"
+              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -134,21 +154,21 @@ export function CloneTournamentDialog({
               type="submit"
               size="sm"
               disabled={isCloning || !name.trim()}
-              className="rounded-xl text-xs gap-1.5 font-bold shadow-xs"
+              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isCloning ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                   <span>{t('cloneDialog.submitting')}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
+                  <Copy className="size-3.5" />
                   <span>{t('cloneDialog.submit')}</span>
                 </>
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

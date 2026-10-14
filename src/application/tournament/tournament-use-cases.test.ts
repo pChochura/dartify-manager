@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { err, ok } from '@/lib/result';
 import { createTournamentPhase, serializeTournamentPhases } from '@/domain/tournament/phases';
-import type { TournamentDeps } from './ports';
+import type { NewTournament, TournamentDeps } from './ports';
 import {
   addPlayer,
   cloneTournament,
@@ -26,7 +26,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
     calls.push(entry);
   };
   const players = [...(options.players ?? [])];
-  const createdTournaments: Array<{ name: string; isPrivate?: boolean; password?: string | null }> = [];
+  const createdTournaments: NewTournament[] = [];
 
   const deps: TournamentDeps = {
     tournaments: {
@@ -181,6 +181,28 @@ describe('tournament use-cases', () => {
     expect(result.ok).toBe(false);
     expect(result).toEqual(err('not_found', 'Tournament not found or unauthorized.'));
     expect(calls).toEqual([]);
+  });
+
+  it('clones an existing tournament with empty phases by falling back to defaults', async () => {
+    const { deps, createdTournaments } = createFakes();
+    deps.tournaments.findSettings = async () => ({
+      name: 'Legacy Tournament',
+      gameMode: '501',
+      boardsCount: 2,
+      maxPlayers: 16,
+      legsToWin: 3,
+      phases: [],
+      isPrivate: false,
+      password: null,
+      hasGroupReferees: true,
+      registrationFields: [],
+    });
+
+    const result = await cloneTournament(deps, 'u1', 't1', 'Cloned Legacy');
+    expect(result.ok).toBe(true);
+    expect(createdTournaments[0].name).toBe('Cloned Legacy');
+    expect(createdTournaments[0].phases.length).toBe(1);
+    expect(createdTournaments[0].phases[0].format).toBe('single_elimination');
   });
 
   it('handles player check-in, fee paid, confirm all, and updating details', async () => {

@@ -1,4 +1,4 @@
-import { serializeTournamentPhases } from '@/domain/tournament/phases';
+import { serializeTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { generateTournamentSlug } from '@/lib/slug';
 import { planBoardReassignment } from '@/domain/tournament/board-reassignment';
 import { planAddPlayer, planBulkAddPlayers, parseNicknameList, validateNickname } from '@/domain/tournament/roster';
@@ -51,13 +51,17 @@ export async function cloneTournament(
   if (!source) return err('not_found', NOT_FOUND);
 
   const cloneName = customName?.trim() || `${source.name} (Copy)`;
+  const phases = source.phases && source.phases.length > 0
+    ? source.phases
+    : createDefaultTournamentPhases('single_elimination', source.maxPlayers);
+
   return createTournament(deps, ownerId, {
     name: cloneName,
     gameMode: source.gameMode,
     boardsCount: source.boardsCount,
     maxPlayers: source.maxPlayers,
     legsToWin: source.legsToWin,
-    phasesJson: JSON.stringify(serializeTournamentPhases(source.phases)),
+    phasesJson: JSON.stringify(serializeTournamentPhases(phases)),
     isPrivate: source.isPrivate,
     password: source.password,
     hasGroupReferees: source.hasGroupReferees,
