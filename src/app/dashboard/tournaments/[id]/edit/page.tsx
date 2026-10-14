@@ -48,8 +48,8 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
         isAuthenticated={true}
       />
 
-      {/* Main Content */}
-      <PageContainer>
+      {/* Main Content - Unboxed layout matching tournament creation screen */}
+      <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
         {!isEditable ? (
           <div className="border border-border/50 bg-card/25 backdrop-blur-[2px] rounded-2xl p-8 text-center flex flex-col items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive shadow-xs">
