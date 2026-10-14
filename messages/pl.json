@@ -320,7 +320,7 @@
       "submit": "Klonuj turniej",
       "submitting": "Klonowanie..."
     },
-    "visibilityLabel": "Widoczność turnieju",
+    "visibilityLabel": "Widoczność",
     "visibilityPublic": "Publiczny",
     "visibilityPublicDesc": "Widoczny na liście dołączenia. Każdy z linkiem lub kodem QR może go wyszukać i dołączyć.",
     "visibilityPrivate": "Prywatny",
@@ -345,8 +345,8 @@
       "fullBracket": "Pełna drabinka",
       "byesBadge": "{count} wolnych losów (Byes)",
       "minPlayersNotice": "Wpisz co najmniej 2 graczy, aby zobaczyć podgląd drabinki.",
-      "clean": "Czysta pełna drabinka ({size} graczy). {matches} meczów w I rundzie bez wolnych losów.",
-      "withByes": "Drabinka na {size} pozycji. Najlepszych {byes} rozstawionych graczy otrzyma wolny los ('Bye') bezpośrednio do II rundy. Pozostałych {competing} graczy rozegra {matches} meczów w I rundzie.",
+      "clean": "Czysta pełna drabinka ({size} graczy). {matches} w I rundzie bez wolnych losów.",
+      "withByes": "Drabinka na {size} pozycji. Najlepszych {byes} rozstawionych graczy otrzyma wolny los ('Bye') bezpośrednio do II rundy. Pozostałych {competing} graczy rozegra {matches} w I rundzie.",
       "seedingNotice": "Rozstawienie graczy może ustalić organizator ręcznie lub pozwolić systemowi na automatyczne losowanie przy starcie.",
       "metrics": {
         "players": "Graczy",

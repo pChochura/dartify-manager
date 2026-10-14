@@ -28,6 +28,7 @@ interface Props {
   error: string | null;
   isAdding: boolean;
   onSubmit: () => void;
+  trigger?: React.ReactNode;
 }
 
 /** Paste-a-list dialog with live validation of the entered nicknames. */
@@ -44,21 +45,24 @@ export function BulkAddDialog({
   error,
   isAdding,
   onSubmit,
+  trigger,
 }: Props) {
   const { uniqueNames, hasInternalDuplicates, conflictsWithExisting, exceedsCapacity, willReachLimit } = analysis;
 
   return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogTrigger asChild>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            disabled={isFull}
-            className="rounded-xl gap-2 text-xs sm:text-sm h-9 sm:h-10 px-3.5 border-border/80 hover:bg-muted/50 font-semibold enabled:active:scale-[0.96]"
-          >
-            <ClipboardList className="w-4 h-4 text-primary" />
-            <span>{t('playersManagement.bulkAdd')}</span>
-          </Button>
+          {trigger || (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              disabled={isFull}
+              className="rounded-xl gap-2 text-xs sm:text-sm h-10 sm:h-11 px-3.5 border-border/80 hover:bg-muted/50 font-semibold enabled:active:scale-[0.96]"
+            >
+              <ClipboardList className="w-4 h-4 text-primary" />
+              <span>{t('playersManagement.bulkAdd')}</span>
+            </Button>
+          )}
         </DialogTrigger>
         <DialogContent className="max-w-md w-full overflow-x-hidden min-w-0 box-border">
           <DialogHeader className="min-w-0">

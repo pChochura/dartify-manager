@@ -241,7 +241,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 )}
 
                 {/* Tournament Phases */}
-                <div className="divide-y divide-border/40 border-b border-border/40">
+                <div className="divide-y divide-border/40">
                   <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     <span>{t('phases.title')}</span>
                     <span className="font-mono text-[11px]">{configuredPhases.length}</span>
@@ -249,21 +249,35 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   {configuredPhases.map((phase, index) => (
                     <div
                       key={`${phase.name}-${index}`}
-                      className="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-card/20 transition-colors"
+                      className="px-5 py-3.5 flex flex-col gap-2 hover:bg-card/20 transition-colors"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-mono text-xs font-bold text-muted-foreground/60 shrink-0">
-                          #{index + 1}
-                        </span>
-                        <span className="truncate text-sm font-bold text-foreground">{phase.name}</span>
-                        <span className="shrink-0 text-xs font-semibold text-primary font-mono">
-                          • {t(`brackets.${phase.format}`)}
-                        </span>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono text-xs font-bold text-muted-foreground/60 shrink-0">
+                            #{index + 1}
+                          </span>
+                          <span className="text-sm font-bold text-foreground truncate">
+                            {phase.name}
+                          </span>
+                        </div>
+                        <Badge
+                          variant="outline"
+                          className="font-mono text-[11px] font-semibold shrink-0 border-primary/30 text-primary bg-primary/10"
+                        >
+                          {t(`brackets.${phase.format}`)}
+                        </Badge>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground shrink-0">
-                        <span>{getModeLabel(phase.gameMode || tournament.game_mode)}</span>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Target className="size-3 text-muted-foreground/70 shrink-0" />
+                          <span>{getModeLabel(phase.gameMode || tournament.game_mode)}</span>
+                        </span>
                         <span>•</span>
-                        <span className="font-mono">{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
+                        <span className="inline-flex items-center gap-1.5 font-mono">
+                          <Flame className="size-3 text-amber-500/70 shrink-0" />
+                          <span>{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
+                        </span>
                         {phase.format === 'groups' ? (
                           <>
                             <span>•</span>
@@ -291,9 +305,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 </div>
 
                 {/* Bracket Simulation */}
-                <div className="p-5">
-                  <BracketPreview playerCount={tournament.max_players} />
-                </div>
+                <BracketPreview playerCount={tournament.max_players} />
               </div>
 
               {/* Venue Physical Boards - Divided Card */}

@@ -320,7 +320,7 @@
       "submit": "Clone Tournament",
       "submitting": "Cloning..."
     },
-    "visibilityLabel": "Tournament Visibility",
+    "visibilityLabel": "Visibility",
     "visibilityPublic": "Public",
     "visibilityPublicDesc": "Listed on the public join page. Anyone with the link or QR code can find and enter.",
     "visibilityPrivate": "Private",
@@ -345,8 +345,8 @@
       "fullBracket": "Full Bracket",
       "byesBadge": "{count} Bye(s)",
       "minPlayersNotice": "Enter at least 2 players to simulate bracket structure.",
-      "clean": "Full bracket ({size} players). {matches} matches in Round 1 with 0 Byes.",
-      "withByes": "Expands to {size}-slot bracket. Top {byes} seeded players receive a Bye ('Wolny los') directly to Round 2. Remaining {competing} players will play in {matches} matches of Round 1.",
+      "clean": "Full bracket ({size} players). {matches} in Round 1 with 0 Byes.",
+      "withByes": "Expands to {size}-slot bracket. Top {byes} seeded players receive a Bye ('Wolny los') directly to Round 2. Remaining {competing} players will play in {matches} in Round 1.",
       "seedingNotice": "Seeding positions can be managed by the organizer or drawn automatically at tournament start.",
       "metrics": {
         "players": "Players",

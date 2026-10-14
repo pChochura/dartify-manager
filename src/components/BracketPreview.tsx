@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { Layers, ShieldCheck, Swords, Trophy } from 'lucide-react';
 
 interface BracketPreviewProps {
@@ -9,10 +9,11 @@ interface BracketPreviewProps {
 
 export function BracketPreview({ playerCount }: BracketPreviewProps) {
   const t = useTranslations('Tournament.bracketSimulation');
+  const locale = useLocale();
 
   if (playerCount < 2) {
     return (
-      <div className="p-3.5 rounded-xl bg-muted/30 border border-border/50 text-xs text-muted-foreground">
+      <div className="p-5 text-xs text-muted-foreground border-t border-border/40 bg-muted/5">
         {t('minPlayersNotice')}
       </div>
     );
@@ -26,72 +27,89 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
 
   const isClean = byes === 0;
 
+  const formatMatches = (count: number) => {
+    if (locale === 'pl') {
+      const mod10 = count % 10;
+      const mod100 = count % 100;
+      let form = 'meczów';
+      if (count === 1) form = 'mecz';
+      else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) form = 'mecze';
+      return `${count} ${form}`;
+    }
+    return `${count} ${count === 1 ? 'match' : 'matches'}`;
+  };
+
   return (
-    <div className="p-4 rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] flex flex-col gap-3 shadow-xs">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-          <Layers className="w-3.5 h-3.5 text-primary" />
-          {t('title')}
+    <div className="border-t border-border/40 flex flex-col">
+      {/* Header */}
+      <div className="px-5 py-3.5 bg-muted/5 flex items-center justify-between gap-3 border-b border-border/40">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+          <Layers className="size-4 text-primary" />
+          <span>{t('title')}</span>
         </span>
-        <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-          isClean 
-            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
-            : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
-        }`}>
+        <span
+          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border font-mono ${
+            isClean
+              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+              : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+          }`}
+        >
           {isClean ? t('fullBracket') : t('byesBadge', { count: byes })}
         </span>
       </div>
 
-      <p className="text-xs text-muted-foreground leading-relaxed">
+      {/* Description */}
+      <div className="px-5 py-3.5 text-xs text-muted-foreground leading-relaxed">
         {isClean
-          ? t('clean', { size: bracketSize, matches: matchesInR1 })
+          ? t('clean', { size: bracketSize, matches: formatMatches(matchesInR1) })
           : t('withByes', {
               size: bracketSize,
               byes,
               competing: competingInR1,
-              matches: matchesInR1,
+              matches: formatMatches(matchesInR1),
             })}
-      </p>
+      </div>
 
-      {/* Grid of Metrics - Unified Divided Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden text-center">
-        <div className="p-2.5 flex flex-col items-center justify-center">
-          <span className="text-[10px] uppercase font-semibold text-muted-foreground">
+      {/* Grid of Metrics - Unified Divided Strip without nested boxes */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 border-y border-border/40 bg-muted/[0.04] text-center">
+        <div className="p-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             {t('metrics.players')}
           </span>
-          <span className="font-mono font-bold text-sm text-foreground mt-0.5">{playerCount}</span>
+          <span className="font-mono font-black text-base text-foreground">{playerCount}</span>
         </div>
 
-        <div className="p-2.5 flex flex-col items-center justify-center">
-          <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
-            <Trophy className="w-3 h-3 text-primary" />
-            {t('metrics.gridSize')}
+        <div className="p-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
+            <Trophy className="size-3 text-primary" />
+            <span>{t('metrics.gridSize')}</span>
           </span>
-          <span className="font-mono font-bold text-sm text-foreground mt-0.5">{bracketSize}</span>
+          <span className="font-mono font-black text-base text-foreground">{bracketSize}</span>
         </div>
 
-        <div className="p-2.5 flex flex-col items-center justify-center">
-          <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-amber-500" />
-            {t('metrics.byes')}
+        <div className="p-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
+            <ShieldCheck className="size-3 text-amber-500" />
+            <span>{t('metrics.byes')}</span>
           </span>
-          <span className={`font-mono font-bold text-sm mt-0.5 ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+          <span className={`font-mono font-black text-base ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
             {byes}
           </span>
         </div>
 
-        <div className="p-2.5 flex flex-col items-center justify-center">
-          <span className="text-[10px] uppercase font-semibold text-muted-foreground flex items-center gap-1">
-            <Swords className="w-3 h-3 text-emerald-400" />
-            {t('metrics.r1Matches')}
+        <div className="p-3 flex flex-col items-center justify-center gap-1">
+          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
+            <Swords className="size-3 text-emerald-400" />
+            <span>{t('metrics.r1Matches')}</span>
           </span>
-          <span className="font-mono font-bold text-sm text-foreground mt-0.5">{matchesInR1}</span>
+          <span className="font-mono font-black text-base text-foreground">{matchesInR1}</span>
         </div>
       </div>
 
-      <span className="text-[11px] text-muted-foreground/80 leading-normal italic">
+      {/* Footnote Notice */}
+      <div className="px-5 py-3 text-[11px] text-muted-foreground/80 leading-normal italic bg-muted/[0.02]">
         💡 {t('seedingNotice')}
-      </span>
+      </div>
     </div>
   );
 }

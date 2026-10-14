@@ -46,7 +46,7 @@ export function ManualPlayerManager({
             <p className="text-xs text-muted-foreground mt-0.5">{t('waitingLobbySubtitle')}</p>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Confirmed players counter */}
             <Badge
               variant="outline"
@@ -82,7 +82,7 @@ export function ManualPlayerManager({
                 size="sm"
                 disabled={roster.isConfirmingAll}
                 onClick={roster.confirmAll}
-                className="rounded-xl gap-1.5 text-xs h-9 px-3 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold transition-colors"
+                className="rounded-xl gap-1.5 text-xs h-8 px-3 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold transition-colors"
                 title={t('checkIn.confirmAll') || 'Potwierdź obecność wszystkich oczekujących graczy'}
               >
                 {roster.isConfirmingAll ? (
@@ -95,23 +95,6 @@ export function ManualPlayerManager({
                     `Potwierdź (${roster.rosterStats.registered})`}
                 </span>
               </Button>
-            )}
-
-            {isOpen && (
-              <BulkAddDialog
-                t={t}
-                open={roster.isBulkOpen}
-                onOpenChange={roster.setIsBulkOpen}
-                isFull={roster.isFull}
-                maxPlayers={maxPlayers}
-                remainingSlots={roster.remainingSlots}
-                text={roster.bulkText}
-                onTextChange={roster.setBulkText}
-                analysis={roster.bulkAnalysis}
-                error={roster.bulkError}
-                isAdding={roster.isAddingBulk}
-                onSubmit={roster.addBulk}
-              />
             )}
           </div>
         </div>
@@ -126,12 +109,28 @@ export function ManualPlayerManager({
             isAdding={roster.isAddingSingle}
             error={roster.singleError}
             onSubmit={roster.addSingle}
+            bulkAddButton={
+              <BulkAddDialog
+                t={t}
+                open={roster.isBulkOpen}
+                onOpenChange={roster.setIsBulkOpen}
+                isFull={roster.isFull}
+                maxPlayers={maxPlayers}
+                remainingSlots={roster.remainingSlots}
+                text={roster.bulkText}
+                onTextChange={roster.setBulkText}
+                analysis={roster.bulkAnalysis}
+                error={roster.bulkError}
+                isAdding={roster.isAddingBulk}
+                onSubmit={roster.addBulk}
+              />
+            }
           />
         )}
 
         {/* Filter pills & search */}
         {roster.players.length > 0 && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/40">
             <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
               <button
                 type="button"
