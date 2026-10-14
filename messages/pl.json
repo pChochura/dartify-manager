@@ -170,7 +170,10 @@
     "noActiveTournamentsTitle": "Brak aktywnych turniejów",
     "noActiveTournamentsDesc": "Nie masz obecnie żadnych otwartych ani trwających turniejów.",
     "historyEmptyTitle": "Brak historii turniejów",
-    "historyEmptyDesc": "Zakończone i zarchiwizowane turnieje pojawią się w tym miejscu."
+    "historyEmptyDesc": "Zakończone i zarchiwizowane turnieje pojawią się w tym miejscu.",
+    "publicCheckIn": "Zapisy graczy",
+    "groupReferees": "Sędziowanie wolnych graczy",
+    "created": "Utworzono: {date}"
   },
   "Tournament": {
     "createNewTitle": "Stwórz nowy turniej",

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/listing-views';
 import { redirect } from 'next/navigation';
 import { signOutAction } from '@/app/auth/actions';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -24,12 +24,26 @@ import {
   Lock,
   Globe,
   Copy,
+  Target,
+  LayoutGrid,
+  Radio,
+  Calendar,
+  UserCheck,
+  QrCode,
+  ExternalLink,
+  ArrowRight,
 } from 'lucide-react';
 
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
   const tNav = await getTranslations('Nav');
   const tTourn = await getTranslations('Tournament');
+  const locale = await getLocale();
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -67,79 +81,148 @@ export default async function DashboardPage() {
     (item) => item.status === 'completed' || item.status === 'cancelled'
   );
 
-  const renderTournamentCard = (tournament: typeof allTournaments[number]) => (
-    <TournamentCard
-      key={tournament.id}
-      title={tournament.name}
-      status={
-        <StatusBadge
-          tone={getTournamentStatusTone(tournament.status)}
-          live={tournament.status === 'in_progress'}
-        >
-          {getStatusLabel(tournament.status)}
-        </StatusBadge>
-      }
-      identifier={
-        tournament.is_private ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
-            <Lock className="size-3" />
-            <span>{tTourn('visibilityPrivate')}</span>
-            {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-            <Globe className="size-3" />
-            <span>{tTourn('visibilityPublic')}</span>
-          </span>
-        )
-      }
-      metadata={
-        <>
-          <span className="inline-flex items-center gap-1.5">
-            <Users className="size-3.5" />
-            {t('max')} {tournament.max_players}
-          </span>
-          <span>{getModeLabel(tournament.game_mode)}</span>
-          <span>{tournament.boards_count} {t('boards')}</span>
-        </>
-      }
-      actions={
-        <>
-          <Button asChild size="sm" className="rounded-xl font-semibold shadow-xs">
-            <Link href={`/dashboard/tournaments/${tournament.id}`}>
-              {t('manageBracket')}
-            </Link>
-          </Button>
-          <div className="flex items-center gap-1.5">
-            <CloneTournamentDialog
-              tournamentId={tournament.id}
-              tournamentName={tournament.name}
-              trigger={
-                <TooltipGuide content={tTourn('cloneBtn')}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="size-9 rounded-xl border-border/60 hover:bg-muted/30"
-                    aria-label={tTourn('cloneBtn')}
-                  >
-                    <Copy className="size-4 text-muted-foreground" />
-                  </Button>
-                </TooltipGuide>
-              }
-            />
-            <TooltipGuide content={tTourn('tvView')}>
-              <Button asChild size="icon" variant="outline" className="size-9 rounded-xl border-border/60 hover:bg-muted/30" aria-label={tTourn('tvView')}>
-                <Link href={`/tv/${tournament.id}`} target="_blank">
-                  <Tv className="size-4 text-muted-foreground" />
-                </Link>
-              </Button>
-            </TooltipGuide>
+  const renderTournamentCard = (tournament: typeof allTournaments[number]) => {
+    const createdFormatted = tournament.created_at
+      ? dateFormatter.format(new Date(tournament.created_at))
+      : null;
+
+    return (
+      <TournamentCard
+        key={tournament.id}
+        title={
+          <Link
+            href={`/dashboard/tournaments/${tournament.id}`}
+            className="group/title inline-flex items-baseline gap-1.5 hover:text-primary transition-colors"
+          >
+            <span className="font-bold text-base tracking-tight text-foreground group-hover/title:text-primary transition-colors">
+              {tournament.name}
+            </span>
+          </Link>
+        }
+        status={
+          <StatusBadge
+            tone={getTournamentStatusTone(tournament.status)}
+            live={tournament.status === 'in_progress'}
+          >
+            {getStatusLabel(tournament.status)}
+          </StatusBadge>
+        }
+        identifier={
+          tournament.is_private ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+              <Lock className="size-3 shrink-0" />
+              <span>{tTourn('visibilityPrivate')}</span>
+              {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+              <Globe className="size-3 shrink-0" />
+              <span>{tTourn('visibilityPublic')}</span>
+            </span>
+          )
+        }
+        actions={
+          <>
+            <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]">
+              <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                <span>{t('manageBracket')}</span>
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+              </Link>
+            </Button>
+            <div className="flex items-center gap-1.5">
+              <CloneTournamentDialog
+                tournamentId={tournament.id}
+                tournamentName={tournament.name}
+                trigger={
+                  <TooltipGuide content={tTourn('cloneBtn')}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-8 rounded-xl border-border/40 hover:bg-muted/30 enabled:active:scale-[0.96]"
+                      aria-label={tTourn('cloneBtn')}
+                    >
+                      <Copy className="size-3.5 text-muted-foreground" />
+                    </Button>
+                  </TooltipGuide>
+                }
+              />
+              <TooltipGuide content={tTourn('tvView')}>
+                <Button asChild size="icon" variant="outline" className="size-8 rounded-xl border-border/40 hover:bg-muted/30 enabled:active:scale-[0.96]" aria-label={tTourn('tvView')}>
+                  <Link href={`/tv/${tournament.id}`} target="_blank">
+                    <Tv className="size-3.5 text-muted-foreground" />
+                  </Link>
+                </Button>
+              </TooltipGuide>
+            </div>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {/* 2x2 Specs Grid */}
+          <div className="grid grid-cols-2 rounded-lg border border-border/40 bg-card/20 overflow-hidden font-mono text-xs">
+            <div className="flex items-center gap-2 p-2.5 border-r border-b border-border/40">
+              <Target className="size-3.5 text-primary shrink-0" />
+              <span className="truncate text-foreground font-semibold">
+                {getModeLabel(tournament.game_mode)}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 p-2.5 border-b border-border/40">
+              <Trophy className="size-3.5 text-amber-400 shrink-0" />
+              <span className="truncate text-muted-foreground">
+                {tTourn('firstToLegs', { count: tournament.legs_to_win })}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 p-2.5 border-r border-border/40">
+              <LayoutGrid className="size-3.5 text-emerald-400 shrink-0" />
+              <span className="truncate text-muted-foreground">
+                {tournament.boards_count} {t('boards')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 p-2.5">
+              <Users className="size-3.5 text-sky-400 shrink-0" />
+              <span className="truncate text-muted-foreground">
+                {t('max')} {tournament.max_players}
+              </span>
+            </div>
           </div>
-        </>
-      }
-    />
-  );
+
+          {/* Metadata Info Row: Date + Referees */}
+          {(createdFormatted || tournament.has_group_referees) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground font-mono">
+              {createdFormatted ? (
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="size-3 text-muted-foreground/70 shrink-0" />
+                  <span>{t('created', { date: createdFormatted })}</span>
+                </div>
+              ) : <div />}
+              {tournament.has_group_referees && (
+                <div className="flex items-center gap-1 text-amber-400/90 font-medium">
+                  <UserCheck className="size-3 shrink-0" />
+                  <span>{t('groupReferees')}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Public Check-in Slug Link */}
+          {tournament.public_slug && (
+            <Link
+              href={`/join/${tournament.public_slug}`}
+              target="_blank"
+              className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-border/40 bg-muted/10 hover:bg-muted/25 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors group/slug"
+            >
+              <div className="flex items-center gap-1.5 truncate">
+                <QrCode className="size-3 text-purple-400 shrink-0" />
+                <span className="truncate text-[11px]">/join/{tournament.public_slug}</span>
+              </div>
+              <ExternalLink className="size-3 text-muted-foreground group-hover/slug:text-foreground shrink-0 transition-colors" />
+            </Link>
+          )}
+        </div>
+      </TournamentCard>
+    );
+  };
 
   return (
     <AppFrame>
@@ -179,46 +262,58 @@ export default async function DashboardPage() {
           }
         />
 
-        {/* Quick KPI Metrics Strip */}
+        {/* Quick KPI Metrics Strip - Unified Container with Responsive Dividers */}
         {allTournaments.length > 0 && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="p-4 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] flex flex-col gap-1.5 transition-colors hover:border-border/80">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground">{tTourn('status.in_progress')}</span>
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden">
+            {/* In Progress */}
+            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-b lg:border-b-0 border-border/40 transition-colors hover:bg-card/20">
+              <div className="flex items-center gap-2">
+                <Radio className="size-5 sm:size-6 text-emerald-400 shrink-0 motion-safe:animate-pulse" />
+                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
+                  {allTournaments.filter(item => item.status === 'in_progress').length}
+                </span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-foreground">
-                {allTournaments.filter(item => item.status === 'in_progress').length}
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {tTourn('status.in_progress')}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] flex flex-col gap-1.5 transition-colors hover:border-border/80">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground">{tTourn('status.open')}</span>
-                <span className="size-2 rounded-full bg-sky-500" />
+            {/* Open */}
+            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-b lg:border-b-0 lg:border-r border-border/40 transition-colors hover:bg-card/20">
+              <div className="flex items-center gap-2">
+                <Sparkles className="size-5 sm:size-6 text-sky-400 shrink-0" />
+                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
+                  {allTournaments.filter(item => item.status === 'open').length}
+                </span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-foreground">
-                {allTournaments.filter(item => item.status === 'open').length}
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {tTourn('status.open')}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] flex flex-col gap-1.5 transition-colors hover:border-border/80">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground">{tTourn('status.completed')}</span>
-                <span className="size-2 rounded-full bg-muted-foreground/40" />
+            {/* Completed */}
+            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-border/40 transition-colors hover:bg-card/20">
+              <div className="flex items-center gap-2">
+                <Trophy className="size-5 sm:size-6 text-amber-400 shrink-0" />
+                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
+                  {allTournaments.filter(item => item.status === 'completed').length}
+                </span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-foreground">
-                {allTournaments.filter(item => item.status === 'completed').length}
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {tTourn('status.completed')}
               </span>
             </div>
 
-            <div className="p-4 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] flex flex-col gap-1.5 transition-colors hover:border-border/80">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground">{t('boards')}</span>
-                <span className="size-2 rounded-full bg-amber-500/80" />
+            {/* Boards */}
+            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center transition-colors hover:bg-card/20">
+              <div className="flex items-center gap-2">
+                <LayoutGrid className="size-5 sm:size-6 text-primary shrink-0" />
+                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
+                  {allTournaments.reduce((acc, curr) => acc + (curr.boards_count || 0), 0)}
+                </span>
               </div>
-              <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-foreground">
-                {allTournaments.reduce((acc, curr) => acc + (curr.boards_count || 0), 0)}
+              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {t('boards')}
               </span>
             </div>
           </div>
@@ -246,18 +341,24 @@ export default async function DashboardPage() {
                 <Trophy className="w-5 h-5 text-amber-500" />
                 <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
               </div>
-              <TabsList className="bg-muted/30 border border-border/50 p-1 rounded-2xl h-auto">
-                <TabsTrigger value="active" className="rounded-xl text-xs font-semibold px-3.5 py-1.5 gap-2 data-[state=active]:bg-card/80 data-[state=active]:shadow-xs">
-                  <Sparkles className="size-3.5" />
+              <TabsList className="bg-card/40 border border-border/40 p-1 rounded-xl h-auto gap-1">
+                <TabsTrigger
+                  value="active"
+                  className="group rounded-lg text-xs font-semibold px-3.5 py-2 gap-2 text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold data-[state=active]:shadow-sm data-[state=active]:shadow-primary/20 hover:text-foreground enabled:active:scale-[0.97]"
+                >
+                  <Sparkles className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary-foreground transition-colors" />
                   <span>{t('activeAndUpcoming')}</span>
-                  <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-background/60 text-muted-foreground">
+                  <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground group-data-[state=active]:bg-primary-foreground/20 group-data-[state=active]:text-primary-foreground transition-colors">
                     {activeTournaments.length}
                   </span>
                 </TabsTrigger>
-                <TabsTrigger value="history" className="rounded-xl text-xs font-semibold px-3.5 py-1.5 gap-2 data-[state=active]:bg-card/80 data-[state=active]:shadow-xs">
-                  <History className="size-3.5" />
+                <TabsTrigger
+                  value="history"
+                  className="group rounded-lg text-xs font-semibold px-3.5 py-2 gap-2 text-muted-foreground transition-all data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:font-bold data-[state=active]:shadow-sm data-[state=active]:shadow-primary/20 hover:text-foreground enabled:active:scale-[0.97]"
+                >
+                  <History className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary-foreground transition-colors" />
                   <span>{t('history')}</span>
-                  <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-background/60 text-muted-foreground">
+                  <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md bg-muted/60 text-muted-foreground group-data-[state=active]:bg-primary-foreground/20 group-data-[state=active]:text-primary-foreground transition-colors">
                     {historicalTournaments.length}
                   </span>
                 </TabsTrigger>

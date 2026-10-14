@@ -170,7 +170,10 @@
     "noActiveTournamentsTitle": "No active tournaments",
     "noActiveTournamentsDesc": "You don't have any open or in-progress tournaments right now.",
     "historyEmptyTitle": "No tournament history",
-    "historyEmptyDesc": "Completed and archived tournaments will appear here."
+    "historyEmptyDesc": "Completed and archived tournaments will appear here.",
+    "publicCheckIn": "Public Check-in",
+    "groupReferees": "Idle Player Referees",
+    "created": "Created {date}"
   },
   "Tournament": {
     "createNewTitle": "Create New Tournament",

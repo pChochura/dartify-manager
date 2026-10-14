@@ -21,7 +21,7 @@ export function TournamentCard({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] transition-all duration-150 hover:border-border/80 hover:bg-card/35 select-none",
+        "flex min-w-0 flex-col rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] transition-all duration-150 hover:border-border/70 hover:bg-card/20 select-none",
         className
       )}
     >
@@ -49,13 +49,13 @@ export function TournamentCard({
       </div>
 
       {children ? (
-        <div className="flex flex-col gap-3 px-4 py-2 sm:px-5">
+        <div className="flex flex-col gap-3 px-4 pb-3 sm:px-5 sm:pb-4 pt-1">
           {children}
         </div>
       ) : null}
 
       {actions ? (
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-border/40 px-4 py-3 sm:px-5 sm:py-3.5 bg-muted/5 rounded-b-2xl">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-border/40 px-4 py-3 sm:px-5 sm:py-3.5 bg-muted/5 rounded-b-xl">
           {actions}
         </div>
       ) : null}
