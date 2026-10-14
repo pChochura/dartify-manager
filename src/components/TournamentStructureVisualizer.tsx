@@ -37,6 +37,16 @@ function formatMinutes(minutes: number): string {
   return remaining > 0 ? `~${hours}h ${remaining}m` : `~${hours}h`;
 }
 
+function getPolishPlural(count: number, one: string, few: string, many: string): string {
+  if (count === 1) return one;
+  const rem10 = count % 10;
+  const rem100 = count % 100;
+  if (rem10 >= 2 && rem10 <= 4 && (rem100 < 10 || rem100 >= 20)) {
+    return few;
+  }
+  return many;
+}
+
 export function TournamentStructureVisualizer({
   playerCount,
   boardsCount,
@@ -75,6 +85,34 @@ export function TournamentStructureVisualizer({
     return text;
   };
 
+  const formatMatches = (count: number) => {
+    const isPl = !t || translate('visualizer.matches', 'Mecze') === 'Mecze' || translate('visualizer.matches', 'meczów') === 'meczów';
+    if (isPl) {
+      const form = getPolishPlural(
+        count,
+        translate('visualizer.matchOne', 'mecz'),
+        translate('visualizer.matchFew', 'mecze'),
+        translate('visualizer.matchMany', 'meczów')
+      );
+      return `${count} ${form}`;
+    }
+    const form = count === 1 ? translate('visualizer.matchOne', 'match') : translate('visualizer.matchMany', 'matches');
+    return `${count} ${form}`;
+  };
+
+  const formatRounds = (count: number) => {
+    const isPl = !t || translate('visualizer.matches', 'Mecze') === 'Mecze' || translate('visualizer.matches', 'meczów') === 'meczów';
+    if (isPl) {
+      return getPolishPlural(
+        count,
+        translate('visualizer.roundOne', 'kolejka'),
+        translate('visualizer.roundFew', 'kolejki'),
+        translate('visualizer.roundMany', 'kolejek')
+      );
+    }
+    return count === 1 ? translate('visualizer.roundOne', 'round') : translate('visualizer.roundMany', 'rounds');
+  };
+
   return (
     <div className={cn("flex flex-col gap-5 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-xs", className)}>
       {/* Header */}
@@ -93,40 +131,42 @@ export function TournamentStructureVisualizer({
       </div>
 
       {/* Pacing Quick Metrics - Single Divided Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/40 border-y border-border/40 py-2.5">
-        <div className="flex flex-col items-center justify-center text-center p-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Target className="size-3.5 text-primary" />
-            <span>{translate('visualizer.matches', 'meczów')}</span>
+      <div className="grid grid-cols-4 divide-x divide-border/40 border-y border-border/40 py-2.5">
+        <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
+          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
+            <Target className="size-3.5 text-primary shrink-0" />
+            <span className="truncate">{translate('visualizer.matches', 'Mecze')}</span>
           </div>
-          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">{pacing.totalMatches}</span>
+          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{pacing.totalMatches}</span>
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center p-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Users className="size-3.5 text-blue-400" />
-            <span>{translate('visualizer.players', 'graczy')}</span>
+        <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
+          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
+            <Users className="size-3.5 text-blue-400 shrink-0" />
+            <span className="truncate">{translate('visualizer.players', 'Gracze')}</span>
           </div>
-          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">{playerCount}</span>
+          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{playerCount}</span>
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center p-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Layers className="size-3.5 text-amber-400" />
-            <span>{translate('visualizer.boards', 'tarcz')}</span>
+        <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
+          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
+            <Layers className="size-3.5 text-amber-400 shrink-0" />
+            <span className="truncate">{translate('visualizer.boards', 'Tarcze')}</span>
           </div>
-          <div className="flex items-baseline gap-1 font-mono">
-            <span className="text-base sm:text-lg font-bold tabular-nums text-foreground">{pacing.boardsCount}</span>
-            <span className="text-[11px] text-muted-foreground">({pacing.estimatedRounds} {translate('visualizer.rounds', 'kolejek')})</span>
-          </div>
+          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground leading-tight mt-0.5">
+            {pacing.boardsCount}
+          </span>
+          <span className="text-[10px] text-muted-foreground font-mono leading-tight whitespace-nowrap truncate max-w-full">
+            ({pacing.estimatedRounds} {formatRounds(pacing.estimatedRounds)})
+          </span>
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center p-2">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Clock className="size-3.5 text-emerald-400" />
-            <span>{translate('visualizer.duration', 'czas')}</span>
+        <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
+          <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
+            <Clock className="size-3.5 text-emerald-400 shrink-0" />
+            <span className="truncate">{translate('visualizer.duration', 'Czas')}</span>
           </div>
-          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground">{formatMinutes(pacing.estimatedMinutes)}</span>
+          <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{formatMinutes(pacing.estimatedMinutes)}</span>
         </div>
       </div>
 
@@ -151,13 +191,13 @@ export function TournamentStructureVisualizer({
             <div key={stage.phaseIndex} className="flex flex-col gap-3">
               {/* Stage Header */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/40 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <span className="flex size-5 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary shrink-0">
                     {stageIdx + 1}
                   </span>
-                  <span className="font-bold text-sm text-foreground">{stage.name}</span>
-                  <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground uppercase">
-                    {stage.format.replace('_', ' ')}
+                  <span className="font-bold text-sm text-foreground truncate">{stage.name}</span>
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase whitespace-nowrap shrink-0">
+                    {translate(`visualizer.formats.${stage.format}`, translate(`brackets.${stage.format}`, stage.format.replace('_', ' ')))}
                   </span>
                 </div>
 
@@ -248,26 +288,25 @@ export function TournamentStructureVisualizer({
                     <span>{translate('visualizer.totalRounds', `${stage.bracket.totalRounds} rounds`, { count: stage.bracket.totalRounds })}</span>
                   </div>
 
-                  {/* Divided Rounds Strip */}
-                  <div className={cn(
-                    "grid divide-x divide-border/40 border-y border-border/40 py-2",
-                    sidebar ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
-                  )}>
+                  {/* Divided Rounds Strip - Single seamless horizontal progression */}
+                  <div className="flex items-stretch divide-x divide-border/40 border-y border-border/40 py-2.5 overflow-x-auto stylized-scrollbar">
                     {stage.bracket.rounds.map((round) => (
                       <div
                         key={round.roundNumber}
-                        className="flex flex-col items-center justify-center text-center px-2 py-1 min-w-0"
+                        className="flex-1 min-w-[76px] sm:min-w-[84px] flex flex-col items-center justify-center text-center px-2 py-0.5 shrink-0"
                       >
                         <div className="flex items-center justify-center gap-1 text-xs font-semibold text-foreground truncate max-w-full">
                           {round.roundNumber === stage.bracket?.totalRounds && (
                             <Trophy className="size-3 text-amber-400 shrink-0" />
                           )}
                           <span className="truncate">
-                            {round.roundTitleKey ? translate('bracket.' + round.roundTitleKey, round.roundName) : round.roundName}
+                            {round.roundTitleKey
+                              ? translate('bracket.' + round.roundTitleKey, round.roundName, { round: round.roundNumber })
+                              : round.roundName}
                           </span>
                         </div>
-                        <span className="text-[11px] text-muted-foreground font-mono">
-                          {round.matchesCount} {translate('visualizer.matchesShort', 'matches')}
+                        <span className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                          {formatMatches(round.matchesCount)}
                         </span>
                       </div>
                     ))}

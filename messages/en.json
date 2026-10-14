@@ -227,12 +227,18 @@
     "visualizer": {
       "title": "Tournament Structure Preview",
       "subtitle": "Dynamic calculation of phases, matches, and pacing",
-      "matches": "matches",
+      "matches": "Matches",
       "matchesShort": "matches",
-      "players": "players",
-      "boards": "boards",
+      "matchOne": "match",
+      "matchFew": "matches",
+      "matchMany": "matches",
+      "players": "Players",
+      "boards": "Boards",
       "rounds": "rounds",
-      "duration": "duration",
+      "roundOne": "round",
+      "roundFew": "rounds",
+      "roundMany": "rounds",
+      "duration": "Duration",
       "firstToLegs": "First to {count} legs",
       "groupReferees": "Group stage refereeing",
       "position": "Position #{slot}",
@@ -242,6 +248,12 @@
       "totalRounds": "{count} rounds",
       "advanceToNextStage": "Advance {count} players to next phase",
       "groupLetter": "Group {letter}",
+      "formats": {
+        "single_elimination": "Single Elimination",
+        "double_elimination": "Double Elimination",
+        "round_robin": "Round Robin",
+        "groups": "Group Stage"
+      },
       "warnings": {
         "tooManyGroups": "Phase {phase}: Too many groups ({groups}) for {players} players. Each group must have at least 2 players."
       }

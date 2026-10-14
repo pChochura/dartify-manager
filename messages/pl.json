@@ -227,12 +227,18 @@
     "visualizer": {
       "title": "Podgląd struktury turnieju",
       "subtitle": "Dynamiczna kalkulacja faz, meczów i czasu trwania",
-      "matches": "meczów",
+      "matches": "Mecze",
       "matchesShort": "meczów",
-      "players": "graczy",
-      "boards": "tarcz",
+      "matchOne": "mecz",
+      "matchFew": "mecze",
+      "matchMany": "meczów",
+      "players": "Gracze",
+      "boards": "Tarcze",
       "rounds": "kolejek",
-      "duration": "czas",
+      "roundOne": "kolejka",
+      "roundFew": "kolejki",
+      "roundMany": "kolejek",
+      "duration": "Czas",
       "firstToLegs": "Do {count} wygranych",
       "groupReferees": "Sędziowanie w grupie",
       "position": "Pozycja #{slot}",
@@ -242,6 +248,12 @@
       "totalRounds": "{count} rundy",
       "advanceToNextStage": "Awans {count} graczy do kolejnej fazy",
       "groupLetter": "Grupa {letter}",
+      "formats": {
+        "single_elimination": "Pojedyncza eliminacja",
+        "double_elimination": "Podwójna eliminacja",
+        "round_robin": "Każdy z każdym",
+        "groups": "Faza grupowa"
+      },
       "warnings": {
         "tooManyGroups": "Faza {phase}: Za dużo grup ({groups}) dla {players} graczy. Każda grupa musi mieć min. 2 graczy."
       }
