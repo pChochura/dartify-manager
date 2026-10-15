@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   loadPlayerDashboard,
+  loadPublicPlayerProfile,
   updatePlayerProfile,
   claimPlayerEntry,
 } from './player-use-cases';
@@ -150,6 +151,56 @@ describe('Player Use Cases', () => {
       const res = await claimPlayerEntry(repo, 'user-1', 'player-guest-1');
       expect(res.ok).toBe(true);
       expect(claimFn).toHaveBeenCalledWith('user-1', 'player-guest-1');
+    });
+  });
+
+  describe('loadPublicPlayerProfile', () => {
+    it('returns isOwner=true and unsanitized data when viewing own profile', async () => {
+      const repo = createMockRepo({
+        getPlayerProfile: vi.fn().mockResolvedValue({
+          id: 'user-1',
+          email: 'owner@example.com',
+          fullName: 'Owner Player',
+          nickname: 'Owner',
+          avatarUrl: null,
+          club: 'Steel Club',
+          phone: '+48 111 222 333',
+          createdAt: null,
+        }),
+      });
+
+      const res = await loadPublicPlayerProfile(repo, 'user-1', 'user-1');
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.value.isOwner).toBe(true);
+        expect(res.value.data.profile.email).toBe('owner@example.com');
+        expect(res.value.data.profile.phone).toBe('+48 111 222 333');
+      }
+    });
+
+    it('returns isOwner=false and stripped email/phone when viewing someone else profile or unauthenticated', async () => {
+      const repo = createMockRepo({
+        getPlayerProfile: vi.fn().mockResolvedValue({
+          id: 'user-2',
+          email: 'secret@example.com',
+          fullName: 'Target Player',
+          nickname: 'Target',
+          avatarUrl: null,
+          club: 'Target Club',
+          phone: '+48 999 888 777',
+          createdAt: null,
+        }),
+      });
+
+      const res = await loadPublicPlayerProfile(repo, 'user-2', null);
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.value.isOwner).toBe(false);
+        expect(res.value.data.profile.email).toBe('');
+        expect(res.value.data.profile.phone).toBeNull();
+        expect(res.value.data.profile.nickname).toBe('Target');
+        expect(res.value.data.profile.club).toBe('Target Club');
+      }
     });
   });
 });

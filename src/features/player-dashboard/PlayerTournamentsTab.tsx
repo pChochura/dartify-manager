@@ -9,9 +9,10 @@ import { useLocale, useTranslations } from 'next-intl';
 
 interface Props {
   tournaments: PlayerTournamentSummary[];
+  isOwner?: boolean;
 }
 
-export function PlayerTournamentsTab({ tournaments }: Props) {
+export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const locale = useLocale();
 
@@ -77,7 +78,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
 
         {activeTournaments.length === 0 ? (
           <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
-            {t('tournaments.noActive')}
+            {isOwner ? t('tournaments.noActive') : t('tournaments.noActivePublic')}
           </div>
         ) : (
           <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
@@ -89,7 +90,9 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      {tourn.tournamentName}
+                      <Link href={`/join/${tourn.tournamentSlug}`} className="hover:underline">
+                        {tourn.tournamentName}
+                      </Link>
                     </h4>
                     <Badge
                       variant="outline"
@@ -155,7 +158,7 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
 
         {completedTournaments.length === 0 ? (
           <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
-            {t('tournaments.noHistory')}
+            {isOwner ? t('tournaments.noHistory') : t('tournaments.noHistoryPublic')}
           </div>
         ) : (
           <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
@@ -167,7 +170,9 @@ export function PlayerTournamentsTab({ tournaments }: Props) {
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h4 className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      {tourn.tournamentName}
+                      <Link href={`/join/${tourn.tournamentSlug}`} className="hover:underline">
+                        {tourn.tournamentName}
+                      </Link>
                     </h4>
                     {getPlacementBadge(tourn.placementKey)}
                   </div>

@@ -130,7 +130,18 @@ export function PlayerInPlayView({
             <div className="flex flex-col items-end min-w-0 flex-1 text-right">
               <span className="text-xs text-muted-foreground">{tPlay('opponent')}</span>
               <span className="text-xl sm:text-2xl font-extrabold text-foreground truncate">
-                {activeMatch.opponent?.nickname || 'TBD'}
+                {activeMatch.opponent?.user_id ? (
+                  <Link
+                    href={`/player/${activeMatch.opponent.user_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline hover:text-primary transition-colors"
+                  >
+                    {activeMatch.opponent.nickname}
+                  </Link>
+                ) : (
+                  activeMatch.opponent?.nickname || 'TBD'
+                )}
               </span>
               <span className="text-xs sm:text-sm font-mono text-muted-foreground font-semibold mt-1">
                 {activeMatch.opponentScore} {tPlay('pts')}
@@ -237,8 +248,19 @@ export function PlayerInPlayView({
             <span className="text-xs font-bold text-muted-foreground px-3 py-1 rounded-lg bg-muted/20 border border-border/40">
               vs
             </span>
-            <span className="text-lg sm:text-xl font-bold text-foreground">
-              {nextMatch.opponent?.nickname || 'TBD'}
+            <span className="text-lg sm:text-xl font-bold text-foreground truncate">
+              {nextMatch.opponent?.user_id ? (
+                <Link
+                  href={`/player/${nextMatch.opponent.user_id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline hover:text-primary transition-colors"
+                >
+                  {nextMatch.opponent.nickname}
+                </Link>
+              ) : (
+                nextMatch.opponent?.nickname || 'TBD'
+              )}
             </span>
           </div>
 

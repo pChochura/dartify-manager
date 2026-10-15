@@ -3,6 +3,8 @@ import {
   calculateTurnStats,
   calculatePlayerCareerStats,
   determineTournamentPlacement,
+  sanitizePublicProfile,
+  sanitizePublicTournamentSummary,
   type PlayerMatchRecord,
   type PlayerTournamentSummary,
 } from './stats';
@@ -180,6 +182,50 @@ describe('Player Domain Stats', () => {
         'p2'
       );
       expect(placement).toBe('semifinals');
+    });
+  });
+
+  describe('sanitizePublicProfile & sanitizePublicTournamentSummary', () => {
+    it('strips private email and phone from profile', () => {
+      const sanitized = sanitizePublicProfile({
+        id: 'u-123',
+        email: 'secret@example.com',
+        fullName: 'Jane Doe',
+        nickname: 'JDart',
+        avatarUrl: 'https://example.com/avatar.jpg',
+        club: 'The Red Lion',
+        phone: '+44 7123 456789',
+        createdAt: '2026-01-01T00:00:00Z',
+      });
+
+      expect(sanitized.email).toBe('');
+      expect(sanitized.phone).toBeNull();
+      expect(sanitized.nickname).toBe('JDart');
+      expect(sanitized.club).toBe('The Red Lion');
+      expect(sanitized.id).toBe('u-123');
+    });
+
+    it('strips private feePaid flag from tournament summary', () => {
+      const sanitized = sanitizePublicTournamentSummary({
+        tournamentId: 't-1',
+        tournamentName: 'Spring Open',
+        tournamentSlug: 'spring-open',
+        tournamentStatus: 'in_progress',
+        isPrivate: false,
+        gameMode: '501',
+        joinedAt: '2026-03-01T00:00:00Z',
+        checkInStatus: 'confirmed',
+        feePaid: true,
+        placementKey: 'winner',
+        matchesPlayed: 4,
+        matchesWon: 4,
+        legsWon: 12,
+        legsLost: 2,
+      });
+
+      expect(sanitized.feePaid).toBe(false);
+      expect(sanitized.tournamentName).toBe('Spring Open');
+      expect(sanitized.matchesWon).toBe(4);
     });
   });
 });

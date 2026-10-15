@@ -181,12 +181,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       });
 
       const opponentMap = new Map<string, string>();
+      const opponentUserMap = new Map<string, string>();
       if (opponentIds.size > 0) {
         const { data: opponentRows } = await db
           .from('players')
-          .select('id, nickname')
+          .select('id, nickname, user_id')
           .in('id', Array.from(opponentIds));
-        (opponentRows ?? []).forEach((row) => opponentMap.set(row.id, row.nickname));
+        (opponentRows ?? []).forEach((row) => {
+          opponentMap.set(row.id, row.nickname);
+          if (row.user_id) opponentUserMap.set(row.id, row.user_id);
+        });
       }
 
       // Fetch throws for each match for this player
@@ -197,6 +201,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         const currentPlayerId = isP1 ? m.player1_id : m.player2_id;
         const opponentId = isP1 ? m.player2_id : m.player1_id;
         const opponentName = opponentId ? opponentMap.get(opponentId) || 'Przeciwnik' : 'Bye';
+        const opponentUserId = opponentId ? opponentUserMap.get(opponentId) || null : null;
 
         const playerScore = isP1 ? m.player1_legs_won || 0 : m.player2_legs_won || 0;
         const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
@@ -250,6 +255,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           opponentScore,
           opponentName,
           opponentId,
+          opponentUserId,
           throwsCount,
           threeDartAvg,
           highestCheckout,

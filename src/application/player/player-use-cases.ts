@@ -1,4 +1,8 @@
-import { calculatePlayerCareerStats } from '@/domain/player/stats';
+import {
+  calculatePlayerCareerStats,
+  sanitizePublicProfile,
+  sanitizePublicTournamentSummary,
+} from '@/domain/player/stats';
 import { err, ok, type Result } from '@/lib/result';
 import type {
   PlayerDashboardData,
@@ -30,6 +34,32 @@ export async function loadPlayerDashboard(
     matches,
     careerStats,
   });
+}
+
+export async function loadPublicPlayerProfile(
+  repo: PlayerDashboardRepository,
+  targetUserId: string,
+  currentUserId?: string | null
+): Promise<Result<{ data: PlayerDashboardData; isOwner: boolean }>> {
+  if (!targetUserId) {
+    return err('invalid_input', 'Target player ID is required.');
+  }
+
+  const result = await loadPlayerDashboard(repo, targetUserId);
+  if (!result.ok) {
+    return result;
+  }
+
+  const isOwner = Boolean(currentUserId && currentUserId === result.value.profile.id);
+  const data = isOwner
+    ? result.value
+    : {
+        ...result.value,
+        profile: sanitizePublicProfile(result.value.profile),
+        tournaments: result.value.tournaments.map(sanitizePublicTournamentSummary),
+      };
+
+  return ok({ data, isOwner });
 }
 
 export async function updatePlayerProfile(

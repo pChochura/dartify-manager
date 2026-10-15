@@ -15,11 +15,12 @@ import { useTranslations } from 'next-intl';
 
 interface Props {
   initialData: PlayerDashboardData;
+  isOwner?: boolean;
 }
 
 type TabKey = 'tournaments' | 'matches' | 'stats' | 'settings';
 
-export function PlayerDashboardClient({ initialData }: Props) {
+export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const [activeTab, setActiveTab] = useState<TabKey>('tournaments');
 
@@ -28,14 +29,24 @@ export function PlayerDashboardClient({ initialData }: Props) {
 
   return (
     <AppFrame>
-      <AppHeader context={t('title')} isAuthenticated={true} />
+      <AppHeader
+        context={profile.nickname || profile.fullName || t('title')}
+        isAuthenticated={isOwner}
+        backHref={!isOwner ? '/player' : undefined}
+        backLabel={!isOwner ? t('backToMyDashboard') : undefined}
+      />
 
       <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-8">
-        {/* Guest Claim Banner (if localStorage has unclaimed entries) */}
-        <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />
+        {/* Guest Claim Banner (only for owner if localStorage has unclaimed entries) */}
+        {isOwner && <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />}
 
         {/* Standalone Hero Section */}
-        <PlayerHeroCard profile={profile} careerStats={careerStats} />
+        <PlayerHeroCard
+          profile={profile}
+          careerStats={careerStats}
+          isOwner={isOwner}
+          onEditSettings={() => setActiveTab('settings')}
+        />
 
         {/* Standalone Tab Controls */}
         <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar">
@@ -55,7 +66,7 @@ export function PlayerDashboardClient({ initialData }: Props) {
                 activeTab === 'tournaments' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
               )}
             />
-            <span>{t('tabs.tournaments')}</span>
+            <span>{isOwner ? t('tabs.tournaments') : t('tabs.publicTournaments')}</span>
             <span
               className={cn(
                 "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
@@ -125,41 +136,43 @@ export function PlayerDashboardClient({ initialData }: Props) {
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('settings')}
-            className={cn(
-              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
-              activeTab === 'settings'
-                ? "text-foreground font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Settings
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
               className={cn(
-                "size-4 transition-colors",
-                activeTab === 'settings' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
+                activeTab === 'settings'
+                  ? "text-foreground font-bold"
+                  : "text-muted-foreground hover:text-foreground"
               )}
-            />
-            <span>{t('tabs.settings')}</span>
-            {activeTab === 'settings' && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
-            )}
-          </button>
+            >
+              <Settings
+                className={cn(
+                  "size-4 transition-colors",
+                  activeTab === 'settings' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                )}
+              />
+              <span>{t('tabs.settings')}</span>
+              {activeTab === 'settings' && (
+                <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
+              )}
+            </button>
+          )}
         </nav>
 
         {/* Tab Content Panes */}
         <div className="pt-2">
           {activeTab === 'tournaments' && (
-            <PlayerTournamentsTab tournaments={tournaments} />
+            <PlayerTournamentsTab tournaments={tournaments} isOwner={isOwner} />
           )}
           {activeTab === 'matches' && (
-            <PlayerMatchesTab matches={matches} />
+            <PlayerMatchesTab matches={matches} isOwner={isOwner} />
           )}
           {activeTab === 'stats' && (
             <PlayerStatsTab stats={careerStats} />
           )}
-          {activeTab === 'settings' && (
+          {isOwner && activeTab === 'settings' && (
             <PlayerProfileTab profile={profile} />
           )}
         </div>

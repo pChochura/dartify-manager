@@ -40,5 +40,6 @@ export async function updatePlayerProfileAction(
   }
 
   revalidatePath('/player');
+  revalidatePath(`/player/${user.id}`);
   return { success: true };
 }

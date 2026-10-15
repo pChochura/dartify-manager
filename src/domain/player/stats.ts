@@ -35,6 +35,7 @@ export interface PlayerMatchRecord {
   opponentScore: number;
   opponentName: string;
   opponentId?: string | null;
+  opponentUserId?: string | null;
   throwsCount: number;
   threeDartAvg: number;
   highestCheckout: number;
@@ -87,6 +88,25 @@ export interface PlayerProfile {
   club: string | null;
   phone: string | null;
   createdAt: string | null;
+}
+
+/**
+ * Sanitizes player profile data for public consumption, stripping private fields
+ * such as email, phone, and internal payment flags.
+ */
+export function sanitizePublicProfile(profile: PlayerProfile): PlayerProfile {
+  return {
+    ...profile,
+    email: '',
+    phone: null,
+  };
+}
+
+export function sanitizePublicTournamentSummary(summary: PlayerTournamentSummary): PlayerTournamentSummary {
+  return {
+    ...summary,
+    feePaid: false,
+  };
 }
 
 /**

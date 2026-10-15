@@ -1,17 +1,22 @@
 'use client';
 
-import { Trophy, Target, Flame, Shield } from 'lucide-react';
+import { useState } from 'react';
+import { Trophy, Target, Flame, Shield, Share2, Check, Globe, Settings } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { PlayerCareerStats, PlayerProfile } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface Props {
   profile: PlayerProfile;
   careerStats: PlayerCareerStats;
+  isOwner?: boolean;
+  onEditSettings?: () => void;
 }
 
-export function PlayerHeroCard({ profile, careerStats }: Props) {
+export function PlayerHeroCard({ profile, careerStats, isOwner = true, onEditSettings }: Props) {
   const t = useTranslations('PlayerDashboard');
   const locale = useLocale();
+  const [copied, setCopied] = useState(false);
 
   const displayName = profile.nickname || profile.fullName || t('defaultPlayerName');
   const initial = displayName.charAt(0).toUpperCase();
@@ -19,6 +24,17 @@ export function PlayerHeroCard({ profile, careerStats }: Props) {
   const memberSinceFormatted = profile.createdAt
     ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(profile.createdAt))
     : null;
+
+  const handleShare = async () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const shareUrl = `${origin}/player/${profile.id}`;
+
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
 
   return (
     <section className="relative flex flex-col gap-6 sm:gap-8">
@@ -57,6 +73,49 @@ export function PlayerHeroCard({ profile, careerStats }: Props) {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Actions / Share Button */}
+        <div className="flex items-center gap-2 self-start sm:self-center">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleShare}
+            className="h-9 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5 shadow-xs"
+          >
+            {copied ? (
+              <>
+                <Check className="size-3.5 text-emerald-500" />
+                <span>{t('profileCopied')}</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="size-3.5 text-muted-foreground" />
+                <span>{t('shareProfile')}</span>
+              </>
+            )}
+          </Button>
+
+          {isOwner && onEditSettings && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onEditSettings}
+              className="h-9 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5 shadow-xs"
+            >
+              <Settings className="size-3.5 text-muted-foreground" />
+              <span>{t('editProfile')}</span>
+            </Button>
+          )}
+
+          {!isOwner && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <Globe className="size-3 shrink-0" />
+              <span>{t('publicProfile')}</span>
+            </span>
+          )}
         </div>
       </div>
 

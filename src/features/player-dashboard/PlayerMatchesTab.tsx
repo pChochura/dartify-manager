@@ -9,16 +9,17 @@ import { cn } from '@/lib/utils';
 
 interface Props {
   matches: PlayerMatchRecord[];
+  isOwner?: boolean;
 }
 
-export function PlayerMatchesTab({ matches }: Props) {
+export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const locale = useLocale();
 
   if (matches.length === 0) {
     return (
       <div className="rounded-xl border border-border/40 bg-card/10 p-8 text-center text-xs text-muted-foreground">
-        {t('matches.noMatches')}
+        {isOwner ? t('matches.noMatches') : t('matches.noMatchesPublic')}
       </div>
     );
   }
@@ -46,9 +47,18 @@ export function PlayerMatchesTab({ matches }: Props) {
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-muted-foreground font-normal text-xs">{t('matches.vs')}</span>
-                <span className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                  {m.opponentName}
-                </span>
+                {m.opponentUserId ? (
+                  <Link
+                    href={`/player/${m.opponentUserId}`}
+                    className="text-sm sm:text-base font-bold text-foreground truncate hover:underline hover:text-primary transition-colors"
+                  >
+                    {m.opponentName}
+                  </Link>
+                ) : (
+                  <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                    {m.opponentName}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="truncate">{m.tournamentName}</span>

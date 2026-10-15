@@ -68,3 +68,12 @@ export async function findUserProfile(db: Db, userId: string) {
   return data ?? null;
 }
 
+export async function resolvePlayerUserId(db: Db, playerId: string): Promise<string | null> {
+  const { data } = await db
+    .from('players')
+    .select('user_id')
+    .eq('id', playerId)
+    .maybeSingle();
+  return data?.user_id ?? null;
+}
+
