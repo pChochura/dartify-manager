@@ -12,7 +12,7 @@ import { TournamentPerspectiveView } from '@/features/tournament-view/Tournament
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
-import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { 
   Tv, 
@@ -240,7 +240,17 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                             #{index + 1}
                           </span>
                           <span className="text-sm font-bold text-foreground truncate">
-                            {phase.name}
+                            {(() => {
+                              const semantic = resolvePhaseSemanticName(phase);
+                              if (semantic.kind === 'format') {
+                                const base = t(`brackets.${semantic.format}`);
+                                return semantic.number ? `${base} ${semantic.number}` : base;
+                              }
+                              if (semantic.kind === 'phase') {
+                                return t('phases.phaseNumber', { number: semantic.number });
+                              }
+                              return semantic.name;
+                            })()}
                           </span>
                         </div>
                         <Badge

@@ -15,7 +15,7 @@ import {
   calculateStructurePreview,
   type StructurePreview,
 } from '@/domain/tournament/structure-preview';
-import type { TournamentPhase } from '@/domain/tournament/phases';
+import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { cn } from '@/lib/utils';
 
 interface TournamentStructureVisualizerProps {
@@ -200,7 +200,19 @@ export function TournamentStructureVisualizer({
                   <span className="flex size-5 items-center justify-center rounded-full bg-primary/20 text-[10px] font-bold text-primary shrink-0">
                     {stageIdx + 1}
                   </span>
-                  <span className="font-bold text-sm text-foreground truncate">{stage.name}</span>
+                  <span className="font-bold text-sm text-foreground truncate">
+                    {(() => {
+                      const semantic = resolvePhaseSemanticName({ name: stage.name, format: stage.format });
+                      if (semantic.kind === 'format') {
+                        const base = translate(`visualizer.formats.${stage.format}`, translate(`brackets.${stage.format}`, stage.format));
+                        return semantic.number ? `${base} ${semantic.number}` : base;
+                      }
+                      if (semantic.kind === 'phase') {
+                        return translate('phases.phaseNumber', `Phase ${semantic.number}`, { number: semantic.number });
+                      }
+                      return semantic.name;
+                    })()}
+                  </span>
                   <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] sm:text-[11px] font-medium text-muted-foreground uppercase whitespace-nowrap shrink-0">
                     {translate(`visualizer.formats.${stage.format}`, translate(`brackets.${stage.format}`, stage.format.replace('_', ' ')))}
                   </span>

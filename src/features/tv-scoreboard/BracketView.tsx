@@ -3,6 +3,7 @@
 import React from 'react';
 import { Crown, Trophy } from 'lucide-react';
 import { AutoFitContainer } from './AutoFitContainer';
+import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import type { TvViewModel } from './model';
 
 /** Remaining bracket, auto-fitted to the screen. */
@@ -20,6 +21,18 @@ export function BracketView({ model }: { model: TvViewModel }) {
     bracketNameFontSize,
     bracketScoreFontSize,
   } = model;
+
+  const resolvePhaseName = (p: TournamentPhase) => {
+    const semantic = resolvePhaseSemanticName(p);
+    if (semantic.kind === 'format') {
+      const label = tBracket(`phaseFormats.${semantic.format}`);
+      return semantic.number ? `${label} ${semantic.number}` : label;
+    }
+    if (semantic.kind === 'phase') {
+      return tBracket('phaseNumber', { number: semantic.number });
+    }
+    return semantic.name;
+  };
 
   return (
     <AutoFitContainer key="bracket" minimumScale={0} autoScroll={model.autoScroll}>
@@ -60,7 +73,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                 {/* Round Header - Flat hairline divider, zero nested boxes */}
                 <div className="mb-2.5 flex shrink-0 items-center justify-between gap-1.5 border-b border-border/40 pb-1.5 px-0.5">
                   <span className="truncate text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-foreground">
-                    {phase ? `${phase.name} · ` : ''}{roundTitle}
+                    {phase ? `${resolvePhaseName(phase)} · ` : ''}{roundTitle}
                   </span>
                   <span className="shrink-0 font-mono text-[10px] font-semibold text-muted-foreground">
                     {roundMatches.length}

@@ -592,6 +592,13 @@
     "bracket": {
       "title": "Tournament Bracket",
       "subtitle": "Tournament phases — live match progression",
+      "phaseFormats": {
+        "single_elimination": "Single Elimination",
+        "double_elimination": "Double Elimination",
+        "round_robin": "Round Robin",
+        "groups": "Group Stage"
+      },
+      "phaseNumber": "Phase {number}",
       "round1": "Round 1",
       "round": "Round {round}",
       "quarterfinals": "Quarterfinals",

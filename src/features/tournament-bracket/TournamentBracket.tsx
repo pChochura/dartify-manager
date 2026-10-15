@@ -9,7 +9,7 @@ import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoard
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { MatchThrowsModal } from '@/features/match-details/MatchThrowsModal';
 import { buildBracketView, type RoundTitle } from '@/domain/tournament/bracket-view';
-import type { TournamentPhase } from '@/domain/tournament/phases';
+import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import { BracketMatchCard } from './BracketMatchCard';
 import { GroupStandingsSection } from './GroupStandingsSection';
@@ -55,6 +55,18 @@ export function TournamentBracket({
       case 'round1': return tBracket('round1');
       default: return tBracket(title.kind);
     }
+  };
+
+  const resolvePhaseName = (p: TournamentPhase) => {
+    const semantic = resolvePhaseSemanticName(p);
+    if (semantic.kind === 'format') {
+      const label = tBracket(`phaseFormats.${semantic.format}`);
+      return semantic.number ? `${label} ${semantic.number}` : label;
+    }
+    if (semantic.kind === 'phase') {
+      return tBracket('phaseNumber', { number: semantic.number });
+    }
+    return semantic.name;
   };
 
   const handleOpenMatch = (match: MatchRow) => {
@@ -135,7 +147,7 @@ export function TournamentBracket({
               <div className="mb-4 pb-2 border-b border-border/60 flex items-center justify-between">
                 <div className="flex min-w-0 flex-col">
                   {phase ? (
-                    <span className="truncate text-[10px] font-bold uppercase tracking-wider text-primary">{phase.name}</span>
+                    <span className="truncate text-[10px] font-bold uppercase tracking-wider text-primary">{resolvePhaseName(phase)}</span>
                   ) : null}
                   <span className="font-extrabold text-xs uppercase tracking-wider text-muted-foreground">{roundTitleText(title)}</span>
                 </div>

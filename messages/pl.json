@@ -592,6 +592,13 @@
     "bracket": {
       "title": "Drabinka Turniejowa",
       "subtitle": "Fazy turnieju — przebieg meczów na żywo",
+      "phaseFormats": {
+        "single_elimination": "Pojedyncza eliminacja",
+        "double_elimination": "Podwójna eliminacja",
+        "round_robin": "Każdy z każdym",
+        "groups": "Faza grupowa"
+      },
+      "phaseNumber": "Faza {number}",
       "round1": "I Runda",
       "round": "Runda {round}",
       "quarterfinals": "Ćwierćfinały",

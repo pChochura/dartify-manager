@@ -75,6 +75,92 @@ export function createDefaultTournamentPhases(
   return [initial];
 }
 
+export type PhaseNameResolution =
+  | { kind: 'format'; format: TournamentPhaseFormat; number?: number }
+  | { kind: 'phase'; number: number }
+  | { kind: 'custom'; name: string };
+
+const DEFAULT_PHASE_PATTERNS = [
+  // format keys
+  'single_elimination',
+  'double_elimination',
+  'round_robin',
+  'groups',
+  // English defaults
+  'single elimination',
+  'double elimination',
+  'round robin',
+  'round robin (groups)',
+  'group stage',
+  'groups stage',
+  'groups',
+  // Polish defaults
+  'pojedyncza eliminacja',
+  'pojedyncza eliminacja (pucharowy)',
+  'podwójna eliminacja',
+  'każdy z każdym',
+  'każdy z każdym (grupowy)',
+  'faza grupowa',
+  'grupy',
+];
+
+export function isDefaultPhaseName(
+  name: string | null | undefined,
+  format?: TournamentPhaseFormat | null
+): boolean {
+  if (!name || !name.trim()) return true;
+  const normalized = name.trim().toLowerCase();
+
+  if (DEFAULT_PHASE_PATTERNS.includes(normalized)) return true;
+
+  if (
+    /^(single elimination|double elimination|round robin|groups?|group stage|groups stage|faza grupowa|pojedyncza eliminacja|podwójna eliminacja|każdy z każdym|phase|faza)(\s*\(.*?\))?\s*\d*$/i.test(
+      normalized
+    )
+  ) {
+    return true;
+  }
+
+  if (format && normalized === format.toLowerCase()) return true;
+
+  return false;
+}
+
+export function resolvePhaseSemanticName(phase: {
+  name?: string | null;
+  format: TournamentPhaseFormat;
+}): PhaseNameResolution {
+  const name = phase.name?.trim();
+  if (!name) {
+    return {
+      kind: 'format',
+      format: phase.format,
+    };
+  }
+
+  const phaseNumMatch = name.match(/^(?:phase|faza)\s*(\d+)$/i);
+  if (phaseNumMatch) {
+    return {
+      kind: 'phase',
+      number: parseInt(phaseNumMatch[1], 10),
+    };
+  }
+
+  if (isDefaultPhaseName(name, phase.format)) {
+    const matchNumber = name.match(/\d+$/);
+    return {
+      kind: 'format',
+      format: phase.format,
+      number: matchNumber ? parseInt(matchNumber[0], 10) : undefined,
+    };
+  }
+
+  return {
+    kind: 'custom',
+    name,
+  };
+}
+
 export function parseTournamentPhases(value: Json | null | undefined): TournamentPhase[] {
   if (!Array.isArray(value)) return [];
 
