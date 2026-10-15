@@ -90,7 +90,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      <Link href={`/join/${tourn.tournamentSlug}`} className="hover:underline">
+                      <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`} className="hover:underline">
                         {tourn.tournamentName}
                       </Link>
                     </h4>
@@ -138,8 +138,8 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                   </div>
 
                   <Button asChild size="sm" className="h-8 rounded-xl text-xs font-semibold gap-1.5 enabled:active:scale-[0.96]">
-                    <Link href={`/join/${tourn.tournamentSlug}`}>
-                      <span>{t('tournaments.viewLobby')}</span>
+                    <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`}>
+                      <span>{t('tournaments.viewTournament')}</span>
                       <ArrowRight className="size-3.5" />
                     </Link>
                   </Button>
@@ -170,7 +170,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                 <div className="flex flex-col gap-1.5 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <h4 className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      <Link href={`/join/${tourn.tournamentSlug}`} className="hover:underline">
+                      <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`} className="hover:underline">
                         {tourn.tournamentName}
                       </Link>
                     </h4>

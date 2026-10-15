@@ -11,7 +11,9 @@ import {
 import {
   applyLegChange,
   initialSettlement,
+  setQuickWinner,
   type MatchSide,
+  type SettlementMode,
   type SettlementState,
 } from '@/domain/tournament/manage-match';
 import type { MatchRow } from '@/types/rows';
@@ -33,7 +35,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
   const [selectedBoardId, setSelectedBoardId] = useState('');
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
-  const [settlement, setSettlement] = useState<SettlementState>({ p1Legs: 0, p2Legs: 0, winnerId: null });
+  const [settlement, setSettlement] = useState<SettlementState>({ mode: 'score', p1Legs: 0, p2Legs: 0, winnerId: null });
   const [isSubmittingResult, setIsSubmittingResult] = useState(false);
   const [isResettingMatch, setIsResettingMatch] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -96,9 +98,18 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     );
   };
 
+  const setMode = (mode: SettlementMode) => {
+    setSettlement((s) => ({ ...s, mode }));
+  };
+
   const setLegs = (side: MatchSide, legs: number) => {
     if (!match) return;
     setSettlement((s) => applyLegChange(s, side, legs, match, legsToWin));
+  };
+
+  const handleSetQuickWinner = (side: MatchSide) => {
+    if (!match) return;
+    setSettlement((s) => setQuickWinner(s, side, match, legsToWin));
   };
 
   const setWinner = (winnerId: string | null) => setSettlement((s) => ({ ...s, winnerId }));
@@ -132,6 +143,19 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     );
   };
 
+  const confirmResult = async () => {
+    if (!match) return;
+    if (!settlement.winnerId) {
+      setActionError('Please select the winning player before confirming.');
+      return;
+    }
+    if (settlement.mode === 'walkover') {
+      await awardWalkover(settlement.winnerId);
+    } else {
+      await confirmWinner();
+    }
+  };
+
   const resetMatch = async () => {
     if (!match) return;
     await run(
@@ -149,11 +173,14 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     boardSavedSuccess,
     saveBoard,
     settlement,
+    setMode,
     setLegs,
+    setQuickWinner: handleSetQuickWinner,
     setWinner,
     isSubmittingResult,
     isResettingMatch,
     actionError,
+    confirmResult,
     confirmWinner,
     awardWalkover,
     resetMatch,

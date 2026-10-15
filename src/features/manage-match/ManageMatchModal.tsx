@@ -92,21 +92,23 @@ export function ManageMatchModal({
             playerMap={playerMap}
             settlement={state.settlement}
             isSubmitting={state.isSubmittingResult}
+            onSetMode={state.setMode}
             onSetLegs={state.setLegs}
+            onSetQuickWinner={state.setQuickWinner}
             onSetWinner={state.setWinner}
-            onWalkover={state.awardWalkover}
           />
         </div>
 
         <ManageMatchFooter
           tModal={tModal}
+          mode={state.settlement.mode}
           isCompleted={isCompleted}
           isSubmitting={state.isSubmittingResult}
           isResetting={state.isResettingMatch}
           canConfirm={Boolean(state.settlement.winnerId)}
           onReset={state.resetMatch}
           onClose={onClose}
-          onConfirm={state.confirmWinner}
+          onConfirm={state.confirmResult}
         />
       </DialogContent>
     </Dialog>

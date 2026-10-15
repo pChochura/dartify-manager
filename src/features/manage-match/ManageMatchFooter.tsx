@@ -2,10 +2,12 @@
 
 import { CheckCircle2, Loader2, RotateCcw } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import type { SettlementMode } from '@/domain/tournament/manage-match';
 import type { Translator } from './model';
 
 interface Props {
   tModal: Translator;
+  mode?: SettlementMode;
   isCompleted: boolean;
   isSubmitting: boolean;
   isResetting: boolean;
@@ -15,7 +17,17 @@ interface Props {
   onConfirm: () => void;
 }
 
-export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmittingResult, isResetting: isResettingMatch, canConfirm, onReset: handleResetMatch, onClose, onConfirm: handleConfirmWinner }: Props) {
+export function ManageMatchFooter({
+  tModal,
+  mode = 'score',
+  isCompleted,
+  isSubmitting: isSubmittingResult,
+  isResetting: isResettingMatch,
+  canConfirm,
+  onReset: handleResetMatch,
+  onClose,
+  onConfirm: handleConfirmWinner,
+}: Props) {
   return (
     <div className="p-4 sm:px-6 sm:py-4 shrink-0 border-t border-border/40 bg-muted/5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
       {isCompleted && (
@@ -68,7 +80,13 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
           ) : (
             <>
               <CheckCircle2 className="size-4" />
-              <span>{isCompleted ? tModal('updateResult') : tModal('confirmResult')}</span>
+              <span>
+                {mode === 'walkover'
+                  ? tModal('confirmWalkover')
+                  : isCompleted
+                  ? tModal('updateResult')
+                  : tModal('confirmResult')}
+              </span>
             </>
           )}
         </Button>
