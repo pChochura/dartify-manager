@@ -15,7 +15,8 @@ import {
   RotateCcw, 
   Play, 
   Zap,
-  AlertCircle
+  AlertCircle,
+  Loader2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
@@ -32,6 +33,7 @@ import {
   recallCallingMatchAction,
   callMatchToBoardAction,
 } from '@/app/dashboard/tournaments/actions';
+import { startMatchAction } from '@/app/match/actions';
 import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
@@ -73,6 +75,7 @@ export function BoardMonitor({
   const [isDispatching, setIsDispatching] = useState(false);
   const [recallingBoardId, setRecallingBoardId] = useState<string | null>(null);
   const [callingMatchId, setCallingMatchId] = useState<string | null>(null);
+  const [startingMatchId, setStartingMatchId] = useState<string | null>(null);
 
   // Live clock tick to refresh calling elapsed timers & resting cooldowns
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
@@ -154,6 +157,22 @@ export function BoardMonitor({
       router.refresh();
     } finally {
       setIsDispatching(false);
+    }
+  };
+
+  // Start calling match directly on board
+  const handleStartMatch = async (matchId: string, boardId: string) => {
+    if (startingMatchId) return;
+    setStartingMatchId(matchId);
+    try {
+      updateBoard(boardId, (b) => ({ ...b, status: 'active' }));
+      updateMatch(matchId, (m) => ({ ...m, status: 'in_progress' }));
+      await startMatchAction(matchId);
+      router.refresh();
+    } catch (err) {
+      console.error('Failed to start match:', err);
+    } finally {
+      setStartingMatchId(null);
     }
   };
 
@@ -495,40 +514,73 @@ export function BoardMonitor({
 
                 {isActive && currentMatch ? (
                   <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
-                    <Button
-                      asChild
-                      size="sm"
-                      className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
-                    >
-                      <Link href={`/board/${board.id}`} target="_blank">
-                        <Smartphone className="size-4" />
-                        <span>{isCalling ? tMonitor('startScorer') : tMonitor('openScorer')}</span>
-                      </Link>
-                    </Button>
-
                     {isCalling ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={recallingBoardId === board.id}
-                        onClick={() => handleRecallMatch(currentMatch.id, board.id)}
-                        className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-amber-500/30 hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 enabled:active:scale-[0.96]"
-                      >
-                        <RotateCcw className="size-4" />
-                        <span>{recallingBoardId === board.id ? tMonitor('recallingMatch') : tMonitor('recallMatch')}</span>
-                      </Button>
+                      <>
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={startingMatchId === currentMatch.id}
+                          onClick={() => handleStartMatch(currentMatch.id, board.id)}
+                          className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96] cursor-pointer"
+                        >
+                          {startingMatchId === currentMatch.id ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <Play className="size-4 fill-current" />
+                          )}
+                          <span>{tMonitor('startMatchBtn')}</span>
+                        </Button>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                          >
+                            <Link href={`/match/${currentMatch.id}`} target="_blank">
+                              <Smartphone className="size-3.5" />
+                              <span>{tMonitor('openScorer')}</span>
+                            </Link>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={recallingBoardId === board.id}
+                            onClick={() => handleRecallMatch(currentMatch.id, board.id)}
+                            className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-amber-500/30 hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 enabled:active:scale-[0.96] cursor-pointer"
+                          >
+                            <RotateCcw className="size-3.5" />
+                            <span>{recallingBoardId === board.id ? tMonitor('recallingMatch') : tMonitor('recallMatch')}</span>
+                          </Button>
+                        </div>
+                      </>
                     ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setSelectedMatch(currentMatch)}
-                        className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
-                      >
-                        <CheckCircle2 className="size-4" />
-                        <span>{tMonitor('settleMatch')}</span>
-                      </Button>
+                      <>
+                        <Button
+                          asChild
+                          size="sm"
+                          className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
+                        >
+                          <Link href={`/board/${board.id}`} target="_blank">
+                            <Smartphone className="size-4" />
+                            <span>{tMonitor('openScorer')}</span>
+                          </Link>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedMatch(currentMatch)}
+                          className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                        >
+                          <CheckCircle2 className="size-4" />
+                          <span>{tMonitor('settleMatch')}</span>
+                        </Button>
+                      </>
                     )}
                   </div>
                 ) : null}

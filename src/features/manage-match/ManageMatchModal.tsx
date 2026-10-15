@@ -47,7 +47,7 @@ export function ManageMatchModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-xl w-full max-h-[88dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
+        className="sm:max-w-2xl w-full max-h-[88dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
       >
         <ManageMatchHeader
           tModal={tModal}

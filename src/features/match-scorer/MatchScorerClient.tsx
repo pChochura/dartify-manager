@@ -30,6 +30,7 @@ import {
   Scale,
   X,
   BarChart2,
+  Play,
 } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -107,6 +108,7 @@ export function MatchScorerClient({
     isSubmitting,
     isUndoing,
     isFinalizing,
+    isStartingMatch,
     errorMessage,
     bustAlert,
     legWonData,
@@ -129,6 +131,7 @@ export function MatchScorerClient({
     handleSubmitScore,
     handleManualBust,
     handleUndo,
+    handleStartMatch,
     handleFinalizeMatch,
   } = useMatchScorer({
     initialMatch,
@@ -295,6 +298,41 @@ export function MatchScorerClient({
           <LanguageSwitcher />
         </div>
       </header>
+
+      {/* CALLING STATUS TOP BANNER */}
+      {match.status === 'calling' && (
+        <div className="bg-amber-500/[0.08] border-b border-amber-500/30 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="size-2 rounded-full bg-amber-400 motion-safe:animate-pulse shrink-0" />
+            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
+              <span className="font-bold text-xs sm:text-sm text-foreground truncate">
+                {t('callingBanner', {
+                  p1: player1?.nickname || 'Player 1',
+                  p2: player2?.nickname || 'Player 2',
+                })}
+              </span>
+              <span className="text-[11px] text-muted-foreground hidden md:inline">
+                • {t('callingHint')}
+              </span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            size="sm"
+            onClick={handleStartMatch}
+            disabled={isStartingMatch}
+            className="h-8 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs sm:text-sm gap-1.5 shadow-xs enabled:active:scale-[0.96] transition-all shrink-0 cursor-pointer"
+          >
+            {isStartingMatch ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Play className="size-3.5 fill-current" />
+            )}
+            <span>{t('startMatch')}</span>
+          </Button>
+        </div>
+      )}
 
       {/* 2. MAIN SCORER LAYOUT (3-COLUMN ON WIDE SCREENS, CENTERED KEYPAD ON MOBILE) */}
       <main className="flex-1 min-h-0 w-full flex flex-col lg:flex-row justify-center items-stretch max-w-7xl mx-auto px-0 lg:px-4 xl:px-6 py-0 lg:py-2.5 gap-0 lg:gap-3 xl:gap-4 overflow-y-auto sm:overflow-hidden">

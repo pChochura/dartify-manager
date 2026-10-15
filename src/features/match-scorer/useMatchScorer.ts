@@ -5,6 +5,7 @@ import {
   recordThrowAction,
   undoLastThrowAction,
   finalizeMatchScorerAction,
+  startMatchAction,
   ThrowRow,
 } from '@/app/match/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
@@ -50,6 +51,7 @@ export function useMatchScorer({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUndoing, setIsUndoing] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Fixed floating bust alert (zero layout shift)
@@ -188,6 +190,32 @@ export function useMatchScorer({
     setInputScore(val.toString());
   };
 
+  // Start match handler for calling matches
+  const handleStartMatch = async () => {
+    if (match.status !== 'calling' || isStartingMatch) return;
+    setIsStartingMatch(true);
+    setErrorMessage(null);
+    triggerHaptic(20);
+
+    const previousMatch = match;
+    setMatch((prev) => ({ ...prev, status: 'in_progress' }));
+
+    try {
+      const res = await startMatchAction(match.id);
+      if (!res.success) {
+        setMatch(previousMatch);
+        setErrorMessage(res.error || 'Failed to start match.');
+        triggerHaptic(50);
+      }
+    } catch {
+      setMatch(previousMatch);
+      setErrorMessage('Failed to start match.');
+      triggerHaptic(50);
+    } finally {
+      setIsStartingMatch(false);
+    }
+  };
+
   // Submit Score Handler
   const handleSubmitScore = async () => {
     if (inputScore === '' || enteredNum === null || isSubmitting) return;
@@ -234,7 +262,10 @@ export function useMatchScorer({
     };
 
     // Construct optimistic match row
-    let optimisticMatch: MatchRow = { ...match };
+    let optimisticMatch: MatchRow = {
+      ...match,
+      status: match.status === 'calling' ? 'in_progress' : match.status,
+    };
     if (validation.isValid) {
       if (validation.isBust) {
         optimisticMatch = {
@@ -397,6 +428,7 @@ export function useMatchScorer({
     // Optimistically switch turn and insert throw immediately
     setMatch((prev) => ({
       ...prev,
+      status: prev.status === 'calling' ? 'in_progress' : prev.status,
       current_turn_player_id: opponentId,
     }));
     setThrows((prev) => [optimisticThrow, ...prev]);
@@ -504,11 +536,11 @@ export function useMatchScorer({
   };
 
   return {
-    match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, errorMessage,
+    match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, errorMessage,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
     showStats, setShowStats, p1Stats, p2Stats,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
-    handleSubmitScore, handleManualBust, handleUndo, handleFinalizeMatch,
+    handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch,
   };
 }
