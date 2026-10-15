@@ -17,7 +17,6 @@ import {
   Users, 
   ArrowRight, 
   Trophy, 
-  Radio,
   Sparkles,
   LayoutGrid,
   History,
@@ -178,63 +177,6 @@ export default async function TVHubPage() {
             <TVHubSearchForm placeholder={t('enterSlugPlaceholder')} openText={t('openBoard')} />
           }
         />
-
-        {/* Quick KPI Metrics Strip - Unified Container with Responsive Dividers */}
-        {sortedTournaments.length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden">
-            {/* In Progress */}
-            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-b lg:border-b-0 border-border/40 transition-colors hover:bg-card/20">
-              <div className="flex items-center gap-2">
-                <Radio className="size-5 sm:size-6 text-muted-foreground shrink-0 motion-safe:animate-pulse" />
-                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                  {sortedTournaments.filter((item) => item.status === 'in_progress').length}
-                </span>
-              </div>
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {tTourn('status.in_progress')}
-              </span>
-            </div>
-
-            {/* Open */}
-            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-b lg:border-b-0 lg:border-r border-border/40 transition-colors hover:bg-card/20">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-5 sm:size-6 text-muted-foreground shrink-0" />
-                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                  {sortedTournaments.filter((item) => item.status === 'open').length}
-                </span>
-              </div>
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {tTourn('status.open')}
-              </span>
-            </div>
-
-            {/* Completed */}
-            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-border/40 transition-colors hover:bg-card/20">
-              <div className="flex items-center gap-2">
-                <Trophy className="size-5 sm:size-6 text-muted-foreground shrink-0" />
-                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                  {sortedTournaments.filter((item) => item.status === 'completed').length}
-                </span>
-              </div>
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {tTourn('status.completed')}
-              </span>
-            </div>
-
-            {/* Boards */}
-            <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center transition-colors hover:bg-card/20">
-              <div className="flex items-center gap-2">
-                <LayoutGrid className="size-5 sm:size-6 text-muted-foreground shrink-0" />
-                <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                  {sortedTournaments.reduce((acc, curr) => acc + (curr.boards_count || 0), 0)}
-                </span>
-              </div>
-              <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {tDash('boards')}
-              </span>
-            </div>
-          </div>
-        )}
 
         {/* Tournaments List Section */}
         {sortedTournaments.length === 0 ? (
