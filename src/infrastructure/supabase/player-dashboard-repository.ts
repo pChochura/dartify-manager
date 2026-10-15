@@ -185,7 +185,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       // 2. Fetch matches where player was P1 or P2
       const { data: matches } = await db
         .from('matches')
-        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status)')
+        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status, public_slug)')
         .or(`player1_id.in.(${playerIdsArray.join(',')}),player2_id.in.(${playerIdsArray.join(',')})`)
         .order('updated_at', { ascending: false });
 
@@ -227,9 +227,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
         const isWinner = m.winner_id === currentPlayerId;
 
-        const tournamentData = m.tournaments as unknown as { name?: string; status?: string } | null;
+        const tournamentData = m.tournaments as unknown as { name?: string; status?: string; public_slug?: string } | null;
         const tournamentName = tournamentData?.name || 'Turniej';
         const tournamentStatus = tournamentData?.status || 'completed';
+        const tournamentSlug = tournamentData?.public_slug || null;
 
         // Fetch throws for this player in this match
         let throwsCount = 0;
@@ -268,6 +269,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           id: m.id,
           tournamentId: m.tournament_id,
           tournamentName,
+          tournamentSlug,
           tournamentStatus,
           createdAt: m.updated_at || new Date().toISOString(),
           isWinner,

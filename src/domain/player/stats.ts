@@ -28,6 +28,7 @@ export interface PlayerMatchRecord {
   id: string;
   tournamentId: string;
   tournamentName: string;
+  tournamentSlug?: string | null;
   tournamentStatus: string;
   createdAt: string;
   isWinner: boolean;

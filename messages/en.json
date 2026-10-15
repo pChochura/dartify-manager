@@ -1056,7 +1056,8 @@
       "avgShort": "Avg",
       "highCheckout": "Highest Checkout",
       "checkoutShort": "High Checkout",
-      "openScorer": "Open Scorer"
+      "openScorer": "Open Match",
+      "viewMatch": "Details"
     },
     "stats": {
       "winRate": "Win Rate",
@@ -1211,6 +1212,12 @@
     "noThrowsYetDesc": "No throws have been recorded yet. Live throws and stats will appear here once play begins.",
     "loadingThrows": "Loading match throws...",
     "close": "Close",
-    "viewThrows": "View Throws & Stats"
+    "viewThrows": "View Throws & Stats",
+    "openScorer": "Open Scorer Keypad",
+    "back": "Back",
+    "backToTournament": "Back to Tournament",
+    "shareMatch": "Share Match",
+    "linkCopied": "Link Copied!",
+    "viewPublicPage": "Open Match Page"
   }
 }

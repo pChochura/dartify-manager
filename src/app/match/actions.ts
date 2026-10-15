@@ -1,7 +1,6 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { Database } from '@/types/database';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { recordThrow } from '@/application/match/record-throw';
@@ -11,10 +10,10 @@ import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-ac
 import { createBoardAccessDeps } from '@/infrastructure/supabase/board-access-repository';
 import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
 import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
-import { loadMatchThrows } from '@/infrastructure/supabase/read-models/match-views';
+import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
+import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
-export type ThrowRow = Database['public']['Tables']['throws']['Row'];
-export type MatchRow = Database['public']['Tables']['matches']['Row'];
+export type { ThrowRow, MatchRow, PlayerRow, BoardRow, TournamentRow };
 
 export interface RecordThrowResult {
   error?: string;
@@ -170,5 +169,37 @@ export async function getMatchThrowsAction(matchId: string): Promise<ThrowRow[]>
   } catch (error) {
     console.error('Failed to load throws for match:', error);
     return [];
+  }
+}
+
+export interface MatchDetailsData {
+  match: MatchRow;
+  tournament: TournamentRow;
+  player1: PlayerRow | null;
+  player2: PlayerRow | null;
+  referee: PlayerRow | null;
+  board: BoardRow | null;
+  throws: ThrowRow[];
+}
+
+/** Loads complete match details, tournament metadata, participants, board, and throws for public inspection. */
+export async function getMatchDetailsAction(matchId: string): Promise<MatchDetailsData | null> {
+  try {
+    const supabase = createClient();
+    const result = await loadScorerView(supabase, matchId);
+    if (result.status !== 'ok') return null;
+
+    return {
+      match: result.context.match,
+      tournament: result.context.tournament,
+      player1: result.context.player1,
+      player2: result.context.player2,
+      referee: result.context.referee ?? null,
+      board: result.board,
+      throws: result.context.throws,
+    };
+  } catch (error) {
+    console.error('Failed to load match details:', error);
+    return null;
   }
 }

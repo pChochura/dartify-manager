@@ -1056,7 +1056,8 @@
       "avgShort": "Średnia",
       "highCheckout": "Najwyższy checkout",
       "checkoutShort": "Najw. finisz",
-      "openScorer": "Otwórz licznik"
+      "openScorer": "Otwórz mecz",
+      "viewMatch": "Szczegóły"
     },
     "stats": {
       "winRate": "Skuteczność meczów",
@@ -1211,6 +1212,12 @@
     "noThrowsYetDesc": "Nie zarejestrowano jeszcze żadnych rzutów. Wyniki i rzuty pojawią się tutaj na żywo po rozpoczęciu gry.",
     "loadingThrows": "Ładowanie rzutów meczu...",
     "close": "Zamknij",
-    "viewThrows": "Zobacz rzuty i statystyki"
+    "viewThrows": "Zobacz rzuty i statystyki",
+    "openScorer": "Otwórz licznik",
+    "back": "Powrót",
+    "backToTournament": "Powrót do turnieju",
+    "shareMatch": "Udostępnij mecz",
+    "linkCopied": "Skopiowano link!",
+    "viewPublicPage": "Otwórz stronę meczu"
   }
 }

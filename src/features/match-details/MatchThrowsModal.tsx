@@ -11,83 +11,112 @@ import {
   Radio,
   Swords,
   TrendingUp,
+  ExternalLink,
 } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { getMatchThrowsAction } from '@/app/match/actions';
+import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 
 export interface MatchThrowsModalProps {
-  match: MatchRow | null;
+  match?: MatchRow | null;
+  matchId?: string | null;
   isOpen: boolean;
   onClose: () => void;
-  players: PlayerRow[];
-  boards: BoardRow[];
-  legsToWin: number;
+  players?: PlayerRow[];
+  boards?: BoardRow[];
+  legsToWin?: number;
   gameMode?: string;
 }
 
 export function MatchThrowsModal({
   match,
+  matchId,
   isOpen,
   onClose,
-  players,
-  boards,
+  players = [],
+  boards = [],
   legsToWin,
-  gameMode = '501',
+  gameMode,
 }: MatchThrowsModalProps) {
   const t = useTranslations('MatchDetails');
   const tScorer = useTranslations('MatchScorer');
   const tBracket = useTranslations('Tournament.bracket');
 
-  const [liveMatch, setLiveMatch] = useState<MatchRow | null>(match);
+  const [liveMatch, setLiveMatch] = useState<MatchRow | null>(match || null);
+  const [fetchedData, setFetchedData] = useState<MatchDetailsData | null>(null);
   const [throws, setThrows] = useState<ThrowRow[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedLeg, setSelectedLeg] = useState<number>(1);
 
-  // Sync state whenever open or match changes
+  // Sync state whenever open or match/matchId changes
   useEffect(() => {
-    if (!match || !isOpen) {
+    const effectiveMatchId = match?.id || matchId;
+    if (!effectiveMatchId || !isOpen) {
       setThrows([]);
+      setFetchedData(null);
+      setLiveMatch(null);
       return;
     }
-
-    setLiveMatch(match);
-    const initialLeg = match.current_leg || 1;
-    setSelectedLeg(initialLeg);
 
     let isMounted = true;
     setLoading(true);
 
-    getMatchThrowsAction(match.id)
-      .then((data) => {
-        if (isMounted) {
-          setThrows(data);
-          // If match is finished, select the last played leg
-          if (match.status === 'completed' || match.status === 'walkover') {
-            const maxLeg = Math.max(1, ...data.map((th) => th.leg_number || 1));
-            setSelectedLeg(maxLeg);
+    if (match) {
+      setLiveMatch(match);
+      const initialLeg = match.current_leg || 1;
+      setSelectedLeg(initialLeg);
+
+      getMatchThrowsAction(match.id)
+        .then((data) => {
+          if (isMounted) {
+            setThrows(data);
+            if (match.status === 'completed' || match.status === 'walkover') {
+              const maxLeg = Math.max(1, ...data.map((th) => th.leg_number || 1));
+              setSelectedLeg(maxLeg);
+            }
           }
-        }
-      })
-      .finally(() => {
-        if (isMounted) setLoading(false);
-      });
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
+        });
+    } else if (matchId) {
+      getMatchDetailsAction(matchId)
+        .then((details) => {
+          if (isMounted && details) {
+            setFetchedData(details);
+            setLiveMatch(details.match);
+            setThrows(details.throws);
+            const m = details.match;
+            if (m.status === 'completed' || m.status === 'walkover') {
+              const maxLeg = Math.max(1, ...details.throws.map((th) => th.leg_number || 1));
+              setSelectedLeg(maxLeg);
+            } else {
+              setSelectedLeg(m.current_leg || 1);
+            }
+          }
+        })
+        .finally(() => {
+          if (isMounted) setLoading(false);
+        });
+    }
 
     return () => {
       isMounted = false;
     };
-  }, [match, isOpen]);
+  }, [match, matchId, isOpen]);
+
+  const currentMatch = liveMatch || match || fetchedData?.match || null;
 
   // Realtime subscription for in-progress or calling matches
   useEffect(() => {
-    if (!match || !isOpen) return;
-    if (match.status !== 'in_progress' && match.status !== 'calling') return;
+    if (!currentMatch || !isOpen) return;
+    if (currentMatch.status !== 'in_progress' && currentMatch.status !== 'calling') return;
 
-    const unsubscribe = subscribeToMatch(match.id, {
+    const unsubscribe = subscribeToMatch(currentMatch.id, {
       onMatchUpdate: (updatedMatch) => {
         setLiveMatch(updatedMatch);
         if (updatedMatch.current_leg) {
@@ -111,12 +140,28 @@ export function MatchThrowsModal({
     return () => {
       unsubscribe();
     };
-  }, [match, isOpen]);
+  }, [currentMatch, isOpen]);
 
-  const currentMatch = liveMatch || match;
+  const effectivePlayers = useMemo(() => {
+    if (players && players.length > 0) return players;
+    const list: PlayerRow[] = [];
+    if (fetchedData?.player1) list.push(fetchedData.player1);
+    if (fetchedData?.player2) list.push(fetchedData.player2);
+    if (fetchedData?.referee) list.push(fetchedData.referee);
+    return list;
+  }, [players, fetchedData]);
 
-  const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
-  const boardMap = useMemo(() => new Map(boards.map((b) => [b.id, b])), [boards]);
+  const effectiveBoards = useMemo(() => {
+    if (boards && boards.length > 0) return boards;
+    if (fetchedData?.board) return [fetchedData.board];
+    return [];
+  }, [boards, fetchedData]);
+
+  const playerMap = useMemo(() => new Map(effectivePlayers.map((p) => [p.id, p])), [effectivePlayers]);
+  const boardMap = useMemo(() => new Map(effectiveBoards.map((b) => [b.id, b])), [effectiveBoards]);
+
+  const effectiveLegsToWin = legsToWin || fetchedData?.tournament?.legs_to_win || 3;
+  const effectiveGameMode = gameMode || fetchedData?.tournament?.game_mode || '501';
 
   const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) : null;
   const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) : null;
@@ -279,16 +324,32 @@ export function MatchThrowsModal({
             </div>
           </div>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            aria-label={t('close')}
-          >
-            <X className="size-4" />
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            {currentMatch && (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+                title={t('viewPublicPage')}
+              >
+                <Link href={`/match/${currentMatch.id}`}>
+                  <ExternalLink className="size-4" />
+                  <span className="sr-only">{t('viewPublicPage')}</span>
+                </Link>
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+              aria-label={t('close')}
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
         </div>
 
         {/* Scrollable Container */}
@@ -359,10 +420,10 @@ export function MatchThrowsModal({
                   variant="outline"
                   className="text-[10px] font-mono px-1.5 py-0.5 rounded-md border-border/50 text-muted-foreground text-center leading-tight whitespace-nowrap"
                 >
-                  {gameMode}
+                  {effectiveGameMode}
                 </Badge>
                 <span className="text-[9px] text-muted-foreground text-center leading-tight">
-                  {t('firstToLegs', { count: currentMatch.legs_to_win || legsToWin })}
+                  {t('firstToLegs', { count: currentMatch.legs_to_win || effectiveLegsToWin })}
                 </span>
               </div>
 

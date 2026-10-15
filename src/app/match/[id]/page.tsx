@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
+import { PublicMatchView } from '@/features/match-details/PublicMatchView';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Smartphone, ArrowLeft } from 'lucide-react';
@@ -15,6 +16,7 @@ interface MatchPageProps {
   searchParams?: {
     from?: string;
     returnUrl?: string;
+    scorer?: string;
   };
 }
 
@@ -66,6 +68,24 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     tournamentPlayers,
     tournamentBoards,
   } = view.context;
+
+  const isCompleted = match.status === 'completed' || match.status === 'walkover';
+  const showScorerExplicitly = searchParams?.scorer === 'true';
+
+  if (isCompleted && !showScorerExplicitly) {
+    return (
+      <PublicMatchView
+        match={match}
+        tournament={tournament}
+        player1={player1}
+        player2={player2}
+        referee={referee}
+        board={view.board}
+        throws={throws}
+        backHref={backHref}
+      />
+    );
+  }
 
   return (
     <MatchScorerClient
