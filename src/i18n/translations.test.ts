@@ -81,6 +81,13 @@ describe('i18n message interpolation', () => {
     );
   });
 
+  it('correctly translates winner in Tournament.bracket and MatchDetails in English and Polish', () => {
+    expect(enMessages.Tournament.bracket.winner).toBe('Winner');
+    expect(plMessages.Tournament.bracket.winner).toBe('Zwycięzca');
+    expect(enMessages.MatchDetails.winner).toBe('Winner');
+    expect(plMessages.MatchDetails.winner).toBe('Zwycięzca');
+  });
+
   it('contains no uninterpolated placeholders across all English messages', () => {
     const issues = validateMessageTree(enMessages, 'en');
     expect(issues).toEqual([]);

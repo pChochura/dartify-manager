@@ -383,11 +383,15 @@ export function MatchThrowsModal({
                       </span>
                     )}
                   </div>
-                  {p1IsThrowing && (
+                  {p1IsWinner ? (
+                    <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[9px] font-black uppercase px-1.5 py-0 shadow-xs shrink-0">
+                      {tBracket('winner')}
+                    </Badge>
+                  ) : p1IsThrowing ? (
                     <Badge className="bg-primary text-primary-foreground text-[9px] font-extrabold uppercase px-1.5 py-0 shadow-xs shrink-0">
                       {t('throwing')}
                     </Badge>
-                  )}
+                  ) : null}
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2 pt-1 border-t border-border/20">
@@ -453,11 +457,15 @@ export function MatchThrowsModal({
                       </span>
                     )}
                   </div>
-                  {p2IsThrowing && (
+                  {p2IsWinner ? (
+                    <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[9px] font-black uppercase px-1.5 py-0 shadow-xs shrink-0">
+                      {tBracket('winner')}
+                    </Badge>
+                  ) : p2IsThrowing ? (
                     <Badge className="bg-primary text-primary-foreground text-[9px] font-extrabold uppercase px-1.5 py-0 shadow-xs shrink-0">
                       {t('throwing')}
                     </Badge>
-                  )}
+                  ) : null}
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2 pt-1 border-t border-border/20">
