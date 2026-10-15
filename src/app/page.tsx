@@ -18,6 +18,7 @@ import {
   Radio,
   Users,
   LogOut,
+  Target,
 } from "lucide-react";
 import {
   DashboardIllustration,
@@ -129,6 +130,9 @@ export default async function Home() {
       <AppHeader user={user}>
         {user ? (
           <div className="flex items-center gap-2">
+            <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl px-3 text-xs font-semibold">
+              <Link href="/player">{tNav("playerDashboard")}</Link>
+            </Button>
             <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
               <Link href="/dashboard">{tNav("dashboard")}</Link>
             </Button>
@@ -175,7 +179,7 @@ export default async function Home() {
               size="lg"
               className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-md shadow-primary/20"
             >
-              <Link href="/dashboard">
+              <Link href={user ? "/dashboard" : "/auth/login?role=organizer&next=/dashboard"}>
                 <span>{tNav("organizerConsole")}</span>
                 <ArrowRight className="size-4 ms-2" />
               </Link>
@@ -184,10 +188,21 @@ export default async function Home() {
               asChild
               variant="outline"
               size="lg"
-              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold"
+              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs"
+            >
+              <Link href={user ? "/player" : "/auth/login?role=player&next=/player"}>
+                <Target className="size-4 me-2 text-primary" />
+                <span>{tNav("playerDashboard")}</span>
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="ghost"
+              size="lg"
+              className="h-11 rounded-xl hover:bg-muted/30 text-muted-foreground hover:text-foreground px-4 text-xs font-semibold"
             >
               <Link href="/join">
-                <QrCode className="size-4 me-2 text-muted-foreground" />
+                <QrCode className="size-3.5 me-1.5" />
                 <span>{t("modules.joinTitle")}</span>
               </Link>
             </Button>
