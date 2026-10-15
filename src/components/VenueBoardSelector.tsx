@@ -3,7 +3,6 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Flame, Lock, Tv, AlertCircle } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 
 export interface AllocatedBoardInfo {
   boardNumber: number;
@@ -79,33 +78,35 @@ export function VenueBoardSelector({
       <input type="hidden" name="board_numbers" value={JSON.stringify(selectedBoardNumbers)} />
 
       {/* Header with Title and Fast Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {/* Left: Section Label with Flame icon & selection badge */}
+        <div className="flex items-center gap-2 min-w-0">
           <Flame className="size-4 text-primary shrink-0" />
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
             {t('venueBoards.label')}
           </span>
-          <Badge variant="outline" className="font-mono text-[11px] font-bold border-border/60">
-            {selectedBoardNumbers.length} / {availableBoards.length} {t('venueBoards.available')}
-          </Badge>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-muted/30 border border-border/50 text-foreground whitespace-nowrap shrink-0">
+            <span>{selectedBoardNumbers.length} / {availableBoards.length}</span>
+            <span className="text-[10px] font-sans font-medium text-muted-foreground uppercase tracking-tight">{t('venueBoards.availableCount')}</span>
+          </span>
         </div>
 
-        {/* Quick select/clear buttons */}
-        <div className="flex items-center gap-1.5 self-start sm:self-auto">
+        {/* Right: Quick select/clear buttons */}
+        <div className="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
           <button
             type="button"
             onClick={handleSelectAllFree}
             disabled={disabled || availableBoards.length === 0 || allFreeSelected}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center"
           >
             {t('venueBoards.selectAll')}
           </button>
-          <span className="text-border/60">•</span>
+          <span className="text-border/60 text-xs select-none">•</span>
           <button
             type="button"
             onClick={handleDeselectAll}
             disabled={disabled || selectedBoardNumbers.length === 0}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center"
           >
             {t('venueBoards.deselectAll')}
           </button>
@@ -173,16 +174,19 @@ export function VenueBoardSelector({
               <div className="mt-auto w-full pt-1.5 border-t border-border/20">
                 {isAllocated && allocation ? (
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">
+                    <span
+                      className="text-[10px] uppercase font-bold text-amber-400 tracking-wider truncate block"
+                      title={t('venueBoards.allocatedTo', { tournament: allocation.tournamentName })}
+                    >
                       {t('venueBoards.allocatedTo', { tournament: allocation.tournamentName })}
                     </span>
                   </div>
                 ) : isSelected ? (
-                  <span className="text-[11px] font-semibold text-primary">
+                  <span className="text-[11px] font-semibold text-primary truncate block">
                     {t('venueBoards.selected')}
                   </span>
                 ) : (
-                  <span className="text-[11px] font-medium text-muted-foreground">
+                  <span className="text-[11px] font-medium text-muted-foreground truncate block">
                     {t('venueBoards.available')}
                   </span>
                 )}
