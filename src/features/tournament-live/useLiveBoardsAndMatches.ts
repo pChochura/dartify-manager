@@ -48,5 +48,9 @@ export function useLiveBoardsAndMatches(
   const updateBoard = (boardId: string, update: (board: BoardRow) => BoardRow) =>
     setBoards((prev) => prev.map((b) => (b.id === boardId ? update(b) : b)));
 
-  return { boards, matches, updateBoard };
+  /** Optimistically patches one match until the next realtime event confirms it. */
+  const updateMatch = (matchId: string, update: (match: MatchRow) => MatchRow) =>
+    setMatches((prev) => prev.map((m) => (m.id === matchId ? update(m) : m)));
+
+  return { boards, matches, updateBoard, updateMatch };
 }

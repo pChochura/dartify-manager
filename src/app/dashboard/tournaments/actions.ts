@@ -426,3 +426,30 @@ export async function recallCallingMatchAction(
   revalidateTournament(tournamentId);
   return { success: true };
 }
+
+export async function callMatchToBoardAction(
+  tournamentId: string,
+  matchId: string,
+  boardId: string
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const now = new Date().toISOString();
+  const { error: matchError } = await supabase
+    .from('matches')
+    .update({ board_id: boardId, status: 'calling', updated_at: now })
+    .eq('id', matchId)
+    .eq('tournament_id', tournamentId);
+  if (matchError) return { error: matchError.message };
+
+  const { error: boardError } = await supabase
+    .from('boards')
+    .update({ current_match_id: matchId, status: 'calling', updated_at: now })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+  if (boardError) return { error: boardError.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}

@@ -86,11 +86,17 @@ export async function assignIdleBoardsToQueuedMatches(
   const now = new Date().toISOString();
 
   for (const { boardId, matchId } of allocations) {
-    await supabase.from('matches').update({ board_id: boardId, status: 'calling', updated_at: now }).eq('id', matchId);
-    await supabase
+    const { error: matchErr } = await supabase
+      .from('matches')
+      .update({ board_id: boardId, status: 'calling', updated_at: now })
+      .eq('id', matchId);
+    if (matchErr) console.error('assignIdleBoardsToQueuedMatches: failed to update match', matchId, matchErr);
+
+    const { error: boardErr } = await supabase
       .from('boards')
       .update({ status: 'calling', current_match_id: matchId, updated_at: now })
       .eq('id', boardId);
+    if (boardErr) console.error('assignIdleBoardsToQueuedMatches: failed to update board', boardId, boardErr);
   }
 
   return { assigned: allocations.length, allocations };

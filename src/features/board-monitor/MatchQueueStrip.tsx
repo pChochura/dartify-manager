@@ -136,28 +136,30 @@ export function MatchQueueStrip({
               </div>
 
               {/* Footer: Dedicated Board or Action */}
-              <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-border/30">
-                {item.suggestedBoardNumber ? (
-                  <span className="font-mono text-[10px] text-muted-foreground font-medium">
-                    {t('groupBoardBadge', { number: item.suggestedBoardNumber })}
-                  </span>
-                ) : (
-                  <span />
-                )}
+              {(Boolean(item.suggestedBoardNumber) || (isReady && idleBoardsCount > 0 && Boolean(onCallMatch))) && (
+                <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-border/30">
+                  {item.suggestedBoardNumber ? (
+                    <span className="font-mono text-[10px] text-muted-foreground font-medium">
+                      {t('groupBoardBadge', { number: item.suggestedBoardNumber })}
+                    </span>
+                  ) : (
+                    <span />
+                  )}
 
-                {isReady && idleBoardsCount > 0 && onCallMatch && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={isCallingThis}
-                    onClick={() => onCallMatch(item.matchId)}
-                    className="h-6 px-2 text-[11px] font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground gap-1 shadow-xs ml-auto"
-                  >
-                    <Play className="size-3" />
-                    <span>{t('callMatchNow')}</span>
-                  </Button>
-                )}
-              </div>
+                  {isReady && idleBoardsCount > 0 && onCallMatch && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isCallingThis}
+                      onClick={() => onCallMatch(item.matchId)}
+                      className="h-6 px-2 text-[11px] font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground gap-1 shadow-xs ml-auto"
+                    >
+                      <Play className="size-3" />
+                      <span>{t('callMatchNow')}</span>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
