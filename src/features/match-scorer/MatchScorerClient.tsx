@@ -9,6 +9,7 @@ import { MatchStatsPanel } from '@/features/match-scorer/MatchStatsPanel';
 import { LegScoreGrid } from '@/features/match-scorer/LegScoreGrid';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
+import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -143,6 +144,26 @@ export function MatchScorerClient({
     onMatchFinalized,
   });
 
+  // Physical keyboard input handling (digits, backspace, clear, submit, undo, bust)
+  useMatchKeyboardInput({
+    enabled: true,
+    inputScore,
+    isSubmitting,
+    isUndoing,
+    isFinalizing,
+    isMatchCompleted: match.status === 'completed',
+    canUndo: throws.length > 0,
+    isModalOpen: Boolean(showGroupStandings || showStats || showHistory || matchWonData),
+    hasLegWonData: Boolean(legWonData),
+    onDigitPress: handleDigitPress,
+    onBackspace: handleBackspace,
+    onClear: handleClear,
+    onSubmitScore: handleSubmitScore,
+    onManualBust: handleManualBust,
+    onUndo: handleUndo,
+    onDismissLegWon: () => setLegWonData(null),
+  });
+
   // Selected leg for leg score grids (synced with active leg)
   const [selectedLeg, setSelectedLeg] = React.useState<number>(initialMatch.current_leg);
 
@@ -220,31 +241,6 @@ export function MatchScorerClient({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Header Undo Button with throw counter and TooltipGuide */}
-          <TooltipGuide content={t('undo')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled={isUndoing || throws.length === 0}
-              onClick={handleUndo}
-              aria-label={t('undo')}
-              className="h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5 disabled:opacity-40"
-            >
-              {isUndoing ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <RotateCcw className="size-4" />
-              )}
-              <span className="hidden sm:inline">{t('undo')}</span>
-              {throws.length > 0 && (
-                <span className="text-[11px] font-mono font-bold opacity-80">
-                  ({throws.length})
-                </span>
-              )}
-            </Button>
-          </TooltipGuide>
-
           {/* Group Standings Button with TooltipGuide */}
           {match.group_number != null && playerInPlayState && (
             <TooltipGuide content={tGroup('viewStandingsBtn')}>
@@ -417,6 +413,7 @@ export function MatchScorerClient({
                   variant="ghost"
                   size="sm"
                   onClick={handleClear}
+                  title={`${t('clear')} (Esc / C)`}
                   className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground rounded-xl"
                 >
                   {t('clear')}
@@ -473,6 +470,7 @@ export function MatchScorerClient({
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleManualBust}
+                title={`${t('manualBust')} (B)`}
                 className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-destructive/10 hover:bg-destructive/20 border border-destructive/20 font-bold text-xs sm:text-sm uppercase text-destructive flex items-center justify-center enabled:active:scale-[0.96] transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive/40"
               >
                 {t('manualBust')}
@@ -491,32 +489,58 @@ export function MatchScorerClient({
                 type="button"
                 disabled={isSubmitting || inputScore === ''}
                 onClick={handleBackspace}
-                aria-label={t('clear')}
+                aria-label={t('backspace')}
+                title={`${t('backspace')} (Backspace)`}
                 className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/35 border border-border/60 text-foreground flex items-center justify-center enabled:active:scale-[0.96] transition-all duration-150 ease-out disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
               >
                 <Delete className="size-5 sm:size-6 text-muted-foreground" />
               </button>
             </div>
 
-            {/* Full-width Submit Button */}
-            <Button
-              type="button"
-              disabled={isSubmitting || inputScore === ''}
-              onClick={handleSubmitScore}
-              className="h-12 sm:h-14 md:h-15 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-sm sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2.5 enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-sm"
-            >
-              {isSubmitting ? (
-                <>
+            {/* Action Buttons: Relocated Undo + Full-width Submit */}
+            <div className="flex items-center gap-2 sm:gap-2.5 w-full">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isUndoing || throws.length === 0 || isSubmitting}
+                onClick={handleUndo}
+                aria-label={t('undo')}
+                title={`${t('undo')} (U / Ctrl+Z)`}
+                className="h-12 sm:h-14 md:h-15 px-3.5 sm:px-4 md:px-5 rounded-xl sm:rounded-2xl border-border/60 bg-card/30 hover:bg-card/50 text-foreground font-bold flex items-center justify-center gap-2 shrink-0 enabled:active:scale-[0.96] transition-all duration-150 ease-out disabled:opacity-40 shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+              >
+                {isUndoing ? (
                   <Loader2 className="size-5 animate-spin" />
-                  <span>{t('submitting')}</span>
-                </>
-              ) : (
-                <>
-                  <Check className="size-5" />
-                  <span>{t('submitScore')}</span>
-                </>
-              )}
-            </Button>
+                ) : (
+                  <RotateCcw className="size-5" />
+                )}
+                <span>{t('undo')}</span>
+                {throws.length > 0 && (
+                  <span className="text-xs font-mono font-bold opacity-75">
+                    ({throws.length})
+                  </span>
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                disabled={isSubmitting || inputScore === ''}
+                onClick={handleSubmitScore}
+                title={`${t('submitScore')} (Enter)`}
+                className="flex-1 h-12 sm:h-14 md:h-15 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-sm sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2.5 enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-sm"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-5 animate-spin" />
+                    <span>{t('submitting')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-5" />
+                    <span>{t('submitScore')}</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </section>
         </div>
 
