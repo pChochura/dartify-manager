@@ -1,4 +1,4 @@
-import type { StationBoard, TournamentMatchNode } from '@/types/local-hub';
+import type { StationBoard, TournamentMatchNode, AllocatorCandidate } from '@/types/local-hub';
 import { dispatchIdleStations, evaluateMatchCandidates } from './allocator';
 import type { BoardRow, MatchRow } from '@/types/rows';
 
@@ -72,18 +72,19 @@ export function isBoardAssignedToGroup(
   return boardNumber === targetBoard;
 }
 
-/** Checks whether any pending playable match belongs to a group dedicated to this board. */
-function hasPendingMatchesForBoardGroup(
-  boardNumber: number,
-  pendingMatches: TournamentMatchNode[],
+/** Checks whether any eligible match belongs to a group dedicated to this board. */
+function hasDedicatedMatchesWaitingForBoard(
+  boardRank: number,
+  candidates: AllocatorCandidate[],
   totalBoards: number,
   totalGroups: number
 ): boolean {
-  return pendingMatches.some(
-    (m) =>
-      m.group_number !== null &&
-      m.group_number !== undefined &&
-      isBoardAssignedToGroup(boardNumber, m.group_number, totalBoards, totalGroups)
+  return candidates.some(
+    (c) =>
+      c.isEligible &&
+      c.match.group_number !== null &&
+      c.match.group_number !== undefined &&
+      isBoardAssignedToGroup(boardRank, c.match.group_number, totalBoards, totalGroups)
   );
 }
 
@@ -176,14 +177,17 @@ export function planBoardAllocations(
     }
   }
   const totalGroups = distinctGroups.size;
+
+  const distinctBoardNumbers = Array.from(
+    new Set(idleBoards.map((b) => b.board_number))
+  ).sort((a, b) => a - b);
+  const getBoardRank = (num: number) => {
+    const idx = distinctBoardNumbers.indexOf(num);
+    return idx >= 0 ? idx + 1 : num;
+  };
+
   const totalBoards =
-    optionsObj.totalBoardsCount ??
-    Math.max(
-      ...idleBoards.map((b) => b.board_number),
-      ...allMatches.map((m) => (m.board_id ? 1 : 0)),
-      totalGroups,
-      1
-    );
+    optionsObj.totalBoardsCount ?? Math.max(distinctBoardNumbers.length, totalGroups, 1);
 
   const canAssignBoardToMatch = (board: StationBoard, match: TournamentMatchNode): boolean => {
     // Feature / Stream board reservation (e.g. Board 1)
@@ -196,16 +200,17 @@ export function planBoardAllocations(
 
     // Group-pinned allocation mode
     if (dispatchMode === 'group_pinned' && totalGroups > 0 && match.group_number !== null && match.group_number !== undefined) {
-      const hasDedicatedMatchesWaiting = hasPendingMatchesForBoardGroup(
-        board.board_number,
-        matchNodes,
+      const boardRank = getBoardRank(board.board_number);
+      const hasDedicatedMatchesWaiting = hasDedicatedMatchesWaitingForBoard(
+        boardRank,
+        candidates,
         totalBoards,
         totalGroups
       );
       if (hasDedicatedMatchesWaiting) {
-        return isBoardAssignedToGroup(board.board_number, match.group_number, totalBoards, totalGroups);
+        return isBoardAssignedToGroup(boardRank, match.group_number, totalBoards, totalGroups);
       }
-      // Spillover: If this board has no dedicated group matches remaining, it can accept any group match
+      // Spillover: If this board has no dedicated eligible matches ready, it can accept any ready group match
       return true;
     }
 
@@ -251,7 +256,16 @@ export function previewNextQueue(
     if (m.group_number !== null && m.group_number !== undefined) distinctGroups.add(m.group_number);
   }
   const totalGroups = distinctGroups.size;
-  const totalBoards = options.totalBoardsCount ?? Math.max(idleBoards.length, totalGroups, 1);
+
+  const distinctBoardNumbers = Array.from(
+    new Set(idleBoards.map((b) => b.board_number))
+  ).sort((a, b) => a - b);
+  const getBoardRank = (num: number) => {
+    const idx = distinctBoardNumbers.indexOf(num);
+    return idx >= 0 ? idx + 1 : num;
+  };
+
+  const totalBoards = options.totalBoardsCount ?? Math.max(distinctBoardNumbers.length, totalGroups, 1);
 
   return pending
     .map((m): QueueItem => {
@@ -278,10 +292,21 @@ export function previewNextQueue(
 
       let suggestedBoardNumber: number | null = null;
       if (options.dispatchMode === 'group_pinned' && m.group_number && totalGroups > 0) {
-        for (let b = 1; b <= totalBoards; b++) {
-          if (isBoardAssignedToGroup(b, m.group_number, totalBoards, totalGroups)) {
-            suggestedBoardNumber = b;
-            break;
+        if (idleBoards.length > 0) {
+          for (const b of idleBoards) {
+            const rank = getBoardRank(b.board_number);
+            if (isBoardAssignedToGroup(rank, m.group_number, totalBoards, totalGroups)) {
+              suggestedBoardNumber = b.board_number;
+              break;
+            }
+          }
+        }
+        if (!suggestedBoardNumber) {
+          for (let b = 1; b <= totalBoards; b++) {
+            if (isBoardAssignedToGroup(b, m.group_number, totalBoards, totalGroups)) {
+              suggestedBoardNumber = b;
+              break;
+            }
           }
         }
       }

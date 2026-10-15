@@ -2,19 +2,20 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { 
   Target, 
   CheckCircle2, 
-  Clock,
-  Smartphone,
-  QrCode,
-  KeyRound,
-  RotateCcw,
-  Zap,
+  Clock, 
+  Smartphone, 
+  QrCode, 
+  KeyRound, 
+  RotateCcw, 
+  Play, 
+  Zap 
 } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
@@ -30,6 +31,7 @@ import {
   recallCallingMatchAction,
   reassignMatchBoardAction,
 } from '@/app/dashboard/tournaments/actions';
+import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface BoardMonitorProps {
@@ -53,6 +55,7 @@ export function BoardMonitor({
   initialAutoAssignBoards = true,
   initialBoardDispatchMode = 'dynamic',
 }: BoardMonitorProps) {
+  const router = useRouter();
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
 
@@ -85,7 +88,6 @@ export function BoardMonitor({
   const playerMap = new Map(players.map((p) => [p.id, p]));
 
   const idleBoards = localBoards.filter((b) => b.status === 'idle');
-  const activeBoardsCount = localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length;
 
   // On Deck Queue derived from domain preview
   const queue = previewNextQueue(localMatches, idleBoards, {
@@ -106,6 +108,7 @@ export function BoardMonitor({
         autoAssignBoards: nextVal,
         boardDispatchMode,
       });
+      router.refresh();
     } finally {
       setIsUpdatingSettings(false);
     }
@@ -121,6 +124,7 @@ export function BoardMonitor({
         autoAssignBoards,
         boardDispatchMode: mode,
       });
+      router.refresh();
     } finally {
       setIsUpdatingSettings(false);
     }
@@ -131,7 +135,17 @@ export function BoardMonitor({
     if (isDispatching) return;
     setIsDispatching(true);
     try {
-      await dispatchReadyMatchesAction(tournamentId);
+      const res = await dispatchReadyMatchesAction(tournamentId, boardDispatchMode);
+      if (res.allocations && res.allocations.length > 0) {
+        for (const alloc of res.allocations) {
+          updateBoard(alloc.boardId, (b) => ({
+            ...b,
+            status: 'calling',
+            current_match_id: alloc.matchId,
+          }));
+        }
+      }
+      router.refresh();
     } finally {
       setIsDispatching(false);
     }
@@ -144,6 +158,7 @@ export function BoardMonitor({
     try {
       await recallCallingMatchAction(tournamentId, matchId, boardId);
       updateBoard(boardId, (b) => ({ ...b, status: 'idle', current_match_id: null }));
+      router.refresh();
     } finally {
       setRecallingBoardId(null);
     }
@@ -161,6 +176,7 @@ export function BoardMonitor({
       if (!targetBoard) targetBoard = idleBoards[0];
       await reassignMatchBoardAction(tournamentId, matchId, targetBoard.id);
       updateBoard(targetBoard.id, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
+      router.refresh();
     } finally {
       setCallingMatchId(null);
     }
@@ -168,73 +184,90 @@ export function BoardMonitor({
 
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      {/* Top Bar Header & Dispatch Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <div className="flex items-center gap-2.5">
-          <Target className="size-5 text-muted-foreground shrink-0" />
-          <div>
-            <h2 className="text-base font-bold tracking-tight">
-              {tMonitor('title')}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {tMonitor('subtitle')}
-            </p>
-          </div>
+      {/* Top Bar Header */}
+      <div className="flex items-center gap-2.5">
+        <Target className="size-5 text-muted-foreground shrink-0" />
+        <div>
+          <h2 className="text-base font-bold tracking-tight">
+            {tMonitor('title')}
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            {tMonitor('subtitle')}
+          </p>
         </div>
+      </div>
 
-        {/* Dispatch Controls & Active Boards Badge */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Dispatch Mode Switcher (Unboxed styling per design guidelines) */}
-          <div className="flex items-center gap-1 p-0.5 bg-muted/20 border border-border/40 rounded-xl h-9">
-            <button
-              type="button"
-              onClick={() => handleChangeDispatchMode('dynamic')}
-              disabled={isUpdatingSettings}
-              className={`h-7.5 px-2.5 rounded-lg text-xs transition-all ${
-                boardDispatchMode === 'dynamic'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-              }`}
+      {/* Dedicated Dispatch Options & Controls Row */}
+      <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3.5 backdrop-blur-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {/* Tab Switcher (Reusing the elevated card pill pattern from the Auth pages) */}
+            <div
+              className="flex items-center gap-1.5 bg-transparent border-0 p-0"
+              role="tablist"
+              aria-label={tMonitor('dispatchMode')}
             >
-              {tMonitor('dispatchModeDynamic')}
-            </button>
-            <button
+              <button
+                type="button"
+                role="tab"
+                aria-selected={boardDispatchMode === 'dynamic'}
+                onClick={() => handleChangeDispatchMode('dynamic')}
+                disabled={isUpdatingSettings}
+                className={cn(
+                  'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+                  boardDispatchMode === 'dynamic'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
+                    : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                )}
+              >
+                <Zap className="size-3.5 text-amber-500" />
+                <span>{tMonitor('dispatchModeDynamic')}</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={boardDispatchMode === 'group_pinned'}
+                onClick={() => handleChangeDispatchMode('group_pinned')}
+                disabled={isUpdatingSettings}
+                className={cn(
+                  'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+                  boardDispatchMode === 'group_pinned'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
+                    : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                )}
+              >
+                <Target className="size-3.5 text-primary" />
+                <span>{tMonitor('dispatchModeGroupPinned')}</span>
+              </button>
+            </div>
+
+            {/* Auto-Assign Master Toggle */}
+            <Button
               type="button"
-              onClick={() => handleChangeDispatchMode('group_pinned')}
+              variant="outline"
+              size="sm"
               disabled={isUpdatingSettings}
-              className={`h-7.5 px-2.5 rounded-lg text-xs transition-all ${
-                boardDispatchMode === 'group_pinned'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
-              }`}
+              onClick={handleToggleAutoAssign}
+              className={cn(
+                'h-9 px-3.5 rounded-xl border font-semibold text-xs gap-2 transition-all cursor-pointer',
+                autoAssignBoards
+                  ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-foreground hover:bg-emerald-500/[0.14]'
+                  : 'border-amber-500/40 bg-amber-500/[0.08] text-muted-foreground hover:text-foreground hover:bg-amber-500/[0.12]'
+              )}
+              title={tMonitor('toggleAutoAssign')}
             >
-              {tMonitor('dispatchModeGroupPinned')}
-            </button>
+              <span
+                className={cn(
+                  'w-2 h-2 rounded-full',
+                  autoAssignBoards ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'
+                )}
+              />
+              <span>
+                {autoAssignBoards ? tMonitor('autoAssignActive') : tMonitor('autoAssignPaused')}
+              </span>
+            </Button>
           </div>
-
-          {/* Auto-Assign Master Toggle */}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={isUpdatingSettings}
-            onClick={handleToggleAutoAssign}
-            className={`h-9 px-3 rounded-xl border font-semibold text-xs gap-2 transition-all ${
-              autoAssignBoards
-                ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-foreground hover:bg-emerald-500/[0.12]'
-                : 'border-amber-500/40 bg-amber-500/[0.08] text-muted-foreground hover:text-foreground'
-            }`}
-            title={tMonitor('toggleAutoAssign')}
-          >
-            <span
-              className={`w-2 h-2 rounded-full ${
-                autoAssignBoards ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'
-              }`}
-            />
-            <span>
-              {autoAssignBoards ? tMonitor('autoAssignActive') : tMonitor('autoAssignPaused')}
-            </span>
-          </Button>
 
           {/* Call Ready Matches Button (Lights up when idle boards exist and ready matches are in queue) */}
           {idleBoards.length > 0 && readyMatchesCount > 0 && (
@@ -243,9 +276,9 @@ export function BoardMonitor({
               size="sm"
               disabled={isDispatching}
               onClick={handleDispatchReady}
-              className="h-9 px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-xs gap-1.5 enabled:active:scale-[0.96]"
+              className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-xs gap-2 enabled:active:scale-[0.96] shrink-0"
             >
-              <Zap className="size-3.5" />
+              <Play className="size-3.5 fill-current" />
               <span>
                 {isDispatching
                   ? tMonitor('dispatching')
@@ -253,17 +286,28 @@ export function BoardMonitor({
               </span>
             </Button>
           )}
+        </div>
 
-          {/* Active Boards Count Badge */}
-          <Badge
-            variant="outline"
-            className="font-mono text-xs font-semibold px-2.5 h-9 gap-1.5 border-border/40"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            <span>
-              {activeBoardsCount} / {localBoards.length} {t('boardsActiveBadge', { count: activeBoardsCount })}
+        {/* Option Explanations */}
+        <div className="pt-2.5 border-t border-border/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground">
+          <p className="flex items-center gap-1.5 leading-relaxed">
+            <span className="font-semibold text-foreground">
+              {boardDispatchMode === 'dynamic'
+                ? tMonitor('dispatchModeDynamic')
+                : tMonitor('dispatchModeGroupPinned')}:
             </span>
-          </Badge>
+            <span>
+              {boardDispatchMode === 'dynamic'
+                ? tMonitor('dispatchModeDynamicDesc')
+                : tMonitor('dispatchModeGroupPinnedDesc')}
+            </span>
+          </p>
+
+          {!autoAssignBoards && (
+            <span className="font-semibold text-amber-500 dark:text-amber-400 shrink-0">
+              {tMonitor('autoAssignPausedNotice')}
+            </span>
+          )}
         </div>
       </div>
 

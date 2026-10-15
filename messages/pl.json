@@ -686,7 +686,10 @@
       "callingOverdue": "Opóźniony ({time})",
       "recallMatch": "Cofnij",
       "recallingMatch": "Cofanie...",
-      "groupBoardBadge": "Tarcza {number}"
+      "groupBoardBadge": "Tarcza {number}",
+      "dispatchModeDynamicDesc": "Płynna pula: każdy gotowy mecz trafia na pierwszą wolną tarczę, maksymalizując tempo turnieju.",
+      "dispatchModeGroupPinnedDesc": "Stałe tarcze grupowe: mecze danej grupy rozgrywane są na przypisanych stanowiskach, ograniczając przemieszczanie graczy.",
+      "autoAssignPausedNotice": "Autoprzydział jest wstrzymany. Użyj przycisku „Wywołaj gotowe”, aby wywołać oczekujące mecze."
     },
     "boardPanel": {
       "boardTitle": "Tarcza #{number}",

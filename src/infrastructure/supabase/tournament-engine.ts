@@ -36,6 +36,7 @@ export interface MatchResolutionOptions {
 
 export interface AssignBoardsOptions {
   forceDispatch?: boolean;
+  dispatchMode?: BoardDispatchMode;
 }
 
 const errorMessage = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
@@ -57,7 +58,7 @@ export async function assignIdleBoardsToQueuedMatches(
     tournament &&
     (!tournament.auto_assign_boards || tournament.board_dispatch_mode === 'manual')
   ) {
-    return { assigned: 0 };
+    return { assigned: 0, allocations: [] };
   }
 
   const { data: boards } = await supabase
@@ -66,15 +67,16 @@ export async function assignIdleBoardsToQueuedMatches(
     .eq('tournament_id', tournamentId)
     .eq('status', 'idle')
     .order('board_number', { ascending: true });
-  if (!boards || boards.length === 0) return { assigned: 0 };
+  if (!boards || boards.length === 0) return { assigned: 0, allocations: [] };
 
   const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
-  if (!allMatches || allMatches.length === 0) return { assigned: 0 };
+  if (!allMatches || allMatches.length === 0) return { assigned: 0, allocations: [] };
 
   const effectiveDispatchMode =
-    tournament?.board_dispatch_mode === 'manual'
+    options?.dispatchMode ??
+    (tournament?.board_dispatch_mode === 'manual'
       ? 'dynamic'
-      : ((tournament?.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic');
+      : ((tournament?.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'));
 
   const allocations = planBoardAllocations(boards, allMatches, {
     dispatchMode: effectiveDispatchMode,
@@ -91,7 +93,7 @@ export async function assignIdleBoardsToQueuedMatches(
       .eq('id', boardId);
   }
 
-  return { assigned: allocations.length };
+  return { assigned: allocations.length, allocations };
 }
 
 async function advanceAutomaticBracketByes(supabase: Db, tournamentId: string): Promise<{ error?: string }> {

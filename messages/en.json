@@ -686,7 +686,10 @@
       "callingOverdue": "Overdue ({time})",
       "recallMatch": "Recall",
       "recallingMatch": "Recalling...",
-      "groupBoardBadge": "Board {number}"
+      "groupBoardBadge": "Board {number}",
+      "dispatchModeDynamicDesc": "Next ready match is called to any free board immediately, maximizing venue speed and board utilization.",
+      "dispatchModeGroupPinnedDesc": "Matches stay on dedicated boards assigned to each group to keep players at their station.",
+      "autoAssignPausedNotice": "Auto-calling is paused. Click 'Call Ready' to manually dispatch queued matches."
     },
     "boardPanel": {
       "boardTitle": "Board #{number}",

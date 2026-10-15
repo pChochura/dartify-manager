@@ -26,6 +26,7 @@ import {
   type GenerateBracketOptions,
 } from '@/infrastructure/supabase/tournament-engine';
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
+import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
 
@@ -386,13 +387,19 @@ export async function updateBoardDispatchSettingsAction(
   return { success: true };
 }
 
-export async function dispatchReadyMatchesAction(tournamentId: string) {
+export async function dispatchReadyMatchesAction(
+  tournamentId: string,
+  dispatchMode?: BoardDispatchMode
+) {
   const { user, supabase } = await organizerContext();
   if (!user) return { error: UNAUTHORIZED };
 
-  const result = await assignIdleBoardsToQueuedMatches(supabase, tournamentId, { forceDispatch: true });
+  const result = await assignIdleBoardsToQueuedMatches(supabase, tournamentId, {
+    forceDispatch: true,
+    dispatchMode,
+  });
   revalidateTournament(tournamentId);
-  return { success: true, assignedCount: result.assigned };
+  return { success: true, assignedCount: result.assigned, allocations: result.allocations ?? [] };
 }
 
 export async function recallCallingMatchAction(
