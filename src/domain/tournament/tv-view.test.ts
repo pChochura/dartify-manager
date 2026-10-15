@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyAdChange, applyChange, isMatchNewlySettled } from './live-state';
 import { countRounds, deriveTvBoardView, getFinalMatch, getRoundTitleKey } from './tv-view';
 import { createTournamentPhase } from './phases';
-import { boardRow, matchRow } from './test-fixtures';
+import { boardRow, matchRow, playerRow } from './test-fixtures';
 
 describe('applyChange', () => {
   const list = [{ id: 'a', v: 1 }, { id: 'b', v: 2 }];
@@ -88,5 +88,44 @@ describe('tv view derivation', () => {
     expect(getRoundTitleKey('groups', 2, 2)).toBe('round');
     expect(getRoundTitleKey('double_elimination', 6, 6)).toBe('resetFinal');
     expect(countRounds([matchRow({ round: 3 })], 0)).toBe(3);
+  });
+
+  it('displays projected second-stage bracket on TV instead of splitting group phase into rounds', () => {
+    const groupPhases = [
+      { ...createTournamentPhase('groups', 4, 0), groupCount: 2, qualifiersPerGroup: 2 },
+      createTournamentPhase('single_elimination', 4, 1),
+    ];
+    const testPlayers = ['p1', 'p2', 'p3', 'p4'].map((id) => playerRow(id));
+
+    // When matches are pending / unplayed, bracket is projected and initially empty (null players)
+    const pendingMatches = [
+      matchRow({ id: 'g1', phase_index: 0, group_number: 1, round: 1, player1_id: 'p1', player2_id: 'p2', status: 'pending' }),
+      matchRow({ id: 'g2', phase_index: 0, group_number: 2, round: 1, player1_id: 'p3', player2_id: 'p4', status: 'pending' }),
+    ];
+
+    const initialView = deriveTvBoardView(pendingMatches, [], groupPhases, testPlayers);
+    // Should NOT show group round 1 as bracket rounds. Should show 2 rounds of knockout (SF + Final)
+    expect(initialView.rounds.map((r) => r.title?.kind)).toEqual(['semifinals', 'final']);
+    expect(initialView.visibleRounds.map((r) => r.title?.kind)).toEqual(['semifinals', 'final']);
+    // Initial slots are empty (null) before any group matches complete
+    expect(initialView.rounds[0].matches[0].player1_id).toBeNull();
+    expect(initialView.rounds[0].matches[0].player2_id).toBeNull();
+    // No final match is crowned during group stage
+    expect(initialView.finalMatch).toBeUndefined();
+
+    // When group matches finish, the provisional qualifiers fill into Round 1 of the bracket
+    const completedMatches = [
+      matchRow({ id: 'g1', phase_index: 0, group_number: 1, round: 1, player1_id: 'p1', player2_id: 'p2', status: 'completed', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0 }),
+      matchRow({ id: 'g2', phase_index: 0, group_number: 2, round: 1, player1_id: 'p3', player2_id: 'p4', status: 'completed', winner_id: 'p3', player1_legs_won: 2, player2_legs_won: 1 }),
+    ];
+
+    const updatedView = deriveTvBoardView(completedMatches, [], groupPhases, testPlayers);
+    // Provisional group leaders now populate round 1
+    expect(updatedView.rounds[0].matches[0].player1_id).toBe('p1');
+    expect(updatedView.rounds[0].matches[0].player2_id).toBe('p4');
+    expect(updatedView.rounds[0].matches[1].player1_id).toBe('p3');
+    expect(updatedView.rounds[0].matches[1].player2_id).toBe('p2');
+    // Group stage still doesn't crown a bracket finalMatch
+    expect(updatedView.finalMatch).toBeUndefined();
   });
 });

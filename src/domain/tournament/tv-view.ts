@@ -1,5 +1,6 @@
 import type { TournamentPhase } from './phases';
-import type { BoardRow, MatchRow } from '@/types/rows';
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
+import { buildBracketView, isGroupFormat, type RoundTitle } from './bracket-view';
 
 const FINISHED_STATUSES = ['completed', 'walkover', 'bye', 'cancelled'];
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;
@@ -9,6 +10,7 @@ export interface BracketRound {
   round: number;
   phase: TournamentPhase | undefined;
   matches: MatchRow[];
+  title?: RoundTitle;
 }
 
 export interface TvBoardView {
@@ -22,34 +24,48 @@ export interface TvBoardView {
 }
 
 export function getFinalMatch(matches: MatchRow[], phases: TournamentPhase[]) {
-  const finalPhaseIndex = Math.max(0, ...matches.map(phaseOf));
+  if (matches.length === 0) return undefined;
+  const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
+  const finalPhaseIndex = phaseIndexes[phaseIndexes.length - 1] ?? 0;
+  const phase = phases[finalPhaseIndex];
+
+  // A group format does not produce a bracket final match
+  if (isGroupFormat(phase)) return undefined;
+
   const finalPhaseMatches = matches.filter((match) => phaseOf(match) === finalPhaseIndex);
+  if (finalPhaseMatches.length === 0) return undefined;
   const maxRound = Math.max(1, ...finalPhaseMatches.map((match) => match.round));
 
-  if (phases[finalPhaseIndex]?.format === 'double_elimination') {
+  if (phase?.format === 'double_elimination') {
     const resetMatch = finalPhaseMatches.find((m) => m.round === maxRound && m.status === 'completed');
     return resetMatch || finalPhaseMatches.find((m) => m.round === maxRound - 1);
   }
   return finalPhaseMatches.find((m) => m.round === maxRound && m.match_order === 1);
 }
 
-export function groupMatchesByRound(matches: MatchRow[], phases: TournamentPhase[]): BracketRound[] {
-  const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
-  return phaseIndexes.flatMap((phaseIndex) => {
-    const phaseMatches = matches.filter((match) => phaseOf(match) === phaseIndex);
-    const roundNumbers = Array.from(new Set(phaseMatches.map((match) => match.round))).sort((a, b) => a - b);
-    return roundNumbers.map((round) => ({
-      phaseIndex,
-      round,
-      phase: phases[phaseIndex],
-      matches: phaseMatches.filter((match) => match.round === round).sort((a, b) => a.match_order - b.match_order),
-    }));
-  });
+export function groupMatchesByRound(
+  matches: MatchRow[],
+  phases: TournamentPhase[],
+  players: PlayerRow[] = []
+): BracketRound[] {
+  const bracketView = buildBracketView(matches, players, phases);
+  return bracketView.columns.map((col) => ({
+    phaseIndex: col.phaseIndex,
+    round: col.round,
+    phase: col.phase,
+    matches: col.matches,
+    title: col.title,
+  }));
 }
 
 /** Everything the TV scoreboard needs to render, derived from the live rows. */
-export function deriveTvBoardView(matches: MatchRow[], boards: BoardRow[], phases: TournamentPhase[]): TvBoardView {
-  const rounds = groupMatchesByRound(matches, phases);
+export function deriveTvBoardView(
+  matches: MatchRow[],
+  boards: BoardRow[],
+  phases: TournamentPhase[],
+  players: PlayerRow[] = []
+): TvBoardView {
+  const rounds = groupMatchesByRound(matches, phases, players);
   const firstUpcoming = rounds.findIndex(({ matches: roundMatches }) =>
     roundMatches.some((match) => !FINISHED_STATUSES.includes(match.status))
   );

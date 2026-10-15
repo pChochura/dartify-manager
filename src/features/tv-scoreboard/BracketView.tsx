@@ -44,7 +44,14 @@ export function BracketView({ model }: { model: TvViewModel }) {
         </div>
 
         {/* All Rounds Columns */}
-        <div className="w-full flex items-stretch justify-between gap-2.5 sm:gap-3 md:gap-4">
+        {visibleBracketRounds.length === 0 ? (
+          <div className="w-full flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
+            <Trophy className="size-10 mb-3 text-muted-foreground/40" />
+            <h3 className="text-base font-bold text-foreground">{tBracket('title')}</h3>
+            <p className="text-xs text-muted-foreground mt-1">{tBracket('subtitle')}</p>
+          </div>
+        ) : (
+          <div className="w-full flex items-stretch justify-between gap-2.5 sm:gap-3 md:gap-4">
           {visibleBracketRounds.map(({ phaseIndex, round: currentRound, phase, matches: roundMatches }) => {
             const roundTitle = getRoundTitle(currentRound, phaseIndex);
 
@@ -199,6 +206,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
             );
           })}
         </div>
+        )}
       </div>
     </AutoFitContainer>
   );

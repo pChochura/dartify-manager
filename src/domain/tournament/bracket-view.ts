@@ -35,7 +35,7 @@ export interface BracketView {
 }
 
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;
-const isGroupFormat = (phase: TournamentPhase | undefined) =>
+export const isGroupFormat = (phase: TournamentPhase | undefined) =>
   phase?.format === 'groups' || phase?.format === 'round_robin';
 
 function knockoutRoundTitle(round: number, total: number): RoundTitle {
@@ -55,19 +55,21 @@ function resolveRoundTitle(phase: TournamentPhase | undefined, round: number, ph
 }
 
 function findChampionId(phases: TournamentPhase[], finalPhaseIndex: number, matches: MatchRow[]): string | null {
+  const finalPhase = phases[finalPhaseIndex];
+  if (isGroupFormat(finalPhase)) return null;
+
   const finalPhaseMatches = matches.filter((m) => phaseOf(m) === finalPhaseIndex);
   const highestRound = Math.max(0, ...finalPhaseMatches.map((m) => m.round));
   const grandFinal = finalPhaseMatches.find((m) => m.round === highestRound - 1);
   const resetFinal = finalPhaseMatches.find((m) => m.round === highestRound && m.status === 'completed');
   const finalMatch =
-    phases[finalPhaseIndex]?.format === 'double_elimination'
+    finalPhase?.format === 'double_elimination'
       ? resetFinal || grandFinal
       : finalPhaseMatches.find((m) => m.round === highestRound && m.match_order === 1);
   return finalMatch?.winner_id ?? null;
 }
 
-
-function projectSecondStageColumns(
+export function projectSecondStageColumns(
   standings: GroupStandingsSection[],
   phases: TournamentPhase[],
   activePhaseIndex: number,
@@ -78,33 +80,43 @@ function projectSecondStageColumns(
   if (!nextPhase || isGroupFormat(nextPhase)) return [];
 
   const groupSection = standings.find((s) => s.phaseIndex === activePhaseIndex);
-  if (!groupSection) return [];
+  const currentPhase = phases[activePhaseIndex];
+  if (!groupSection && (!currentPhase || !isGroupFormat(currentPhase))) return [];
 
-  const groups = groupSection.groups;
-  const groupCount = groups.length;
-  const qualifiersPerGroup = groupSection.phase.qualifiersPerGroup || 2;
+  const groups = groupSection ? groupSection.groups : [];
+  const groupCount = currentPhase
+    ? currentPhase.format === 'round_robin'
+      ? 1
+      : currentPhase.groupCount
+    : Math.max(1, groups.length);
+  const qualifiersPerGroup = groupSection?.phase.qualifiersPerGroup || currentPhase?.qualifiersPerGroup || 2;
 
-  // Build the list of qualified players in standard seed/pairing order
-  // For 2 groups (A, B): 1A vs 2B, 1B vs 2A
-  // For 4 groups (A, B, C, D): 1A vs 2B, 1C vs 2D, 1B vs 2A, 1D vs 2C
+  const getGroupPlayer = (group: GroupStanding[] | undefined, rankIndex: number): PlayerRow | null => {
+    if (!group || group.length === 0) return null;
+    const hasStarted = group.some((s) => s.played > 0);
+    if (!hasStarted) return null;
+    return group[rankIndex]?.player || null;
+  };
+
   type Pairing = [PlayerRow | null, PlayerRow | null];
   const pairings: Pairing[] = [];
 
   if (groupCount === 1) {
-    const singleGroupPlayers = groups[0]?.map((s) => s.player) || [];
-    const count = Math.min(qualifiersPerGroup, singleGroupPlayers.length);
+    const singleGroup = groups[0] || [];
+    const count = Math.max(2, qualifiersPerGroup);
     for (let i = 0; i < Math.floor(count / 2); i++) {
-      pairings.push([singleGroupPlayers[i] || null, singleGroupPlayers[count - 1 - i] || null]);
+      pairings.push([getGroupPlayer(singleGroup, i), getGroupPlayer(singleGroup, count - 1 - i)]);
     }
   } else if (groupCount >= 2) {
     for (let g = 0; g < groupCount; g += 2) {
       const g1 = groups[g] || [];
       const g2 = groups[g + 1] || [];
-      // 1st of g vs 2nd of g+1
-      pairings.push([g1[0]?.player || null, g2[1]?.player || null]);
-      // 1st of g+1 vs 2nd of g
-      if (groups[g + 1]) {
-        pairings.push([g2[0]?.player || null, g1[1]?.player || null]);
+      const pairsCount = Math.max(1, Math.floor(qualifiersPerGroup / 2));
+      for (let q = 0; q < pairsCount; q++) {
+        pairings.push([getGroupPlayer(g1, q), getGroupPlayer(g2, qualifiersPerGroup - 1 - q)]);
+        if (g + 1 < groupCount) {
+          pairings.push([getGroupPlayer(g2, q), getGroupPlayer(g1, qualifiersPerGroup - 1 - q)]);
+        }
       }
     }
   }
@@ -207,7 +219,12 @@ function projectSecondStageColumns(
 
 /** Derives everything the bracket screen displays (standings, round columns, champion) from raw matches. */
 export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phases: TournamentPhase[]): BracketView {
-  const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
+  const phaseIndexes =
+    matches.length > 0
+      ? Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b)
+      : phases.length > 0
+      ? [0]
+      : [];
   const activePhaseIndex = phaseIndexes[phaseIndexes.length - 1] ?? 0;
 
   const standings = phaseIndexes.flatMap((phaseIndex): GroupStandingsSection[] => {

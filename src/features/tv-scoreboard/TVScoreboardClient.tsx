@@ -49,7 +49,15 @@ export function TVScoreboardClient({
     ads: initialAds,
   });
 
-  const hasGroups = matches.some((m) => m.group_number != null);
+  const phases = useMemo(() => {
+    const stored = parseTournamentPhases(tournament.phases);
+    return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }, [tournament.phases, tournament.max_players]);
+
+  const hasGroups = useMemo(
+    () => phases.some((p) => p.format === 'groups' || p.format === 'round_robin') || matches.some((m) => m.group_number != null),
+    [phases, matches]
+  );
 
   const cast = useTvCast(tournament.public_slug || tournament.id);
 
@@ -62,16 +70,23 @@ export function TVScoreboardClient({
   });
 
   const model = useMemo<TvViewModel>(() => {
-    const phases = (() => {
-      const stored = parseTournamentPhases(tournament.phases);
-      return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-    })();
-    const view = deriveTvBoardView(matches, boards, phases);
+    const view = deriveTvBoardView(matches, boards, phases, players);
     const playerMap = new Map(players.map((p) => [p.id, p]));
     const density = getBracketDensity(view.maxMatchesInRound);
 
     const getRoundTitle = (round: number, phaseIndex = view.finalPhaseIndex) => {
-      const key = getRoundTitleKey(phases[phaseIndex]?.format, round, countRounds(matches, phaseIndex));
+      const targetRound = view.rounds.find((r) => r.phaseIndex === phaseIndex && r.round === round);
+      if (targetRound?.title) {
+        return targetRound.title.kind === 'round'
+          ? tBracket('round', { round: targetRound.title.round })
+          : tBracket(targetRound.title.kind);
+      }
+      const totalRounds = Math.max(
+        countRounds(matches, phaseIndex),
+        ...view.rounds.filter((r) => r.phaseIndex === phaseIndex).map((r) => r.round),
+        1
+      );
+      const key = getRoundTitleKey(phases[phaseIndex]?.format, round, totalRounds);
       return key === 'round' ? tBracket('round', { round }) : tBracket(key);
     };
 
@@ -102,6 +117,7 @@ export function TVScoreboardClient({
     t,
     tBracket,
     tournament,
+    phases,
     players,
     boards,
     matches,
