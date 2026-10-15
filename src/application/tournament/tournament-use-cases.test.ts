@@ -61,6 +61,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       resetAllToIdle: async () => log('boards.reset'),
       setIdle: async (id) => log(`boards.idle:${id}`),
       activate: async (id, m) => log(`boards.activate:${id}:${m}`),
+      syncBoardNumbers: async (_t, numbers) => (log(`boards.sync:${numbers.join(',')}`), ok(true as const)),
     },
     players: {
       count: async () => players.length,
@@ -96,6 +97,13 @@ describe('tournament use-cases', () => {
     expect(calls[1]).toBe('boards.create:1,2,3');
   });
 
+  it('creates a tournament with custom venue board numbers', async () => {
+    const { deps, calls } = createFakes();
+    const result = await createTournament(deps, 'u1', { ...input, boardNumbers: [2, 4, 6] });
+    expect(result.ok).toBe(true);
+    expect(calls[1]).toBe('boards.create:2,4,6');
+  });
+
   it('rejects invalid settings before touching storage', async () => {
     const { deps, calls } = createFakes();
     expect((await createTournament(deps, 'u1', { ...input, name: 'x' })).ok).toBe(false);
@@ -109,6 +117,13 @@ describe('tournament use-cases', () => {
 
     const started = createFakes({ status: 'in_progress' });
     expect((await updateTournament(started.deps, 'u1', 't1', input)).ok).toBe(false);
+  });
+
+  it('synchronizes custom board numbers when updating open tournament', async () => {
+    const { deps, calls } = createFakes();
+    const result = await updateTournament(deps, 'u1', 't1', { ...input, boardNumbers: [2, 5] });
+    expect(result.ok).toBe(true);
+    expect(calls).toEqual(['updateSettings', 'boards.sync:2,5']);
   });
 
   it('denies everything to non-owners', async () => {

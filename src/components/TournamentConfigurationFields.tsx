@@ -5,6 +5,7 @@ import { Flame, Globe, KeyRound, Layers, Lock, Scale, Target, Users } from 'luci
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
+import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
@@ -17,6 +18,10 @@ interface TournamentConfigurationFieldsProps {
   setBracketType: Dispatch<SetStateAction<string>>;
   boardsCount: number;
   setBoardsCount: Dispatch<SetStateAction<number>>;
+  venueBoardsCount?: number;
+  allocatedBoards?: AllocatedBoardInfo[];
+  selectedBoardNumbers?: number[];
+  setSelectedBoardNumbers?: Dispatch<SetStateAction<number[]>>;
   maxPlayers: number;
   setMaxPlayers: Dispatch<SetStateAction<number>>;
   legsToWin: number;
@@ -42,6 +47,10 @@ export function TournamentConfigurationFields({
   setBracketType,
   boardsCount,
   setBoardsCount,
+  venueBoardsCount,
+  allocatedBoards,
+  selectedBoardNumbers,
+  setSelectedBoardNumbers,
   maxPlayers,
   setMaxPlayers,
   legsToWin,
@@ -161,23 +170,40 @@ export function TournamentConfigurationFields({
             <span className="text-xs leading-relaxed text-muted-foreground">{t('bracketTypeDesc')}</span>
           </div>
 
-          <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-boards-count`} className={labelClassName}>
-              <Flame className="size-3.5 text-muted-foreground" />
-              <span>{t('boardsCountLabel')}</span>
-            </Label>
-            <Input
-              id={`${idPrefix}-boards-count`}
-              name="boards_count"
-              type="number"
-              min="1"
-              max="16"
-              value={boardsCount}
-              onChange={(event) => setBoardsCount(parseInt(event.target.value, 10) || 1)}
-              className={inputClassName}
-            />
-            <span className="text-xs leading-relaxed text-muted-foreground">{t('boardsCountDesc')}</span>
-          </div>
+          {allocatedBoards ? (
+            <div className="col-span-1 md:col-span-2">
+              <VenueBoardSelector
+                venueBoardsCount={venueBoardsCount ?? 4}
+                allocatedBoards={allocatedBoards}
+                selectedBoardNumbers={selectedBoardNumbers ?? Array.from({ length: boardsCount }, (_, i) => i + 1)}
+                onChange={(selected) => {
+                  if (setSelectedBoardNumbers) {
+                    setSelectedBoardNumbers(selected);
+                  }
+                  setBoardsCount(selected.length);
+                }}
+                idPrefix={idPrefix}
+              />
+            </div>
+          ) : (
+            <div className={fieldClassName}>
+              <Label htmlFor={`${idPrefix}-boards-count`} className={labelClassName}>
+                <Flame className="size-3.5 text-muted-foreground" />
+                <span>{t('boardsCountLabel')}</span>
+              </Label>
+              <Input
+                id={`${idPrefix}-boards-count`}
+                name="boards_count"
+                type="number"
+                min="1"
+                max="16"
+                value={boardsCount}
+                onChange={(event) => setBoardsCount(parseInt(event.target.value, 10) || 1)}
+                className={inputClassName}
+              />
+              <span className="text-xs leading-relaxed text-muted-foreground">{t('boardsCountDesc')}</span>
+            </div>
+          )}
 
           <div className={fieldClassName}>
             <Label htmlFor={`${idPrefix}-max-players`} className={labelClassName}>

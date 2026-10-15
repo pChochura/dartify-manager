@@ -9,6 +9,8 @@ export interface TournamentSettingsInput {
   name?: string | null;
   gameMode?: string | null;
   boardsCount?: string | number | null;
+  boardNumbers?: number[] | null;
+  boardNumbersJson?: string | null;
   maxPlayers?: string | number | null;
   legsToWin?: string | number | null;
   phasesJson?: string | null;
@@ -23,6 +25,7 @@ export interface TournamentSettings {
   name: string;
   gameMode: string;
   boardsCount: number;
+  boardNumbers?: number[];
   maxPlayers: number;
   legsToWin: number;
   phases: TournamentPhase[];
@@ -68,7 +71,21 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     return err('invalid_input', 'Invalid game mode. Expected cricket or a numeric score between 101 and 9999.');
   }
 
-  const boardsCount = toInt(input.boardsCount, 2);
+  let boardNumbers: number[] | undefined = undefined;
+  if (Array.isArray(input.boardNumbers) && input.boardNumbers.length > 0) {
+    boardNumbers = Array.from(new Set(input.boardNumbers.filter((n) => typeof n === 'number' && n >= 1 && n <= 64))).sort((a, b) => a - b);
+  } else if (typeof input.boardNumbersJson === 'string') {
+    try {
+      const parsed = JSON.parse(input.boardNumbersJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        boardNumbers = Array.from(new Set(parsed.filter((n: unknown) => typeof n === 'number' && n >= 1 && n <= 64))).sort((a, b) => a - b);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const boardsCount = boardNumbers && boardNumbers.length > 0 ? boardNumbers.length : toInt(input.boardsCount, 2);
   const maxPlayers = toInt(input.maxPlayers, 16);
   const legsToWin = toInt(input.legsToWin, 2);
   const isPrivate = input.isPrivate === true || input.isPrivate === 'true' || input.isPrivate === 'on';
@@ -99,6 +116,7 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     name,
     gameMode,
     boardsCount,
+    boardNumbers,
     maxPlayers,
     legsToWin,
     phases,

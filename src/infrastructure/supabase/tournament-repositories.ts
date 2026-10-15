@@ -184,6 +184,39 @@ export function createBoardRepository(db: Db): BoardRepository {
         .update({ status: 'active', current_match_id: matchId, updated_at: new Date().toISOString() })
         .eq('id', boardId);
     },
+
+    async syncBoardNumbers(tournamentId, boardNumbers) {
+      const { data: currentBoards, error: fetchErr } = await db
+        .from('boards')
+        .select('id, board_number')
+        .eq('tournament_id', tournamentId);
+
+      if (fetchErr) return err('unexpected', fetchErr.message);
+
+      const existingNumbers = (currentBoards || []).map((b) => b.board_number);
+      const toRemove = (currentBoards || []).filter((b) => !boardNumbers.includes(b.board_number));
+      const toAdd = boardNumbers.filter((n) => !existingNumbers.includes(n));
+
+      if (toRemove.length > 0) {
+        const removeIds = toRemove.map((b) => b.id);
+        const { error: delErr } = await db.from('boards').delete().in('id', removeIds);
+        if (delErr) return err('unexpected', delErr.message);
+      }
+
+      if (toAdd.length > 0) {
+        const { error: insErr } = await db.from('boards').insert(
+          toAdd.map((boardNumber) => ({
+            tournament_id: tournamentId,
+            board_number: boardNumber,
+            status: 'idle',
+            pin: generatePin(),
+          }))
+        );
+        if (insErr) return err('unexpected', insErr.message);
+      }
+
+      return ok(true as const);
+    },
   };
 }
 

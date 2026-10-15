@@ -33,6 +33,7 @@ export interface BoardRepository {
   resetAllToIdle(tournamentId: string): Promise<void>;
   setIdle(boardId: string): Promise<void>;
   activate(boardId: string, matchId: string): Promise<void>;
+  syncBoardNumbers?(tournamentId: string, boardNumbers: number[]): Promise<Result<true>>;
 }
 
 export interface PlayerRepository {

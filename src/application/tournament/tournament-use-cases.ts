@@ -34,7 +34,10 @@ export async function createTournament(
   if (!created.ok) return created;
 
   // The tournament is kept even if board provisioning fails; boards can be created later.
-  const boardNumbers = Array.from({ length: settings.value.boardsCount }, (_, i) => i + 1);
+  const boardNumbers =
+    settings.value.boardNumbers && settings.value.boardNumbers.length > 0
+      ? settings.value.boardNumbers
+      : Array.from({ length: settings.value.boardsCount }, (_, i) => i + 1);
   const boards = await deps.boards.create(created.value.id, boardNumbers);
   if (!boards.ok) console.error('Error creating tournament boards:', boards.error.message);
 
@@ -87,9 +90,14 @@ export async function updateTournament(
   const updated = await deps.tournaments.updateSettings(tournamentId, ownerId, settings.value);
   if (!updated.ok) return updated;
 
-  const change = planBoardCountChange(await deps.boards.count(tournamentId), settings.value.boardsCount);
-  if (change.action === 'add') await deps.boards.create(tournamentId, change.boardNumbers);
-  if (change.action === 'remove') await deps.boards.removeAbove(tournamentId, change.keepUpTo);
+  if (settings.value.boardNumbers && settings.value.boardNumbers.length > 0 && deps.boards.syncBoardNumbers) {
+    const synced = await deps.boards.syncBoardNumbers(tournamentId, settings.value.boardNumbers);
+    if (!synced.ok) return synced;
+  } else {
+    const change = planBoardCountChange(await deps.boards.count(tournamentId), settings.value.boardsCount);
+    if (change.action === 'add') await deps.boards.create(tournamentId, change.boardNumbers);
+    if (change.action === 'remove') await deps.boards.removeAbove(tournamentId, change.keepUpTo);
+  }
 
   return ok(true);
 }

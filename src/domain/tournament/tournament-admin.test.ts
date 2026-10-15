@@ -24,6 +24,28 @@ describe('validateTournamentSettings', () => {
     });
   });
 
+  it('accepts custom board numbers and derives boardsCount', () => {
+    const result = validateTournamentSettings({ ...valid, boardNumbers: [5, 2, 5, 2] });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        boardsCount: 2,
+        boardNumbers: [2, 5],
+      },
+    });
+  });
+
+  it('accepts serialized boardNumbersJson', () => {
+    const result = validateTournamentSettings({ ...valid, boardNumbersJson: '[1, 4, 8]' });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        boardsCount: 3,
+        boardNumbers: [1, 4, 8],
+      },
+    });
+  });
+
   it.each([
     [{ name: 'ab' }, 'at least 3 characters'],
     [{ boardsCount: '0' }, 'boards'],

@@ -1,5 +1,9 @@
 import { createClient } from '@/lib/supabase/server';
-import { findTournamentById } from '@/infrastructure/supabase/read-models/tournament-views';
+import {
+  findTournamentById,
+  loadAllocatedBoardsForOrganizer,
+  loadTournamentBoards,
+} from '@/infrastructure/supabase/read-models/tournament-views';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -38,6 +42,17 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
 
   const isEditable = tournament.status === 'open';
 
+  // Load existing boards of this tournament via read-model
+  const currentBoards = await loadTournamentBoards(supabase, tournament.id);
+  const currentBoardNumbers = currentBoards.length > 0
+    ? currentBoards.map((b) => b.board_number)
+    : Array.from({ length: tournament.boards_count }, (_, i) => i + 1);
+
+  const venueBoardsCount = Number(user.user_metadata?.default_boards_count) || 4;
+
+  // Load allocated boards from OTHER active tournaments via read-model
+  const allocatedBoards = await loadAllocatedBoardsForOrganizer(supabase, user.id, tournament.id);
+
   return (
     <AppFrame>
       <AppHeader
@@ -70,7 +85,12 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             </Button>
           </div>
         ) : (
-          <EditTournamentClient tournament={tournament} />
+          <EditTournamentClient
+            tournament={tournament}
+            initialBoardNumbers={currentBoardNumbers}
+            venueBoardsCount={venueBoardsCount}
+            allocatedBoards={allocatedBoards}
+          />
         )}
       </PageContainer>
     </AppFrame>

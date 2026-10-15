@@ -37,19 +37,36 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import type { TournamentRow } from '@/types/rows';
+import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
 interface EditTournamentClientProps {
   tournament: TournamentRow;
+  initialBoardNumbers: number[];
+  venueBoardsCount: number;
+  allocatedBoards: AllocatedBoardInfo[];
 }
 
-export function EditTournamentClient({ tournament }: EditTournamentClientProps) {
+export function EditTournamentClient({
+  tournament,
+  initialBoardNumbers,
+  venueBoardsCount,
+  allocatedBoards,
+}: EditTournamentClientProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
+
+  const allocatedMap = new Map<number, AllocatedBoardInfo>();
+  allocatedBoards.forEach((b) => allocatedMap.set(b.boardNumber, b));
+
+  const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
+  const totalBoards = Math.max(venueBoardsCount, maxAllocated, ...initialBoardNumbers, 1);
+  const freeBoardNumbers = Array.from({ length: totalBoards }, (_, i) => i + 1).filter((n) => !allocatedMap.has(n));
 
   const [name, setName] = useState(tournament.name);
   const [gameMode, setGameMode] = useState(tournament.game_mode);
   const [bracketType, setBracketType] = useState(tournament.bracket_type);
-  const [boardsCount, setBoardsCount] = useState(tournament.boards_count);
+  const [selectedBoardNumbers, setSelectedBoardNumbers] = useState<number[]>(initialBoardNumbers);
+  const [boardsCount, setBoardsCount] = useState<number>(initialBoardNumbers.length);
   const [maxPlayers, setMaxPlayers] = useState(tournament.max_players);
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
   const [isPrivate, setIsPrivate] = useState(tournament.is_private);
@@ -75,9 +92,11 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleApplyPreset = (players: number, boards: number) => {
+  const handleApplyPreset = (players: number, requestedBoards: number) => {
     updateMaxPlayers(players);
-    setBoardsCount(boards);
+    const toSelect = freeBoardNumbers.slice(0, requestedBoards);
+    setSelectedBoardNumbers(toSelect);
+    setBoardsCount(toSelect.length);
   };
 
   const updateMaxPlayers = (value: SetStateAction<number>) => {
@@ -128,12 +147,18 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
       return;
     }
 
+    if (selectedBoardNumbers.length === 0) {
+      setServerError(t('venueBoards.minBoardsRequired'));
+      return;
+    }
+
     setSubmitting(true);
     const formData = new FormData();
     formData.append('name', name);
     formData.append('game_mode', gameMode);
     formData.append('bracket_type', bracketType);
-    formData.append('boards_count', boardsCount.toString());
+    formData.append('boards_count', selectedBoardNumbers.length.toString());
+    formData.append('board_numbers', JSON.stringify(selectedBoardNumbers));
     formData.append('max_players', maxPlayers.toString());
     formData.append('legs_to_win', legsToWin.toString());
     formData.append('is_private', isPrivate ? 'true' : 'false');
@@ -262,6 +287,10 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
               setBracketType={updateBracketType}
               boardsCount={boardsCount}
               setBoardsCount={setBoardsCount}
+              venueBoardsCount={venueBoardsCount}
+              allocatedBoards={allocatedBoards}
+              selectedBoardNumbers={selectedBoardNumbers}
+              setSelectedBoardNumbers={setSelectedBoardNumbers}
               maxPlayers={maxPlayers}
               setMaxPlayers={updateMaxPlayers}
               legsToWin={legsToWin}
@@ -392,7 +421,7 @@ export function EditTournamentClient({ tournament }: EditTournamentClientProps) 
           <TournamentStructureVisualizer
             sidebar
             playerCount={maxPlayers}
-            boardsCount={boardsCount}
+            boardsCount={selectedBoardNumbers.length}
             phases={phases}
             baseGameMode={gameMode}
             baseLegsToWin={legsToWin}

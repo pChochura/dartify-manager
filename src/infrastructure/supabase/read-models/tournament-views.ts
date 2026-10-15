@@ -83,3 +83,59 @@ export async function loadActiveAds(db: Db, tournamentId: string): Promise<AdRow
     .order('created_at', { ascending: false });
   return data ?? [];
 }
+
+export interface AllocatedBoardRecord {
+  boardNumber: number;
+  tournamentId: string;
+  tournamentName: string;
+  tournamentStatus?: string;
+}
+
+/** Loads boards allocated to other active tournaments of this organizer. */
+export async function loadAllocatedBoardsForOrganizer(
+  db: Db,
+  organizerId: string,
+  excludeTournamentId?: string
+): Promise<AllocatedBoardRecord[]> {
+  let query = db
+    .from('tournaments')
+    .select('id, name, status, boards(board_number)')
+    .eq('organizer_id', organizerId)
+    .in('status', ['open', 'in_progress']);
+
+  if (excludeTournamentId) {
+    query = query.neq('id', excludeTournamentId);
+  }
+
+  const { data: activeTournaments } = await query;
+  const allocated: AllocatedBoardRecord[] = [];
+
+  if (activeTournaments) {
+    for (const t of activeTournaments) {
+      const boards = (t.boards as Array<{ board_number: number }>) || [];
+      for (const b of boards) {
+        if (typeof b.board_number === 'number') {
+          allocated.push({
+            boardNumber: b.board_number,
+            tournamentId: t.id,
+            tournamentName: t.name,
+            tournamentStatus: t.status,
+          });
+        }
+      }
+    }
+  }
+
+  return allocated;
+}
+
+/** Loads all boards configured for a tournament. */
+export async function loadTournamentBoards(db: Db, tournamentId: string): Promise<BoardRow[]> {
+  const { data } = await db
+    .from('boards')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .order('board_number', { ascending: true });
+  return data ?? [];
+}
+

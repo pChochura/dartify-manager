@@ -24,7 +24,7 @@ import {
   startTournamentWithEngine,
   type GenerateBracketOptions,
 } from '@/infrastructure/supabase/tournament-engine';
-import type { TournamentSettingsInput } from '@/domain/tournament/settings';
+import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import { createClient } from '@/lib/supabase/server';
 
 export interface CreateTournamentResult {
@@ -47,10 +47,12 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
       ? true
       : hasGroupRefereesRaw === 'true' || hasGroupRefereesRaw === 'on';
   const registrationFields = formData.get('registration_fields');
+  const boardNumbersJson = text('board_numbers');
   return {
     name: text('name'),
     gameMode: text('game_mode'),
     boardsCount: text('boards_count'),
+    boardNumbersJson,
     maxPlayers: text('max_players'),
     legsToWin: text('legs_to_win'),
     phasesJson: typeof phases === 'string' ? phases : null,
@@ -75,10 +77,34 @@ function revalidateTournament(tournamentId: string, includeDashboard = false) {
 }
 
 export async function createTournamentAction(formData: FormData): Promise<CreateTournamentResult> {
-  const { user, deps } = await organizerContext();
+  const { user, deps, supabase } = await organizerContext();
   if (!user) return { error: 'You must be logged in as an organizer to create a tournament.' };
 
-  const result = await createTournament(deps, user.id, settingsFromForm(formData));
+  const settings = settingsFromForm(formData);
+  const validated = validateTournamentSettings(settings);
+  if (!validated.ok) return { error: validated.error.message };
+
+  if (validated.value.boardNumbers && validated.value.boardNumbers.length > 0) {
+    const { data: activeTournaments } = await supabase
+      .from('tournaments')
+      .select('id, name, boards(board_number)')
+      .eq('organizer_id', user.id)
+      .in('status', ['open', 'in_progress']);
+
+    if (activeTournaments) {
+      for (const t of activeTournaments) {
+        const allocated = (t.boards as Array<{ board_number: number }>)?.map((b) => b.board_number) || [];
+        const conflict = validated.value.boardNumbers.find((num) => allocated.includes(num));
+        if (conflict) {
+          return {
+            error: `Board #${conflict} is currently allocated to "${t.name}". Please select free boards only.`,
+          };
+        }
+      }
+    }
+  }
+
+  const result = await createTournament(deps, user.id, settings);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(result.value.id, true);
@@ -89,10 +115,35 @@ export async function updateTournamentAction(
   tournamentId: string,
   formData: FormData
 ): Promise<CreateTournamentResult> {
-  const { user, deps } = await organizerContext();
+  const { user, deps, supabase } = await organizerContext();
   if (!user) return { error: 'You must be logged in as an organizer to update a tournament.' };
 
-  const result = await updateTournament(deps, user.id, tournamentId, settingsFromForm(formData));
+  const settings = settingsFromForm(formData);
+  const validated = validateTournamentSettings(settings);
+  if (!validated.ok) return { error: validated.error.message };
+
+  if (validated.value.boardNumbers && validated.value.boardNumbers.length > 0) {
+    const { data: activeTournaments } = await supabase
+      .from('tournaments')
+      .select('id, name, boards(board_number)')
+      .eq('organizer_id', user.id)
+      .neq('id', tournamentId)
+      .in('status', ['open', 'in_progress']);
+
+    if (activeTournaments) {
+      for (const t of activeTournaments) {
+        const allocated = (t.boards as Array<{ board_number: number }>)?.map((b) => b.board_number) || [];
+        const conflict = validated.value.boardNumbers.find((num) => allocated.includes(num));
+        if (conflict) {
+          return {
+            error: `Board #${conflict} is currently allocated to "${t.name}". Please select free boards only.`,
+          };
+        }
+      }
+    }
+  }
+
+  const result = await updateTournament(deps, user.id, tournamentId, settings);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId, true);
