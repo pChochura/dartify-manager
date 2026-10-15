@@ -618,6 +618,7 @@
       "qualifying": "Qualifying",
       "qualified": "Qualified",
       "champion": "Tournament Champion",
+      "winner": "Winner",
       "match": "Match #{order}",
       "boardBadge": "Board #{number}",
       "waitingBoard": "Queued for board",
@@ -1225,6 +1226,7 @@
     "backToTournament": "Back to Tournament",
     "shareMatch": "Share Match",
     "linkCopied": "Link Copied!",
-    "viewPublicPage": "Open Match Page"
+    "viewPublicPage": "Open Match Page",
+    "winner": "Winner"
   }
 }

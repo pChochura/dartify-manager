@@ -112,13 +112,13 @@ export function TournamentBracket({
         </div>
 
         {champion && (
-          <Badge className="bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold px-3 py-1 gap-1.5 text-xs">
+          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 gap-1.5 text-xs">
             <Crown className="w-3.5 h-3.5" />
             <span>
               {tBracket('champion')}:{' '}
               <Link
                 href={`/player/${champion.user_id || champion.id}`}
-                className="hover:underline hover:text-amber-300 transition-colors"
+                className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
               >
                 {champion.nickname}
               </Link>
@@ -178,17 +178,17 @@ export function TournamentBracket({
           {champion && (
             <div className="flex flex-col w-[220px] justify-center items-center">
               <div className="p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5">
-                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-600 dark:text-amber-400">
                   <Crown className="w-8 h-8" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-amber-400">
+                  <span className="text-xs uppercase font-extrabold tracking-wider text-amber-800 dark:text-amber-400">
                     {tBracket('champion')}
                   </span>
                   <span className="text-lg font-black tracking-tight">
                     <Link
                       href={`/player/${champion.user_id || champion.id}`}
-                      className="hover:underline hover:text-amber-400 transition-colors"
+                      className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
                     >
                       {champion.nickname}
                     </Link>

@@ -51,7 +51,7 @@ export function BoardAssignmentSection({
         </span>
 
         {currentAssignedBoard ? (
-          <Badge variant="outline" className="font-mono text-[10px] font-bold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
+          <Badge variant="outline" className="font-mono text-[10px] font-bold text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
             {tBracket('boardBadge', { number: currentAssignedBoard.board_number })}
           </Badge>
         ) : (
@@ -111,7 +111,7 @@ export function BoardAssignmentSection({
           {isSavingBoard ? (
             <Loader2 className="size-3.5 animate-spin" />
           ) : boardSavedSuccess ? (
-            <Check className="size-3.5 text-emerald-400" />
+            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
           ) : (
             <Save className="size-3.5" />
           )}
@@ -121,8 +121,8 @@ export function BoardAssignmentSection({
 
       {/* Duplicate/Conflict Warning Callout */}
       {conflictMatch && conflictBoard && (
-        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-300 leading-relaxed">
-          <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+          <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <span>
             {tModal('boardConflictWarning', {
               number: conflictBoard.board_number,
@@ -135,7 +135,7 @@ export function BoardAssignmentSection({
       )}
 
       {boardSavedSuccess && (
-        <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
+        <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">
           <CheckCircle2 className="size-3.5" />
           {tModal('boardSavedSuccess')}
         </span>

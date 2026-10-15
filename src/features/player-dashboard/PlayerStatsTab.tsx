@@ -31,7 +31,7 @@ export function PlayerStatsTab({ stats }: Props) {
     },
     {
       icon: Crosshair,
-      iconColor: 'text-emerald-400',
+      iconColor: 'text-emerald-600 dark:text-emerald-400',
       label: t('stats.legsRecord'),
       value: `${stats.legWinRate}%`,
       valueColor: 'text-foreground',
@@ -39,10 +39,10 @@ export function PlayerStatsTab({ stats }: Props) {
     },
     {
       icon: Trophy,
-      iconColor: 'text-amber-400',
+      iconColor: 'text-amber-500 dark:text-amber-400',
       label: t('stats.podiums'),
       value: stats.podiumsCount,
-      valueColor: 'text-amber-400',
+      valueColor: 'text-amber-600 dark:text-amber-400',
       subtext: `${stats.tournamentsWon}x ${t('stats.firstPlaces')}`,
     },
   ];
@@ -52,7 +52,7 @@ export function PlayerStatsTab({ stats }: Props) {
       label: '180s',
       value: stats.total180s,
       desc: t('stats.maximums'),
-      color: 'text-amber-400',
+      color: 'text-amber-600 dark:text-amber-400',
     },
     {
       label: '140+',

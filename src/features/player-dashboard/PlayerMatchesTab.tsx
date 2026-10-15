@@ -46,7 +46,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                   className={cn(
                     "inline-flex shrink-0 items-center justify-center rounded-lg px-2.5 py-1 text-[11px] font-black uppercase tracking-wider",
                     m.isWinner
-                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30"
                       : "bg-muted/40 text-muted-foreground border border-border/40"
                   )}
                 >
@@ -112,7 +112,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                   )}
 
                   {m.count180 > 0 && (
-                    <span className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[11px] font-black text-amber-400">
+                    <span className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[11px] font-black text-amber-800 dark:text-amber-400">
                       {m.count180}x 180
                     </span>
                   )}
@@ -120,7 +120,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
 
                 {/* Leg Score */}
                 <div className="flex items-center gap-1.5 font-mono tabular-nums text-base sm:text-lg font-black shrink-0 px-2.5 py-1 rounded-lg bg-background/50 border border-border/40">
-                  <span className={m.isWinner ? 'text-emerald-400' : 'text-foreground'}>
+                  <span className={m.isWinner ? 'text-emerald-700 dark:text-emerald-400' : 'text-foreground'}>
                     {m.playerScore}
                   </span>
                   <span className="text-muted-foreground/60">-</span>

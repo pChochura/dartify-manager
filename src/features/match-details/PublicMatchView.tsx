@@ -121,14 +121,14 @@ export function PublicMatchView({
   const renderPointsBadge = (points: number, isBust: boolean | null, scoreAfter: number) => {
     if (isBust) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
           {t('bust')}
         </span>
       );
     }
     if (scoreAfter === 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-mono">
           <Flame className="w-2.5 h-2.5" />
           {points} ({t('checkoutBadge')})
         </span>
@@ -136,21 +136,21 @@ export function PublicMatchView({
     }
     if (points === 180) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-mono">
           180!
         </span>
       );
     }
     if (points >= 140) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-mono">
           {points}
         </span>
       );
     }
     if (points >= 100) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-mono">
           {points}
         </span>
       );
@@ -254,11 +254,11 @@ export function PublicMatchView({
                 variant="outline"
                 className="font-mono text-xs font-bold px-2 py-1 rounded-lg border-border/60 bg-muted/20 gap-1 text-muted-foreground"
               >
-                <Target className="w-3.5 h-3.5 text-emerald-400" />
+                <Target className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{t('board', { number: board.board_number })}</span>
               </Badge>
             )}
-            <Badge variant="outline" className="text-xs font-bold px-2 py-1 rounded-lg text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
+            <Badge variant="outline" className="text-xs font-bold px-2 py-1 rounded-lg text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
               {match.status === 'completed' || match.status === 'walkover'
                 ? t('completedMatchBadge')
                 : t('liveMatchBadge')}
@@ -279,7 +279,7 @@ export function PublicMatchView({
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p1IsWinner && <Trophy className="w-4 h-4 text-amber-400 shrink-0" />}
+                  {p1IsWinner && <Trophy className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player1 ? (
                     <Link
                       href={`/player/${player1.user_id || player1.id}`}
@@ -294,7 +294,7 @@ export function PublicMatchView({
                   )}
                 </div>
                 {p1IsWinner && (
-                  <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
                     {tBracket('winner')}
                   </Badge>
                 )}
@@ -312,7 +312,7 @@ export function PublicMatchView({
 
                 {p1Stats.highestCheckout > 0 && (
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-400">
+                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {p1Stats.highestCheckout}
                     </span>
                     <span className="text-[9px] text-muted-foreground uppercase font-semibold">
@@ -349,7 +349,7 @@ export function PublicMatchView({
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p2IsWinner && <Trophy className="w-4 h-4 text-amber-400 shrink-0" />}
+                  {p2IsWinner && <Trophy className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player2 ? (
                     <Link
                       href={`/player/${player2.user_id || player2.id}`}
@@ -364,7 +364,7 @@ export function PublicMatchView({
                   )}
                 </div>
                 {p2IsWinner && (
-                  <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
                     {tBracket('winner')}
                   </Badge>
                 )}
@@ -382,7 +382,7 @@ export function PublicMatchView({
 
                 {p2Stats.highestCheckout > 0 && (
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-400">
+                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
                       {p2Stats.highestCheckout}
                     </span>
                     <span className="text-[9px] text-muted-foreground uppercase font-semibold">

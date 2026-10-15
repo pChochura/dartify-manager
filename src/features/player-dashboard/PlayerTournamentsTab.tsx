@@ -28,7 +28,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
     switch (key) {
       case 'winner':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold text-amber-400">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-400">
             <Trophy className="size-3.5" />
             <span>{t('tournaments.winner')}</span>
           </span>
@@ -42,8 +42,8 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
         );
       case 'semifinals':
         return (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-700/15 border border-amber-700/30 px-3 py-1 text-xs font-bold text-amber-600">
-            <Medal className="size-3.5 text-amber-600" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-700/15 border border-amber-700/30 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-500">
+            <Medal className="size-3.5 text-amber-700 dark:text-amber-500" />
             <span>{t('tournaments.semifinals')}</span>
           </span>
         );
@@ -96,7 +96,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                     </h4>
                     <Badge
                       variant="outline"
-                      className="shrink-0 bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] uppercase font-bold"
+                      className="shrink-0 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] uppercase font-bold"
                     >
                       {tourn.tournamentStatus === 'open'
                         ? t('tournaments.statusOpen')
@@ -115,13 +115,13 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                       <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
                     </span>
                     {tourn.checkInStatus === 'confirmed' && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                         <CheckCircle2 className="size-2.5" />
                         <span>{t('tournaments.confirmed')}</span>
                       </span>
                     )}
                     {tourn.feePaid && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-400">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-400">
                         <ShieldCheck className="size-2.5" />
                         <span>{t('tournaments.feePaid')}</span>
                       </span>

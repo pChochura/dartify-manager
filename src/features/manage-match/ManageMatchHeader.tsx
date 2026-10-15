@@ -29,15 +29,15 @@ export function ManageMatchHeader({
             </h3>
           </div>
           {isCompleted ? (
-            <Badge variant="outline" className="text-[10px] font-semibold text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
+            <Badge variant="outline" className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 px-2 py-0.5 shrink-0">
               {tModal('completedMatchBadge')}
             </Badge>
           ) : match.status === 'calling' ? (
-            <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 motion-safe:animate-pulse">
+            <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 motion-safe:animate-pulse">
               {tModal('callingMatchBadge')}
             </Badge>
           ) : match.status === 'in_progress' ? (
-            <Badge variant="outline" className="text-[10px] font-bold text-emerald-400 border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 shrink-0">
+            <Badge variant="outline" className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 shrink-0">
               {match.status}
             </Badge>
           ) : null}
@@ -74,10 +74,10 @@ export function KeypadBanner({
 }) {
   const fromQuery = tournamentId ? `?from=/dashboard/tournaments/${tournamentId}` : '';
   return (
-    <div className="px-5 py-3 bg-rose-500/[0.04] flex items-center justify-between gap-3 text-xs">
+    <div className="px-5 py-3 bg-primary/5 border-b border-border/40 flex items-center justify-between gap-3 text-xs">
       <div className="flex items-center gap-2.5 min-w-0">
-        <Smartphone className="size-4 text-rose-400 shrink-0" />
-        <span className="font-semibold text-rose-300 truncate">
+        <Smartphone className="size-4 text-primary shrink-0" />
+        <span className="font-semibold text-foreground truncate">
           {tModal('keypadBanner')}
         </span>
       </div>
@@ -85,7 +85,7 @@ export function KeypadBanner({
         asChild
         size="sm"
         variant="outline"
-        className="h-8 px-3 rounded-lg text-xs font-bold border-rose-500/40 text-rose-300 hover:bg-rose-500/15 gap-1.5 shrink-0 enabled:active:scale-[0.96]"
+        className="h-8 px-3 rounded-lg text-xs font-semibold border-primary/30 text-primary hover:bg-primary/10 gap-1.5 shrink-0 enabled:active:scale-[0.96]"
       >
         <Link href={`/match/${matchId}${fromQuery}`} target="_blank">
           <span>{tModal('launchKeypad')}</span>

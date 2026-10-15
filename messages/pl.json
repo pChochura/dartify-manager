@@ -618,6 +618,7 @@
       "qualifying": "Miejsce awansowe",
       "qualified": "Awans",
       "champion": "Mistrz Turnieju",
+      "winner": "Zwycięzca",
       "match": "Mecz #{order}",
       "boardBadge": "Tarcza #{number}",
       "waitingBoard": "Oczekuje w kolejce",
@@ -1225,6 +1226,7 @@
     "backToTournament": "Powrót do turnieju",
     "shareMatch": "Udostępnij mecz",
     "linkCopied": "Skopiowano link!",
-    "viewPublicPage": "Otwórz stronę meczu"
+    "viewPublicPage": "Otwórz stronę meczu",
+    "winner": "Zwycięzca"
   }
 }

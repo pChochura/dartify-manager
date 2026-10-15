@@ -233,14 +233,14 @@ export function MatchThrowsModal({
   const renderPointsBadge = (points: number, isBust: boolean | null, scoreAfter: number) => {
     if (isBust) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
           {t('bust')}
         </span>
       );
     }
     if (scoreAfter === 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-mono">
           <Flame className="w-2.5 h-2.5" />
           {points} ({t('checkoutBadge')})
         </span>
@@ -248,21 +248,21 @@ export function MatchThrowsModal({
     }
     if (points === 180) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-mono">
           180!
         </span>
       );
     }
     if (points >= 140) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-mono">
           {points}
         </span>
       );
     }
     if (points >= 100) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30 font-mono">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-mono">
           {points}
         </span>
       );
@@ -298,21 +298,21 @@ export function MatchThrowsModal({
                     variant="outline"
                     className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground"
                   >
-                    <Target className="w-3 h-3 text-emerald-400" />
+                    <Target className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                     <span>{t('board', { number: board.board_number })}</span>
                   </Badge>
                 )}
                 {isInProgress ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1 shadow-xs">
+                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1 shadow-xs">
                     <Radio className="w-2.5 h-2.5 motion-safe:animate-pulse" />
                     <span>{t('liveMatchBadge')}</span>
                   </Badge>
                 ) : isCalling ? (
-                  <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1">
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1">
                     <span>{t('callingMatchBadge')}</span>
                   </Badge>
                 ) : isCompleted ? (
-                  <Badge variant="outline" className="text-muted-foreground border-border/60 text-[10px] font-semibold px-2 py-0.5">
+                  <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-2 py-0.5">
                     {t('completedMatchBadge')}
                   </Badge>
                 ) : (
@@ -369,7 +369,7 @@ export function MatchThrowsModal({
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    {p1IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                    {p1IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p1 ? (
                       <Link
                         href={`/player/${p1.user_id || p1.id}`}
@@ -439,7 +439,7 @@ export function MatchThrowsModal({
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    {p2IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                    {p2IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p2 ? (
                       <Link
                         href={`/player/${p2.user_id || p2.id}`}
@@ -545,11 +545,11 @@ export function MatchThrowsModal({
                   {t('highestCheckout')}
                 </span>
                 <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
-                  <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-400' : ''}>
+                  <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
                     {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                   </span>
                   <span className="opacity-30 text-xs">/</span>
-                  <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-400' : ''}>
+                  <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
                     {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
                   </span>
                 </div>

@@ -78,8 +78,8 @@ export function BracketMatchCard({
           {board && (
             <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold font-mono ${
               isCalling
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                ? 'bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
             }`}>
               <Target className="w-2.5 h-2.5" />
               {tBracket('boardBadge', { number: board.board_number })}
@@ -89,11 +89,11 @@ export function BracketMatchCard({
           <span
             className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
               isCalling
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 motion-safe:animate-pulse'
+                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40 motion-safe:animate-pulse'
                 : isInProgress
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
                 : isCompleted
-                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
+                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
                 : isBye
                 ? 'bg-muted/40 text-muted-foreground border-border/40'
                 : 'bg-muted/30 text-muted-foreground border-border/40'
@@ -198,7 +198,7 @@ export function BracketMatchCard({
       {referee && (
         <div className="px-3.5 py-1.5 bg-muted/5 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
           <span className="flex items-center gap-1.5 truncate font-medium">
-            <Scale className="size-3 text-emerald-400 shrink-0" />
+            <Scale className="size-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
             <Link
               href={`/player/${referee.user_id || referee.id}`}
