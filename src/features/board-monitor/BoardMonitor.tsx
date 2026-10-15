@@ -158,18 +158,40 @@ export function BoardMonitor({
                     {/* Divided Players Rows */}
                     <div className="divide-y divide-border/40">
                       <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
-                        <span className="font-semibold text-foreground truncate max-w-[140px]">
-                          {p1 ? p1.nickname : 'P1'}
-                        </span>
+                        {p1 ? (
+                          <Link
+                            href={`/player/${p1.user_id || p1.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
+                          >
+                            {p1.nickname}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-foreground truncate max-w-[140px]">
+                            P1
+                          </span>
+                        )}
                         <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player1_legs_won}
                         </span>
                       </div>
 
                       <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
-                        <span className="font-semibold text-foreground truncate max-w-[140px]">
-                          {p2 ? p2.nickname : 'P2'}
-                        </span>
+                        {p2 ? (
+                          <Link
+                            href={`/player/${p2.user_id || p2.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
+                          >
+                            {p2.nickname}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-foreground truncate max-w-[140px]">
+                            P2
+                          </span>
+                        )}
                         <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player2_legs_won}
                         </span>

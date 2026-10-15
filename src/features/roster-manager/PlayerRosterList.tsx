@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   Banknote,
   CheckCircle2,
@@ -10,7 +11,9 @@ import {
   MoreVertical,
   RotateCcw,
   Trash2,
+  User,
   UserX,
+  ExternalLink,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -115,6 +118,18 @@ export function PlayerRosterList({
                   {player.nickname}
                 </span>
               </button>
+
+              <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
+                <Link
+                  href={`/player/${player.user_id || player.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
+                  aria-label={t('playerDetails.viewProfile') || 'Zobacz profil'}
+                >
+                  <ExternalLink className="size-3.5" />
+                </Link>
+              </TooltipGuide>
             </div>
 
             {/* Interactive Status Pills & Actions */}
@@ -249,6 +264,18 @@ export function PlayerRosterList({
                       <span>{t('playerDetails.open') || 'Szczegóły zawodnika'}</span>
                     </DropdownMenuItem>
                   )}
+
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/player/${player.user_id || player.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cursor-pointer"
+                    >
+                      <User className="size-4 mr-2" />
+                      <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
+                    </Link>
+                  </DropdownMenuItem>
 
                   {isOpen && onMarkAbsent && !isAbsent && (
                     <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>

@@ -39,6 +39,26 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       }
 
       if (!data) {
+        // Fallback: check if userId is a player row in players table (guest tournament entry)
+        const { data: playerRow } = await db
+          .from('players')
+          .select('id, nickname, created_at')
+          .eq('id', userId)
+          .maybeSingle();
+
+        if (playerRow) {
+          return {
+            id: playerRow.id,
+            email: '',
+            fullName: null,
+            nickname: playerRow.nickname,
+            avatarUrl: null,
+            club: null,
+            phone: null,
+            createdAt: playerRow.created_at,
+          };
+        }
+
         return null;
       }
 
@@ -55,11 +75,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
     },
 
     async getPlayerTournaments(userId) {
-      // 1. Get all players entries for this user
+      // 1. Get all players entries for this user (by user_id or player id)
       const { data: playerEntries } = await db
         .from('players')
         .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, tournaments(*)')
-        .eq('user_id', userId)
+        .or(`user_id.eq.${userId},id.eq.${userId}`)
         .order('created_at', { ascending: false });
 
       if (!playerEntries || playerEntries.length === 0) {
@@ -149,11 +169,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
     },
 
     async getPlayerMatches(userId) {
-      // 1. Get all player IDs belonging to user
+      // 1. Get all player IDs belonging to user (by user_id or player id)
       const { data: playerEntries } = await db
         .from('players')
         .select('id, tournament_id')
-        .eq('user_id', userId);
+        .or(`user_id.eq.${userId},id.eq.${userId}`);
 
       if (!playerEntries || playerEntries.length === 0) {
         return [];

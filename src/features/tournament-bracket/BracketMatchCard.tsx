@@ -116,17 +116,13 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
               </span>
             )}
             {p1 ? (
-              p1.user_id ? (
-                <Link
-                  href={`/player/${p1.user_id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate hover:underline hover:text-primary transition-colors"
-                >
-                  {p1.nickname}
-                </Link>
-              ) : (
-                <span className="truncate">{p1.nickname}</span>
-              )
+              <Link
+                href={`/player/${p1.user_id || p1.id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="truncate hover:underline hover:text-primary transition-colors"
+              >
+                {p1.nickname}
+              </Link>
             ) : (
               <span className="truncate">{tBracket('tbd')}</span>
             )}
@@ -161,17 +157,13 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
                 {tBracket('bye')}
               </span>
             ) : p2 ? (
-              p2.user_id ? (
-                <Link
-                  href={`/player/${p2.user_id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate hover:underline hover:text-primary transition-colors"
-                >
-                  {p2.nickname}
-                </Link>
-              ) : (
-                <span className="truncate">{p2.nickname}</span>
-              )
+              <Link
+                href={`/player/${p2.user_id || p2.id}`}
+                onClick={(e) => e.stopPropagation()}
+                className="truncate hover:underline hover:text-primary transition-colors"
+              >
+                {p2.nickname}
+              </Link>
             ) : (
               <span className="truncate">{tBracket('tbd')}</span>
             )}
@@ -193,17 +185,13 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
           <span className="flex items-center gap-1.5 truncate font-medium">
             <Scale className="size-3 text-emerald-400 shrink-0" />
             <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
-            {referee.user_id ? (
-              <Link
-                href={`/player/${referee.user_id}`}
-                onClick={(e) => e.stopPropagation()}
-                className="text-foreground font-semibold truncate hover:underline hover:text-primary transition-colors"
-              >
-                {referee.nickname}
-              </Link>
-            ) : (
-              <span className="text-foreground font-semibold truncate">{referee.nickname}</span>
-            )}
+            <Link
+              href={`/player/${referee.user_id || referee.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="text-foreground font-semibold truncate hover:underline hover:text-primary transition-colors"
+            >
+              {referee.nickname}
+            </Link>
           </span>
         </div>
       )}

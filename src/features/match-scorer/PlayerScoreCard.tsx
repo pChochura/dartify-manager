@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -7,6 +8,7 @@ import type { PlayerLiveStats } from '@/domain/match/stats';
 
 interface PlayerScoreCardProps {
   name: string;
+  profileId?: string;
   score: number;
   legsWon: number;
   legsToWin: number;
@@ -17,6 +19,7 @@ interface PlayerScoreCardProps {
 
 export function PlayerScoreCard({
   name,
+  profileId,
   score,
   legsWon,
   legsToWin,
@@ -36,9 +39,20 @@ export function PlayerScoreCard({
     >
       <div className="flex items-center justify-between gap-1.5 min-w-0">
         <TooltipGuide content={name} side="top">
-          <span className="font-bold text-xs sm:text-sm truncate min-w-0 text-foreground">
-            {name}
-          </span>
+          {profileId ? (
+            <Link
+              href={`/player/${profileId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-xs sm:text-sm truncate min-w-0 text-foreground hover:underline hover:text-primary transition-colors"
+            >
+              {name}
+            </Link>
+          ) : (
+            <span className="font-bold text-xs sm:text-sm truncate min-w-0 text-foreground">
+              {name}
+            </span>
+          )}
         </TooltipGuide>
 
         {isActive ? (

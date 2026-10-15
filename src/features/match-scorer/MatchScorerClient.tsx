@@ -202,10 +202,16 @@ export function MatchScorerClient({
           {referee && (
             <>
               <span className="text-muted-foreground/40 text-xs sm:text-sm hidden md:inline shrink-0">•</span>
-              <span className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-lg border border-primary/20 shrink-0">
+              <Link
+                href={`/player/${referee.user_id || referee.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-0.5 rounded-lg border border-primary/20 shrink-0 hover:underline transition-all"
+                title={referee.nickname}
+              >
                 <Scale className="size-3.5" />
                 <span>{t('referee', { name: referee.nickname })}</span>
-              </span>
+              </Link>
             </>
           )}
         </div>
@@ -316,6 +322,7 @@ export function MatchScorerClient({
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <PlayerScoreCard
                 name={player1?.nickname || 'Player 1'}
+                profileId={player1?.user_id || player1?.id}
                 score={match.player1_score}
                 legsWon={match.player1_legs_won}
                 legsToWin={legsToWin}
@@ -325,6 +332,7 @@ export function MatchScorerClient({
               />
               <PlayerScoreCard
                 name={player2?.nickname || 'Player 2'}
+                profileId={player2?.user_id || player2?.id}
                 score={match.player2_score}
                 legsWon={match.player2_legs_won}
                 legsToWin={legsToWin}

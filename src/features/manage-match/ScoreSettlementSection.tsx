@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { MatchSide, SettlementState } from '@/domain/tournament/manage-match';
@@ -61,9 +62,19 @@ export function ScoreSettlementSection({
               )}
             </div>
 
-            <span className="font-bold text-xs sm:text-sm truncate" title={p1?.nickname}>
-              {p1 ? p1.nickname : 'Player 1'}
-            </span>
+            {p1 ? (
+              <Link
+                href={`/player/${p1.user_id || p1.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-xs sm:text-sm truncate hover:underline hover:text-primary transition-colors"
+                title={p1.nickname}
+              >
+                {p1.nickname}
+              </Link>
+            ) : (
+              <span className="font-bold text-xs sm:text-sm truncate">Player 1</span>
+            )}
 
             <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">
               <input
@@ -106,9 +117,19 @@ export function ScoreSettlementSection({
               )}
             </div>
 
-            <span className="font-bold text-xs sm:text-sm truncate" title={p2?.nickname}>
-              {p2 ? p2.nickname : 'Player 2'}
-            </span>
+            {p2 ? (
+              <Link
+                href={`/player/${p2.user_id || p2.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-xs sm:text-sm truncate hover:underline hover:text-primary transition-colors"
+                title={p2.nickname}
+              >
+                {p2.nickname}
+              </Link>
+            ) : (
+              <span className="font-bold text-xs sm:text-sm truncate">Player 2</span>
+            )}
 
             <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">
               <input

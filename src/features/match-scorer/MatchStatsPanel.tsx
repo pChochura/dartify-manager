@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
@@ -133,9 +134,21 @@ export function MatchStatsPanel({
       {/* 2. Players Header with Legs Won */}
       <div className="grid grid-cols-2 gap-4 py-2.5 border-b border-border/40 shrink-0">
         <div className="flex flex-col min-w-0">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
-            {player1?.nickname || 'Player 1'}
-          </span>
+          {player1 ? (
+            <Link
+              href={`/player/${player1.user_id || player1.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
+              title={player1.nickname}
+            >
+              {player1.nickname}
+            </Link>
+          ) : (
+            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
+              Player 1
+            </span>
+          )}
           <div className="flex items-baseline gap-1.5 mt-0.5">
             <span className="font-mono font-bold text-lg sm:text-xl text-foreground">
               {match.player1_legs_won}
@@ -147,9 +160,21 @@ export function MatchStatsPanel({
         </div>
 
         <div className="flex flex-col items-end min-w-0 text-right">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
-            {player2?.nickname || 'Player 2'}
-          </span>
+          {player2 ? (
+            <Link
+              href={`/player/${player2.user_id || player2.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
+              title={player2.nickname}
+            >
+              {player2.nickname}
+            </Link>
+          ) : (
+            <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
+              Player 2
+            </span>
+          )}
           <div className="flex items-baseline gap-1.5 mt-0.5 justify-end">
             <span className="text-[11px] text-muted-foreground">
               {t('legsWon', { count: match.player2_legs_won })}

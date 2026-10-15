@@ -130,9 +130,9 @@ export function PlayerInPlayView({
             <div className="flex flex-col items-end min-w-0 flex-1 text-right">
               <span className="text-xs text-muted-foreground">{tPlay('opponent')}</span>
               <span className="text-xl sm:text-2xl font-extrabold text-foreground truncate">
-                {activeMatch.opponent?.user_id ? (
+                {activeMatch.opponent ? (
                   <Link
-                    href={`/player/${activeMatch.opponent.user_id}`}
+                    href={`/player/${activeMatch.opponent.user_id || activeMatch.opponent.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:underline hover:text-primary transition-colors"
@@ -140,7 +140,7 @@ export function PlayerInPlayView({
                     {activeMatch.opponent.nickname}
                   </Link>
                 ) : (
-                  activeMatch.opponent?.nickname || 'TBD'
+                  'TBD'
                 )}
               </span>
               <span className="text-xs sm:text-sm font-mono text-muted-foreground font-semibold mt-1">
@@ -205,13 +205,35 @@ export function PlayerInPlayView({
 
           <div className="flex items-center justify-between gap-4 py-2">
             <span className="text-lg sm:text-xl font-bold text-foreground truncate">
-              {activeRefereeDuty.player1?.nickname || 'TBD'}
+              {activeRefereeDuty.player1 ? (
+                <Link
+                  href={`/player/${activeRefereeDuty.player1.user_id || activeRefereeDuty.player1.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline hover:text-primary transition-colors"
+                >
+                  {activeRefereeDuty.player1.nickname}
+                </Link>
+              ) : (
+                'TBD'
+              )}
             </span>
             <div className="px-3 py-1.5 rounded-xl bg-card/60 border border-border/40 font-mono font-bold text-lg">
               {activeRefereeDuty.player1LegsWon} : {activeRefereeDuty.player2LegsWon}
             </div>
             <span className="text-lg sm:text-xl font-bold text-foreground truncate text-right">
-              {activeRefereeDuty.player2?.nickname || 'TBD'}
+              {activeRefereeDuty.player2 ? (
+                <Link
+                  href={`/player/${activeRefereeDuty.player2.user_id || activeRefereeDuty.player2.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline hover:text-primary transition-colors"
+                >
+                  {activeRefereeDuty.player2.nickname}
+                </Link>
+              ) : (
+                'TBD'
+              )}
             </span>
           </div>
 
@@ -249,9 +271,9 @@ export function PlayerInPlayView({
               vs
             </span>
             <span className="text-lg sm:text-xl font-bold text-foreground truncate">
-              {nextMatch.opponent?.user_id ? (
+              {nextMatch.opponent ? (
                 <Link
-                  href={`/player/${nextMatch.opponent.user_id}`}
+                  href={`/player/${nextMatch.opponent.user_id || nextMatch.opponent.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:underline hover:text-primary transition-colors"
@@ -259,7 +281,7 @@ export function PlayerInPlayView({
                   {nextMatch.opponent.nickname}
                 </Link>
               ) : (
-                nextMatch.opponent?.nickname || 'TBD'
+                'TBD'
               )}
             </span>
           </div>
@@ -363,7 +385,14 @@ export function PlayerInPlayView({
                       {rank}
                     </span>
                     <span className={`truncate ${isMe ? 'text-primary' : 'text-foreground'}`}>
-                      {standing.player.nickname}
+                      <Link
+                        href={`/player/${standing.player.user_id || standing.player.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline hover:text-primary transition-colors"
+                      >
+                        {standing.player.nickname}
+                      </Link>
                     </span>
                     {isMe && (
                       <span className="text-[10px] text-primary shrink-0">({tGroup('youBadge')})</span>

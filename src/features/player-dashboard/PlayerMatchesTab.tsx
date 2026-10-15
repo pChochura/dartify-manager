@@ -47,9 +47,9 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-muted-foreground font-normal text-xs">{t('matches.vs')}</span>
-                {m.opponentUserId ? (
+                {m.opponentUserId || m.opponentId ? (
                   <Link
-                    href={`/player/${m.opponentUserId}`}
+                    href={`/player/${m.opponentUserId || m.opponentId}`}
                     className="text-sm sm:text-base font-bold text-foreground truncate hover:underline hover:text-primary transition-colors"
                   >
                     {m.opponentName}

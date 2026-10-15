@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   CheckCircle2,
   Clock,
@@ -11,6 +12,7 @@ import {
   UserX,
   Banknote,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -103,9 +105,18 @@ export function PlayerDetailsDialog({
             <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
               {t('playerDetails.title') || 'Szczegóły zawodnika'}
             </DialogTitle>
-            <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0">
-              {player.user_id ? t('playerDetails.accountLinked') || 'Konto użytkownika' : t('playerDetails.guestPlayer') || 'Gość'}
-            </Badge>
+            <Link
+              href={`/player/${player.user_id || player.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('playerDetails.viewProfile') || 'Zobacz profil'}
+              className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity"
+            >
+              <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0 hover:border-primary/50 cursor-pointer">
+                <span>{player.user_id ? t('playerDetails.accountLinked') || 'Konto użytkownika' : t('playerDetails.guestPlayer') || 'Gość'}</span>
+                <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
+              </Badge>
+            </Link>
           </div>
 
           <Button

@@ -254,12 +254,15 @@ export function JoinedLobbyView({
               {players.map((player, index) => {
                 const isMe = player.id === storedPlayer.id;
                 return (
-                  <div
+                  <Link
                     key={player.id}
-                    className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${
+                    href={`/player/${player.user_id || player.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`p-3 rounded-xl border flex items-center justify-between transition-all group ${
                       isMe
                         ? 'bg-primary/10 border-primary/30 shadow-xs'
-                        : 'bg-muted/15 border-border/40'
+                        : 'bg-muted/15 hover:bg-muted/30 border-border/40 hover:border-border/70'
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -267,14 +270,16 @@ export function JoinedLobbyView({
                         className={`size-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
                           isMe
                             ? 'bg-primary text-white font-extrabold'
-                            : 'bg-muted/30 border border-border/50 text-muted-foreground'
+                            : 'bg-muted/30 border border-border/50 text-muted-foreground group-hover:text-foreground'
                         }`}
                       >
                         #{index + 1}
                       </div>
                       <span
                         className={`text-sm truncate ${
-                          isMe ? 'font-bold text-foreground' : 'font-medium text-muted-foreground'
+                          isMe
+                            ? 'font-bold text-foreground'
+                            : 'font-medium text-muted-foreground group-hover:text-foreground group-hover:underline'
                         }`}
                       >
                         {player.nickname}{' '}
@@ -284,7 +289,7 @@ export function JoinedLobbyView({
                     <CheckCircle2
                       className={`size-4 ${isMe ? 'text-primary' : 'text-muted-foreground/40'}`}
                     />
-                  </div>
+                  </Link>
                 );
               })}
             </div>

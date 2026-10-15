@@ -217,13 +217,17 @@ export function RegistrationView({
             </div>
             <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto stylized-scrollbar pr-1">
               {players.map((p, idx) => (
-                <span
+                <Link
                   key={p.id}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/20 border border-border/40 text-xs font-medium text-foreground"
+                  href={`/player/${p.user_id || p.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-primary/50 text-xs font-medium text-foreground hover:text-primary transition-all group"
+                  title={p.nickname}
                 >
                   <span className="text-[10px] text-muted-foreground font-mono">#{idx + 1}</span>
-                  <span className="truncate max-w-[130px]">{p.nickname}</span>
-                </span>
+                  <span className="truncate max-w-[130px] group-hover:underline">{p.nickname}</span>
+                </Link>
               ))}
             </div>
           </div>

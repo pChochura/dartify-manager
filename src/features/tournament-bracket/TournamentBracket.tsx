@@ -86,16 +86,12 @@ export function TournamentBracket({
             <Crown className="w-3.5 h-3.5" />
             <span>
               {tBracket('champion')}:{' '}
-              {champion.user_id ? (
-                <Link
-                  href={`/player/${champion.user_id}`}
-                  className="hover:underline hover:text-amber-300 transition-colors"
-                >
-                  {champion.nickname}
-                </Link>
-              ) : (
-                champion.nickname
-              )}
+              <Link
+                href={`/player/${champion.user_id || champion.id}`}
+                className="hover:underline hover:text-amber-300 transition-colors"
+              >
+                {champion.nickname}
+              </Link>
             </span>
           </Badge>
         )}
@@ -159,16 +155,12 @@ export function TournamentBracket({
                     {tBracket('champion')}
                   </span>
                   <span className="text-lg font-black tracking-tight">
-                    {champion.user_id ? (
-                      <Link
-                        href={`/player/${champion.user_id}`}
-                        className="hover:underline hover:text-amber-400 transition-colors"
-                      >
-                        {champion.nickname}
-                      </Link>
-                    ) : (
-                      champion.nickname
-                    )}
+                    <Link
+                      href={`/player/${champion.user_id || champion.id}`}
+                      className="hover:underline hover:text-amber-400 transition-colors"
+                    >
+                      {champion.nickname}
+                    </Link>
                   </span>
                 </div>
               </div>

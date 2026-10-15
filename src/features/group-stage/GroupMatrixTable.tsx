@@ -153,28 +153,16 @@ export function GroupMatrixTable({
                   {/* Sticky Player Name Column */}
                   <td className="py-2.5 px-3.5 sticky left-8 z-10 bg-card border-r border-border/40 min-w-[130px] sm:min-w-[160px]">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      {row.player.user_id ? (
-                        <Link
-                          href={`/player/${row.player.user_id}`}
-                          className={`truncate text-xs sm:text-sm hover:underline transition-colors ${
-                            isMe
-                              ? 'text-primary font-bold hover:text-primary/80'
-                              : 'text-foreground font-semibold hover:text-primary'
-                          }`}
-                        >
-                          {row.player.nickname}
-                        </Link>
-                      ) : (
-                        <span
-                          className={`truncate text-xs sm:text-sm ${
-                            isMe
-                              ? 'text-primary font-bold'
-                              : 'text-foreground font-semibold'
-                          }`}
-                        >
-                          {row.player.nickname}
-                        </span>
-                      )}
+                      <Link
+                        href={`/player/${row.player.user_id || row.player.id}`}
+                        className={`truncate text-xs sm:text-sm hover:underline transition-colors ${
+                          isMe
+                            ? 'text-primary font-bold hover:text-primary/80'
+                            : 'text-foreground font-semibold hover:text-primary'
+                        }`}
+                      >
+                        {row.player.nickname}
+                      </Link>
                       {row.seed && (
                         <span className="font-mono text-[10px] text-muted-foreground/70 shrink-0">
                           #{row.seed}

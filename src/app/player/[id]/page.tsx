@@ -34,17 +34,16 @@ export default async function PlayerPublicPage({ params }: PlayerPublicPageProps
     data: { user },
   } = await supabase.auth.getUser();
 
+  // If targetId is a player row ID linked to a registered user, redirect to canonical profile
+  const resolvedUserId = await resolvePlayerUserId(supabase, targetId);
+  if (resolvedUserId && resolvedUserId !== targetId) {
+    redirect(`/player/${resolvedUserId}`);
+  }
+
   const repo = createPlayerDashboardRepository(supabase);
   const result = await loadPublicPlayerProfile(repo, targetId, user?.id);
 
   if (!result.ok) {
-    // Check if targetId is a player row ID in players table with a linked user
-    const resolvedUserId = await resolvePlayerUserId(supabase, targetId);
-
-    if (resolvedUserId && resolvedUserId !== targetId) {
-      redirect(`/player/${resolvedUserId}`);
-    }
-
     notFound();
   }
 
