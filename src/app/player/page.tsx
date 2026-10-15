@@ -21,7 +21,7 @@ export default async function PlayerPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login?next=/player');
+    redirect('/auth/login?role=player&next=/player');
   }
 
   const repo = createPlayerDashboardRepository(supabase);
@@ -29,7 +29,7 @@ export default async function PlayerPage() {
 
   if (!result.ok) {
     // If profile couldn't load, redirect to login
-    redirect('/auth/login?next=/player');
+    redirect('/auth/login?role=player&next=/player');
   }
 
   return <PlayerDashboardClient initialData={result.value} />;

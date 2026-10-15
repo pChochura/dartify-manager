@@ -30,6 +30,7 @@ import {
   ArrowRight,
   Info,
 } from 'lucide-react';
+import { VenueSettingsDialog } from '@/features/venue-settings/VenueSettingsDialog';
 
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
@@ -46,7 +47,7 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect('/auth/login');
+    redirect('/auth/login?role=organizer&next=/dashboard');
   }
 
   const { profile, tournaments } = await loadOrganizerDashboard(supabase, user.id);
@@ -220,16 +221,23 @@ export default async function DashboardPage() {
       {/* Main Content */}
       <PageContainer className="gap-8">
         <PageHeading
-          eyebrow={profile?.full_name || user.email}
-          title={`${t('welcome')}, ${profile?.full_name || user.email?.split('@')[0]}`}
+          eyebrow={profile?.club ? `${t('venueOverview')} • ${profile.full_name || user.email}` : (profile?.full_name || user.email)}
+          title={profile?.club || `${t('welcome')}, ${profile?.full_name || user.email?.split('@')[0]}`}
           description={t('subtitle')}
           actions={
-            <Button asChild className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.97]">
-              <Link href="/dashboard/tournaments/new">
-                <Plus className="size-4" />
-                <span>{t('createTournament')}</span>
-              </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              <VenueSettingsDialog
+                initialClub={profile?.club}
+                initialFullName={profile?.full_name}
+                initialPhone={profile?.phone}
+              />
+              <Button asChild className="h-9 rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.97]">
+                <Link href="/dashboard/tournaments/new">
+                  <Plus className="size-4" />
+                  <span>{t('createTournament')}</span>
+                </Link>
+              </Button>
+            </div>
           }
         />
 

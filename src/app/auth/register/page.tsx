@@ -21,14 +21,28 @@ import {
   ArrowRight, 
   Loader2, 
   Check, 
-  X 
+  X,
+  Target,
+  Trophy,
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 function RegisterForm() {
   const t = useTranslations('Auth');
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '';
+  const roleParam = searchParams.get('role');
 
+  const initialRole: 'player' | 'organizer' =
+    roleParam === 'organizer'
+      ? 'organizer'
+      : roleParam === 'player'
+      ? 'player'
+      : nextUrl.includes('/dashboard')
+      ? 'organizer'
+      : 'player';
+
+  const [role, setRole] = useState<'player' | 'organizer'>(initialRole);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -73,6 +87,7 @@ function RegisterForm() {
     formData.append('email', email);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
+    formData.append('role', role);
     if (nextUrl) {
       formData.append('next', nextUrl);
     }
@@ -100,14 +115,12 @@ function RegisterForm() {
     return 'bg-emerald-500';
   };
 
-  const loginHref = nextUrl
-    ? `/auth/login?next=${encodeURIComponent(nextUrl)}`
-    : '/auth/login';
+  const loginHref = `/auth/login?role=${role}${nextUrl ? `&next=${encodeURIComponent(nextUrl)}` : ''}`;
 
   return (
     <AuthLayout
       title={t('registerTitle')}
-      description={t('registerSubtitle')}
+      description={role === 'player' ? t('rolePlayerDesc') : t('roleOrganizerDesc')}
       footer={
         <span>
           {t('alreadyRegistered')}{' '}
@@ -117,9 +130,48 @@ function RegisterForm() {
         </span>
       }
     >
+      {/* Role Intent Switcher */}
+      <div
+        className="flex items-center gap-1.5 bg-transparent border-0 p-0 mb-1"
+        role="tablist"
+        aria-label={t('roleSelectorLabel')}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={role === 'player'}
+          onClick={() => setRole('player')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+            role === 'player'
+              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
+              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+          )}
+        >
+          <Target className="size-3.5" />
+          <span>{t('rolePlayer')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={role === 'organizer'}
+          onClick={() => setRole('organizer')}
+          className={cn(
+            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+            role === 'organizer'
+              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
+              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+          )}
+        >
+          <Trophy className="size-3.5" />
+          <span>{t('roleOrganizer')}</span>
+        </button>
+      </div>
+
       {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="role" value={role} />
         {/* Full Name / Nickname */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -287,7 +339,7 @@ function RegisterForm() {
             </>
           ) : (
             <>
-              <span>{t('createAccount')}</span>
+              <span>{role === 'player' ? t('registerAsPlayer') : t('registerAsOrganizer')}</span>
               <ArrowRight className="size-4" />
             </>
           )}

@@ -1,6 +1,8 @@
 'use client';
 
-import { Flame, Target, Calendar } from 'lucide-react';
+import Link from 'next/link';
+import { Flame, Target, Calendar, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -100,6 +102,19 @@ export function PlayerMatchesTab({ matches }: Props) {
                 {m.opponentScore}
               </span>
             </div>
+
+            {/* Open Scorer Button */}
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="h-8 rounded-xl px-2.5 text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs"
+            >
+              <Link href={`/match/${m.id}?from=/player`}>
+                <span>{t('matches.openScorer')}</span>
+                <ArrowRight className="size-3 rtl:-scale-x-100" />
+              </Link>
+            </Button>
           </div>
         </div>
       ))}

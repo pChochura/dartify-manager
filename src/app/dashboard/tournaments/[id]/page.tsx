@@ -8,8 +8,7 @@ import { TournamentQRCodeCard } from '@/features/sharing/TournamentQRCodeCard';
 import { BracketPreview } from '@/components/BracketPreview';
 import { ManualPlayerManager } from '@/features/roster-manager/ManualPlayerManager';
 import { TournamentStatusControls } from '@/features/tournament-lifecycle/TournamentStatusControls';
-import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
-import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
+import { TournamentPerspectiveView } from '@/features/tournament-view/TournamentPerspectiveView';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
@@ -143,29 +142,13 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
         </div>
 
         {!isOpen ? (
-          <div className="flex flex-col gap-10">
-            {/* Live Dartboard Monitor */}
-            <BoardMonitor
-              tournamentId={tournament.id}
-              tournamentName={tournament.name}
-              initialBoards={boardsList}
-              matches={matchesList}
-              players={playersList}
-              legsToWin={tournament.legs_to_win}
-            />
-
-            {/* Interactive Tournament Bracket */}
-            <TournamentBracket
-              tournamentId={tournament.id}
-              tournamentStatus={tournament.status}
-              legsToWin={tournament.legs_to_win}
-              gameMode={tournament.game_mode}
-              initialMatches={matchesList}
-              phases={configuredPhases}
-              players={playersList}
-              boards={boardsList}
-            />
-          </div>
+          <TournamentPerspectiveView
+            tournament={tournament}
+            initialBoards={boardsList}
+            initialMatches={matchesList}
+            players={playersList}
+            configuredPhases={configuredPhases}
+          />
         ) : (
           /* 2-Column Layout: Setup Details & Live QR Code */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

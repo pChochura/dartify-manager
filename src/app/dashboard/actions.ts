@@ -1,0 +1,42 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { updatePlayerProfile } from '@/application/player/player-use-cases';
+import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
+import { createClient } from '@/lib/supabase/server';
+
+export interface VenueSettingsActionResult {
+  success?: boolean;
+  error?: string;
+}
+
+export async function updateVenueSettingsAction(
+  formData: FormData
+): Promise<VenueSettingsActionResult> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Authentication required.' };
+  }
+
+  const club = (formData.get('club') as string)?.trim();
+  const fullName = (formData.get('fullName') as string)?.trim();
+  const phone = (formData.get('phone') as string)?.trim();
+
+  const repo = createPlayerDashboardRepository(supabase);
+  const result = await updatePlayerProfile(repo, user.id, {
+    club: club || undefined,
+    fullName: fullName || undefined,
+    phone: phone || undefined,
+  });
+
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  revalidatePath('/dashboard');
+  return { success: true };
+}
