@@ -388,6 +388,8 @@ export type Database = {
       }
       tournaments: {
         Row: {
+          auto_assign_boards: boolean
+          board_dispatch_mode: string
           boards_count: number
           bracket_type: string
           created_at: string | null
@@ -407,6 +409,8 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          auto_assign_boards?: boolean
+          board_dispatch_mode?: string
           boards_count?: number
           bracket_type?: string
           created_at?: string | null
@@ -426,6 +430,8 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          auto_assign_boards?: boolean
+          board_dispatch_mode?: string
           boards_count?: number
           bracket_type?: string
           created_at?: string | null

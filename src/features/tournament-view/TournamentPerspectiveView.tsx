@@ -7,6 +7,7 @@ import { Sliders, Eye } from '@/components/icons';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
 import type { TournamentPhase } from '@/domain/tournament/phases';
+import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
 
@@ -114,6 +115,8 @@ export function TournamentPerspectiveView({
               matches={initialMatches}
               players={players}
               legsToWin={tournament.legs_to_win}
+              initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
+              initialBoardDispatchMode={(tournament.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'}
             />
           </section>
         )}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { planBoardAllocations } from './board-allocation';
+import {
+  planBoardAllocations,
+  isBoardAssignedToGroup,
+  previewNextQueue,
+  getCallingMatchStatus,
+} from './board-allocation';
 import { boardRow, matchRow } from './test-fixtures';
 
 describe('planBoardAllocations', () => {
@@ -35,5 +40,134 @@ describe('planBoardAllocations', () => {
     const result = planBoardAllocations([boardRow('b1', 1), boardRow('b2', 2)], ms);
     expect(new Set(result.map((r) => r.boardId)).size).toBe(2);
     expect(new Set(result.map((r) => r.matchId)).size).toBe(2);
+  });
+
+  it('returns nothing when dispatchMode is manual', () => {
+    const m = matchRow({ id: 'm1', player1_id: 'a', player2_id: 'b', next_match_id: 'x' });
+    expect(planBoardAllocations([boardRow('b1', 1)], [m], { dispatchMode: 'manual' })).toEqual([]);
+  });
+
+  it('skips match if designated referee is currently active on another board', () => {
+    const activeMatch = matchRow({
+      id: 'active',
+      status: 'in_progress',
+      board_id: 'b1',
+      player1_id: 'ref1',
+      player2_id: 'p99',
+    });
+    const pendingWithRef = matchRow({
+      id: 'm_ref',
+      status: 'pending',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      referee_id: 'ref1',
+      next_match_id: 'x',
+    });
+
+    const result = planBoardAllocations([boardRow('b2', 2)], [activeMatch, pendingWithRef]);
+    expect(result).toEqual([]);
+  });
+
+  it('pins group matches to dedicated boards in group_pinned mode', () => {
+    const b1 = boardRow('b1', 1);
+    const b2 = boardRow('b2', 2);
+
+    const mGroup1 = matchRow({ id: 'm_g1', group_number: 1, player1_id: 'p1', player2_id: 'p2', next_match_id: 'x' });
+    const mGroup2 = matchRow({ id: 'm_g2', group_number: 2, player1_id: 'p3', player2_id: 'p4', next_match_id: 'x' });
+
+    // With 2 boards and 2 groups: Board 1 -> Group 1, Board 2 -> Group 2
+    const result = planBoardAllocations([b1, b2], [mGroup1, mGroup2], {
+      dispatchMode: 'group_pinned',
+      totalBoardsCount: 2,
+    });
+
+    expect(result).toEqual([
+      { boardId: 'b1', matchId: 'm_g1' },
+      { boardId: 'b2', matchId: 'm_g2' },
+    ]);
+  });
+
+  it('allows spillover in group_pinned mode when a board has no remaining matches in its group', () => {
+    const b1 = boardRow('b1', 1);
+    const mGroup2 = matchRow({ id: 'm_g2', group_number: 2, player1_id: 'p3', player2_id: 'p4', next_match_id: 'x' });
+
+    // Board 1 is idle, but only Group 2 has a pending match. Board 1 should take it as spillover.
+    const result = planBoardAllocations([b1], [mGroup2], {
+      dispatchMode: 'group_pinned',
+      totalBoardsCount: 2,
+    });
+
+    expect(result).toEqual([{ boardId: 'b1', matchId: 'm_g2' }]);
+  });
+});
+
+describe('isBoardAssignedToGroup', () => {
+  it('partitions boards equally when boards >= groups', () => {
+    // 4 boards, 2 groups -> Group 1 gets boards 1,2; Group 2 gets boards 3,4
+    expect(isBoardAssignedToGroup(1, 1, 4, 2)).toBe(true);
+    expect(isBoardAssignedToGroup(2, 1, 4, 2)).toBe(true);
+    expect(isBoardAssignedToGroup(3, 1, 4, 2)).toBe(false);
+
+    expect(isBoardAssignedToGroup(3, 2, 4, 2)).toBe(true);
+    expect(isBoardAssignedToGroup(4, 2, 4, 2)).toBe(true);
+  });
+
+  it('round-robins groups when boards < groups', () => {
+    // 2 boards, 4 groups -> Board 1 gets Groups 1 & 3; Board 2 gets Groups 2 & 4
+    expect(isBoardAssignedToGroup(1, 1, 2, 4)).toBe(true);
+    expect(isBoardAssignedToGroup(2, 1, 2, 4)).toBe(false);
+    expect(isBoardAssignedToGroup(1, 3, 2, 4)).toBe(true);
+    expect(isBoardAssignedToGroup(2, 4, 2, 4)).toBe(true);
+  });
+});
+
+describe('previewNextQueue', () => {
+  it('marks resting and busy players correctly', () => {
+    const now = new Date('2026-10-15T12:00:00Z');
+    const justFinished = new Date('2026-10-15T11:58:00Z'); // 2 min ago -> 3 min rest remaining
+
+    const matches = [
+      matchRow({ id: 'm_done', player1_id: 'p1', player2_id: 'p2', status: 'completed', ended_at: justFinished.toISOString() }),
+      matchRow({ id: 'm_active', player1_id: 'p3', player2_id: 'p4', status: 'in_progress', board_id: 'b1' }),
+      matchRow({ id: 'm_ready', player1_id: 'p5', player2_id: 'p6', status: 'pending' }),
+      matchRow({ id: 'm_resting', player1_id: 'p1', player2_id: 'p7', status: 'pending' }),
+      matchRow({ id: 'm_busy', player1_id: 'p3', player2_id: 'p8', status: 'pending' }),
+    ];
+
+    const queue = previewNextQueue(matches, [], { now, restTimeSeconds: 300 });
+
+    const readyItem = queue.find((q) => q.matchId === 'm_ready');
+    const restingItem = queue.find((q) => q.matchId === 'm_resting');
+    const busyItem = queue.find((q) => q.matchId === 'm_busy');
+
+    expect(readyItem?.status).toBe('ready');
+    expect(restingItem?.status).toBe('resting');
+    expect(restingItem?.restRemainingSeconds).toBeGreaterThan(0);
+    expect(busyItem?.status).toBe('player_busy');
+  });
+});
+
+describe('getCallingMatchStatus', () => {
+  it('computes elapsed calling time and overdue status', () => {
+    const now = new Date('2026-10-15T12:05:00Z');
+    const calledAt = new Date('2026-10-15T12:01:00Z'); // 4 min ago (240s)
+
+    const match = matchRow({
+      id: 'm1',
+      status: 'calling',
+      board_id: 'b1',
+      updated_at: calledAt.toISOString(),
+    });
+
+    const status = getCallingMatchStatus(match, 180, now);
+    expect(status).not.toBeNull();
+    expect(status?.elapsedSeconds).toBe(240);
+    expect(status?.isOverdue).toBe(true);
+    expect(status?.formattedElapsed).toBe('4:00');
+  });
+
+  it('returns null for non-calling match', () => {
+    const match = matchRow({ id: 'm1', status: 'in_progress' });
+    expect(getCallingMatchStatus(match)).toBeNull();
   });
 });

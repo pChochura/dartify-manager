@@ -93,6 +93,18 @@ export function evaluateMatchCandidates(
       };
     }
 
+    // 2b. Designated referee must not be currently playing on another active board
+    if (match.referee_id && activePlayingPlayerIds.has(match.referee_id)) {
+      return {
+        match,
+        player1RestRemainingSeconds: 0,
+        player2RestRemainingSeconds: 0,
+        calculatedPriority: 0,
+        isEligible: false,
+        ineligibilityReason: 'referee_busy',
+      };
+    }
+
     // 3. Rest cooldown check
     const p1Ended = playerLastMatchEndTimes.get(match.player1_id);
     const p2Ended = playerLastMatchEndTimes.get(match.player2_id);
@@ -129,7 +141,8 @@ export function evaluateMatchCandidates(
  */
 export function dispatchIdleStations(
   idleBoards: StationBoard[],
-  candidates: AllocatorCandidate[]
+  candidates: AllocatorCandidate[],
+  canAssignBoardToMatch?: (board: StationBoard, match: TournamentMatchNode) => boolean
 ): {
   allocations: StationAllocationResult[];
   remainingIdleBoards: StationBoard[];
@@ -150,12 +163,15 @@ export function dispatchIdleStations(
   const remainingIdleBoards: StationBoard[] = [];
 
   for (const board of availableBoards) {
-    // Find highest priority match where neither player was just assigned in this batch
+    // Find highest priority match where neither player (nor referee) was just assigned in this batch
+    // and which satisfies any custom board matching rules (e.g. group pinning).
     const matchIdx = eligibleSorted.findIndex(
       (c) =>
         !assignedMatchIds.has(c.match.id) &&
         !newlyBusyPlayers.has(c.match.player1_id!) &&
-        !newlyBusyPlayers.has(c.match.player2_id!)
+        !newlyBusyPlayers.has(c.match.player2_id!) &&
+        (!c.match.referee_id || !newlyBusyPlayers.has(c.match.referee_id)) &&
+        (!canAssignBoardToMatch || canAssignBoardToMatch(board, c.match))
     );
 
     if (matchIdx !== -1) {
@@ -163,6 +179,9 @@ export function dispatchIdleStations(
       assignedMatchIds.add(candidate.match.id);
       newlyBusyPlayers.add(candidate.match.player1_id!);
       newlyBusyPlayers.add(candidate.match.player2_id!);
+      if (candidate.match.referee_id) {
+        newlyBusyPlayers.add(candidate.match.referee_id);
+      }
 
       const now = new Date().toISOString();
 

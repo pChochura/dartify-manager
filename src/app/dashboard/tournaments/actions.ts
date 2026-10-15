@@ -22,10 +22,14 @@ import {
   completeMatchAndAdvance,
   resetMatchResult,
   startTournamentWithEngine,
+  assignIdleBoardsToQueuedMatches,
   type GenerateBracketOptions,
 } from '@/infrastructure/supabase/tournament-engine';
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import { createClient } from '@/lib/supabase/server';
+import type { Database } from '@/types/database';
+
+type TournamentUpdate = Database['public']['Tables']['tournaments']['Update'];
 
 export interface CreateTournamentResult {
   error?: string;
@@ -350,4 +354,68 @@ export async function cloneTournamentAction(
 
   revalidateTournament(result.value.id, true);
   return { success: true, tournamentId: result.value.id, slug: result.value.slug };
+}
+
+export async function updateBoardDispatchSettingsAction(
+  tournamentId: string,
+  settings: {
+    autoAssignBoards?: boolean;
+    boardDispatchMode?: 'dynamic' | 'group_pinned' | 'manual';
+  }
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const updates: TournamentUpdate = { updated_at: new Date().toISOString() };
+  if (settings.autoAssignBoards !== undefined) updates.auto_assign_boards = settings.autoAssignBoards;
+  if (settings.boardDispatchMode !== undefined) updates.board_dispatch_mode = settings.boardDispatchMode;
+
+  const { error } = await supabase
+    .from('tournaments')
+    .update(updates)
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id);
+
+  if (error) return { error: error.message };
+
+  if (settings.autoAssignBoards !== false && settings.boardDispatchMode !== 'manual') {
+    await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  }
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function dispatchReadyMatchesAction(tournamentId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await assignIdleBoardsToQueuedMatches(supabase, tournamentId, { forceDispatch: true });
+  revalidateTournament(tournamentId);
+  return { success: true, assignedCount: result.assigned };
+}
+
+export async function recallCallingMatchAction(
+  tournamentId: string,
+  matchId: string,
+  boardId: string
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const now = new Date().toISOString();
+  await supabase
+    .from('matches')
+    .update({ board_id: null, status: 'pending', updated_at: now })
+    .eq('id', matchId)
+    .eq('tournament_id', tournamentId);
+
+  await supabase
+    .from('boards')
+    .update({ current_match_id: null, status: 'idle', updated_at: now })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+
+  revalidateTournament(tournamentId);
+  return { success: true };
 }

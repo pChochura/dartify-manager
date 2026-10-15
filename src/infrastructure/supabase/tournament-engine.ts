@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { calculateBracketDimensions } from '@/domain/tournament/bracket-utils';
 import { planAutomaticByeAdvancement } from '@/domain/tournament/bye-advancement';
-import { planBoardAllocations } from '@/domain/tournament/board-allocation';
+import { planBoardAllocations, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { planMatchResolution, type MatchResolution } from '@/domain/tournament/match-resolution';
 import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
 import {
@@ -34,10 +34,32 @@ export interface MatchResolutionOptions {
   player2LegsWon?: number;
 }
 
+export interface AssignBoardsOptions {
+  forceDispatch?: boolean;
+}
+
 const errorMessage = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
 /** Calls queued playable matches to idle boards using the smart allocator. */
-export async function assignIdleBoardsToQueuedMatches(supabase: Db, tournamentId: string) {
+export async function assignIdleBoardsToQueuedMatches(
+  supabase: Db,
+  tournamentId: string,
+  options?: AssignBoardsOptions
+) {
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('auto_assign_boards, board_dispatch_mode, has_group_referees, boards_count')
+    .eq('id', tournamentId)
+    .single();
+
+  if (
+    !options?.forceDispatch &&
+    tournament &&
+    (!tournament.auto_assign_boards || tournament.board_dispatch_mode === 'manual')
+  ) {
+    return { assigned: 0 };
+  }
+
   const { data: boards } = await supabase
     .from('boards')
     .select('*')
@@ -49,7 +71,16 @@ export async function assignIdleBoardsToQueuedMatches(supabase: Db, tournamentId
   const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
   if (!allMatches || allMatches.length === 0) return { assigned: 0 };
 
-  const allocations = planBoardAllocations(boards, allMatches);
+  const effectiveDispatchMode =
+    tournament?.board_dispatch_mode === 'manual'
+      ? 'dynamic'
+      : ((tournament?.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic');
+
+  const allocations = planBoardAllocations(boards, allMatches, {
+    dispatchMode: effectiveDispatchMode,
+    checkRefereeAvailability: tournament?.has_group_referees ?? true,
+    totalBoardsCount: tournament?.boards_count,
+  });
   const now = new Date().toISOString();
 
   for (const { boardId, matchId } of allocations) {

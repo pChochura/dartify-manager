@@ -1,5 +1,4 @@
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
-import { assignIdleBoardsToQueuedMatches } from '../tournament-engine';
 import type { Db } from '../match-mappers';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,14 +46,9 @@ async function loadBoardsProvisioningIfMissing(db: Db, tournament: TournamentRow
 }
 
 /**
- * Players, boards and matches for a tournament screen. Dispatches queued matches to idle boards
- * first and provisions missing boards on demand.
+ * Players, boards and matches for a tournament screen. Provisions missing boards on demand.
  */
 export async function loadTournamentLiveData(db: Db, tournament: TournamentRow): Promise<TournamentLiveData> {
-  if (tournament.status === 'in_progress') {
-    await assignIdleBoardsToQueuedMatches(db, tournament.id);
-  }
-
   const { data: players } = await db
     .from('players')
     .select('*')

@@ -17,6 +17,8 @@ const mockTournament: TournamentRow = {
   phases: null,
   public_slug: 'dartify-open',
   has_group_referees: true,
+  auto_assign_boards: true,
+  board_dispatch_mode: 'dynamic',
   is_private: false,
   password: null,
   registration_fields: null,

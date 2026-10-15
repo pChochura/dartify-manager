@@ -81,6 +81,8 @@ export interface TournamentMatchNode {
   called_at: string | null;
   started_at: string | null;
   ended_at: string | null;
+  group_number?: number | null;
+  referee_id?: string | null;
 }
 
 export interface TournamentLeg {
@@ -117,7 +119,7 @@ export interface AllocatorCandidate {
   player2RestRemainingSeconds: number;
   calculatedPriority: number;
   isEligible: boolean;
-  ineligibilityReason?: 'player1_busy' | 'player2_busy' | 'rest_cooldown' | 'unpaired';
+  ineligibilityReason?: 'player1_busy' | 'player2_busy' | 'rest_cooldown' | 'unpaired' | 'referee_busy';
 }
 
 export interface StationAllocationResult {
