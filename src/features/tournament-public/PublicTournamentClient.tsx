@@ -4,18 +4,12 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
-  Target,
   Tv,
   Share2,
   Check,
-  Radio,
-  Layers,
-  Users,
-  Swords,
   UserCheck,
 } from 'lucide-react';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
@@ -128,61 +122,26 @@ export function PublicTournamentClient({
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-8">
         {/* Tournament Hero Card */}
-        <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-gradient-to-b from-card/60 via-card/30 to-card/20 p-5 sm:p-7 backdrop-blur-md shadow-xs flex flex-col gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
-                  {isOpen
-                    ? tTourn('status.open')
-                    : isInProgress
-                    ? tTourn('status.in_progress')
-                    : tTourn('status.completed')}
-                </StatusBadge>
-
-                {isInProgress && (
-                  <Badge className="bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] font-bold px-2 py-0.5 gap-1.5 shadow-xs">
-                    <Radio className="w-2.5 h-2.5 motion-safe:animate-pulse" />
-                    <span>{t('liveUpdatesActive')}</span>
-                  </Badge>
-                )}
-
-                <Badge variant="outline" className="border-border/60 text-muted-foreground text-[10px] font-semibold">
-                  {t('spectatorBadge')}
-                </Badge>
-              </div>
-
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-                {tournament.name}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                {t('subtitle')}
-              </p>
-            </div>
-
-            {/* Quick Summary Pill Bar */}
-            <div className="flex items-center flex-wrap gap-2 text-xs font-medium">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/40 bg-muted/10 font-mono">
-                <Target className="w-3.5 h-3.5 text-primary" />
-                <span>{tournament.game_mode} Double Out</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/40 bg-muted/10 font-mono">
-                <Users className="w-3.5 h-3.5 text-sky-400" />
-                <span>{initialPlayers.length} / {tournament.max_players}</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/40 bg-muted/10 font-mono">
-                <Layers className="w-3.5 h-3.5 text-amber-400" />
-                <span>{boards.length} {tTourn('boardsCountLabel')}</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/40 bg-muted/10 font-mono">
-                <Swords className="w-3.5 h-3.5 text-emerald-400" />
-                <span>{tTourn('firstToLegs', { count: tournament.legs_to_win })}</span>
-              </span>
-            </div>
+        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
+              {isOpen
+                ? tTourn('status.open')
+                : isInProgress
+                ? tTourn('status.in_progress')
+                : tTourn('status.completed')}
+            </StatusBadge>
+            {tournament.public_slug && (
+              <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
+            )}
           </div>
+
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+            {tournament.name}
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            {t('subtitle')}
+          </p>
         </div>
 
         {/* Live Standings & Bracket Area */}
