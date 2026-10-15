@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Play } from 'lucide-react';
+import { Loader2, Play } from '@/components/icons';
 import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { Button } from '@/components/ui/button';
 import type { ThrowRow } from '@/app/match/actions';

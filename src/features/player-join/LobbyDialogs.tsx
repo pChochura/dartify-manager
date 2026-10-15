@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, LogOut, UserX } from 'lucide-react';
+import { Loader2, LogOut, UserX } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

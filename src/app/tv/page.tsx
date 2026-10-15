@@ -25,7 +25,7 @@ import {
   Globe,
   Info,
   Plus
-} from 'lucide-react';
+} from '@/components/icons';
 import { TVHubSearchForm } from './TVHubSearchForm';
 
 export default async function TVHubPage() {
@@ -112,17 +112,17 @@ export default async function TVHubPage() {
         metadata={
           <>
             <span className="inline-flex items-center gap-1.5">
-              <Target className="size-3.5 text-primary" />
+              <Target className="size-3.5 text-muted-foreground" />
               {getModeLabel(tournament.game_mode)}
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <LayoutGrid className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              <LayoutGrid className="size-3.5 text-muted-foreground" />
               {tournament.boards_count} {tDash('boards')}
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5 text-sky-600 dark:text-sky-400" />
+              <Users className="size-3.5 text-muted-foreground" />
               {playerCount} / {tDash('max')} {tournament.max_players}
             </span>
           </>
@@ -185,7 +185,7 @@ export default async function TVHubPage() {
             {/* In Progress */}
             <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-b lg:border-b-0 border-border/40 transition-colors hover:bg-card/20">
               <div className="flex items-center gap-2">
-                <Radio className="size-5 sm:size-6 text-emerald-400 shrink-0 motion-safe:animate-pulse" />
+                <Radio className="size-5 sm:size-6 text-muted-foreground shrink-0 motion-safe:animate-pulse" />
                 <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
                   {sortedTournaments.filter((item) => item.status === 'in_progress').length}
                 </span>
@@ -198,7 +198,7 @@ export default async function TVHubPage() {
             {/* Open */}
             <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-b lg:border-b-0 lg:border-r border-border/40 transition-colors hover:bg-card/20">
               <div className="flex items-center gap-2">
-                <Sparkles className="size-5 sm:size-6 text-sky-400 shrink-0" />
+                <Sparkles className="size-5 sm:size-6 text-muted-foreground shrink-0" />
                 <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
                   {sortedTournaments.filter((item) => item.status === 'open').length}
                 </span>
@@ -211,7 +211,7 @@ export default async function TVHubPage() {
             {/* Completed */}
             <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-border/40 transition-colors hover:bg-card/20">
               <div className="flex items-center gap-2">
-                <Trophy className="size-5 sm:size-6 text-amber-400 shrink-0" />
+                <Trophy className="size-5 sm:size-6 text-muted-foreground shrink-0" />
                 <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
                   {sortedTournaments.filter((item) => item.status === 'completed').length}
                 </span>
@@ -224,7 +224,7 @@ export default async function TVHubPage() {
             {/* Boards */}
             <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center transition-colors hover:bg-card/20">
               <div className="flex items-center gap-2">
-                <LayoutGrid className="size-5 sm:size-6 text-primary shrink-0" />
+                <LayoutGrid className="size-5 sm:size-6 text-muted-foreground shrink-0" />
                 <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
                   {sortedTournaments.reduce((acc, curr) => acc + (curr.boards_count || 0), 0)}
                 </span>
@@ -255,7 +255,7 @@ export default async function TVHubPage() {
           <Tabs defaultValue="active" className="w-full flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-500" />
+                <Trophy className="w-5 h-5 text-muted-foreground" />
                 <h2 className="text-lg font-bold">{t('activeTournaments')}</h2>
               </div>
               <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">

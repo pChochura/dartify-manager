@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Sliders, Eye } from 'lucide-react';
+import { Sliders, Eye } from '@/components/icons';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
 import type { TournamentPhase } from '@/domain/tournament/phases';

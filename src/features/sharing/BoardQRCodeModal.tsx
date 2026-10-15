@@ -20,7 +20,7 @@ import {
   Target,
   Wifi,
   X,
-} from 'lucide-react';
+} from '@/components/icons';
 import { downloadBoardSticker } from '@/lib/browser/board-sticker';
 import { regenerateBoardPinAction } from '@/app/match/actions';
 import type { BoardRow } from '@/types/rows';
@@ -232,7 +232,7 @@ export function BoardQRCodeModal({
                 {currentPin.split('').map((char, index) => (
                   <span
                     key={index}
-                    className="w-10 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center font-mono text-2xl font-black text-amber-400 shadow-inner"
+                    className="w-10 h-12 rounded-xl bg-muted/20 border border-border/60 flex items-center justify-center font-mono text-2xl font-black text-foreground shadow-inner"
                   >
                     {char}
                   </span>
@@ -288,7 +288,7 @@ export function BoardQRCodeModal({
           <Button
             type="button"
             onClick={handleDownloadSticker}
-            className="flex-1 rounded-xl h-10 text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-xs gap-2 enabled:active:scale-[0.98]"
+            className="flex-1 rounded-xl h-10 text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
           >
             <Download className="size-4" />
             <span>{t('downloadSticker')}</span>

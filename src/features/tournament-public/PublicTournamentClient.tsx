@@ -8,7 +8,7 @@ import {
   Share2,
   Check,
   UserCheck,
-} from 'lucide-react';
+} from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';

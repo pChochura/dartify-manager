@@ -13,7 +13,7 @@ import {
   Users, 
   Layers, 
   ArrowRight
-} from 'lucide-react';
+} from '@/components/icons';
 import { JoinHubSearchForm } from './JoinHubSearchForm';
 
 export default async function JoinHubPage() {

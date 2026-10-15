@@ -34,8 +34,8 @@ import {
   Sparkles,
   ChevronDown,
   ChevronUp,
-  SlidersHorizontal,
-} from 'lucide-react';
+  Sliders,
+} from '@/components/icons';
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
@@ -189,9 +189,7 @@ export function EditTournamentClient({
       {/* Unboxed Standalone Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40">
         <div className="flex items-center gap-3">
-          <div className="size-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs shrink-0">
-            <Settings className="size-5" />
-          </div>
+          <Settings className="size-6 text-muted-foreground shrink-0" />
           <div className="flex flex-col gap-0.5">
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
               {t('editTitle')}
@@ -316,9 +314,7 @@ export function EditTournamentClient({
               aria-expanded={isAdvancedOpen}
             >
               <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-muted/40 border border-border/50 flex items-center justify-center text-muted-foreground group-hover:text-foreground group-hover:border-primary/40 transition-colors">
-                  <SlidersHorizontal className="size-4" />
-                </div>
+                <Sliders className="size-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
                 <div className="flex flex-col">
                   <span className="text-sm font-bold text-foreground">
                     {t('advancedSettings')}
@@ -332,9 +328,11 @@ export function EditTournamentClient({
                 <span className="text-xs font-semibold text-muted-foreground hidden sm:inline">
                   {isAdvancedOpen ? t('hideAdvanced') : t('showAdvanced')}
                 </span>
-                <div className="size-7 rounded-lg border border-border/40 bg-muted/20 flex items-center justify-center text-muted-foreground group-hover:text-foreground">
-                  {isAdvancedOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-                </div>
+                {isAdvancedOpen ? (
+                  <ChevronUp className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                )}
               </div>
             </button>
 

@@ -19,7 +19,7 @@ import {
   Copy,
   Check,
   ArrowRight,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
@@ -129,7 +129,7 @@ export function TournamentDetailsOverlay({
             <div className="flex items-center justify-between pb-3.5 border-b border-border/40 shrink-0">
               <div className="flex flex-col min-w-0 pr-2">
                 <div className="flex items-center gap-2">
-                  <Trophy className="size-4 sm:size-5 text-amber-400 shrink-0" />
+                  <Trophy className="size-4 sm:size-5 text-muted-foreground shrink-0" />
                   <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
                     {tournament.name}
                   </h3>
@@ -171,7 +171,7 @@ export function TournamentDetailsOverlay({
               {/* Game Mode */}
               <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Target className="size-4 text-primary shrink-0" />
+                  <Target className="size-4 text-muted-foreground shrink-0" />
                   <span>{tTourn('gameModeLabel')}</span>
                 </div>
                 <span className="font-mono font-semibold text-foreground">
@@ -182,7 +182,7 @@ export function TournamentDetailsOverlay({
               {/* Match Length / Legs to Win */}
               <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Trophy className="size-4 text-amber-400 shrink-0" />
+                  <Trophy className="size-4 text-muted-foreground shrink-0" />
                   <span>{tTourn('matchLength')}</span>
                 </div>
                 <span className="font-mono font-semibold text-foreground">
@@ -193,7 +193,7 @@ export function TournamentDetailsOverlay({
               {/* Physical Boards */}
               <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <LayoutGrid className="size-4 text-emerald-400 shrink-0" />
+                  <LayoutGrid className="size-4 text-muted-foreground shrink-0" />
                   <span>{tTourn('boardsCountLabel')}</span>
                 </div>
                 <span className="font-mono font-semibold text-foreground">
@@ -204,7 +204,7 @@ export function TournamentDetailsOverlay({
               {/* Player Capacity */}
               <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Users className="size-4 text-sky-400 shrink-0" />
+                  <Users className="size-4 text-muted-foreground shrink-0" />
                   <span>{tTourn('maxPlayersLabel')}</span>
                 </div>
                 <span className="font-mono font-semibold text-foreground">
@@ -215,7 +215,7 @@ export function TournamentDetailsOverlay({
               {/* Referee Rules */}
               <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <UserCheck className="size-4 text-amber-400 shrink-0" />
+                  <UserCheck className="size-4 text-muted-foreground shrink-0" />
                   <span>{tTourn('groupRefereesLabel')}</span>
                 </div>
                 <span className="text-right text-xs font-semibold text-foreground">
@@ -241,7 +241,7 @@ export function TournamentDetailsOverlay({
                 <div className="flex flex-col gap-2 py-3 text-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <Globe className="size-4 text-emerald-400 shrink-0" />
+                      <Globe className="size-4 text-muted-foreground shrink-0" />
                       <span>{tTourn('publicViewLink')}</span>
                     </div>
                     <Button
@@ -280,7 +280,7 @@ export function TournamentDetailsOverlay({
                 <div className="flex flex-col gap-2 py-3 text-xs">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-muted-foreground">
-                      <QrCode className="size-4 text-purple-400 shrink-0" />
+                      <QrCode className="size-4 text-muted-foreground shrink-0" />
                       <span>{tTourn('slugLabel')}</span>
                     </div>
                     <Button
@@ -318,10 +318,10 @@ export function TournamentDetailsOverlay({
               {tournament.is_private && tournament.password && (
                 <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <Lock className="size-4 text-amber-400 shrink-0" />
+                    <Lock className="size-4 text-muted-foreground shrink-0" />
                     <span>{tTourn('passwordLabel')}</span>
                   </div>
-                  <span className="font-mono font-bold text-amber-400">
+                  <span className="font-mono font-bold text-foreground">
                     {tournament.password}
                   </span>
                 </div>

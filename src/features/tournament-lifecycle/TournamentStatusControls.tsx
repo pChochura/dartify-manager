@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   UserCheck,
   X,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -211,7 +211,7 @@ export function TournamentStatusControls({
           {/* Header */}
           <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
-              <Play className="size-5 text-primary fill-current shrink-0 translate-x-0.5" />
+              <Play className="size-5 text-muted-foreground fill-current shrink-0 translate-x-0.5" />
               <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
                 {t('startDialog.title')}
               </h3>
@@ -318,7 +318,7 @@ export function TournamentStatusControls({
               />
               <div className="flex flex-col gap-0.5 select-none">
                 <span className="text-xs font-semibold flex items-center gap-1.5">
-                  <Dices className="size-3.5 text-primary" />
+                  <Dices className="size-3.5 text-muted-foreground" />
                   {t('startDialog.shuffleLabel')}
                 </span>
                 <span className="text-[11px] text-muted-foreground leading-normal">
@@ -383,7 +383,7 @@ export function TournamentStatusControls({
           {/* Header */}
           <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
-              <RotateCcw className="size-5 text-amber-400 shrink-0" />
+              <RotateCcw className="size-5 text-muted-foreground shrink-0" />
               <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
                 {t('cancelStartedTitle')}
               </h3>

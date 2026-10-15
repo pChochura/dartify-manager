@@ -15,7 +15,7 @@ import {
   X,
   ChevronRight,
   LogOut,
-} from 'lucide-react';
+} from '@/components/icons';
 import { signOutAction } from '@/app/auth/actions';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';

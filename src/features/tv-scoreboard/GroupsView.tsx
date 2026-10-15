@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Users, Trophy } from 'lucide-react';
+import { Users, Trophy } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { AutoFitContainer } from './AutoFitContainer';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
@@ -68,9 +68,7 @@ export function GroupsView({ model }: GroupsViewProps) {
               {/* Group Header */}
               <div className="flex items-center justify-between border-b border-border/40 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="size-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <Trophy className="size-4" />
-                  </div>
+                  <Trophy className="size-5 text-muted-foreground shrink-0" />
                   <div>
                     <h3 className="text-base font-extrabold text-foreground">
                       {t('groupTitle', { number: groupNumber })}

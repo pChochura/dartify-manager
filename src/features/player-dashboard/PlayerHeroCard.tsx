@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trophy, Target, Flame, Shield, Share2, Check, Globe } from 'lucide-react';
+import { Trophy, Target, Flame, Shield, Share2, Check, Globe } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerCareerStats, PlayerProfile } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -54,7 +54,7 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
               </h1>
               {profile.club && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-muted/30 border border-border/40 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                  <Shield className="size-3 text-primary" />
+                  <Shield className="size-3 text-muted-foreground" />
                   <span className="truncate">{profile.club}</span>
                 </span>
               )}
@@ -109,7 +109,7 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
       <div className="grid grid-cols-1 min-[480px]:grid-cols-3 divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
         {/* Stat 1: Tournaments Won */}
         <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
-          <div className="flex items-center gap-2 text-amber-500 dark:text-amber-400">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <Trophy className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">
               {careerStats.tournamentsWon}
@@ -122,7 +122,7 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
 
         {/* Stat 2: Match Win Rate */}
         <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
-          <div className="flex items-center gap-2 text-primary">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <Target className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">
               {careerStats.matchWinRate}%
@@ -135,7 +135,7 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
 
         {/* Stat 3: Overall 3-Dart Average */}
         <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
-          <div className="flex items-center gap-2 text-rose-500">
+          <div className="flex items-center gap-2 text-muted-foreground">
             <Flame className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">
               {careerStats.overallThreeDartAvg}

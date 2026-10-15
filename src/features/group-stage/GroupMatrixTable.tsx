@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Trophy, Tv } from 'lucide-react';
+import { Trophy, Tv } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/group-matrix';

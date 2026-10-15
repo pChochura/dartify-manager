@@ -4,7 +4,6 @@ import type { FormEvent } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  UserPlus,
   Loader2,
   AlertCircle,
   UserX,
@@ -16,7 +15,8 @@ import {
   Users,
   Scale,
   Trophy,
-} from 'lucide-react';
+  Plus,
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -117,9 +117,7 @@ export function RegistrationView({
           <div className="flex flex-col divide-y divide-border/30">
             {/* Game Mode */}
             <div className="py-3.5 first:pt-0 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Target className="size-5" />
-              </div>
+              <Target className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('gameMode')}
@@ -132,9 +130,7 @@ export function RegistrationView({
 
             {/* Match Length */}
             <div className="py-3.5 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Flame className="size-5" />
-              </div>
+              <Flame className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('matchLengthLabel')}
@@ -147,9 +143,7 @@ export function RegistrationView({
 
             {/* Venue Boards */}
             <div className="py-3.5 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Tv className="size-5" />
-              </div>
+              <Tv className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('boardsLabel')}
@@ -162,9 +156,7 @@ export function RegistrationView({
 
             {/* Capacity / Slots Remaining (Single clear metric, no duplication) */}
             <div className="py-3.5 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Users className="size-5" />
-              </div>
+              <Users className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('capacityLabel')}
@@ -182,9 +174,7 @@ export function RegistrationView({
             {/* Group Refereeing (if enabled) */}
             {tournament.has_group_referees && (
               <div className="py-3.5 flex items-center gap-3.5">
-                <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                  <Scale className="size-5" />
-                </div>
+                <Scale className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t('groupRefereeing')}
@@ -199,9 +189,7 @@ export function RegistrationView({
             {/* Entry Protection (if required) */}
             {requiresPassword && (
               <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
-                <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                  <Lock className="size-5" />
-                </div>
+                <Lock className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t('tournamentPasswordLabel')}
@@ -251,14 +239,12 @@ export function RegistrationView({
           {/* Form Header */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <UserPlus className="size-4" />
-              </div>
+              <Plus className="size-5 text-muted-foreground shrink-0" />
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                 {t('pageTitle')}
               </h2>
             </div>
-            <p className="text-xs text-muted-foreground pl-11">
+            <p className="text-xs text-muted-foreground">
               {t('checkInSubtitle')}
             </p>
           </div>
@@ -311,9 +297,7 @@ export function RegistrationView({
               {currentUser ? (
                 <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <div className="size-7 rounded-lg bg-primary/20 flex items-center justify-center text-primary shrink-0">
-                      <User className="size-3.5" />
-                    </div>
+                    <User className="size-4 text-muted-foreground shrink-0" />
                     <div className="flex flex-col">
                       <span className="font-bold text-foreground">
                         {t('loggedInAs', { name: currentUser.nickname || t('account') })}

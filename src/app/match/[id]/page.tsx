@@ -7,7 +7,7 @@ import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import { PublicMatchView } from '@/features/match-details/PublicMatchView';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
-import { Smartphone, ArrowLeft } from 'lucide-react';
+import { Smartphone, ArrowLeft } from '@/components/icons';
 
 interface MatchPageProps {
   params: {
@@ -36,9 +36,7 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
 
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">
-            <div className="size-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-4">
-              <Smartphone className="size-7" />
-            </div>
+            <Smartphone className="size-12 text-muted-foreground mb-4" />
             <h1 className="text-2xl font-bold tracking-tight mb-2 text-foreground">
               {t('matchNotFound')}
             </h1>

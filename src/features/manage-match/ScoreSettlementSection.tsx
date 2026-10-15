@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Trophy } from 'lucide-react';
+import { Trophy } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { MatchSide, SettlementState } from '@/domain/tournament/manage-match';
 import type { Translator } from './model';

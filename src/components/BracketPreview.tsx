@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { Layers, ShieldCheck, Swords, Trophy } from 'lucide-react';
+import { Info, Layers, ShieldCheck, Swords, Trophy } from '@/components/icons';
 
 interface BracketPreviewProps {
   playerCount: number;
@@ -81,7 +81,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
 
         <div className="p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
-            <Trophy className="size-3 text-primary" />
+            <Trophy className="size-3 text-muted-foreground" />
             <span>{t('metrics.gridSize')}</span>
           </span>
           <span className="font-mono font-black text-base text-foreground">{bracketSize}</span>
@@ -89,7 +89,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
 
         <div className="p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
-            <ShieldCheck className="size-3 text-amber-500" />
+            <ShieldCheck className="size-3 text-muted-foreground" />
             <span>{t('metrics.byes')}</span>
           </span>
           <span className={`font-mono font-black text-base ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
@@ -99,7 +99,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
 
         <div className="p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
-            <Swords className="size-3 text-emerald-400" />
+            <Swords className="size-3 text-muted-foreground" />
             <span>{t('metrics.r1Matches')}</span>
           </span>
           <span className="font-mono font-black text-base text-foreground">{matchesInR1}</span>
@@ -107,8 +107,9 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
       </div>
 
       {/* Footnote Notice */}
-      <div className="px-5 py-3 text-[11px] text-muted-foreground/80 leading-normal italic bg-muted/[0.02]">
-        💡 {t('seedingNotice')}
+      <div className="px-5 py-3 text-[11px] text-muted-foreground/80 leading-normal italic bg-muted/[0.02] flex items-center gap-1.5">
+        <Info className="size-3.5 text-muted-foreground shrink-0" />
+        <span>{t('seedingNotice')}</span>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ import {
   Save, 
   Smartphone,
   ExternalLink
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -77,18 +77,16 @@ export function VenueAndBoardsSection({
   return (
     <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Building2 className="size-5" />
-            </div>
+        <div className="flex items-start gap-3">
+          <Building2 className="size-6 text-muted-foreground shrink-0 mt-0.5" />
+          <div className="flex flex-col gap-0.5">
             <h2 className="text-xl font-bold tracking-tight text-foreground">
               {t('venueSettings')}
             </h2>
+            <p className="text-xs text-muted-foreground">
+              {t('venueSettingsDesc')}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground pl-11">
-            {t('venueSettingsDesc')}
-          </p>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Trophy, Target, Flame, Zap, Crosshair } from 'lucide-react';
+import { Trophy, Target, Flame, Zap } from '@/components/icons';
 import type { PlayerCareerStats } from '@/domain/player/stats';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -15,23 +15,23 @@ export function PlayerStatsTab({ stats }: Props) {
   const ratioItems = [
     {
       icon: Target,
-      iconColor: 'text-primary',
+      iconColor: 'text-muted-foreground',
       label: t('stats.winRate'),
       value: `${stats.matchWinRate}%`,
-      valueColor: 'text-primary',
+      valueColor: 'text-foreground',
       subtext: `${stats.matchesWon}W - ${stats.matchesLost}L (${stats.totalMatches} ${t('stats.matches')})`,
     },
     {
       icon: Flame,
-      iconColor: 'text-rose-500',
+      iconColor: 'text-muted-foreground',
       label: t('stats.overallAvg'),
       value: stats.overallThreeDartAvg,
       valueColor: 'text-foreground',
       subtext: t('stats.pointsPer3Darts'),
     },
     {
-      icon: Crosshair,
-      iconColor: 'text-emerald-600 dark:text-emerald-400',
+      icon: Target,
+      iconColor: 'text-muted-foreground',
       label: t('stats.legsRecord'),
       value: `${stats.legWinRate}%`,
       valueColor: 'text-foreground',
@@ -39,10 +39,10 @@ export function PlayerStatsTab({ stats }: Props) {
     },
     {
       icon: Trophy,
-      iconColor: 'text-amber-500 dark:text-amber-400',
+      iconColor: 'text-muted-foreground',
       label: t('stats.podiums'),
       value: stats.podiumsCount,
-      valueColor: 'text-amber-600 dark:text-amber-400',
+      valueColor: 'text-foreground',
       subtext: `${stats.tournamentsWon}x ${t('stats.firstPlaces')}`,
     },
   ];

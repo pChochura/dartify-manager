@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Smartphone, Swords, X } from 'lucide-react';
+import { ArrowRight, Smartphone, Swords, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { Translator } from './model';

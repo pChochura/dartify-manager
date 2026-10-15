@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
 import { TooltipGuide } from '@/components/ui/tooltip';
-import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2, Target, Trophy } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2, Target, Trophy } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 function LoginForm() {

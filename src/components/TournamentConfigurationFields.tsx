@@ -1,7 +1,7 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Flame, Globe, KeyRound, Layers, Lock, Scale, Target, Users } from 'lucide-react';
+import { Flame, Globe, KeyRound, Layers, Lock, Scale, Target, Users } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
@@ -83,7 +83,7 @@ export function TournamentConfigurationFields({
         <>
           <div className={fieldClassName}>
             <Label htmlFor={`${idPrefix}-game-mode`} className={labelClassName}>
-              <Target className="size-3.5 text-primary" />
+              <Target className="size-3.5 text-muted-foreground" />
               <span>{t('gameModeLabel')}</span>
             </Label>
             <select
@@ -152,7 +152,7 @@ export function TournamentConfigurationFields({
 
           <div className={fieldClassName}>
             <Label htmlFor={`${idPrefix}-bracket-type`} className={labelClassName}>
-              <Layers className="size-3.5 text-primary" />
+              <Layers className="size-3.5 text-muted-foreground" />
               <span>{t('bracketTypeLabel')}</span>
             </Label>
             <select
@@ -247,7 +247,7 @@ export function TournamentConfigurationFields({
         <>
           <div className={fieldClassName}>
             <Label htmlFor={`${idPrefix}-visibility`} className={labelClassName}>
-              {isPrivate ? <Lock className="size-3.5 text-amber-400" /> : <Globe className="size-3.5 text-emerald-400" />}
+              {isPrivate ? <Lock className="size-3.5 text-muted-foreground" /> : <Globe className="size-3.5 text-muted-foreground" />}
               <span>{t('visibilityLabel')}</span>
             </Label>
             <select
@@ -286,7 +286,7 @@ export function TournamentConfigurationFields({
           {setHasGroupReferees && (
             <div className={fieldClassName}>
               <Label htmlFor={`${idPrefix}-group-referees`} className={labelClassName}>
-                <Scale className="size-3.5 text-primary" />
+                <Scale className="size-3.5 text-muted-foreground" />
                 <span>{t('groupRefereesLabel')}</span>
               </Label>
               <select

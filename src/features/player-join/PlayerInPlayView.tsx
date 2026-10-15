@@ -13,7 +13,7 @@ import {
   Clock,
   CheckCircle2,
   Users,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
@@ -166,7 +166,7 @@ export function PlayerInPlayView({
 
             {activeMatch.referee && (
               <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Scale className="size-3.5 text-primary" />
+                <Scale className="size-3.5 text-muted-foreground" />
                 <span>{tPlay('referee', { name: activeMatch.referee.nickname })}</span>
               </div>
             )}
@@ -189,7 +189,7 @@ export function PlayerInPlayView({
         <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card/30 to-card/20 backdrop-blur-md p-6 sm:p-7 shadow-lg flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Scale className="size-5 text-amber-400" />
+              <Scale className="size-5 text-muted-foreground" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                 {tPlay('refereeDutyActive')}
               </span>
@@ -240,7 +240,7 @@ export function PlayerInPlayView({
           <Button
             asChild
             size="lg"
-            className="w-full h-12 rounded-xl text-sm font-extrabold gap-2 shadow-md bg-amber-500 text-slate-950 hover:bg-amber-400"
+            className="w-full h-12 rounded-xl text-sm font-extrabold gap-2 shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Link href={`/match/${activeRefereeDuty.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}>
               <Scale className="size-4" />
@@ -298,7 +298,7 @@ export function PlayerInPlayView({
       ) : upcomingRefereeDuty ? (
         <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 shadow-xs flex flex-col gap-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            <Scale className="size-4 text-primary" />
+            <Scale className="size-4 text-muted-foreground" />
             <span>{tPlay('upcomingRefereeDuty')}</span>
           </div>
           <p className="text-sm text-foreground">
@@ -322,9 +322,7 @@ export function PlayerInPlayView({
         <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-7 shadow-xs flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Users className="size-4" />
-              </div>
+              <Users className="size-5 text-muted-foreground shrink-0" />
               <div>
                 <h3 className="text-base font-bold text-foreground">
                   {tGroup('groupTitle', { number: groupContext.groupNumber })}

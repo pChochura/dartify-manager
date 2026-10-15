@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Building2, Loader2, Phone, Settings2, User, CheckCircle2 } from 'lucide-react';
+import { Building2, Loader2, Phone, Settings2, User, CheckCircle2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -104,9 +104,7 @@ export function VenueSettingsDialog({
           showCloseButton={!saving}
         >
           <div className="flex items-center gap-3 mb-2">
-            <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Building2 className="size-5" />
-            </div>
+            <Building2 className="size-6 text-muted-foreground shrink-0" />
             <div className="min-w-0">
               <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
                 {t('venueSettings')}

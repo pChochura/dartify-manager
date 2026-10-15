@@ -30,7 +30,7 @@ import {
   Scale,
   X,
   BarChart2,
-} from 'lucide-react';
+} from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface MatchScorerClientProps {
@@ -504,9 +504,7 @@ export function MatchScorerClient({
       {legWonData && !matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
           <div className="max-w-xs w-full p-6 rounded-2xl bg-card/45 backdrop-blur-xl border border-primary/30 shadow-2xl flex flex-col items-center text-center gap-4">
-            <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-              <Check className="size-6" />
-            </div>
+            <Check className="size-10 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
               <h3 className="text-xl font-bold tracking-tight text-foreground">
@@ -540,9 +538,7 @@ export function MatchScorerClient({
       {matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
           <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 shadow-2xl flex flex-col items-center text-center gap-4">
-            <div className="size-16 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
-              <Trophy className="size-8" />
-            </div>
+            <Trophy className="size-14 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary">

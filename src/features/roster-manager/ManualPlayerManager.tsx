@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Loader2, Search, UserCheck, Users } from 'lucide-react';
+import { CheckCircle2, Loader2, Search, UserCheck, Users } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,9 +41,7 @@ export function ManualPlayerManager({
       <div className="p-4 sm:p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
-              <Users className="size-4" />
-            </div>
+            <Users className="size-5 text-muted-foreground shrink-0" />
             <div>
               <h2 className="text-sm font-bold text-foreground">
                 {t('waitingLobby')}

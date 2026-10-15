@@ -1,6 +1,6 @@
 'use client';
 
-import { Target, Loader2, Check, Save, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Target, Loader2, Check, Save, AlertTriangle, CheckCircle2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { findBoardConflict, shortenNickname } from '@/domain/tournament/manage-match';

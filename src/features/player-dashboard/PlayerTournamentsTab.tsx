@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Trophy, Medal, ArrowRight, Calendar, Target, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Trophy, Medal, ArrowRight, Calendar, Target, Banknote, CheckCircle2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlayerTournamentSummary } from '@/domain/player/stats';
@@ -106,7 +106,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Target className="size-3 text-primary" />
+                      <Target className="size-3 text-muted-foreground" />
                       <span>{tourn.gameMode}</span>
                     </span>
                     <span>•</span>
@@ -121,8 +121,8 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                       </span>
                     )}
                     {tourn.feePaid && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-400">
-                        <ShieldCheck className="size-2.5" />
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted/40 border border-border/50 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        <Banknote className="size-2.5" />
                         <span>{t('tournaments.feePaid')}</span>
                       </span>
                     )}

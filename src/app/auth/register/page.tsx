@@ -25,7 +25,7 @@ import {
   Target,
   Trophy,
   Building2,
-} from 'lucide-react';
+} from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 function RegisterForm() {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Trophy, Target, ChevronRight, Scale } from 'lucide-react';
+import { Trophy, Target, ChevronRight, Scale } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown, Trophy } from 'lucide-react';
+import { Crown, Trophy } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import type { TvViewModel } from './model';

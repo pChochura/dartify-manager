@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Target, ArrowLeft } from 'lucide-react';
+import { Target, ArrowLeft } from '@/components/icons';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
@@ -30,9 +30,7 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
 
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">
-            <div className="size-14 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive mb-4">
-              <Target className="size-7" />
-            </div>
+            <Target className="size-12 text-muted-foreground mb-4" />
             <h1 className="text-2xl font-bold tracking-tight mb-2 text-foreground">{t('boardNotFound')}</h1>
             <p className="text-sm text-muted-foreground max-w-sm mb-6 leading-relaxed">
               {t('boardNotFoundDesc')}

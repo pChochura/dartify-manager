@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Lock, Target } from 'lucide-react';
+import { Clock, Lock, Target } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
@@ -66,9 +66,7 @@ export function IdleStationScreen({
       {/* Center Idle Waiting Translucent Card */}
       <div className="w-full max-w-md mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-6 sm:p-8 flex flex-col items-center text-center gap-5 my-auto">
         <div className="relative">
-          <div className="size-20 sm:size-24 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-            <Target className="size-10 sm:size-12 stroke-[1.75] motion-safe:animate-pulse" />
-          </div>
+          <Target className="size-16 sm:size-20 text-muted-foreground motion-safe:animate-pulse" />
           <span className="absolute -top-1 -right-1 flex size-3.5">
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full size-3.5 bg-emerald-500" />
@@ -85,7 +83,7 @@ export function IdleStationScreen({
         </div>
 
         <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-muted/20 border border-border/60 text-xs font-semibold text-muted-foreground shadow-2xs">
-          <Clock className="size-3.5 text-primary" />
+          <Clock className="size-3.5 text-muted-foreground" />
           <span>{t('waitingNextMatch')}</span>
         </div>
 

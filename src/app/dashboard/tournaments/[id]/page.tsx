@@ -21,7 +21,7 @@ import {
   Flame,
   Globe,
   Lock
-} from 'lucide-react';
+} from '@/components/icons';
 import { TournamentPasswordTile } from '@/components/TournamentPasswordTile';
 
 interface TournamentDetailPageProps {
@@ -158,7 +158,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col">
                 <div className="p-5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
                   <h2 className="text-base font-bold text-foreground flex items-center gap-2">
-                    <Target className="size-4 text-primary" />
+                    <Target className="size-4 text-muted-foreground" />
                     <span>{t('overview')}</span>
                   </h2>
                 </div>
@@ -167,7 +167,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 border-b border-border/40">
                   <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
-                      <Target className="size-3.5 text-primary shrink-0" />
+                      <Target className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('gameModeLabel')}</span>
                     </span>
                     <span className="font-bold text-sm text-foreground">
@@ -177,7 +177,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
                   <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
-                      <Layers className="size-3.5 text-primary shrink-0" />
+                      <Layers className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('bracketTypeLabel')}</span>
                     </span>
                     <span className="font-bold text-sm text-foreground">
@@ -187,7 +187,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
                   <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
-                      <Flame className="size-3.5 text-amber-500 shrink-0" />
+                      <Flame className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('matchLength')}</span>
                     </span>
                     <span className="font-bold text-sm text-foreground font-mono">
@@ -198,9 +198,9 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
                       {tournament.is_private ? (
-                        <Lock className="size-3.5 text-amber-400 shrink-0" />
+                        <Lock className="size-3.5 text-muted-foreground shrink-0" />
                       ) : (
-                        <Globe className="size-3.5 text-emerald-400 shrink-0" />
+                        <Globe className="size-3.5 text-muted-foreground shrink-0" />
                       )}
                       <span className="truncate">{t('visibilityLabel')}</span>
                     </span>
@@ -268,7 +268,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                         </span>
                         <span>•</span>
                         <span className="inline-flex items-center gap-1.5 font-mono">
-                          <Flame className="size-3 text-amber-500/70 shrink-0" />
+                          <Flame className="size-3 text-muted-foreground/70 shrink-0" />
                           <span>{t('firstToLegs', { count: phase.legsToWin ?? tournament.legs_to_win })}</span>
                         </span>
                         {phase.format === 'groups' ? (

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check, Loader2, Save } from 'lucide-react';
+import { Check, Loader2, Save } from '@/components/icons';
 import type { PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
 import { useTranslations } from 'next-intl';

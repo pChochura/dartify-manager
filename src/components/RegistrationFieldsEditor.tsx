@@ -14,7 +14,7 @@ import {
   Text,
   Trash2,
   Users,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -137,7 +137,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
       {/* 1-Click Presets */}
       <div className="flex flex-col gap-2.5 p-3.5 sm:p-4 rounded-2xl bg-muted/20 border border-border/40">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-          <Sparkles className="size-3.5 text-amber-400" />
+          <Sparkles className="size-3.5 text-muted-foreground" />
           <span>{tr('registrationFields.presetsTitle', 'Gotowe szablony (1-klik)', '1-Click Presets')}</span>
         </span>
         <div className="flex flex-wrap gap-2">

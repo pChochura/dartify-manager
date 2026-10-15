@@ -11,7 +11,7 @@ import {
   Smartphone,
   QrCode,
   KeyRound,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
@@ -59,9 +59,7 @@ export function BoardMonitor({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-            <Target className="w-4 h-4" />
-          </div>
+          <Target className="size-5 text-muted-foreground shrink-0" />
           <div>
             <h2 className="text-base font-bold tracking-tight">
               {tMonitor('title')}
@@ -147,7 +145,7 @@ export function BoardMonitor({
                     {/* Match Round Bar */}
                     <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
                       <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                         <span>{tMonitor('roundMatch', {
                           round: currentMatch.round,
                           order: currentMatch.match_order,
@@ -210,9 +208,9 @@ export function BoardMonitor({
               <div className="flex flex-col">
                 <div className="px-4 py-2 sm:px-5 border-t border-border/40 bg-muted/5 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 font-mono">
-                    <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                    <KeyRound className="w-3.5 h-3.5 text-muted-foreground" />
                     <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('pinLabel')}</span>
-                    <span className="font-black text-amber-400 tracking-wider font-mono text-xs">
+                    <span className="font-black text-foreground tracking-wider font-mono text-xs">
                       {board.pin || '----'}
                     </span>
                   </div>
@@ -225,7 +223,7 @@ export function BoardMonitor({
                     className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
                     title={tMonitor('qrButtonTitle')}
                   >
-                    <QrCode className="w-3 h-3 text-amber-400" />
+                    <QrCode className="w-3 h-3 text-muted-foreground" />
                     <span>QR & PIN</span>
                   </Button>
                 </div>
@@ -235,11 +233,7 @@ export function BoardMonitor({
                     <Button
                       asChild
                       size="sm"
-                      className={`w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 text-white shadow-xs enabled:active:scale-[0.96] ${
-                        isCalling
-                          ? 'bg-amber-600 hover:bg-amber-500'
-                          : 'bg-rose-600 hover:bg-rose-500'
-                      }`}
+                      className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
                     >
                       <Link href={`/board/${board.id}`} target="_blank">
                         <Smartphone className="w-4 h-4" />

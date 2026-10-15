@@ -13,7 +13,7 @@ import {
   Share2,
   Check,
   Edit3,
-} from 'lucide-react';
+} from '@/components/icons';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -507,9 +507,7 @@ export function PublicMatchView({
 
           {roundRows.length === 0 ? (
             <div className="p-8 rounded-2xl border border-dashed border-border/50 bg-muted/5 flex flex-col items-center justify-center text-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-                <Target className="w-5 h-5" />
-              </div>
+              <Target className="size-8 text-muted-foreground mb-1" />
               <div className="flex flex-col gap-1 max-w-sm">
                 <span className="font-bold text-sm text-foreground">
                   {t('noThrowsYetTitle')}

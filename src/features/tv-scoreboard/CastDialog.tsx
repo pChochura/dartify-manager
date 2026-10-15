@@ -16,7 +16,7 @@ import {
   Info,
   Tv,
   X,
-} from 'lucide-react';
+} from '@/components/icons';
 
 interface CastDialogProps {
   isOpen: boolean;
@@ -60,9 +60,7 @@ export function CastDialog({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border/40">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary/10 border border-primary/20 text-primary">
-              <Cast className="w-4 h-4" />
-            </div>
+            <Cast className="size-5 text-muted-foreground shrink-0" />
             <div>
               <h2 className="text-sm font-extrabold tracking-tight text-foreground">
                 {t('title')}
@@ -182,7 +180,7 @@ export function CastDialog({
 
           {/* Tips / Instructions */}
           <div className="p-3 rounded-xl bg-muted/15 border border-border/40 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
             <div className="text-[11px] text-muted-foreground leading-relaxed">
               <span className="font-bold text-foreground block mb-0.5">{t('howItWorksTitle')}</span>
               {t('howItWorksDesc')}

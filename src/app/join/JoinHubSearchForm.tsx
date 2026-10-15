@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { QrCode, ArrowRight } from 'lucide-react';
+import { QrCode, ArrowRight } from '@/components/icons';
 
 interface JoinHubSearchFormProps {
   placeholder: string;

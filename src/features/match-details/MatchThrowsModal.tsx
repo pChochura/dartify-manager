@@ -12,7 +12,7 @@ import {
   Swords,
   TrendingUp,
   ExternalLink,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -293,9 +293,7 @@ export function MatchThrowsModal({
         {/* 1. Top Bar */}
         <div className="px-5 py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Swords className="w-4 h-4" />
-            </div>
+            <Swords className="size-5 text-muted-foreground shrink-0" />
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-bold text-foreground truncate">
@@ -613,9 +611,7 @@ export function MatchThrowsModal({
               </div>
             ) : roundRows.length === 0 ? (
               <div className="p-8 rounded-2xl border border-dashed border-border/50 bg-muted/5 flex flex-col items-center justify-center text-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-                  <Target className="w-5 h-5" />
-                </div>
+                <Target className="size-8 text-muted-foreground mb-1" />
                 <div className="flex flex-col gap-1 max-w-sm">
                   <span className="font-bold text-sm text-foreground">
                     {t('noThrowsYetTitle')}

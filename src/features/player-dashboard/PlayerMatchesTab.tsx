@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Flame, Target, Calendar, ExternalLink, Eye } from 'lucide-react';
+import { Flame, Target, Calendar, ExternalLink, Eye } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -93,7 +93,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                 <div className="flex items-center gap-3 font-mono tabular-nums text-xs">
                   {m.threeDartAvg > 0 && (
                     <span className="flex items-center gap-1 text-foreground" title={t('matches.average')}>
-                      <Flame className="size-3.5 text-rose-500" />
+                      <Flame className="size-3.5 text-muted-foreground" />
                       <span className="font-bold">{m.threeDartAvg}</span>
                       <span className="text-[10px] font-sans text-muted-foreground uppercase">
                         {t('matches.avgShort')}
@@ -103,7 +103,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
 
                   {m.highestCheckout > 0 && (
                     <span className="flex items-center gap-1 text-foreground" title={t('matches.highCheckout')}>
-                      <Target className="size-3.5 text-primary" />
+                      <Target className="size-3.5 text-muted-foreground" />
                       <span className="font-bold">{m.highestCheckout}</span>
                       <span className="text-[10px] font-sans text-muted-foreground uppercase">
                         {t('matches.checkoutShort')}

@@ -11,10 +11,11 @@ import {
   LogOut,
   Radio,
   Banknote,
-  UserX,
   Scale,
   User,
-} from 'lucide-react';
+  Check,
+  Trash,
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { Translator } from './model';
@@ -56,9 +57,7 @@ export function JoinedLobbyView({
         <div className="flex flex-col gap-6">
           {/* Header Ticket Section */}
           <div className="flex flex-col items-start gap-3">
-            <div className="size-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-xs">
-              <CheckCircle2 className="size-6" />
-            </div>
+            <Check className="size-8 text-primary" />
 
             <div className="flex flex-col gap-1 items-start">
               <Badge
@@ -79,7 +78,7 @@ export function JoinedLobbyView({
                     variant="outline"
                     className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-lg gap-1.5 py-1 px-3"
                   >
-                    <CheckCircle2 className="size-3.5 text-primary" />
+                    <Check className="size-3.5 text-primary" />
                     <span>{t('checkInStatusConfirmed')}</span>
                   </Badge>
                 ) : isAbsent ? (
@@ -87,7 +86,7 @@ export function JoinedLobbyView({
                     variant="outline"
                     className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-lg gap-1.5 py-1 px-3"
                   >
-                    <UserX className="size-3.5" />
+                    <Trash className="size-3.5" />
                     <span>{t('checkInStatusAbsent')}</span>
                   </Badge>
                 ) : (
@@ -126,9 +125,7 @@ export function JoinedLobbyView({
           {/* Tournament Specifications with icons & dividers */}
           <div className="flex flex-col divide-y divide-border/30">
             <div className="py-3.5 first:pt-0 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Target className="size-5" />
-              </div>
+              <Target className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('gameMode')}
@@ -140,9 +137,7 @@ export function JoinedLobbyView({
             </div>
 
             <div className="py-3.5 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Flame className="size-5" />
-              </div>
+              <Flame className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('matchLengthLabel')}
@@ -154,9 +149,7 @@ export function JoinedLobbyView({
             </div>
 
             <div className="py-3.5 flex items-center gap-3.5">
-              <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                <Tv className="size-5" />
-              </div>
+              <Tv className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {t('boardsLabel')}
@@ -169,9 +162,7 @@ export function JoinedLobbyView({
 
             {tournament.has_group_referees && (
               <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
-                <div className="size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                  <Scale className="size-5" />
-                </div>
+                <Scale className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t('groupRefereeing')}
@@ -195,7 +186,7 @@ export function JoinedLobbyView({
               className="h-9 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30"
             >
               <Link href="/player">
-                <User className="size-3.5 text-primary" />
+                <User className="size-3.5 text-muted-foreground" />
                 <span>{t('viewProfileBtn')}</span>
               </Link>
             </Button>
@@ -221,7 +212,7 @@ export function JoinedLobbyView({
           {/* Status Notice Banner */}
           {isInProgress ? (
             <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 text-foreground flex items-center gap-3">
-              <Radio className="size-5 shrink-0 motion-safe:animate-pulse text-primary" />
+              <Radio className="size-5 shrink-0 motion-safe:animate-pulse text-muted-foreground" />
               <p className="text-xs sm:text-sm font-semibold leading-relaxed">
                 {t('tournamentStartedNotice')}
               </p>
@@ -239,7 +230,7 @@ export function JoinedLobbyView({
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between pb-2 border-b border-border/30">
               <h2 className="text-sm font-bold flex items-center gap-2 text-foreground">
-                <Users className="size-4 text-primary" />
+                <Users className="size-4 text-muted-foreground" />
                 <span>{t('otherPlayers')}</span>
               </h2>
               <Badge

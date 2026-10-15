@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons';
 import type { PlayerLiveStats } from '@/domain/match/stats';
 import type { MatchRow, PlayerRow } from '@/types/rows';
 

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowLeft, Trophy } from 'lucide-react';
+import { ArrowLeft, Trophy } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   findTournamentByIdOrSlug,
@@ -50,9 +50,7 @@ export default async function TournamentPublicPage({
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-            <Trophy className="w-6 h-6" />
-          </div>
+          <Trophy className="size-12 text-muted-foreground mb-1" />
 
           <div className="flex flex-col gap-1.5">
             <h1 className="text-xl font-bold tracking-tight">

@@ -19,7 +19,7 @@ import {
   Users,
   LogOut,
   Target,
-} from "lucide-react";
+} from '@/components/icons';
 import {
   DashboardIllustration,
   CheckInIllustration,
@@ -49,7 +49,7 @@ export default async function Home() {
       badge: t("modules.dashboardBadge"),
       href: "/dashboard",
       icon: Trophy,
-      iconColor: "text-amber-400",
+      iconColor: "text-muted-foreground group-hover:text-foreground",
       tooltip: t("modules.dashboardDesc"),
       illustration: DashboardIllustration,
     },
@@ -59,7 +59,7 @@ export default async function Home() {
       badge: t("modules.joinBadge"),
       href: "/join",
       icon: QrCode,
-      iconColor: "text-emerald-400",
+      iconColor: "text-muted-foreground group-hover:text-foreground",
       tooltip: t("modules.joinDesc"),
       illustration: CheckInIllustration,
     },
@@ -69,7 +69,7 @@ export default async function Home() {
       badge: t("modules.scorerBadge"),
       href: "/scorer",
       icon: Smartphone,
-      iconColor: "text-primary",
+      iconColor: "text-muted-foreground group-hover:text-foreground",
       tooltip: t("modules.scorerDesc"),
       illustration: ScorerIllustration,
     },
@@ -79,7 +79,7 @@ export default async function Home() {
       badge: t("modules.tvBadge"),
       href: "/tv",
       icon: Tv,
-      iconColor: "text-sky-400",
+      iconColor: "text-muted-foreground group-hover:text-foreground",
       tooltip: t("modules.tvDesc"),
       illustration: TvIllustration,
     },
@@ -328,7 +328,7 @@ export default async function Home() {
                   <div className="flex items-center gap-2.5">
                     <TooltipGuide content={pillar.title} side="top">
                       <span className="inline-flex items-center cursor-help">
-                        <PillarIcon className="size-5 text-primary shrink-0" />
+                        <PillarIcon className="size-5 text-muted-foreground shrink-0" />
                       </span>
                     </TooltipGuide>
                     <h4 className="text-sm font-bold tracking-tight text-foreground">
@@ -369,8 +369,8 @@ export default async function Home() {
                       {step.number}
                     </span>
                     <TooltipGuide content={`Stage ${step.number}: ${step.title}`} side="top">
-                      <span className="size-9 rounded-xl border border-border/60 bg-muted/20 flex items-center justify-center text-muted-foreground cursor-help">
-                        <Icon className="size-4.5" />
+                      <span className="cursor-help text-muted-foreground inline-flex items-center">
+                        <Icon className="size-5" />
                       </span>
                     </TooltipGuide>
                   </div>
@@ -409,7 +409,7 @@ export default async function Home() {
                 <div className="flex items-center gap-3">
                   <TooltipGuide content={t("roles.organizerTitle")} side="top">
                     <span className="inline-flex items-center cursor-help">
-                      <Trophy className="size-5 text-amber-400 shrink-0" />
+                      <Trophy className="size-5 text-muted-foreground shrink-0" />
                     </span>
                   </TooltipGuide>
                   <h3 className="text-xl font-bold text-foreground">
@@ -437,7 +437,7 @@ export default async function Home() {
                 <div className="flex items-center gap-3">
                   <TooltipGuide content={t("roles.playerTitle")} side="top">
                     <span className="inline-flex items-center cursor-help">
-                      <Users className="size-5 text-emerald-400 shrink-0" />
+                      <Users className="size-5 text-muted-foreground shrink-0" />
                     </span>
                   </TooltipGuide>
                   <h3 className="text-xl font-bold text-foreground">

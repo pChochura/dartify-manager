@@ -8,7 +8,7 @@ import {
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Tv } from 'lucide-react';
+import { ArrowLeft, Tv } from '@/components/icons';
 
 interface TVPageProps {
   params: {
@@ -26,9 +26,7 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
   if (!tournament) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center">
-        <div className="p-4 rounded-2xl bg-card/25 border border-border/50 mb-4 shadow-xs">
-          <Tv className="w-10 h-10 text-muted-foreground" />
-        </div>
+        <Tv className="size-12 text-muted-foreground mb-4" />
         <h1 className="text-2xl font-bold mb-2 tracking-tight">{t('tournamentNotFound')}</h1>
         <p className="text-muted-foreground text-sm max-w-sm mb-6">
           {t('tournamentNotFoundDesc')}

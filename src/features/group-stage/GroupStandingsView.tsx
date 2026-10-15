@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Users } from 'lucide-react';
+import { Users } from '@/components/icons';
 import { GroupMatrixTable } from './GroupMatrixTable';
 import type { GroupOverview } from '@/domain/tournament/player-in-play';
 import type { MatchRow, PlayerRow, BoardRow } from '@/types/rows';

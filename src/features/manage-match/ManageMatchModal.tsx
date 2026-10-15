@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle } from '@/components/icons';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
 import { BoardAssignmentSection } from './BoardAssignmentSection';

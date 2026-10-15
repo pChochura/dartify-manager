@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { Globe } from 'lucide-react';
+import { Globe } from '@/components/icons';
 import { useTransition } from 'react';
 
 export function LanguageSwitcher() {

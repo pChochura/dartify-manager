@@ -13,7 +13,7 @@ import {
   Banknote,
   X,
   ExternalLink,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -101,7 +101,7 @@ export function PlayerDetailsDialog({
         {/* Divided Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <User className="size-5 text-primary shrink-0" />
+            <User className="size-5 text-muted-foreground shrink-0" />
             <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
               {t('playerDetails.title') || 'Szczegóły zawodnika'}
             </DialogTitle>

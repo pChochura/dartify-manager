@@ -10,7 +10,7 @@ import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { EditTournamentClient } from './EditTournamentClient';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
-import { Lock } from 'lucide-react';
+import { Lock } from '@/components/icons';
 
 interface EditTournamentPageProps {
   params: {
@@ -67,9 +67,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
         {!isEditable ? (
           <div className="border border-border/50 bg-card/25 backdrop-blur-[2px] rounded-2xl p-8 text-center flex flex-col items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive shadow-xs">
-              <Lock className="w-6 h-6" />
-            </div>
+            <Lock className="size-12 text-muted-foreground mb-1" />
             <div className="flex flex-col gap-1.5 max-w-md">
               <h2 className="text-xl font-bold tracking-tight text-foreground">
                 {t('editLockedTitle')}

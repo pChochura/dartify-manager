@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown } from 'lucide-react';
+import { Crown } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import type { TvViewModel } from './model';
 
@@ -12,9 +12,7 @@ export function CompletedView({ model }: { model: TvViewModel }) {
   return (
     <AutoFitContainer key="completed" autoScroll={model.autoScroll}>
       <div className="max-w-4xl w-full mx-auto flex flex-col items-center justify-center text-center gap-6 py-4">
-        <div className="w-20 h-20 rounded-3xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-300 shadow-2xl shadow-amber-500/30">
-          <Crown className="w-10 h-10" />
-        </div>
+        <Crown className="size-16 text-amber-400" />
 
         <div className="flex flex-col gap-2">
           <span className="text-xs sm:text-sm font-black tracking-widest text-amber-400 uppercase">

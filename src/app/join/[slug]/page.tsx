@@ -8,7 +8,7 @@ import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from '@/components/icons';
 import type { Metadata } from 'next';
 
 interface PlayerJoinPageProps {
@@ -47,9 +47,7 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive">
-            <AlertCircle className="w-6 h-6" />
-          </div>
+          <AlertCircle className="size-12 text-muted-foreground mb-1" />
 
           <div className="flex flex-col gap-1.5">
             <h1 className="text-xl font-bold tracking-tight">

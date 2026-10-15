@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { QrCode } from 'lucide-react';
+import { QrCode } from '@/components/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVBoardCard } from './TVBoardCard';

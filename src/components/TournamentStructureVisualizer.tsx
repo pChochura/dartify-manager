@@ -10,7 +10,7 @@ import {
   Target,
   Trophy,
   Users,
-} from 'lucide-react';
+} from '@/components/icons';
 import {
   calculateStructurePreview,
   type StructurePreview,
@@ -117,9 +117,7 @@ export function TournamentStructureVisualizer({
     <div className={cn("flex flex-col gap-5 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-xs", className)}>
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shadow-xs">
-          <Layers className="size-4" />
-        </div>
+        <Layers className="size-5 text-muted-foreground shrink-0" />
         <div className="flex flex-col">
           <h3 className="text-sm font-bold tracking-tight text-foreground">
             {translate('visualizer.title', 'Podgląd struktury turnieju')}
@@ -134,7 +132,7 @@ export function TournamentStructureVisualizer({
       <div className="grid grid-cols-4 divide-x divide-border/40 border-y border-border/40 py-2.5">
         <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
           <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
-            <Target className="size-3.5 text-primary shrink-0" />
+            <Target className="size-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">{translate('visualizer.matches', 'Mecze')}</span>
           </div>
           <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{pacing.totalMatches}</span>
@@ -142,7 +140,7 @@ export function TournamentStructureVisualizer({
 
         <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
           <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
-            <Users className="size-3.5 text-blue-400 shrink-0" />
+            <Users className="size-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">{translate('visualizer.players', 'Gracze')}</span>
           </div>
           <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{playerCount}</span>
@@ -150,7 +148,7 @@ export function TournamentStructureVisualizer({
 
         <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
           <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
-            <Layers className="size-3.5 text-amber-400 shrink-0" />
+            <Layers className="size-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">{translate('visualizer.boards', 'Tarcze')}</span>
           </div>
           <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground leading-tight mt-0.5">
@@ -163,7 +161,7 @@ export function TournamentStructureVisualizer({
 
         <div className="flex flex-col items-center justify-center text-center p-1.5 min-w-0">
           <div className="flex items-center gap-1 text-[11px] sm:text-xs text-muted-foreground">
-            <Clock className="size-3.5 text-emerald-400 shrink-0" />
+            <Clock className="size-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">{translate('visualizer.duration', 'Czas')}</span>
           </div>
           <span className="text-base sm:text-lg font-bold font-mono tabular-nums text-foreground mt-0.5">{formatMinutes(pacing.estimatedMinutes)}</span>
@@ -314,7 +312,7 @@ export function TournamentStructureVisualizer({
                       >
                         <div className="flex items-center justify-center gap-1 text-xs font-semibold text-foreground truncate max-w-full">
                           {round.roundNumber === stage.bracket?.totalRounds && (
-                            <Trophy className="size-3 text-amber-400 shrink-0" />
+                            <Trophy className="size-3 text-muted-foreground shrink-0" />
                           )}
                           <span className="truncate">
                             {round.roundTitleKey

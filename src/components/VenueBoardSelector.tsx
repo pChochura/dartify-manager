@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Flame, Lock, Tv, AlertCircle } from 'lucide-react';
+import { Check, Flame, Lock, Tv, AlertCircle } from '@/components/icons';
 
 export interface AllocatedBoardInfo {
   boardNumber: number;

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Scale, Target } from 'lucide-react';
+import { Scale, Target } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 /** High-legibility broadcast card showing one board and its live match. */

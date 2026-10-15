@@ -12,7 +12,7 @@ import {
   Swords, 
   ArrowRight, 
   Target
-} from 'lucide-react';
+} from '@/components/icons';
 
 export default async function ScorerHubPage() {
   const t = await getTranslations('Home.modules');

@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
-import { Copy, Check, Download, QrCode, ExternalLink } from 'lucide-react';
+import { Copy, Check, Download, QrCode, ExternalLink } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 
@@ -203,7 +203,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
           className="w-full sm:w-auto rounded-xl text-xs gap-1.5 h-9 border-border/70 enabled:active:scale-[0.96]"
         >
           <a href={joinUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="w-3.5 h-3.5 text-sky-400" />
+            <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
             <span>{t('joinPreview')}</span>
           </a>
         </Button>

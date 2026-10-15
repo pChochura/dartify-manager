@@ -1,6 +1,7 @@
 'use client';
 
-import { AlertCircle, AlertTriangle, Delete, Loader2, Target } from 'lucide-react';
+import { DartifyLogo } from '@/components/DartifyLogo';
+import { AlertCircle, AlertTriangle, Delete, Loader2, Target } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
@@ -40,9 +41,7 @@ export function PinLockScreen({
       {/* Top Header */}
       <header className="w-full max-w-[420px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
         <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-xl bg-primary text-primary-foreground font-black flex items-center justify-center text-sm shadow-sm">
-            🎯
-          </div>
+          <DartifyLogo size={28} />
           <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
             Dartify
           </span>

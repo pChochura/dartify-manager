@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Loader2, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Loader2, RotateCcw } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { Translator } from './model';
 

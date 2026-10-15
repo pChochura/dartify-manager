@@ -29,7 +29,7 @@ import {
   ArrowRight,
   Info,
   Building2,
-} from 'lucide-react';
+} from '@/components/icons';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 
 export default async function DashboardPage() {
@@ -127,17 +127,17 @@ export default async function DashboardPage() {
         metadata={
           <>
             <span className="inline-flex items-center gap-1.5">
-              <Target className="size-3.5 text-primary" />
+              <Target className="size-3.5 text-muted-foreground" />
               {getModeLabel(tournament.game_mode)}
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <LayoutGrid className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+              <LayoutGrid className="size-3.5 text-muted-foreground" />
               {tournament.boards_count} {t('boards')}
             </span>
             <span>•</span>
             <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5 text-sky-600 dark:text-sky-400" />
+              <Users className="size-3.5 text-muted-foreground" />
               {t('max')} {tournament.max_players}
             </span>
           </>
@@ -283,7 +283,7 @@ export default async function DashboardPage() {
               <Tabs defaultValue="active" className="w-full flex flex-col gap-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-2">
-                    <Trophy className="w-5 h-5 text-amber-500" />
+                    <Trophy className="w-5 h-5 text-muted-foreground" />
                     <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
                   </div>
                   <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">

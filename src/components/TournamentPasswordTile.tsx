@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { KeyRound, Copy, Check, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, Copy, Check, Eye, EyeOff } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 
 interface TournamentPasswordTileProps {
@@ -39,7 +39,7 @@ export function TournamentPasswordTile({
       }`}
     >
       <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium min-w-0">
-        <KeyRound className="size-3.5 text-amber-400 shrink-0" />
+        <KeyRound className="size-3.5 text-muted-foreground shrink-0" />
         <span className="truncate">{label}</span>
       </div>
 
