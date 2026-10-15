@@ -4,9 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 
 export type CastConnectionState = 'idle' | 'connecting' | 'connected' | 'error';
-
-const DASHCAST_NAMESPACE = 'urn:x-cast:com.madmod.dashcast';
-const DEFAULT_APP_ID = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID || '84912283';
+export type DevicePlatform = 'android' | 'ios' | 'desktop';
 
 interface CastSessionLike {
   getCastDevice?: () => { friendlyName?: string };
@@ -44,6 +42,10 @@ interface WindowWithCast extends Window {
     cast?: {
       AutoJoinPolicy?: {
         TAB_AND_ORIGIN_SCOPED: unknown;
+        ORIGIN_SCOPED: unknown;
+      };
+      media?: {
+        DEFAULT_MEDIA_RECEIVER_APP_ID?: string;
       };
     };
   };
@@ -56,11 +58,20 @@ interface WindowWithCast extends Window {
   };
 }
 
+function getPlatform(): DevicePlatform {
+  if (typeof navigator === 'undefined') return 'desktop';
+  const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+  return 'desktop';
+}
+
 export function useTvCast(tournamentSlugOrId: string) {
   const { effectiveOrigin, lanIp } = useShareOrigin();
   const [connectionState, setConnectionState] = useState<CastConnectionState>('idle');
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [platform, setPlatform] = useState<DevicePlatform>('desktop');
   const [isCastSupported, setIsCastSupported] = useState(false);
 
   const activePresentationConn = useRef<{ terminate: () => void } | null>(null);
@@ -70,23 +81,52 @@ export function useTvCast(tournamentSlugOrId: string) {
     return `${effectiveOrigin}/tv/${tournamentSlugOrId}?mode=cast&autoscroll=true`;
   }, [effectiveOrigin, tournamentSlugOrId]);
 
-  // Load Google Cast Web Sender SDK in Chromium browsers
+  // Detect platform capabilities and setup Google Cast Web Sender SDK if available
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const win = window as WindowWithCast;
+    const currentPlatform = getPlatform();
+    setPlatform(currentPlatform);
 
-    const hasPresentationApi = Boolean(win.PresentationRequest);
-    setIsCastSupported(hasPresentationApi || Boolean(win.cast?.framework));
+    const hasPresentation = Boolean(win.PresentationRequest);
 
-    // Define receiver initialization callback
-    win.__onGCastApiAvailable = (isAvailable: boolean) => {
-      if (!isAvailable || !win.cast?.framework) return;
+    if (currentPlatform === 'android' && hasPresentation) {
       setIsCastSupported(true);
+    } else if (currentPlatform === 'desktop') {
+      setIsCastSupported(true);
+    } else {
+      setIsCastSupported(false);
+    }
+
+    // Set default presentation request for Chromium browser Cast menu if available
+    if (
+      castUrl &&
+      win.PresentationRequest &&
+      typeof navigator !== 'undefined' &&
+      'presentation' in navigator &&
+      currentPlatform === 'android'
+    ) {
+      try {
+        const req = new win.PresentationRequest([castUrl]);
+        const navWithPresentation = navigator as unknown as { presentation?: { defaultRequest?: unknown } };
+        if (navWithPresentation.presentation) {
+          navWithPresentation.presentation.defaultRequest = req;
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    const setupCastContext = () => {
+      if (!win.cast?.framework) return;
       try {
         const context = win.cast.framework.CastContext.getInstance();
+        const customAppId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID;
+        if (!customAppId) return;
+
         context.setOptions({
-          receiverApplicationId: DEFAULT_APP_ID,
-          autoJoinPolicy: win.chrome?.cast?.AutoJoinPolicy?.TAB_AND_ORIGIN_SCOPED,
+          receiverApplicationId: customAppId,
+          autoJoinPolicy: win.chrome?.cast?.AutoJoinPolicy?.ORIGIN_SCOPED,
         });
 
         const onSessionChange = () => {
@@ -102,12 +142,26 @@ export function useTvCast(tournamentSlugOrId: string) {
 
         const eventType = win.cast.framework.CastContextEventType.SESSION_STATE_CHANGED;
         context.addEventListener(eventType, onSessionChange);
+
+        const existing = context.getCurrentSession();
+        if (existing) {
+          setConnectionState('connected');
+          setDeviceName(existing.getCastDevice?.()?.friendlyName || 'Chromecast');
+        }
       } catch {
         // Fallback silently if SDK options fail
       }
     };
 
-    // If script isn't loaded yet, inject it asynchronously
+    if (win.cast?.framework) {
+      setupCastContext();
+    } else {
+      win.__onGCastApiAvailable = (isAvailable: boolean) => {
+        if (isAvailable) setupCastContext();
+      };
+    }
+
+    // Inject Google Cast script if not already present
     const SCRIPT_ID = 'google-cast-sender-script';
     if (!document.getElementById(SCRIPT_ID)) {
       const script = document.createElement('script');
@@ -116,30 +170,46 @@ export function useTvCast(tournamentSlugOrId: string) {
       script.async = true;
       document.head.appendChild(script);
     }
-  }, []);
-
-  const sendDashCastUrl = useCallback(
-    async (session: CastSessionLike) => {
-      if (!session || !castUrl) return;
-      try {
-        if (session.sendMessage) {
-          await session.sendMessage(DASHCAST_NAMESPACE, { url: castUrl, force: true });
-        }
-      } catch (err) {
-        console.warn('[Dartify Cast] Failed to send DashCast message:', err);
-      }
-    },
-    [castUrl]
-  );
+  }, [castUrl]);
 
   const startCast = useCallback(async () => {
     if (typeof window === 'undefined') return;
     const win = window as WindowWithCast;
+    const currentPlatform = getPlatform();
 
     setConnectionState('connecting');
 
-    // 1. Try Google Cast SDK
-    if (win.cast?.framework) {
+    // 1. Android Mobile Chrome: Use W3C Presentation API with the pure cast URL
+    if (currentPlatform === 'android' && win.PresentationRequest && castUrl) {
+      try {
+        const request = new win.PresentationRequest([castUrl]);
+        const connection = await request.start();
+        activePresentationConn.current = connection;
+        setConnectionState('connected');
+        setDeviceName('Chromecast');
+
+        connection.addEventListener('terminate', () => {
+          setConnectionState('idle');
+          setDeviceName(null);
+          activePresentationConn.current = null;
+        });
+
+        connection.addEventListener('close', () => {
+          setConnectionState('idle');
+          setDeviceName(null);
+          activePresentationConn.current = null;
+        });
+        return;
+      } catch (err) {
+        console.log('[Dartify Cast] Android PresentationRequest cancelled or failed:', err);
+        setConnectionState('idle');
+        return;
+      }
+    }
+
+    // 2. Desktop Chromium with Custom App ID configured
+    const customAppId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID;
+    if (currentPlatform === 'desktop' && customAppId && win.cast?.framework) {
       try {
         const context = win.cast.framework.CastContext.getInstance();
         await context.requestSession();
@@ -147,38 +217,16 @@ export function useTvCast(tournamentSlugOrId: string) {
         if (session) {
           setConnectionState('connected');
           setDeviceName(session.getCastDevice?.()?.friendlyName || 'Chromecast');
-          await sendDashCastUrl(session);
           return;
         }
       } catch (err) {
-        console.log('[Dartify Cast] CastContext request cancelled or unsupported:', err);
+        console.log('[Dartify Cast] Desktop CastContext cancelled or failed:', err);
       }
     }
 
-    // 2. Try W3C Presentation API
-    if (win.PresentationRequest && castUrl) {
-      try {
-        const request = new win.PresentationRequest([castUrl]);
-        const connection = await request.start();
-        activePresentationConn.current = connection;
-        setConnectionState('connected');
-        setDeviceName('Cast Display');
-
-        connection.addEventListener('terminate', () => {
-          setConnectionState('idle');
-          setDeviceName(null);
-          activePresentationConn.current = null;
-        });
-        return;
-      } catch (err) {
-        console.log('[Dartify Cast] PresentationRequest cancelled or unsupported:', err);
-      }
-    }
-
-    // 3. Fallback: Open Cast Dialog with QR Code and instructions
+    // 3. Desktop / Unsupported: Do NOT call PresentationRequest with HTTP URL to avoid "playing" intent!
     setConnectionState('idle');
-    setIsDialogOpen(true);
-  }, [castUrl, sendDashCastUrl]);
+  }, [castUrl]);
 
   const stopCast = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -212,6 +260,7 @@ export function useTvCast(tournamentSlugOrId: string) {
     deviceName,
     castUrl,
     lanIp,
+    platform,
     isCastSupported,
     isDialogOpen,
     setIsDialogOpen,

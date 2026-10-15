@@ -119,9 +119,9 @@ export function VenueBoardSelector({
 
       {/* Warning when 0 free boards exist */}
       {availableBoards.length === 0 && (
-        <div className="flex items-start gap-3 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-xs">
-          <AlertCircle className="size-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="leading-relaxed">{t('venueBoards.noFreeBoards')}</p>
+        <div className="flex items-start gap-3 p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs">
+          <AlertCircle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <p className="leading-relaxed font-medium">{t('venueBoards.noFreeBoards')}</p>
         </div>
       )}
 

@@ -81,7 +81,7 @@ export function MatchIntentGuardScreen({
       </header>
 
       {/* Center Intent Guard Modal / Card */}
-      <div className="w-full max-w-xl mx-auto rounded-2xl sm:rounded-3xl border border-border/60 bg-card/30 backdrop-blur-[4px] shadow-lg p-5 sm:p-8 flex flex-col items-center gap-6 my-auto">
+      <div className="w-full max-w-xl mx-auto rounded-2xl sm:rounded-3xl border border-border/60 bg-card/40 backdrop-blur-[4px] p-5 sm:p-8 flex flex-col items-center gap-6 my-auto">
         {/* Format & Status Strip */}
         <div className="w-full flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
@@ -98,8 +98,8 @@ export function MatchIntentGuardScreen({
             variant="outline"
             className={`font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
               isCalling
-                ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
-                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-400'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-400'
             }`}
           >
             {isCalling ? t('callingBadge') : t('inProgressBadge')}
@@ -130,7 +130,7 @@ export function MatchIntentGuardScreen({
 
           {/* VS Divider */}
           <div className="flex items-center justify-center my-1 sm:my-0">
-            <span className="size-9 rounded-full bg-muted/30 border border-border/50 font-mono text-xs font-black text-muted-foreground flex items-center justify-center shadow-xs">
+            <span className="size-9 rounded-full bg-muted/30 border border-border/50 font-mono text-xs font-black text-muted-foreground flex items-center justify-center">
               VS
             </span>
           </div>
@@ -156,14 +156,14 @@ export function MatchIntentGuardScreen({
           </div>
         </div>
 
-        {/* Warning Banner */}
-        <div className="w-full p-4 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 flex items-start gap-3 shadow-xs">
-          <AlertTriangle className="size-5 shrink-0 mt-0.5 text-amber-400" />
+        {/* Warning Banner with High-Contrast WCAG-Compliant Typography */}
+        <div className="w-full p-4 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
+          <AlertTriangle className="size-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <div className="flex flex-col gap-1 text-xs leading-relaxed">
-            <span className="font-bold tracking-tight text-amber-200">
+            <span className="font-bold tracking-tight text-amber-950 dark:text-amber-100">
               {t('title')}
             </span>
-            <p className="text-amber-300/90 text-[11px] sm:text-xs leading-relaxed">
+            <p className="text-amber-900/90 dark:text-amber-200/90 text-[11px] sm:text-xs leading-relaxed">
               {t('warning', { p1: p1Name, p2: p2Name })}
             </p>
           </div>
@@ -175,7 +175,7 @@ export function MatchIntentGuardScreen({
             type="button"
             disabled={isStarting}
             onClick={onConfirmAndEnter}
-            className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-md gap-2.5 enabled:active:scale-[0.98] transition-transform"
+            className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground gap-2.5 enabled:active:scale-[0.98] transition-transform"
           >
             {isStarting ? (
               <>

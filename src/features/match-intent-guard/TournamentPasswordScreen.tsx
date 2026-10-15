@@ -67,7 +67,7 @@ export function TournamentPasswordScreen({
       </header>
 
       {/* Center Glass Card */}
-      <div className="w-full max-w-[420px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-6 sm:p-8 flex flex-col items-center gap-6 my-auto">
+      <div className="w-full max-w-[420px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col items-center gap-6 my-auto">
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
             variant="outline"
@@ -114,7 +114,7 @@ export function TournamentPasswordScreen({
           <Button
             type="submit"
             disabled={!password.trim() || isPending}
-            className="h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2"
+            className="h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
           >
             {isPending ? (
               <>

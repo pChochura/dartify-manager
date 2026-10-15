@@ -165,6 +165,9 @@ export function TVScoreboardClient({
         isCasting={cast.isCasting}
         deviceName={cast.deviceName}
         castUrl={cast.castUrl}
+        lanIp={cast.lanIp}
+        platform={cast.platform}
+        isCastSupported={cast.isCastSupported}
         onStartCast={cast.startCast}
         onStopCast={cast.stopCast}
       />
