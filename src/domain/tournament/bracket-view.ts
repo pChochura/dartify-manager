@@ -66,6 +66,145 @@ function findChampionId(phases: TournamentPhase[], finalPhaseIndex: number, matc
   return finalMatch?.winner_id ?? null;
 }
 
+
+function projectSecondStageColumns(
+  standings: GroupStandingsSection[],
+  phases: TournamentPhase[],
+  activePhaseIndex: number,
+  tournamentId: string
+): BracketColumn[] {
+  const nextPhaseIndex = activePhaseIndex + 1;
+  const nextPhase = phases[nextPhaseIndex];
+  if (!nextPhase || isGroupFormat(nextPhase)) return [];
+
+  const groupSection = standings.find((s) => s.phaseIndex === activePhaseIndex);
+  if (!groupSection) return [];
+
+  const groups = groupSection.groups;
+  const groupCount = groups.length;
+  const qualifiersPerGroup = groupSection.phase.qualifiersPerGroup || 2;
+
+  // Build the list of qualified players in standard seed/pairing order
+  // For 2 groups (A, B): 1A vs 2B, 1B vs 2A
+  // For 4 groups (A, B, C, D): 1A vs 2B, 1C vs 2D, 1B vs 2A, 1D vs 2C
+  type Pairing = [PlayerRow | null, PlayerRow | null];
+  const pairings: Pairing[] = [];
+
+  if (groupCount === 1) {
+    const singleGroupPlayers = groups[0]?.map((s) => s.player) || [];
+    const count = Math.min(qualifiersPerGroup, singleGroupPlayers.length);
+    for (let i = 0; i < Math.floor(count / 2); i++) {
+      pairings.push([singleGroupPlayers[i] || null, singleGroupPlayers[count - 1 - i] || null]);
+    }
+  } else if (groupCount >= 2) {
+    for (let g = 0; g < groupCount; g += 2) {
+      const g1 = groups[g] || [];
+      const g2 = groups[g + 1] || [];
+      // 1st of g vs 2nd of g+1
+      pairings.push([g1[0]?.player || null, g2[1]?.player || null]);
+      // 1st of g+1 vs 2nd of g
+      if (groups[g + 1]) {
+        pairings.push([g2[0]?.player || null, g1[1]?.player || null]);
+      }
+    }
+  }
+
+  if (pairings.length === 0) return [];
+
+  const round1MatchCount = pairings.length;
+  const totalRounds = Math.max(1, Math.ceil(Math.log2(round1MatchCount * 2)));
+
+  const columns: BracketColumn[] = [];
+  const dummyTournamentId = tournamentId || 'projected';
+
+  // Round 1
+  const round1Matches: MatchRow[] = pairings.map(([p1, p2], idx) => ({
+    id: `projected-${nextPhaseIndex}-1-${idx + 1}`,
+    tournament_id: dummyTournamentId,
+    phase_index: nextPhaseIndex,
+    group_number: null,
+    round: 1,
+    match_order: idx + 1,
+    player1_id: p1?.id || null,
+    player2_id: p2?.id || null,
+    player1_legs_won: 0,
+    player2_legs_won: 0,
+    current_leg: 1,
+    current_turn_player_id: p1?.id || null,
+    board_id: null,
+    referee_id: null,
+    status: 'pending',
+    winner_id: null,
+    game_mode: nextPhase.gameMode || '501',
+    legs_to_win: nextPhase.legsToWin || 3,
+    player1_score: 501,
+    player2_score: 501,
+    next_match_id: null,
+    next_match_slot: null,
+    next_loser_match_id: null,
+    next_loser_match_slot: null,
+    started_at: null,
+    ended_at: null,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }));
+
+  columns.push({
+    phaseIndex: nextPhaseIndex,
+    round: 1,
+    phase: nextPhase,
+    title: knockoutRoundTitle(1, totalRounds),
+    matches: round1Matches,
+  });
+
+  // Subsequent rounds
+  let prevCount = round1MatchCount;
+  for (let r = 2; r <= totalRounds; r++) {
+    const roundMatchCount = Math.max(1, Math.floor(prevCount / 2));
+    const roundMatches: MatchRow[] = Array.from({ length: roundMatchCount }, (_, idx) => ({
+      id: `projected-${nextPhaseIndex}-${r}-${idx + 1}`,
+      tournament_id: dummyTournamentId,
+      phase_index: nextPhaseIndex,
+      group_number: null,
+      round: r,
+      match_order: idx + 1,
+      player1_id: null,
+      player2_id: null,
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      current_leg: 1,
+      current_turn_player_id: null,
+      board_id: null,
+      referee_id: null,
+      status: 'pending',
+      winner_id: null,
+      game_mode: nextPhase.gameMode || '501',
+      legs_to_win: nextPhase.legsToWin || 3,
+      player1_score: 501,
+      player2_score: 501,
+      next_match_id: null,
+      next_match_slot: null,
+      next_loser_match_id: null,
+      next_loser_match_slot: null,
+      started_at: null,
+      ended_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }));
+
+    columns.push({
+      phaseIndex: nextPhaseIndex,
+      round: r,
+      phase: nextPhase,
+      title: knockoutRoundTitle(r, totalRounds),
+      matches: roundMatches,
+    });
+    prevCount = roundMatchCount;
+  }
+
+  return columns;
+}
+
 /** Derives everything the bracket screen displays (standings, round columns, champion) from raw matches. */
 export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phases: TournamentPhase[]): BracketView {
   const phaseIndexes = Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b);
@@ -86,9 +225,11 @@ export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phas
     ];
   });
 
-  const columns = phaseIndexes.flatMap((phaseIndex): BracketColumn[] => {
-    const phaseMatches = matches.filter((m) => phaseOf(m) === phaseIndex);
+  const rawColumns = phaseIndexes.flatMap((phaseIndex): BracketColumn[] => {
     const phase = phases[phaseIndex];
+    // Exclude group stages from bracket columns — their results are rendered via the crosstable matrix
+    if (isGroupFormat(phase)) return [];
+    const phaseMatches = matches.filter((m) => phaseOf(m) === phaseIndex);
     const rounds = Array.from(new Set(phaseMatches.map((m) => m.round))).sort((a, b) => a - b);
     return rounds.map((round) => ({
       phaseIndex,
@@ -98,6 +239,11 @@ export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phas
       matches: phaseMatches.filter((m) => m.round === round).sort((a, b) => a.match_order - b.match_order),
     }));
   });
+
+  const columns =
+    rawColumns.length > 0
+      ? rawColumns
+      : projectSecondStageColumns(standings, phases, activePhaseIndex, matches[0]?.tournament_id || '');
 
   return { activePhaseIndex, standings, columns, championId: findChampionId(phases, activePhaseIndex, matches) };
 }

@@ -127,7 +127,7 @@ export default async function Home() {
   return (
     <AppFrame className="selection:bg-primary/30 selection:text-white">
       {/* Navigation Header */}
-      <AppHeader user={user}>
+      <AppHeader user={user} showPlayerNav={false}>
         {user ? (
           <div className="flex items-center gap-2">
             <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl px-3 text-xs font-semibold">

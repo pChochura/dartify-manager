@@ -133,7 +133,7 @@ export function LegScoreGrid({
         </div>
       )}
 
-      {/* 3. Column Headers matching Nakka n01 */}
+      {/* 3. Column Headers */}
       <div className="grid grid-cols-[40px_1fr_1fr] text-[10px] uppercase font-mono font-semibold text-muted-foreground/50 py-1.5 border-b border-border/30 shrink-0">
         <span className="text-center">{t('dartsShort')}</span>
         <span className="text-center">{t('scored')}</span>
@@ -166,12 +166,12 @@ export function LegScoreGrid({
                 isFinished ? 'bg-primary/5 rounded-md' : ''
               }`}
             >
-              {/* Darts count (center column in Nakka n01) */}
+              {/* Darts count */}
               <span className="text-center text-[11px] text-muted-foreground/50">
                 {dartsThrown}
               </span>
 
-              {/* Scored Column (with Nakka n01 oval ring for tons) */}
+              {/* Scored Column (with oval ring for tons) */}
               <div className="text-center flex items-center justify-center">
                 {th.is_bust ? (
                   <span className="text-[10px] font-bold text-destructive px-1 py-0.5 rounded bg-destructive/10 border border-destructive/20">
@@ -210,7 +210,7 @@ export function LegScoreGrid({
           );
         })}
 
-        {/* Active Throw Indicator (Nakka n01 soft highlight cell) */}
+        {/* Active Throw Indicator (soft highlight cell) */}
         {isCurrentLeg && isActive && (
           <div className="grid grid-cols-[40px_1fr_1fr] items-center py-1 rounded-md bg-primary/5 border border-primary/20">
             <span className="text-center text-[11px] text-primary/80 font-bold">
@@ -229,7 +229,7 @@ export function LegScoreGrid({
                   </span>
                 )
               ) : (
-                /* Subtle Nakka n01-style active turn highlight */
+                /* Subtle active turn highlight */
                 <span
                   className="w-8 h-4 rounded bg-amber-400/20 border border-amber-400/40 inline-flex items-center justify-center motion-safe:animate-pulse"
                   aria-label="Active turn"

@@ -11,7 +11,7 @@ interface Props {
   t: Translator;
 }
 
-/** Standings tables of one group-stage phase using the Nakka-style crosstable matrix. */
+/** Standings tables of one group-stage phase using the round-robin crosstable matrix. */
 export function GroupStandingsSection({
   section: { phase, groups, phaseIndex },
   matches = [],

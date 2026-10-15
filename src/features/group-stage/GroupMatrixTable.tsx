@@ -58,7 +58,7 @@ export function GroupMatrixTable({
         </div>
       </div>
 
-      {/* Nakka-Style Matrix Scrollable Area */}
+      {/* Crosstable Matrix Scrollable Area */}
       <div className="overflow-x-auto stylized-scrollbar">
         <table className="w-full text-left border-collapse text-xs select-none min-w-[560px]">
           <thead>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trophy, Target, Flame, Shield, Share2, Check, Globe, Settings } from 'lucide-react';
+import { Trophy, Target, Flame, Shield, Share2, Check, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PlayerCareerStats, PlayerProfile } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -10,10 +10,9 @@ interface Props {
   profile: PlayerProfile;
   careerStats: PlayerCareerStats;
   isOwner?: boolean;
-  onEditSettings?: () => void;
 }
 
-export function PlayerHeroCard({ profile, careerStats, isOwner = true, onEditSettings }: Props) {
+export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
@@ -96,19 +95,6 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true, onEditSet
               </>
             )}
           </Button>
-
-          {isOwner && onEditSettings && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onEditSettings}
-              className="h-9 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5 shadow-xs"
-            >
-              <Settings className="size-3.5 text-muted-foreground" />
-              <span>{t('editProfile')}</span>
-            </Button>
-          )}
 
           {!isOwner && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">

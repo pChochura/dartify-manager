@@ -156,7 +156,7 @@ function LoginForm() {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
-              placeholder={t('emailPlaceholder')}
+              placeholder={role === 'player' ? t('emailPlayerPlaceholder') : t('emailOrganizerPlaceholder')}
               className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
                 emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
               }`}

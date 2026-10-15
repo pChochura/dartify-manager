@@ -25,6 +25,8 @@ export async function updateVenueSettingsAction(
   const club = (formData.get('club') as string)?.trim();
   const fullName = (formData.get('fullName') as string)?.trim();
   const phone = (formData.get('phone') as string)?.trim();
+  const boardsCountRaw = (formData.get('boardsCount') as string)?.trim();
+  const boardsCount = boardsCountRaw ? parseInt(boardsCountRaw, 10) : undefined;
 
   const repo = createPlayerDashboardRepository(supabase);
   const result = await updatePlayerProfile(repo, user.id, {
@@ -35,6 +37,15 @@ export async function updateVenueSettingsAction(
 
   if (!result.ok) {
     return { error: result.error.message };
+  }
+
+  if (boardsCount && !isNaN(boardsCount) && boardsCount >= 1 && boardsCount <= 16) {
+    await supabase.auth.updateUser({
+      data: {
+        ...user.user_metadata,
+        default_boards_count: boardsCount,
+      },
+    });
   }
 
   revalidatePath('/dashboard');

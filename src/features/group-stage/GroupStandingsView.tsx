@@ -93,7 +93,7 @@ export function GroupStandingsView({
         </div>
       )}
 
-      {/* 2. Nakka-Style Round-Robin Crosstable Matrix */}
+      {/* 2. Round-Robin Crosstable Matrix */}
       <GroupMatrixTable
         standings={standings}
         matches={matches}

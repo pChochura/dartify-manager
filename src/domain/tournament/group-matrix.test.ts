@@ -32,7 +32,7 @@ function mockMatch(
 }
 
 describe('buildGroupMatrix', () => {
-  it('correctly builds a 4-player Nakka crosstable matrix with diagonal shading and scores', () => {
+  it('correctly builds a 4-player round-robin crosstable matrix with diagonal shading and scores', () => {
     const p1 = mockPlayer('p1', 'Alice', 1);
     const p2 = mockPlayer('p2', 'Bob', 2);
     const p3 = mockPlayer('p3', 'Charlie', 3);

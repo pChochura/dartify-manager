@@ -24,6 +24,7 @@ import {
   X,
   Target,
   Trophy,
+  Building2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -172,23 +173,30 @@ function RegisterForm() {
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <input type="hidden" name="role" value={role} />
-        {/* Full Name / Nickname */}
+        {/* Full Name / Nickname / Venue */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t('fullName')}
+            {role === 'player' ? t('fullNamePlayer') : t('fullNameOrganizer')}
           </Label>
           <div className="relative">
-            <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            {role === 'player' ? (
+              <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            ) : (
+              <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            )}
             <Input
               id="fullName"
               type="text"
               autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder={t('fullNamePlaceholder')}
+              placeholder={role === 'player' ? t('fullNamePlayerPlaceholder') : t('fullNameOrganizerPlaceholder')}
               className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
             />
           </div>
+          <p className="text-[11px] text-muted-foreground leading-normal">
+            {role === 'player' ? t('fullNamePlayerHint') : t('fullNameOrganizerHint')}
+          </p>
         </div>
 
         {/* Email */}
@@ -207,14 +215,18 @@ function RegisterForm() {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
-              placeholder={t('emailPlaceholder')}
+              placeholder={role === 'player' ? t('emailPlayerPlaceholder') : t('emailOrganizerPlaceholder')}
               className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
                 emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
               }`}
             />
           </div>
-          {emailError && (
+          {emailError ? (
             <span className="text-xs font-medium text-destructive">{emailError}</span>
+          ) : (
+            <p className="text-[11px] text-muted-foreground leading-normal">
+              {role === 'player' ? t('emailPlayerHint') : t('emailOrganizerHint')}
+            </p>
           )}
         </div>
 

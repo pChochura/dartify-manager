@@ -37,7 +37,7 @@ export interface GroupMatrixModel {
 }
 
 /**
- * Builds a Nakka-style round-robin crosstable matrix combining head-to-head match fixtures
+ * Builds a round-robin crosstable matrix combining head-to-head match fixtures
  * and aggregate standings into a single tabular view.
  */
 export function buildGroupMatrix(

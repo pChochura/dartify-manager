@@ -1,0 +1,282 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { 
+  Building2, 
+  Phone, 
+  User, 
+  Tv, 
+  CheckCircle2, 
+  Loader2, 
+  Save, 
+  Smartphone,
+  ExternalLink
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { InlineNotice } from '@/components/InlineNotice';
+import { updateVenueSettingsAction } from '@/app/dashboard/actions';
+
+interface VenueAndBoardsSectionProps {
+  initialClub?: string | null;
+  initialFullName?: string | null;
+  initialPhone?: string | null;
+  initialBoardsCount?: number;
+  email?: string | null;
+}
+
+const BOARD_PRESETS = [2, 4, 6, 8, 12, 16];
+
+export function VenueAndBoardsSection({
+  initialClub = '',
+  initialFullName = '',
+  initialPhone = '',
+  initialBoardsCount = 4,
+  email = '',
+}: VenueAndBoardsSectionProps) {
+  const t = useTranslations('Dashboard');
+
+  const [club, setClub] = useState(initialClub ?? '');
+  const [fullName, setFullName] = useState(initialFullName ?? '');
+  const [phone, setPhone] = useState(initialPhone ?? '');
+  const [boardsCount, setBoardsCount] = useState<number>(initialBoardsCount || 4);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setSuccess(false);
+
+    const formData = new FormData();
+    formData.append('club', club);
+    formData.append('fullName', fullName);
+    formData.append('phone', phone);
+    formData.append('boardsCount', String(boardsCount));
+
+    try {
+      const res = await updateVenueSettingsAction(formData);
+      if (res?.error) {
+        setError(res.error);
+      } else {
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 3500);
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to update venue settings.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <Building2 className="size-5" />
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              {t('venueSettings')}
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground pl-11">
+            {t('venueSettingsDesc')}
+          </p>
+        </div>
+      </div>
+
+      {error && <InlineNotice tone="error">{error}</InlineNotice>}
+
+      {success && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400 font-semibold">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>{t('settingsSaved')}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+        {/* Section 1: Venue Branding & Contact */}
+        <div className="flex flex-col gap-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {t('venueOverview')}
+          </span>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Venue Name */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-club" className="text-xs font-semibold text-foreground">
+                {t('venueName')}
+              </Label>
+              <div className="relative">
+                <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-club"
+                  value={club}
+                  onChange={(e) => setClub(e.target.value)}
+                  placeholder={t('venueNamePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
+                />
+              </div>
+            </div>
+
+            {/* Manager Name */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-fullname" className="text-xs font-semibold text-foreground">
+                {t('managerName')}
+              </Label>
+              <div className="relative">
+                <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-fullname"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder={t('managerNamePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
+                />
+              </div>
+            </div>
+
+            {/* Contact Phone */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-phone" className="text-xs font-semibold text-foreground">
+                {t('venuePhone')}
+              </Label>
+              <div className="relative">
+                <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder={t('venuePhonePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono"
+                />
+              </div>
+            </div>
+
+            {/* Email (Read-only) */}
+            <div className="flex flex-col gap-1.5 opacity-80">
+              <Label className="text-xs font-semibold text-muted-foreground">
+                Email
+              </Label>
+              <Input
+                value={email || ''}
+                disabled
+                className="h-11 rounded-xl bg-muted/20 border-border/40 font-mono text-muted-foreground cursor-not-allowed"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Section 2: Physical Boards Configuration */}
+        <div className="flex flex-col gap-4 pt-4 border-t border-border/40">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Tv className="size-4 text-primary" />
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                {t('boardsSectionTitle')}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t('boardsSectionDesc')}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-2 max-w-[200px]">
+              <Input
+                id="venue-boards-count"
+                type="number"
+                min="1"
+                max="16"
+                value={boardsCount}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  if (!isNaN(val)) setBoardsCount(Math.max(1, Math.min(16, val)));
+                }}
+                className="h-10 rounded-xl bg-background/35 border-border/70 font-mono text-center font-bold text-base"
+              />
+              <span className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
+                {t('boards')}
+              </span>
+            </div>
+
+            {/* Quick Presets */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {BOARD_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setBoardsCount(preset)}
+                  className={`h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border ${
+                    boardsCount === preset
+                      ? 'bg-card text-foreground shadow-xs border-border/60'
+                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Board Stations Visual Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-2">
+            {Array.from({ length: boardsCount }, (_, i) => i + 1).map((boardNum) => (
+              <div
+                key={boardNum}
+                className="flex flex-col justify-between p-3 rounded-xl border border-border/50 bg-card/25 gap-2 group hover:border-primary/40 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-foreground">
+                    {t('boardStation', { number: boardNum })}
+                  </span>
+                  <span className="size-2 rounded-full bg-emerald-500/80 motion-safe:animate-pulse" />
+                </div>
+                <div className="flex items-center justify-between pt-1 border-t border-border/20 text-[10px] text-muted-foreground">
+                  <span>{t('boardStationReady')}</span>
+                  <Link
+                    href={`/scorer?board=${boardNum}`}
+                    target="_blank"
+                    className="hover:text-primary transition-colors flex items-center gap-0.5"
+                    title={t('boardStationOpen')}
+                  >
+                    <Smartphone className="size-3" />
+                    <ExternalLink className="size-2.5 opacity-60" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Action Button */}
+        <div className="flex items-center justify-end gap-3 pt-2">
+          <Button
+            type="submit"
+            disabled={saving}
+            className="h-10 px-6 rounded-xl font-bold gap-2 text-xs shadow-md shadow-primary/20 enabled:active:scale-[0.97]"
+          >
+            {saving ? (
+              <>
+                <Loader2 className="size-3.5 motion-safe:animate-spin" />
+                <span>{t('savingSettings')}</span>
+              </>
+            ) : (
+              <>
+                <Save className="size-3.5" />
+                <span>{t('saveVenueSettings')}</span>
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}

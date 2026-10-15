@@ -140,7 +140,7 @@ export function MatchScorerClient({
     onMatchFinalized,
   });
 
-  // Selected leg for Nakka n01-style leg score grids (synced with active leg)
+  // Selected leg for leg score grids (synced with active leg)
   const [selectedLeg, setSelectedLeg] = React.useState<number>(initialMatch.current_leg);
 
   React.useEffect(() => {
@@ -296,9 +296,9 @@ export function MatchScorerClient({
         </div>
       </header>
 
-      {/* 2. MAIN SCORER LAYOUT (NAKKA N01-STYLE 3-COLUMN ON WIDE SCREENS, CENTERED KEYPAD ON MOBILE) */}
+      {/* 2. MAIN SCORER LAYOUT (3-COLUMN ON WIDE SCREENS, CENTERED KEYPAD ON MOBILE) */}
       <main className="flex-1 min-h-0 w-full flex flex-col lg:flex-row justify-center items-stretch max-w-7xl mx-auto px-0 lg:px-4 xl:px-6 py-0 lg:py-2.5 gap-0 lg:gap-3 xl:gap-4 overflow-y-auto sm:overflow-hidden">
-        {/* Left Column: Player 1 Nakka n01 Leg Grid */}
+        {/* Left Column: Player 1 Leg Grid */}
         <aside className="hidden lg:flex w-52 xl:w-60 shrink-0 flex-col min-h-0">
           <LegScoreGrid
             player={player1}
@@ -482,7 +482,7 @@ export function MatchScorerClient({
           </section>
         </div>
 
-        {/* Right Column: Player 2 Nakka n01 Leg Grid */}
+        {/* Right Column: Player 2 Leg Grid */}
         <aside className="hidden lg:flex w-52 xl:w-60 shrink-0 flex-col min-h-0">
           <LegScoreGrid
             player={player2}
@@ -667,7 +667,7 @@ export function MatchScorerClient({
                         </span>
                       </div>
 
-                      {/* Points scored with Nakka n01 ton pills */}
+                      {/* Points scored with ton pills */}
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="text-center font-mono">
                           {th.is_bust ? (

@@ -13,7 +13,7 @@ import {
   Banknote,
   UserX,
   Scale,
-  Trophy,
+  User,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -185,33 +185,33 @@ export function JoinedLobbyView({
           </div>
         </div>
 
-        {/* Player Actions: Dashboard link & Leave */}
-        <div className="flex flex-col sm:flex-row items-center gap-2 pt-4 border-t border-border/40">
-          {currentUser && (
+        {/* Player Actions: Profile link & Leave */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-border/40">
+          {currentUser ? (
             <Button
               asChild
               variant="outline"
               size="sm"
-              className="h-10 rounded-xl text-xs gap-1.5 w-full sm:w-auto"
+              className="h-9 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30"
             >
               <Link href="/player">
-                <Trophy className="size-3.5 text-primary" />
-                <span>{t('viewDashboardBtn')}</span>
+                <User className="size-3.5 text-primary" />
+                <span>{t('viewProfileBtn')}</span>
               </Link>
             </Button>
-          )}
-          {isOpen && (
+          ) : null}
+          {isOpen ? (
             <Button
               type="button"
               variant="ghost"
               size="sm"
               onClick={onRequestLeave}
-              className="h-10 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl w-full sm:w-auto ml-auto"
+              className="h-9 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl px-3 ml-auto sm:ml-0"
             >
               <LogOut className="size-3.5 mr-1.5 rtl:-scale-x-100" />
               <span>{t('leaveLobby')}</span>
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -58,7 +58,8 @@ export function TournamentBracket({
       !match.player1_id ||
       !match.player2_id ||
       match.status === 'bye' ||
-      (match.phase_index ?? 0) < activePhaseIndex
+      (match.phase_index ?? 0) !== activePhaseIndex ||
+      match.id.startsWith('projected-')
     ) return;
     setSelectedMatch(match);
   };

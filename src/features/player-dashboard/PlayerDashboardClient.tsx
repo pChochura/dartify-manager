@@ -45,7 +45,6 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           profile={profile}
           careerStats={careerStats}
           isOwner={isOwner}
-          onEditSettings={() => setActiveTab('settings')}
         />
 
         {/* Standalone Tab Controls */}
