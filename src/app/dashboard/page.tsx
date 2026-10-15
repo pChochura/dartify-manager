@@ -26,7 +26,6 @@ import {
   Copy,
   Target,
   LayoutGrid,
-  Radio,
   ArrowRight,
   Info,
   Building2,
@@ -265,63 +264,6 @@ export default async function DashboardPage() {
           </div>
 
           <TabsContent value="tournaments" className="mt-0 flex flex-col gap-8 outline-none">
-            {/* Quick KPI Metrics Strip - Unified Container with Responsive Dividers */}
-            {allTournaments.length > 0 && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden">
-                {/* In Progress */}
-                <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-b lg:border-b-0 border-border/40 transition-colors hover:bg-card/20">
-                  <div className="flex items-center gap-2">
-                    <Radio className="size-5 sm:size-6 text-emerald-400 shrink-0 motion-safe:animate-pulse" />
-                    <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                      {allTournaments.filter(item => item.status === 'in_progress').length}
-                    </span>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {tTourn('status.in_progress')}
-                  </span>
-                </div>
-
-                {/* Open */}
-                <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-b lg:border-b-0 lg:border-r border-border/40 transition-colors hover:bg-card/20">
-                  <div className="flex items-center gap-2">
-                    <Sparkles className="size-5 sm:size-6 text-primary shrink-0" />
-                    <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                      {allTournaments.filter(item => item.status === 'open').length}
-                    </span>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {tTourn('status.open')}
-                  </span>
-                </div>
-
-                {/* Completed */}
-                <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center border-r border-border/40 transition-colors hover:bg-card/20">
-                  <div className="flex items-center gap-2">
-                    <Trophy className="size-5 sm:size-6 text-amber-400 shrink-0" />
-                    <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                      {allTournaments.filter(item => item.status === 'completed').length}
-                    </span>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {tTourn('status.completed')}
-                  </span>
-                </div>
-
-                {/* Boards */}
-                <div className="flex flex-col items-center justify-center gap-1.5 p-4 sm:p-5 text-center transition-colors hover:bg-card/20">
-                  <div className="flex items-center gap-2">
-                    <LayoutGrid className="size-5 sm:size-6 text-primary shrink-0" />
-                    <span className="font-mono tabular-nums text-2xl sm:text-3xl lg:text-4xl font-black text-foreground">
-                      {allTournaments.reduce((acc, curr) => acc + (curr.boards_count || 0), 0)}
-                    </span>
-                  </div>
-                  <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t('boards')}
-                  </span>
-                </div>
-              </div>
-            )}
-
             {/* Tournaments List Section */}
             {allTournaments.length === 0 ? (
               <EmptyState
