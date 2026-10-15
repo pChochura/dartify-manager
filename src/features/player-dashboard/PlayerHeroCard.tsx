@@ -52,8 +52,14 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
                 {displayName}
               </h1>
+              {!isOwner && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 shrink-0">
+                  <Globe className="size-3 shrink-0" />
+                  <span>{t('publicProfile')}</span>
+                </span>
+              )}
               {profile.club && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted/30 border border-border/40 px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-muted/30 border border-border/40 px-2.5 py-0.5 text-xs font-medium text-muted-foreground shrink-0">
                   <Shield className="size-3 text-muted-foreground" />
                   <span className="truncate">{profile.club}</span>
                 </span>
@@ -95,13 +101,6 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
               </>
             )}
           </Button>
-
-          {!isOwner && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-              <Globe className="size-3 shrink-0" />
-              <span>{t('publicProfile')}</span>
-            </span>
-          )}
         </div>
       </div>
 

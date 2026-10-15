@@ -88,6 +88,11 @@ describe('i18n message interpolation', () => {
     expect(plMessages.MatchDetails.winner).toBe('Zwycięzca');
   });
 
+  it('correctly translates Tournament.playerDetails.viewProfile in English and Polish', () => {
+    expect(enMessages.Tournament.playerDetails.viewProfile).toBe('View profile');
+    expect(plMessages.Tournament.playerDetails.viewProfile).toBe('Zobacz profil');
+  });
+
   it('contains no uninterpolated placeholders across all English messages', () => {
     const issues = validateMessageTree(enMessages, 'en');
     expect(issues).toEqual([]);

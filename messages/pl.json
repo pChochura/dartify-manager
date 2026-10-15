@@ -543,6 +543,7 @@
       "title": "Szczegóły zawodnika",
       "desc": "Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.",
       "open": "Szczegóły zawodnika",
+      "viewProfile": "Zobacz profil",
       "accountLinked": "Konto użytkownika",
       "guestPlayer": "Gość",
       "nicknameLabel": "Pseudonim",

@@ -543,6 +543,7 @@
       "title": "Player Details",
       "desc": "Manage attendance status, entry fee, and registration data.",
       "open": "Player details",
+      "viewProfile": "View profile",
       "accountLinked": "User account",
       "guestPlayer": "Guest",
       "nicknameLabel": "Nickname",
