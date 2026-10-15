@@ -40,6 +40,7 @@ import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 interface BoardMonitorProps {
   tournamentId: string;
   tournamentName?: string;
+  tournamentPassword?: string | null;
   initialBoards: BoardRow[];
   matches: MatchRow[];
   players: PlayerRow[];
@@ -51,6 +52,7 @@ interface BoardMonitorProps {
 export function BoardMonitor({
   tournamentId,
   tournamentName,
+  tournamentPassword,
   initialBoards,
   matches,
   players,
@@ -488,14 +490,14 @@ export function BoardMonitor({
                 )}
               </div>
 
-              {/* Station PIN & QR Code Strip */}
+              {/* Station Password & QR Code Strip */}
               <div className="flex flex-col">
                 <div className="px-4 py-2 sm:px-5 border-t border-border/40 bg-muted/5 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 font-mono">
                     <KeyRound className="size-3.5 text-muted-foreground" />
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('pinLabel')}</span>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('passwordLabel')}</span>
                     <span className="font-black text-foreground tracking-wider font-mono text-xs">
-                      {board.pin || '----'}
+                      {tournamentPassword || board.pin || '----'}
                     </span>
                   </div>
 
@@ -508,7 +510,7 @@ export function BoardMonitor({
                     title={tMonitor('qrButtonTitle')}
                   >
                     <QrCode className="size-3.5 text-muted-foreground" />
-                    <span>QR & PIN</span>
+                    <span>{tMonitor('qrButton')}</span>
                   </Button>
                 </div>
 
@@ -602,12 +604,13 @@ export function BoardMonitor({
         allMatches={localMatches}
       />
 
-      {/* Dedicated Board QR Code & PIN Modal */}
+      {/* Dedicated Board QR Code & Station Modal */}
       <BoardQRCodeModal
         board={qrModalBoard}
         isOpen={Boolean(qrModalBoard)}
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
+        tournamentPassword={tournamentPassword}
         onPinUpdated={(bId, newPin, newPinVersion) => {
           updateBoard(bId, (b) => ({
             ...b,

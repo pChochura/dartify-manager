@@ -20,6 +20,7 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
+import { generateTournamentPassword } from '@/domain/tournament/password';
 import {
   Trophy,
   Loader2,
@@ -59,7 +60,7 @@ export function NewTournamentClient({
   const [maxPlayers, setMaxPlayers] = useState(16);
   const [legsToWin, setLegsToWin] = useState(2);
   const [isPrivate, setIsPrivate] = useState(false);
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(() => generateTournamentPassword());
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
   const [phases, setPhases] = useState(() =>

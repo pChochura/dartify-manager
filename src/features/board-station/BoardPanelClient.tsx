@@ -4,9 +4,12 @@ import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
 import { ActiveMatchScreen } from './ActiveMatchScreen';
 import { IdleStationScreen } from './IdleStationScreen';
-import { PinLockScreen } from './PinLockScreen';
+import {
+  MatchIntentGuardScreen,
+  TournamentPasswordScreen,
+  useMatchIntentGuard,
+} from '@/features/match-intent-guard';
 import type { Translator } from './model';
-import { useBoardPinGate } from './useBoardPinGate';
 import { useStationLiveData } from './useStationLiveData';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -19,8 +22,7 @@ interface BoardPanelClientProps {
   initialPlayer2: PlayerRow | null;
   initialReferee?: PlayerRow | null;
   initialThrows: ThrowRow[];
-  isInitiallyUnlocked?: boolean;
-  initialPinVersion?: number;
+  isInitiallyAuthorized?: boolean;
   isOrganizer?: boolean;
 }
 
@@ -32,19 +34,10 @@ export function BoardPanelClient({
   initialPlayer2,
   initialReferee,
   initialThrows,
-  isInitiallyUnlocked = false,
-  initialPinVersion = 1,
+  isInitiallyAuthorized = false,
   isOrganizer = false,
 }: BoardPanelClientProps) {
   const t = useTranslations('Tournament.boardPanel') as unknown as Translator;
-
-  const gate = useBoardPinGate({
-    boardId: initialBoard.id,
-    initialPinVersion,
-    isOrganizer,
-    isInitiallyUnlocked,
-    invalidPinMessage: t('invalidPin'),
-  });
 
   const live = useStationLiveData({
     initialBoard,
@@ -53,29 +46,44 @@ export function BoardPanelClient({
     initialPlayer2,
     initialReferee,
     initialThrows,
-    onBoardUpdated: (updated) => gate.handleRemotePinVersion(updated.pin_version),
   });
 
-  if (!gate.isUnlocked) {
+  const { currentMatch } = live;
+
+  const guard = useMatchIntentGuard({
+    tournamentId: tournament.id,
+    matchId: currentMatch?.id,
+    matchStatus: currentMatch?.status,
+    isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,
+    hasTournamentPassword: Boolean(tournament.password),
+    onStartMatch: live.startMatch,
+  });
+
+  if (!guard.isAuthorized) {
     return (
-      <PinLockScreen
-        t={t}
-        board={live.board}
+      <TournamentPasswordScreen
         tournament={tournament}
-        enteredPin={gate.enteredPin}
-        pinError={gate.pinError}
-        isVerifying={gate.isVerifying}
-        isShaking={gate.isShaking}
-        isPinRevoked={gate.isPinRevoked}
-        onDigit={gate.addDigit}
-        onDelete={gate.deleteDigit}
-        onClear={gate.clearPin}
+        boardNumber={live.board.board_number}
+        onAuthorized={guard.markAuthorized}
       />
     );
   }
 
-  const { currentMatch } = live;
   if (currentMatch && (currentMatch.status === 'in_progress' || currentMatch.status === 'calling')) {
+    if (!guard.isMatchConfirmed) {
+      return (
+        <MatchIntentGuardScreen
+          tournament={tournament}
+          match={currentMatch}
+          player1={live.player1}
+          player2={live.player2}
+          board={live.board}
+          isStarting={guard.isStarting}
+          onConfirmAndEnter={guard.confirmAndEnter}
+        />
+      );
+    }
+
     return (
       <ActiveMatchScreen
         t={t}
@@ -99,7 +107,7 @@ export function BoardPanelClient({
       board={live.board}
       tournament={tournament}
       currentMatch={currentMatch}
-      onLock={gate.lockStation}
+      onLock={guard.revokeAuthorization}
     />
   );
 }

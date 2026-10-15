@@ -2,6 +2,7 @@ import { serializeTournamentPhases, createDefaultTournamentPhases } from '@/doma
 import { generateTournamentSlug } from '@/lib/slug';
 import { planBoardReassignment } from '@/domain/tournament/board-reassignment';
 import { planAddPlayer, planBulkAddPlayers, parseNicknameList, validateNickname } from '@/domain/tournament/roster';
+import { generateTournamentPassword } from '@/domain/tournament/password';
 import {
   planBoardCountChange,
   validateTournamentSettings,
@@ -22,7 +23,8 @@ export async function createTournament(
   ownerId: string,
   input: TournamentSettingsInput
 ): Promise<Result<{ id: string; slug: string }>> {
-  const settings = validateTournamentSettings(input);
+  const resolvedPassword = input.password?.trim() ? input.password.trim() : generateTournamentPassword();
+  const settings = validateTournamentSettings({ ...input, password: resolvedPassword });
   if (!settings.ok) return settings;
 
   let slug = generateTournamentSlug(settings.value.name);

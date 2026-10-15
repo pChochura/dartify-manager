@@ -1,12 +1,14 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Flame, Globe, KeyRound, Layers, Lock, Scale, Target, Users } from '@/components/icons';
+import { Flame, Globe, KeyRound, Layers, Lock, RotateCcw, Scale, Target, Users } from '@/components/icons';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
+import { generateTournamentPassword } from '@/domain/tournament/password';
 
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
 const CUSTOM_PRESETS = [201, 601, 801, 1501];
@@ -266,10 +268,23 @@ export function TournamentConfigurationFields({
           </div>
 
           <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
-              <KeyRound className="size-3.5 text-muted-foreground" />
-              <span>{t('passwordLabel')}</span>
-            </Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
+                <KeyRound className="size-3.5 text-muted-foreground" />
+                <span>{t('passwordLabel')}</span>
+              </Label>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setPassword(generateTournamentPassword())}
+                className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
+                title={t('regeneratePassword')}
+              >
+                <RotateCcw className="size-3" />
+                <span>{t('regeneratePassword')}</span>
+              </Button>
+            </div>
             <Input
               id={`${idPrefix}-password`}
               name="password"

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 import { joinTournament, leaveTournament } from '@/application/join/join-use-cases';
 import { claimPlayerEntry } from '@/application/player/player-use-cases';
 import { createJoinRepository } from '@/infrastructure/supabase/join-repository';
@@ -50,6 +51,18 @@ export async function joinTournamentBySlugAction(
     user?.id
   );
   if (!result.ok) return { error: result.error.message };
+
+  const token = `auth_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+  try {
+    cookies().set(`dartify_tourn_auth_${result.value.tournamentId}`, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  } catch (error) {
+    console.error('Failed to set tournament auth cookie on join:', error);
+  }
 
   revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
   return { success: true, player: result.value.player };

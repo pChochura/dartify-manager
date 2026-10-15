@@ -248,6 +248,10 @@ body,
   overflow-x: hidden !important;
   max-width: min(calc(100vw - 2rem), 32rem);
   box-sizing: border-box;
+  --tw-enter-translate-x: -50% !important;
+  --tw-enter-translate-y: -50% !important;
+  --tw-exit-translate-x: -50% !important;
+  --tw-exit-translate-y: -50% !important;
 }
 [data-slot="dialog-content"],
 [data-slot="dialog-content"] * {
@@ -259,4 +263,24 @@ body,
   display: none !important;
   width: 0 !important;
   height: 0 !important;
+}
+
+/* Subtle fullscreen transition: gentle settling animation */
+@keyframes subtle-fullscreen-enter {
+  0% {
+    opacity: 0.96;
+    transform: scale(0.998);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+:fullscreen {
+  animation: subtle-fullscreen-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+:-webkit-full-screen {
+  animation: subtle-fullscreen-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

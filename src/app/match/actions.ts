@@ -11,6 +11,7 @@ import { createBoardAccessDeps } from '@/infrastructure/supabase/board-access-re
 import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
 import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
 import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
+import { verifyTournamentPassword } from '@/domain/tournament/join';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export type { ThrowRow, MatchRow, PlayerRow, BoardRow, TournamentRow };
@@ -109,6 +110,55 @@ export interface VerifyBoardPinResult {
   boardNumber?: number;
   tournamentId?: string;
   pinVersion?: number;
+}
+
+export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
+
+export async function verifyTournamentAccessAction(
+  tournamentId: string,
+  enteredPassword: string
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = createClient();
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, password, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament) return { success: false, error: 'Tournament not found.' };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+
+  if (!isOrganizer) {
+    const check = verifyTournamentPassword(tournament.password, enteredPassword);
+    if (!check.ok) return { success: false, error: check.error.message };
+  }
+
+  const token = `auth_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+  try {
+    cookies().set(tournamentAuthCookie(tournamentId), token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  } catch (error) {
+    console.error('Failed to set tournament auth cookie:', error);
+  }
+
+  return { success: true };
+}
+
+export async function revokeTournamentAccessAction(tournamentId: string): Promise<{ success: boolean }> {
+  try {
+    cookies().delete(tournamentAuthCookie(tournamentId));
+  } catch (error) {
+    console.error('Failed to delete tournament auth cookie:', error);
+  }
+  return { success: true };
 }
 
 const boardSessionCookie = (boardId: string) => `dartify_board_session_${boardId}`;

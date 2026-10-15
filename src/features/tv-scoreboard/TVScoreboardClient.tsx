@@ -20,6 +20,7 @@ import type { TvViewModel, Translator } from './model';
 import { useTournamentLiveData } from './useTournamentLiveData';
 import { useTvCast } from './useTvCast';
 import { useTvPresentation } from './useTvPresentation';
+import { cn } from '@/lib/utils';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface TVScoreboardClientProps {
@@ -131,7 +132,10 @@ export function TVScoreboardClient({
   return (
     <div
       ref={containerRef}
-      className="h-[100dvh] max-h-[100dvh] overflow-hidden bg-background text-foreground flex flex-col justify-between select-none font-sans"
+      className={cn(
+        "h-[100dvh] max-h-[100dvh] overflow-hidden bg-background text-foreground flex flex-col justify-between select-none font-sans transition-[opacity,transform] duration-300 ease-out",
+        presentation.isFullscreen && "bg-background"
+      )}
     >
       <TVHeader
         t={t}
@@ -176,7 +180,10 @@ export function TVScoreboardClient({
         {tournament.status === 'open' && <OpenLobbyView model={model} />}
 
         {tournament.status === 'in_progress' && (
-          <div className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden">
+          <div
+            key={viewMode}
+            className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+          >
             {viewMode === 'boards' && <BoardsView model={model} />}
             {viewMode === 'bracket' && <BracketView model={model} />}
             {viewMode === 'split' && <SplitView model={model} />}

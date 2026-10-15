@@ -49,18 +49,14 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
 
   const { board, tournament, match: currentMatch, player1, player2, referee, throws: initialThrows } = view;
 
-  // Verify session token from HTTP-only cookie
-  const sessionCookie = cookies().get(`dartify_board_session_${boardId}`)?.value;
-  const isSessionValid = Boolean(
-    sessionCookie &&
-    board.pin_session_token &&
-    sessionCookie === board.pin_session_token
-  );
-
   const {
     data: { user },
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+
+  // Verify tournament session from HTTP-only cookie
+  const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
+  const isInitiallyAuthorized = !tournament.password || isOrganizer || Boolean(tournAuthCookie);
 
   // Sanitize board object so secret pin and session token are never exposed in client props
   const sanitizedBoard = {
@@ -78,8 +74,7 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
       initialPlayer2={player2}
       initialReferee={referee}
       initialThrows={initialThrows}
-      isInitiallyUnlocked={isSessionValid}
-      initialPinVersion={board.pin_version || 1}
+      isInitiallyAuthorized={isInitiallyAuthorized}
       isOrganizer={isOrganizer}
     />
   );

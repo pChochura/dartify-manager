@@ -5,6 +5,8 @@ import { getMessages, getLocale } from "next-intl/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AppBackgroundAtmosphere } from "@/components/AppBackgroundAtmosphere";
+import { Suspense } from "react";
+import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +67,9 @@ export default async function RootLayout({
         >
           {/* Full-app architectural background atmosphere & precision floating elements */}
           <AppBackgroundAtmosphere />
+          <Suspense fallback={null}>
+            <NavigationProgressBar />
+          </Suspense>
           <NextIntlClientProvider messages={messages} locale={locale}>
             <TooltipProvider delayDuration={150}>
               {children}

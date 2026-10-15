@@ -41,7 +41,7 @@ export function GroupStandingsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="sm:max-w-4xl max-h-[90dvh] flex flex-col p-6 overflow-hidden"
+        className="sm:max-w-4xl max-h-[90dvh] flex flex-col p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in-0 duration-200"
       >
         <DialogHeader className="shrink-0 pb-3 border-b border-border/40">
           <DialogTitle className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">

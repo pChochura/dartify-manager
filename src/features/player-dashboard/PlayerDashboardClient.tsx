@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { Trophy, History, BarChart3, Settings } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { cn } from '@/lib/utils';
@@ -23,6 +23,14 @@ type TabKey = 'tournaments' | 'matches' | 'stats' | 'settings';
 export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const [activeTab, setActiveTab] = useState<TabKey>('tournaments');
+  const [isPending, startTransition] = useTransition();
+
+  const handleSelectTab = (tab: TabKey) => {
+    if (tab === activeTab) return;
+    startTransition(() => {
+      setActiveTab(tab);
+    });
+  };
 
   const { profile, tournaments, matches, careerStats } = initialData;
   const existingTournamentSlugs = tournaments.map((t) => t.tournamentSlug);
@@ -51,7 +59,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar">
           <button
             type="button"
-            onClick={() => setActiveTab('tournaments')}
+            onClick={() => handleSelectTab('tournaments')}
             className={cn(
               "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'tournaments'
@@ -83,7 +91,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
 
           <button
             type="button"
-            onClick={() => setActiveTab('matches')}
+            onClick={() => handleSelectTab('matches')}
             className={cn(
               "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'matches'
@@ -115,7 +123,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
 
           <button
             type="button"
-            onClick={() => setActiveTab('stats')}
+            onClick={() => handleSelectTab('stats')}
             className={cn(
               "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
               activeTab === 'stats'
@@ -138,7 +146,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           {isOwner && (
             <button
               type="button"
-              onClick={() => setActiveTab('settings')}
+              onClick={() => handleSelectTab('settings')}
               className={cn(
                 "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
                 activeTab === 'settings'
@@ -160,20 +168,34 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           )}
         </nav>
 
-        {/* Tab Content Panes */}
-        <div className="pt-2">
-          {activeTab === 'tournaments' && (
-            <PlayerTournamentsTab tournaments={tournaments} isOwner={isOwner} />
+        {/* Tab Content Panes with transition feedback */}
+        <div className="relative">
+          {isPending && (
+            <div className="absolute -top-px left-0 right-0 h-0.5 bg-primary/20 overflow-hidden z-10">
+              <div className="h-full bg-primary animate-pulse w-full" />
+            </div>
           )}
-          {activeTab === 'matches' && (
-            <PlayerMatchesTab matches={matches} isOwner={isOwner} />
-          )}
-          {activeTab === 'stats' && (
-            <PlayerStatsTab stats={careerStats} />
-          )}
-          {isOwner && activeTab === 'settings' && (
-            <PlayerProfileTab profile={profile} />
-          )}
+
+          <div
+            key={activeTab}
+            className={cn(
+              "pt-2 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-200 transition-opacity",
+              isPending && "opacity-70"
+            )}
+          >
+            {activeTab === 'tournaments' && (
+              <PlayerTournamentsTab tournaments={tournaments} isOwner={isOwner} />
+            )}
+            {activeTab === 'matches' && (
+              <PlayerMatchesTab matches={matches} isOwner={isOwner} />
+            )}
+            {activeTab === 'stats' && (
+              <PlayerStatsTab stats={careerStats} />
+            )}
+            {isOwner && activeTab === 'settings' && (
+              <PlayerProfileTab profile={profile} />
+            )}
+          </div>
         </div>
       </PageContainer>
     </AppFrame>

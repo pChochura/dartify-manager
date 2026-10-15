@@ -1,9 +1,10 @@
 import { createClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
-import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
+import { MatchScorerPageClient } from '@/features/match-scorer/MatchScorerPageClient';
 import { PublicMatchView } from '@/features/match-details/PublicMatchView';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
@@ -67,6 +68,13 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     tournamentBoards,
   } = view.context;
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+  const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
+  const isInitiallyAuthorized = !tournament.password || isOrganizer || Boolean(tournAuthCookie);
+
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';
 
@@ -86,7 +94,7 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
   }
 
   return (
-    <MatchScorerClient
+    <MatchScorerPageClient
       initialMatch={match}
       tournament={tournament}
       player1={player1}
@@ -99,6 +107,7 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
       tournamentBoards={tournamentBoards}
       backHref={backHref}
       returnHref={backHref}
+      isInitiallyAuthorized={isInitiallyAuthorized}
     />
   );
 }

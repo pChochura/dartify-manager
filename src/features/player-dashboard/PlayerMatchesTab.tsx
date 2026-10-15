@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Flame, Target, Calendar, ExternalLink, Eye } from '@/components/icons';
+import { Flame, Target, Calendar, ExternalLink, Eye, Spinner } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -139,7 +139,11 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                     className="h-8 rounded-xl px-2.5 text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs"
                     title={t('matches.viewMatch')}
                   >
-                    <Eye className="size-3.5 text-muted-foreground" />
+                    {selectedMatchId === m.id ? (
+                      <Spinner className="size-3.5 motion-safe:animate-spin text-primary" />
+                    ) : (
+                      <Eye className="size-3.5 text-muted-foreground" />
+                    )}
                     <span className="hidden sm:inline">{t('matches.viewMatch')}</span>
                   </Button>
 

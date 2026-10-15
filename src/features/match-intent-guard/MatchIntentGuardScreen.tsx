@@ -1,0 +1,229 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { AlertTriangle, ArrowLeft, Loader2, Play, Target } from '@/components/icons';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+
+interface MatchIntentGuardScreenProps {
+  tournament: TournamentRow;
+  match: MatchRow;
+  player1: PlayerRow | null;
+  player2: PlayerRow | null;
+  board?: BoardRow | null;
+  isStarting?: boolean;
+  onConfirmAndEnter: () => void;
+  onCancel?: () => void;
+  backHref?: string;
+}
+
+export function MatchIntentGuardScreen({
+  tournament,
+  match,
+  player1,
+  player2,
+  board,
+  isStarting = false,
+  onConfirmAndEnter,
+  onCancel,
+  backHref,
+}: MatchIntentGuardScreenProps) {
+  const t = useTranslations('Tournament.intentGuard');
+  const tBoard = useTranslations('Tournament.boardPanel');
+
+  const p1Name = player1?.nickname || tBoard('playerFallback1');
+  const p2Name = player2?.nickname || tBoard('playerFallback2');
+  const isCalling = match.status === 'calling';
+
+  return (
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10">
+      {/* Top Bar */}
+      <header className="w-full max-w-xl mx-auto flex items-center justify-between pb-4 border-b border-border/40">
+        <div className="flex items-center gap-2.5">
+          {board?.board_number != null ? (
+            <Badge
+              variant="outline"
+              className="font-mono text-xs sm:text-sm font-black px-3 py-1 bg-primary/10 border-primary/25 text-primary"
+            >
+              #{board.board_number}
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              className="font-mono text-xs font-bold px-2.5 py-1 bg-primary/10 border-primary/25 text-primary gap-1"
+            >
+              <Target className="size-3.5" />
+              <span>{t('matchBadge')}</span>
+            </Badge>
+          )}
+
+          <div>
+            <h1 className="font-bold text-sm sm:text-base leading-tight text-foreground">
+              {board?.board_number != null
+                ? tBoard('boardTitle', { number: board.board_number })
+                : tournament.name}
+            </h1>
+            <p className="text-[11px] text-muted-foreground truncate max-w-[180px] sm:max-w-xs">
+              {tournament.name}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
+      </header>
+
+      {/* Center Intent Guard Modal / Card */}
+      <div className="w-full max-w-xl mx-auto rounded-2xl sm:rounded-3xl border border-border/60 bg-card/30 backdrop-blur-[4px] shadow-lg p-5 sm:p-8 flex flex-col items-center gap-6 my-auto">
+        {/* Format & Status Strip */}
+        <div className="w-full flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+            <span className="font-bold uppercase text-foreground">
+              {match.game_mode || tournament.game_mode}
+            </span>
+            <span>•</span>
+            <span>
+              {tBoard('firstToLegs', { count: match.legs_to_win ?? tournament.legs_to_win })}
+            </span>
+          </div>
+
+          <Badge
+            variant="outline"
+            className={`font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+              isCalling
+                ? 'bg-amber-500/15 border-amber-500/30 text-amber-400'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+            }`}
+          >
+            {isCalling ? t('callingBadge') : t('inProgressBadge')}
+          </Badge>
+        </div>
+
+        {/* Big Matchup Card */}
+        <div className="w-full grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-card/40 border border-border/50">
+          {/* Player 1 */}
+          <div className="flex flex-col items-center sm:items-start text-center sm:text-left min-w-0">
+            <div className="flex items-center gap-2 max-w-full">
+              <span className="font-black text-lg sm:text-xl text-foreground truncate tracking-tight">
+                {p1Name}
+              </span>
+              {player1?.seed_number != null && (
+                <Badge
+                  variant="outline"
+                  className="font-mono text-[10px] px-1.5 py-0 border-border/60 text-muted-foreground shrink-0"
+                >
+                  #{player1.seed_number}
+                </Badge>
+              )}
+            </div>
+            <span className="text-[11px] text-muted-foreground mt-0.5">
+              {tBoard('playerFallback1')}
+            </span>
+          </div>
+
+          {/* VS Divider */}
+          <div className="flex items-center justify-center my-1 sm:my-0">
+            <span className="size-9 rounded-full bg-muted/30 border border-border/50 font-mono text-xs font-black text-muted-foreground flex items-center justify-center shadow-xs">
+              VS
+            </span>
+          </div>
+
+          {/* Player 2 */}
+          <div className="flex flex-col items-center sm:items-end text-center sm:text-right min-w-0">
+            <div className="flex items-center gap-2 max-w-full justify-center sm:justify-end">
+              {player2?.seed_number != null && (
+                <Badge
+                  variant="outline"
+                  className="font-mono text-[10px] px-1.5 py-0 border-border/60 text-muted-foreground shrink-0"
+                >
+                  #{player2.seed_number}
+                </Badge>
+              )}
+              <span className="font-black text-lg sm:text-xl text-foreground truncate tracking-tight">
+                {p2Name}
+              </span>
+            </div>
+            <span className="text-[11px] text-muted-foreground mt-0.5">
+              {tBoard('playerFallback2')}
+            </span>
+          </div>
+        </div>
+
+        {/* Warning Banner */}
+        <div className="w-full p-4 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 flex items-start gap-3 shadow-xs">
+          <AlertTriangle className="size-5 shrink-0 mt-0.5 text-amber-400" />
+          <div className="flex flex-col gap-1 text-xs leading-relaxed">
+            <span className="font-bold tracking-tight text-amber-200">
+              {t('title')}
+            </span>
+            <p className="text-amber-300/90 text-[11px] sm:text-xs leading-relaxed">
+              {t('warning', { p1: p1Name, p2: p2Name })}
+            </p>
+          </div>
+        </div>
+
+        {/* Action Controls */}
+        <div className="w-full flex flex-col gap-2.5 pt-2">
+          <Button
+            type="button"
+            disabled={isStarting}
+            onClick={onConfirmAndEnter}
+            className="w-full h-12 sm:h-13 rounded-xl sm:rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-md gap-2.5 enabled:active:scale-[0.98] transition-transform"
+          >
+            {isStarting ? (
+              <>
+                <Loader2 className="size-5 animate-spin" />
+                <span>{tBoard('verifying')}</span>
+              </>
+            ) : (
+              <>
+                <Play className="size-4 fill-current" />
+                <span>{isCalling ? t('startAndScore') : t('confirmAndScore')}</span>
+              </>
+            )}
+          </Button>
+
+          {onCancel ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onCancel}
+              disabled={isStarting}
+              className="w-full h-10 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30"
+            >
+              {t('cancelReturn')}
+            </Button>
+          ) : backHref ? (
+            <Button
+              asChild
+              variant="ghost"
+              className="w-full h-10 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 gap-1.5"
+            >
+              <Link href={backHref}>
+                <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+                <span>{t('backToTournament')}</span>
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-4 border-t border-border/40 text-[11px] text-muted-foreground">
+        <span>{tournament.name}</span>
+        <span>
+          {board?.board_number != null
+            ? tBoard('boardTitle', { number: board.board_number })
+            : t('unassignedBoard')}
+        </span>
+      </footer>
+    </div>
+  );
+}

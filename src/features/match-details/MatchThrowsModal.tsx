@@ -232,7 +232,82 @@ export function MatchThrowsModal({
     return rows;
   }, [throws, selectedLeg, p1?.id, p2?.id]);
 
-  if (!currentMatch) return null;
+  if (!isOpen) return null;
+
+  if (!currentMatch) {
+    return (
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent
+          showCloseButton={false}
+          className="w-full sm:max-w-3xl max-h-[90dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
+        >
+          {/* Top Bar Skeleton */}
+          <div className="px-5 py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Swords className="size-5 text-muted-foreground shrink-0" />
+              <div className="h-5 w-44 bg-muted/30 rounded-lg animate-pulse" />
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+              aria-label={t('close')}
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
+
+          {/* Skeleton Body */}
+          <div className="overflow-y-auto overscroll-contain flex-1 flex flex-col divide-y divide-border/40 stylized-scrollbar">
+            {/* Hero Skeleton */}
+            <div className="p-4 sm:p-5 bg-gradient-to-b from-muted/20 via-transparent to-transparent flex flex-col gap-4 animate-pulse">
+              <div className="grid grid-cols-7 items-center gap-2">
+                <div className="col-span-3 rounded-2xl p-4 border border-border/40 bg-card/30 flex flex-col gap-3">
+                  <div className="h-5 w-28 bg-muted/30 rounded" />
+                  <div className="flex justify-between items-baseline pt-2 border-t border-border/20">
+                    <div className="h-8 w-16 bg-muted/25 rounded" />
+                    <div className="h-6 w-8 bg-muted/20 rounded" />
+                  </div>
+                </div>
+                <div className="col-span-1 flex flex-col items-center justify-center text-center gap-1.5">
+                  <span className="font-mono text-base font-black text-muted-foreground/40">VS</span>
+                  <div className="h-4 w-12 bg-muted/20 rounded" />
+                </div>
+                <div className="col-span-3 rounded-2xl p-4 border border-border/40 bg-card/30 flex flex-col gap-3">
+                  <div className="h-5 w-28 bg-muted/30 rounded" />
+                  <div className="flex justify-between items-baseline pt-2 border-t border-border/20">
+                    <div className="h-8 w-16 bg-muted/25 rounded" />
+                    <div className="h-6 w-8 bg-muted/20 rounded" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stats Comparison Skeleton */}
+            <div className="p-4 sm:p-5 flex flex-col gap-3 animate-pulse">
+              <div className="h-4 w-32 bg-muted/25 rounded" />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="rounded-xl border border-border/40 bg-card/25 p-2.5 flex flex-col items-center gap-2">
+                    <div className="h-3 w-16 bg-muted/20 rounded" />
+                    <div className="h-5 w-14 bg-muted/25 rounded" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Centered Loading Indicator */}
+            <div className="py-16 flex flex-col items-center justify-center text-center gap-3">
+              <div className="size-7 border-2 border-primary border-t-transparent rounded-full motion-safe:animate-spin" />
+              <p className="text-xs font-semibold text-muted-foreground">{t('loadingMatchDetails')}</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   const p1IsThrowing = isInProgress && currentMatch.current_turn_player_id === p1?.id;
   const p2IsThrowing = isInProgress && currentMatch.current_turn_player_id === p2?.id;
@@ -520,15 +595,19 @@ export function MatchThrowsModal({
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                   {t('threeDartAvg')}
                 </span>
-                <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
-                  <span className={p1Stats.threeDartAvg > p2Stats.threeDartAvg ? 'text-primary' : ''}>
-                    {p1Stats.threeDartAvg.toFixed(1)}
-                  </span>
-                  <span className="opacity-30 text-xs">/</span>
-                  <span className={p2Stats.threeDartAvg > p1Stats.threeDartAvg ? 'text-primary' : ''}>
-                    {p2Stats.threeDartAvg.toFixed(1)}
-                  </span>
-                </div>
+                {loading ? (
+                  <div className="h-5 w-16 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
+                    <span className={p1Stats.threeDartAvg > p2Stats.threeDartAvg ? 'text-primary' : ''}>
+                      {p1Stats.threeDartAvg.toFixed(1)}
+                    </span>
+                    <span className="opacity-30 text-xs">/</span>
+                    <span className={p2Stats.threeDartAvg > p1Stats.threeDartAvg ? 'text-primary' : ''}>
+                      {p2Stats.threeDartAvg.toFixed(1)}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Darts Thrown */}
@@ -536,11 +615,15 @@ export function MatchThrowsModal({
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                   {t('dartsThrown')}
                 </span>
-                <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
-                  <span>{p1Stats.dartsThrown}</span>
-                  <span className="opacity-30 text-xs">/</span>
-                  <span>{p2Stats.dartsThrown}</span>
-                </div>
+                {loading ? (
+                  <div className="h-5 w-12 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
+                    <span>{p1Stats.dartsThrown}</span>
+                    <span className="opacity-30 text-xs">/</span>
+                    <span>{p2Stats.dartsThrown}</span>
+                  </div>
+                )}
               </div>
 
               {/* Milestones: 100+ / 140+ / 180 */}
@@ -548,11 +631,15 @@ export function MatchThrowsModal({
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                   100+ • 140+ • 180
                 </span>
-                <div className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-foreground mt-1">
-                  <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
-                  <span className="opacity-30 text-xs px-1">vs</span>
-                  <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
-                </div>
+                {loading ? (
+                  <div className="h-5 w-20 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-foreground mt-1">
+                    <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
+                    <span className="opacity-30 text-xs px-1">vs</span>
+                    <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
+                  </div>
+                )}
               </div>
 
               {/* Highest Checkout */}
@@ -560,15 +647,19 @@ export function MatchThrowsModal({
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                   {t('highestCheckout')}
                 </span>
-                <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
-                  <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
-                    {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
-                  </span>
-                  <span className="opacity-30 text-xs">/</span>
-                  <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
-                    {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
-                  </span>
-                </div>
+                {loading ? (
+                  <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-3 font-mono text-sm font-black text-foreground mt-1">
+                    <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
+                      {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
+                    </span>
+                    <span className="opacity-30 text-xs">/</span>
+                    <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
+                      {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>

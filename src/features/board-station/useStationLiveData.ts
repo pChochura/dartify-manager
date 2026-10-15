@@ -13,8 +13,8 @@ interface Options {
   initialPlayer2: PlayerRow | null;
   initialReferee?: PlayerRow | null;
   initialThrows: ThrowRow[];
-  /** Return true when the board update was fully handled (e.g. the station got locked). */
-  onBoardUpdated: (board: BoardRow) => boolean;
+  /** Optional handler when board update arrives (e.g. to handle lock revocation). */
+  onBoardUpdated?: (board: BoardRow) => boolean;
 }
 
 /** Server-provided station data kept fresh through realtime updates. */
@@ -60,7 +60,7 @@ export function useStationLiveData({
       onBoardUpdate: (updated) => {
         setBoard(updated);
         const h = handlersRef.current;
-        if (h.onBoardUpdated(updated)) return;
+        if (h.onBoardUpdated && h.onBoardUpdated(updated)) return;
         if (updated.current_match_id !== h.currentMatchId) h.refresh();
       },
       onMatchUpdate: (updated) => {

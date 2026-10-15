@@ -95,7 +95,7 @@ export function AutoFitContainer({
     >
       <div
         ref={contentRef}
-        className="w-full flex flex-col items-center transition-transform duration-150"
+        className="w-full flex flex-col items-center transition-transform duration-300 ease-out"
       >
         {children}
       </div>

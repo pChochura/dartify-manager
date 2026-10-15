@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Sliders, Eye } from '@/components/icons';
@@ -37,17 +37,21 @@ export function TournamentPerspectiveView({
   const initialMode: PerspectiveMode = viewParam === 'viewer' ? 'viewer' : 'organizer';
 
   const [mode, setMode] = useState<PerspectiveMode>(initialMode);
+  const [isPending, startTransition] = useTransition();
 
   const handleSelectMode = (newMode: PerspectiveMode) => {
-    setMode(newMode);
-    const params = new URLSearchParams(searchParams.toString());
-    if (newMode === 'organizer') {
-      params.delete('view');
-    } else {
-      params.set('view', newMode);
-    }
-    const query = params.toString();
-    router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+    if (newMode === mode) return;
+    startTransition(() => {
+      setMode(newMode);
+      const params = new URLSearchParams(searchParams.toString());
+      if (newMode === 'organizer') {
+        params.delete('view');
+      } else {
+        params.set('view', newMode);
+      }
+      const query = params.toString();
+      router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+    });
   };
 
   return (
@@ -105,36 +109,51 @@ export function TournamentPerspectiveView({
       </div>
 
       {/* Perspective Views */}
-      <div className="flex flex-col gap-10">
-        {mode === 'organizer' && (
-          <section aria-label={t('perspectiveOrganizer')}>
-            <BoardMonitor
-              tournamentId={tournament.id}
-              tournamentName={tournament.name}
-              initialBoards={initialBoards}
-              matches={initialMatches}
-              players={players}
-              legsToWin={tournament.legs_to_win}
-              initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
-              initialBoardDispatchMode={(tournament.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'}
-            />
-          </section>
+      <div className="relative">
+        {isPending && (
+          <div className="absolute -top-4 left-0 right-0 h-0.5 bg-primary/20 overflow-hidden z-10">
+            <div className="h-full bg-primary animate-pulse w-full" />
+          </div>
         )}
 
-        {mode === 'viewer' && (
-          <section aria-label={t('perspectiveViewer')}>
-            <TournamentBracket
-              tournamentId={tournament.id}
-              tournamentStatus={tournament.status}
-              legsToWin={tournament.legs_to_win}
-              gameMode={tournament.game_mode}
-              initialMatches={initialMatches}
-              phases={configuredPhases}
-              players={players}
-              boards={initialBoards}
-            />
-          </section>
-        )}
+        <div
+          key={mode}
+          className={cn(
+            "flex flex-col gap-10 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-200 transition-opacity",
+            isPending && "opacity-70"
+          )}
+        >
+          {mode === 'organizer' && (
+            <section aria-label={t('perspectiveOrganizer')}>
+              <BoardMonitor
+                tournamentId={tournament.id}
+                tournamentName={tournament.name}
+                tournamentPassword={tournament.password}
+                initialBoards={initialBoards}
+                matches={initialMatches}
+                players={players}
+                legsToWin={tournament.legs_to_win}
+                initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
+                initialBoardDispatchMode={(tournament.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'}
+              />
+            </section>
+          )}
+
+          {mode === 'viewer' && (
+            <section aria-label={t('perspectiveViewer')}>
+              <TournamentBracket
+                tournamentId={tournament.id}
+                tournamentStatus={tournament.status}
+                legsToWin={tournament.legs_to_win}
+                gameMode={tournament.game_mode}
+                initialMatches={initialMatches}
+                phases={configuredPhases}
+                players={players}
+                boards={initialBoards}
+              />
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

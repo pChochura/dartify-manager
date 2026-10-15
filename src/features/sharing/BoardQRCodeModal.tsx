@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useTransition } from 'react';
+import React, { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useTranslations } from 'next-intl';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
@@ -16,18 +16,17 @@ import {
   Download,
   KeyRound,
   ExternalLink,
-  RotateCcw,
   Target,
   Wifi,
   X,
 } from '@/components/icons';
 import { downloadBoardSticker } from '@/lib/browser/board-sticker';
-import { regenerateBoardPinAction } from '@/app/match/actions';
 import type { BoardRow } from '@/types/rows';
 
 interface BoardQRCodeModalProps {
   board: BoardRow | null;
   tournamentName?: string;
+  tournamentPassword?: string | null;
   isOpen: boolean;
   onClose: () => void;
   onPinUpdated?: (boardId: string, newPin: string, newPinVersion?: number) => void;
@@ -36,25 +35,17 @@ interface BoardQRCodeModalProps {
 export function BoardQRCodeModal({
   board,
   tournamentName = 'Dartify Tournament',
+  tournamentPassword,
   isOpen,
   onClose,
-  onPinUpdated,
 }: BoardQRCodeModalProps) {
   const t = useTranslations('Tournament.boardQrModal');
   const tCommon = useTranslations('Common');
   const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedPin, setCopiedPin] = useState(false);
-  const [currentPin, setCurrentPin] = useState<string>(board?.pin || '----');
+  const [copiedPassword, setCopiedPassword] = useState(false);
+  const activePassword = tournamentPassword || board?.pin || '----';
   const { effectiveOrigin, lanIp } = useShareOrigin();
-  const [isPending, startTransition] = useTransition();
-  const [pinError, setPinError] = useState<string | null>(null);
   const qrRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (board?.pin) {
-      setCurrentPin(board.pin);
-    }
-  }, [board?.pin]);
 
   if (!board) return null;
 
@@ -72,29 +63,14 @@ export function BoardQRCodeModal({
     }
   };
 
-  const handleCopyPin = async () => {
+  const handleCopyPassword = async () => {
     try {
-      await navigator.clipboard.writeText(currentPin);
-      setCopiedPin(true);
-      setTimeout(() => setCopiedPin(false), 2000);
+      await navigator.clipboard.writeText(activePassword);
+      setCopiedPassword(true);
+      setTimeout(() => setCopiedPassword(false), 2000);
     } catch (err) {
-      console.error('Failed to copy PIN:', err);
+      console.error('Failed to copy password:', err);
     }
-  };
-
-  const handleRegeneratePin = () => {
-    setPinError(null);
-    startTransition(async () => {
-      const res = await regenerateBoardPinAction(board.id);
-      if (res.success && res.newPin) {
-        setCurrentPin(res.newPin);
-        if (onPinUpdated) {
-          onPinUpdated(board.id, res.newPin, res.newPinVersion);
-        }
-      } else {
-        setPinError(res.error || t('pinRegenerateError'));
-      }
-    });
   };
 
   const handleDownloadSticker = () => {
@@ -102,7 +78,7 @@ export function BoardQRCodeModal({
     if (!qrSvg) return;
     downloadBoardSticker({
       boardNumber: board.board_number,
-      pin: currentPin,
+      pin: activePassword,
       url: boardUrl,
       qrSvg,
       labels: {
@@ -205,48 +181,28 @@ export function BoardQRCodeModal({
             </div>
           </div>
 
-          {/* Section 2: PIN Station Strip */}
+          {/* Section 2: Tournament Password Strip */}
           <div className="flex flex-col">
             <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <KeyRound className="size-3.5 text-muted-foreground" />
-                <span>{t('pinSectionTitle')}</span>
+                <span>{t('passwordSectionTitle')}</span>
               </span>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleRegeneratePin}
-                disabled={isPending}
-                className="h-6 text-xs text-muted-foreground hover:text-foreground px-2 gap-1.5 rounded-md"
-                title={t('newPinTitle')}
-              >
-                <RotateCcw className={`size-3 ${isPending ? 'animate-spin' : ''}`} />
-                <span className="font-semibold">{t('newPinBtn')}</span>
-              </Button>
             </div>
 
             <div className="px-5 py-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {currentPin.split('').map((char, index) => (
-                  <span
-                    key={index}
-                    className="w-10 h-12 rounded-xl bg-muted/20 border border-border/60 flex items-center justify-center font-mono text-2xl font-black text-foreground shadow-inner"
-                  >
-                    {char}
-                  </span>
-                ))}
+              <div className="flex items-center gap-1.5 font-mono text-xl sm:text-2xl font-black text-foreground tracking-wider bg-muted/20 border border-border/60 px-4 py-2.5 rounded-xl">
+                {activePassword}
               </div>
 
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleCopyPin}
+                onClick={handleCopyPassword}
                 className="rounded-xl h-10 px-3.5 gap-1.5 border-border/40 text-xs font-semibold hover:bg-card/30"
               >
-                {copiedPin ? (
+                {copiedPassword ? (
                   <>
                     <Check className="size-3.5 text-emerald-400" />
                     <span>{t('pinCopied')}</span>
@@ -260,13 +216,9 @@ export function BoardQRCodeModal({
               </Button>
             </div>
 
-            {pinError && (
-              <p className="text-xs text-destructive text-center pb-2 px-5">{pinError}</p>
-            )}
-
             <div className="px-5 py-2.5 bg-muted/5 border-t border-border/40">
               <p className="text-[11px] text-muted-foreground/75 leading-relaxed text-center">
-                {t('pinExplanation')}
+                {t('passwordExplanation')}
               </p>
             </div>
           </div>
