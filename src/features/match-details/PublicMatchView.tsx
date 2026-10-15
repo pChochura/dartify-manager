@@ -18,6 +18,7 @@ import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface PublicMatchViewProps {
@@ -64,6 +65,16 @@ export function PublicMatchView({
 
   const p1IsWinner = match.winner_id === player1?.id;
   const p2IsWinner = match.winner_id === player2?.id;
+
+  const effectiveGameMode = useMemo(
+    () => resolveMatchGameMode({ match, tournament, throws }),
+    [match, tournament, throws]
+  );
+
+  const effectiveLegsToWin = useMemo(
+    () => resolveMatchLegsToWin({ match, tournament }),
+    [match, tournament]
+  );
 
   // Overall match stats
   const { player1: p1Stats, player2: p2Stats } = useMemo(
@@ -267,13 +278,13 @@ export function PublicMatchView({
         </div>
 
         {/* Scoreboard Hero Card */}
-        <div className="rounded-3xl border border-border/50 bg-card/40 backdrop-blur-sm p-4 sm:p-6 shadow-xl">
+        <div className="rounded-3xl border border-border/40 bg-card/20 p-4 sm:p-6 shadow-none">
           <div className="grid grid-cols-7 items-center gap-2 sm:gap-4">
             {/* Player 1 Card */}
             <div
               className={`col-span-3 rounded-2xl p-4 sm:p-5 border transition-all flex flex-col gap-3 ${
                 p1IsWinner
-                  ? 'border-amber-500/50 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'
+                  ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
                   : 'border-border/40 bg-card/30'
               }`}
             >
@@ -332,10 +343,10 @@ export function PublicMatchView({
                 variant="outline"
                 className="text-xs font-mono px-2 py-0.5 rounded-lg border-border/50 text-muted-foreground text-center"
               >
-                {tournament.game_mode}
+                {effectiveGameMode}
               </Badge>
               <span className="text-[10px] text-muted-foreground text-center leading-tight">
-                {t('firstToLegs', { count: match.legs_to_win || tournament.legs_to_win })}
+                {t('firstToLegs', { count: effectiveLegsToWin })}
               </span>
             </div>
 
@@ -343,7 +354,7 @@ export function PublicMatchView({
             <div
               className={`col-span-3 rounded-2xl p-4 sm:p-5 border transition-all flex flex-col gap-3 ${
                 p2IsWinner
-                  ? 'border-amber-500/50 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'
+                  ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
                   : 'border-border/40 bg-card/30'
               }`}
             >
@@ -509,7 +520,7 @@ export function PublicMatchView({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-border/40 overflow-hidden bg-card/20 shadow-xs">
+            <div className="rounded-xl border border-border/40 overflow-hidden bg-card/20">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">

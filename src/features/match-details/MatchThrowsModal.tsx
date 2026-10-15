@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 
 export interface MatchThrowsModalProps {
@@ -160,8 +161,17 @@ export function MatchThrowsModal({
   const playerMap = useMemo(() => new Map(effectivePlayers.map((p) => [p.id, p])), [effectivePlayers]);
   const boardMap = useMemo(() => new Map(effectiveBoards.map((b) => [b.id, b])), [effectiveBoards]);
 
-  const effectiveLegsToWin = legsToWin || fetchedData?.tournament?.legs_to_win || 3;
-  const effectiveGameMode = gameMode || fetchedData?.tournament?.game_mode || '501';
+  const effectiveLegsToWin = resolveMatchLegsToWin({
+    match: currentMatch,
+    tournament: fetchedData?.tournament,
+    overrideLegsToWin: legsToWin,
+  });
+  const effectiveGameMode = resolveMatchGameMode({
+    match: currentMatch,
+    tournament: fetchedData?.tournament,
+    throws,
+    overrideGameMode: gameMode,
+  });
 
   const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) : null;
   const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) : null;
@@ -361,9 +371,9 @@ export function MatchThrowsModal({
               <div
                 className={`col-span-3 rounded-2xl p-3 sm:p-4 border transition-all flex flex-col gap-2 ${
                   p1IsWinner
-                    ? 'border-amber-500/50 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'
+                    ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
                     : p1IsThrowing
-                    ? 'border-primary/50 bg-primary/10 shadow-primary/5'
+                    ? 'border-primary/50 bg-primary/10'
                     : 'border-border/40 bg-card/30'
                 }`}
               >
@@ -427,7 +437,7 @@ export function MatchThrowsModal({
                   {effectiveGameMode}
                 </Badge>
                 <span className="text-[9px] text-muted-foreground text-center leading-tight">
-                  {t('firstToLegs', { count: currentMatch.legs_to_win || effectiveLegsToWin })}
+                  {t('firstToLegs', { count: effectiveLegsToWin })}
                 </span>
               </div>
 
@@ -435,9 +445,9 @@ export function MatchThrowsModal({
               <div
                 className={`col-span-3 rounded-2xl p-3 sm:p-4 border transition-all flex flex-col gap-2 ${
                   p2IsWinner
-                    ? 'border-amber-500/50 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'
+                    ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
                     : p2IsThrowing
-                    ? 'border-primary/50 bg-primary/10 shadow-primary/5'
+                    ? 'border-primary/50 bg-primary/10'
                     : 'border-border/40 bg-card/30'
                 }`}
               >
@@ -616,7 +626,7 @@ export function MatchThrowsModal({
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-border/40 overflow-hidden bg-card/15 shadow-xs">
+              <div className="rounded-xl border border-border/40 overflow-hidden bg-card/15">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">

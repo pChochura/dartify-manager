@@ -1,3 +1,5 @@
+import { parseTournamentPhases } from './phases';
+
 export interface BracketDimensions {
   playerCount: number;
   bracketSize: number;
@@ -55,4 +57,100 @@ export function getBracketSeedOrder(size: number): number[] {
   }
 
   return seeds;
+}
+
+export interface ResolveMatchGameModeParams {
+  match?: {
+    game_mode?: string | null;
+    phase_index?: number | null;
+  } | null;
+  tournament?: {
+    game_mode?: string | null;
+    phases?: unknown;
+  } | null;
+  throws?: Array<{
+    score_before?: number | null;
+    round_number?: number | null;
+  }> | null;
+  overrideGameMode?: string | null;
+}
+
+export function resolveMatchGameMode(params: ResolveMatchGameModeParams): string {
+  if (params.overrideGameMode && params.overrideGameMode.trim()) {
+    return params.overrideGameMode.trim();
+  }
+
+  if (params.match?.game_mode === 'cricket') {
+    return 'cricket';
+  }
+
+  // 1. If throws recorded for this match, infer from initial round_number 1 throw
+  if (params.throws && params.throws.length > 0) {
+    const round1Throw = params.throws.find(
+      (th) => th.round_number === 1 && typeof th.score_before === 'number' && th.score_before > 0
+    );
+    if (round1Throw && round1Throw.score_before) {
+      return String(round1Throw.score_before);
+    }
+    const maxBefore = Math.max(
+      ...params.throws.map((th) => (typeof th.score_before === 'number' ? th.score_before : 0))
+    );
+    if (maxBefore > 0) {
+      return String(maxBefore);
+    }
+  }
+
+  // 2. Explicit match.game_mode if present
+  if (params.match?.game_mode && params.match.game_mode.trim()) {
+    return params.match.game_mode.trim();
+  }
+
+  // 3. Tournament phase gameMode if configured for this phase
+  if (params.tournament?.phases && typeof params.match?.phase_index === 'number') {
+    const phases = parseTournamentPhases(params.tournament.phases as Parameters<typeof parseTournamentPhases>[0]);
+    const phase = phases[params.match.phase_index];
+    if (phase?.gameMode && phase.gameMode.trim()) {
+      return phase.gameMode.trim();
+    }
+  }
+
+  // 4. Tournament base game_mode
+  if (params.tournament?.game_mode && params.tournament.game_mode.trim()) {
+    return params.tournament.game_mode.trim();
+  }
+
+  // 5. Default standard darts 501
+  return '501';
+}
+
+export interface ResolveMatchLegsToWinParams {
+  match?: {
+    legs_to_win?: number | null;
+    phase_index?: number | null;
+  } | null;
+  tournament?: {
+    legs_to_win?: number | null;
+    phases?: unknown;
+  } | null;
+  overrideLegsToWin?: number | null;
+}
+
+export function resolveMatchLegsToWin(params: ResolveMatchLegsToWinParams): number {
+  if (params.overrideLegsToWin && params.overrideLegsToWin > 0) {
+    return params.overrideLegsToWin;
+  }
+  if (params.match?.legs_to_win && params.match.legs_to_win > 0) {
+    return params.match.legs_to_win;
+  }
+  if (params.tournament?.phases && typeof params.match?.phase_index === 'number') {
+    const phases = parseTournamentPhases(params.tournament.phases as Parameters<typeof parseTournamentPhases>[0]);
+    const phase = phases[params.match.phase_index];
+    if (phase?.legsToWin && phase.legsToWin > 0) {
+      return phase.legsToWin;
+    }
+  }
+  if (params.tournament?.legs_to_win && params.tournament.legs_to_win > 0) {
+    return params.tournament.legs_to_win;
+  }
+  return 2;
 }
