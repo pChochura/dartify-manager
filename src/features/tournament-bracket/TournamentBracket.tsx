@@ -89,7 +89,14 @@ export function TournamentBracket({
       </div>
 
       {standings.map((section) => (
-        <GroupStandingsSection key={`standings-${section.phaseIndex}`} section={section} t={tBracket} />
+        <GroupStandingsSection
+          key={`standings-${section.phaseIndex}`}
+          section={section}
+          matches={localMatches}
+          boardMap={boardMap}
+          onSelectMatch={setSelectedMatch}
+          t={tBracket}
+        />
       ))}
 
       {/* Horizontal Scrollable Bracket Canvas */}

@@ -1033,7 +1033,12 @@
     "calling": "Called to Board",
     "completed": "Finished",
     "viewStandingsBtn": "Group Standings",
-    "playersCountShort": "players"
+    "playersCountShort": "players",
+    "points": "Points",
+    "pointsShort": "Pts",
+    "rankShort": "Rank",
+    "matrixHeading": "Cross Table & Standings",
+    "versusPlayerTooltip": "{player} vs {opponent}"
   },
   "PlayerInPlay": {
     "calledToBoard": "Called to board!",

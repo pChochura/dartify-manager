@@ -1,0 +1,156 @@
+import type { PlayerRow, MatchRow } from '@/types/rows';
+import type { GroupStanding } from './phase-engine';
+
+export interface GroupMatrixMatchCell {
+  opponentId: string;
+  isDiagonal: boolean;
+  matchId: string | null;
+  round: number | null;
+  status: MatchRow['status'] | null;
+  myLegsWon: number | null;
+  opponentLegsWon: number | null;
+  isWinner: boolean;
+  boardId: string | null;
+  refereeId: string | null;
+}
+
+export interface GroupMatrixRow {
+  player: PlayerRow;
+  rank: number;
+  seed: number | null;
+  isQualifying: boolean;
+  cells: GroupMatrixMatchCell[];
+  played: number;
+  wins: number;
+  losses: number;
+  legsFor: number;
+  legsAgainst: number;
+  legDifference: number;
+  points: number;
+}
+
+export interface GroupMatrixModel {
+  groupNumber: number;
+  players: PlayerRow[];
+  rows: GroupMatrixRow[];
+  qualifiersPerGroup: number;
+}
+
+/**
+ * Builds a Nakka-style round-robin crosstable matrix combining head-to-head match fixtures
+ * and aggregate standings into a single tabular view.
+ */
+export function buildGroupMatrix(
+  standings: GroupStanding[],
+  matches: MatchRow[],
+  qualifiersPerGroup = 2
+): GroupMatrixModel {
+  // Sort standings by rank: wins desc, leg diff desc, legs for desc, seed asc
+  const sortedStandings = [...standings].sort((a, b) => {
+    if (a.wins !== b.wins) return b.wins - a.wins;
+    const diffA = a.legsFor - a.legsAgainst;
+    const diffB = b.legsFor - b.legsAgainst;
+    if (diffA !== diffB) return diffB - diffA;
+    if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
+    return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
+  });
+
+  const players = sortedStandings.map((s) => s.player);
+  const rows: GroupMatrixRow[] = [];
+
+  for (let i = 0; i < sortedStandings.length; i++) {
+    const standing = sortedStandings[i];
+    const p = standing.player;
+    const rank = i + 1;
+    const isQualifying = rank <= qualifiersPerGroup;
+    const cells: GroupMatrixMatchCell[] = [];
+
+    for (let j = 0; j < players.length; j++) {
+      const opponent = players[j];
+
+      // Diagonal self-match
+      if (p.id === opponent.id) {
+        cells.push({
+          opponentId: opponent.id,
+          isDiagonal: true,
+          matchId: null,
+          round: null,
+          status: null,
+          myLegsWon: null,
+          opponentLegsWon: null,
+          isWinner: false,
+          boardId: null,
+          refereeId: null,
+        });
+        continue;
+      }
+
+      // Find match between p and opponent
+      const match = matches.find(
+        (m) =>
+          (m.player1_id === p.id && m.player2_id === opponent.id) ||
+          (m.player1_id === opponent.id && m.player2_id === p.id)
+      );
+
+      if (!match) {
+        cells.push({
+          opponentId: opponent.id,
+          isDiagonal: false,
+          matchId: null,
+          round: null,
+          status: null,
+          myLegsWon: null,
+          opponentLegsWon: null,
+          isWinner: false,
+          boardId: null,
+          refereeId: null,
+        });
+        continue;
+      }
+
+      const isP1 = match.player1_id === p.id;
+      const myLegs = isP1 ? match.player1_legs_won : match.player2_legs_won;
+      const oppLegs = isP1 ? match.player2_legs_won : match.player1_legs_won;
+      const isCompleted = match.status === 'completed' || match.status === 'walkover';
+      const isWinner = isCompleted && match.winner_id === p.id;
+
+      cells.push({
+        opponentId: opponent.id,
+        isDiagonal: false,
+        matchId: match.id,
+        round: match.round,
+        status: match.status,
+        myLegsWon: myLegs,
+        opponentLegsWon: oppLegs,
+        isWinner,
+        boardId: match.board_id,
+        refereeId: match.referee_id,
+      });
+    }
+
+    const losses = standing.played - standing.wins;
+    const legDifference = standing.legsFor - standing.legsAgainst;
+
+    rows.push({
+      player: p,
+      rank,
+      seed: p.seed_number ?? null,
+      isQualifying,
+      cells,
+      played: standing.played,
+      wins: standing.wins,
+      losses: Math.max(0, losses),
+      legsFor: standing.legsFor,
+      legsAgainst: standing.legsAgainst,
+      legDifference,
+      points: standing.wins,
+    });
+  }
+
+  return {
+    groupNumber: standings[0]?.groupNumber ?? 1,
+    players,
+    rows,
+    qualifiersPerGroup,
+  };
+}

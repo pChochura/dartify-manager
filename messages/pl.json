@@ -1033,7 +1033,12 @@
     "calling": "Wzywanie na tarczę",
     "completed": "Zakończony",
     "viewStandingsBtn": "Tabela grupy",
-    "playersCountShort": "graczy"
+    "playersCountShort": "graczy",
+    "points": "Punkty",
+    "pointsShort": "Pkt",
+    "rankShort": "Poz.",
+    "matrixHeading": "Tabela bezpośrednia i wyniki",
+    "versusPlayerTooltip": "{player} vs {opponent}"
   },
   "PlayerInPlay": {
     "calledToBoard": "Wzywanie na tarczę!",
