@@ -40,6 +40,7 @@ export function TournamentDetailsOverlay({
   const tTourn = useTranslations('Tournament');
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedPublic, setCopiedPublic] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -72,8 +73,19 @@ export function TournamentDetailsOverlay({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback
       setCopied(false);
+    }
+  };
+
+  const handleCopyPublicLink = async () => {
+    if (!tournament.public_slug) return;
+    try {
+      const publicUrl = `${window.location.origin}/tournaments/${tournament.public_slug}`;
+      await navigator.clipboard.writeText(publicUrl);
+      setCopiedPublic(true);
+      setTimeout(() => setCopiedPublic(false), 2000);
+    } catch {
+      setCopiedPublic(false);
     }
   };
 
@@ -224,7 +236,46 @@ export function TournamentDetailsOverlay({
                 </div>
               )}
 
-              {/* Public Slug & Check-in URL */}
+              {/* Public Tournament & Bracket URL */}
+              {tournament.public_slug && (
+                <div className="flex flex-col gap-2 py-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-muted-foreground">
+                      <Globe className="size-4 text-emerald-400 shrink-0" />
+                      <span>{tTourn('publicViewLink')}</span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleCopyPublicLink}
+                      className="h-7 px-2 text-[11px] gap-1 rounded-lg text-muted-foreground hover:text-foreground"
+                    >
+                      {copiedPublic ? (
+                        <>
+                          <Check className="size-3 text-emerald-400" />
+                          <span className="text-emerald-400 font-semibold">{t('linkCopied')}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="size-3" />
+                          <span>{t('copyLink')}</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  <Link
+                    href={`/tournaments/${tournament.public_slug}`}
+                    target="_blank"
+                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors group/link"
+                  >
+                    <span className="truncate">/tournaments/{tournament.public_slug}</span>
+                    <ExternalLink className="size-3.5 text-muted-foreground group-hover/link:text-foreground shrink-0 transition-colors" />
+                  </Link>
+                </div>
+              )}
+
+              {/* Player Check-in URL */}
               {tournament.public_slug && (
                 <div className="flex flex-col gap-2 py-3 text-xs">
                   <div className="flex items-center justify-between">

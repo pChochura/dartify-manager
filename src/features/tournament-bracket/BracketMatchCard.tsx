@@ -10,10 +10,19 @@ interface Props {
   activePhaseIndex: number;
   t: Translator;
   onSelect: (match: MatchRow) => void;
+  mode?: 'organizer' | 'public';
 }
 
 /** One match tile inside a bracket round column. */
-export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex, t: tBracket, onSelect }: Props) {
+export function BracketMatchCard({
+  match,
+  playerMap,
+  boardMap,
+  activePhaseIndex,
+  t: tBracket,
+  onSelect,
+  mode = 'organizer',
+}: Props) {
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
   const referee = match.referee_id ? playerMap.get(match.referee_id) : null;
@@ -26,14 +35,20 @@ export function BracketMatchCard({ match, playerMap, boardMap, activePhaseIndex,
   const isCancelled = match.status === 'cancelled';
   const isPlayable = Boolean(p1 && p2 && !isBye && !isCancelled && (match.phase_index ?? 0) === activePhaseIndex);
 
+  const isProjected = match.id.startsWith('projected-');
+  const isSelectable =
+    mode === 'public'
+      ? !isProjected && Boolean(p1 || p2) && !isBye && !isCancelled
+      : isPlayable || (!isProjected && isCompleted && Boolean(p1 && p2));
+
   const p1IsWinner = match.winner_id === match.player1_id && (isCompleted || isBye);
   const p2IsWinner = match.winner_id === match.player2_id && isCompleted;
 
   return (
     <div
-      onClick={() => isPlayable && onSelect(match)}
+      onClick={() => isSelectable && onSelect(match)}
       className={`rounded-2xl border transition-all duration-200 overflow-hidden relative backdrop-blur-[2px] shadow-xs ${
-        isPlayable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
+        isSelectable ? 'cursor-pointer hover:border-primary/60 hover:shadow-md' : ''
       } ${
         isCalling
           ? 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5 ring-1 ring-amber-500/30'

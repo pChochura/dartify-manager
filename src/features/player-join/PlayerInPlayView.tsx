@@ -347,16 +347,32 @@ export function PlayerInPlayView({
                   : tGroup('nonAdvancingRankBadge', { rank: groupContext.rank })}
               </Badge>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowStandingsDialog(true)}
-                className="h-8 rounded-xl text-xs gap-1.5 font-semibold"
-              >
-                <BarChart2 className="size-3.5" />
-                <span>{tGroup('viewStandingsBtn')}</span>
-              </Button>
+              <div className="flex items-center gap-2">
+                {tournament.public_slug && (
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-8 rounded-xl text-xs gap-1.5 font-semibold"
+                  >
+                    <Link href={`/tournaments/${tournament.public_slug}`} target="_blank">
+                      <Trophy className="size-3.5 text-primary" />
+                      <span>{tPlay('bracketView')}</span>
+                    </Link>
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowStandingsDialog(true)}
+                  className="h-8 rounded-xl text-xs gap-1.5 font-semibold"
+                >
+                  <BarChart2 className="size-3.5" />
+                  <span>{tGroup('viewStandingsBtn')}</span>
+                </Button>
+              </div>
             </div>
           </div>
 

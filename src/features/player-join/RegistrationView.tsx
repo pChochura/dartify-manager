@@ -15,6 +15,7 @@ import {
   Tv,
   Users,
   Scale,
+  Trophy,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -91,14 +92,24 @@ export function RegistrationView({
       <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-6 sm:p-7 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-6">
           {/* Header */}
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] uppercase tracking-widest font-bold text-primary">
-              {t('pubTournament')}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
-              {tournament.name}
-            </h1>
-          </div>
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] uppercase tracking-widest font-bold text-primary">
+                {t('pubTournament')}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+                {tournament.name}
+              </h1>
+              {tournament.public_slug && (
+                <div className="pt-1">
+                  <Button asChild variant="outline" size="sm" className="h-8 px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5">
+                    <Link href={`/tournaments/${tournament.public_slug}`}>
+                      <Trophy className="size-3.5 text-primary" />
+                      <span>{t('viewLiveTournamentBtn')}</span>
+                    </Link>
+                  </Button>
+                </div>
+              )}
+            </div>
 
           <div className="h-px w-full bg-border/40" />
 
@@ -274,11 +285,19 @@ export function RegistrationView({
           )}
 
           {!isOpen ? (
-            <div className="p-8 my-auto rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center justify-center gap-2.5">
+            <div className="p-8 my-auto rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center justify-center gap-3">
               <AlertCircle className="size-8 text-muted-foreground" />
               <p className="text-sm text-muted-foreground font-semibold">
                 {isInProgress ? t('statusInProgress') : t('statusClosed')}
               </p>
+              {tournament.public_slug && (
+                <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm gap-2 mt-1">
+                  <Link href={`/tournaments/${tournament.public_slug}`}>
+                    <Trophy className="size-3.5" />
+                    <span>{t('viewLiveTournamentBtn')}</span>
+                  </Link>
+                </Button>
+              )}
             </div>
           ) : isCapacityFull ? (
             <div className="p-8 my-auto rounded-xl border border-dashed border-destructive/30 bg-destructive/10 text-center flex flex-col items-center justify-center gap-2.5">

@@ -11,6 +11,7 @@ import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-ac
 import { createBoardAccessDeps } from '@/infrastructure/supabase/board-access-repository';
 import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
 import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
+import { loadMatchThrows } from '@/infrastructure/supabase/read-models/match-views';
 
 export type ThrowRow = Database['public']['Tables']['throws']['Row'];
 export type MatchRow = Database['public']['Tables']['matches']['Row'];
@@ -159,4 +160,15 @@ export async function revokeBoardSessionAction(boardId: string): Promise<{ succe
     console.error('Failed to delete board session cookie:', error);
   }
   return { success: true };
+}
+
+/** Loads recorded throws for a match in chronological order for public spectator and detail views. */
+export async function getMatchThrowsAction(matchId: string): Promise<ThrowRow[]> {
+  try {
+    const supabase = createClient();
+    return await loadMatchThrows(supabase, matchId);
+  } catch (error) {
+    console.error('Failed to load throws for match:', error);
+    return [];
+  }
 }

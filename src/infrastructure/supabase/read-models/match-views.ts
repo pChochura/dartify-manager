@@ -33,6 +33,16 @@ async function loadThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
   return data ?? [];
 }
 
+/** Loads all recorded throws for a match in chronological order. */
+export async function loadMatchThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
+  const { data } = await db
+    .from('throws')
+    .select('*')
+    .eq('match_id', matchId)
+    .order('created_at', { ascending: true });
+  return data ?? [];
+}
+
 export type ScorerViewResult =
   | { status: 'match_not_found' }
   | { status: 'tournament_not_found' }

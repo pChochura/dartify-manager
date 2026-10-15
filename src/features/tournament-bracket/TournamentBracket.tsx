@@ -7,6 +7,7 @@ import { Swords, Crown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
+import { MatchThrowsModal } from '@/features/match-details/MatchThrowsModal';
 import { buildBracketView, type RoundTitle } from '@/domain/tournament/bracket-view';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
@@ -23,20 +24,24 @@ interface TournamentBracketProps {
   phases: TournamentPhase[];
   players: PlayerRow[];
   boards: BoardRow[];
+  mode?: 'organizer' | 'public';
 }
 
 export function TournamentBracket({
   tournamentId,
   legsToWin,
+  gameMode,
   initialMatches,
   phases,
   players,
   boards,
+  mode = 'organizer',
 }: TournamentBracketProps) {
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
 
   const { boards: localBoards, matches: localMatches } = useLiveBoardsAndMatches(tournamentId, boards, initialMatches);
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
+  const [matchForThrows, setMatchForThrows] = useState<MatchRow | null>(null);
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const boardMap = new Map(localBoards.map((b) => [b.id, b]));
@@ -52,16 +57,28 @@ export function TournamentBracket({
     }
   };
 
-  const handleOpenSettle = (match: MatchRow) => {
-    // Only allow settlement for matches where both players are determined
-    if (
-      !match.player1_id ||
-      !match.player2_id ||
-      match.status === 'bye' ||
-      (match.phase_index ?? 0) !== activePhaseIndex ||
-      match.id.startsWith('projected-')
-    ) return;
-    setSelectedMatch(match);
+  const handleOpenMatch = (match: MatchRow) => {
+    if (match.id.startsWith('projected-')) return;
+
+    if (mode === 'public') {
+      setMatchForThrows(match);
+      return;
+    }
+
+    // Organizer mode
+    const isPlayable = Boolean(
+      match.player1_id &&
+      match.player2_id &&
+      match.status !== 'bye' &&
+      match.status !== 'cancelled' &&
+      (match.phase_index ?? 0) === activePhaseIndex
+    );
+
+    if (isPlayable) {
+      setSelectedMatch(match);
+    } else if (match.player1_id || match.player2_id) {
+      setMatchForThrows(match);
+    }
   };
 
   return (
@@ -104,7 +121,7 @@ export function TournamentBracket({
           section={section}
           matches={localMatches}
           boardMap={boardMap}
-          onSelectMatch={setSelectedMatch}
+          onSelectMatch={handleOpenMatch}
           t={tBracket}
         />
       ))}
@@ -137,7 +154,8 @@ export function TournamentBracket({
                     boardMap={boardMap}
                     activePhaseIndex={activePhaseIndex}
                     t={tBracket}
-                    onSelect={handleOpenSettle}
+                    onSelect={handleOpenMatch}
+                    mode={mode}
                   />
                 ))}
               </div>
@@ -170,17 +188,30 @@ export function TournamentBracket({
         </div>
       </div>
 
-      {/* Manage Match Modal */}
-      <ManageMatchModal
-        tournamentId={tournamentId}
-        match={selectedMatch}
-        isOpen={Boolean(selectedMatch)}
-        onClose={() => setSelectedMatch(null)}
-        legsToWin={selectedMatch?.legs_to_win ?? legsToWin}
+      {/* Match Throws Modal (Public Spectators & Historical Inspector) */}
+      <MatchThrowsModal
+        match={matchForThrows}
+        isOpen={Boolean(matchForThrows)}
+        onClose={() => setMatchForThrows(null)}
         players={players}
         boards={localBoards}
-        allMatches={localMatches}
+        legsToWin={matchForThrows?.legs_to_win ?? legsToWin}
+        gameMode={matchForThrows?.game_mode ?? gameMode}
       />
+
+      {/* Manage Match Modal (Organizer Only) */}
+      {mode === 'organizer' && (
+        <ManageMatchModal
+          tournamentId={tournamentId}
+          match={selectedMatch}
+          isOpen={Boolean(selectedMatch)}
+          onClose={() => setSelectedMatch(null)}
+          legsToWin={selectedMatch?.legs_to_win ?? legsToWin}
+          players={players}
+          boards={localBoards}
+          allMatches={localMatches}
+        />
+      )}
     </div>
   );
 }

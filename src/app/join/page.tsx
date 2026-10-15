@@ -91,12 +91,19 @@ export default async function JoinHubPage() {
                         <span className="text-xs text-muted-foreground font-mono">
                           {tTourn('firstToLegs', { count: tourn.legs_to_win })}
                         </span>
-                        <Button asChild size="sm" className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm">
-                          <Link href={`/join/${tourn.public_slug}`}>
-                            <span>{t('joinBtn')}</span>
-                            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                          </Link>
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl font-semibold text-xs px-3 border-border/60 hover:bg-muted/30">
+                            <Link href={`/tournaments/${tourn.public_slug}`}>
+                              <span>{t('viewBracketBtn')}</span>
+                            </Link>
+                          </Button>
+                          <Button asChild size="sm" className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm">
+                            <Link href={`/join/${tourn.public_slug}`}>
+                              <span>{t('joinBtn')}</span>
+                              <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                            </Link>
+                          </Button>
+                        </div>
                       </>
                     }
                   />
