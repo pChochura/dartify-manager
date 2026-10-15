@@ -145,7 +145,7 @@ export function BoardMonitor({
                     {/* Match Round Bar */}
                     <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
                       <span className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-muted-foreground" />
+                        <Clock className="size-3.5 text-muted-foreground" />
                         <span>{tMonitor('roundMatch', {
                           round: currentMatch.round,
                           order: currentMatch.match_order,
@@ -198,7 +198,7 @@ export function BoardMonitor({
                   </div>
                 ) : (
                   <div className="py-10 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground/60">
-                    <Target className="w-6 h-6 stroke-1" />
+                    <Target className="size-8 stroke-1" />
                     <span className="text-xs font-medium">{tMonitor('idleDesc')}</span>
                   </div>
                 )}
@@ -208,7 +208,7 @@ export function BoardMonitor({
               <div className="flex flex-col">
                 <div className="px-4 py-2 sm:px-5 border-t border-border/40 bg-muted/5 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-1.5 font-mono">
-                    <KeyRound className="w-3.5 h-3.5 text-muted-foreground" />
+                    <KeyRound className="size-3.5 text-muted-foreground" />
                     <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('pinLabel')}</span>
                     <span className="font-black text-foreground tracking-wider font-mono text-xs">
                       {board.pin || '----'}
@@ -223,7 +223,7 @@ export function BoardMonitor({
                     className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
                     title={tMonitor('qrButtonTitle')}
                   >
-                    <QrCode className="w-3 h-3 text-muted-foreground" />
+                    <QrCode className="size-3.5 text-muted-foreground" />
                     <span>QR & PIN</span>
                   </Button>
                 </div>
@@ -236,7 +236,7 @@ export function BoardMonitor({
                       className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
                     >
                       <Link href={`/board/${board.id}`} target="_blank">
-                        <Smartphone className="w-4 h-4" />
+                        <Smartphone className="size-4" />
                         <span>{isCalling ? tMonitor('startScorer') : tMonitor('openScorer')}</span>
                       </Link>
                     </Button>
@@ -248,7 +248,7 @@ export function BoardMonitor({
                       onClick={() => handleOpenSettle(currentMatch)}
                       className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
                     >
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle2 className="size-4" />
                       <span>{tMonitor('settleMatch')}</span>
                     </Button>
                   </div>

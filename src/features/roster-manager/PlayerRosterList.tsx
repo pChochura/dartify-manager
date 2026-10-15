@@ -158,7 +158,7 @@ export function PlayerRosterList({
                     }`}
                   >
                     {isUpdatingCheckIn ? (
-                      <Loader2 className="size-3 animate-spin" />
+                      <Loader2 className="size-3.5 animate-spin" />
                     ) : isConfirmed ? (
                       <CheckCircle2 className="size-3.5" />
                     ) : isAbsent ? (
@@ -223,7 +223,7 @@ export function PlayerRosterList({
                     }`}
                   >
                     {isUpdatingFee ? (
-                      <Loader2 className="size-3 animate-spin" />
+                      <Loader2 className="size-3.5 animate-spin" />
                     ) : (
                       <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
                     )}

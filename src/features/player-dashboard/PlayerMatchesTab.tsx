@@ -80,7 +80,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                     </Link>
                     <span>•</span>
                     <span className="flex items-center gap-1 shrink-0 text-[11px]">
-                      <Calendar className="size-3" />
+                      <Calendar className="size-3.5" />
                       <span>{new Intl.DateTimeFormat(locale).format(new Date(m.createdAt))}</span>
                     </span>
                   </div>

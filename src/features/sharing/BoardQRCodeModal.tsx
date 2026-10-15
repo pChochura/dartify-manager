@@ -125,7 +125,7 @@ export function BoardQRCodeModal({
         {/* Header matching overlay style */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <Target className="size-5 text-amber-400 shrink-0" />
+            <Target className="size-5 text-muted-foreground shrink-0" />
             <div className="flex flex-col min-w-0">
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
@@ -151,7 +151,7 @@ export function BoardQRCodeModal({
             aria-label={tCommon('close')}
             className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </Button>
         </div>
 
@@ -209,7 +209,7 @@ export function BoardQRCodeModal({
           <div className="flex flex-col">
             <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <KeyRound className="size-3.5 text-amber-400" />
+                <KeyRound className="size-3.5 text-muted-foreground" />
                 <span>{t('pinSectionTitle')}</span>
               </span>
 

@@ -23,7 +23,7 @@ export function ManageMatchHeader({
       <div className="flex flex-col min-w-0 pr-2">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <div className="flex items-center gap-2 min-w-0">
-            <Swords className="size-4 sm:size-5 text-primary shrink-0" />
+            <Swords className="size-5 text-muted-foreground shrink-0" />
             <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
               {tModal('title')}
             </h3>
@@ -55,7 +55,7 @@ export function ManageMatchHeader({
           aria-label={tModal('close')}
           className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
         >
-          <X className="size-5" />
+          <X className="size-4" />
         </Button>
       )}
     </div>
@@ -89,7 +89,7 @@ export function KeypadBanner({
       >
         <Link href={`/match/${matchId}${fromQuery}`} target="_blank">
           <span>{tModal('launchKeypad')}</span>
-          <ArrowRight className="size-3" />
+          <ArrowRight className="size-3.5" />
         </Link>
       </Button>
     </div>

@@ -186,7 +186,7 @@ export function ScoreSettlementSection({
                   </span>
                 </div>
                 {winnerId === match.player1_id && (
-                  <Trophy className="w-4 h-4 text-primary shrink-0" />
+                  <Trophy className="size-4 text-primary shrink-0" />
                 )}
               </button>
             )}
@@ -210,7 +210,7 @@ export function ScoreSettlementSection({
                   </span>
                 </div>
                 {winnerId === match.player2_id && (
-                  <Trophy className="w-4 h-4 text-primary shrink-0" />
+                  <Trophy className="size-4 text-primary shrink-0" />
                 )}
               </button>
             )}

@@ -126,7 +126,7 @@ export function PlayerDetailsDialog({
             aria-label={t('playersManagement.cancel') || 'Anuluj'}
             className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </Button>
         </div>
 
@@ -208,7 +208,7 @@ export function PlayerDetailsDialog({
             {/* Fee Paid Toggle */}
             <label className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 cursor-pointer transition-colors">
               <div className="flex items-center gap-2.5 select-none">
-                <Banknote className="size-4 text-emerald-400 shrink-0" />
+                <Banknote className="size-3.5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
                   <span className="text-[11px] text-muted-foreground">

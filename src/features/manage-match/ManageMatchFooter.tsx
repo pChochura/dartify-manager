@@ -62,12 +62,12 @@ export function ManageMatchFooter({ tModal, isCompleted, isSubmitting: isSubmitt
         >
           {isSubmittingResult ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
               <span>{tModal('savingResult')}</span>
             </>
           ) : (
             <>
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="size-4" />
               <span>{isCompleted ? tModal('updateResult') : tModal('confirmResult')}</span>
             </>
           )}

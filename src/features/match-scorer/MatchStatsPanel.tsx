@@ -126,7 +126,7 @@ export function MatchStatsPanel({
             aria-label={t('close')}
             className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
           >
-            <X className="size-5" />
+            <X className="size-4" />
           </Button>
         )}
       </div>

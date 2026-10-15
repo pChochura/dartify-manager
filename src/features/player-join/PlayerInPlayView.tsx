@@ -189,7 +189,7 @@ export function PlayerInPlayView({
         <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card/30 to-card/20 backdrop-blur-md p-6 sm:p-7 shadow-lg flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <Scale className="size-5 text-muted-foreground" />
+              <Scale className="size-4 text-muted-foreground" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                 {tPlay('refereeDutyActive')}
               </span>
@@ -354,7 +354,7 @@ export function PlayerInPlayView({
                     className="h-8 rounded-xl text-xs gap-1.5 font-semibold"
                   >
                     <Link href={`/tournaments/${tournament.public_slug}`} target="_blank">
-                      <Trophy className="size-3.5 text-primary" />
+                      <Trophy className="size-3.5 text-muted-foreground" />
                       <span>{tPlay('bracketView')}</span>
                     </Link>
                   </Button>
@@ -438,7 +438,7 @@ export function PlayerInPlayView({
         <div className="md:col-span-5 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-border/40">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Trophy className="size-3.5 text-primary" />
+              <Trophy className="size-3.5 text-muted-foreground" />
               <span>{tPlay('tournamentStats')}</span>
             </h4>
           </div>
@@ -486,14 +486,14 @@ export function PlayerInPlayView({
           <div className="flex items-center gap-2 pt-2 border-t border-border/40">
             <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs gap-1.5 flex-1">
               <Link href={`/tv/${tournament.id}`} target="_blank">
-                <Tv className="size-3.5 text-primary" />
+                <Tv className="size-3.5 text-muted-foreground" />
                 <span>{tPlay('openTvScoreboard')}</span>
               </Link>
             </Button>
             {currentUser && (
               <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs gap-1.5 flex-1">
                 <Link href="/player">
-                  <Trophy className="size-3.5 text-primary" />
+                  <Trophy className="size-3.5 text-muted-foreground" />
                   <span>{tPlay('playerDashboard')}</span>
                 </Link>
               </Button>
@@ -505,7 +505,7 @@ export function PlayerInPlayView({
         <div className="md:col-span-7 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between pb-2 border-b border-border/40">
             <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Target className="size-3.5 text-primary" />
+              <Target className="size-3.5 text-muted-foreground" />
               <span>{tPlay('myCompletedMatches')} ({completedMatches.length})</span>
             </h4>
           </div>

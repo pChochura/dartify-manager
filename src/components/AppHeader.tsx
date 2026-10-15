@@ -292,17 +292,13 @@ export function AppHeader({
                         : 'bg-muted/20 hover:bg-muted/40 border-border/40 text-foreground'
                     )}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <Icon
                         className={cn(
-                          'size-9 rounded-xl flex items-center justify-center shrink-0 border',
-                          item.isActive
-                            ? 'bg-primary text-primary-foreground border-primary/40'
-                            : 'bg-card border-border/50 text-muted-foreground'
+                          'size-5 shrink-0 transition-colors',
+                          item.isActive ? 'text-primary' : 'text-muted-foreground'
                         )}
-                      >
-                        <Icon className="size-4" />
-                      </div>
+                      />
                       <div className="flex flex-col min-w-0">
                         <span className="text-sm font-bold truncate">
                           {item.fullLabel}

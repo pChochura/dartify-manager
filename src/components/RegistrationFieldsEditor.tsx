@@ -111,7 +111,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <Label className="flex items-center gap-2 text-sm font-bold">
-            <ListPlus className="size-4 text-primary" />
+            <ListPlus className="size-5 text-muted-foreground shrink-0" />
             <span>
               {tr('registrationFields.title', 'Dodatkowe pola rejestracji graczy', 'Custom Player Registration Fields')}
             </span>
@@ -161,7 +161,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
               >
                 {TYPE_ICONS[preset.type]}
                 <span>{label}</span>
-                {!isAlreadyAdded && <Plus className="size-3 text-primary ml-0.5" />}
+                {!isAlreadyAdded && <Plus className="size-3.5 text-primary ml-0.5" />}
               </Button>
             );
           })}
@@ -172,7 +172,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
       <div className="flex flex-col gap-3.5 mt-1">
         {fields.length === 0 ? (
           <div className="p-6 border border-dashed border-border/50 rounded-2xl bg-card/15 text-center flex flex-col items-center justify-center gap-2">
-            <Users className="size-7 text-muted-foreground/40" />
+            <Users className="size-8 text-muted-foreground/40" />
             <p className="text-xs text-muted-foreground max-w-sm">
               {tr(
                 'registrationFields.empty',
@@ -191,7 +191,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                 {/* Field Label Input */}
                 <div className="sm:col-span-6 flex flex-col gap-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Text className="size-3 text-muted-foreground" />
+                    <Text className="size-3.5 text-muted-foreground" />
                     <span>{tr('registrationFields.labelTitle', 'Nazwa pola', 'Field Label')}</span>
                   </Label>
                   <Input

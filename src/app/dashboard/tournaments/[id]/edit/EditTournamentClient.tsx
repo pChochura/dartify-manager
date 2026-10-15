@@ -451,7 +451,7 @@ export function EditTournamentClient({
               aria-label={tCommon('cancel')}
               className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </Button>
           </div>
 
@@ -482,12 +482,12 @@ export function EditTournamentClient({
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   <span>{t('deletingTournament')}</span>
                 </>
               ) : (
                 <>
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                   <span>{t('deleteConfirm')}</span>
                 </>
               )}

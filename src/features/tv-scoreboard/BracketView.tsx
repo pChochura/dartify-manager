@@ -59,7 +59,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
         {/* All Rounds Columns */}
         {visibleBracketRounds.length === 0 ? (
           <div className="w-full flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
-            <Trophy className="size-10 mb-3 text-muted-foreground/40" />
+            <Trophy className="size-12 mb-3 text-muted-foreground/40" />
             <h3 className="text-base font-bold text-foreground">{tBracket('title')}</h3>
             <p className="text-xs text-muted-foreground mt-1">{tBracket('subtitle')}</p>
           </div>
@@ -206,7 +206,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                     {entry.score ?? 0}
                                   </span>
                                 ) : null}
-                                {entry.winner ? <Trophy className="size-3 text-primary shrink-0" /> : null}
+                                {entry.winner ? <Trophy className="size-3.5 text-primary shrink-0" /> : null}
                               </div>
                             </div>
                           ))}

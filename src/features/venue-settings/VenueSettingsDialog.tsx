@@ -104,7 +104,7 @@ export function VenueSettingsDialog({
           showCloseButton={!saving}
         >
           <div className="flex items-center gap-3 mb-2">
-            <Building2 className="size-6 text-muted-foreground shrink-0" />
+            <Building2 className="size-5 text-muted-foreground shrink-0" />
             <div className="min-w-0">
               <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
                 {t('venueSettings')}

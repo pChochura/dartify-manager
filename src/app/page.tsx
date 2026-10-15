@@ -191,7 +191,7 @@ export default async function Home() {
               className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs"
             >
               <Link href={user ? "/player" : "/auth/login?role=player&next=/player"}>
-                <Target className="size-4 me-2 text-primary" />
+                <Target className="size-4 me-2 text-muted-foreground" />
                 <span>{tNav("playerDashboard")}</span>
               </Link>
             </Button>
@@ -202,7 +202,7 @@ export default async function Home() {
               className="h-11 rounded-xl hover:bg-muted/30 text-muted-foreground hover:text-foreground px-4 text-xs font-semibold"
             >
               <Link href="/join">
-                <QrCode className="size-3.5 me-1.5" />
+                <QrCode className="size-4 me-2 text-muted-foreground" />
                 <span>{t("modules.joinTitle")}</span>
               </Link>
             </Button>
@@ -239,7 +239,7 @@ export default async function Home() {
                           {module.badge}
                         </span>
                       </div>
-                      <ArrowRight className="size-4.5 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary mt-0.5" />
+                      <ArrowRight className="size-4 text-muted-foreground/50 transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary mt-0.5" />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -260,7 +260,7 @@ export default async function Home() {
                   <div className="pt-1">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary/80 transition-colors group-hover:text-primary">
                       {tCommon("launch")}
-                      <ArrowRight className="size-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </Link>

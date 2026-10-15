@@ -75,7 +75,7 @@ export function CastDialog({
             aria-label={tCommon('cancel')}
             className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
 
@@ -116,7 +116,7 @@ export function CastDialog({
                 }}
                 className="h-9 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                <Cast className="w-4 h-4" />
+                <Cast className="size-4" />
                 <span>{t('searchDevices')}</span>
               </Button>
               <p className="text-[11px] text-muted-foreground text-center">
@@ -142,7 +142,7 @@ export function CastDialog({
 
               <div className="flex flex-col gap-1.5 min-w-0 flex-1">
                 <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Tv className="w-3.5 h-3.5 text-primary" />
+                  <Tv className="size-3.5 text-muted-foreground" />
                   {t('smartTvScan')}
                 </span>
                 <p className="text-[11px] text-muted-foreground leading-snug">
@@ -156,7 +156,7 @@ export function CastDialog({
                     onClick={handleCopy}
                     className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 border-border/60 hover:bg-muted/30"
                   >
-                    {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    {copiedLink ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
                     <span>{copiedLink ? t('copied') : t('copyLink')}</span>
                   </Button>
 
@@ -168,7 +168,7 @@ export function CastDialog({
                       className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 hover:bg-muted/30"
                     >
                       <a href={castUrl} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="size-3.5" />
                         <span>{t('openTab')}</span>
                       </a>
                     </Button>
@@ -180,7 +180,7 @@ export function CastDialog({
 
           {/* Tips / Instructions */}
           <div className="p-3 rounded-xl bg-muted/15 border border-border/40 flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+            <Info className="size-4 text-muted-foreground shrink-0 mt-0.5" />
             <div className="text-[11px] text-muted-foreground leading-relaxed">
               <span className="font-bold text-foreground block mb-0.5">{t('howItWorksTitle')}</span>
               {t('howItWorksDesc')}

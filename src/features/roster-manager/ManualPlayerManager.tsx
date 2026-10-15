@@ -138,7 +138,7 @@ export function ManualPlayerManager({
         {/* Live Search - only shown when roster has 6+ players or query active */}
         {showSearch && (
           <div className="relative w-full">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
             <Input
               value={roster.searchQuery}
               onChange={(e) => roster.setSearchQuery(e.target.value)}

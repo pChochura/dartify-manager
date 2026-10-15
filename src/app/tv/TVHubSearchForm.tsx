@@ -26,7 +26,7 @@ export function TVHubSearchForm({ placeholder, openText }: TVHubSearchFormProps)
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2 max-w-md w-full">
       <div className="relative flex-1">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="text"
           value={query}

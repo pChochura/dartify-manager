@@ -139,7 +139,7 @@ export function TournamentStatusControls({
                 className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
               >
                 <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
-                  <Settings className="w-4 h-4 text-muted-foreground" />
+                  <Settings className="size-4 text-muted-foreground" />
                   <span>{t('editBtn')}</span>
                 </Link>
               </Button>
@@ -152,7 +152,7 @@ export function TournamentStatusControls({
                 title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
                 className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
               >
-                <Play className="w-4 h-4 fill-current translate-x-0.5" />
+                <Play className="size-4 fill-current translate-x-0.5" />
                 <span>{t('startTournament')}</span>
               </Button>
             </>
@@ -167,7 +167,7 @@ export function TournamentStatusControls({
               onClick={lifecycle.openResetDialog}
               className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="size-4" />
               <span>{t('cancelStartedTournament')}</span>
             </Button>
           )}
@@ -181,7 +181,7 @@ export function TournamentStatusControls({
               onClick={lifecycle.openResetDialog}
               className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="size-4" />
               <span>{t('reopenSetup')}</span>
             </Button>
           )}
@@ -196,7 +196,7 @@ export function TournamentStatusControls({
               aria-label={t('deleteTournament')}
               className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="size-4" />
             </Button>
           </TooltipGuide>
         </div>
@@ -224,7 +224,7 @@ export function TournamentStatusControls({
               aria-label={tCommon('cancel')}
               className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </Button>
           </div>
 
@@ -355,7 +355,7 @@ export function TournamentStatusControls({
             >
               {isStarting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   <span>{t('startDialog.starting')}</span>
                 </>
               ) : (
@@ -396,7 +396,7 @@ export function TournamentStatusControls({
               aria-label={tCommon('cancel')}
               className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </Button>
           </div>
 
@@ -434,12 +434,12 @@ export function TournamentStatusControls({
             >
               {isResetting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   <span>{t('cancellingTournament')}</span>
                 </>
               ) : (
                 <>
-                  <RotateCcw className="size-3.5" />
+                  <RotateCcw className="size-4" />
                   <span>{t('cancelStartedConfirm')}</span>
                 </>
               )}
@@ -470,7 +470,7 @@ export function TournamentStatusControls({
               aria-label={tCommon('cancel')}
               className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
             >
-              <X className="size-5" />
+              <X className="size-4" />
             </Button>
           </div>
 
@@ -508,12 +508,12 @@ export function TournamentStatusControls({
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   <span>{t('deletingTournament')}</span>
                 </>
               ) : (
                 <>
-                  <Trash2 className="size-3.5" />
+                  <Trash2 className="size-4" />
                   <span>{t('deleteConfirm')}</span>
                 </>
               )}

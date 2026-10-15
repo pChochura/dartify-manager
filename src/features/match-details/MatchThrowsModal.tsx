@@ -306,13 +306,13 @@ export function MatchThrowsModal({
                     variant="outline"
                     className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground"
                   >
-                    <Target className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    <Target className="size-3.5 text-muted-foreground" />
                     <span>{t('board', { number: board.board_number })}</span>
                   </Badge>
                 )}
                 {isInProgress ? (
                   <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1 shadow-xs">
-                    <Radio className="w-2.5 h-2.5 motion-safe:animate-pulse" />
+                    <Radio className="size-2.5 motion-safe:animate-pulse" />
                     <span>{t('liveMatchBadge')}</span>
                   </Badge>
                 ) : isCalling ? (
@@ -377,7 +377,7 @@ export function MatchThrowsModal({
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    {p1IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />}
+                    {p1IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p1 ? (
                       <Link
                         href={`/player/${p1.user_id || p1.id}`}
@@ -451,7 +451,7 @@ export function MatchThrowsModal({
               >
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    {p2IsWinner && <Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />}
+                    {p2IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p2 ? (
                       <Link
                         href={`/player/${p2.user_id || p2.id}`}

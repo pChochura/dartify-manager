@@ -106,23 +106,23 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Target className="size-3 text-muted-foreground" />
+                      <Target className="size-3.5 text-muted-foreground" />
                       <span>{tourn.gameMode}</span>
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3" />
+                      <Calendar className="size-3.5" />
                       <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
                     </span>
                     {tourn.checkInStatus === 'confirmed' && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="size-2.5" />
+                        <CheckCircle2 className="size-3" />
                         <span>{t('tournaments.confirmed')}</span>
                       </span>
                     )}
                     {tourn.feePaid && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-muted/40 border border-border/50 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                        <Banknote className="size-2.5" />
+                        <Banknote className="size-3" />
                         <span>{t('tournaments.feePaid')}</span>
                       </span>
                     )}
@@ -179,7 +179,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
 
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Calendar className="size-3" />
+                      <Calendar className="size-3.5" />
                       <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
                     </span>
                     <span>•</span>

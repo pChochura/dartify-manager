@@ -197,7 +197,7 @@ export default async function TVHubPage() {
           <Tabs defaultValue="active" className="w-full flex flex-col gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-muted-foreground" />
+                <Trophy className="size-5 text-muted-foreground" />
                 <h2 className="text-lg font-bold">{t('activeTournaments')}</h2>
               </div>
               <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">

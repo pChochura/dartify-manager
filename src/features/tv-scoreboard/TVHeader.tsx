@@ -111,7 +111,7 @@ export function TVHeader({
         {isCastReceiver ? (
           <div className="flex items-center gap-2">
             <div className="h-9 flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold shadow-xs">
-              <Tv className="w-3.5 h-3.5" />
+              <Tv className="size-3.5" />
               <span className="hidden sm:inline uppercase tracking-wider">{t('castReceiverBadge')}</span>
             </div>
 
@@ -128,7 +128,7 @@ export function TVHeader({
 
             {/* Clock Display */}
             <div className="h-9 flex items-center gap-2 bg-card/40 border border-border/50 px-3 rounded-xl text-xs sm:text-sm font-mono font-bold text-foreground shadow-xs">
-              <Clock className="w-3.5 h-3.5 text-primary" />
+              <Clock className="size-3.5 text-primary" />
               <span>{currentTime}</span>
             </div>
           </div>
@@ -148,7 +148,7 @@ export function TVHeader({
                       : 'bg-card/40 text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  {autoRotate ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5" />}
+                  {autoRotate ? <Play className="size-3.5 fill-current" /> : <Pause className="size-3.5" />}
                   <span className="hidden lg:inline text-xs font-bold">
                     {t('autoRotate')}
                   </span>
@@ -170,7 +170,7 @@ export function TVHeader({
                       : 'bg-card/40 text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <ArrowDownUp className="w-3.5 h-3.5" />
+                  <ArrowDownUp className="size-3.5" />
                   <span className="hidden 2xl:inline text-xs font-bold">
                     {t('autoScroll')}
                   </span>
@@ -200,7 +200,7 @@ export function TVHeader({
                       : 'bg-card/40 text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <Cast className="w-3.5 h-3.5" />
+                  <Cast className="size-3.5" />
                   <span className="hidden xl:inline text-xs font-bold">
                     {isCasting ? deviceName || t('cast') : t('cast')}
                   </span>
@@ -222,7 +222,7 @@ export function TVHeader({
 
             {/* Clock Display */}
             <div className="h-9 hidden sm:flex items-center gap-2 bg-card/40 border border-border/50 px-3 rounded-xl text-xs sm:text-sm font-mono font-bold text-foreground shadow-xs">
-              <Clock className="w-3.5 h-3.5 text-primary" />
+              <Clock className="size-3.5 text-primary" />
               <span>{currentTime}</span>
             </div>
 
@@ -235,7 +235,7 @@ export function TVHeader({
                 className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
                 aria-label={isFullscreen ? t('exitFullscreen') : t('fullscreen')}
               >
-                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                {isFullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
               </Button>
             </TooltipGuide>
 

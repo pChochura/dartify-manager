@@ -78,7 +78,7 @@ export function VenueAndBoardsSection({
     <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
         <div className="flex items-start gap-3">
-          <Building2 className="size-6 text-muted-foreground shrink-0 mt-0.5" />
+          <Building2 className="size-5 text-muted-foreground shrink-0 mt-0.5" />
           <div className="flex flex-col gap-0.5">
             <h2 className="text-xl font-bold tracking-tight text-foreground">
               {t('venueSettings')}

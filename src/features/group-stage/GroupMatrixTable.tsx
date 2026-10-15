@@ -47,7 +47,7 @@ export function GroupMatrixTable({
       {/* Matrix Card Header */}
       <div className="px-4 py-3.5 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          <Trophy className="size-4 text-primary shrink-0" />
+          <Trophy className="size-4 text-muted-foreground shrink-0" />
           <h3 className="text-sm font-bold text-foreground">
             {t('groupTitle', { number: matrix.groupNumber })} {t('matrixHeading')}
           </h3>

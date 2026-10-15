@@ -79,7 +79,7 @@ export function PublicTournamentClient({
               className="h-9 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
             >
               <Link href={`/join/${tournament.public_slug}`}>
-                <UserCheck className="w-3.5 h-3.5 mr-1.5" />
+                <UserCheck className="size-3.5 mr-1.5" />
                 <span>{t('openLobbyLink')}</span>
               </Link>
             </Button>
@@ -92,7 +92,7 @@ export function PublicTournamentClient({
             className="h-9 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30"
           >
             <Link href={`/tv/${tournament.public_slug || tournament.id}`} target="_blank">
-              <Tv className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
+              <Tv className="size-3.5 mr-1.5 text-muted-foreground" />
               <span>{t('tvLink')}</span>
             </Link>
           </Button>
@@ -107,12 +107,12 @@ export function PublicTournamentClient({
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+                <Check className="size-3.5 mr-1.5 text-emerald-400" />
                 <span className="text-emerald-400">{t('linkCopied')}</span>
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 mr-1.5 text-muted-foreground" />
+                <Share2 className="size-3.5 mr-1.5 text-muted-foreground" />
                 <span>{t('copyShareLink')}</span>
               </>
             )}

@@ -26,7 +26,7 @@ export function JoinHubSearchForm({ placeholder, submitText }: JoinHubSearchForm
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2 w-full max-w-md">
       <div className="relative flex-1">
-        <QrCode className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <QrCode className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         <Input
           type="text"
           value={slug}
@@ -41,7 +41,7 @@ export function JoinHubSearchForm({ placeholder, submitText }: JoinHubSearchForm
         className="h-11 px-5 rounded-xl font-bold gap-1.5 shrink-0 bg-primary hover:bg-primary/90 text-white shadow-sm"
       >
         <span>{submitText}</span>
-        <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
+        <ArrowRight className="size-4 rtl:-scale-x-100" />
       </Button>
     </form>
   );

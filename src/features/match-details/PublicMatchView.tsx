@@ -140,7 +140,7 @@ export function PublicMatchView({
     if (scoreAfter === 0) {
       return (
         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-mono">
-          <Flame className="w-2.5 h-2.5" />
+          <Flame className="size-2.5" />
           {points} ({t('checkoutBadge')})
         </span>
       );
@@ -243,7 +243,7 @@ export function PublicMatchView({
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
-                <Calendar className="size-3" />
+                <Calendar className="size-3.5" />
                 <span>
                   {match.updated_at
                     ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(match.updated_at))
@@ -265,7 +265,7 @@ export function PublicMatchView({
                 variant="outline"
                 className="font-mono text-xs font-bold px-2 py-1 rounded-lg border-border/60 bg-muted/20 gap-1 text-muted-foreground"
               >
-                <Target className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Target className="size-3.5 text-muted-foreground" />
                 <span>{t('board', { number: board.board_number })}</span>
               </Badge>
             )}
@@ -290,7 +290,7 @@ export function PublicMatchView({
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p1IsWinner && <Trophy className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />}
+                  {p1IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player1 ? (
                     <Link
                       href={`/player/${player1.user_id || player1.id}`}
@@ -360,7 +360,7 @@ export function PublicMatchView({
             >
               <div className="flex items-center justify-between gap-2 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p2IsWinner && <Trophy className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0" />}
+                  {p2IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player2 ? (
                     <Link
                       href={`/player/${player2.user_id || player2.id}`}
@@ -409,7 +409,7 @@ export function PublicMatchView({
         {/* Match Statistics Strip */}
         <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-primary" />
+            <TrendingUp className="size-4 text-muted-foreground" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('statsComparison')}
             </h3>
