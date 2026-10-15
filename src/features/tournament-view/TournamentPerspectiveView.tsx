@@ -3,14 +3,14 @@
 import React, { useState } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Sliders, Eye, LayoutGrid } from 'lucide-react';
+import { Sliders, Eye } from 'lucide-react';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
 
-export type PerspectiveMode = 'organizer' | 'viewer' | 'combined';
+export type PerspectiveMode = 'organizer' | 'viewer';
 
 interface TournamentPerspectiveViewProps {
   tournament: TournamentRow;
@@ -33,12 +33,7 @@ export function TournamentPerspectiveView({
   const pathname = usePathname();
 
   const viewParam = searchParams.get('view') as PerspectiveMode | null;
-  const initialMode: PerspectiveMode =
-    viewParam === 'viewer'
-      ? 'viewer'
-      : viewParam === 'combined'
-      ? 'combined'
-      : 'organizer';
+  const initialMode: PerspectiveMode = viewParam === 'viewer' ? 'viewer' : 'organizer';
 
   const [mode, setMode] = useState<PerspectiveMode>(initialMode);
 
@@ -65,9 +60,7 @@ export function TournamentPerspectiveView({
           <span className="text-xs text-muted-foreground/80">
             {mode === 'organizer'
               ? t('perspectiveOrganizerDesc')
-              : mode === 'viewer'
-              ? t('perspectiveViewerDesc')
-              : `${t('perspectiveOrganizerDesc')} • ${t('perspectiveViewerDesc')}`}
+              : t('perspectiveViewerDesc')}
           </span>
         </div>
 
@@ -107,28 +100,12 @@ export function TournamentPerspectiveView({
             <Eye className="size-3.5" />
             <span>{t('perspectiveViewer')}</span>
           </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'combined'}
-            onClick={() => handleSelectMode('combined')}
-            className={cn(
-              'hidden md:flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
-              mode === 'combined'
-                ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
-            )}
-          >
-            <LayoutGrid className="size-3.5" />
-            <span>{t('perspectiveCombined')}</span>
-          </button>
         </div>
       </div>
 
       {/* Perspective Views */}
       <div className="flex flex-col gap-10">
-        {(mode === 'organizer' || mode === 'combined') && (
+        {mode === 'organizer' && (
           <section aria-label={t('perspectiveOrganizer')}>
             <BoardMonitor
               tournamentId={tournament.id}
@@ -141,7 +118,7 @@ export function TournamentPerspectiveView({
           </section>
         )}
 
-        {(mode === 'viewer' || mode === 'combined') && (
+        {mode === 'viewer' && (
           <section aria-label={t('perspectiveViewer')}>
             <TournamentBracket
               tournamentId={tournament.id}
