@@ -20,7 +20,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { updateTournamentPasswordAction } from '@/app/dashboard/tournaments/actions';
 import {
@@ -199,18 +198,16 @@ export function TournamentPasswordInfoBox({
       <Dialog open={isDialogOpen} onOpenChange={(open) => !open && !isPending && setIsDialogOpen(false)}>
         <DialogContent
           showCloseButton={false}
+          aria-describedby={undefined}
           className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/60 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
         >
           {/* Header */}
           <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <DialogHeader className="flex flex-col text-left space-y-1">
+            <DialogHeader className="flex flex-col text-left space-y-0">
               <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight flex items-center gap-2">
                 <KeyRound className="size-4 text-amber-500" />
                 <span>{t('changeDialogTitle')}</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-                {t('changeDialogDesc')}
-              </DialogDescription>
             </DialogHeader>
 
             <Button
