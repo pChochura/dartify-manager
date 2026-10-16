@@ -178,9 +178,9 @@ export function NewTournamentClient({
         {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Form */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-8">
-            {/* Section 1: Tournament Name & Quick Presets */}
-            <div className="flex flex-col gap-5">
+          <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
+            {/* Section 1: Tournament Name & Primary Settings Card */}
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-6">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('nameLabel')} <span className="text-destructive">*</span>
@@ -191,57 +191,54 @@ export function NewTournamentClient({
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('namePlaceholder')}
                   required
-                  className="h-12 text-base rounded-2xl bg-background/50 border-border/60 focus-visible:border-primary"
+                  className="h-12 text-base rounded-2xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
                   autoFocus
+                />
+              </div>
+
+              {/* Hairline Divider */}
+              <div className="border-t border-border/40" />
+
+              {/* Core Configuration */}
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                    {t('primarySettingsTitle')}
+                  </h2>
+                </div>
+
+                <TournamentConfigurationFields
+                  mode="core"
+                  gameMode={gameMode}
+                  setGameMode={setGameMode}
+                  bracketType={bracketType}
+                  setBracketType={updateBracketType}
+                  boardsCount={boardsCount}
+                  setBoardsCount={setBoardsCount}
+                  venueBoardsCount={venueBoardsCount}
+                  allocatedBoards={allocatedBoards}
+                  selectedBoardNumbers={selectedBoardNumbers}
+                  setSelectedBoardNumbers={setSelectedBoardNumbers}
+                  maxPlayers={maxPlayers}
+                  setMaxPlayers={updateMaxPlayers}
+                  legsToWin={legsToWin}
+                  setLegsToWin={setLegsToWin}
+                  isPrivate={isPrivate}
+                  setIsPrivate={setIsPrivate}
+                  password={password}
+                  setPassword={setPassword}
+                  idPrefix="new-tournament"
+                  t={t}
                 />
               </div>
             </div>
 
-            {/* Divider */}
-            <div className="border-t border-border/40" />
-
-            {/* Section 2: Core Configuration */}
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  {t('primarySettingsTitle')}
-                </h2>
-              </div>
-
-              <TournamentConfigurationFields
-                mode="core"
-                gameMode={gameMode}
-                setGameMode={setGameMode}
-                bracketType={bracketType}
-                setBracketType={updateBracketType}
-                boardsCount={boardsCount}
-                setBoardsCount={setBoardsCount}
-                venueBoardsCount={venueBoardsCount}
-                allocatedBoards={allocatedBoards}
-                selectedBoardNumbers={selectedBoardNumbers}
-                setSelectedBoardNumbers={setSelectedBoardNumbers}
-                maxPlayers={maxPlayers}
-                setMaxPlayers={updateMaxPlayers}
-                legsToWin={legsToWin}
-                setLegsToWin={setLegsToWin}
-                isPrivate={isPrivate}
-                setIsPrivate={setIsPrivate}
-                password={password}
-                setPassword={setPassword}
-                idPrefix="new-tournament"
-                t={t}
-              />
-            </div>
-
-            {/* Divider */}
-            <div className="border-t border-border/40" />
-
-            {/* Section 3: Advanced Settings (Progressive Disclosure) */}
-            <div className="flex flex-col gap-4">
+            {/* Section 2: Advanced Settings Card (Progressive Disclosure) */}
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
               <button
                 type="button"
                 onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-                className="flex items-center justify-between gap-4 py-2 text-left group hover:opacity-90 transition-opacity"
+                className="flex items-center justify-between gap-4 py-1 text-left group hover:opacity-90 transition-opacity cursor-pointer"
                 aria-expanded={isAdvancedOpen}
               >
                 <div className="flex items-center gap-3">
@@ -268,7 +265,7 @@ export function NewTournamentClient({
               </button>
 
               {isAdvancedOpen && (
-                <div className="flex flex-col gap-6 pt-2">
+                <div className="flex flex-col gap-6 pt-4 border-t border-border/40">
                   <TournamentConfigurationFields
                     mode="advanced"
                     gameMode={gameMode}
@@ -307,9 +304,6 @@ export function NewTournamentClient({
                 </div>
               )}
             </div>
-
-            {/* Divider */}
-            <div className="border-t border-border/40" />
 
             {/* Submit Action Buttons */}
             <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">

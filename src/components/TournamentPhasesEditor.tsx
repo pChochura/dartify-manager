@@ -73,8 +73,8 @@ export function TournamentPhasesEditor({
     phase.format === 'single_elimination' || phase.format === 'double_elimination'
   );
 
-  const selectClassName = "flex h-11 w-full rounded-xl border border-border/60 bg-background/50 px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
-  const inputClassName = "h-11 rounded-xl bg-background/50 border-border/60 text-base sm:text-sm font-mono focus-visible:border-primary";
+  const selectClassName = "flex h-11 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
+  const inputClassName = "h-11 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors";
   const labelClassName = "text-xs font-bold uppercase tracking-wider text-muted-foreground";
 
   return (
@@ -154,7 +154,7 @@ export function TournamentPhasesEditor({
                   value={phase.name}
                   maxLength={40}
                   onChange={(event) => updatePhase(index, { name: event.target.value })}
-                  className="h-11 rounded-xl bg-background/50 border-border/60 text-base sm:text-sm focus-visible:border-primary"
+                  className="h-11 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
                 />
               </div>
               <div className="flex flex-col gap-2">

@@ -202,7 +202,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                       'Nazwa pola (np. Klub lub Rozmiar koszulki)',
                       'Field label (e.g. Club or T-shirt size)'
                     )}
-                    className="h-10 text-base sm:text-sm rounded-xl bg-background/50 border-border/60 focus-visible:border-primary"
+                    className="h-10 text-base sm:text-sm rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
                   />
                 </div>
 
@@ -217,7 +217,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                     onChange={(e) =>
                       updateField(index, { type: e.target.value as RegistrationFieldType })
                     }
-                    className="flex h-10 w-full rounded-xl border border-border/60 bg-background/50 px-3 py-1.5 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
+                    className="flex h-10 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3 py-1.5 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
                   >
                     <option value="text">{tr('registrationFields.types.text', 'Tekst', 'Text')}</option>
                     <option value="number">{tr('registrationFields.types.number', 'Liczba', 'Number')}</option>
@@ -276,7 +276,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                         'Tekst podpowiedzi (opcjonalny)...',
                         'Placeholder hint (optional)...'
                       )}
-                      className="h-9 text-base sm:text-xs rounded-xl bg-background/50 border-border/60 w-full"
+                      className="h-9 text-base sm:text-xs rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors w-full"
                     />
                   </div>
                 )}
@@ -307,7 +307,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                       'np. S, M, L, XL, 2XL',
                       'e.g. S, M, L, XL, 2XL'
                     )}
-                    className="h-9 text-base sm:text-xs font-mono rounded-xl bg-background/50 border-border/60"
+                    className="h-9 text-base sm:text-xs font-mono rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
                   />
                 </div>
               )}

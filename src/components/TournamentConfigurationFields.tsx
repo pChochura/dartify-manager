@@ -9,6 +9,7 @@ import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor'
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { generateTournamentPassword } from '@/domain/tournament/password';
+import { cn } from '@/lib/utils';
 
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
 const CUSTOM_PRESETS = [201, 601, 801, 1501];
@@ -72,8 +73,8 @@ export function TournamentConfigurationFields({
 }: TournamentConfigurationFieldsProps) {
   const fieldClassName = "flex flex-col gap-2";
   const labelClassName = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground";
-  const selectClassName = "flex h-11 w-full rounded-xl border border-border/60 bg-background/50 px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
-  const inputClassName = "h-11 rounded-xl bg-background/50 border-border/60 text-base sm:text-sm font-mono focus-visible:border-primary";
+  const selectClassName = "flex h-11 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
+  const inputClassName = "h-11 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors";
 
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
   const showCore = mode === 'all' || mode === 'core';
@@ -268,33 +269,34 @@ export function TournamentConfigurationFields({
           </div>
 
           <div className={fieldClassName}>
-            <div className="flex items-center justify-between">
-              <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
-                <KeyRound className="size-3.5 text-muted-foreground" />
-                <span>{t('passwordLabel')}</span>
-              </Label>
+            <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
+              <KeyRound className="size-3.5 text-muted-foreground" />
+              <span>{t('passwordLabel')}</span>
+            </Label>
+            <div className="relative flex items-center">
+              <Input
+                id={`${idPrefix}-password`}
+                name="password"
+                type="text"
+                maxLength={64}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={t('passwordPlaceholder')}
+                className={cn(inputClassName, "pr-10 sm:pr-32 font-mono tracking-wider")}
+              />
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => setPassword(generateTournamentPassword())}
-                className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
+                className="absolute right-1.5 h-8 px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 gap-1.5 rounded-lg transition-colors cursor-pointer"
                 title={t('regeneratePassword')}
+                aria-label={t('regeneratePassword')}
               >
-                <RotateCcw className="size-3" />
-                <span>{t('regeneratePassword')}</span>
+                <RotateCcw className="size-3.5" />
+                <span className="hidden sm:inline">{t('regeneratePassword')}</span>
               </Button>
             </div>
-            <Input
-              id={`${idPrefix}-password`}
-              name="password"
-              type="text"
-              maxLength={64}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder={t('passwordPlaceholder')}
-              className={inputClassName}
-            />
             <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
           </div>
 
