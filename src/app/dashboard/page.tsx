@@ -147,6 +147,7 @@ export default async function DashboardPage() {
               <TournamentDetailsOverlay
                 tournament={tournament}
                 createdFormatted={createdFormatted}
+                showPassword={true}
                 trigger={
                   <TooltipGuide content={t('viewDetails')}>
                     <Button

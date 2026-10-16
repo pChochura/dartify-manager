@@ -292,3 +292,68 @@ export function subscribeToTournamentPassword(
     supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Subscribes to broadcast events on a TV pairing session channel.
+ * Returns an unsubscribe callback.
+ */
+export function subscribeToTVPairing(
+  pairingCode: string,
+  onConnect: (slug: string) => void
+): () => void {
+  const supabase = createClient();
+  const cleanCode = pairingCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const channel = supabase
+    .channel(`tv_pair_${cleanCode}`, {
+      config: { broadcast: { self: false } },
+    })
+    .on('broadcast', { event: 'connect_tournament' }, (payload) => {
+      const slug = (payload?.payload as { slug?: string })?.slug;
+      if (slug) {
+        onConnect(slug);
+      }
+    })
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/**
+ * Broadcasts a tournament slug/id to a TV pairing channel.
+ */
+export async function broadcastTVPairing(
+  pairingCode: string,
+  slug: string
+): Promise<boolean> {
+  const supabase = createClient();
+  const cleanCode = pairingCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const channel = supabase.channel(`tv_pair_${cleanCode}`, {
+    config: { broadcast: { self: true } },
+  });
+
+  return new Promise<boolean>((resolve) => {
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        channel
+          .send({
+            type: 'broadcast',
+            event: 'connect_tournament',
+            payload: { slug },
+          })
+          .then((res) => {
+            supabase.removeChannel(channel);
+            resolve(res === 'ok');
+          })
+          .catch(() => {
+            supabase.removeChannel(channel);
+            resolve(false);
+          });
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        supabase.removeChannel(channel);
+        resolve(false);
+      }
+    });
+  });
+}

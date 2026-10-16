@@ -46,6 +46,7 @@ export async function listRecentTournaments(db: Db, limit = 24): Promise<Tournam
   const { data } = await db
     .from('tournaments')
     .select('*, players(count)')
+    .eq('is_private', false)
     .order('created_at', { ascending: false })
     .limit(limit);
   return (data ?? []) as TournamentWithPlayerCount[];
@@ -88,5 +89,26 @@ export async function resolvePlayerUserId(db: Db, playerId: string): Promise<str
     .eq('id', playerId)
     .maybeSingle();
   return data?.user_id ?? null;
+}
+
+export interface OrganizerActiveTournamentSummary {
+  id: string;
+  name: string;
+  public_slug: string | null;
+  status: string;
+  boards_count: number;
+}
+
+export async function listOrganizerActiveTournaments(
+  db: Db,
+  organizerId: string
+): Promise<OrganizerActiveTournamentSummary[]> {
+  const { data } = await db
+    .from('tournaments')
+    .select('id, name, public_slug, status, boards_count')
+    .eq('organizer_id', organizerId)
+    .in('status', ['open', 'in_progress'])
+    .order('created_at', { ascending: false });
+  return (data ?? []) as OrganizerActiveTournamentSummary[];
 }
 

@@ -29,12 +29,14 @@ interface TournamentDetailsOverlayProps {
   tournament: TournamentRow;
   trigger?: React.ReactNode;
   createdFormatted?: string | null;
+  showPassword?: boolean;
 }
 
 export function TournamentDetailsOverlay({
   tournament,
   trigger,
   createdFormatted,
+  showPassword = false,
 }: TournamentDetailsOverlayProps) {
   const t = useTranslations('Dashboard');
   const tTourn = useTranslations('Tournament');
@@ -314,8 +316,8 @@ export function TournamentDetailsOverlay({
                 </div>
               )}
 
-              {/* Entry Password (if private and password set) */}
-              {tournament.is_private && tournament.password && (
+              {/* Entry Password (if private and password set and showPassword is true) */}
+              {showPassword && tournament.is_private && tournament.password && (
                 <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Lock className="size-4 text-muted-foreground shrink-0" />
