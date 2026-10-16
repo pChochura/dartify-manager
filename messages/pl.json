@@ -219,6 +219,32 @@
     "settingsSaved": "Ustawienia lokalu i tarcz zostały pomyślnie zapisane."
   },
   "Tournament": {
+    "divisions": {
+      "title": "Sekcje i kategorie turnieju",
+      "subtitle": "Prowadź równoległe drabinki (np. Mężczyźni, Kobiety, Juniorzy) na tarczach lokalu",
+      "addDivision": "Dodaj sekcję",
+      "removeDivision": "Usuń sekcję",
+      "divisionName": "Nazwa sekcji",
+      "divisionOpen": "Open / Główny",
+      "divisionWomen": "Kobiety",
+      "divisionJuniors": "Juniorzy",
+      "divisionLuckyLoser": "Lucky Loser",
+      "luckyLoserTitle": "Lucky Loser (Turniej pocieszenia)",
+      "luckyLoserDesc": "Automatycznie przenoś graczy wyeliminowanych w 1. rundzie do dodatkowej drabinki",
+      "luckyLoserSwitch": "Włącz dodatkową drabinkę Lucky Loser",
+      "luckyLoserHelp": "Gracze wyeliminowani w pierwszym meczu zostaną automatycznie dopisani do tej drabinki.",
+      "boardAllocationTitle": "Przydział tarcz",
+      "allBoardsShared": "Wszystkie tarcze lokalu (pula wspólna)",
+      "specificBoards": "Wybrane tarcze",
+      "assignedBoardsSummary": "Przypisano {count} z {total} tarcz",
+      "sharedPoolDesc": "Mecze z tej sekcji mogą trafiać na dowolną wolną tarczę w lokalu",
+      "allDivisions": "Wszystkie sekcje",
+      "switchDivision": "Zmień sekcję",
+      "addDivisionModalTitle": "Dodaj nową sekcję turnieju",
+      "addDivisionBtn": "Utwórz sekcję",
+      "consolationBadge": "Pocieszenia",
+      "autoMovedToast": "Wyeliminowany gracz został przeniesiony do sekcji Lucky Loser"
+    },
     "publicViewLink": "Widok publiczny turnieju",
     "passwordBox": {
       "title": "Hasło turnieju",

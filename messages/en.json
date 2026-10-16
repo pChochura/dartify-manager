@@ -219,6 +219,32 @@
     "settingsSaved": "Venue and board settings saved successfully."
   },
   "Tournament": {
+    "divisions": {
+      "title": "Tournament Divisions & Categories",
+      "subtitle": "Run multiple brackets (e.g. Men, Women, Juniors) simultaneously on venue boards",
+      "addDivision": "Add Division",
+      "removeDivision": "Remove Division",
+      "divisionName": "Division Name",
+      "divisionOpen": "Open / Main",
+      "divisionWomen": "Women",
+      "divisionJuniors": "Juniors",
+      "divisionLuckyLoser": "Lucky Loser",
+      "luckyLoserTitle": "Lucky Loser (Consolation Bracket)",
+      "luckyLoserDesc": "Automatically move first-round eliminated players into a secondary consolation bracket",
+      "luckyLoserSwitch": "Enable Lucky Loser secondary bracket",
+      "luckyLoserHelp": "Players eliminated in their opening match are automatically enrolled in this bracket.",
+      "boardAllocationTitle": "Board Allocation",
+      "allBoardsShared": "All Venue Boards (Shared Pool)",
+      "specificBoards": "Specific Boards",
+      "assignedBoardsSummary": "{count} of {total} boards assigned",
+      "sharedPoolDesc": "Matches from this division can be called to any free venue board",
+      "allDivisions": "All Divisions",
+      "switchDivision": "Switch Division",
+      "addDivisionModalTitle": "Add New Tournament Division",
+      "addDivisionBtn": "Create Division",
+      "consolationBadge": "Consolation",
+      "autoMovedToast": "Eliminated player moved to Lucky Loser division"
+    },
     "publicViewLink": "Public Tournament View",
     "passwordBox": {
       "title": "Tournament Password",

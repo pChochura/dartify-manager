@@ -28,6 +28,11 @@ import {
   ChevronUp,
   Sliders,
 } from '@/components/icons';
+import {
+  TournamentDivisionsSection,
+  type ExtraDivisionDraft,
+} from '@/features/tournament-divisions/TournamentDivisionsSection';
+
 interface NewTournamentClientProps {
   venueBoardsCount: number;
   allocatedBoards: AllocatedBoardInfo[];
@@ -61,6 +66,9 @@ export function NewTournamentClient({
   const [password, setPassword] = useState(() => generateTournamentPassword());
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
+  const [enableLuckyLoser, setEnableLuckyLoser] = useState(true);
+  const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
+  const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
       ...phase,
@@ -131,6 +139,20 @@ export function NewTournamentClient({
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
+
+    if (enableLuckyLoser) {
+      formData.append('enable_lucky_loser', 'true');
+      if (luckyLoserBoards && luckyLoserBoards.length > 0) {
+        formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
+      }
+    }
+    if (extraDivisions.length > 0) {
+      formData.append('divisions', JSON.stringify(extraDivisions));
+    }
+    if (enableLuckyLoser || extraDivisions.length > 0) {
+      formData.append('division_name', 'Open');
+    }
+    formData.append('assigned_boards', JSON.stringify(selectedBoardNumbers));
 
     try {
       const res = await createTournamentAction(formData);
@@ -231,6 +253,21 @@ export function NewTournamentClient({
                   t={t}
                 />
               </div>
+            </div>
+
+            {/* Section: Tournament Divisions & Lucky Loser */}
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+              <TournamentDivisionsSection
+                totalVenueBoards={totalBoards}
+                enableLuckyLoser={enableLuckyLoser}
+                setEnableLuckyLoser={setEnableLuckyLoser}
+                luckyLoserBoards={luckyLoserBoards}
+                setLuckyLoserBoards={setLuckyLoserBoards}
+                extraDivisions={extraDivisions}
+                setExtraDivisions={setExtraDivisions}
+                mainAssignedBoards={selectedBoardNumbers}
+                tTourn={t}
+              />
             </div>
 
             {/* Section 2: Advanced Settings Card (Progressive Disclosure) */}

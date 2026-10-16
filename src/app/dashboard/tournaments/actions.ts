@@ -30,6 +30,9 @@ import {
 } from '@/infrastructure/supabase/tournament-engine';
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { generateTournamentSlug } from '@/lib/slug';
+import { createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
 
@@ -56,6 +59,20 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
       : hasGroupRefereesRaw === 'true' || hasGroupRefereesRaw === 'on';
   const registrationFields = formData.get('registration_fields');
   const boardNumbersJson = text('board_numbers');
+  const divisionName = text('division_name');
+  const assignedBoardsJson = text('assigned_boards');
+  let assignedBoards: number[] | null = null;
+  if (assignedBoardsJson) {
+    try {
+      const parsed = JSON.parse(assignedBoardsJson);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        assignedBoards = parsed.filter((n: unknown) => typeof n === 'number');
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   return {
     name: text('name'),
     gameMode: text('game_mode'),
@@ -68,6 +85,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     password: text('password'),
     hasGroupReferees,
     registrationFieldsJson: typeof registrationFields === 'string' ? registrationFields : null,
+    divisionName,
+    assignedBoards,
   };
 }
 
@@ -84,11 +103,112 @@ function revalidateTournament(tournamentId: string, includeDashboard = false) {
   revalidatePath(`/dashboard/tournaments/${tournamentId}`, 'page');
 }
 
+export interface AddTournamentDivisionInput {
+  divisionName: string;
+  gameMode?: string;
+  bracketType?: string;
+  legsToWin?: number;
+  maxPlayers?: number;
+  assignedBoards?: number[] | null;
+  isConsolation?: boolean;
+}
+
+export async function addTournamentDivisionAction(
+  parentTournamentId: string,
+  input: AddTournamentDivisionInput
+): Promise<{ error?: string; success?: boolean; divisionId?: string }> {
+  const { user, deps, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  // Fetch parent tournament
+  const { data: parent } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', parentTournamentId)
+    .eq('organizer_id', user.id)
+    .single();
+
+  if (!parent) return { error: 'Parent tournament not found or unauthorized.' };
+
+  const rootTournamentId = parent.parent_tournament_id ?? parent.id;
+  const divisionName = input.divisionName.trim();
+  if (!divisionName) return { error: 'Division name is required.' };
+
+  const childName = `${parent.name} - ${divisionName}`;
+  const bracketType = (input.bracketType || 'single_elimination') as TournamentPhaseFormat;
+  const maxPlayers = input.maxPlayers || parent.max_players || 16;
+  const legsToWin = input.legsToWin || parent.legs_to_win || 2;
+  const gameMode = input.gameMode || parent.game_mode || '501';
+
+  let slug = generateTournamentSlug(childName);
+  if (await deps.tournaments.slugExists(slug)) {
+    slug = `${slug}-${deps.random().toString(36).substring(2, 6)}`;
+  }
+
+  const assignedBoards = input.assignedBoards && input.assignedBoards.length > 0 ? input.assignedBoards : null;
+  const boardCount = assignedBoards ? assignedBoards.length : parent.boards_count;
+
+  const phases = createDefaultTournamentPhases(bracketType, maxPlayers);
+
+  const created = await deps.tournaments.create({
+    name: childName,
+    slug,
+    organizerId: user.id,
+    gameMode,
+    boardsCount: boardCount,
+    boardNumbers: assignedBoards ?? undefined,
+    maxPlayers,
+    legsToWin,
+    phases,
+    isPrivate: parent.is_private,
+    password: parent.password,
+    hasGroupReferees: parent.has_group_referees,
+    registrationFields: (parent.registration_fields as unknown as RegistrationFieldDefinition[]) ?? [],
+    parentTournamentId: rootTournamentId,
+    divisionName,
+    isConsolation: Boolean(input.isConsolation),
+    consolationSourceId: input.isConsolation ? rootTournamentId : null,
+    assignedBoards,
+  });
+
+  if (!created.ok) return { error: created.error.message };
+
+  // If the root tournament didn't have division_name set yet, label it 'Open'
+  if (!parent.division_name && !parent.parent_tournament_id) {
+    await supabase
+      .from('tournaments')
+      .update({ division_name: 'Open' })
+      .eq('id', rootTournamentId);
+  }
+
+  // Provision boards: if specific boards assigned, provision those. Otherwise provision up to boardCount (1..boardCount)
+  const boardNumbersToCreate = assignedBoards && assignedBoards.length > 0
+    ? assignedBoards
+    : Array.from({ length: boardCount }, (_, i) => i + 1);
+
+  await deps.boards.create(created.value.id, boardNumbersToCreate);
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/dashboard/tournaments/${rootTournamentId}`);
+  revalidatePath(`/dashboard/tournaments/${parentTournamentId}`);
+  revalidatePath(`/dashboard/tournaments/${created.value.id}`);
+
+  return { success: true, divisionId: created.value.id };
+}
+
 export async function createTournamentAction(formData: FormData): Promise<CreateTournamentResult> {
   const { user, deps, supabase } = await organizerContext();
   if (!user) return { error: 'You must be logged in as an organizer to create a tournament.' };
 
+  const divisionsJson = formData.get('divisions') as string | null;
+  const enableLuckyLoserRaw = formData.get('enable_lucky_loser');
+  const enableLuckyLoser = enableLuckyLoserRaw === 'true' || enableLuckyLoserRaw === 'on';
+
   const settings = settingsFromForm(formData);
+  if ((divisionsJson || enableLuckyLoser) && !settings.divisionName) {
+    settings.divisionName = 'Open';
+  }
+
   const validated = validateTournamentSettings(settings);
   if (!validated.ok) return { error: validated.error.message };
 
@@ -114,6 +234,54 @@ export async function createTournamentAction(formData: FormData): Promise<Create
 
   const result = await createTournament(deps, user.id, settings);
   if (!result.ok) return { error: result.error.message };
+
+  const rootTournamentId = result.value.id;
+
+  // Process extra divisions if passed in formData
+  if (divisionsJson) {
+    try {
+      const extraDivisions = JSON.parse(divisionsJson);
+      if (Array.isArray(extraDivisions)) {
+        for (const div of extraDivisions) {
+          if (!div.name || typeof div.name !== 'string') continue;
+          await addTournamentDivisionAction(rootTournamentId, {
+            divisionName: div.name.trim(),
+            gameMode: div.gameMode || validated.value.gameMode,
+            bracketType: div.bracketType || 'single_elimination',
+            legsToWin: div.legsToWin || validated.value.legsToWin,
+            maxPlayers: div.maxPlayers || validated.value.maxPlayers,
+            assignedBoards: Array.isArray(div.assignedBoards) ? div.assignedBoards : null,
+          });
+        }
+      }
+    } catch (e) {
+      console.error('Failed to parse extra divisions JSON:', e);
+    }
+  }
+
+  // Process Lucky Loser consolation bracket if enabled
+  if (enableLuckyLoser) {
+    const luckyLoserBoardsJson = formData.get('lucky_loser_boards') as string | null;
+    let luckyLoserBoards: number[] | null = null;
+    if (luckyLoserBoardsJson) {
+      try {
+        const parsed = JSON.parse(luckyLoserBoardsJson);
+        if (Array.isArray(parsed) && parsed.length > 0) luckyLoserBoards = parsed;
+      } catch {
+        // ignore
+      }
+    }
+
+    await addTournamentDivisionAction(rootTournamentId, {
+      divisionName: 'Lucky Loser',
+      gameMode: '301',
+      bracketType: 'single_elimination',
+      legsToWin: Math.max(1, validated.value.legsToWin),
+      maxPlayers: validated.value.maxPlayers,
+      assignedBoards: luckyLoserBoards,
+      isConsolation: true,
+    });
+  }
 
   revalidateTournament(result.value.id, true);
   redirect(`/dashboard/tournaments/${result.value.id}`);
