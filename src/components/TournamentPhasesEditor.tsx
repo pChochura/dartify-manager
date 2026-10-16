@@ -80,6 +80,17 @@ export function TournamentPhasesEditor({
       phase.format === 'single_elimination' || phase.format === 'double_elimination'
   );
 
+  const availableFormats = formats.filter((format) => {
+    const isStandings = format === 'groups' || format === 'round_robin';
+    const isFinal =
+      format === 'single_elimination' || format === 'double_elimination';
+    return !(
+      phases.length >= 8 ||
+      (isStandings && hasStandingsPhase) ||
+      (isFinal && hasFinalPhase)
+    );
+  });
+
   const selectClassName =
     'flex h-9 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3 py-1.5 text-xs text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 transition-colors cursor-pointer';
   const inputClassName =
@@ -351,23 +362,13 @@ export function TournamentPhasesEditor({
         ))}
       </div>
 
-      {/* Add Phase Pills */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/40">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
-          {t('phases.addPhase')}:
-        </span>
-        {formats.map((format) => {
-          const isStandings = format === 'groups' || format === 'round_robin';
-          const isFinal =
-            format === 'single_elimination' || format === 'double_elimination';
-          const isDisabled =
-            phases.length >= 8 ||
-            (isStandings && hasStandingsPhase) ||
-            (isFinal && hasFinalPhase);
-
-          if (isDisabled) return null;
-
-          return (
+      {/* Add Phase Pills (hidden when no phases can be added) */}
+      {availableFormats.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/40">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+            {t('phases.addPhase')}:
+          </span>
+          {availableFormats.map((format) => (
             <button
               key={format}
               type="button"
@@ -377,9 +378,9 @@ export function TournamentPhasesEditor({
               <Plus className="size-3.5 text-primary" />
               <span>{t(`brackets.${format}`)}</span>
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
       {hasStandingsPhase && !hasFinalPhase ? (
         <p className="text-xs text-amber-600 dark:text-amber-400 font-medium">
