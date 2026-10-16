@@ -12,6 +12,7 @@ import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
 import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
 import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { verifyTournamentPassword } from '@/domain/tournament/join';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export type { ThrowRow, MatchRow, PlayerRow, BoardRow, TournamentRow };
@@ -117,7 +118,7 @@ export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_aut
 export async function verifyTournamentAccessAction(
   tournamentId: string,
   enteredPassword: string
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; authToken?: string; error?: string }> {
   const supabase = createClient();
   const { data: tournament } = await supabase
     .from('tournaments')
@@ -137,7 +138,7 @@ export async function verifyTournamentAccessAction(
     if (!check.ok) return { success: false, error: check.error.message };
   }
 
-  const token = `auth_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+  const token = createTournamentAuthToken(tournament.id, tournament.password);
   try {
     cookies().set(tournamentAuthCookie(tournamentId), token, {
       httpOnly: true,
@@ -149,7 +150,7 @@ export async function verifyTournamentAccessAction(
     console.error('Failed to set tournament auth cookie:', error);
   }
 
-  return { success: true };
+  return { success: true, authToken: token };
 }
 
 export async function revokeTournamentAccessAction(tournamentId: string): Promise<{ success: boolean }> {

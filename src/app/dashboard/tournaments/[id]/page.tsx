@@ -22,7 +22,7 @@ import {
   Globe,
   Lock
 } from '@/components/icons';
-import { TournamentPasswordTile } from '@/components/TournamentPasswordTile';
+import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 
 interface TournamentDetailPageProps {
   params: {
@@ -210,19 +210,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   </div>
                 </div>
 
-                {/* Password Row (if set) */}
-                {tournament.password && (
-                  <div className="px-5 py-3 border-b border-border/40 bg-amber-500/[0.04]">
-                    <TournamentPasswordTile
-                      password={tournament.password}
-                      label={t('tournamentPassword')}
-                      copyLabel={t('copyPassword')}
-                      copiedLabel={t('passwordCopied')}
-                      className="border-0 bg-transparent p-0 min-h-0"
-                    />
-                  </div>
-                )}
-
                 {/* Tournament Phases */}
                 <div className="divide-y divide-border/40">
                   <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -384,11 +371,15 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               />
             </div>
 
-            {/* Right Column: Live QR Code & Poster Generator (5 cols) */}
-            <div className="lg:col-span-5 sticky top-24">
+            {/* Right Column: Live QR Code & Poster Generator + Tournament Password Info Box (5 cols) */}
+            <div className="lg:col-span-5 sticky top-24 flex flex-col gap-6">
               <TournamentQRCodeCard
                 slug={tournament.public_slug}
                 tournamentName={tournament.name}
+              />
+              <TournamentPasswordInfoBox
+                tournamentId={tournament.id}
+                initialPassword={tournament.password ?? ''}
               />
             </div>
           </div>

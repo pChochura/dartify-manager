@@ -52,6 +52,8 @@ export function BoardPanelClient({
 
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
+    tournamentPassword: tournament.password,
+    isOrganizer,
     matchId: currentMatch?.id,
     matchStatus: currentMatch?.status,
     isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,

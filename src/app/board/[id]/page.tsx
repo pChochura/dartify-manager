@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { loadBoardStationView } from '@/infrastructure/supabase/read-models/match-views';
 import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
 
 interface BoardPageProps {
   params: {
@@ -55,8 +56,10 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
   // Verify tournament session from HTTP-only cookie
+  const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
   const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
-  const isInitiallyAuthorized = !tournament.password || isOrganizer || Boolean(tournAuthCookie);
+  const isInitiallyAuthorized =
+    !tournament.password || isOrganizer || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
 
   // Sanitize board object so secret pin and session token are never exposed in client props
   const sanitizedBoard = {

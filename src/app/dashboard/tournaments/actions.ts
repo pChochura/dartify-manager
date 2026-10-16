@@ -2,6 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { tournamentAuthCookie } from '@/app/match/actions';
+import { createTournamentAuthToken, isValidTournamentPassword } from '@/domain/tournament/password';
 import {
   addPlayer,
   bulkAddPlayers,
@@ -452,4 +455,56 @@ export async function callMatchToBoardAction(
 
   revalidateTournament(tournamentId);
   return { success: true };
+}
+
+export async function updateTournamentPasswordAction(
+  tournamentId: string,
+  newPassword: string
+): Promise<{ success: boolean; newPassword?: string; error?: string }> {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { success: false, error: 'Organizer authentication required.' };
+
+  const trimmed = newPassword.trim();
+  if (!isValidTournamentPassword(trimmed)) {
+    return { success: false, error: 'Password must be between 2 and 64 characters.' };
+  }
+
+  // Ensure user is the organizer of the tournament
+  const { data: tournament, error: fetchErr } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (fetchErr || !tournament || tournament.organizer_id !== user.id) {
+    return { success: false, error: 'Unauthorized to modify tournament password.' };
+  }
+
+  const normalized = trimmed.toUpperCase();
+  const { error: updateErr } = await supabase
+    .from('tournaments')
+    .update({ password: normalized })
+    .eq('id', tournamentId);
+
+  if (updateErr) {
+    return { success: false, error: updateErr.message };
+  }
+
+  try {
+    const token = createTournamentAuthToken(tournamentId, normalized);
+    cookies().set(tournamentAuthCookie(tournamentId), token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  } catch (err) {
+    console.error('Failed to set organizer tournament auth cookie:', err);
+  }
+
+  revalidateTournament(tournamentId, false);
+  revalidatePath(`/tv/${tournamentId}`);
+  revalidatePath(`/board/[id]`, 'page');
+  revalidatePath(`/match/[id]`, 'page');
+  return { success: true, newPassword: normalized };
 }

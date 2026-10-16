@@ -11,7 +11,6 @@ import {
   Clock, 
   Smartphone, 
   QrCode, 
-  KeyRound, 
   RotateCcw, 
   Play, 
   Zap,
@@ -21,6 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
+import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { MatchQueueStrip } from './MatchQueueStrip';
 import {
   previewNextQueue,
@@ -228,6 +228,12 @@ export function BoardMonitor({
         </div>
       </div>
 
+      {/* Dedicated Tournament Password Info Box */}
+      <TournamentPasswordInfoBox
+        tournamentId={tournamentId}
+        initialPassword={tournamentPassword ?? ''}
+      />
+
       {/* Dedicated Dispatch Options & Controls Row */}
       <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3.5 backdrop-blur-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
@@ -397,28 +403,42 @@ export function BoardMonitor({
                     </span>
                   </div>
 
-                  {isCalling ? (
-                    callingStatus?.isOverdue ? (
-                      <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                        {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
+                  <div className="flex items-center gap-2 shrink-0">
+                    {isCalling ? (
+                      callingStatus?.isOverdue ? (
+                        <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                          {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
+                        </span>
+                      ) : (
+                        <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                          {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
+                        </span>
+                      )
+                    ) : !isActive ? (
+                      <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40 shrink-0">
+                        {tMonitor('idle')}
                       </span>
                     ) : (
-                      <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                        {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
+                      <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5 shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        {t('boardStatus.active')}
                       </span>
-                    )
-                  ) : !isActive ? (
-                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40 shrink-0">
-                      {tMonitor('idle')}
-                    </span>
-                  ) : (
-                    <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      {t('boardStatus.active')}
-                    </span>
-                  )}
+                    )}
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setQrModalBoard(board)}
+                      className="h-6 px-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
+                      title={tMonitor('qrButtonTitle')}
+                    >
+                      <QrCode className="size-3.5 text-muted-foreground" />
+                      <span className="hidden sm:inline">{tMonitor('qrButton')}</span>
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Match Information / Active Players or Idle State */}
@@ -489,30 +509,6 @@ export function BoardMonitor({
                   </div>
                 )}
               </div>
-
-              {/* Station Password & QR Code Strip */}
-              <div className="flex flex-col">
-                <div className="px-4 py-2 sm:px-5 border-t border-border/40 bg-muted/5 flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 font-mono">
-                    <KeyRound className="size-3.5 text-muted-foreground" />
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{tMonitor('passwordLabel')}</span>
-                    <span className="font-black text-foreground tracking-wider font-mono text-xs">
-                      {tournamentPassword || board.pin || '----'}
-                    </span>
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setQrModalBoard(board)}
-                    className="h-6 px-2 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
-                    title={tMonitor('qrButtonTitle')}
-                  >
-                    <QrCode className="size-3.5 text-muted-foreground" />
-                    <span>{tMonitor('qrButton')}</span>
-                  </Button>
-                </div>
 
                 {isActive && currentMatch ? (
                   <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
@@ -587,7 +583,6 @@ export function BoardMonitor({
                   </div>
                 ) : null}
               </div>
-            </div>
           );
         })}
       </div>
@@ -611,13 +606,6 @@ export function BoardMonitor({
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
         tournamentPassword={tournamentPassword}
-        onPinUpdated={(bId, newPin, newPinVersion) => {
-          updateBoard(bId, (b) => ({
-            ...b,
-            pin: newPin,
-            pin_version: newPinVersion ?? ((b.pin_version || 1) + 1),
-          }));
-        }}
       />
     </div>
   );

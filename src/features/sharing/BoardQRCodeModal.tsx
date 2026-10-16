@@ -29,7 +29,6 @@ interface BoardQRCodeModalProps {
   tournamentPassword?: string | null;
   isOpen: boolean;
   onClose: () => void;
-  onPinUpdated?: (boardId: string, newPin: string, newPinVersion?: number) => void;
 }
 
 export function BoardQRCodeModal({
@@ -205,12 +204,12 @@ export function BoardQRCodeModal({
                 {copiedPassword ? (
                   <>
                     <Check className="size-3.5 text-emerald-400" />
-                    <span>{t('pinCopied')}</span>
+                    <span>{t('passwordCopied')}</span>
                   </>
                 ) : (
                   <>
                     <Copy className="size-3.5" />
-                    <span>{t('copyPin')}</span>
+                    <span>{t('copyPassword')}</span>
                   </>
                 )}
               </Button>

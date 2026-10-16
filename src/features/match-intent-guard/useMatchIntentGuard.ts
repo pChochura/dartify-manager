@@ -10,9 +10,13 @@ import {
   rememberMatchConfirmedInSession,
 } from '@/lib/browser/tournament-auth-storage';
 import { isIntentConfirmationRequired } from '@/domain/match/intent-guard';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { subscribeToTournamentPassword } from '@/lib/supabase/realtime';
 
 interface UseMatchIntentGuardOptions {
   tournamentId: string;
+  tournamentPassword?: string | null;
+  isOrganizer?: boolean;
   matchId?: string | null;
   matchStatus?: string | null;
   isInitiallyAuthorized?: boolean;
@@ -22,16 +26,50 @@ interface UseMatchIntentGuardOptions {
 
 export function useMatchIntentGuard({
   tournamentId,
+  tournamentPassword,
+  isOrganizer = false,
   matchId,
   matchStatus,
   isInitiallyAuthorized = false,
   hasTournamentPassword = false,
   onStartMatch,
 }: UseMatchIntentGuardOptions) {
+  const [currentPassword, setCurrentPassword] = useState<string | null>(tournamentPassword ?? null);
+
+  useEffect(() => {
+    if (tournamentPassword !== undefined) {
+      setCurrentPassword(tournamentPassword);
+    }
+  }, [tournamentPassword]);
+
+  const hasPassword = Boolean(currentPassword);
+  const expectedToken = createTournamentAuthToken(tournamentId, currentPassword);
+
   const [isAuthorized, setIsAuthorized] = useState(() => {
-    if (isInitiallyAuthorized || !hasTournamentPassword) return true;
-    return isTournamentDeviceAuthorized(tournamentId);
+    if (isOrganizer) return true;
+    if (!hasPassword && !hasTournamentPassword) return true;
+    if (isInitiallyAuthorized) return true;
+    return isTournamentDeviceAuthorized(tournamentId, expectedToken);
   });
+
+  // Listen for real-time tournament password updates to immediately revoke connected devices
+  useEffect(() => {
+    return subscribeToTournamentPassword(tournamentId, (newPassword) => {
+      setCurrentPassword(newPassword);
+      if (!newPassword) {
+        setIsAuthorized(true);
+        return;
+      }
+      if (isOrganizer) {
+        return;
+      }
+      const newExpectedToken = createTournamentAuthToken(tournamentId, newPassword);
+      const isDeviceValid = isTournamentDeviceAuthorized(tournamentId, newExpectedToken);
+      if (!isDeviceValid) {
+        setIsAuthorized(false);
+      }
+    });
+  }, [tournamentId, isOrganizer]);
 
   const [isMatchConfirmed, setIsMatchConfirmed] = useState<boolean>(() => {
     if (!matchId) return false;

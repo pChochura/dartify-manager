@@ -38,7 +38,7 @@ export function TournamentPasswordScreen({
       try {
         const res = await verifyTournamentAccessAction(tournament.id, password.trim());
         if (res.success) {
-          rememberTournamentDevice(tournament.id);
+          rememberTournamentDevice(tournament.id, res.authToken);
           onAuthorized();
         } else {
           setError(res.error || t('invalidTournamentPassword'));

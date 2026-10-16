@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { generateTournamentPassword, isValidTournamentPassword } from './password';
+import {
+  createTournamentAuthToken,
+  generateTournamentPassword,
+  isValidTournamentPassword,
+} from './password';
 import { verifyTournamentPassword } from './join';
 
 describe('tournament password domain logic', () => {
@@ -36,5 +40,25 @@ describe('tournament password domain logic', () => {
     // Tournament with no password configured allows access
     expect(verifyTournamentPassword(null, 'anything')).toMatchObject({ ok: true });
     expect(verifyTournamentPassword('', 'anything')).toMatchObject({ ok: true });
+  });
+
+  it('creates deterministic, case-insensitive auth tokens that invalidate on password change', () => {
+    const tournamentId = 'tourn-123';
+    const token1 = createTournamentAuthToken(tournamentId, 'DART-1234');
+    const token2 = createTournamentAuthToken(tournamentId, 'dart-1234');
+    const token3 = createTournamentAuthToken(tournamentId, '  Dart-1234  ');
+
+    // Case and whitespace insensitivity
+    expect(token1).toBe(token2);
+    expect(token1).toBe(token3);
+
+    // Different password produces completely different token
+    const tokenUpdated = createTournamentAuthToken(tournamentId, 'DART-9999');
+    expect(tokenUpdated).not.toBe(token1);
+
+    // Empty or null password returns open token
+    expect(createTournamentAuthToken(tournamentId, null)).toBe(`dartify_open_${tournamentId}`);
+    expect(createTournamentAuthToken(tournamentId, '')).toBe(`dartify_open_${tournamentId}`);
+    expect(createTournamentAuthToken(tournamentId, '   ')).toBe(`dartify_open_${tournamentId}`);
   });
 });

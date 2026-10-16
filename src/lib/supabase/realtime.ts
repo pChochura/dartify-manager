@@ -264,3 +264,31 @@ export function subscribeToBoardsAndMatches(tournamentId: string, handlers: Boar
     supabase.removeChannel(channel);
   };
 }
+
+/**
+ * Subscribes to updates on the tournament row to react immediately to password changes.
+ * Returns an unsubscribe callback.
+ */
+export function subscribeToTournamentPassword(
+  tournamentId: string,
+  onPasswordChange: (newPassword: string | null) => void
+): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(createUniqueChannelName(`tourn_pwd_${tournamentId}`))
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+      (payload) => {
+        const row = payload.new as TournamentRow;
+        if (row && 'password' in row) {
+          onPasswordChange(row.password ?? null);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

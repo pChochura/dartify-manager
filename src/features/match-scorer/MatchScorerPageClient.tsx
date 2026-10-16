@@ -25,6 +25,7 @@ interface MatchScorerPageClientProps {
   backHref?: string;
   returnHref?: string;
   isInitiallyAuthorized?: boolean;
+  isOrganizer?: boolean;
 }
 
 export function MatchScorerPageClient({
@@ -41,12 +42,15 @@ export function MatchScorerPageClient({
   backHref,
   returnHref,
   isInitiallyAuthorized = false,
+  isOrganizer = false,
 }: MatchScorerPageClientProps) {
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
+    tournamentPassword: tournament.password,
+    isOrganizer,
     matchId: initialMatch.id,
     matchStatus: initialMatch.status,
-    isInitiallyAuthorized,
+    isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,
     hasTournamentPassword: Boolean(tournament.password),
     onStartMatch: async () => {
       await startMatchAction(initialMatch.id);
