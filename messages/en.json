@@ -1084,10 +1084,6 @@
     "directConnectDesc": "Enter tournament slug or PIN to access matches and boards",
     "slugPlaceholder": "e.g. pub-championship-4",
     "connectBtn": "Connect",
-    "activeTournamentsTitle": "Active Tournaments in Play",
-    "activeTournamentsDesc": "Live events currently running matches on venue boards",
-    "viewTournamentBtn": "View Tournament",
-    "noActiveTournaments": "No active tournaments at the moment",
     "stationStatusCalling": "Calling match",
     "matchVs": "{p1} vs {p2}"
   },

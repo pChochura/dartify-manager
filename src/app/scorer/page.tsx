@@ -102,7 +102,6 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
         <ScorerHubClient
           refereeMatches={hubContext.refereeMatches}
           organizerTournament={hubContext.organizerTournament}
-          recentActiveTournaments={hubContext.recentActiveTournaments}
           isOrganizer={hubContext.isOrganizer}
         />
       </PageContainer>

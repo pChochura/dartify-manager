@@ -6,41 +6,30 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { TournamentCard } from '@/components/TournamentCard';
-import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import {
   ArrowRight,
-  Building2,
-  Layers,
   Search,
   Smartphone,
-  Swords,
   Target,
-  Users,
 } from '@/components/icons';
 import { validateBoardNumber } from '@/domain/board/station';
 import type {
   RefereeAssignedMatch,
   OrganizerActiveTournamentInfo,
 } from '@/infrastructure/supabase/read-models/scorer-views';
-import type { PublicHubTournament } from '@/infrastructure/supabase/read-models/listing-views';
 
 interface ScorerHubClientProps {
   refereeMatches: RefereeAssignedMatch[];
   organizerTournament: OrganizerActiveTournamentInfo | null;
-  recentActiveTournaments: PublicHubTournament[];
   isOrganizer: boolean;
 }
 
 export function ScorerHubClient({
   refereeMatches,
   organizerTournament,
-  recentActiveTournaments,
 }: ScorerHubClientProps) {
   const router = useRouter();
   const t = useTranslations('ScorerHub');
-  const tJoin = useTranslations('PlayerJoin');
-  const tTourn = useTranslations('Tournament');
 
   const [customBoard, setCustomBoard] = useState('');
   const [slugQuery, setSlugQuery] = useState('');
@@ -296,105 +285,6 @@ export function ScorerHubClient({
           </Button>
         </form>
       </section>
-
-      {/* 5. Mode C: Active Community Tournaments in Play */}
-      {recentActiveTournaments.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col">
-            <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-              <Swords className="size-4 text-primary" />
-              <span>{t('activeTournamentsTitle')}</span>
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t('activeTournamentsDesc')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {recentActiveTournaments.map((tourn) => {
-              const playerCount =
-                (tourn.players as unknown as { count: number }[])?.[0]?.count || 0;
-              const isOpen = tourn.status === 'open';
-              const bracketUrl = `/tournaments/${tourn.public_slug || tourn.id}`;
-              const joinUrl = `/join/${tourn.public_slug || tourn.id}`;
-
-              return (
-                <TournamentCard
-                  key={tourn.id}
-                  href={bracketUrl}
-                  title={tourn.name}
-                  status={
-                    <StatusBadge
-                      tone={getTournamentStatusTone(tourn.status)}
-                      live={tourn.status === 'in_progress'}
-                    >
-                      {isOpen
-                        ? tTourn('status.open')
-                        : tourn.status === 'in_progress'
-                        ? tTourn('status.in_progress')
-                        : tTourn('status.completed')}
-                    </StatusBadge>
-                  }
-                  identifier={`/${tourn.public_slug}`}
-                  metadata={
-                    <>
-                      {tourn.venue_name ? (
-                        <span className="inline-flex items-center gap-1.5 text-foreground/90 font-medium">
-                          <Building2 className="size-3.5 text-primary shrink-0" />
-                          <span className="truncate">{tourn.venue_name}</span>
-                        </span>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="size-3.5 shrink-0" />
-                        {tJoin('livePlayersCount', {
-                          count: playerCount,
-                          max: tourn.max_players,
-                        })}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="size-3.5 shrink-0" />
-                        {tJoin('boards', { count: tourn.boards_count })}
-                      </span>
-                      <span>{tJoin('formatDoubleOut', { mode: tourn.game_mode })}</span>
-                    </>
-                  }
-                  actions={
-                    <>
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {tTourn('firstToLegs', { count: tourn.legs_to_win })}
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        {isOpen ? (
-                          <Button
-                            asChild
-                            size="sm"
-                            className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm"
-                            data-prevent-card-click="true"
-                          >
-                            <Link
-                              href={joinUrl}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <span>{tJoin('joinBtn')}</span>
-                              <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                            </Link>
-                          </Button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover/card:text-primary transition-colors">
-                            <span>{tJoin('openBracketHint')}</span>
-                            <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover/card:translate-x-0.5 transition-transform" />
-                          </span>
-                        )}
-                      </div>
-                    </>
-                  }
-                />
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

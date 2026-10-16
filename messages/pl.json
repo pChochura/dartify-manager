@@ -1084,10 +1084,6 @@
     "directConnectDesc": "Wpisz kod turnieju lub slug, aby przejść do meczów i tarcz",
     "slugPlaceholder": "np. pub-championship-4",
     "connectBtn": "Połącz",
-    "activeTournamentsTitle": "Aktywne turnieje w grze",
-    "activeTournamentsDesc": "Trwające wydarzenia rozgrywające mecze na tarczach",
-    "viewTournamentBtn": "Zobacz turniej",
-    "noActiveTournaments": "Brak aktywnych turniejów w tym momencie",
     "stationStatusCalling": "Wywoływanie meczu",
     "matchVs": "{p1} vs {p2}"
   },
