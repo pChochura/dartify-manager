@@ -455,55 +455,30 @@ export function BoardMonitor({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {isCalling ? (
-                      callingStatus?.isOverdue ? (
-                        <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                          {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
-                        </span>
-                      )
-                    ) : !isActive ? (
-                      <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40 shrink-0">
-                        {tMonitor('idle')}
-                      </span>
-                    ) : (
-                      <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5 shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        {t('boardStatus.active')}
-                      </span>
-                    )}
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setQrModalBoard(board);
-                      }}
-                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
-                      title={tMonitor('qrButtonTitle')}
-                      aria-label={tMonitor('qrButtonTitle')}
-                    >
-                      <QrCode className="size-3.5" />
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setQrModalBoard(board);
+                    }}
+                    className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
+                    title={tMonitor('qrButtonTitle')}
+                    aria-label={tMonitor('qrButtonTitle')}
+                  >
+                    <QrCode className="size-3.5" />
+                  </Button>
                 </div>
 
-                {/* Match Information / Active Players or Idle State */}
+                {/* Second Row: Status & Match / Idle Information */}
                 {isActive && currentMatch ? (
                   <div className="flex flex-col">
-                    {/* Match Round Bar */}
-                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between text-[11px] font-semibold text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <Clock className="size-3.5 text-muted-foreground" />
-                        <span>
+                    {/* Match Info & Status Badge Bar */}
+                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Clock className="size-3.5 text-muted-foreground shrink-0" />
+                        <span className="truncate">
                           {currentMatch.group_number !== null
                             ? `Grupa ${currentMatch.group_number} • Mecz #${currentMatch.match_order}`
                             : tMonitor('roundMatch', {
@@ -511,7 +486,28 @@ export function BoardMonitor({
                                 order: currentMatch.match_order,
                               })}
                         </span>
-                      </span>
+                      </div>
+
+                      <div className="shrink-0">
+                        {isCalling ? (
+                          callingStatus?.isOverdue ? (
+                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
+                              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
+                              {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                              {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
+                            </span>
+                          )
+                        ) : (
+                          <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            {t('boardStatus.active')}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* Divided Players Rows */}
@@ -560,20 +556,32 @@ export function BoardMonitor({
                     </div>
                   </div>
                 ) : (
-                  <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
-                    <div className="size-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground/60 group-hover:text-primary group-hover:border-primary/40 group-hover:bg-primary/5 transition-colors">
-                      <Target className="size-5" />
+                  <div className="flex flex-col flex-1">
+                    {/* Idle Status Bar (Second Row) */}
+                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Target className="size-3.5 text-muted-foreground shrink-0" />
+                        <span className="truncate">{tMonitor('idleDesc')}</span>
+                      </div>
+                      <div className="shrink-0">
+                        <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40">
+                          {tMonitor('idle')}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                        {tMonitor('idle')}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
-                        {tMonitor('idleDesc')}
-                      </span>
-                      <span className="text-[10px] text-primary/80 font-medium mt-1">
-                        {tMonitor('clickToAssign')}
-                      </span>
+
+                    <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
+                      <div className="size-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground/60 group-hover:text-primary group-hover:border-primary/40 group-hover:bg-primary/5 transition-colors">
+                        <Target className="size-5" />
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {tMonitor('assignMatchBtn')}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
+                          {tMonitor('clickToAssign')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}

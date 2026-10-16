@@ -302,7 +302,11 @@ export function TournamentConfigurationFields({
             <div className={fieldClassName}>
               <Label htmlFor={`${idPrefix}-group-referees`} className={labelClassName}>
                 <Scale className="size-3.5 text-muted-foreground" />
-                <span>{t('groupRefereesLabel')}</span>
+                <span>
+                  {bracketType === 'groups' || bracketType === 'round_robin'
+                    ? t('groupRefereesLabel')
+                    : t('refereesLabel')}
+                </span>
               </Label>
               <select
                 id={`${idPrefix}-group-referees`}

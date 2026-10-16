@@ -31,7 +31,6 @@ import {
   Loader2, 
   Trash2,
   X,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   Sliders,
@@ -54,13 +53,6 @@ export function EditTournamentClient({
 }: EditTournamentClientProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
-
-  const allocatedMap = new Map<number, AllocatedBoardInfo>();
-  allocatedBoards.forEach((b) => allocatedMap.set(b.boardNumber, b));
-
-  const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
-  const totalBoards = Math.max(venueBoardsCount, maxAllocated, ...initialBoardNumbers, 1);
-  const freeBoardNumbers = Array.from({ length: totalBoards }, (_, i) => i + 1).filter((n) => !allocatedMap.has(n));
 
   const [name, setName] = useState(tournament.name);
   const [gameMode, setGameMode] = useState(tournament.game_mode);
@@ -91,13 +83,6 @@ export function EditTournamentClient({
   const [submitting, setSubmitting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const handleApplyPreset = (players: number, requestedBoards: number) => {
-    updateMaxPlayers(players);
-    const toSelect = freeBoardNumbers.slice(0, requestedBoards);
-    setSelectedBoardNumbers(toSelect);
-    setBoardsCount(toSelect.length);
-  };
 
   const updateMaxPlayers = (value: SetStateAction<number>) => {
     setMaxPlayers((current) => {
@@ -233,38 +218,6 @@ export function EditTournamentClient({
                 className="h-12 text-base rounded-2xl bg-background/50 border-border/60 focus-visible:border-primary"
                 autoFocus
               />
-            </div>
-
-            {/* Quick Venue Presets (Unboxed, clean row) */}
-            <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                <Sparkles className="size-3.5 text-primary" />
-                <span>{t('quickPresets')}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { p: 8, b: 2, label: t('presets.p8b2') },
-                  { p: 16, b: 2, label: t('presets.p16b2') },
-                  { p: 16, b: 4, label: t('presets.p16b4') },
-                  { p: 32, b: 4, label: t('presets.p32b4') },
-                ].map((preset) => {
-                  const isActive = maxPlayers === preset.p && boardsCount === preset.b;
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => handleApplyPreset(preset.p, preset.b)}
-                      className={`h-8 px-3 rounded-xl text-xs font-semibold border transition-all enabled:active:scale-[0.96] ${
-                        isActive
-                          ? 'bg-card text-foreground font-semibold shadow-xs border-border/50'
-                          : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
 

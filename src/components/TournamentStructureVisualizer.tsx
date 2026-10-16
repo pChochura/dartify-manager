@@ -227,7 +227,11 @@ export function TournamentStructureVisualizer({
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
                         <Scale className="size-3" />
-                        <span>{translate('visualizer.groupReferees', 'Group stage refereeing')}</span>
+                        <span>
+                          {stage.format === 'groups' || stage.format === 'round_robin'
+                            ? translate('visualizer.groupReferees', 'Group stage refereeing')
+                            : translate('visualizer.refereesEnabled', 'Refereeing enabled')}
+                        </span>
                       </span>
                     </>
                   )}

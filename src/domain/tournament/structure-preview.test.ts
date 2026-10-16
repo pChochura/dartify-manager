@@ -71,4 +71,27 @@ describe('calculateStructurePreview', () => {
 
     expect(preview.warnings.length).toBeGreaterThan(0);
   });
+
+  it('reflects referee configuration on elimination stages', () => {
+    const inheritedPhases = [createTournamentPhase('single_elimination', 8, 0)];
+    const previewInherited = calculateStructurePreview({
+      playerCount: 8,
+      boardsCount: 2,
+      phases: inheritedPhases,
+      tournamentHasGroupReferees: true,
+    });
+    expect(previewInherited.stages[0].hasGroupReferees).toBe(true);
+
+    const overriddenPhases = [{
+      ...createTournamentPhase('single_elimination', 8, 0),
+      hasGroupReferees: false,
+    }];
+    const previewOverridden = calculateStructurePreview({
+      playerCount: 8,
+      boardsCount: 2,
+      phases: overriddenPhases,
+      tournamentHasGroupReferees: true,
+    });
+    expect(previewOverridden.stages[0].hasGroupReferees).toBe(false);
+  });
 });

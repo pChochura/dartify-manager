@@ -242,23 +242,23 @@ export function TournamentPhasesEditor({
                       className={inputClassName}
                     />
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={`phase-${index}-referees`} className={labelClassName}>{t('phases.refereesLabel')}</Label>
-                    <select
-                      id={`phase-${index}-referees`}
-                      className={selectClassName}
-                      value={phase.hasGroupReferees === null || phase.hasGroupReferees === undefined ? '' : phase.hasGroupReferees ? 'true' : 'false'}
-                      onChange={(event) => updatePhase(index, {
-                        hasGroupReferees: event.target.value === '' ? null : event.target.value === 'true'
-                      })}
-                    >
-                      <option value="">{t('phases.inheritReferee')}</option>
-                      <option value="true">{t('phases.refereesEnabled')}</option>
-                      <option value="false">{t('phases.refereesDisabled')}</option>
-                    </select>
-                  </div>
                 </>
               )}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={`phase-${index}-referees`} className={labelClassName}>{t('phases.refereesLabel')}</Label>
+                <select
+                  id={`phase-${index}-referees`}
+                  className={selectClassName}
+                  value={phase.hasGroupReferees === null || phase.hasGroupReferees === undefined ? '' : phase.hasGroupReferees ? 'true' : 'false'}
+                  onChange={(event) => updatePhase(index, {
+                    hasGroupReferees: event.target.value === '' ? null : event.target.value === 'true'
+                  })}
+                >
+                  <option value="">{t('phases.inheritReferee')}</option>
+                  <option value="true">{t('phases.refereesEnabled')}</option>
+                  <option value="false">{t('phases.refereesDisabled')}</option>
+                </select>
+              </div>
             </div>
           </div>
         ))}

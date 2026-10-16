@@ -224,7 +224,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         format,
         gameMode,
         legsToWin,
-        hasGroupReferees: false, // Referees are only self-scheduled in group phases
+        hasGroupReferees,
         incomingPlayers: currentIncomingPlayers,
         advancingPlayers: 1,
         totalMatches: phaseMatches,
