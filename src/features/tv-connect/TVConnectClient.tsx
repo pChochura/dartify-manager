@@ -137,9 +137,7 @@ export function TVConnectClient({
       {/* Top Standby Bar */}
       <div className="flex items-center justify-between gap-4 pb-2 border-b border-border/40 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <Tv className="size-5" />
-          </div>
+          <Tv className="size-6 text-primary shrink-0" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="font-bold text-base text-foreground tracking-tight">
@@ -161,7 +159,7 @@ export function TVConnectClient({
           variant="outline"
           size="sm"
           onClick={toggleFullscreen}
-          className="h-9 px-3.5 rounded-xl border-border/60 hover:bg-muted/30 font-semibold gap-2 shadow-xs text-xs"
+          className="h-9 px-3.5 rounded-xl border-border/60 hover:bg-muted/30 font-semibold gap-2 text-xs"
         >
           {isFullscreen ? <Minimize className="size-3.5" /> : <Maximize className="size-3.5" />}
           <span>{isFullscreen ? t('exitFullscreen') : t('fullscreen')}</span>
@@ -179,13 +177,11 @@ export function TVConnectClient({
       )}
 
       {/* Main 2-Column TV Connect Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch flex-1">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start flex-1">
         {/* Method 1: Scan to Cast from Phone */}
-        <div className="rounded-3xl border border-border/50 bg-card/40 backdrop-blur-md p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-6 shadow-xl relative overflow-hidden group">
+        <div className="rounded-3xl border border-border/50 bg-card/40 backdrop-blur-md p-6 sm:p-8 flex flex-col items-center justify-between text-center gap-6 relative overflow-hidden group">
           <div className="flex flex-col items-center gap-2">
-            <div className="size-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-1">
-              <Smartphone className="size-5" />
-            </div>
+            <Smartphone className="size-6 text-primary mb-1" />
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
               {t('connect.scanTitle')}
             </h2>
@@ -195,7 +191,7 @@ export function TVConnectClient({
           </div>
 
           {/* High-Contrast QR Code */}
-          <div className="p-4 bg-white rounded-2xl shadow-md border border-white/20 transition-transform duration-300 group-hover:scale-[1.02]">
+          <div className="p-4 bg-white rounded-2xl border border-white/20 transition-transform duration-300 group-hover:scale-[1.02]">
             {pairingCode ? (
               <QRCodeSVG value={pairUrl} size={180} level="M" />
             ) : (
@@ -208,7 +204,7 @@ export function TVConnectClient({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t('connect.pairingCodeLabel')}
             </span>
-            <div className="px-5 py-2 rounded-2xl bg-muted/30 border border-border/40 font-mono text-3xl sm:text-4xl font-extrabold tracking-widest text-primary shadow-inner">
+            <div className="px-5 py-2 rounded-2xl bg-muted/30 border border-border/40 font-mono text-3xl sm:text-4xl font-extrabold tracking-widest text-primary">
               {pairingCode || '••••'}
             </div>
 
@@ -223,13 +219,11 @@ export function TVConnectClient({
         </div>
 
         {/* Method 2: Direct Entry or Quick Launch from Account */}
-        <div className="rounded-3xl border border-border/50 bg-card/40 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-xl">
+        <div className="rounded-3xl border border-border/50 bg-card/40 backdrop-blur-md p-6 sm:p-8 flex flex-col justify-start gap-4">
           {/* Direct Input */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <div className="size-10 rounded-2xl bg-muted/40 border border-border/50 flex items-center justify-center text-foreground">
-                <Search className="size-5 text-muted-foreground" />
-              </div>
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2.5">
+              <Search className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col">
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground">
                   {t('connect.directTitle')}
@@ -240,7 +234,7 @@ export function TVConnectClient({
               </div>
             </div>
 
-            <form onSubmit={handleLaunch} className="flex flex-col sm:flex-row gap-2.5 mt-2">
+            <form onSubmit={handleLaunch} className="flex flex-col sm:flex-row gap-2 mt-1">
               <div className="relative flex-1">
                 <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                 <Input
@@ -254,7 +248,7 @@ export function TVConnectClient({
               <Button
                 type="submit"
                 disabled={!slugInput.trim()}
-                className="h-11 sm:h-12 px-5 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs shrink-0 gap-1.5 enabled:active:scale-[0.97]"
+                className="h-11 sm:h-12 px-5 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 gap-1.5 enabled:active:scale-[0.97]"
               >
                 <span>{t('connect.launchButton')}</span>
                 <ArrowRight className="size-4" />
@@ -262,9 +256,9 @@ export function TVConnectClient({
             </form>
           </div>
 
-          {/* Active Organizer Tournaments (if logged in on this device) */}
+          {/* Active Organizer Tournaments - directly below search */}
           {isOrganizerLoggedIn && organizerTournaments.length > 0 ? (
-            <div className="border-t border-border/40 pt-5 flex flex-col gap-3">
+            <div className="border-t border-border/40 pt-4 flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Trophy className="size-4 text-primary" />
@@ -277,7 +271,7 @@ export function TVConnectClient({
                 </span>
               </div>
 
-              <div className="flex flex-col gap-2 max-h-56 overflow-y-auto stylized-scrollbar pr-1">
+              <div className="flex flex-col gap-2 max-h-72 overflow-y-auto stylized-scrollbar pr-1">
                 {organizerTournaments.map((tourn) => {
                   const target = tourn.public_slug || tourn.id;
                   return (
@@ -306,7 +300,7 @@ export function TVConnectClient({
                         type="button"
                         size="sm"
                         onClick={() => router.push(`/tv/${encodeURIComponent(target)}`)}
-                        className="h-8 px-3 rounded-lg font-bold gap-1 text-xs shrink-0 shadow-xs enabled:active:scale-[0.96]"
+                        className="h-8 px-3 rounded-lg font-bold gap-1 text-xs shrink-0 enabled:active:scale-[0.96]"
                       >
                         <Tv className="size-3.5" />
                         <span>{t('connect.launchOnThisScreen')}</span>
@@ -317,7 +311,7 @@ export function TVConnectClient({
               </div>
             </div>
           ) : (
-            <div className="border-t border-border/40 pt-5 flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="border-t border-border/40 pt-4 flex items-center gap-2.5 text-xs text-muted-foreground">
               <Sparkles className="size-4 text-primary shrink-0" />
               <span>{t('connect.organizerTip')}</span>
             </div>

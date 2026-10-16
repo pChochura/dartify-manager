@@ -63,7 +63,7 @@ export function TVPairClient({
 
   if (successSlug) {
     return (
-      <div className="max-w-md mx-auto w-full p-6 sm:p-8 rounded-3xl border border-border/50 bg-card/60 backdrop-blur-md shadow-2xl flex flex-col items-center text-center gap-6 my-auto">
+      <div className="max-w-md mx-auto w-full p-6 sm:p-8 rounded-3xl border border-border/50 bg-card/60 backdrop-blur-md flex flex-col items-center text-center gap-6 my-auto">
         <div className="size-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
           <CheckCircle2 className="size-8" />
         </div>
@@ -78,7 +78,7 @@ export function TVPairClient({
         </div>
 
         <div className="w-full flex flex-col gap-2.5 pt-2">
-          <Button asChild className="w-full h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 shadow-xs">
+          <Button asChild className="w-full h-11 rounded-xl font-bold bg-primary hover:bg-primary/90">
             <Link href="/dashboard">
               <span>{t('pair.openDashboard')}</span>
               <ArrowRight className="size-4 ml-2" />
@@ -103,11 +103,9 @@ export function TVPairClient({
   return (
     <div className="max-w-lg mx-auto w-full flex flex-col gap-6 py-4">
       {/* Screen Target Badge */}
-      <div className="p-4 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-md flex items-center justify-between gap-3 shadow-md">
+      <div className="p-4 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-md flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-            <Tv className="size-5" />
-          </div>
+          <Tv className="size-6 text-primary shrink-0" />
           <div className="flex flex-col">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {t('connect.pairingCodeLabel')}
@@ -151,7 +149,7 @@ export function TVPairClient({
               return (
                 <div
                   key={tourn.id}
-                  className="p-4 rounded-2xl border border-border/40 bg-card/40 hover:bg-card/70 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 shadow-xs"
+                  className="p-4 rounded-2xl border border-border/40 bg-card/40 hover:bg-card/70 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
                 >
                   <div className="flex flex-col min-w-0">
                     <span className="font-bold text-base text-foreground truncate">
@@ -174,7 +172,7 @@ export function TVPairClient({
                     type="button"
                     disabled={!!broadcastingSlug}
                     onClick={() => handleCast(target)}
-                    className="h-10 px-4 rounded-xl font-bold bg-primary text-primary-foreground shadow-xs gap-2 shrink-0 enabled:active:scale-[0.97]"
+                    className="h-10 px-4 rounded-xl font-bold bg-primary text-primary-foreground gap-2 shrink-0 enabled:active:scale-[0.97]"
                   >
                     {isBroadcastingThis ? (
                       <>
@@ -218,7 +216,7 @@ export function TVPairClient({
           <Button
             type="submit"
             disabled={!manualSlug.trim() || !!broadcastingSlug}
-            className="h-10 px-4 rounded-xl font-bold bg-primary text-primary-foreground shrink-0 shadow-xs enabled:active:scale-[0.97]"
+            className="h-10 px-4 rounded-xl font-bold bg-primary text-primary-foreground shrink-0 enabled:active:scale-[0.97]"
           >
             {broadcastingSlug === manualSlug.trim() ? (
               <Radio className="size-4 animate-spin" />
