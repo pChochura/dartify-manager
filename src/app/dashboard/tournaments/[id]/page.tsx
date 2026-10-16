@@ -164,8 +164,8 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 </div>
 
                 {/* Primary Parameters: Unified Divided Strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 border-b border-border/40">
-                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border/40">
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20 border-r border-b sm:border-b-0 border-border/40">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
                       <Target className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('gameModeLabel')}</span>
@@ -175,7 +175,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     </span>
                   </div>
 
-                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20 border-b sm:border-b-0 sm:border-r border-border/40">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
                       <Layers className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('bracketTypeLabel')}</span>
@@ -185,7 +185,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     </span>
                   </div>
 
-                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20">
+                  <div className="p-4 flex flex-col gap-1 transition-colors hover:bg-card/20 border-r sm:border-r border-border/40">
                     <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1.5 min-w-0">
                       <Flame className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="truncate">{t('matchLength')}</span>
