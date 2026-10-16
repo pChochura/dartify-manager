@@ -1,18 +1,46 @@
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
 
-export type TournamentWithPlayerCount = TournamentRow & { players: { count: number }[] };
+export type TournamentWithPlayerCount = TournamentRow & {
+  players: { count: number }[];
+  venue_name?: string | null;
+};
+export type PublicHubTournament = TournamentWithPlayerCount;
 export type ActiveTournament = TournamentRow & { boards: BoardRow[]; matches: MatchRow[] };
 
-export async function listJoinableTournaments(db: Db, limit = 16): Promise<TournamentWithPlayerCount[]> {
-  const { data } = await db
+export async function listJoinableTournaments(db: Db, limit = 50): Promise<PublicHubTournament[]> {
+  const { data: tournaments } = await db
     .from('tournaments')
     .select('*, players(count)')
     .eq('is_private', false)
-    .in('status', ['open', 'in_progress'])
+    .in('status', ['open', 'in_progress', 'completed'])
     .order('created_at', { ascending: false })
     .limit(limit);
-  return (data ?? []) as TournamentWithPlayerCount[];
+
+  if (!tournaments || tournaments.length === 0) {
+    return [];
+  }
+
+  const organizerIds = Array.from(
+    new Set(tournaments.map((t) => t.organizer_id).filter(Boolean))
+  );
+
+  const { data: profiles } = organizerIds.length > 0
+    ? await db
+        .from('profiles')
+        .select('id, club, full_name, nickname')
+        .in('id', organizerIds)
+    : { data: [] };
+
+  const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+  return tournaments.map((t) => ({
+    ...t,
+    venue_name:
+      profileMap.get(t.organizer_id)?.club ||
+      profileMap.get(t.organizer_id)?.full_name ||
+      null,
+  })) as PublicHubTournament[];
 }
 
 export async function listRecentTournaments(db: Db, limit = 24): Promise<TournamentWithPlayerCount[]> {

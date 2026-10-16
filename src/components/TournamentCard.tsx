@@ -1,5 +1,8 @@
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+'use client';
+
+import { useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
 export function TournamentCard({
   title,
@@ -11,6 +14,8 @@ export function TournamentCard({
   actions,
   className,
   contentClassName,
+  href,
+  onClick,
 }: {
   title: ReactNode;
   status?: ReactNode;
@@ -21,11 +26,51 @@ export function TournamentCard({
   actions?: ReactNode;
   className?: string;
   contentClassName?: string;
+  href?: string;
+  onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
 }) {
+  const router = useRouter();
+  const isClickable = Boolean(href || onClick);
+
+  const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select, textarea, [data-prevent-card-click="true"]')) {
+      return;
+    }
+
+    if (onClick) {
+      onClick(e);
+    } else if (href) {
+      router.push(href);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if ((e.key === 'Enter' || e.key === ' ') && isClickable) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a, input, select, textarea, [data-prevent-card-click="true"]')) {
+        return;
+      }
+      e.preventDefault();
+      if (onClick) {
+        onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
+      } else if (href) {
+        router.push(href);
+      }
+    }
+  };
+
   return (
     <div
+      onClick={isClickable ? handleCardClick : undefined}
+      onKeyDown={isClickable ? handleKeyDown : undefined}
+      role={isClickable ? 'link' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border border-border/60 bg-card shadow-xs transition-all duration-150 hover:border-border/80 dark:border-border/40 dark:bg-card/10 dark:hover:border-border/70 dark:hover:bg-card/20 select-none overflow-hidden",
+        "flex min-w-0 flex-col rounded-xl border border-border/60 bg-card shadow-xs transition-all duration-150 overflow-hidden",
+        isClickable
+          ? "cursor-pointer hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md dark:hover:bg-card/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 select-none group/card"
+          : "select-none hover:border-border/80 dark:border-border/40 dark:bg-card/10 dark:hover:border-border/70 dark:hover:bg-card/20",
         className
       )}
     >
