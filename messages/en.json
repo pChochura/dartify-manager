@@ -936,6 +936,9 @@
     "castToTv": "Cast Scoreboard to TV",
     "castingActive": "Casting to {device}",
     "castReceiverBadge": "TV Broadcast",
+    "tvMenu": "TV Scoreboard Menu",
+    "viewMode": "View Mode",
+    "displayControls": "Display Controls",
     "castDialog": {
       "title": "Cast to TV & Display",
       "connectedTo": "Connected to {device}",
@@ -1078,7 +1081,9 @@
     "maxes": "180s",
     "bestLeg": "Best Leg",
     "bestLegDarts": "{count} darts",
-    "noCheckoutsYet": "None"
+    "noCheckoutsYet": "None",
+    "menu": "Match Scorer Menu",
+    "tvLink": "TV Scoreboard"
   },
   "PlayerDashboard": {
     "title": "Player Dashboard",

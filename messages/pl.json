@@ -936,6 +936,9 @@
     "castToTv": "Przesyłaj wyniki na TV",
     "castingActive": "Przesyłanie na {device}",
     "castReceiverBadge": "Transmisja TV",
+    "tvMenu": "Menu tablicy TV",
+    "viewMode": "Tryb widoku",
+    "displayControls": "Sterowanie tablicą",
     "castDialog": {
       "title": "Przesyłanie na TV i Ekrany",
       "connectedTo": "Połączono z {device}",
@@ -1078,7 +1081,9 @@
     "maxes": "180-tki",
     "bestLeg": "Najlepszy leg",
     "bestLegDarts": "{count} lotek",
-    "noCheckoutsYet": "Brak"
+    "noCheckoutsYet": "Brak",
+    "menu": "Menu protokołu meczu",
+    "tvLink": "Tablica TV"
   },
   "PlayerDashboard": {
     "title": "Panel Gracza",

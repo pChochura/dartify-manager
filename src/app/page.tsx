@@ -130,13 +130,13 @@ export default async function Home() {
       <AppHeader user={user} showPlayerNav={false}>
         {user ? (
           <div className="flex items-center gap-2">
-            <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl px-3 text-xs font-semibold">
+            <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl px-3 text-xs font-semibold hidden md:inline-flex">
               <Link href="/player">{tNav("playerDashboard")}</Link>
             </Button>
             <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
               <Link href="/dashboard">{tNav("dashboard")}</Link>
             </Button>
-            <form action={signOutAction} className="inline-flex">
+            <form action={signOutAction} className="hidden sm:inline-flex">
               <TooltipGuide content={tNav("signOut")}>
                 <Button
                   type="submit"

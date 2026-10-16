@@ -32,6 +32,8 @@ import {
   X,
   BarChart2,
   Play,
+  Menu,
+  Tv,
 } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -70,6 +72,22 @@ export function MatchScorerClient({
   const t = useTranslations('MatchScorer');
   const tGroup = useTranslations('GroupStage');
   const [showGroupStandings, setShowGroupStandings] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  // Close mobile menu on Escape and lock body scroll
+  React.useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [mobileMenuOpen]);
 
   const fallbackHref = React.useMemo(() => {
     if (backHref) return backHref;
@@ -153,7 +171,7 @@ export function MatchScorerClient({
     isFinalizing,
     isMatchCompleted: match.status === 'completed',
     canUndo: throws.length > 0,
-    isModalOpen: Boolean(showGroupStandings || showStats || showHistory || matchWonData),
+    isModalOpen: Boolean(showGroupStandings || showStats || showHistory || matchWonData || mobileMenuOpen),
     hasLegWonData: Boolean(legWonData),
     onDigitPress: handleDigitPress,
     onBackspace: handleBackspace,
@@ -241,27 +259,80 @@ export function MatchScorerClient({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Group Standings Button with TooltipGuide */}
-          {match.group_number != null && playerInPlayState && (
-            <TooltipGuide content={tGroup('viewStandingsBtn')}>
+          {/* Mobile Controls (< md): Max 2 necessary quick options + Hamburger Menu */}
+          <div className="flex md:hidden items-center gap-1.5">
+            {/* Quick Option 1: Match Stats */}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setShowStats(true)}
+              aria-label={t('matchStats')}
+              className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+            >
+              <BarChart2 className="size-4" />
+            </Button>
+
+            {/* Quick Option 2: Group Standings (if group match) or Throw History */}
+            {match.group_number != null && playerInPlayState ? (
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
+                variant="outline"
+                size="icon"
                 onClick={() => setShowGroupStandings(true)}
                 aria-label={tGroup('viewStandingsBtn')}
-                className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5"
+                className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
               >
                 <Trophy className="size-4 text-primary" />
-                <span className="hidden sm:inline">
-                  {tGroup('groupTitle', { number: match.group_number })}
-                </span>
               </Button>
-            </TooltipGuide>
-          )}
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setShowHistory(true)}
+                aria-label={t('history')}
+                className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+              >
+                <History className="size-4" />
+              </Button>
+            )}
 
-          {/* Match Stats Button with TooltipGuide */}
-          <div>
+            {/* Mobile Menu Button (Hamburger) */}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setMobileMenuOpen(true)}
+              className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs text-foreground"
+              aria-label={t('menu') || 'Menu'}
+            >
+              <Menu className="size-4" />
+            </Button>
+          </div>
+
+          {/* Desktop Controls (>= md): Full inline options */}
+          <div className="hidden md:flex items-center gap-2">
+            {/* Group Standings Button with TooltipGuide */}
+            {match.group_number != null && playerInPlayState && (
+              <TooltipGuide content={tGroup('viewStandingsBtn')}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowGroupStandings(true)}
+                  aria-label={tGroup('viewStandingsBtn')}
+                  className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5"
+                >
+                  <Trophy className="size-4 text-primary" />
+                  <span className="hidden sm:inline">
+                    {tGroup('groupTitle', { number: match.group_number })}
+                  </span>
+                </Button>
+              </TooltipGuide>
+            )}
+
+            {/* Match Stats Button with TooltipGuide */}
             <TooltipGuide content={t('matchStats')}>
               <Button
                 type="button"
@@ -274,26 +345,170 @@ export function MatchScorerClient({
                 <BarChart2 className="size-4 sm:size-5" />
               </Button>
             </TooltipGuide>
+
+            {/* Throw History Button with TooltipGuide */}
+            <TooltipGuide content={t('history')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowHistory(true)}
+                aria-label={t('history')}
+                className="size-9 sm:size-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
+              >
+                <History className="size-4 sm:size-5" />
+              </Button>
+            </TooltipGuide>
+
+            <ThemeToggle />
+            <LanguageSwitcher />
           </div>
-
-          {/* Throw History Button with TooltipGuide */}
-          <TooltipGuide content={t('history')}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowHistory(true)}
-              aria-label={t('history')}
-              className="size-9 sm:size-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
-            >
-              <History className="size-4 sm:size-5" />
-            </Button>
-          </TooltipGuide>
-
-          <ThemeToggle />
-          <LanguageSwitcher />
         </div>
       </header>
+
+      {/* Mobile Scorer Menu Sheet */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          {/* Backdrop Blur */}
+          <div
+            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Sliding Dialog Sheet */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('menu') || 'Match Menu'}
+            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-bold text-foreground truncate">
+                  {board ? t('board', { number: board.board_number }) : t('title')}
+                </span>
+                <span className="text-xs font-mono text-muted-foreground">
+                  {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: legsToWin })})
+                </span>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                aria-label={t('close')}
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            {/* Referee info if present */}
+            {referee && (
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-card/40 border border-border/50">
+                <div className="flex items-center gap-2">
+                  <Scale className="size-4 text-primary" />
+                  <span className="text-xs font-semibold text-foreground">
+                    {t('referee', { name: referee.nickname })}
+                  </span>
+                </div>
+                <Link
+                  href={`/player/${referee.user_id || referee.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-primary hover:underline"
+                >
+                  Profil →
+                </Link>
+              </div>
+            )}
+
+            {/* Match Actions List */}
+            <div className="flex flex-col gap-2">
+              {/* Group Standings (if group match) */}
+              {match.group_number != null && playerInPlayState && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowGroupStandings(true);
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Trophy className="size-4 text-primary" />
+                    <span>{tGroup('groupTitle', { number: match.group_number })}</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-muted-foreground">
+                    {tGroup('viewStandingsBtn')}
+                  </span>
+                </button>
+              )}
+
+              {/* Match Stats */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowStats(true);
+                }}
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <BarChart2 className="size-4 text-primary" />
+                  <span>{t('matchStats')}</span>
+                </div>
+              </button>
+
+              {/* Throw History */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowHistory(true);
+                }}
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <History className="size-4 text-primary" />
+                  <span>{t('historyTitle')}</span>
+                </div>
+                <span className="text-[10px] font-mono text-muted-foreground font-bold">
+                  ({throws.length})
+                </span>
+              </button>
+
+              {/* Link to TV Scoreboard */}
+              <Link
+                href={`/tv/${tournament.public_slug || tournament.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Tv className="size-4" />
+                  <span>{t('tvLink')}</span>
+                </div>
+                <span className="text-[10px] text-muted-foreground">↗</span>
+              </Link>
+            </div>
+
+            {/* Settings & Language Footer */}
+            <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-3">
+              <span className="text-xs text-muted-foreground font-medium truncate max-w-[160px]">
+                {tournament.name}
+              </span>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <LanguageSwitcher />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CALLING STATUS TOP BANNER */}
       {match.status === 'calling' && (

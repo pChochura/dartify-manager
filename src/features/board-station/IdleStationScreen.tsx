@@ -1,6 +1,8 @@
 'use client';
 
-import { Clock, Lock, Target } from '@/components/icons';
+import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
+import { Clock, Lock, Menu, Target, X } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +26,25 @@ export function IdleStationScreen({
   currentMatch,
   onLock: handleLockStation,
 }: Props) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const tNav = useTranslations('Nav');
+  const tCommon = useTranslations('Common');
+
+  // Handle ESC key and scroll lock for mobile menu
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10">
       {/* Top Bar */}
@@ -45,7 +66,8 @@ export function IdleStationScreen({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Desktop Controls */}
+        <div className="hidden sm:flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
@@ -55,13 +77,121 @@ export function IdleStationScreen({
             title={t('lockPanel')}
           >
             <Lock className="size-3.5" />
-            <span className="hidden sm:inline">{t('lockPanel')}</span>
+            <span>{t('lockPanel')}</span>
           </Button>
 
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
+
+        {/* Mobile Controls (Max 2: Lock + Menu) */}
+        <div className="sm:hidden flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleLockStation}
+            className="rounded-xl h-9 w-9 border-border/70 text-muted-foreground hover:text-foreground shadow-xs"
+            title={t('lockPanel')}
+            aria-label={t('lockPanel')}
+          >
+            <Lock className="size-4" />
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setMobileMenuOpen(true)}
+            className="rounded-xl h-9 w-9 border-border/70 bg-card/30 hover:bg-card/70 shadow-xs"
+            aria-label={tNav('openMenu')}
+          >
+            <Menu className="size-4" />
+          </Button>
+        </div>
       </header>
+
+      {/* Mobile Menu Sheet */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 sm:hidden">
+          {/* Backdrop Blur */}
+          <div
+            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          {/* Sliding Dialog Sheet */}
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={tNav('navigation')}
+            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
+          >
+            {/* Header: Station & Close Button */}
+            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+              <div className="flex items-center gap-2.5">
+                <Badge
+                  variant="outline"
+                  className="font-mono text-xs font-black px-2.5 py-0.5 bg-primary/10 border-primary/25 text-primary"
+                >
+                  #{board.board_number}
+                </Badge>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs font-bold truncate text-foreground">
+                    {t('boardTitle', { number: board.board_number })}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground truncate max-w-[180px]">
+                    {tournament.name}
+                  </span>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileMenuOpen(false)}
+                className="h-9 w-9 rounded-xl border border-border/40 hover:bg-muted/40"
+                aria-label={tNav('closeMenu')}
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            {/* Quick Actions List */}
+            <div className="flex flex-col gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleLockStation();
+                }}
+                className="w-full h-11 justify-start gap-3 rounded-2xl border-border/50 text-foreground font-semibold text-xs"
+              >
+                <Lock className="size-4 text-muted-foreground" />
+                <span>{t('lockPanel')}</span>
+              </Button>
+            </div>
+
+            {/* Footer Utilities Divider */}
+            <div className="border-t border-border/40 pt-3 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {tCommon('theme')}
+                </span>
+                <ThemeToggle />
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {tCommon('language')}
+                </span>
+                <LanguageSwitcher />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Center Idle Waiting Translucent Card */}
       <div className="w-full max-w-md mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-6 sm:p-8 flex flex-col items-center text-center gap-5 my-auto">
