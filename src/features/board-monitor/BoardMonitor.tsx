@@ -16,10 +16,13 @@ import {
   Zap,
   AlertCircle,
   Loader2,
+  Plus,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
+import { AssignMatchToBoardModal } from './AssignMatchToBoardModal';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { MatchQueueStrip } from './MatchQueueStrip';
 import {
@@ -90,6 +93,8 @@ export function BoardMonitor({
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   // QR Code and PIN modal state
   const [qrModalBoard, setQrModalBoard] = useState<BoardRow | null>(null);
+  // Manual match assignment modal state
+  const [assignModalBoard, setAssignModalBoard] = useState<BoardRow | null>(null);
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
 
@@ -210,6 +215,20 @@ export function BoardMonitor({
       router.refresh();
     } finally {
       setCallingMatchId(null);
+    }
+  };
+
+  // Assign specific match directly to a specific board from the modal
+  const handleAssignMatchToBoard = async (matchId: string, boardId: string) => {
+    try {
+      const res = await callMatchToBoardAction(tournamentId, matchId, boardId);
+      if (res && !('error' in res)) {
+        updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
+        updateMatch(matchId, (m) => ({ ...m, board_id: boardId, status: 'calling' }));
+      }
+      router.refresh();
+    } catch (err) {
+      console.error('Failed to assign match to board:', err);
     }
   };
 
@@ -356,6 +375,30 @@ export function BoardMonitor({
         callingMatchId={callingMatchId}
       />
 
+      {/* Boards Section Header & Explanatory Label */}
+      <div className="flex flex-col gap-1.5 pt-1">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Target className="size-4 text-muted-foreground" />
+            <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
+              {tMonitor('boardsSectionTitle')}
+            </h3>
+          </div>
+          <Badge
+            variant="outline"
+            className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40"
+          >
+            {tMonitor('boardsSectionCount', {
+              active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
+              total: localBoards.length,
+            })}
+          </Badge>
+        </div>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {tMonitor('boardsSectionDesc')}
+        </p>
+      </div>
+
       {/* Grid of Board Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
         {localBoards.map((board) => {
@@ -373,37 +416,46 @@ export function BoardMonitor({
           return (
             <div
               key={board.id}
-              className={`rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] shadow-xs ${
+              onClick={() => {
+                if (!isActive) {
+                  setAssignModalBoard(board);
+                }
+              }}
+              className={cn(
+                'rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] shadow-xs',
                 isCalling
                   ? callingStatus?.isOverdue
                     ? 'border-red-500/60 bg-red-500/[0.08] shadow-red-500/5'
                     : 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5'
                   : isActive
                   ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-emerald-500/5'
-                  : 'border-border/40 bg-card/10'
-              }`}
+                  : 'border-border/40 bg-card/10 hover:border-border/70 hover:bg-card/20 transition-all cursor-pointer group'
+              )}
             >
               <div className="flex flex-col">
                 {/* Board Top Header */}
-                <div className="px-4 py-3 sm:px-5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className={`font-mono font-black text-xs px-2 py-0.5 rounded-md border ${
-                      isCalling
-                        ? callingStatus?.isOverdue
-                          ? 'bg-red-500/20 text-red-400 border-red-500/40'
-                          : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                        : isActive 
-                        ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
-                        : 'bg-muted/30 text-muted-foreground border-border/40'
-                    }`}>
+                <div className="px-4 py-3 sm:px-5 border-b border-border/40 bg-muted/5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div
+                      className={cn(
+                        'size-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 border',
+                        isCalling
+                          ? callingStatus?.isOverdue
+                            ? 'bg-red-500/20 text-red-400 border-red-500/40'
+                            : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
+                          : isActive
+                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                          : 'bg-card/60 text-foreground border-border/50 shadow-2xs'
+                      )}
+                    >
                       #{board.board_number}
-                    </span>
-                    <span className="font-bold text-sm tracking-tight text-foreground truncate">
+                    </div>
+                    <span className="font-bold text-xs sm:text-sm tracking-tight text-foreground truncate">
                       {tMonitor('board', { number: board.board_number })}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     {isCalling ? (
                       callingStatus?.isOverdue ? (
                         <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse shrink-0">
@@ -431,12 +483,15 @@ export function BoardMonitor({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => setQrModalBoard(board)}
-                      className="h-6 px-1.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground gap-1 rounded-md hover:bg-muted/30"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setQrModalBoard(board);
+                      }}
+                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
                       title={tMonitor('qrButtonTitle')}
+                      aria-label={tMonitor('qrButtonTitle')}
                     >
-                      <QrCode className="size-3.5 text-muted-foreground" />
-                      <span className="hidden sm:inline">{tMonitor('qrButton')}</span>
+                      <QrCode className="size-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -467,6 +522,7 @@ export function BoardMonitor({
                             href={`/player/${p1.user_id || p1.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
                             className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
                           >
                             {p1.nickname}
@@ -487,6 +543,7 @@ export function BoardMonitor({
                             href={`/player/${p2.user_id || p2.id}`}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
                             className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
                           >
                             {p2.nickname}
@@ -503,67 +560,57 @@ export function BoardMonitor({
                     </div>
                   </div>
                 ) : (
-                  <div className="py-10 text-center flex flex-col items-center justify-center gap-2 text-muted-foreground/60">
-                    <Target className="size-8 stroke-1" />
-                    <span className="text-xs font-medium">{tMonitor('idleDesc')}</span>
+                  <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
+                    <div className="size-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground/60 group-hover:text-primary group-hover:border-primary/40 group-hover:bg-primary/5 transition-colors">
+                      <Target className="size-5" />
+                    </div>
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                        {tMonitor('idle')}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
+                        {tMonitor('idleDesc')}
+                      </span>
+                      <span className="text-[10px] text-primary/80 font-medium mt-1">
+                        {tMonitor('clickToAssign')}
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
 
-                {isActive && currentMatch ? (
-                  <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
-                    {isCalling ? (
-                      <>
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={startingMatchId === currentMatch.id}
-                          onClick={() => handleStartMatch(currentMatch.id, board.id)}
-                          className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96] cursor-pointer"
-                        >
-                          {startingMatchId === currentMatch.id ? (
-                            <Loader2 className="size-4 animate-spin" />
-                          ) : (
-                            <Play className="size-4 fill-current" />
-                          )}
-                          <span>{tMonitor('startMatchBtn')}</span>
-                        </Button>
+              {/* Action Buttons Footer */}
+              {isActive && currentMatch ? (
+                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
+                  {isCalling ? (
+                    <>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={startingMatchId === currentMatch.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleStartMatch(currentMatch.id, board.id);
+                        }}
+                        className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96] cursor-pointer"
+                      >
+                        {startingMatchId === currentMatch.id ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                          <Play className="size-4 fill-current" />
+                        )}
+                        <span>{tMonitor('startMatchBtn')}</span>
+                      </Button>
 
-                        <div className="grid grid-cols-2 gap-2">
-                          <Button
-                            asChild
-                            size="sm"
-                            variant="outline"
-                            className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
-                          >
-                            <Link href={`/match/${currentMatch.id}`} target="_blank">
-                              <Smartphone className="size-3.5" />
-                              <span>{tMonitor('openScorer')}</span>
-                            </Link>
-                          </Button>
-
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={recallingBoardId === board.id}
-                            onClick={() => handleRecallMatch(currentMatch.id, board.id)}
-                            className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-amber-500/30 hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 enabled:active:scale-[0.96] cursor-pointer"
-                          >
-                            <RotateCcw className="size-3.5" />
-                            <span>{recallingBoardId === board.id ? tMonitor('recallingMatch') : tMonitor('recallMatch')}</span>
-                          </Button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
+                      <div className="grid grid-cols-2 gap-2">
                         <Button
                           asChild
                           size="sm"
-                          className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
+                          variant="outline"
+                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
                         >
-                          <Link href={`/board/${board.id}`} target="_blank">
-                            <Smartphone className="size-4" />
+                          <Link href={`/match/${currentMatch.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
+                            <Smartphone className="size-3.5" />
                             <span>{tMonitor('openScorer')}</span>
                           </Link>
                         </Button>
@@ -572,17 +619,65 @@ export function BoardMonitor({
                           type="button"
                           size="sm"
                           variant="outline"
-                          onClick={() => setSelectedMatch(currentMatch)}
-                          className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                          disabled={recallingBoardId === board.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRecallMatch(currentMatch.id, board.id);
+                          }}
+                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-amber-500/30 hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 enabled:active:scale-[0.96] cursor-pointer"
                         >
-                          <CheckCircle2 className="size-4" />
-                          <span>{tMonitor('settleMatch')}</span>
+                          <RotateCcw className="size-3.5" />
+                          <span>{recallingBoardId === board.id ? tMonitor('recallingMatch') : tMonitor('recallMatch')}</span>
                         </Button>
-                      </>
-                    )}
-                  </div>
-                ) : null}
-              </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        asChild
+                        size="sm"
+                        className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
+                      >
+                        <Link href={`/board/${board.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
+                          <Smartphone className="size-4" />
+                          <span>{tMonitor('openScorer')}</span>
+                        </Link>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMatch(currentMatch);
+                        }}
+                        className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96] cursor-pointer"
+                      >
+                        <CheckCircle2 className="size-4" />
+                        <span>{tMonitor('settleMatch')}</span>
+                      </Button>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAssignModalBoard(board);
+                    }}
+                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-border/50 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all cursor-pointer"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>{tMonitor('assignMatchBtn')}</span>
+                  </Button>
+                </div>
+              )}
+            </div>
           );
         })}
       </div>
@@ -606,6 +701,16 @@ export function BoardMonitor({
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
         tournamentPassword={tournamentPassword}
+      />
+
+      {/* Manual Match Assignment to Board Modal */}
+      <AssignMatchToBoardModal
+        board={assignModalBoard}
+        isOpen={Boolean(assignModalBoard)}
+        onClose={() => setAssignModalBoard(null)}
+        queue={queue}
+        playerMap={playerMap}
+        onAssignMatch={handleAssignMatchToBoard}
       />
     </div>
   );

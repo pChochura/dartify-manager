@@ -14,7 +14,6 @@ import {
   Copy,
   Check,
   Download,
-  KeyRound,
   ExternalLink,
   Target,
   Wifi,
@@ -41,7 +40,6 @@ export function BoardQRCodeModal({
   const t = useTranslations('Tournament.boardQrModal');
   const tCommon = useTranslations('Common');
   const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedPassword, setCopiedPassword] = useState(false);
   const activePassword = tournamentPassword || board?.pin || '----';
   const { effectiveOrigin, lanIp } = useShareOrigin();
   const qrRef = useRef<HTMLDivElement>(null);
@@ -59,16 +57,6 @@ export function BoardQRCodeModal({
       setTimeout(() => setCopiedLink(false), 2000);
     } catch (err) {
       console.error('Failed to copy link:', err);
-    }
-  };
-
-  const handleCopyPassword = async () => {
-    try {
-      await navigator.clipboard.writeText(activePassword);
-      setCopiedPassword(true);
-      setTimeout(() => setCopiedPassword(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy password:', err);
     }
   };
 
@@ -95,27 +83,23 @@ export function BoardQRCodeModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
+        aria-describedby={undefined}
         className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
       >
-        {/* Header matching overlay style */}
+        {/* Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
             <Target className="size-5 text-muted-foreground shrink-0" />
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
-                  {t('title', { number: board.board_number })}
-                </h3>
-                <Badge
-                  variant="outline"
-                  className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
-                >
-                  #{board.board_number}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground truncate mt-0.5">
-                {t('subtitle')}
-              </p>
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+                {t('title', { number: board.board_number })}
+              </h3>
+              <Badge
+                variant="outline"
+                className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
+              >
+                #{board.board_number}
+              </Badge>
             </div>
           </div>
 
@@ -124,15 +108,15 @@ export function BoardQRCodeModal({
             size="sm"
             onClick={onClose}
             aria-label={tCommon('close')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
           >
             <X className="size-4" />
           </Button>
         </div>
 
-        {/* Body with clean divided sections */}
-        <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-border/40 stylized-scrollbar">
-          {/* Section 1: QR Code & Direct URL */}
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto overscroll-contain stylized-scrollbar">
+          {/* QR Code & Direct URL */}
           <div className="p-5 flex flex-col items-center gap-3.5">
             <div
               ref={qrRef}
@@ -177,48 +161,6 @@ export function BoardQRCodeModal({
                   </>
                 )}
               </Button>
-            </div>
-          </div>
-
-          {/* Section 2: Tournament Password Strip */}
-          <div className="flex flex-col">
-            <div className="px-5 py-2.5 bg-muted/5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <KeyRound className="size-3.5 text-muted-foreground" />
-                <span>{t('passwordSectionTitle')}</span>
-              </span>
-            </div>
-
-            <div className="px-5 py-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 font-mono text-xl sm:text-2xl font-black text-foreground tracking-wider bg-muted/20 border border-border/60 px-4 py-2.5 rounded-xl">
-                {activePassword}
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCopyPassword}
-                className="rounded-xl h-10 px-3.5 gap-1.5 border-border/40 text-xs font-semibold hover:bg-card/30"
-              >
-                {copiedPassword ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-400" />
-                    <span>{t('passwordCopied')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5" />
-                    <span>{t('copyPassword')}</span>
-                  </>
-                )}
-              </Button>
-            </div>
-
-            <div className="px-5 py-2.5 bg-muted/5 border-t border-border/40">
-              <p className="text-[11px] text-muted-foreground/75 leading-relaxed text-center">
-                {t('passwordExplanation')}
-              </p>
             </div>
           </div>
         </div>
