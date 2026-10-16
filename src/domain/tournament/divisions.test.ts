@@ -3,6 +3,7 @@ import {
   isBoardEligibleForDivision,
   resolveDivisionsForBoard,
   isEligibleForConsolation,
+  resolveDivisionSemanticKey,
 } from './divisions';
 
 describe('Tournament Divisions Domain', () => {
@@ -96,4 +97,41 @@ describe('Tournament Divisions Domain', () => {
       ).toBe(false);
     });
   });
+
+  describe('resolveDivisionSemanticKey', () => {
+    it('resolves empty or null to open', () => {
+      expect(resolveDivisionSemanticKey(null)).toBe('open');
+      expect(resolveDivisionSemanticKey(undefined)).toBe('open');
+      expect(resolveDivisionSemanticKey('')).toBe('open');
+    });
+
+    it('resolves English and Polish Open variations', () => {
+      expect(resolveDivisionSemanticKey('Open')).toBe('open');
+      expect(resolveDivisionSemanticKey('Open / Main')).toBe('open');
+      expect(resolveDivisionSemanticKey('Open / Główny')).toBe('open');
+      expect(resolveDivisionSemanticKey('Główny')).toBe('open');
+    });
+
+    it('resolves English and Polish Women variations', () => {
+      expect(resolveDivisionSemanticKey('Women')).toBe('women');
+      expect(resolveDivisionSemanticKey('Kobiety')).toBe('women');
+    });
+
+    it('resolves English and Polish Juniors variations', () => {
+      expect(resolveDivisionSemanticKey('Juniors')).toBe('juniors');
+      expect(resolveDivisionSemanticKey('Juniorzy')).toBe('juniors');
+    });
+
+    it('resolves English and Polish Lucky Loser variations', () => {
+      expect(resolveDivisionSemanticKey('Lucky Loser')).toBe('lucky_loser');
+      expect(resolveDivisionSemanticKey('Turniej pocieszenia')).toBe('lucky_loser');
+      expect(resolveDivisionSemanticKey('Pocieszenia')).toBe('lucky_loser');
+    });
+
+    it('returns null for unknown custom division names', () => {
+      expect(resolveDivisionSemanticKey('Veterans +50')).toBeNull();
+      expect(resolveDivisionSemanticKey('Masters')).toBeNull();
+    });
+  });
 });
+

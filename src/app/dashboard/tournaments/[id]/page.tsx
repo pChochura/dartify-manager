@@ -14,6 +14,7 @@ import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { findTournamentById, findTournamentDivisions, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
+import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { 
   Tv, 
   Target, 
@@ -140,7 +141,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
               {tournament.division_name && (
                 <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-primary/30 bg-primary/10 text-primary">
-                  {tournament.division_name}
+                  {(() => {
+                    const key = resolveDivisionSemanticKey(tournament.division_name);
+                    if (key === 'open') return t('divisions.divisionOpen');
+                    if (key === 'women') return t('divisions.divisionWomen');
+                    if (key === 'juniors') return t('divisions.divisionJuniors');
+                    if (key === 'lucky_loser') return t('divisions.divisionLuckyLoser');
+                    return tournament.division_name;
+                  })()}
                 </Badge>
               )}
               {tournament.is_consolation && (

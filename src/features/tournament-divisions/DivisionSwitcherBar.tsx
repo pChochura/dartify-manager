@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { Plus, Layers, Loader2 } from '@/components/icons';
+import { Plus, Layers, Loader2, ChevronDown, ChevronUp } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
@@ -17,7 +17,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DivisionBoardPicker } from '@/components/DivisionBoardPicker';
+import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { addTournamentDivisionAction } from '@/app/dashboard/tournaments/actions';
+import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import {
+  createDefaultTournamentPhases,
+  recommendGroupCount,
+  type TournamentPhase,
+  type TournamentPhaseFormat,
+} from '@/domain/tournament/phases';
 
 export interface DivisionItem {
   id: string;
@@ -60,34 +68,60 @@ export function DivisionSwitcherBar({
   const [legsToWin, setLegsToWin] = useState(2);
   const [assignedBoards, setAssignedBoards] = useState<number[] | null>(null);
   const [isConsolation, setIsConsolation] = useState(false);
+  const [phases, setPhases] = useState<TournamentPhase[]>(() =>
+    createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
+      ...phase,
+      name: tTourn(`brackets.${phase.format}`),
+    }))
+  );
+  const [isPhasesOpen, setIsPhasesOpen] = useState(false);
 
   const applyPreset = (preset: 'women' | 'juniors' | 'lucky_loser' | 'custom') => {
     switch (preset) {
-      case 'women':
+      case 'women': {
         setDivisionName(t('divisionWomen'));
         setGameMode('501');
         setBracketType('single_elimination');
         setLegsToWin(2);
         setIsConsolation(false);
+        const newPhases = createDefaultTournamentPhases('single_elimination', maxPlayers).map((p) => ({
+          ...p,
+          name: tTourn(`brackets.${p.format}`),
+        }));
+        setPhases(newPhases);
         break;
-      case 'juniors':
+      }
+      case 'juniors': {
         setDivisionName(t('divisionJuniors'));
         setGameMode('301');
         setBracketType('single_elimination');
         setLegsToWin(2);
         setIsConsolation(false);
+        const newPhases = createDefaultTournamentPhases('single_elimination', maxPlayers).map((p) => ({
+          ...p,
+          name: tTourn(`brackets.${p.format}`),
+        }));
+        setPhases(newPhases);
         break;
-      case 'lucky_loser':
+      }
+      case 'lucky_loser': {
         setDivisionName(t('divisionLuckyLoser'));
         setGameMode('301');
         setBracketType('single_elimination');
         setLegsToWin(2);
         setIsConsolation(true);
+        const newPhases = createDefaultTournamentPhases('single_elimination', maxPlayers).map((p) => ({
+          ...p,
+          name: tTourn(`brackets.${p.format}`),
+        }));
+        setPhases(newPhases);
         break;
-      case 'custom':
+      }
+      case 'custom': {
         setDivisionName('');
         setIsConsolation(false);
         break;
+      }
     }
   };
 
@@ -110,6 +144,7 @@ export function DivisionSwitcherBar({
         legsToWin,
         assignedBoards,
         isConsolation,
+        phases,
       });
 
       if (res.error) {
@@ -126,7 +161,7 @@ export function DivisionSwitcherBar({
         router.refresh();
       }
     } catch (err: unknown) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to create division');
+      setErrorMessage(err instanceof Error ? err.message : t('createDivisionError'));
       setIsSubmitting(false);
     }
   };
@@ -144,13 +179,17 @@ export function DivisionSwitcherBar({
         <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-1 max-w-full">
           {divisions.map((div) => {
             const isActive = div.id === currentTournamentId;
+            const semantic = resolveDivisionSemanticKey(div.division_name);
             const displayName =
-              div.division_name ||
-              (div.is_consolation
+              semantic === 'open'
+                ? t('divisionOpen')
+                : semantic === 'women'
+                ? t('divisionWomen')
+                : semantic === 'juniors'
+                ? t('divisionJuniors')
+                : semantic === 'lucky_loser' || div.is_consolation
                 ? t('divisionLuckyLoser')
-                : div.parent_tournament_id
-                ? div.name
-                : t('divisionOpen'));
+                : div.division_name || (div.parent_tournament_id ? div.name : t('divisionOpen'));
 
             return (
               <Link
@@ -189,7 +228,7 @@ export function DivisionSwitcherBar({
                   </span>
                 ) : (
                   <span className="text-[10px] text-muted-foreground/60 italic">
-                    Shared
+                    {t('sharedShort')}
                   </span>
                 )}
               </Link>
@@ -213,7 +252,7 @@ export function DivisionSwitcherBar({
 
       {/* Add Division Modal */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto stylized-scrollbar">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Layers className="size-5 text-primary" />
@@ -231,7 +270,7 @@ export function DivisionSwitcherBar({
             {/* Quick Presets */}
             <div className="flex flex-col gap-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                Presets
+                {t('presetsTitle')}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -280,7 +319,7 @@ export function DivisionSwitcherBar({
                       : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                   )}
                 >
-                  Custom
+                  {t('customPreset')}
                 </button>
               </div>
             </div>
@@ -294,7 +333,7 @@ export function DivisionSwitcherBar({
                 <Input
                   value={divisionName}
                   onChange={(e) => setDivisionName(e.target.value)}
-                  placeholder="e.g. Women / Kobiety"
+                  placeholder={t('divisionNamePlaceholder')}
                   required
                   className="h-10 text-sm rounded-xl bg-card border-border/70"
                 />
@@ -322,7 +361,16 @@ export function DivisionSwitcherBar({
                 </Label>
                 <select
                   value={bracketType}
-                  onChange={(e) => setBracketType(e.target.value)}
+                  onChange={(e) => {
+                    const newType = e.target.value as TournamentPhaseFormat;
+                    setBracketType(newType);
+                    setPhases(
+                      createDefaultTournamentPhases(newType, maxPlayers).map((p) => ({
+                        ...p,
+                        name: tTourn(`brackets.${p.format}`),
+                      }))
+                    );
+                  }}
                   className="h-10 rounded-xl border border-border/70 bg-card px-3 text-sm text-foreground outline-none cursor-pointer"
                 >
                   <option value="single_elimination">{tTourn('brackets.single_elimination')}</option>
@@ -341,7 +389,17 @@ export function DivisionSwitcherBar({
                   min="2"
                   max="128"
                   value={maxPlayers}
-                  onChange={(e) => setMaxPlayers(parseInt(e.target.value, 10) || 16)}
+                  onChange={(e) => {
+                    const newMax = parseInt(e.target.value, 10) || 16;
+                    setMaxPlayers(newMax);
+                    setPhases((prev) =>
+                      prev.map((phase) =>
+                        phase.format === 'groups' && phase.groupCount === recommendGroupCount(maxPlayers)
+                          ? { ...phase, groupCount: recommendGroupCount(newMax) }
+                          : phase
+                      )
+                    );
+                  }}
                   className="h-10 text-sm rounded-xl bg-card border-border/70 font-mono"
                 />
               </div>
@@ -359,6 +417,49 @@ export function DivisionSwitcherBar({
                   className="h-10 text-sm rounded-xl bg-card border-border/70 font-mono"
                 />
               </div>
+            </div>
+
+            {/* Phases Configurator Accordion Toggle */}
+            <div className="flex flex-col gap-3 pt-2 border-t border-border/40">
+              <button
+                type="button"
+                onClick={() => setIsPhasesOpen(!isPhasesOpen)}
+                className="flex items-center justify-between gap-3 text-left py-1 group cursor-pointer hover:opacity-90 transition-opacity"
+              >
+                <div className="flex items-center gap-2">
+                  <Layers className="size-4 text-primary shrink-0" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    {t('configurePhases')}
+                  </span>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    ({t('phasesCountBadge', { count: phases.length })})
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                  <span>{isPhasesOpen ? t('hidePhases') : t('configurePhases')}</span>
+                  {isPhasesOpen ? (
+                    <ChevronUp className="size-3.5" />
+                  ) : (
+                    <ChevronDown className="size-3.5" />
+                  )}
+                </div>
+              </button>
+
+              {isPhasesOpen && (
+                <div className="p-3 rounded-2xl border border-border/40 bg-card/20 flex flex-col gap-3">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {t('divisionPhasesHelp')}
+                  </p>
+                  <TournamentPhasesEditor
+                    unboxed
+                    phases={phases}
+                    setPhases={setPhases}
+                    playerCount={maxPlayers}
+                    baseGameMode={gameMode}
+                    t={tTourn}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Board Picker for new division */}

@@ -11,6 +11,7 @@ import { usePlayerLobby } from './usePlayerLobby';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface SiblingDivisionItem {
@@ -72,9 +73,19 @@ export function PlayerJoinClient({
           <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-1">
             {divisions.map((div) => {
               const isActive = div.id === tournament.id;
+              const semanticKey = resolveDivisionSemanticKey(div.division_name);
               const displayName =
-                div.division_name ||
-                (div.is_consolation ? tTourn('divisions.divisionLuckyLoser') : div.name);
+                div.is_consolation
+                  ? tTourn('divisions.divisionLuckyLoser')
+                  : semanticKey === 'open'
+                  ? tTourn('divisions.divisionOpen')
+                  : semanticKey === 'women'
+                  ? tTourn('divisions.divisionWomen')
+                  : semanticKey === 'juniors'
+                  ? tTourn('divisions.divisionJuniors')
+                  : semanticKey === 'lucky_loser'
+                  ? tTourn('divisions.divisionLuckyLoser')
+                  : div.division_name || div.name;
 
               return (
                 <Link

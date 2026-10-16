@@ -15,10 +15,11 @@ import {
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { TooltipGuide } from '@/components/ui/tooltip';
+import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import type { TVViewMode } from './useTvPresentation';
 import type { Translator } from './model';
 import type { TournamentRow } from '@/types/rows';
@@ -66,6 +67,7 @@ export function TVHeader({
 }: TVHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const tNav = useTranslations('Nav');
+  const tTourn = useTranslations('Tournament');
 
   // Close overlay on Escape and lock body scroll
   React.useEffect(() => {
@@ -107,12 +109,19 @@ export function TVHeader({
 
           {tournament.division_name && (
             <span className="hidden sm:inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0">
-              {tournament.division_name}
+              {(() => {
+                const key = resolveDivisionSemanticKey(tournament.division_name);
+                if (key === 'open') return tTourn('divisions.divisionOpen');
+                if (key === 'women') return tTourn('divisions.divisionWomen');
+                if (key === 'juniors') return tTourn('divisions.divisionJuniors');
+                if (key === 'lucky_loser') return tTourn('divisions.divisionLuckyLoser');
+                return tournament.division_name;
+              })()}
             </span>
           )}
           {tournament.is_consolation && (
             <span className="hidden sm:inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
-              Lucky Loser
+              {t('luckyLoserBadge')}
             </span>
           )}
 
@@ -138,10 +147,10 @@ export function TVHeader({
               {isOffline && (
                 <div
                   className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black shadow-inner animate-pulse"
-                  title="Praca w trybie lokalnego bufora (Offline Resilient)"
+                  title={t('offlineCacheTooltip')}
                 >
                   <span className="w-2 h-2 rounded-full bg-amber-400" />
-                  <span className="hidden sm:inline">Offline Cache</span>
+                  <span className="hidden sm:inline">{t('offlineCache')}</span>
                 </div>
               )}
 
@@ -405,7 +414,7 @@ export function TVHeader({
                 <span>{currentTime}</span>
                 {isOffline && (
                   <span className="text-[10px] text-amber-400 font-bold ml-1.5 animate-pulse">
-                    Offline
+                    {t('offline')}
                   </span>
                 )}
               </div>

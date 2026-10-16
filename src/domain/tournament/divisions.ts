@@ -107,3 +107,43 @@ export function isEligibleForConsolation(params: {
   // In standard darts single elimination, losers of Round 1 flow into the consolation bracket
   return params.matchRound === 1 && params.phaseIndex === 0;
 }
+
+export type DivisionSemanticKey = 'open' | 'women' | 'juniors' | 'lucky_loser';
+
+/**
+ * Resolves semantic category key for standard tournament division names,
+ * allowing UI layers to properly localize labels regardless of whether the
+ * database stored English or Polish preset names.
+ */
+export function resolveDivisionSemanticKey(
+  divisionName: string | null | undefined
+): DivisionSemanticKey | null {
+  if (!divisionName) return 'open';
+  const lower = divisionName.trim().toLowerCase();
+  if (
+    lower === 'open' ||
+    lower === 'main' ||
+    lower === 'open / main' ||
+    lower === 'open / główny' ||
+    lower === 'główny' ||
+    lower === 'glowny'
+  ) {
+    return 'open';
+  }
+  if (lower === 'women' || lower === 'kobiety') {
+    return 'women';
+  }
+  if (lower === 'juniors' || lower === 'juniorzy') {
+    return 'juniors';
+  }
+  if (
+    lower === 'lucky loser' ||
+    lower === 'lucky_loser' ||
+    lower === 'turniej pocieszenia' ||
+    lower === 'pocieszenia'
+  ) {
+    return 'lucky_loser';
+  }
+  return null;
+}
+

@@ -31,7 +31,7 @@ import {
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { generateTournamentSlug } from '@/lib/slug';
-import { createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { createDefaultTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
@@ -111,6 +111,8 @@ export interface AddTournamentDivisionInput {
   maxPlayers?: number;
   assignedBoards?: number[] | null;
   isConsolation?: boolean;
+  phases?: TournamentPhase[];
+  phasesJson?: string;
 }
 
 export async function addTournamentDivisionAction(
@@ -148,7 +150,21 @@ export async function addTournamentDivisionAction(
   const assignedBoards = input.assignedBoards && input.assignedBoards.length > 0 ? input.assignedBoards : null;
   const boardCount = assignedBoards ? assignedBoards.length : parent.boards_count;
 
-  const phases = createDefaultTournamentPhases(bracketType, maxPlayers);
+  let phases: TournamentPhase[];
+  if (input.phases && input.phases.length > 0) {
+    const validated = validateTournamentPhases(input.phases);
+    phases = validated && validated.length > 0 ? validated : createDefaultTournamentPhases(bracketType, maxPlayers);
+  } else if (input.phasesJson) {
+    try {
+      const parsed = JSON.parse(input.phasesJson);
+      const validated = validateTournamentPhases(parsed);
+      phases = validated && validated.length > 0 ? validated : createDefaultTournamentPhases(bracketType, maxPlayers);
+    } catch {
+      phases = createDefaultTournamentPhases(bracketType, maxPlayers);
+    }
+  } else {
+    phases = createDefaultTournamentPhases(bracketType, maxPlayers);
+  }
 
   const created = await deps.tournaments.create({
     name: childName,
@@ -251,6 +267,7 @@ export async function createTournamentAction(formData: FormData): Promise<Create
             legsToWin: div.legsToWin || validated.value.legsToWin,
             maxPlayers: div.maxPlayers || validated.value.maxPlayers,
             assignedBoards: Array.isArray(div.assignedBoards) ? div.assignedBoards : null,
+            phases: Array.isArray(div.phases) ? div.phases : undefined,
           });
         }
       }

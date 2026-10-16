@@ -98,7 +98,7 @@ export function DivisionBoardPicker({
                 onClick={() => onChange(venueBoards)}
                 className="text-[11px] text-primary hover:text-primary/80 font-semibold transition-colors"
               >
-                All
+                {t('selectAll')}
               </button>
               <span className="text-muted-foreground/40 text-[10px]">|</span>
               <button
@@ -107,7 +107,7 @@ export function DivisionBoardPicker({
                 onClick={() => onChange([])}
                 className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                Clear
+                {t('clearAll')}
               </button>
             </div>
           </div>
