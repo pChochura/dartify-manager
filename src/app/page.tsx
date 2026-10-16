@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { signOutAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import { TooltipGuide } from "@/components/ui/tooltip";
@@ -17,7 +16,6 @@ import {
   Layers,
   Radio,
   Users,
-  LogOut,
   Target,
 } from '@/components/icons';
 import {
@@ -129,28 +127,9 @@ export default async function Home() {
       {/* Navigation Header */}
       <AppHeader user={user} showPlayerNav={false}>
         {user ? (
-          <div className="flex items-center gap-2">
-            <Button asChild size="sm" variant="ghost" className="h-9 rounded-xl px-3 text-xs font-semibold hidden md:inline-flex">
-              <Link href="/player">{tNav("playerDashboard")}</Link>
-            </Button>
-            <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
-              <Link href="/dashboard">{tNav("dashboard")}</Link>
-            </Button>
-            <form action={signOutAction} className="hidden sm:inline-flex">
-              <TooltipGuide content={tNav("signOut")}>
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="sm"
-                  className="h-9 rounded-xl px-2.5 text-xs gap-1.5 text-muted-foreground hover:text-foreground"
-                  aria-label={tNav("signOut")}
-                >
-                  <LogOut className="size-4" />
-                  <span className="hidden sm:inline">{tNav("signOut")}</span>
-                </Button>
-              </TooltipGuide>
-            </form>
-          </div>
+          <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
+            <Link href="/dashboard">{tNav("dashboard")}</Link>
+          </Button>
         ) : (
           <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
             <Link href="/auth/login">{tNav("signIn")}</Link>

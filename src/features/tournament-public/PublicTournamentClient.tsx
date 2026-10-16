@@ -11,7 +11,6 @@ import {
 } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
@@ -86,6 +85,7 @@ export function PublicTournamentClient({
             </Button>
           )}
 
+          {/* Quick Option 2: Dartify TV */}
           <Button
             asChild
             variant="outline"
@@ -98,29 +98,29 @@ export function PublicTournamentClient({
             </Link>
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleShare}
-            className={cn(
-              "h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30",
-              tournament.public_slug && isOpen ? "hidden sm:inline-flex" : "inline-flex"
-            )}
-            title={t('copyShareLink')}
-          >
-            {copied ? (
-              <>
-                <Check className="size-3.5 sm:mr-1.5 text-emerald-400" />
-                <span className="text-emerald-400 hidden sm:inline">{t('linkCopied')}</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="size-3.5 sm:mr-1.5 text-muted-foreground" />
-                <span className="hidden sm:inline">{t('copyShareLink')}</span>
-              </>
-            )}
-          </Button>
+          {/* Quick Option 2 (fallback): Share Link when Join Lobby is absent */}
+          {(!tournament.public_slug || !isOpen) && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleShare}
+              className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30"
+              title={t('copyShareLink')}
+            >
+              {copied ? (
+                <>
+                  <Check className="size-3.5 sm:mr-1.5 text-emerald-400" />
+                  <span className="text-emerald-400 hidden sm:inline">{t('linkCopied')}</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="size-3.5 sm:mr-1.5 text-muted-foreground" />
+                  <span className="hidden sm:inline">{t('copyShareLink')}</span>
+                </>
+              )}
+            </Button>
+          )}
         </div>
       </AppHeader>
 

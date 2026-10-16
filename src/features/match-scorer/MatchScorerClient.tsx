@@ -259,9 +259,8 @@ export function MatchScorerClient({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Mobile Controls (< md): Max 2 necessary quick options + Hamburger Menu */}
-          <div className="flex md:hidden items-center gap-1.5">
-            {/* Quick Option 1: Match Stats */}
+          {/* Quick Option 1: Match Stats */}
+          <TooltipGuide content={t('matchStats')}>
             <Button
               type="button"
               variant="outline"
@@ -272,9 +271,11 @@ export function MatchScorerClient({
             >
               <BarChart2 className="size-4" />
             </Button>
+          </TooltipGuide>
 
-            {/* Quick Option 2: Group Standings (if group match) or Throw History */}
-            {match.group_number != null && playerInPlayState ? (
+          {/* Quick Option 2: Group Standings (if group match) or Throw History */}
+          {match.group_number != null && playerInPlayState ? (
+            <TooltipGuide content={tGroup('viewStandingsBtn')}>
               <Button
                 type="button"
                 variant="outline"
@@ -285,7 +286,9 @@ export function MatchScorerClient({
               >
                 <Trophy className="size-4 text-primary" />
               </Button>
-            ) : (
+            </TooltipGuide>
+          ) : (
+            <TooltipGuide content={t('history')}>
               <Button
                 type="button"
                 variant="outline"
@@ -296,79 +299,26 @@ export function MatchScorerClient({
               >
                 <History className="size-4" />
               </Button>
-            )}
-
-            {/* Mobile Menu Button (Hamburger) */}
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              onClick={() => setMobileMenuOpen(true)}
-              className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs text-foreground"
-              aria-label={t('menu') || 'Menu'}
-            >
-              <Menu className="size-4" />
-            </Button>
-          </div>
-
-          {/* Desktop Controls (>= md): Full inline options */}
-          <div className="hidden md:flex items-center gap-2">
-            {/* Group Standings Button with TooltipGuide */}
-            {match.group_number != null && playerInPlayState && (
-              <TooltipGuide content={tGroup('viewStandingsBtn')}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowGroupStandings(true)}
-                  aria-label={tGroup('viewStandingsBtn')}
-                  className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground gap-1.5"
-                >
-                  <Trophy className="size-4 text-primary" />
-                  <span className="hidden sm:inline">
-                    {tGroup('groupTitle', { number: match.group_number })}
-                  </span>
-                </Button>
-              </TooltipGuide>
-            )}
-
-            {/* Match Stats Button with TooltipGuide */}
-            <TooltipGuide content={t('matchStats')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowStats(true)}
-                aria-label={t('matchStats')}
-                className="size-9 sm:size-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
-              >
-                <BarChart2 className="size-4 sm:size-5" />
-              </Button>
             </TooltipGuide>
+          )}
 
-            {/* Throw History Button with TooltipGuide */}
-            <TooltipGuide content={t('history')}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowHistory(true)}
-                aria-label={t('history')}
-                className="size-9 sm:size-10 p-0 rounded-xl text-muted-foreground hover:text-foreground"
-              >
-                <History className="size-4 sm:size-5" />
-              </Button>
-            </TooltipGuide>
-
-            <ThemeToggle />
-            <LanguageSwitcher />
-          </div>
+          {/* Menu Button (All Screen Sizes) */}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setMobileMenuOpen(true)}
+            className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs text-foreground"
+            aria-label={t('menu')}
+          >
+            <Menu className="size-4" />
+          </Button>
         </div>
       </header>
 
-      {/* Mobile Scorer Menu Sheet */}
+      {/* Scorer Menu Sheet (All Screen Sizes) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50">
           {/* Backdrop Blur */}
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
@@ -380,8 +330,8 @@ export function MatchScorerClient({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={t('menu') || 'Match Menu'}
-            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+            aria-label={t('menu')}
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[420px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">

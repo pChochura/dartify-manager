@@ -66,36 +66,19 @@ export function IdleStationScreen({
           </div>
         </div>
 
-        {/* Desktop Controls */}
-        <div className="hidden sm:flex items-center gap-2">
+        {/* Controls: Lock + Menu on all screen sizes */}
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={handleLockStation}
-            className="rounded-xl h-9 text-xs font-semibold gap-1.5 border-border/70 text-muted-foreground hover:text-foreground"
-            title={t('lockPanel')}
-          >
-            <Lock className="size-3.5" />
-            <span>{t('lockPanel')}</span>
-          </Button>
-
-          <ThemeToggle />
-          <LanguageSwitcher />
-        </div>
-
-        {/* Mobile Controls (Max 2: Lock + Menu) */}
-        <div className="sm:hidden flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={handleLockStation}
-            className="rounded-xl h-9 w-9 border-border/70 text-muted-foreground hover:text-foreground shadow-xs"
+            className="rounded-xl h-9 text-xs font-semibold gap-1.5 border-border/70 text-muted-foreground hover:text-foreground px-2.5 sm:px-3"
             title={t('lockPanel')}
             aria-label={t('lockPanel')}
           >
-            <Lock className="size-4" />
+            <Lock className="size-3.5" />
+            <span className="hidden sm:inline">{t('lockPanel')}</span>
           </Button>
 
           <Button
@@ -111,9 +94,9 @@ export function IdleStationScreen({
         </div>
       </header>
 
-      {/* Mobile Menu Sheet */}
+      {/* Station Menu Sheet (All screen sizes) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 sm:hidden">
+        <div className="fixed inset-0 z-50">
           {/* Backdrop Blur */}
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
@@ -126,7 +109,7 @@ export function IdleStationScreen({
             role="dialog"
             aria-modal="true"
             aria-label={tNav('navigation')}
-            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[400px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
           >
             {/* Header: Station & Close Button */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">

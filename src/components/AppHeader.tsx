@@ -186,44 +186,38 @@ export function AppHeader({
 
           {/* Right section: Contextual Player/Organizer Toggle + Children + Language Switcher + Mobile Menu Trigger */}
           <div className="flex shrink-0 items-center gap-2">
-            {/* Direct Player Dashboard / Organizer Console toggle button on desktop (Height = h-9) */}
+            {/* Direct Player Dashboard / Organizer Console toggle button (Height = h-9) */}
             {showPlayerNav && (
               <Button
                 asChild
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-xl border-border/60 px-3 text-xs font-semibold gap-1.5 hidden md:inline-flex"
+                className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
               >
                 {isPlayerSection ? (
                   <Link href="/dashboard">
                     <LayoutDashboard className="size-3.5 text-primary" />
-                    <span>{tNav('dashboard')}</span>
+                    <span className="hidden sm:inline">{tNav('dashboard')}</span>
                   </Link>
                 ) : (
                   <Link href="/player">
                     <User className="size-3.5 text-primary" />
-                    <span>{tNav('playerDashboard')}</span>
+                    <span className="hidden sm:inline">{tNav('playerDashboard')}</span>
                   </Link>
                 )}
               </Button>
             )}
 
-            {/* Custom page-specific actions/children (all standardized to h-9) */}
+            {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}
             {children ? <div className="flex items-center gap-2">{children}</div> : null}
 
-            {/* Theme & Language Switchers (Desktop) (Height = h-9) */}
-            <div className="hidden md:inline-flex items-center gap-1.5">
-              <ThemeToggle />
-              {!hideLanguageSwitcher && <LanguageSwitcher />}
-            </div>
-
-            {/* Mobile Menu Button (Height = h-9 w-9) */}
+            {/* Menu Button (All Screen Sizes, Height = h-9 w-9) */}
             <Button
               type="button"
               variant="outline"
               size="icon"
               onClick={() => setMobileOpen(true)}
-              className="md:hidden h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
+              className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs"
               aria-label={tNav('openMenu')}
             >
               <Menu className="size-4" />
@@ -232,9 +226,9 @@ export function AppHeader({
         </div>
       </header>
 
-      {/* Mobile Navigation Overlay Menu */}
+      {/* Navigation Overlay Menu (All Screen Sizes) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50">
           {/* Backdrop Blur */}
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
@@ -247,7 +241,7 @@ export function AppHeader({
             role="dialog"
             aria-modal="true"
             aria-label={tNav('navigation')}
-            className="fixed inset-x-3 top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[400px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
           >
             {/* Header: Logo, Context & Close Button */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -336,12 +330,14 @@ export function AppHeader({
                 </span>
                 <ThemeToggle />
               </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-semibold text-muted-foreground">
-                  {tCommon('language')}
-                </span>
-                <LanguageSwitcher />
-              </div>
+              {!hideLanguageSwitcher && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {tCommon('language')}
+                  </span>
+                  <LanguageSwitcher />
+                </div>
+              )}
             </div>
           </div>
         </div>

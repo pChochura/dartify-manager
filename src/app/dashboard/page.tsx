@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/listing-views';
 import { redirect } from 'next/navigation';
-import { signOutAction } from '@/app/auth/actions';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -15,7 +14,6 @@ import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTourname
 import { TournamentDetailsOverlay } from '@/features/tournament-details/TournamentDetailsOverlay';
 import { 
   Trophy, 
-  LogOut, 
   Plus, 
   Tv, 
   Users,
@@ -213,14 +211,6 @@ export default async function DashboardPage() {
             </Link>
           </Button>
         </TooltipGuide>
-        <form action={signOutAction} className="inline-flex">
-          <TooltipGuide content={tNav('signOut')}>
-            <Button type="submit" variant="ghost" size="sm" className="h-9 rounded-xl px-2.5 text-xs gap-1.5" aria-label={tNav('signOut')}>
-              <LogOut className="size-4" />
-              <span className="hidden sm:inline">{tNav('signOut')}</span>
-            </Button>
-          </TooltipGuide>
-        </form>
       </AppHeader>
 
       {/* Main Content */}
