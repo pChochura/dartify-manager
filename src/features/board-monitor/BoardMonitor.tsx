@@ -25,6 +25,9 @@ import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
 import { AssignMatchToBoardModal } from './AssignMatchToBoardModal';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { MatchQueueStrip } from './MatchQueueStrip';
+import { TournamentPacingStrip } from './TournamentPacingStrip';
+import { calculateTournamentRemainingTime } from '@/domain/tournament/remaining-time';
+import type { TournamentPhase } from '@/domain/tournament/phases';
 import {
   previewNextQueue,
   getCallingMatchStatus,
@@ -44,6 +47,9 @@ interface BoardMonitorProps {
   tournamentId: string;
   tournamentName?: string;
   tournamentPassword?: string | null;
+  tournamentStatus?: string;
+  gameMode?: string | null;
+  phases?: TournamentPhase[];
   initialBoards: BoardRow[];
   matches: MatchRow[];
   players: PlayerRow[];
@@ -56,6 +62,9 @@ export function BoardMonitor({
   tournamentId,
   tournamentName,
   tournamentPassword,
+  tournamentStatus,
+  gameMode,
+  phases,
   initialBoards,
   matches,
   players,
@@ -232,20 +241,22 @@ export function BoardMonitor({
     }
   };
 
+  // Live Tournament Remaining Time & Pacing calculation
+  const remainingTimeEstimate = calculateTournamentRemainingTime({
+    tournamentStatus: tournamentStatus || 'in_progress',
+    gameMode: gameMode || '501',
+    legsToWin,
+    totalBoardsCount: localBoards.length,
+    playerCount: players.length,
+    phases: phases || [],
+    matches: localMatches,
+    now: currentTime,
+  });
+
   return (
     <div className="flex flex-col gap-5 sm:gap-6">
-      {/* Top Bar Header */}
-      <div className="flex items-center gap-2.5">
-        <Target className="size-5 text-muted-foreground shrink-0" />
-        <div>
-          <h2 className="text-base font-bold tracking-tight">
-            {tMonitor('title')}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {tMonitor('subtitle')}
-          </p>
-        </div>
-      </div>
+      {/* Live Tournament Pacing & Remaining Time Strip */}
+      <TournamentPacingStrip estimate={remainingTimeEstimate} />
 
       {/* Dedicated Tournament Password Info Box */}
       <TournamentPasswordInfoBox

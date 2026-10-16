@@ -129,6 +129,9 @@ export function TournamentPerspectiveView({
                 tournamentId={tournament.id}
                 tournamentName={tournament.name}
                 tournamentPassword={tournament.password}
+                tournamentStatus={tournament.status}
+                gameMode={tournament.game_mode}
+                phases={configuredPhases}
                 initialBoards={initialBoards}
                 matches={initialMatches}
                 players={players}
