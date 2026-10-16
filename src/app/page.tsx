@@ -35,7 +35,7 @@ export default async function Home() {
       title: t("modules.joinTitle"),
       description: t("modules.joinDesc"),
       badge: t("modules.joinBadge"),
-      href: "/tournaments",
+      href: "/join",
       icon: QrCode,
     },
     {
@@ -98,7 +98,7 @@ export default async function Home() {
               size="lg"
               className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
             >
-              <Link href="/tournaments">
+              <Link href="/join">
                 <Radio className="size-4 me-2 text-primary animate-pulse" />
                 <span>{t("followLiveBtn")}</span>
               </Link>
@@ -225,7 +225,7 @@ export default async function Home() {
               size="lg"
               className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
             >
-              <Link href="/tournaments">
+              <Link href="/join">
                 <Radio className="size-4 me-2 text-primary animate-pulse" />
                 <span>{t("cta.secondaryBtn")}</span>
               </Link>
