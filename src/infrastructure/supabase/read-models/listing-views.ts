@@ -1,4 +1,4 @@
-import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
 
 export type TournamentWithPlayerCount = TournamentRow & {
@@ -6,7 +6,6 @@ export type TournamentWithPlayerCount = TournamentRow & {
   venue_name?: string | null;
 };
 export type PublicHubTournament = TournamentWithPlayerCount;
-export type ActiveTournament = TournamentRow & { boards: BoardRow[]; matches: MatchRow[] };
 
 export async function listJoinableTournaments(db: Db, limit = 50): Promise<PublicHubTournament[]> {
   const { data: tournaments } = await db
@@ -52,20 +51,6 @@ export async function listRecentTournaments(db: Db, limit = 24): Promise<Tournam
   return (data ?? []) as TournamentWithPlayerCount[];
 }
 
-/** In-progress tournaments with their boards and matches, plus a player lookup for the scorer hub. */
-export async function loadScorerHub(db: Db): Promise<{ tournaments: ActiveTournament[]; playerMap: Map<string, PlayerRow> }> {
-  const { data: tournaments } = await db
-    .from('tournaments')
-    .select('*, boards(*), matches(*)')
-    .eq('status', 'in_progress')
-    .order('created_at', { ascending: false });
-
-  const { data: players } = await db.from('players').select('*');
-  return {
-    tournaments: (tournaments ?? []) as ActiveTournament[],
-    playerMap: new Map((players ?? []).map((p) => [p.id, p])),
-  };
-}
 
 export async function findTournamentByPublicSlug(db: Db, slug: string): Promise<TournamentRow | null> {
   const { data } = await db.from('tournaments').select('*').eq('public_slug', slug).maybeSingle();
