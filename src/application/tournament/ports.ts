@@ -14,6 +14,11 @@ export interface OwnedTournament {
 export interface NewTournament extends TournamentSettings {
   organizerId: string;
   slug: string;
+  parentTournamentId?: string | null;
+  divisionName?: string | null;
+  isConsolation?: boolean;
+  consolationSourceId?: string | null;
+  assignedBoards?: number[] | null;
 }
 
 export interface TournamentRepository {

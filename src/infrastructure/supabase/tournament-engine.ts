@@ -19,7 +19,8 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import { rankGroupPlayers } from '@/domain/tournament/phase-engine';
-import type { PlayerRow } from '@/types/rows';
+import { isEligibleForConsolation } from '@/domain/tournament/divisions';
+import type { PlayerRow, TournamentRow, MatchRow } from '@/types/rows';
 
 type Db = SupabaseClient<Database>;
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
@@ -49,7 +50,7 @@ export async function assignIdleBoardsToQueuedMatches(
 ) {
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('auto_assign_boards, board_dispatch_mode, has_group_referees, boards_count')
+    .select('auto_assign_boards, board_dispatch_mode, has_group_referees, boards_count, assigned_boards')
     .eq('id', tournamentId)
     .single();
 
@@ -61,12 +62,18 @@ export async function assignIdleBoardsToQueuedMatches(
     return { assigned: 0, allocations: [] };
   }
 
-  const { data: boards } = await supabase
+  let boardsQuery = supabase
     .from('boards')
     .select('*')
     .eq('tournament_id', tournamentId)
     .eq('status', 'idle')
     .order('board_number', { ascending: true });
+
+  if (tournament?.assigned_boards && tournament.assigned_boards.length > 0) {
+    boardsQuery = boardsQuery.in('board_number', tournament.assigned_boards);
+  }
+
+  const { data: boards } = await boardsQuery;
   if (!boards || boards.length === 0) return { assigned: 0, allocations: [] };
 
   const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
@@ -125,6 +132,63 @@ async function advanceAutomaticBracketByes(supabase: Db, tournamentId: string): 
   return {};
 }
 
+async function transferEliminatedPlayerToConsolation(
+  supabase: Db,
+  tournament: TournamentRow,
+  match: MatchRow,
+  loserId: string
+) {
+  if (
+    !isEligibleForConsolation({
+      matchRound: match.round,
+      phaseIndex: match.phase_index,
+      isMainTournament: !tournament.is_consolation,
+      hasConsolationEnabled: true,
+    })
+  ) {
+    return;
+  }
+
+  // Find linked consolation division
+  const parentId = tournament.parent_tournament_id || tournament.id;
+  const { data: consolationTournaments } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('is_consolation', true)
+    .or(`consolation_source_id.eq.${tournament.id},parent_tournament_id.eq.${parentId}`);
+
+  if (!consolationTournaments || consolationTournaments.length === 0) return;
+
+  const { data: loserPlayer } = await supabase
+    .from('players')
+    .select('*')
+    .eq('id', loserId)
+    .maybeSingle();
+
+  if (!loserPlayer) return;
+
+  for (const consolTourn of consolationTournaments) {
+    let query = supabase.from('players').select('id').eq('tournament_id', consolTourn.id);
+    if (loserPlayer.user_id) {
+      query = query.eq('user_id', loserPlayer.user_id);
+    } else {
+      query = query.eq('nickname', loserPlayer.nickname);
+    }
+    const { data: existing } = await query.maybeSingle();
+
+    if (!existing) {
+      await supabase.from('players').insert({
+        tournament_id: consolTourn.id,
+        nickname: loserPlayer.nickname,
+        user_id: loserPlayer.user_id,
+        check_in_status: 'confirmed',
+        checked_in: true,
+        fee_paid: true,
+      });
+    }
+  }
+}
+
 async function applyMatchResolutionAndCascade(
   supabase: Db,
   tournamentId: string,
@@ -155,6 +219,20 @@ async function applyMatchResolutionAndCascade(
     now,
   });
   if (!plan.ok) return { error: plan.error.message };
+
+  // Automated consolation transfer if player was eliminated
+  if (resolution.type === 'settle' && resolution.winnerId) {
+    const currentMatch = allMatches.find((m) => m.id === matchId);
+    if (currentMatch) {
+      const loserId =
+        currentMatch.player1_id === resolution.winnerId
+          ? currentMatch.player2_id
+          : currentMatch.player1_id;
+      if (loserId) {
+        await transferEliminatedPlayerToConsolation(supabase, tournament, currentMatch, loserId);
+      }
+    }
+  }
 
   for (const boardId of Array.from(plan.value.boardsToFree)) {
     await supabase.from('boards').update({ status: 'idle', current_match_id: null, updated_at: now }).eq('id', boardId);

@@ -22,6 +22,11 @@ const mockTournament: TournamentRow = {
   is_private: false,
   password: null,
   registration_fields: null,
+  parent_tournament_id: null,
+  division_name: null,
+  is_consolation: false,
+  consolation_source_id: null,
+  assigned_boards: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

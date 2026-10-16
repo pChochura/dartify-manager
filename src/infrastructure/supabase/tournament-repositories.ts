@@ -49,6 +49,11 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           has_group_referees: input.hasGroupReferees,
           registration_fields: (input.registrationFields ?? []) as unknown as Json,
           status: 'open',
+          parent_tournament_id: input.parentTournamentId ?? null,
+          division_name: input.divisionName ?? null,
+          is_consolation: input.isConsolation ?? false,
+          consolation_source_id: input.consolationSourceId ?? null,
+          assigned_boards: input.assignedBoards ?? null,
         })
         .select()
         .single();

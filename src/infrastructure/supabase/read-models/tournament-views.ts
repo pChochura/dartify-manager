@@ -133,3 +133,30 @@ export async function loadTournamentBoards(db: Db, tournamentId: string): Promis
   return data ?? [];
 }
 
+export interface TournamentDivisionSummary {
+  id: string;
+  name: string;
+  division_name: string | null;
+  public_slug: string;
+  is_consolation: boolean;
+  status: string;
+  assigned_boards: number[] | null;
+  max_players: number;
+  parent_tournament_id: string | null;
+}
+
+/** Resolves all divisions in the umbrella (root tournament and its children). */
+export async function findTournamentDivisions(
+  db: Db,
+  tournament: Pick<TournamentRow, 'id' | 'parent_tournament_id'>
+): Promise<TournamentDivisionSummary[]> {
+  const rootTournamentId = tournament.parent_tournament_id || tournament.id;
+  const { data } = await db
+    .from('tournaments')
+    .select('id, name, division_name, public_slug, is_consolation, status, assigned_boards, max_players, parent_tournament_id')
+    .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`)
+    .order('created_at', { ascending: true });
+
+  return data ?? [];
+}
+

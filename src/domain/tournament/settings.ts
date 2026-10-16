@@ -19,6 +19,11 @@ export interface TournamentSettingsInput {
   hasGroupReferees?: boolean | string | null;
   registrationFieldsJson?: string | null;
   registrationFields?: RegistrationFieldDefinition[] | null;
+  parentTournamentId?: string | null;
+  divisionName?: string | null;
+  isConsolation?: boolean;
+  consolationSourceId?: string | null;
+  assignedBoards?: number[] | null;
 }
 
 export interface TournamentSettings {
@@ -33,6 +38,11 @@ export interface TournamentSettings {
   password: string | null;
   hasGroupReferees: boolean;
   registrationFields: RegistrationFieldDefinition[];
+  parentTournamentId?: string | null;
+  divisionName?: string | null;
+  isConsolation?: boolean;
+  consolationSourceId?: string | null;
+  assignedBoards?: number[] | null;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -124,6 +134,11 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     password,
     hasGroupReferees,
     registrationFields,
+    parentTournamentId: input.parentTournamentId ?? null,
+    divisionName: input.divisionName ?? null,
+    isConsolation: Boolean(input.isConsolation),
+    consolationSourceId: input.consolationSourceId ?? null,
+    assignedBoards: input.assignedBoards ?? null,
   });
 }
 

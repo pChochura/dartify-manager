@@ -407,6 +407,11 @@ export type Database = {
           registration_fields: Json
           status: string
           updated_at: string | null
+          parent_tournament_id: string | null
+          division_name: string | null
+          is_consolation: boolean
+          consolation_source_id: string | null
+          assigned_boards: number[] | null
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -428,6 +433,11 @@ export type Database = {
           registration_fields?: Json
           status?: string
           updated_at?: string | null
+          parent_tournament_id?: string | null
+          division_name?: string | null
+          is_consolation?: boolean
+          consolation_source_id?: string | null
+          assigned_boards?: number[] | null
         }
         Update: {
           auto_assign_boards?: boolean
@@ -449,8 +459,28 @@ export type Database = {
           registration_fields?: Json
           status?: string
           updated_at?: string | null
+          parent_tournament_id?: string | null
+          division_name?: string | null
+          is_consolation?: boolean
+          consolation_source_id?: string | null
+          assigned_boards?: number[] | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tournaments_parent_tournament_id_fkey"
+            columns: ["parent_tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournaments_consolation_source_id_fkey"
+            columns: ["consolation_source_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_sessions: {
         Row: {
