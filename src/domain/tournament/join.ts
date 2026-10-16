@@ -16,7 +16,7 @@ export function verifyTournamentPassword(
   enteredPassword: string | null | undefined
 ): Result<true> {
   if (!tournamentPassword || tournamentPassword.trim() === '') return ok(true);
-  if (!enteredPassword || enteredPassword.trim() !== tournamentPassword.trim()) {
+  if (!enteredPassword || enteredPassword.trim().toUpperCase() !== tournamentPassword.trim().toUpperCase()) {
     return err('unauthorized', 'Incorrect tournament password.');
   }
   return ok(true);

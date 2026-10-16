@@ -95,7 +95,7 @@ export function TournamentPasswordScreen({
               autoFocus
               value={password}
               onChange={(e) => {
-                setPassword(e.target.value);
+                setPassword(e.target.value.toUpperCase());
                 if (error) setError(null);
               }}
               placeholder={t('tournamentPasswordPlaceholder')}
