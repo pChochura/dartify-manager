@@ -1,6 +1,7 @@
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
 import { loadBoardStationView, type BoardStationViewResult } from './match-views';
+import type { PublicHubTournament } from './listing-views';
 
 export interface StationByBoardNumberResult {
   boardNumber: number;
@@ -118,7 +119,7 @@ export interface OrganizerActiveTournamentInfo {
 export interface ScorerHubContextResult {
   refereeMatches: RefereeAssignedMatch[];
   organizerTournament: OrganizerActiveTournamentInfo | null;
-  recentActiveTournaments: (TournamentRow & { venue_name?: string | null })[];
+  recentActiveTournaments: PublicHubTournament[];
   isOrganizer: boolean;
 }
 
@@ -204,10 +205,10 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
     }
   }
 
-  // 3. Load up to 6 recent public in-progress / open tournaments with their venue name
+  // 3. Load up to 6 recent public in-progress / open tournaments with their venue name and player count
   const { data: publicTournaments } = await db
     .from('tournaments')
-    .select('*')
+    .select('*, players(count)')
     .eq('is_private', false)
     .in('status', ['in_progress', 'open'])
     .order('created_at', { ascending: false })
@@ -222,7 +223,7 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
   const recentActiveTournaments = (publicTournaments ?? []).map((t) => ({
     ...t,
     venue_name: orgMap.get(t.organizer_id)?.club || orgMap.get(t.organizer_id)?.full_name || null,
-  }));
+  })) as PublicHubTournament[];
 
   return {
     refereeMatches,
