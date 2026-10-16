@@ -402,6 +402,7 @@
       "groupRecommendation": "Zalecane: {count} grup dla {players} graczy (około 4 na grupę).",
       "groupsSummary": "{groups} grupy · awansuje {qualifiers} z każdej",
       "addFormat": "Dodaj fazę: {format}",
+      "addPhase": "Dodaj fazę",
       "needsFinal": "Po fazie grupowej musi nastąpić faza pucharowa, aby wyłonić zwycięzcę turnieju.",
       "invalid": "Ustawienia faz są nieprawidłowe. Sprawdź kolejność, długość meczów, liczbę grup i awansujących."
     },

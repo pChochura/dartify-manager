@@ -325,9 +325,9 @@ export function DivisionSwitcherBar({
             </div>
 
             {/* Basic Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5 col-span-1 sm:col-span-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {t('divisionName')}
                 </Label>
                 <Input
@@ -335,18 +335,18 @@ export function DivisionSwitcherBar({
                   onChange={(e) => setDivisionName(e.target.value)}
                   placeholder={t('divisionNamePlaceholder')}
                   required
-                  className="h-10 text-sm rounded-xl bg-card border-border/70"
+                  className="h-9 text-xs sm:text-sm rounded-xl bg-card border-border/70"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
                 </Label>
                 <select
                   value={gameMode}
                   onChange={(e) => setGameMode(e.target.value)}
-                  className="h-10 rounded-xl border border-border/70 bg-card px-3 text-sm text-foreground outline-none cursor-pointer"
+                  className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
                 >
                   <option value="501">501</option>
                   <option value="301">301</option>
@@ -356,7 +356,7 @@ export function DivisionSwitcherBar({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('bracketTypeLabel')}
                 </Label>
                 <select
@@ -371,7 +371,7 @@ export function DivisionSwitcherBar({
                       }))
                     );
                   }}
-                  className="h-10 rounded-xl border border-border/70 bg-card px-3 text-sm text-foreground outline-none cursor-pointer"
+                  className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
                 >
                   <option value="single_elimination">{tTourn('brackets.single_elimination')}</option>
                   <option value="double_elimination">{tTourn('brackets.double_elimination')}</option>
@@ -381,7 +381,7 @@ export function DivisionSwitcherBar({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('maxPlayersLabel')}
                 </Label>
                 <Input
@@ -400,12 +400,12 @@ export function DivisionSwitcherBar({
                       )
                     );
                   }}
-                  className="h-10 text-sm rounded-xl bg-card border-border/70 font-mono"
+                  className="h-9 text-xs sm:text-sm rounded-xl bg-card border-border/70 font-mono"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('matchLength')}
                 </Label>
                 <Input
@@ -414,13 +414,13 @@ export function DivisionSwitcherBar({
                   max="10"
                   value={legsToWin}
                   onChange={(e) => setLegsToWin(parseInt(e.target.value, 10) || 2)}
-                  className="h-10 text-sm rounded-xl bg-card border-border/70 font-mono"
+                  className="h-9 text-xs sm:text-sm rounded-xl bg-card border-border/70 font-mono"
                 />
               </div>
             </div>
 
-            {/* Phases Configurator Accordion Toggle */}
-            <div className="flex flex-col gap-3 pt-2 border-t border-border/40">
+            {/* Phases Configurator Accordion */}
+            <div className="flex flex-col gap-2.5 pt-1 border-t border-border/40">
               <button
                 type="button"
                 onClick={() => setIsPhasesOpen(!isPhasesOpen)}
@@ -428,7 +428,7 @@ export function DivisionSwitcherBar({
               >
                 <div className="flex items-center gap-2">
                   <Layers className="size-4 text-primary shrink-0" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-foreground">
                     {t('configurePhases')}
                   </span>
                   <span className="text-[11px] font-mono text-muted-foreground">
@@ -446,12 +446,13 @@ export function DivisionSwitcherBar({
               </button>
 
               {isPhasesOpen && (
-                <div className="p-3 rounded-2xl border border-border/40 bg-card/20 flex flex-col gap-3">
+                <div className="pt-2 flex flex-col gap-2.5">
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {t('divisionPhasesHelp')}
                   </p>
                   <TournamentPhasesEditor
                     unboxed
+                    hideHeader
                     phases={phases}
                     setPhases={setPhases}
                     playerCount={maxPlayers}
@@ -462,8 +463,8 @@ export function DivisionSwitcherBar({
               )}
             </div>
 
-            {/* Board Picker for new division */}
-            <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+            {/* Board Picker for new division (unboxed) */}
+            <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('boardAllocationTitle')}
               </span>

@@ -402,6 +402,7 @@
       "groupRecommendation": "Recommended: {count} groups for {players} players (about 4 per group).",
       "groupsSummary": "{groups} groups · {qualifiers} qualify from each",
       "addFormat": "Add {format} phase",
+      "addPhase": "Add phase",
       "needsFinal": "A group phase needs a following elimination phase to determine the tournament winner.",
       "invalid": "Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers."
     },

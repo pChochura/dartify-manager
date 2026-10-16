@@ -82,7 +82,7 @@ export function DivisionBoardPicker({
 
       {/* Board Selector Grid / Strip (shown when specific boards are chosen) */}
       {!isShared && (
-        <div className="flex flex-col gap-2 p-3 rounded-2xl border border-border/60 bg-muted/20">
+        <div className="flex flex-col gap-2 pt-1.5">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {t('assignedBoardsSummary', {
@@ -112,7 +112,7 @@ export function DivisionBoardPicker({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {venueBoards.map((boardNum) => {
               const isSelected = selectedBoards?.includes(boardNum);
               // Find other divisions claiming this board
@@ -127,15 +127,15 @@ export function DivisionBoardPicker({
                   disabled={disabled}
                   onClick={() => handleToggleBoard(boardNum)}
                   className={cn(
-                    'h-9 min-w-11 px-2.5 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border',
+                    'h-8 min-w-10 px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border',
                     isSelected
-                      ? 'bg-primary text-white border-primary shadow-xs'
-                      : 'bg-card/60 text-muted-foreground border-border/60 hover:text-foreground hover:border-border/80'
+                      ? 'bg-card text-foreground font-bold shadow-xs border-2 border-primary ring-1 ring-primary/20 text-primary'
+                      : 'bg-card/40 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted/30'
                   )}
                 >
                   <div className="flex items-center gap-1">
                     <span>#{boardNum}</span>
-                    {isSelected && <Check className="size-3" />}
+                    {isSelected && <Check className="size-3 text-primary stroke-[2.5]" />}
                   </div>
                   {claimingDivisions.length > 0 && !isSelected && (
                     <span className="text-[9px] font-sans font-normal text-muted-foreground/70 truncate max-w-[40px]">
