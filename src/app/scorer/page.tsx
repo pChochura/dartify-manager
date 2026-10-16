@@ -1,153 +1,111 @@
 import { createClient } from '@/lib/supabase/server';
-import { loadScorerHub } from '@/infrastructure/supabase/read-models/listing-views';
+import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
-import { EmptyState } from '@/components/EmptyState';
-import { StatusBadge } from '@/components/StatusBadge';
-import { TournamentCard } from '@/components/TournamentCard';
-import { 
-  Smartphone, 
-  Swords, 
-  ArrowRight, 
-  Target
-} from '@/components/icons';
+import { validateBoardNumber } from '@/domain/board/station';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
+import {
+  loadStationByBoardNumber,
+  loadScorerHubContext,
+} from '@/infrastructure/supabase/read-models/scorer-views';
+import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
+import { VenueStationWaitingScreen } from '@/features/board-station/VenueStationWaitingScreen';
+import { ScorerHubClient } from './ScorerHubClient';
 
-export default async function ScorerHubPage() {
-  const t = await getTranslations('Home.modules');
-  const tTourn = await getTranslations('Tournament');
+interface ScorerPageProps {
+  searchParams?: {
+    board?: string;
+    venue?: string;
+    tournament?: string;
+    slug?: string;
+  };
+}
 
+export default async function ScorerPage({ searchParams }: ScorerPageProps) {
   const supabase = createClient();
+  const boardNumber = validateBoardNumber(searchParams?.board);
 
-  const { tournaments, playerMap } = await loadScorerHub(supabase);
+  // Mode A: Physical Venue Board Station / Kiosk (e.g. /scorer?board=2)
+  if (boardNumber !== null) {
+    const stationResult = await loadStationByBoardNumber(supabase, boardNumber, {
+      tournamentId: searchParams?.tournament,
+      venueId: searchParams?.venue,
+      slug: searchParams?.slug,
+    });
+
+    if (
+      stationResult.tournament &&
+      stationResult.boardView &&
+      stationResult.boardView.status === 'ok'
+    ) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      const tournament = stationResult.tournament;
+      const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+
+      const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+      const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
+      const isInitiallyAuthorized =
+        !tournament.password || isOrganizer || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
+
+      const sanitizedBoard = {
+        ...stationResult.boardView.board,
+        pin: null,
+        pin_session_token: null,
+      };
+
+      return (
+        <BoardPanelClient
+          initialBoard={sanitizedBoard}
+          tournament={tournament}
+          initialMatch={stationResult.boardView.match}
+          initialPlayer1={stationResult.boardView.player1}
+          initialPlayer2={stationResult.boardView.player2}
+          initialReferee={stationResult.boardView.referee}
+          initialThrows={stationResult.boardView.throws}
+          isInitiallyAuthorized={isInitiallyAuthorized}
+          isOrganizer={isOrganizer}
+        />
+      );
+    }
+
+    // Board station online and waiting for active tournament or match assignment
+    return (
+      <VenueStationWaitingScreen
+        boardNumber={boardNumber}
+        venueName={stationResult.venueName}
+        organizerId={stationResult.organizerId}
+      />
+    );
+  }
+
+  // Modes B & C: Personal Referee BYOD & General Visitor Hub
+  const t = await getTranslations('ScorerHub');
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const hubContext = await loadScorerHubContext(supabase, user?.id);
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={t('scorerTitle')} />
+      <AppHeader context={t('pageTitle')} />
 
-      {/* Main Content Area */}
       <PageContainer>
-        <PageHeading title={t('scorerTitle')} description={t('scorerDesc')} />
+        <PageHeading
+          title={t('pageTitle')}
+          description={t('pageSubtitle')}
+        />
 
-        {/* In-Progress Tournaments Grid */}
-        <section className="flex flex-col gap-5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold flex items-center gap-2">
-              <Swords className="w-4 h-4 text-primary" />
-              <span>{t('scorerHubSectionTitle')}</span>
-            </h3>
-          </div>
-
-          {!tournaments || tournaments.length === 0 ? (
-            <EmptyState
-              icon={<Smartphone className="size-6" />}
-              title={t('scorerHubEmptyTitle')}
-              description={t('scorerHubEmptyDesc')}
-              action={
-                <Button asChild>
-                  <Link href="/dashboard">
-                    {t('scorerHubEmptyBtn')}
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </Button>
-              }
-            />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {tournaments.map((tourn) => {
-                const activeMatches = (tourn.matches || []).filter(
-                  (m) => (m.status === 'in_progress' || m.status === 'calling') && m.board_id !== null
-                );
-                const boardMap = new Map((tourn.boards || []).map((b) => [b.id, b]));
-
-                return (
-                  <TournamentCard
-                    key={tourn.id}
-                    title={tourn.name}
-                    status={<StatusBadge tone="positive" live>{t('scorerHubLiveBadge')}</StatusBadge>}
-                    identifier={`/${tourn.public_slug}`}
-                    metadata={
-                      <>
-                        <span>{t('scorerHubBoards', { count: tourn.boards?.length || 0 })}</span>
-                        <span>{t('scorerHubFormat', { mode: tourn.game_mode })}</span>
-                      </>
-                    }
-                    actions={
-                      <>
-                        <span className="text-xs text-muted-foreground">
-                          {tTourn('firstToLegs', { count: tourn.legs_to_win })}
-                        </span>
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={`/dashboard/tournaments/${tourn.id}`}>
-                            <span>{t('scorerHubConsoleBtn')}</span>
-                            <ArrowRight className="size-4" />
-                          </Link>
-                        </Button>
-                      </>
-                    }
-                  >
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                        <Target className="w-3.5 h-3.5 text-primary" />
-                        <span>{t('scorerHubActiveBoardsLabel')}</span>
-                      </span>
-
-                      {activeMatches.length === 0 ? (
-                        <div className="rounded-xl border border-border bg-muted/30 p-3 text-center text-xs text-muted-foreground">
-                          {t('scorerHubNoPending')}
-                        </div>
-                      ) : (
-                        <div className="flex flex-col gap-2">
-                          {activeMatches.map((am) => {
-                            const b = am.board_id ? boardMap.get(am.board_id) : null;
-                            const p1 = am.player1_id ? playerMap.get(am.player1_id) : null;
-                            const p2 = am.player2_id ? playerMap.get(am.player2_id) : null;
-
-                            return (
-                              <Link
-                                key={am.id}
-                                href={`/match/${am.id}?from=/scorer`}
-                                className="p-3 sm:p-3.5 rounded-2xl border border-primary/30 bg-primary/5 hover:bg-primary/10 hover:border-primary/50 transition-all flex items-center justify-between gap-3 group/match"
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-xl bg-primary/15 text-primary font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">
-                                    #{b ? b.board_number : '?'}
-                                  </div>
-                                  <div className="flex flex-col min-w-0">
-                                    <span className="text-xs sm:text-sm font-bold truncate">
-                                      {p1?.nickname || 'P1'} vs {p2?.nickname || 'P2'}
-                                    </span>
-                                    <span className="text-[11px] font-mono text-muted-foreground">
-                                      {am.status === 'calling'
-                                        ? t('scorerHubStatusCalling')
-                                        : t('scorerHubStatusLeg', {
-                                            leg: am.current_leg,
-                                            p1: am.player1_legs_won,
-                                            p2: am.player2_legs_won,
-                                          })}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary shrink-0 group-hover/match:translate-x-0.5 transition-transform">
-                                  <span>{t('scorerHubScoreBtn')}</span>
-                                  <ArrowRight className="w-4 h-4" />
-                                </div>
-                              </Link>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </TournamentCard>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        <ScorerHubClient
+          refereeMatches={hubContext.refereeMatches}
+          organizerTournament={hubContext.organizerTournament}
+          recentActiveTournaments={hubContext.recentActiveTournaments}
+          isOrganizer={hubContext.isOrganizer}
+        />
       </PageContainer>
-
     </AppFrame>
   );
 }
