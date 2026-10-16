@@ -3,7 +3,7 @@ import {
   findTournamentByPublicSlug,
   findUserProfile,
 } from '@/infrastructure/supabase/read-models/listing-views';
-import { loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
+import { findTournamentDivisions, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
@@ -71,6 +71,8 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
 
   const { players, boards, matches } = await loadTournamentLiveData(supabase, tournament);
 
+  const siblingDivisions = await findTournamentDivisions(supabase, tournament);
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -91,6 +93,7 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
       boards={boards}
       matches={matches}
       currentUser={currentUser}
+      divisions={siblingDivisions || []}
     />
   );
 }

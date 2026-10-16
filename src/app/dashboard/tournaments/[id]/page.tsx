@@ -11,7 +11,7 @@ import { TournamentStatusControls } from '@/features/tournament-lifecycle/Tourna
 import { TournamentPerspectiveView } from '@/features/tournament-view/TournamentPerspectiveView';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
-import { findTournamentById, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
+import { findTournamentById, findTournamentDivisions, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { 
@@ -23,6 +23,7 @@ import {
   Lock
 } from '@/components/icons';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
+import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
 
 interface TournamentDetailPageProps {
   params: {
@@ -50,6 +51,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     supabase,
     tournament
   );
+
+  const rootTournamentId = tournament.parent_tournament_id || tournament.id;
+  const divisionsList = await findTournamentDivisions(supabase, tournament);
+  const maxBoard = (boardsList || []).reduce((max, b) => Math.max(max, b.board_number), 0);
+  const totalVenueBoards = Math.max(maxBoard, tournament.boards_count, 4);
+
   const isOpen = tournament.status === 'open';
   const tournamentPhases = parseTournamentPhases(tournament.phases);
   const configuredPhases = tournamentPhases.length
@@ -106,6 +113,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
 
       {/* Main Content */}
       <PageContainer className="gap-8 py-8 md:py-10">
+        {/* Divisions / Categories Switcher Strip */}
+        <DivisionSwitcherBar
+          currentTournamentId={tournament.id}
+          rootTournamentId={rootTournamentId}
+          divisions={divisionsList}
+          totalVenueBoards={totalVenueBoards}
+        />
+
         {/* Header Command Bar */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
@@ -123,6 +138,16 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   : tournament.status}
               </StatusBadge>
               <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
+              {tournament.division_name && (
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-primary/30 bg-primary/10 text-primary">
+                  {tournament.division_name}
+                </Badge>
+              )}
+              {tournament.is_consolation && (
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-amber-500/30 bg-amber-500/10 text-amber-400">
+                  {t('divisions.consolationBadge')}
+                </Badge>
+              )}
               {tournament.is_private && (
                 <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 rounded-lg">
                   <Lock className="size-3" />
