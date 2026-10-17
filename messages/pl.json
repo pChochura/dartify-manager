@@ -1451,6 +1451,10 @@
     "shareMatch": "Udostępnij mecz",
     "linkCopied": "Skopiowano link!",
     "viewPublicPage": "Otwórz stronę meczu",
-    "winner": "Zwycięzca"
+    "winner": "Zwycięzca",
+    "matchResult": "Wynik meczu",
+    "totalDartsThrown": "Łącznie: {count}",
+    "milestonesTons": "Łącznie 100+",
+    "checkoutStats": "Zakończenie"
   }
 }

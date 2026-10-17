@@ -1451,6 +1451,10 @@
     "shareMatch": "Share Match",
     "linkCopied": "Link Copied!",
     "viewPublicPage": "Open Match Page",
-    "winner": "Winner"
+    "winner": "Winner",
+    "matchResult": "Match Result",
+    "totalDartsThrown": "Total: {count}",
+    "milestonesTons": "Total 100+",
+    "checkoutStats": "Checkout"
   }
 }

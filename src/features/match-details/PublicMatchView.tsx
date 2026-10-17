@@ -14,7 +14,7 @@ import {
   Check,
   Edit3,
 } from '@/components/icons';
-import { AppFrame, AppHeader } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
@@ -183,7 +183,7 @@ export function PublicMatchView({
   return (
     <AppFrame>
       <AppHeader
-        context={t('title')}
+        context={tournament.name}
         backHref={effectiveBackUrl}
         backLabel={t('back')}
       >
@@ -192,7 +192,7 @@ export function PublicMatchView({
           variant="outline"
           size="sm"
           onClick={handleCopyLink}
-          className="h-9 rounded-xl px-2.5 text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs"
+          className="h-9 rounded-xl px-2.5 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
           title={t('shareMatch')}
         >
           {copied ? <Check className="size-3.5 text-emerald-400" /> : <Share2 className="size-3.5" />}
@@ -200,50 +200,24 @@ export function PublicMatchView({
         </Button>
       </AppHeader>
 
-      <main className="flex-1 w-full max-w-4xl mx-auto p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
-        {/* Navigation Breadcrumb / Back Link */}
-        <div className="flex items-center justify-between gap-4">
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="h-9 px-3 rounded-xl gap-2 text-muted-foreground hover:text-foreground -ml-2"
-          >
-            <Link href={effectiveBackUrl}>
-              <ArrowLeft className="size-4 rtl:-scale-x-100" />
-              <span className="text-xs font-semibold">{t('back')}</span>
-            </Link>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs"
-          >
-            <Link href={`/match/${match.id}?scorer=true`}>
-              <Edit3 className="size-3.5 text-muted-foreground" />
-              <span>{t('openScorer')}</span>
-            </Link>
-          </Button>
-        </div>
-
-        {/* Tournament Meta Card */}
-        <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex flex-col gap-1 min-w-0">
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <PageContainer width="max-w-4xl" className="gap-6 sm:gap-8 py-6 sm:py-8">
+        {/* Unboxed Editorial Context Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <Link
-                href={`/tournaments/${tournament.public_slug || tournament.id}`}
-                className="font-bold text-foreground hover:underline hover:text-primary transition-colors truncate"
+                href={effectiveBackUrl}
+                className="text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 font-semibold"
               >
-                {tournament.name}
+                <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
+                <span>{tournament.name}</span>
               </Link>
               <span>•</span>
               <span className="truncate">{roundOrGroupTitle}</span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
-                <Calendar className="size-3.5" />
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <Calendar className="size-3.5 text-muted-foreground/70" />
                 <span>
                   {match.updated_at
                     ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(match.updated_at))
@@ -252,7 +226,7 @@ export function PublicMatchView({
               </span>
               {referee && (
                 <>
-                  <span>•</span>
+                  <span className="text-muted-foreground/40">•</span>
                   <span>{tScorer('referee', { name: referee.nickname })}</span>
                 </>
               )}
@@ -263,165 +237,196 @@ export function PublicMatchView({
             {board && (
               <Badge
                 variant="outline"
-                className="font-mono text-xs font-bold px-2 py-1 rounded-lg border-border/60 bg-muted/20 gap-1 text-muted-foreground"
+                className="font-mono text-xs font-semibold px-2.5 py-1 rounded-xl border-border/50 bg-muted/20 gap-1.5 text-muted-foreground"
               >
                 <Target className="size-3.5 text-muted-foreground" />
                 <span>{t('board', { number: board.board_number })}</span>
               </Badge>
             )}
-            <Badge variant="outline" className="text-xs font-bold px-2 py-1 rounded-lg text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10">
+            <Badge
+              variant="outline"
+              className="text-xs font-semibold px-2.5 py-1 rounded-xl text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+            >
               {match.status === 'completed' || match.status === 'walkover'
                 ? t('completedMatchBadge')
                 : t('liveMatchBadge')}
             </Badge>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
+            >
+              <Link href={`/match/${match.id}?scorer=true`}>
+                <Edit3 className="size-3.5 text-muted-foreground" />
+                <span className="hidden sm:inline">{t('openScorer')}</span>
+              </Link>
+            </Button>
           </div>
         </div>
 
-        {/* Scoreboard Hero Card */}
-        <div className="rounded-3xl border border-border/40 bg-card/20 p-4 sm:p-6 shadow-none">
-          <div className="grid grid-cols-7 items-center gap-2 sm:gap-4">
-            {/* Player 1 Card */}
+        {/* Scoreboard Hero: Unified Card with Hairline Divider */}
+        <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
+          {/* Format Strip */}
+          <div className="px-5 py-2.5 bg-muted/15 dark:bg-muted/5 border-b border-border/40 flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-foreground uppercase tracking-wider text-[11px]">
+                {effectiveGameMode}
+              </span>
+              <span>•</span>
+              <span>{t('firstToLegs', { count: effectiveLegsToWin })}</span>
+            </div>
+            <span className="text-[11px] font-medium text-muted-foreground">
+              {t('matchResult')}
+            </span>
+          </div>
+
+          {/* Two Player Halves */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40">
+            {/* Player 1 */}
             <div
-              className={`col-span-3 rounded-2xl p-4 sm:p-5 border transition-all flex flex-col gap-3 ${
-                p1IsWinner
-                  ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
-                  : 'border-border/40 bg-card/30'
+              className={`p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                p1IsWinner ? 'bg-amber-500/[0.03]' : ''
               }`}
             >
-              <div className="flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p1IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
+                  {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player1 ? (
                     <Link
                       href={`/player/${player1.user_id || player1.id}`}
-                      className="font-black text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                      className="font-bold text-lg sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
                     >
                       {player1.nickname}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
+                    <span className="font-semibold text-base text-muted-foreground italic truncate">
                       {tBracket('tbd')}
                     </span>
                   )}
                 </div>
                 {p1IsWinner && (
-                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg shrink-0">
                     {tBracket('winner')}
                   </Badge>
                 )}
               </div>
 
-              <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-border/20">
+              <div className="flex items-end justify-between gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-3xl sm:text-4xl font-black text-primary tracking-tight">
+                  <span className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
                     {match.player1_legs_won}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1.5">
                     {t('legScore')}
                   </span>
                 </div>
 
-                {p1Stats.highestCheckout > 0 && (
+                <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
-                      {p1Stats.highestCheckout}
+                    <span className="font-mono text-base sm:text-lg font-bold text-foreground">
+                      {p1Stats.threeDartAvg.toFixed(1)}
                     </span>
-                    <span className="text-[9px] text-muted-foreground uppercase font-semibold">
-                      {t('highestCheckout')}
+                    <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                      {t('threeDartAvg')}
                     </span>
                   </div>
-                )}
+
+                  {p1Stats.highestCheckout > 0 && (
+                    <div className="flex flex-col items-end">
+                      <span className="font-mono text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {p1Stats.highestCheckout}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                        {t('highestCheckout')}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* Center Match Status */}
-            <div className="col-span-1 flex flex-col items-center justify-center text-center gap-1.5">
-              <span className="font-mono text-lg sm:text-xl font-black text-muted-foreground/60 tracking-widest">
-                VS
-              </span>
-              <Badge
-                variant="outline"
-                className="text-xs font-mono px-2 py-0.5 rounded-lg border-border/50 text-muted-foreground text-center"
-              >
-                {effectiveGameMode}
-              </Badge>
-              <span className="text-[10px] text-muted-foreground text-center leading-tight">
-                {t('firstToLegs', { count: effectiveLegsToWin })}
-              </span>
-            </div>
-
-            {/* Player 2 Card */}
+            {/* Player 2 */}
             <div
-              className={`col-span-3 rounded-2xl p-4 sm:p-5 border transition-all flex flex-col gap-3 ${
-                p2IsWinner
-                  ? 'border-amber-500/50 bg-amber-500/[0.08] ring-1 ring-amber-500/30'
-                  : 'border-border/40 bg-card/30'
+              className={`p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                p2IsWinner ? 'bg-amber-500/[0.03]' : ''
               }`}
             >
-              <div className="flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-3 min-w-0">
                 <div className="flex items-center gap-2 min-w-0">
-                  {p2IsWinner && <Trophy className="size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
+                  {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player2 ? (
                     <Link
                       href={`/player/${player2.user_id || player2.id}`}
-                      className="font-black text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                      className="font-bold text-lg sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
                     >
                       {player2.nickname}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
+                    <span className="font-semibold text-base text-muted-foreground italic truncate">
                       {tBracket('tbd')}
                     </span>
                   )}
                 </div>
                 {p2IsWinner && (
-                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 shrink-0">
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg shrink-0">
                     {tBracket('winner')}
                   </Badge>
                 )}
               </div>
 
-              <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-border/20">
+              <div className="flex items-end justify-between gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-3xl sm:text-4xl font-black text-primary tracking-tight">
+                  <span className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
                     {match.player2_legs_won}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1.5">
                     {t('legScore')}
                   </span>
                 </div>
 
-                {p2Stats.highestCheckout > 0 && (
+                <div className="flex items-center gap-4 text-right">
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">
-                      {p2Stats.highestCheckout}
+                    <span className="font-mono text-base sm:text-lg font-bold text-foreground">
+                      {p2Stats.threeDartAvg.toFixed(1)}
                     </span>
-                    <span className="text-[9px] text-muted-foreground uppercase font-semibold">
-                      {t('highestCheckout')}
+                    <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                      {t('threeDartAvg')}
                     </span>
                   </div>
-                )}
+
+                  {p2Stats.highestCheckout > 0 && (
+                    <div className="flex flex-col items-end">
+                      <span className="font-mono text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {p2Stats.highestCheckout}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                        {t('highestCheckout')}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Match Statistics Strip */}
-        <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3">
-          <div className="flex items-center gap-2">
+        {/* Match Statistics Strip: Unboxed Header + Unified Divided Grid */}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2 px-1">
             <TrendingUp className="size-4 text-muted-foreground" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('statsComparison')}
             </h3>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="rounded-2xl border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
             {/* 3-Dart Average */}
-            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col items-center text-center">
+            <div className="p-4 flex flex-col items-center text-center border-r border-b sm:border-b-0 border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('threeDartAvg')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-base font-black text-foreground mt-1">
+              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
                 <span className={p1Stats.threeDartAvg > p2Stats.threeDartAvg ? 'text-primary' : ''}>
                   {p1Stats.threeDartAvg.toFixed(1)}
                 </span>
@@ -430,58 +435,72 @@ export function PublicMatchView({
                   {p2Stats.threeDartAvg.toFixed(1)}
                 </span>
               </div>
+              <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
+                {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}
+              </span>
             </div>
 
             {/* Darts Thrown */}
-            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col items-center text-center">
+            <div className="p-4 flex flex-col items-center text-center border-b sm:border-b-0 sm:border-r border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('dartsThrown')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-base font-black text-foreground mt-1">
+              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
                 <span>{p1Stats.dartsThrown}</span>
                 <span className="opacity-30 text-xs">/</span>
                 <span>{p2Stats.dartsThrown}</span>
               </div>
+              <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
+                {t('totalDartsThrown', { count: p1Stats.dartsThrown + p2Stats.dartsThrown })}
+              </span>
             </div>
 
             {/* Milestones: 100+ / 140+ / 180 */}
-            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col items-center text-center">
+            <div className="p-4 flex flex-col items-center text-center border-r border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 100+ • 140+ • 180
               </span>
-              <div className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-foreground mt-1.5">
+              <div className="flex items-center justify-center gap-1 font-mono text-xs font-bold text-foreground mt-2">
                 <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
                 <span className="opacity-30 text-xs px-1">vs</span>
                 <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
               </div>
+              <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
+                {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}
+              </span>
             </div>
 
             {/* Highest Checkout */}
-            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col items-center text-center">
+            <div className="p-4 flex flex-col items-center text-center">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('highestCheckout')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-base font-black text-foreground mt-1">
-                <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-400' : ''}>
+              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
+                <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-500 dark:text-emerald-400' : ''}>
                   {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                 </span>
                 <span className="opacity-30 text-xs">/</span>
-                <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-400' : ''}>
+                <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-500 dark:text-emerald-400' : ''}>
                   {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
                 </span>
               </div>
+              <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
+                {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Turn-by-Turn History Section */}
-        <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('throwsHistory')}
-            </h3>
+        {/* Turn-by-Turn History Section: Unboxed Header with Tabs + Single Table Card */}
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div className="flex items-center gap-2">
+              <Target className="size-4 text-muted-foreground" />
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {t('throwsHistory')}
+              </h3>
+            </div>
 
-            {/* Unboxed Leg Selector Tabs */}
             {availableLegs.length > 1 && (
               <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
                 {availableLegs.map((leg) => {
@@ -518,79 +537,72 @@ export function PublicMatchView({
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-border/40 overflow-hidden bg-card/20">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
-                    <th className="py-2.5 px-3 text-center w-12">{t('turnHeader')}</th>
-                    <th className="py-2.5 px-3 text-left min-w-[120px]">
-                      {player1?.nickname || 'Player 1'}
-                    </th>
-                    <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>
-                    <th className="py-2.5 px-3 text-left min-w-[120px] border-l border-border/30">
-                      {player2?.nickname || 'Player 2'}
-                    </th>
-                    <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/20 font-mono">
-                  {roundRows.map(({ roundNumber, p1Throw, p2Throw }) => (
-                    <tr
-                      key={roundNumber}
-                      className="hover:bg-muted/10 transition-colors"
-                    >
-                      {/* Round # */}
-                      <td className="py-2 px-3 text-center text-[11px] text-muted-foreground/70 font-semibold">
-                        #{roundNumber}
-                      </td>
-
-                      {/* Player 1 visit */}
-                      <td className="py-2 px-3">
-                        {p1Throw ? (
-                          <div className="flex items-center gap-2">
-                            {renderPointsBadge(
-                              p1Throw.points_scored,
-                              p1Throw.is_bust,
-                              p1Throw.score_after
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground/30">—</span>
-                        )}
-                      </td>
-
-                      {/* Player 1 remaining */}
-                      <td className="py-2 px-3 text-right font-bold text-foreground">
-                        {p1Throw ? p1Throw.score_after : '—'}
-                      </td>
-
-                      {/* Player 2 visit */}
-                      <td className="py-2 px-3 border-l border-border/30">
-                        {p2Throw ? (
-                          <div className="flex items-center gap-2">
-                            {renderPointsBadge(
-                              p2Throw.points_scored,
-                              p2Throw.is_bust,
-                              p2Throw.score_after
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground/30">—</span>
-                        )}
-                      </td>
-
-                      {/* Player 2 remaining */}
-                      <td className="py-2 px-3 text-right font-bold text-foreground">
-                        {p2Throw ? p2Throw.score_after : '—'}
-                      </td>
+            <div className="rounded-2xl border border-border/50 overflow-hidden bg-card/20 shadow-xs">
+              <div className="overflow-x-auto stylized-scrollbar">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-border/40 bg-muted/15 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                      <th className="py-2.5 px-3 text-center w-12">{t('turnHeader')}</th>
+                      <th className="py-2.5 px-3 text-left min-w-[120px]">
+                        {player1?.nickname || 'Player 1'}
+                      </th>
+                      <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>
+                      <th className="py-2.5 px-3 text-left min-w-[120px] border-l border-border/30">
+                        {player2?.nickname || 'Player 2'}
+                      </th>
+                      <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-border/20 font-mono">
+                    {roundRows.map(({ roundNumber, p1Throw, p2Throw }) => (
+                      <tr
+                        key={roundNumber}
+                        className="hover:bg-muted/10 transition-colors"
+                      >
+                        <td className="py-2 px-3 text-center text-[11px] text-muted-foreground/70 font-semibold">
+                          #{roundNumber}
+                        </td>
+                        <td className="py-2 px-3">
+                          {p1Throw ? (
+                            <div className="flex items-center gap-2">
+                              {renderPointsBadge(
+                                p1Throw.points_scored,
+                                p1Throw.is_bust,
+                                p1Throw.score_after
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/30">—</span>
+                          )}
+                        </td>
+                        <td className="py-2 px-3 text-right font-bold text-foreground">
+                          {p1Throw ? p1Throw.score_after : '—'}
+                        </td>
+                        <td className="py-2 px-3 border-l border-border/30">
+                          {p2Throw ? (
+                            <div className="flex items-center gap-2">
+                              {renderPointsBadge(
+                                p2Throw.points_scored,
+                                p2Throw.is_bust,
+                                p2Throw.score_after
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/30">—</span>
+                          )}
+                        </td>
+                        <td className="py-2 px-3 text-right font-bold text-foreground">
+                          {p2Throw ? p2Throw.score_after : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
-      </main>
+      </PageContainer>
     </AppFrame>
   );
 }
