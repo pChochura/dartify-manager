@@ -364,7 +364,7 @@ export function TournamentPhasesEditor({
 
       {/* Add Phase Pills (hidden when no phases can be added) */}
       {availableFormats.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/40">
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
             {t('phases.addPhase')}:
           </span>

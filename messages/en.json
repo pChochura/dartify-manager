@@ -20,7 +20,7 @@
     "themeSystem": "System theme"
   },
   "Nav": {
-    "organizerConsole": "Organizer Console",
+    "organizerConsole": "Organizer Dashboard",
     "signIn": "Sign In",
     "signOut": "Sign Out",
     "register": "Register",
@@ -46,7 +46,7 @@
     "createTournamentBtn": "Create Tournament",
     "followLiveBtn": "Follow Live Tournaments",
     "modules": {
-      "dashboardTitle": "Organizer Console",
+      "dashboardTitle": "Organizer Dashboard",
       "dashboardDesc": "Set up brackets, group stages, player seeds, and automated board dispatching.",
       "dashboardBadge": "Organizer",
       "joinTitle": "Live Tournaments",
@@ -61,7 +61,7 @@
       "scorerHubSectionTitle": "Live Tournaments & Physical Boards",
       "scorerHubEmptyTitle": "No active matches in play right now",
       "scorerHubEmptyDesc": "Start a tournament from the organizer dashboard to referee live board matches.",
-      "scorerHubEmptyBtn": "Go to Organizer Console",
+      "scorerHubEmptyBtn": "Go to Organizer Dashboard",
       "scorerHubLiveBadge": "Live Matches",
       "scorerHubBoards": "{count} Physical Boards",
       "scorerHubFormat": "{mode} Double Out",
@@ -70,7 +70,7 @@
       "scorerHubStatusCalling": "Calling — Ready to Start",
       "scorerHubStatusLeg": "Leg {leg} ({p1} – {p2})",
       "scorerHubScoreBtn": "Score",
-      "scorerHubConsoleBtn": "Console",
+      "scorerHubConsoleBtn": "Dashboard",
       "scorerHubFooter": "Dartify Tournament Platform • Board Match Refereeing"
     },
     "features": {
@@ -215,7 +215,7 @@
     "boardsInventory": "Active Board Stations",
     "boardStation": "Board {number}",
     "boardStationReady": "Ready for Matches",
-    "boardStationOpen": "Launch Scorer Pad",
+    "boardStationOpen": "Launch Scorer Station",
     "settingsSaved": "Venue and board settings saved successfully."
   },
   "Tournament": {
@@ -813,7 +813,7 @@
     },
     "boardQrModal": {
       "title": "Board #{number} — QR Code & Station",
-      "subtitle": "Dedicated referee / player station scorekeeping panel",
+      "subtitle": "Dedicated referee / player board station scorekeeper",
       "lanStatus": "Venue LAN Wi-Fi: {ip}",
       "pinSectionTitle": "Tournament Password",
       "passwordSectionTitle": "Tournament Password",
@@ -823,9 +823,9 @@
       "pinCopied": "Copied",
       "copyPassword": "Copy Password",
       "passwordCopied": "Copied",
-      "copyLink": "Copy Panel Link",
+      "copyLink": "Copy Station Link",
       "linkCopied": "Link Copied",
-      "openPanel": "Open",
+      "openPanel": "Open Station",
       "downloadSticker": "Download Station Sticker (PNG)",
       "pinRegenerateError": "Failed to update tournament password.",
       "pinExplanation": "Players or referees enter this password on mobile after scanning the QR code to access scorekeeping. Changing the password immediately revokes previous sessions on all stations.",
@@ -1136,7 +1136,7 @@
   },
   "ScorerHub": {
     "pageTitle": "Match Scorer Hub",
-    "pageSubtitle": "Tablet station console and mobile referee scoring",
+    "pageSubtitle": "Tablet station and mobile referee scoring",
     "board": "Board",
     "stationBoardTitle": "Board #{number}",
     "stationOnline": "Station Online",

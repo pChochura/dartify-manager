@@ -14,19 +14,22 @@ export default function PlayerProfileLoading() {
 
       <div className="w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
         {/* Player Hero Card Skeleton */}
-        <div className="rounded-3xl border border-border/40 bg-card/20 p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 animate-pulse">
-          <div className="size-20 sm:size-24 rounded-full bg-muted/30 shrink-0" />
-          <div className="flex-1 flex flex-col items-center sm:items-start gap-3 w-full">
-            <div className="h-7 w-48 bg-muted/30 rounded-xl" />
-            <div className="h-4 w-32 bg-muted/15 rounded-md" />
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full pt-4 border-t border-border/20">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="flex flex-col items-center sm:items-start gap-1">
-                  <div className="h-6 w-16 bg-muted/25 rounded-md" />
-                  <div className="h-3 w-20 bg-muted/10 rounded" />
-                </div>
-              ))}
+        <div className="flex flex-col gap-6 animate-pulse">
+          <div className="flex items-center gap-4">
+            <div className="size-14 sm:size-16 rounded-2xl bg-muted/30 shrink-0" />
+            <div className="flex flex-col gap-2">
+              <div className="h-7 w-48 bg-muted/30 rounded-xl" />
+              <div className="h-4 w-32 bg-muted/15 rounded-md" />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-3 divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex flex-col items-center justify-center gap-1.5 p-3.5 sm:p-5 text-center">
+                <div className="h-3 w-20 bg-muted/20 rounded" />
+                <div className="h-7 w-16 bg-muted/30 rounded-md" />
+              </div>
+            ))}
           </div>
         </div>
 

@@ -230,7 +230,7 @@ export default async function DashboardPage() {
           }
         />
 
-        {/* Top-Level Organizer Console Tabs */}
+        {/* Top-Level Organizer Dashboard Tabs */}
         <Tabs defaultValue="tournaments" className="w-full flex flex-col gap-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2">

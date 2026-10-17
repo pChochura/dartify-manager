@@ -220,8 +220,6 @@ export function EditTournamentClient({
               />
             </div>
 
-            <div className="border-t border-border/40" />
-
             {/* Core Configuration */}
             <div className="flex flex-col gap-4">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
@@ -312,16 +310,14 @@ export function EditTournamentClient({
                 />
 
                 {/* Phases Editor */}
-                <div className="pt-4 border-t border-border/40">
-                  <TournamentPhasesEditor
-                    unboxed
-                    phases={phases}
-                    setPhases={setPhases}
-                    playerCount={maxPlayers}
-                    baseGameMode={gameMode}
-                    t={t}
-                  />
-                </div>
+                <TournamentPhasesEditor
+                  unboxed
+                  phases={phases}
+                  setPhases={setPhases}
+                  playerCount={maxPlayers}
+                  baseGameMode={gameMode}
+                  t={t}
+                />
               </div>
             )}
           </div>

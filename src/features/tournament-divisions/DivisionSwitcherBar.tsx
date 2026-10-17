@@ -420,7 +420,7 @@ export function DivisionSwitcherBar({
             </div>
 
             {/* Phases Configurator Accordion */}
-            <div className="flex flex-col gap-2.5 pt-1 border-t border-border/40">
+            <div className="flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsPhasesOpen(!isPhasesOpen)}
@@ -464,7 +464,7 @@ export function DivisionSwitcherBar({
             </div>
 
             {/* Board Picker for new division (unboxed) */}
-            <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
+            <div className="flex flex-col gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('boardAllocationTitle')}
               </span>

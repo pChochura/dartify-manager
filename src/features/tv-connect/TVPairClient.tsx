@@ -103,7 +103,7 @@ export function TVPairClient({
   return (
     <div className="max-w-lg mx-auto w-full flex flex-col gap-6 py-4">
       {/* Screen Target Badge */}
-      <div className="p-4 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-md flex items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-md flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Tv className="size-6 text-primary shrink-0" />
           <div className="flex flex-col">
@@ -149,7 +149,7 @@ export function TVPairClient({
               return (
                 <div
                   key={tourn.id}
-                  className="p-4 rounded-2xl border border-border/40 bg-card/40 hover:bg-card/70 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+                  className="p-4 sm:p-5 rounded-2xl border border-border/40 bg-card/40 hover:bg-card/70 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
                 >
                   <div className="flex flex-col min-w-0">
                     <span className="font-bold text-base text-foreground truncate">
@@ -194,7 +194,7 @@ export function TVPairClient({
       ) : null}
 
       {/* Manual Tournament Slug Entry fallback */}
-      <div className="p-5 rounded-2xl border border-border/40 bg-card/30 flex flex-col gap-3">
+      <div className="p-4 sm:p-5 rounded-2xl border border-border/40 bg-card/30 flex flex-col gap-3">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           {t('pair.manualSlugTitle')}
         </span>

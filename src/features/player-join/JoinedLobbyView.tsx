@@ -120,8 +120,6 @@ export function JoinedLobbyView({
             </div>
           </div>
 
-          <div className="h-px w-full bg-border/40" />
-
           {/* Tournament Specifications with icons & dividers */}
           <div className="flex flex-col divide-y divide-border/30">
             <div className="py-3.5 first:pt-0 flex items-center gap-3.5">
@@ -177,7 +175,7 @@ export function JoinedLobbyView({
         </div>
 
         {/* Player Actions: Profile link & Leave */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-border/40">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           {currentUser ? (
             <Button
               asChild

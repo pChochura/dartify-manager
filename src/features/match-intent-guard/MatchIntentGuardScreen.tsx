@@ -216,7 +216,7 @@ export function MatchIntentGuardScreen({
       </div>
 
       {/* Footer */}
-      <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-4 border-t border-border/40 text-[11px] text-muted-foreground">
+      <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-2 text-[11px] text-muted-foreground">
         <span>{tournament.name}</span>
         <span>
           {board?.board_number != null

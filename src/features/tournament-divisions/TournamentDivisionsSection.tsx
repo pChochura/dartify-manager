@@ -314,7 +314,7 @@ export function TournamentDivisionsSection({
                 </div>
 
                 {/* Phases Configurator Accordion */}
-                <div className="flex flex-col gap-2.5 pt-1 border-t border-border/30">
+                <div className="flex flex-col gap-2.5">
                   <button
                     type="button"
                     onClick={() =>
@@ -372,7 +372,7 @@ export function TournamentDivisionsSection({
                 </div>
 
                 {/* Board Picker for this division (unboxed) */}
-                <div className="flex flex-col gap-2 pt-1 border-t border-border/30">
+                <div className="flex flex-col gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                     {t('boardAllocationTitle')}
                   </span>
@@ -394,7 +394,7 @@ export function TournamentDivisionsSection({
       )}
 
       {/* Quick Add Division Presets Strip */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-3 border-t border-border/40">
+      <div className="flex flex-wrap items-center gap-1.5 pt-1">
         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
           {t('presetsTitle')}:
         </span>

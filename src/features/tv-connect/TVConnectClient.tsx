@@ -258,7 +258,7 @@ export function TVConnectClient({
 
           {/* Active Organizer Tournaments - directly below search */}
           {isOrganizerLoggedIn && organizerTournaments.length > 0 ? (
-            <div className="border-t border-border/40 pt-4 flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Trophy className="size-4 text-primary" />
@@ -311,7 +311,7 @@ export function TVConnectClient({
               </div>
             </div>
           ) : (
-            <div className="border-t border-border/40 pt-4 flex items-center gap-2.5 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
               <Sparkles className="size-4 text-primary shrink-0" />
               <span>{t('connect.organizerTip')}</span>
             </div>

@@ -247,7 +247,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
               </div>
 
               {/* Supporting Options row (Required toggle, Placeholder) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/40 text-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 {/* Required toggle */}
                 <label className="flex items-center gap-2.5 cursor-pointer select-none py-1">
                   <Checkbox
@@ -284,7 +284,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
 
               {/* Comma-separated options for select */}
               {field.type === 'select' && (
-                <div className="flex flex-col gap-1.5 pt-3 border-t border-border/40">
+                <div className="flex flex-col gap-1.5">
                   <Label className="text-xs text-muted-foreground font-medium">
                     {tr(
                       'registrationFields.selectOptionsHelp',

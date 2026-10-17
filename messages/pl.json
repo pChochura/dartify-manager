@@ -70,7 +70,7 @@
       "scorerHubStatusCalling": "Zapraszamy — Gotowi do startu",
       "scorerHubStatusLeg": "Leg {leg} ({p1} – {p2})",
       "scorerHubScoreBtn": "Wyniki",
-      "scorerHubConsoleBtn": "Konsola",
+      "scorerHubConsoleBtn": "Dashboard",
       "scorerHubFooter": "Dartify Tournament Platform • Sędziowanie meczów przy tarczy"
     },
     "features": {
@@ -215,7 +215,7 @@
     "boardsInventory": "Stanowiska tarcz",
     "boardStation": "Tarcza {number}",
     "boardStationReady": "Gotowa do gry",
-    "boardStationOpen": "Otwórz panel licznika",
+    "boardStationOpen": "Otwórz stację tarczy",
     "settingsSaved": "Ustawienia lokalu i tarcz zostały pomyślnie zapisane."
   },
   "Tournament": {
@@ -813,7 +813,7 @@
     },
     "boardQrModal": {
       "title": "Tarcza #{number} — Kod QR & Stanowisko",
-      "subtitle": "Dedykowany panel sędziego/zawodnika przy tarczy",
+      "subtitle": "Dedykowane stanowisko sędziego/zawodnika przy tarczy",
       "lanStatus": "Sieć LAN lokalu: {ip}",
       "pinSectionTitle": "Hasło turnieju",
       "passwordSectionTitle": "Hasło turnieju",
@@ -823,9 +823,9 @@
       "pinCopied": "Skopiowano",
       "copyPassword": "Kopiuj hasło",
       "passwordCopied": "Skopiowano",
-      "copyLink": "Kopiuj link panelu",
+      "copyLink": "Kopiuj link stacji",
       "linkCopied": "Skopiowano link",
-      "openPanel": "Otwórz",
+      "openPanel": "Otwórz stację",
       "downloadSticker": "Pobierz naklejkę stanowiska (PNG)",
       "pinRegenerateError": "Nie udało się zmienić hasła turnieju.",
       "pinExplanation": "Zawodnicy lub sędziowie wpisują to hasło na telefonie po zeskanowaniu kodu QR, aby uzyskać dostęp do wprowadzania punktów. Zmiana hasła natychmiastowo unieważnia dotychczasowe sesje na wszystkich stanowiskach.",
@@ -1136,7 +1136,7 @@
   },
   "ScorerHub": {
     "pageTitle": "Hub Sędziowania i Stanowisk",
-    "pageSubtitle": "Konsola stacji tarczy oraz mobilne sędziowanie meczów",
+    "pageSubtitle": "Stacja tarczy oraz mobilne sędziowanie meczów",
     "board": "Tarcza",
     "stationBoardTitle": "Tarcza #{number}",
     "stationOnline": "Stacja czuwa",

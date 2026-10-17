@@ -186,7 +186,7 @@ export function AppHeader({
 
           {/* Right section: Contextual Player/Organizer Toggle + Children + Language Switcher + Mobile Menu Trigger */}
           <div className="flex shrink-0 items-center gap-2">
-            {/* Direct Player Dashboard / Organizer Console toggle button (Height = h-9) */}
+            {/* Direct Player Dashboard / Organizer Dashboard toggle button (Height = h-9) */}
             {showPlayerNav && (
               <Button
                 asChild
@@ -310,7 +310,7 @@ export function AppHeader({
 
             {/* If authenticated, show Sign Out in mobile overlay */}
             {isLoggedIn && (
-              <form action={signOutAction} className="w-full pt-1 border-t border-border/40">
+              <form action={signOutAction} className="w-full">
                 <Button
                   type="submit"
                   variant="ghost"

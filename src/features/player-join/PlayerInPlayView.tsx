@@ -483,7 +483,7 @@ export function PlayerInPlayView({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pt-2 border-t border-border/40">
+          <div className="flex items-center gap-2">
             <Button asChild variant="outline" size="sm" className="h-9 rounded-xl text-xs gap-1.5 flex-1">
               <Link href={`/tv/${tournament.id}`} target="_blank">
                 <Tv className="size-3.5 text-muted-foreground" />

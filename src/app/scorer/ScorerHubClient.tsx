@@ -101,7 +101,7 @@ export function ScorerHubClient({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-border/40 gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <span className="text-xs text-muted-foreground truncate">
                       {t('refereeDutySubtitle')}
                     </span>

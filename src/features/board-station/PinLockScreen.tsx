@@ -166,7 +166,7 @@ export function PinLockScreen({
       </div>
 
       {/* Footer info */}
-      <footer className="w-full max-w-[420px] mx-auto text-center pt-4 border-t border-border/40">
+      <footer className="w-full max-w-[420px] mx-auto text-center pt-2">
         <p className="text-[11px] text-muted-foreground">
           {tournament.name} • {t('refereeStation')}
         </p>

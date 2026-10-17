@@ -215,7 +215,7 @@ export function IdleStationScreen({
       </div>
 
       {/* Footer */}
-      <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-4 border-t border-border/40 text-[11px] text-muted-foreground">
+      <footer className="w-full max-w-xl mx-auto flex items-center justify-between pt-2 text-[11px] text-muted-foreground">
         <span>{t('gameFormat', { format: currentMatch?.game_mode || tournament.game_mode })}</span>
         <span>{t('firstToLegs', { count: currentMatch?.legs_to_win ?? tournament.legs_to_win })}</span>
       </footer>

@@ -111,8 +111,6 @@ export function RegistrationView({
               )}
             </div>
 
-          <div className="h-px w-full bg-border/40" />
-
           {/* Tournament Specifications (Sections with icons & dividers instead of nested boxes) */}
           <div className="flex flex-col divide-y divide-border/30">
             {/* Game Mode */}
@@ -205,7 +203,7 @@ export function RegistrationView({
 
         {/* Players in Lobby Teaser */}
         {players.length > 0 && (
-          <div className="flex flex-col gap-3 pt-5 border-t border-border/40">
+          <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('otherPlayers')}
@@ -357,7 +355,7 @@ export function RegistrationView({
 
               {/* Dynamic Custom Registration Fields */}
               {registrationFields.length > 0 && (
-                <div className="flex flex-col gap-3.5 pt-2 border-t border-border/40">
+                <div className="flex flex-col gap-3.5">
                   <span className="text-xs font-bold text-foreground">
                     {t('additionalInfoTitle')}
                   </span>
@@ -516,7 +514,7 @@ export function RegistrationView({
         </div>
 
         {!currentUser && (
-          <div className="pt-2 text-center text-xs text-muted-foreground border-t border-border/30">
+          <div className="text-center text-xs text-muted-foreground">
             <span>{t('guestNotice')} </span>
             <Link
               href={`/auth/login?next=/join/${tournament.public_slug}`}

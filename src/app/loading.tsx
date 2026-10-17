@@ -34,7 +34,7 @@ export default function RootLoading() {
                 <div className="h-5 w-32 bg-muted/25 rounded-lg" />
                 <div className="h-5 w-16 bg-muted/20 rounded-md" />
               </div>
-              <div className="flex flex-col gap-2 pt-2 border-t border-border/20">
+              <div className="flex flex-col gap-2">
                 <div className="h-4 w-full bg-muted/15 rounded" />
                 <div className="h-4 w-3/4 bg-muted/10 rounded" />
               </div>

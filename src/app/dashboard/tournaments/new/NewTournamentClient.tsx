@@ -218,9 +218,6 @@ export function NewTournamentClient({
                 />
               </div>
 
-              {/* Hairline Divider */}
-              <div className="border-t border-border/40" />
-
               {/* Core Configuration */}
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
@@ -328,16 +325,14 @@ export function NewTournamentClient({
                   />
 
                   {/* Phases Editor */}
-                  <div className="pt-4 border-t border-border/40">
-                    <TournamentPhasesEditor
-                      unboxed
-                      phases={phases}
-                      setPhases={setPhases}
-                      playerCount={maxPlayers}
-                      baseGameMode={gameMode}
-                      t={t}
-                    />
-                  </div>
+                  <TournamentPhasesEditor
+                    unboxed
+                    phases={phases}
+                    setPhases={setPhases}
+                    playerCount={maxPlayers}
+                    baseGameMode={gameMode}
+                    t={t}
+                  />
                 </div>
               )}
             </div>

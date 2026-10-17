@@ -171,7 +171,7 @@ export function VenueBoardSelector({
               </div>
 
               {/* Bottom metadata / Status badge */}
-              <div className="mt-auto w-full pt-1.5 border-t border-border/20">
+              <div className="mt-auto w-full">
                 {isAllocated && allocation ? (
                   <div className="flex flex-col gap-0.5">
                     <span

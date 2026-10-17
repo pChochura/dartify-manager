@@ -237,7 +237,7 @@ export function VenueAndBoardsSection({
                   </span>
                   <span className="size-2 rounded-full bg-emerald-500/80 motion-safe:animate-pulse" />
                 </div>
-                <div className="flex items-center justify-between pt-1 border-t border-border/20 text-[10px] text-muted-foreground">
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground mt-auto">
                   <span>{t('boardStationReady')}</span>
                   <Link
                     href={`/scorer?board=${boardNum}`}
