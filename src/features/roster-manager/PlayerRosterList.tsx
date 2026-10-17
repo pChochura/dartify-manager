@@ -227,7 +227,7 @@ export function PlayerRosterList({
                     ) : (
                       <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
                     )}
-                    <span>
+                    <span className="hidden sm:inline">
                       {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
                     </span>
                   </button>
@@ -238,7 +238,7 @@ export function PlayerRosterList({
                   className="h-6 text-[10px] font-medium px-2 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1"
                 >
                   <Banknote className="size-3" />
-                  <span>{t('feeStatusPaid') || 'Opłacone'}</span>
+                  <span className="hidden sm:inline">{t('feeStatusPaid') || 'Opłacone'}</span>
                 </Badge>
               ) : null}
 

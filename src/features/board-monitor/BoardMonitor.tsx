@@ -75,6 +75,7 @@ export function BoardMonitor({
   const router = useRouter();
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
+  const tBracket = useTranslations('Tournament.bracket');
 
   const { boards: localBoards, matches: localMatches, updateBoard, updateMatch } = useLiveBoardsAndMatches(
     tournamentId,
@@ -487,11 +488,11 @@ export function BoardMonitor({
                   <div className="flex flex-col">
                     {/* Match Info & Status Badge Bar */}
                     <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <Clock className="size-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate">
                           {currentMatch.group_number !== null
-                            ? `Grupa ${currentMatch.group_number} • Mecz #${currentMatch.match_order}`
+                            ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
                             : tMonitor('roundMatch', {
                                 round: currentMatch.round,
                                 order: currentMatch.match_order,
@@ -530,16 +531,16 @@ export function BoardMonitor({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
+                            className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2 hover:underline hover:text-primary transition-colors"
                           >
                             {p1.nickname}
                           </Link>
                         ) : (
-                          <span className="font-semibold text-foreground truncate max-w-[140px]">
+                          <span className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2">
                             P1
                           </span>
                         )}
-                        <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
+                        <span className={`font-mono font-black text-sm sm:text-base shrink-0 ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player1_legs_won}
                         </span>
                       </div>
@@ -551,16 +552,16 @@ export function BoardMonitor({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-foreground truncate max-w-[140px] hover:underline hover:text-primary transition-colors"
+                            className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2 hover:underline hover:text-primary transition-colors"
                           >
                             {p2.nickname}
                           </Link>
                         ) : (
-                          <span className="font-semibold text-foreground truncate max-w-[140px]">
+                          <span className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2">
                             P2
                           </span>
                         )}
-                        <span className={`font-mono font-black text-sm sm:text-base ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
+                        <span className={`font-mono font-black text-sm sm:text-base shrink-0 ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player2_legs_won}
                         </span>
                       </div>

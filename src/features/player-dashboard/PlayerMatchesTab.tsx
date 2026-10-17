@@ -29,7 +29,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
 
   return (
     <>
-      <div className="rounded-xl border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
+      <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
         {matches.map((m) => {
           const tournamentHref = `/tournaments/${m.tournamentSlug || m.tournamentId}`;
           const matchPublicHref = `/match/${m.id}?from=/player`;
@@ -88,9 +88,9 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
               </div>
 
               {/* Performance Metrics & Score */}
-              <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20 shrink-0">
+              <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20 shrink-0">
                 {/* Stats (Avg, Checkout, 180s) */}
-                <div className="flex items-center gap-3 font-mono tabular-nums text-xs">
+                <div className="flex items-center gap-2 sm:gap-3 font-mono tabular-nums text-xs">
                   {m.threeDartAvg > 0 && (
                     <span className="flex items-center gap-1 text-foreground" title={t('matches.average')}>
                       <Flame className="size-3.5 text-muted-foreground" />

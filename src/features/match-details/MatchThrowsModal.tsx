@@ -363,47 +363,45 @@ export function MatchThrowsModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="w-full sm:max-w-3xl max-h-[90dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
+        className="w-full sm:max-w-3xl max-h-[92dvh] rounded-none sm:rounded-3xl border-0 sm:border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
       >
         {/* 1. Top Bar */}
-        <div className="px-5 py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Swords className="size-5 text-muted-foreground shrink-0" />
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-foreground truncate">
-                  {currentMatch.group_number
-                    ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
-                    : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
-                </span>
-                {board && (
-                  <Badge
-                    variant="outline"
-                    className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground"
-                  >
-                    <Target className="size-3.5 text-muted-foreground" />
-                    <span>{t('board', { number: board.board_number })}</span>
-                  </Badge>
-                )}
-                {isInProgress ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1 shadow-xs">
-                    <Radio className="size-2.5 motion-safe:animate-pulse" />
-                    <span>{t('liveMatchBadge')}</span>
-                  </Badge>
-                ) : isCalling ? (
-                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-2 py-0.5 gap-1">
-                    <span>{t('callingMatchBadge')}</span>
-                  </Badge>
-                ) : isCompleted ? (
-                  <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-2 py-0.5">
-                    {t('completedMatchBadge')}
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-2 py-0.5">
-                    {t('pendingMatchBadge')}
-                  </Badge>
-                )}
-              </div>
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Swords className="size-4.5 text-muted-foreground shrink-0" />
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+                {currentMatch.group_number
+                  ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
+                  : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
+              </span>
+              {board && (
+                <Badge
+                  variant="outline"
+                  className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0"
+                >
+                  <Target className="size-3 text-muted-foreground" />
+                  <span>T{board.board_number}</span>
+                </Badge>
+              )}
+              {isInProgress ? (
+                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0">
+                  <Radio className="size-2.5 motion-safe:animate-pulse" />
+                  <span>{t('liveMatchBadge')}</span>
+                </Badge>
+              ) : isCalling ? (
+                <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shrink-0">
+                  <span>{t('callingMatchBadge')}</span>
+                </Badge>
+              ) : isCompleted ? (
+                <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                  {t('completedMatchBadge')}
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                  {t('pendingMatchBadge')}
+                </Badge>
+              )}
             </div>
           </div>
 
@@ -713,16 +711,16 @@ export function MatchThrowsModal({
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-border/40 overflow-hidden bg-card/15">
+              <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 overflow-x-auto bg-card/15">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                       <th className="py-2.5 px-3 text-center w-12">{t('turnHeader')}</th>
-                      <th className="py-2.5 px-3 text-left min-w-[120px]">
+                      <th className="py-2.5 px-3 text-left min-w-[90px] sm:min-w-[120px] truncate">
                         {p1?.nickname || 'Player 1'}
                       </th>
                       <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>
-                      <th className="py-2.5 px-3 text-left min-w-[120px] border-l border-border/30">
+                      <th className="py-2.5 px-3 text-left min-w-[90px] sm:min-w-[120px] border-l border-border/30 truncate">
                         {p2?.nickname || 'Player 2'}
                       </th>
                       <th className="py-2.5 px-3 text-right w-16">{t('remainingHeader')}</th>

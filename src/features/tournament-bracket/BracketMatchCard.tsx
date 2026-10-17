@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Trophy, Target, ChevronRight, Scale } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
+import { cn } from '@/lib/utils';
 
 interface Props {
   match: MatchRow;
@@ -64,40 +65,46 @@ export function BracketMatchCard({
       }`}
     >
       {/* Top Match Tag / Board Indicator */}
-      <div className="px-3.5 py-2 border-b border-border/40 bg-muted/5 flex items-center justify-between text-[11px]">
-        <span className="font-semibold text-muted-foreground">
-          {tBracket('match', { order: match.match_order })}
-        </span>
-        {match.group_number ? (
-          <span className="text-[10px] text-muted-foreground font-mono">
-            {tBracket('groupNumber', { number: match.group_number })}
+      <div className="px-3 py-1.5 sm:px-3.5 sm:py-2 border-b border-border/40 bg-muted/5 flex items-center justify-between gap-1.5 text-[11px]">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+          <span className="font-semibold text-muted-foreground shrink-0">
+            {tBracket('match', { order: match.match_order })}
           </span>
-        ) : null}
+          {match.group_number ? (
+            <span className="text-[10px] text-muted-foreground/80 font-mono truncate">
+              • {tBracket('groupNumber', { number: match.group_number })}
+            </span>
+          ) : null}
+        </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 shrink-0">
           {board && (
-            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold font-mono ${
-              isCalling
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300'
-                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-            }`}>
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold font-mono shrink-0",
+                isCalling
+                  ? "bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300"
+                  : "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
+              )}
+            >
               <Target className="w-2.5 h-2.5" />
-              {tBracket('boardBadge', { number: board.board_number })}
+              <span>T{board.board_number}</span>
             </span>
           )}
 
           <span
-            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
+            className={cn(
+              "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0",
               isCalling
-                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40 motion-safe:animate-pulse'
+                ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40 motion-safe:animate-pulse"
                 : isInProgress
-                ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                 : isCompleted
-                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
                 : isBye
-                ? 'bg-muted/40 text-muted-foreground border-border/40'
-                : 'bg-muted/30 text-muted-foreground border-border/40'
-            }`}
+                ? "bg-muted/40 text-muted-foreground border-border/40"
+                : "bg-muted/30 text-muted-foreground border-border/40"
+            )}
           >
             {isCalling
               ? tBracket('matchStatus.calling')
@@ -118,15 +125,15 @@ export function BracketMatchCard({
       <div className="divide-y divide-border/40">
         {/* Player 1 Row */}
         <div
-          className={`flex items-center justify-between px-3.5 py-2 text-xs transition-colors ${
+          className={`flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs transition-colors ${
             p1IsWinner
               ? 'bg-primary/10 text-primary font-bold'
               : 'text-foreground hover:bg-card/20'
           }`}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
             {p1?.seed_number && (
-              <span className="text-[10px] font-mono text-muted-foreground">
+              <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                 #{p1.seed_number}
               </span>
             )}
@@ -134,16 +141,16 @@ export function BracketMatchCard({
               <Link
                 href={`/player/${p1.user_id || p1.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="truncate hover:underline hover:text-primary transition-colors"
+                className="truncate hover:underline hover:text-primary transition-colors font-medium"
               >
                 {p1.nickname}
               </Link>
             ) : (
-              <span className="truncate">{tBracket('tbd')}</span>
+              <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 font-mono shrink-0">
+          <div className="flex items-center gap-1.5 font-mono shrink-0">
             {isCompleted && (
               <span className="font-bold">{match.player1_legs_won}</span>
             )}
@@ -155,15 +162,15 @@ export function BracketMatchCard({
 
         {/* Player 2 Row */}
         <div
-          className={`flex items-center justify-between px-3.5 py-2 text-xs transition-colors ${
+          className={`flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs transition-colors ${
             p2IsWinner
               ? 'bg-primary/10 text-primary font-bold'
               : 'text-foreground hover:bg-card/20'
           }`}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
             {p2?.seed_number && (
-              <span className="text-[10px] font-mono text-muted-foreground">
+              <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                 #{p2.seed_number}
               </span>
             )}
@@ -175,16 +182,16 @@ export function BracketMatchCard({
               <Link
                 href={`/player/${p2.user_id || p2.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="truncate hover:underline hover:text-primary transition-colors"
+                className="truncate hover:underline hover:text-primary transition-colors font-medium"
               >
                 {p2.nickname}
               </Link>
             ) : (
-              <span className="truncate">{tBracket('tbd')}</span>
+              <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 font-mono shrink-0">
+          <div className="flex items-center gap-1.5 font-mono shrink-0">
             {isCompleted && !isBye && (
               <span className="font-bold">{match.player2_legs_won}</span>
             )}

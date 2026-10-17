@@ -47,7 +47,7 @@ export function MatchQueueStrip({
       </div>
 
       {/* Horizontal Carousel */}
-      <div className="flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-1 px-1">
+      <div className="flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-4 sm:mx-0 px-4 sm:px-1">
         {queue.map((item) => {
           const p1 = item.player1Id ? playerMap.get(item.player1Id) : null;
           const p2 = item.player2Id ? playerMap.get(item.player2Id) : null;
@@ -70,36 +70,36 @@ export function MatchQueueStrip({
             >
               {/* Header / Match Order & Status */}
               <div className="flex items-center justify-between gap-1.5 text-[10px]">
-                <span className="font-mono font-bold text-muted-foreground px-1.5 py-0.5 rounded bg-muted/20 border border-border/30">
+                <span className="font-mono font-bold text-muted-foreground px-1.5 py-0.5 rounded bg-muted/20 border border-border/30 shrink-0">
                   {item.groupNumber !== null
                     ? `G${item.groupNumber}`
                     : `R${item.round} • M${item.matchOrder}`}
                 </span>
 
                 {item.status === 'ready' && (
-                  <span className="font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     {t('statusReady')}
                   </span>
                 )}
                 {item.status === 'resting' && (
-                  <span className="font-mono font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="font-mono font-semibold text-sky-400 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
                     {t('statusResting', { time: restTimeFormatted })}
                   </span>
                 )}
                 {item.status === 'referee_busy' && (
-                  <span className="font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                  <span className="font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
                     {t('statusRefereeBusy')}
                   </span>
                 )}
                 {item.status === 'player_busy' && (
-                  <span className="font-semibold text-muted-foreground bg-muted/30 border border-border/40 px-2 py-0.5 rounded-full">
+                  <span className="font-semibold text-muted-foreground bg-muted/30 border border-border/40 px-2 py-0.5 rounded-full shrink-0">
                     {t('statusPlayerBusy')}
                   </span>
                 )}
                 {item.status === 'unpaired' && (
-                  <span className="font-semibold text-muted-foreground bg-muted/20 border border-border/30 px-2 py-0.5 rounded-full">
+                  <span className="font-semibold text-muted-foreground bg-muted/20 border border-border/30 px-2 py-0.5 rounded-full shrink-0">
                     {t('statusUnpaired')}
                   </span>
                 )}

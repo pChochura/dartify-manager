@@ -266,9 +266,9 @@ export function PublicMatchView({
         </div>
 
         {/* Scoreboard Hero: Unified Card with Hairline Divider */}
-        <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
+        <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
           {/* Format Strip */}
-          <div className="px-5 py-2.5 bg-muted/15 dark:bg-muted/5 border-b border-border/40 flex items-center justify-between text-xs text-muted-foreground">
+          <div className="px-4 py-2 sm:px-5 sm:py-2.5 bg-muted/15 dark:bg-muted/5 border-b border-border/40 flex items-center justify-between text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-foreground uppercase tracking-wider text-[11px]">
                 {effectiveGameMode}
@@ -285,22 +285,22 @@ export function PublicMatchView({
           <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40">
             {/* Player 1 */}
             <div
-              className={`p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+              className={`p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 transition-colors ${
                 p1IsWinner ? 'bg-amber-500/[0.03]' : ''
               }`}
             >
-              <div className="flex items-center justify-between gap-3 min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
                   {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player1 ? (
                     <Link
                       href={`/player/${player1.user_id || player1.id}`}
-                      className="font-bold text-lg sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                      className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
                     >
                       {player1.nickname}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-base text-muted-foreground italic truncate">
+                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                       {tBracket('tbd')}
                     </span>
                   )}
@@ -312,32 +312,32 @@ export function PublicMatchView({
                 )}
               </div>
 
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
+                  <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
                     {match.player1_legs_won}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1.5">
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 text-right">
+                <div className="flex items-center gap-3 sm:gap-4 text-right">
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-base sm:text-lg font-bold text-foreground">
+                    <span className="font-mono text-sm sm:text-lg font-bold text-foreground">
                       {p1Stats.threeDartAvg.toFixed(1)}
                     </span>
-                    <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                    <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-medium">
                       {t('threeDartAvg')}
                     </span>
                   </div>
 
                   {p1Stats.highestCheckout > 0 && (
                     <div className="flex flex-col items-end">
-                      <span className="font-mono text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono text-sm sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
                         {p1Stats.highestCheckout}
                       </span>
-                      <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                      <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-medium">
                         {t('highestCheckout')}
                       </span>
                     </div>
@@ -348,22 +348,22 @@ export function PublicMatchView({
 
             {/* Player 2 */}
             <div
-              className={`p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+              className={`p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 transition-colors ${
                 p2IsWinner ? 'bg-amber-500/[0.03]' : ''
               }`}
             >
-              <div className="flex items-center justify-between gap-3 min-w-0">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
                   {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                   {player2 ? (
                     <Link
                       href={`/player/${player2.user_id || player2.id}`}
-                      className="font-bold text-lg sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                      className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
                     >
                       {player2.nickname}
                     </Link>
                   ) : (
-                    <span className="font-semibold text-base text-muted-foreground italic truncate">
+                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                       {tBracket('tbd')}
                     </span>
                   )}
@@ -375,32 +375,32 @@ export function PublicMatchView({
                 )}
               </div>
 
-              <div className="flex items-end justify-between gap-4">
+              <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
+                  <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
                     {match.player2_legs_won}
                   </span>
-                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1.5">
+                  <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 text-right">
+                <div className="flex items-center gap-3 sm:gap-4 text-right">
                   <div className="flex flex-col items-end">
-                    <span className="font-mono text-base sm:text-lg font-bold text-foreground">
+                    <span className="font-mono text-sm sm:text-lg font-bold text-foreground">
                       {p2Stats.threeDartAvg.toFixed(1)}
                     </span>
-                    <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                    <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-medium">
                       {t('threeDartAvg')}
                     </span>
                   </div>
 
                   {p2Stats.highestCheckout > 0 && (
                     <div className="flex flex-col items-end">
-                      <span className="font-mono text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono text-sm sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
                         {p2Stats.highestCheckout}
                       </span>
-                      <span className="text-[10px] text-muted-foreground uppercase font-medium">
+                      <span className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-medium">
                         {t('highestCheckout')}
                       </span>
                     </div>
@@ -420,13 +420,13 @@ export function PublicMatchView({
             </h3>
           </div>
 
-          <div className="rounded-2xl border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
+          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
             {/* 3-Dart Average */}
-            <div className="p-4 flex flex-col items-center text-center border-r border-b sm:border-b-0 border-border/40">
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-r border-b sm:border-b-0 border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('threeDartAvg')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
+              <div className="flex items-center justify-center gap-2 font-mono text-base sm:text-lg font-bold text-foreground mt-1">
                 <span className={p1Stats.threeDartAvg > p2Stats.threeDartAvg ? 'text-primary' : ''}>
                   {p1Stats.threeDartAvg.toFixed(1)}
                 </span>
@@ -441,11 +441,11 @@ export function PublicMatchView({
             </div>
 
             {/* Darts Thrown */}
-            <div className="p-4 flex flex-col items-center text-center border-b sm:border-b-0 sm:border-r border-border/40">
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-b sm:border-b-0 sm:border-r border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('dartsThrown')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
+              <div className="flex items-center justify-center gap-2 font-mono text-base sm:text-lg font-bold text-foreground mt-1">
                 <span>{p1Stats.dartsThrown}</span>
                 <span className="opacity-30 text-xs">/</span>
                 <span>{p2Stats.dartsThrown}</span>
@@ -456,7 +456,7 @@ export function PublicMatchView({
             </div>
 
             {/* Milestones: 100+ / 140+ / 180 */}
-            <div className="p-4 flex flex-col items-center text-center border-r border-border/40">
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-r border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 100+ • 140+ • 180
               </span>
@@ -471,11 +471,11 @@ export function PublicMatchView({
             </div>
 
             {/* Highest Checkout */}
-            <div className="p-4 flex flex-col items-center text-center">
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('highestCheckout')}
               </span>
-              <div className="flex items-center justify-center gap-2 font-mono text-lg font-bold text-foreground mt-1">
+              <div className="flex items-center justify-center gap-2 font-mono text-base sm:text-lg font-bold text-foreground mt-1">
                 <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-500 dark:text-emerald-400' : ''}>
                   {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                 </span>
@@ -537,7 +537,7 @@ export function PublicMatchView({
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-border/50 overflow-hidden bg-card/20 shadow-xs">
+            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 overflow-hidden bg-card/20 shadow-xs">
               <div className="overflow-x-auto stylized-scrollbar">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>

@@ -137,8 +137,8 @@ export function TournamentBracket({
       ))}
 
       {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
-        <div className="flex items-stretch gap-8 min-w-max">
+      <div className="-mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
+        <div className="flex items-stretch gap-6 sm:gap-8 min-w-max">
           {columns.map(({ phaseIndex, round, phase, matches: roundMatches, title }) => (
             <div key={`${phaseIndex}-${round}`} className="flex flex-col w-[260px] sm:w-[280px]">
               {/* Round Header */}

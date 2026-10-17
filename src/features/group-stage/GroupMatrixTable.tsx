@@ -9,6 +9,7 @@ import { TooltipGuide } from '@/components/ui/tooltip';
 import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/group-matrix';
 import type { GroupStanding } from '@/domain/tournament/phase-engine';
 import type { BoardRow, MatchRow } from '@/types/rows';
+import { cn } from '@/lib/utils';
 
 interface GroupMatrixTableProps {
   standings: GroupStanding[];
@@ -42,17 +43,20 @@ export function GroupMatrixTable({
 
   return (
     <div
-      className={`rounded-2xl border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col ${className}`}
+      className={cn(
+        "-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col",
+        className
+      )}
     >
       {/* Matrix Card Header */}
-      <div className="px-4 py-3.5 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
+      <div className="px-3.5 py-3 sm:px-4 sm:py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 min-w-0">
           <Trophy className="size-4 text-muted-foreground shrink-0" />
-          <h3 className="text-sm font-bold text-foreground">
+          <h3 className="text-xs sm:text-sm font-bold text-foreground truncate">
             {t('groupTitle', { number: matrix.groupNumber })} {t('matrixHeading')}
           </h3>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
+        <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted-foreground font-medium shrink-0">
           <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
           <span>{t('advancementCutoff', { count: qualifiersPerGroup })}</span>
         </div>
@@ -60,16 +64,16 @@ export function GroupMatrixTable({
 
       {/* Crosstable Matrix Scrollable Area */}
       <div className="overflow-x-auto stylized-scrollbar">
-        <table className="w-full text-left border-collapse text-xs select-none min-w-[560px]">
+        <table className="w-full text-left border-collapse text-xs select-none min-w-[540px] sm:min-w-[560px]">
           <thead>
             <tr className="border-b border-border/40 text-[11px] font-semibold text-muted-foreground bg-muted/5 uppercase tracking-wider">
               {/* Sticky # column */}
-              <th className="py-2.5 px-3 text-center w-8 sticky left-0 z-20 bg-card border-r border-border/40">
+              <th className="py-2 px-1.5 sm:py-2.5 sm:px-3 text-center w-7 sm:w-8 sticky left-0 z-20 bg-card border-r border-border/40">
                 #
               </th>
 
               {/* Sticky Player Name column */}
-              <th className="py-2.5 px-3.5 min-w-[130px] sm:min-w-[160px] sticky left-8 z-20 bg-card border-r border-border/40">
+              <th className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 min-w-[120px] sm:min-w-[160px] max-w-[145px] sm:max-w-none sticky left-7 sm:left-8 z-20 bg-card border-r border-border/40">
                 {t('player')}
               </th>
 
@@ -77,7 +81,7 @@ export function GroupMatrixTable({
               {matrix.players.map((_, pIdx) => (
                 <th
                   key={pIdx}
-                  className="py-2 px-1 text-center font-mono w-12 min-w-[48px] sm:w-14 sm:min-w-[56px] text-muted-foreground border-r border-border/20"
+                  className="py-2 px-1 text-center font-mono w-11 min-w-[44px] sm:w-14 sm:min-w-[56px] text-muted-foreground border-r border-border/20"
                 >
                   {pIdx + 1}
                 </th>
@@ -138,7 +142,7 @@ export function GroupMatrixTable({
                   } ${isLastQualifier ? 'border-b-2 border-b-emerald-600/40 dark:border-b-emerald-500/40' : ''}`}
                 >
                   {/* Sticky # Column */}
-                  <td className="py-2.5 px-3 text-center font-mono font-bold text-[11px] sticky left-0 z-10 bg-card border-r border-border/40">
+                  <td className="py-2 px-1.5 sm:py-2.5 sm:px-3 text-center font-mono font-bold text-[11px] sticky left-0 z-10 bg-card border-r border-border/40">
                     <span
                       className={`inline-flex items-center justify-center size-5 rounded-full text-[10px] ${
                         row.isQualifying
@@ -151,11 +155,11 @@ export function GroupMatrixTable({
                   </td>
 
                   {/* Sticky Player Name Column */}
-                  <td className="py-2.5 px-3.5 sticky left-8 z-10 bg-card border-r border-border/40 min-w-[130px] sm:min-w-[160px]">
+                  <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 sticky left-7 sm:left-8 z-10 bg-card border-r border-border/40 min-w-[120px] sm:min-w-[160px] max-w-[145px] sm:max-w-none">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <Link
                         href={`/player/${row.player.user_id || row.player.id}`}
-                        className={`truncate text-xs sm:text-sm hover:underline transition-colors ${
+                        className={`truncate text-xs sm:text-sm hover:underline transition-colors min-w-0 flex-1 ${
                           isMe
                             ? 'text-primary font-bold hover:text-primary/80'
                             : 'text-foreground font-semibold hover:text-primary'
@@ -164,7 +168,7 @@ export function GroupMatrixTable({
                         {row.player.nickname}
                       </Link>
                       {row.seed && (
-                        <span className="font-mono text-[10px] text-muted-foreground/70 shrink-0">
+                        <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground/70 shrink-0">
                           #{row.seed}
                         </span>
                       )}
