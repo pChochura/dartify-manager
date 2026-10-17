@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertCircle, ClipboardList, Loader2, Plus, UserPlus, X } from '@/components/icons';
+import { AlertCircle, ClipboardList, Loader2, Plus, UserPlus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -9,6 +9,9 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import type { BulkNameAnalysis } from '@/domain/tournament/roster';
 import type { Translator } from './model';
@@ -64,34 +67,21 @@ export function BulkAddDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent
-        showCloseButton={false}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
+      <DialogContent className="max-w-md">
         {/* Divided Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogHeader onClose={() => onOpenChange(false)}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <UserPlus className="size-5 text-muted-foreground shrink-0" />
-            <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+            <DialogTitle>
               {t('playersManagement.bulkAddTitle')}
             </DialogTitle>
           </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-            aria-label={t('playersManagement.cancel') || 'Anuluj'}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
-
-        <div className="p-5 flex flex-col gap-3 min-w-0 w-full overflow-y-auto max-h-[70vh]">
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed -mt-1">
+          <DialogDescription>
             {t('playersManagement.bulkAddDesc')}
           </DialogDescription>
+        </DialogHeader>
+
+        <DialogBody>
 
           <Textarea
             value={text}
@@ -154,16 +144,16 @@ export function BulkAddDialog({
               <span>{error}</span>
             </div>
           )}
-        </div>
+        </DialogBody>
 
         {/* Divided Footer */}
-        <div className="px-5 py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+        <DialogFooter>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
           >
             {t('playersManagement.cancel') || 'Anuluj'}
           </Button>
@@ -177,7 +167,7 @@ export function BulkAddDialog({
               conflictsWithExisting.length > 0 || 
               isAdding
             }
-            className="h-10 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+            className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
           >
             {isAdding ? (
               <>
@@ -191,7 +181,7 @@ export function BulkAddDialog({
               </>
             )}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

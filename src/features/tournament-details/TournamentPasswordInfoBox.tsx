@@ -11,7 +11,6 @@ import {
   RotateCcw,
   Loader2,
   AlertTriangle,
-  X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,6 +19,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogBody,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { updateTournamentPasswordAction } from '@/app/dashboard/tournaments/actions';
 import {
@@ -196,83 +197,67 @@ export function TournamentPasswordInfoBox({
 
       {/* Change Password Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => !open && !isPending && setIsDialogOpen(false)}>
-        <DialogContent
-          showCloseButton={false}
-          aria-describedby={undefined}
-          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/60 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-        >
+        <DialogContent className="max-w-md">
           {/* Header */}
-          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <DialogHeader className="flex flex-col text-left space-y-0">
-              <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight flex items-center gap-2">
-                <KeyRound className="size-4 text-amber-500" />
-                <span>{t('changeDialogTitle')}</span>
-              </DialogTitle>
-            </DialogHeader>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={isPending}
-              onClick={() => setIsDialogOpen(false)}
-              aria-label={tCommon('close')}
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-4">
-            {/* Warning Callout Box */}
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] flex items-start gap-2.5 text-xs text-amber-400">
-              <AlertTriangle className="size-4 shrink-0 mt-0.5" />
-              <span className="leading-snug">
-                {t('revokeWarning')}
-              </span>
+          <DialogHeader onClose={() => setIsDialogOpen(false)}>
+            <div className="flex items-center gap-2 min-w-0">
+              <KeyRound className="size-4 text-amber-500 shrink-0" />
+              <DialogTitle>{t('changeDialogTitle')}</DialogTitle>
             </div>
+          </DialogHeader>
 
-            {/* Input & Random Generator */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="tournament-new-password" className="text-xs font-semibold text-foreground">
-                {t('newPasswordLabel')}
-              </label>
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
-                  <Input
-                    id="tournament-new-password"
-                    type="text"
-                    autoFocus
-                    disabled={isPending}
-                    value={dialogInput}
-                    onChange={(e) => {
-                      setDialogInput(e.target.value.toUpperCase());
-                      if (dialogError) setDialogError(null);
-                    }}
-                    placeholder="DART-XXXX"
-                    className="font-mono font-bold tracking-wider uppercase h-10 rounded-xl text-sm"
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isPending}
-                  onClick={handleGenerateRandom}
-                  className="h-10 px-3 rounded-xl border-border/50 text-xs font-semibold gap-1.5 shrink-0"
-                  title={t('generateRandom')}
-                >
-                  <RotateCcw className="size-3.5 text-muted-foreground" />
-                  <span className="hidden sm:inline">{t('generateRandom')}</span>
-                </Button>
+          <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+            <DialogBody>
+              {/* Warning Callout Box */}
+              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] flex items-start gap-2.5 text-xs text-amber-400">
+                <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+                <span className="leading-snug">
+                  {t('revokeWarning')}
+                </span>
               </div>
-            </div>
 
-            {dialogError && (
-              <p className="text-xs font-semibold text-destructive">{dialogError}</p>
-            )}
+              {/* Input & Random Generator */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="tournament-new-password" className="text-xs font-semibold text-foreground">
+                  {t('newPasswordLabel')}
+                </label>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Input
+                      id="tournament-new-password"
+                      type="text"
+                      autoFocus
+                      disabled={isPending}
+                      value={dialogInput}
+                      onChange={(e) => {
+                        setDialogInput(e.target.value.toUpperCase());
+                        if (dialogError) setDialogError(null);
+                      }}
+                      placeholder="DART-XXXX"
+                      className="font-mono font-bold tracking-wider uppercase h-10 rounded-xl text-sm"
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isPending}
+                    onClick={handleGenerateRandom}
+                    className="h-10 px-3 rounded-xl border-border/50 text-xs font-semibold gap-1.5 shrink-0"
+                    title={t('generateRandom')}
+                  >
+                    <RotateCcw className="size-3.5 text-muted-foreground" />
+                    <span className="hidden sm:inline">{t('generateRandom')}</span>
+                  </Button>
+                </div>
+              </div>
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-border/40">
+              {dialogError && (
+                <p className="text-xs font-semibold text-destructive">{dialogError}</p>
+              )}
+            </DialogBody>
+
+            <DialogFooter>
               <Button
                 type="button"
                 variant="ghost"
@@ -297,7 +282,7 @@ export function TournamentPasswordInfoBox({
                   <span>{t('saveBtn')}</span>
                 )}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

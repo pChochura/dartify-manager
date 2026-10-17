@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { GroupStandingsView } from './GroupStandingsView';
 import type { GroupOverview } from '@/domain/tournament/player-in-play';
@@ -40,19 +41,17 @@ export function GroupStandingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="w-full sm:max-w-4xl max-h-[92dvh] flex flex-col p-4 sm:p-6 overflow-hidden motion-safe:animate-in motion-safe:fade-in-0 duration-200"
-      >
-        <DialogHeader className="shrink-0 pb-3 border-b border-border/40">
-          <DialogTitle className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
-            <span>{t('title')}</span>
+      <DialogContent className="sm:max-w-4xl">
+        <DialogHeader onClose={() => onOpenChange(false)}>
+          <DialogTitle>
+            {t('title')}
           </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground">
+          <DialogDescription>
             {t('subtitle')}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto stylized-scrollbar py-2 pr-1">
+        <DialogBody className="p-4 sm:p-6">
           <GroupStandingsView
             groups={groups}
             qualifiersPerGroup={qualifiersPerGroup}
@@ -63,7 +62,7 @@ export function GroupStandingsDialog({
             onSelectMatch={onSelectMatch}
             variant="dialog"
           />
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

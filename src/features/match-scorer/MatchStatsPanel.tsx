@@ -4,7 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { X } from '@/components/icons';
+import {
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import type { PlayerLiveStats } from '@/domain/match/stats';
 import type { MatchRow, PlayerRow } from '@/types/rows';
 
@@ -17,7 +23,6 @@ export interface MatchStatsPanelProps {
   p2Stats: PlayerLiveStats;
   tournamentName?: string;
   onClose?: () => void;
-  isOverlay?: boolean;
 }
 
 export function MatchStatsPanel({
@@ -29,7 +34,6 @@ export function MatchStatsPanel({
   p2Stats,
   tournamentName,
   onClose,
-  isOverlay = false,
 }: MatchStatsPanelProps) {
   const t = useTranslations('MatchScorer');
 
@@ -100,39 +104,18 @@ export function MatchStatsPanel({
   ];
 
   return (
-    <div
-      className={`w-full h-full rounded-2xl sm:rounded-3xl border border-border/50 p-4 sm:p-6 flex flex-col justify-between overflow-hidden ${
-        isOverlay
-          ? 'shadow-2xl bg-card/40 backdrop-blur-xl'
-          : 'shadow-sm bg-card/25 backdrop-blur-[2px]'
-      }`}
-    >
+    <div className="flex flex-col flex-1 min-h-0">
       {/* 1. Header */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-border/40 shrink-0">
-        <div className="flex flex-col">
-          <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight">
-            {t('statsTitle')}
-          </h3>
-          <span className="text-xs text-muted-foreground font-mono">
-            {t('leg', { current: match.current_leg })} • {t('firstToLegs', { count: legsToWin })}
-            {tournamentName && ` • ${tournamentName}`}
-          </span>
-        </div>
-        {onClose && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            aria-label={t('close')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <X className="size-4" />
-          </Button>
-        )}
-      </div>
+      <DialogHeader onClose={onClose}>
+        <DialogTitle>{t('statsTitle')}</DialogTitle>
+        <DialogDescription className="font-mono">
+          {t('leg', { current: match.current_leg })} • {t('firstToLegs', { count: legsToWin })}
+          {tournamentName && ` • ${tournamentName}`}
+        </DialogDescription>
+      </DialogHeader>
 
       {/* 2. Players Header with Legs Won */}
-      <div className="grid grid-cols-2 gap-4 py-2.5 border-b border-border/40 shrink-0">
+      <div className="grid grid-cols-2 gap-4 px-5 py-2.5 border-b border-border/40 shrink-0 bg-muted/5">
         <div className="flex flex-col min-w-0">
           {player1 ? (
             <Link
@@ -186,12 +169,12 @@ export function MatchStatsPanel({
         </div>
       </div>
 
-      {/* 3. Stat rows separated by dividers (no boxes, no icons, decreased font size) */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y stylized-scrollbar divide-y divide-border/30 pr-1 py-1">
+      {/* 3. Stat rows separated by dividers */}
+      <DialogBody className="p-0 gap-0 divide-y divide-border/30">
         {statRows.map((row, i) => (
           <div
             key={i}
-            className="py-2 sm:py-2.5 flex items-center justify-between gap-2 first:pt-1 last:pb-1"
+            className="py-2.5 sm:py-3 px-5 flex items-center justify-between gap-2"
           >
             {/* Player 1 value */}
             <div
@@ -219,21 +202,21 @@ export function MatchStatsPanel({
             </div>
           </div>
         ))}
-      </div>
+      </DialogBody>
 
       {/* 4. Footer */}
       {onClose && (
-        <div className="pt-3 border-t border-border/40 shrink-0">
+        <DialogFooter>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            className="w-full h-9 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             {t('close')}
           </Button>
-        </div>
+        </DialogFooter>
       )}
     </div>
   );

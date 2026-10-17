@@ -14,6 +14,15 @@ import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
@@ -827,154 +836,123 @@ export function MatchScorerClient({
         </div>
       )}
 
-      {/* 8. THROW HISTORY OVERLAY (CENTERED TRANSLUCENT MODAL MATCHING STATS OVERLAY) */}
-      {showHistory && (
-        <div
-          onClick={() => setShowHistory(false)}
-          className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overscroll-contain motion-safe:animate-in motion-safe:fade-in select-none"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[85dvh] flex flex-col rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-4 sm:p-6 min-h-0 overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between pb-3.5 border-b border-border/40 shrink-0">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <History className="size-4 sm:size-5 text-primary" />
-                  <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight">
-                    {t('historyTitle')}
-                  </h3>
-                </div>
-                <span className="text-xs text-muted-foreground font-mono mt-0.5">
-                  {t('totalDarts')}: {throws.length * 3} • {throws.length} {t('history')}
-                </span>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowHistory(false)}
-                aria-label={t('close')}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-              >
-                <X className="size-4" />
-              </Button>
+      {/* 8. THROW HISTORY OVERLAY */}
+      <Dialog open={showHistory} onOpenChange={setShowHistory}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader onClose={() => setShowHistory(false)}>
+            <div className="flex items-center gap-2">
+              <History className="size-4 sm:size-5 text-primary" />
+              <DialogTitle>
+                {t('historyTitle')}
+              </DialogTitle>
             </div>
+            <DialogDescription className="font-mono">
+              {t('totalDarts')}: {throws.length * 3} • {throws.length} {t('history')}
+            </DialogDescription>
+          </DialogHeader>
 
-            {/* History list separated by dividers (flex-1 min-h-0 overflow-y-auto enables smooth scrolling) */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y stylized-scrollbar divide-y divide-border/25 pr-1 py-1">
-              {throws.length === 0 ? (
-                <div className="py-12 text-center text-xs text-muted-foreground font-mono">
-                  {t('noHistory')}
-                </div>
-              ) : (
-                throws.map((th, idx) => {
-                  const thrower = th.player_id === player1?.id ? player1 : player2;
-                  const isTon = th.points_scored >= 100;
-                  const isHighTon = th.points_scored >= 140;
-                  const isMax = th.points_scored === 180;
-                  const isLegCheckout = th.score_after === 0;
+          <DialogBody className="p-0 gap-0 divide-y divide-border/25">
+            {throws.length === 0 ? (
+              <div className="py-12 text-center text-xs text-muted-foreground font-mono">
+                {t('noHistory')}
+              </div>
+            ) : (
+              throws.map((th, idx) => {
+                const thrower = th.player_id === player1?.id ? player1 : player2;
+                const isTon = th.points_scored >= 100;
+                const isHighTon = th.points_scored >= 140;
+                const isMax = th.points_scored === 180;
+                const isLegCheckout = th.score_after === 0;
 
-                  return (
-                    <div
-                      key={th.id || idx}
-                      className="py-2.5 sm:py-3 flex items-center justify-between gap-3 first:pt-1 last:pb-1"
-                    >
-                      {/* Thrower nickname + Leg & Round */}
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-xs sm:text-sm text-foreground truncate">
-                          {thrower?.nickname || 'Player'}
-                        </span>
-                        <span className="text-[10px] font-mono text-muted-foreground/70">
-                          {t('leg', { current: th.leg_number })} • R{th.round_number} ({th.round_number * 3} {t('dartsShort')})
-                        </span>
+                return (
+                  <div
+                    key={th.id || idx}
+                    className="py-2.5 sm:py-3 px-5 flex items-center justify-between gap-3 first:pt-3 last:pb-3"
+                  >
+                    {/* Thrower nickname + Leg & Round */}
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-bold text-xs sm:text-sm text-foreground truncate">
+                        {thrower?.nickname || 'Player'}
+                      </span>
+                      <span className="text-[10px] font-mono text-muted-foreground/70">
+                        {t('leg', { current: th.leg_number })} • R{th.round_number} ({th.round_number * 3} {t('dartsShort')})
+                      </span>
+                    </div>
+
+                    {/* Points scored with ton pills */}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-center font-mono">
+                        {th.is_bust ? (
+                          <span className="text-[10px] font-bold text-destructive px-1.5 py-0.5 rounded bg-destructive/10 border border-destructive/20">
+                            BUST
+                          </span>
+                        ) : isMax ? (
+                          <span className="px-2 py-0.5 rounded-full border border-amber-400/60 bg-amber-400/15 text-amber-300 font-bold text-xs sm:text-sm">
+                            +180
+                          </span>
+                        ) : isHighTon ? (
+                          <span className="px-2 py-0.5 rounded-full border border-foreground/50 text-foreground font-bold text-xs sm:text-sm">
+                            +{th.points_scored}
+                          </span>
+                        ) : isTon ? (
+                          <span className="px-2 py-0.5 rounded-full border border-foreground/30 text-foreground/90 font-semibold text-xs sm:text-sm">
+                            +{th.points_scored}
+                          </span>
+                        ) : (
+                          <span className="font-bold text-xs sm:text-sm text-primary">
+                            +{th.points_scored}
+                          </span>
+                        )}
                       </div>
 
-                      {/* Points scored with ton pills */}
-                      <div className="flex items-center gap-3 shrink-0">
-                        <div className="text-center font-mono">
-                          {th.is_bust ? (
-                            <span className="text-[10px] font-bold text-destructive px-1.5 py-0.5 rounded bg-destructive/10 border border-destructive/20">
-                              BUST
-                            </span>
-                          ) : isMax ? (
-                            <span className="px-2 py-0.5 rounded-full border border-amber-400/60 bg-amber-400/15 text-amber-300 font-bold text-xs sm:text-sm">
-                              +180
-                            </span>
-                          ) : isHighTon ? (
-                            <span className="px-2 py-0.5 rounded-full border border-foreground/50 text-foreground font-bold text-xs sm:text-sm">
-                              +{th.points_scored}
-                            </span>
-                          ) : isTon ? (
-                            <span className="px-2 py-0.5 rounded-full border border-foreground/30 text-foreground/90 font-semibold text-xs sm:text-sm">
-                              +{th.points_scored}
-                            </span>
-                          ) : (
-                            <span className="font-bold text-xs sm:text-sm text-primary">
-                              +{th.points_scored}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Remaining / checkout score */}
-                        <div className="font-mono text-right min-w-[50px]">
-                          {isLegCheckout ? (
-                            <span className="text-xs sm:text-sm font-bold text-primary">
-                              0 🎯
-                            </span>
-                          ) : (
-                            <span className="text-xs sm:text-sm font-semibold text-muted-foreground/80">
-                              ({th.score_after})
-                            </span>
-                          )}
-                        </div>
+                      {/* Remaining / checkout score */}
+                      <div className="font-mono text-right min-w-[50px]">
+                        {isLegCheckout ? (
+                          <span className="text-xs sm:text-sm font-bold text-primary">
+                            0 🎯
+                          </span>
+                        ) : (
+                          <span className="text-xs sm:text-sm font-semibold text-muted-foreground/80">
+                            ({th.score_after})
+                          </span>
+                        )}
                       </div>
                     </div>
-                  );
-                })
-              )}
-            </div>
+                  </div>
+                );
+              })
+            )}
+          </DialogBody>
 
-            {/* Footer */}
-            <div className="pt-3 border-t border-border/40 shrink-0">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowHistory(false)}
-                className="w-full h-10 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-              >
-                {t('close')}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHistory(false)}
+              className="w-full h-9 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {t('close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      {/* 9. HEAD-TO-HEAD MATCH STATS OVERLAY (TRANSLUCENT CENTER MODAL) */}
-      {showStats && (
-        <div
-          onClick={() => setShowStats(false)}
-          className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overscroll-contain motion-safe:animate-in motion-safe:fade-in select-none"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg max-h-[85dvh] flex flex-col min-h-0"
-          >
-            <MatchStatsPanel
-              match={match}
-              legsToWin={legsToWin}
-              player1={player1}
-              player2={player2}
-              p1Stats={p1Stats}
-              p2Stats={p2Stats}
-              tournamentName={tournament.name}
-              onClose={() => setShowStats(false)}
-              isOverlay
-            />
-          </div>
-        </div>
-      )}
+      {/* 9. HEAD-TO-HEAD MATCH STATS OVERLAY */}
+      <Dialog open={showStats} onOpenChange={setShowStats}>
+        <DialogContent className="max-w-lg">
+          <MatchStatsPanel
+            match={match}
+            legsToWin={legsToWin}
+            player1={player1}
+            player2={player2}
+            p1Stats={p1Stats}
+            p2Stats={p2Stats}
+            tournamentName={tournament.name}
+            onClose={() => setShowStats(false)}
+          />
+        </DialogContent>
+      </Dialog>
 
       {/* 10. GROUP STANDINGS DIALOG */}
       {playerInPlayState && (

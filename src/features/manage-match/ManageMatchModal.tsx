@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { AlertCircle } from '@/components/icons';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogBody } from '@/components/ui/dialog';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
 import { BoardAssignmentSection } from './BoardAssignmentSection';
 import { KeypadBanner, ManageMatchHeader } from './ManageMatchHeader';
@@ -45,10 +45,7 @@ export function ManageMatchModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        className="sm:max-w-2xl w-full max-h-[88dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
-      >
+      <DialogContent className="sm:max-w-2xl">
         <ManageMatchHeader
           tModal={tModal}
           match={match}
@@ -56,7 +53,7 @@ export function ManageMatchModal({
           onClose={onClose}
         />
 
-        <div className="overflow-y-auto overscroll-contain flex-1 flex flex-col divide-y divide-border/40 min-w-0 stylized-scrollbar">
+        <DialogBody className="p-0 gap-0 divide-y divide-border/40 min-w-0">
           {state.actionError && (
             <div className="px-5 py-2.5 bg-destructive/10 text-xs text-destructive flex items-center gap-2 min-w-0">
               <AlertCircle className="size-4 shrink-0" />
@@ -97,7 +94,7 @@ export function ManageMatchModal({
             onSetQuickWinner={state.setQuickWinner}
             onSetWinner={state.setWinner}
           />
-        </div>
+        </DialogBody>
 
         <ManageMatchFooter
           tModal={tModal}

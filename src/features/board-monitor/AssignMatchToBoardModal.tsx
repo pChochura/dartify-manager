@@ -6,7 +6,9 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogBody,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +17,6 @@ import {
   Target,
   Play,
   Loader2,
-  X,
   User,
 } from '@/components/icons';
 import type { QueueItem } from '@/domain/tournament/board-allocation';
@@ -40,7 +41,6 @@ export function AssignMatchToBoardModal({
   onAssignMatch,
 }: AssignMatchToBoardModalProps) {
   const t = useTranslations('Tournament.boardMonitor');
-  const tCommon = useTranslations('Common');
   const [assigningMatchId, setAssigningMatchId] = useState<string | null>(null);
 
   if (!board) return null;
@@ -58,43 +58,25 @@ export function AssignMatchToBoardModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !assigningMatchId && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/60 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+      <DialogContent className="max-w-md">
+        <DialogHeader onClose={assigningMatchId ? undefined : onClose}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="size-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
               <Target className="size-4 text-primary" />
             </div>
             <div className="flex flex-col min-w-0">
-              <DialogHeader className="p-0 text-left space-y-0">
-                <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate flex items-center gap-2">
-                  <span>{t('assignModalTitle', { number: board.board_number })}</span>
-                </DialogTitle>
-              </DialogHeader>
-              <p className="text-xs text-muted-foreground truncate mt-0.5">
+              <DialogTitle className="truncate">
+                {t('assignModalTitle', { number: board.board_number })}
+              </DialogTitle>
+              <DialogDescription className="truncate mt-0.5">
                 {t('assignModalSubtitle')}
-              </p>
+              </DialogDescription>
             </div>
           </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={Boolean(assigningMatchId)}
-            onClick={onClose}
-            aria-label={tCommon('close')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
+        </DialogHeader>
 
         {/* Matches List */}
-        <div className="flex-1 overflow-y-auto overscroll-contain max-h-[60vh] sm:max-h-[420px] p-4 sm:p-5 flex flex-col gap-2.5 stylized-scrollbar">
+        <DialogBody className="gap-2.5 p-4 sm:p-5">
           {queue.length === 0 ? (
             <div className="py-10 text-center flex flex-col items-center justify-center gap-3 text-muted-foreground">
               <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center">
@@ -251,7 +233,7 @@ export function AssignMatchToBoardModal({
               );
             })
           )}
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

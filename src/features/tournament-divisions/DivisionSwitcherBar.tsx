@@ -11,6 +11,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -252,15 +253,16 @@ export function DivisionSwitcherBar({
 
       {/* Add Division Modal */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto stylized-scrollbar">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Layers className="size-5 text-primary" />
-              <span>{t('addDivisionModalTitle')}</span>
-            </DialogTitle>
+        <DialogContent className="max-w-lg">
+          <DialogHeader onClose={() => setIsAddOpen(false)}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Layers className="size-5 text-primary shrink-0" />
+              <DialogTitle>{t('addDivisionModalTitle')}</DialogTitle>
+            </div>
           </DialogHeader>
 
-          <form onSubmit={handleCreateDivision} className="flex flex-col gap-5 pt-2">
+          <form onSubmit={handleCreateDivision} className="flex flex-col flex-1 min-h-0">
+            <DialogBody className="gap-5">
             {errorMessage && (
               <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive">
                 {errorMessage}
@@ -475,35 +477,36 @@ export function DivisionSwitcherBar({
                 otherDivisionsAllocations={otherAllocations}
               />
             </div>
+          </DialogBody>
 
-            <DialogFooter className="gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAddOpen(false)}
-                className="rounded-xl h-9 text-xs"
-              >
-                {tCommon('cancel')}
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="rounded-xl h-9 text-xs font-semibold gap-1.5"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="size-3.5 animate-spin" />
-                    <span>{tTourn('saving')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="size-3.5" />
-                    <span>{t('addDivisionBtn')}</span>
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
-          </form>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setIsAddOpen(false)}
+              className="rounded-xl h-9 text-xs font-semibold"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded-xl h-9 text-xs font-bold gap-1.5 shadow-xs"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>{tTourn('saving')}</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="size-3.5" />
+                  <span>{t('addDivisionBtn')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
         </DialogContent>
       </Dialog>
     </div>

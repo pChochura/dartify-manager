@@ -19,7 +19,7 @@ export function ManageMatchHeader({
   onClose?: () => void;
 }) {
   return (
-    <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+    <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0">
       <div className="flex flex-col min-w-0 pr-2">
         <div className="flex items-center gap-2 flex-wrap min-w-0">
           <div className="flex items-center gap-2 min-w-0">
@@ -49,11 +49,12 @@ export function ManageMatchHeader({
 
       {onClose && (
         <Button
+          type="button"
           variant="ghost"
           size="sm"
           onClick={onClose}
           aria-label={tModal('close')}
-          className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
+          className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
         >
           <X className="size-4" />
         </Button>

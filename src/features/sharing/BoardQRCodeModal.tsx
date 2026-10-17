@@ -7,6 +7,10 @@ import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -17,7 +21,6 @@ import {
   ExternalLink,
   Target,
   Wifi,
-  X,
 } from '@/components/icons';
 import { downloadBoardSticker } from '@/lib/browser/board-sticker';
 import type { BoardRow } from '@/types/rows';
@@ -38,7 +41,6 @@ export function BoardQRCodeModal({
   onClose,
 }: BoardQRCodeModalProps) {
   const t = useTranslations('Tournament.boardQrModal');
-  const tCommon = useTranslations('Common');
   const [copiedLink, setCopiedLink] = useState(false);
   const activePassword = tournamentPassword || board?.pin || '----';
   const { effectiveOrigin, lanIp } = useShareOrigin();
@@ -81,96 +83,77 @@ export function BoardQRCodeModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
+      <DialogContent className="max-w-md">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogHeader onClose={onClose}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <Target className="size-5 text-muted-foreground shrink-0" />
-            <div className="flex items-center gap-2 min-w-0">
-              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
-                {t('title', { number: board.board_number })}
-              </h3>
-              <Badge
-                variant="outline"
-                className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
-              >
-                #{board.board_number}
-              </Badge>
-            </div>
+            <DialogTitle>
+              {t('title', { number: board.board_number })}
+            </DialogTitle>
+            <Badge
+              variant="outline"
+              className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
+            >
+              #{board.board_number}
+            </Badge>
           </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            aria-label={tCommon('close')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
+        </DialogHeader>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain stylized-scrollbar">
-          {/* QR Code & Direct URL */}
-          <div className="p-5 flex flex-col items-center gap-3.5">
-            <div
-              ref={qrRef}
-              className="p-3.5 rounded-2xl bg-white border border-border/40 shadow-sm transition-transform hover:scale-[1.02]"
-            >
-              <QRCodeSVG
-                value={boardUrl}
-                size={180}
-                level="H"
-                includeMargin={true}
-                bgColor="#ffffff"
-                fgColor="#09090b"
-              />
-            </div>
-
-            {lanIp && (
-              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium">
-                <Wifi className="size-3.5" />
-                <span>{t('lanStatus', { ip: lanIp })}</span>
-              </div>
-            )}
-
-            {/* Direct Link Strip */}
-            <div className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
-              <span className="truncate text-muted-foreground select-all">{boardUrl}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleCopyLink}
-                className="h-7 px-2.5 text-xs font-semibold shrink-0 gap-1 rounded-lg hover:bg-card/40"
-              >
-                {copiedLink ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-sans">{t('linkCopied')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5" />
-                    <span className="font-sans">{t('copyLink')}</span>
-                  </>
-                )}
-              </Button>
-            </div>
+        <DialogBody className="p-5 flex flex-col items-center gap-3.5">
+          <div
+            ref={qrRef}
+            className="p-3.5 rounded-2xl bg-white border border-border/40 shadow-sm transition-transform hover:scale-[1.02]"
+          >
+            <QRCodeSVG
+              value={boardUrl}
+              size={180}
+              level="H"
+              includeMargin={true}
+              bgColor="#ffffff"
+              fgColor="#09090b"
+            />
           </div>
-        </div>
 
-        {/* Section 3: Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-border/40 bg-muted/5 flex items-center gap-2.5 shrink-0">
+          {lanIp && (
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium">
+              <Wifi className="size-3.5" />
+              <span>{t('lanStatus', { ip: lanIp })}</span>
+            </div>
+          )}
+
+          {/* Direct Link Strip */}
+          <div className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
+            <span className="truncate text-muted-foreground select-all">{boardUrl}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleCopyLink}
+              className="h-7 px-2.5 text-xs font-semibold shrink-0 gap-1 rounded-lg hover:bg-card/40"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="size-3.5 text-emerald-400" />
+                  <span className="text-emerald-400 font-sans">{t('linkCopied')}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="size-3.5" />
+                  <span className="font-sans">{t('copyLink')}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogBody>
+
+        {/* Footer Actions */}
+        <DialogFooter className="gap-2.5">
           <Button
             asChild
             variant="outline"
-            className="rounded-xl h-10 px-3.5 text-xs font-semibold gap-1.5 border-border/40"
+            className="rounded-xl h-9 px-3.5 text-xs font-semibold gap-1.5 border-border/40"
           >
             <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="size-3.5" />
@@ -181,12 +164,12 @@ export function BoardQRCodeModal({
           <Button
             type="button"
             onClick={handleDownloadSticker}
-            className="flex-1 rounded-xl h-10 text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
+            className="flex-1 rounded-xl h-9 text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
           >
             <Download className="size-4" />
             <span>{t('downloadSticker')}</span>
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

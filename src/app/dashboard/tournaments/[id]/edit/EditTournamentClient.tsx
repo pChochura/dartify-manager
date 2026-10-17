@@ -10,6 +10,10 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
@@ -30,7 +34,6 @@ import {
   Settings, 
   Loader2, 
   Trash2,
-  X,
   ChevronDown,
   ChevronUp,
   Sliders,
@@ -373,44 +376,28 @@ export function EditTournamentClient({
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-        >
-          {/* Header */}
-          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
               <Trash2 className="size-5 text-destructive shrink-0" />
-              <h3 className="font-extrabold text-base sm:text-lg text-destructive tracking-tight truncate">
-                {t('deleteTitle')}
-              </h3>
-            </div>
+              <span>{t('deleteTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowDeleteDialog(false)}
-              aria-label={tCommon('cancel')}
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          <div className="p-5 flex flex-col gap-3">
+          <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {t('deleteDesc', { name: tournament.name })}
             </p>
-          </div>
+          </DialogBody>
 
-          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -420,7 +407,7 @@ export function EditTournamentClient({
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isDeleting ? (
                 <>
@@ -434,7 +421,7 @@ export function EditTournamentClient({
                 </>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

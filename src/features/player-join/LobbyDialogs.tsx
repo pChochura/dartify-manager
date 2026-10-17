@@ -36,26 +36,27 @@ export function LobbyDialogs({
   return (
     <>
       {/* Confirmation Dialog: Leave / Withdraw from Lobby */}
+      {/* Confirmation Dialog: Leave / Withdraw from Lobby */}
       <Dialog open={showLeaveDialog} onOpenChange={onLeaveDialogChange}>
-        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-          <DialogHeader className="min-w-0">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold min-w-0">
-              <LogOut className="w-5 h-5 text-destructive shrink-0" />
-              <span className="truncate">{t('leaveLobby')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => onLeaveDialogChange(false)}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <LogOut className="size-5 text-destructive shrink-0" />
+              <DialogTitle>{t('leaveLobby')}</DialogTitle>
+            </div>
+            <DialogDescription>
               {t('leaveConfirm')}
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="gap-2 sm:gap-2 mt-4 min-w-0">
+          <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="sm"
               disabled={isLeaving}
               onClick={() => onLeaveDialogChange(false)}
-              className="h-9 rounded-xl text-xs"
+              className="h-9 rounded-xl text-xs font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -65,7 +66,7 @@ export function LobbyDialogs({
               size="sm"
               disabled={isLeaving}
               onClick={onConfirmLeave}
-              className="h-9 rounded-xl text-xs font-semibold gap-1.5"
+              className="h-9 rounded-xl text-xs font-semibold gap-1.5 shadow-xs"
             >
               {isLeaving ? (
                 <>
@@ -85,22 +86,25 @@ export function LobbyDialogs({
 
       {/* Dialog: Informed When Removed by Organizer */}
       <Dialog open={Boolean(removedNotice)} onOpenChange={(open) => !open && onDismissRemovedNotice()}>
-        <DialogContent className="max-w-md w-full min-w-0 overflow-x-hidden">
-          <DialogHeader className="min-w-0">
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive min-w-0">
-              <UserX className="w-5 h-5 shrink-0" />
-              <span className="truncate">{t('removedByOrganizerTitle')}</span>
-            </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed mt-2 text-muted-foreground break-words">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => onDismissRemovedNotice()}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <UserX className="size-5 text-destructive shrink-0" />
+              <DialogTitle className="text-destructive">
+                {t('removedByOrganizerTitle')}
+              </DialogTitle>
+            </div>
+            <DialogDescription>
               {t('removedByOrganizerDesc', { name: removedNotice || '' })}
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="mt-4 min-w-0">
+          <DialogFooter>
             <Button
               type="button"
+              size="sm"
               onClick={() => onDismissRemovedNotice()}
-              className="h-9 rounded-xl text-xs w-full sm:w-auto px-5 font-bold bg-primary hover:bg-primary/90 text-white shadow-sm"
+              className="h-9 rounded-xl text-xs px-5 font-bold shadow-xs"
             >
               {t('dismissAndRejoin')}
             </Button>

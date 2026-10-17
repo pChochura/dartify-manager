@@ -13,7 +13,7 @@ import {
   TrendingUp,
   ExternalLink,
 } from '@/components/icons';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
@@ -237,30 +237,17 @@ export function MatchThrowsModal({
   if (!currentMatch) {
     return (
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent
-          showCloseButton={false}
-          className="w-full sm:max-w-3xl max-h-[90dvh] rounded-2xl sm:rounded-3xl border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
-        >
+        <DialogContent className="sm:max-w-3xl">
           {/* Top Bar Skeleton */}
-          <div className="px-5 py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3">
+          <DialogHeader onClose={onClose}>
             <div className="flex items-center gap-2.5 min-w-0">
               <Swords className="size-5 text-muted-foreground shrink-0" />
               <div className="h-5 w-44 bg-muted/30 rounded-lg animate-pulse" />
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-              aria-label={t('close')}
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
+          </DialogHeader>
 
           {/* Skeleton Body */}
-          <div className="overflow-y-auto overscroll-contain flex-1 flex flex-col divide-y divide-border/40 stylized-scrollbar">
+          <DialogBody className="p-0 gap-0 divide-y divide-border/40">
             {/* Hero Skeleton */}
             <div className="p-4 sm:p-5 bg-gradient-to-b from-muted/20 via-transparent to-transparent flex flex-col gap-4 animate-pulse">
               <div className="grid grid-cols-7 items-center gap-2">
@@ -303,7 +290,7 @@ export function MatchThrowsModal({
               <div className="size-7 border-2 border-primary border-t-transparent rounded-full motion-safe:animate-spin" />
               <p className="text-xs font-semibold text-muted-foreground">{t('loadingMatchDetails')}</p>
             </div>
-          </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     );
@@ -361,80 +348,79 @@ export function MatchThrowsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        className="w-full sm:max-w-3xl max-h-[92dvh] rounded-none sm:rounded-3xl border-0 sm:border border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col p-0 overflow-hidden box-border"
-      >
+      <DialogContent className="sm:max-w-3xl">
         {/* 1. Top Bar */}
-        <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Swords className="size-4.5 text-muted-foreground shrink-0" />
-            <div className="flex items-center gap-2 min-w-0 flex-wrap">
-              <span className="text-xs sm:text-sm font-bold text-foreground truncate">
-                {currentMatch.group_number
-                  ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
-                  : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
-              </span>
-              {board && (
-                <Badge
-                  variant="outline"
-                  className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0"
-                >
-                  <Target className="size-3 text-muted-foreground" />
-                  <span>T{board.board_number}</span>
-                </Badge>
-              )}
-              {isInProgress ? (
-                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0">
-                  <Radio className="size-2.5 motion-safe:animate-pulse" />
-                  <span>{t('liveMatchBadge')}</span>
-                </Badge>
-              ) : isCalling ? (
-                <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shrink-0">
-                  <span>{t('callingMatchBadge')}</span>
-                </Badge>
-              ) : isCompleted ? (
-                <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
-                  {t('completedMatchBadge')}
-                </Badge>
-              ) : (
-                <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
-                  {t('pendingMatchBadge')}
-                </Badge>
-              )}
+        <DialogHeader showCloseButton={false}>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <Swords className="size-4.5 text-muted-foreground shrink-0" />
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="text-xs sm:text-sm font-bold text-foreground truncate">
+                  {currentMatch.group_number
+                    ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
+                    : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
+                </span>
+                {board && (
+                  <Badge
+                    variant="outline"
+                    className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0"
+                  >
+                    <Target className="size-3 text-muted-foreground" />
+                    <span>T{board.board_number}</span>
+                  </Badge>
+                )}
+                {isInProgress ? (
+                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0">
+                    <Radio className="size-2.5 motion-safe:animate-pulse" />
+                    <span>{t('liveMatchBadge')}</span>
+                  </Badge>
+                ) : isCalling ? (
+                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shrink-0">
+                    <span>{t('callingMatchBadge')}</span>
+                  </Badge>
+                ) : isCompleted ? (
+                  <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                    {t('completedMatchBadge')}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                    {t('pendingMatchBadge')}
+                  </Badge>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1 shrink-0">
-            {currentMatch && (
+            <div className="flex items-center gap-1 shrink-0">
+              {currentMatch && (
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0 border-0 shadow-none"
+                  title={t('viewPublicPage')}
+                >
+                  <Link href={`/match/${currentMatch.id}`}>
+                    <ExternalLink className="size-4" />
+                    <span className="sr-only">{t('viewPublicPage')}</span>
+                  </Link>
+                </Button>
+              )}
               <Button
-                asChild
+                type="button"
                 variant="ghost"
                 size="sm"
-                className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-                title={t('viewPublicPage')}
+                onClick={onClose}
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
+                aria-label={t('close')}
               >
-                <Link href={`/match/${currentMatch.id}`}>
-                  <ExternalLink className="size-4" />
-                  <span className="sr-only">{t('viewPublicPage')}</span>
-                </Link>
+                <X className="size-4" />
               </Button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-              aria-label={t('close')}
-            >
-              <X className="size-4" />
-            </Button>
+            </div>
           </div>
-        </div>
+        </DialogHeader>
 
         {/* Scrollable Container */}
-        <div className="overflow-y-auto overscroll-contain flex-1 flex flex-col divide-y divide-border/40 stylized-scrollbar">
+        <DialogBody className="p-0 gap-0 divide-y divide-border/40">
           {/* 2. Scoreboard Hero */}
           <div className="p-4 sm:p-5 bg-gradient-to-b from-muted/20 via-transparent to-transparent flex flex-col gap-4">
             <div className="grid grid-cols-7 items-center gap-2">
@@ -783,7 +769,7 @@ export function MatchThrowsModal({
               </div>
             )}
           </div>
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

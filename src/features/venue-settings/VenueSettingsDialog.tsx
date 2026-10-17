@@ -9,8 +9,11 @@ import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
   DialogTitle,
   DialogDescription,
+  DialogBody,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import { InlineNotice } from '@/components/InlineNotice';
 import { updateVenueSettingsAction } from '@/app/dashboard/actions';
@@ -99,84 +102,82 @@ export function VenueSettingsDialog({
       )}
 
       <Dialog open={open} onOpenChange={handleOpen}>
-        <DialogContent
-          className="max-w-md w-full p-6 sm:p-7 rounded-2xl bg-card border-border/60 shadow-xl overflow-hidden"
-          showCloseButton={!saving}
-        >
-          <div className="flex items-center gap-3 mb-2">
-            <Building2 className="size-5 text-muted-foreground shrink-0" />
-            <div className="min-w-0">
-              <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setOpen(false)}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Building2 className="size-5 text-muted-foreground shrink-0" />
+              <DialogTitle>
                 {t('venueSettings')}
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground">
-                {t('venueSettingsDesc')}
-              </DialogDescription>
             </div>
-          </div>
+            <DialogDescription>
+              {t('venueSettingsDesc')}
+            </DialogDescription>
+          </DialogHeader>
 
-          {error && <InlineNotice tone="error">{error}</InlineNotice>}
-          {success && (
-            <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-              <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span>{t('venueSettingsSuccess')}</span>
-            </div>
-          )}
+          <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
+            <DialogBody>
+              {error && <InlineNotice tone="error">{error}</InlineNotice>}
+              {success && (
+                <div className="flex items-center gap-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+                  <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>{t('venueSettingsSuccess')}</span>
+                </div>
+              )}
 
-          <form onSubmit={handleSave} className="flex flex-col gap-4 mt-2">
-            {/* Venue / Club Name */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="venue-club" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('venueName')}
-              </Label>
-              <div className="relative">
-                <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="venue-club"
-                  value={club}
-                  onChange={(e) => setClub(e.target.value)}
-                  placeholder={t('venueNamePlaceholder')}
-                  className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
-                />
+              {/* Venue / Club Name */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="venue-club" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('venueName')}
+                </Label>
+                <div className="relative">
+                  <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="venue-club"
+                    value={club}
+                    onChange={(e) => setClub(e.target.value)}
+                    placeholder={t('venueNamePlaceholder')}
+                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Manager Name */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="venue-manager" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('managerName')}
-              </Label>
-              <div className="relative">
-                <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="venue-manager"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder={t('managerNamePlaceholder')}
-                  className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
-                />
+              {/* Manager Name */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="venue-manager" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('managerName')}
+                </Label>
+                <div className="relative">
+                  <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="venue-manager"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={t('managerNamePlaceholder')}
+                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
-            </div>
 
-            {/* Contact Phone */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="venue-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('venuePhone')}
-              </Label>
-              <div className="relative">
-                <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="venue-phone"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder={t('venuePhonePlaceholder')}
-                  className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
-                />
+              {/* Contact Phone */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="venue-phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('venuePhone')}
+                </Label>
+                <div className="relative">
+                  <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="venue-phone"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder={t('venuePhonePlaceholder')}
+                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
-            </div>
+            </DialogBody>
 
-            {/* Actions */}
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40 mt-1">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="ghost"
@@ -202,7 +203,7 @@ export function VenueSettingsDialog({
                   <span>{t('saveVenueSettings')}</span>
                 )}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

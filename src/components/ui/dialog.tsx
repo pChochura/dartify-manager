@@ -51,7 +51,7 @@ function DialogContent({
   className,
   overlayClassName,
   children,
-  showCloseButton = true,
+  showCloseButton = false,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -63,7 +63,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100vw-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 rounded-2xl border border-border/80 bg-card p-6 text-card-foreground shadow-2xl duration-200 outline-none overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 no-scrollbar overflow-x-hidden",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card/95 backdrop-blur-xl p-0 text-card-foreground shadow-2xl duration-200 outline-none overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 overflow-hidden box-border",
           className
         )}
         {...props}
@@ -73,11 +73,11 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-3 right-3 h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-[color,background-color] z-50"
+              className="absolute top-3.5 right-3.5 size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors z-50 border-0 shadow-none"
               size="icon"
               aria-label="Close"
             >
-              <XIcon className="w-4 h-4" />
+              <XIcon className="size-4" />
               <span className="sr-only">Close</span>
             </Button>
           </DialogPrimitive.Close>
@@ -87,11 +87,68 @@ function DialogContent({
   )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+function DialogHeader({
+  className,
+  children,
+  showCloseButton = true,
+  onClose,
+  ...props
+}: React.ComponentProps<"div"> & {
+  showCloseButton?: boolean
+  onClose?: () => void
+}) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn(
+        "px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3 min-w-0",
+        className
+      )}
+      {...props}
+    >
+      <div className="flex flex-col gap-1 min-w-0 flex-1">
+        {children}
+      </div>
+      {showCloseButton && (
+        onClose ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClose}
+            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
+            aria-label="Close"
+          >
+            <XIcon className="size-4" />
+            <span className="sr-only">Close</span>
+          </Button>
+        ) : (
+          <DialogPrimitive.Close asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
+              aria-label="Close"
+            >
+              <XIcon className="size-4" />
+              <span className="sr-only">Close</span>
+            </Button>
+          </DialogPrimitive.Close>
+        )
+      )}
+    </div>
+  )
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar p-5 flex flex-col gap-4",
+        className
+      )}
       {...props}
     />
   )
@@ -109,7 +166,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-6 -mb-6 flex flex-col gap-2.5 rounded-b-2xl border-t border-border/50 bg-muted/20 p-5 sm:flex-row sm:justify-end",
+        "px-5 py-3.5 border-t border-border/40 bg-muted/10 flex items-center justify-end gap-2.5 shrink-0",
         className
       )}
       {...props}
@@ -117,7 +174,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline" className="rounded-xl h-9 text-xs">Close</Button>
         </DialogPrimitive.Close>
       )}
     </div>
@@ -132,7 +189,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate",
         className
       )}
       {...props}
@@ -148,7 +205,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        "text-xs leading-relaxed text-muted-foreground",
         className
       )}
       {...props}
@@ -163,6 +220,7 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogBody,
   DialogOverlay,
   DialogPortal,
   DialogTitle,

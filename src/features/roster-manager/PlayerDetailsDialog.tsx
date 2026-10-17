@@ -11,7 +11,6 @@ import {
   User,
   UserX,
   Banknote,
-  X,
   ExternalLink,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,9 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
 } from '@/components/ui/dialog';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { resolveCheckInStatus, type PlayerCheckInStatus } from '@/domain/tournament/roster';
@@ -94,15 +96,12 @@ export function PlayerDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        showCloseButton={false}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
+      <DialogContent className="max-w-md">
         {/* Divided Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
+        <DialogHeader onClose={() => onOpenChange(false)}>
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
             <User className="size-5 text-muted-foreground shrink-0" />
-            <DialogTitle className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
+            <DialogTitle>
               {t('playerDetails.title') || 'Szczegóły zawodnika'}
             </DialogTitle>
             <Link
@@ -118,23 +117,13 @@ export function PlayerDetailsDialog({
               </Badge>
             </Link>
           </div>
+          <DialogDescription>
+            {t('playerDetails.desc') || 'Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.'}
+          </DialogDescription>
+        </DialogHeader>
 
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onOpenChange(false)}
-            aria-label={t('playersManagement.cancel') || 'Anuluj'}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
-
-        <form onSubmit={handleSave} className="flex flex-col min-h-0">
-          <div className="p-5 flex flex-col gap-4 overflow-y-auto max-h-[70vh]">
-            <DialogDescription className="text-xs text-muted-foreground leading-relaxed -mt-1">
-              {t('playerDetails.desc') || 'Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.'}
-            </DialogDescription>
+        <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
+          <DialogBody>
 
             {/* Nickname & Seed */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -328,17 +317,17 @@ export function PlayerDetailsDialog({
                 {error}
               </div>
             )}
-          </div>
+          </DialogBody>
 
           {/* Divided Footer */}
-          <div className="px-5 py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {t('playersManagement.cancel') || 'Anuluj'}
             </Button>
@@ -346,7 +335,7 @@ export function PlayerDetailsDialog({
               type="submit"
               size="sm"
               disabled={isSaving || !nickname.trim()}
-              className="h-10 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
             >
               {isSaving ? (
                 <>
@@ -357,7 +346,7 @@ export function PlayerDetailsDialog({
                 <span>{t('saveChanges') || 'Zapisz zmiany'}</span>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

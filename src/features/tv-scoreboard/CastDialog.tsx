@@ -6,7 +6,10 @@ import { useTranslations } from 'next-intl';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogBody,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +20,6 @@ import {
   Info,
   Tv,
   Wifi,
-  X,
 } from '@/components/icons';
 
 interface CastDialogProps {
@@ -47,7 +49,6 @@ export function CastDialog({
   onStopCast,
 }: CastDialogProps) {
   const t = useTranslations('TV.castDialog');
-  const tCommon = useTranslations('Common');
   const [copiedLink, setCopiedLink] = useState(false);
 
   const handleCopy = async () => {
@@ -63,37 +64,23 @@ export function CastDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent
-        showCloseButton={false}
-        className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-      >
-        {/* Divided Header with Single Close Button */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+      <DialogContent className="max-w-md">
+        <DialogHeader onClose={onClose}>
+          <div className="flex items-center gap-2.5 min-w-0">
             <Cast className="size-5 text-muted-foreground shrink-0" />
             <div className="min-w-0">
-              <DialogTitle className="font-extrabold text-base text-foreground tracking-tight truncate">
+              <DialogTitle className="truncate">
                 {t('title')}
               </DialogTitle>
-              <p className="text-[11px] text-muted-foreground truncate max-w-[260px]">
+              <DialogDescription className="truncate max-w-[260px]">
                 {tournamentName}
-              </p>
+              </DialogDescription>
             </div>
           </div>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            aria-label={tCommon('cancel')}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-          >
-            <X className="size-4" />
-          </Button>
-        </div>
+        </DialogHeader>
 
         {/* Content Flow Divided by Hairlines (No Nested Boxes) */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y stylized-scrollbar divide-y divide-border/30">
+        <DialogBody className="p-0 gap-0 divide-y divide-border/30">
           {/* Section 1: Active Connection or Platform-Specific Trigger */}
           {isCasting ? (
             <div className="py-3.5 px-5 flex items-center justify-between gap-3">
@@ -212,7 +199,7 @@ export function CastDialog({
               <span>{t('lanStatus', { ip: lanIp })}</span>
             </div>
           )}
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

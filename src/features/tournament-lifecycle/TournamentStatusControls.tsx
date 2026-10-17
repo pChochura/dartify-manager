@@ -21,6 +21,10 @@ import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+  DialogTitle,
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { formatTournamentError } from '@/features/tournament-lifecycle/formatTournamentError';
@@ -204,31 +208,15 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-        >
-          {/* Header */}
-          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowStartDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5">
               <Play className="size-5 text-muted-foreground fill-current shrink-0 translate-x-0.5" />
-              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
-                {t('startDialog.title')}
-              </h3>
-            </div>
+              <span>{t('startDialog.title')}</span>
+            </DialogTitle>
+          </DialogHeader>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowStartDialog(false)}
-              aria-label={tCommon('cancel')}
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          <div className="p-5 flex flex-col gap-3.5 overflow-y-auto overscroll-contain max-h-[70dvh] stylized-scrollbar">
+          <DialogBody className="gap-3.5">
             <p className="text-xs leading-relaxed text-muted-foreground">
               {t('startDialog.desc')}
             </p>
@@ -326,23 +314,23 @@ export function TournamentStatusControls({
                 </span>
               </div>
             </label>
-          </div>
 
-          {formattedActionError && (
-            <div className="px-5 py-2.5 bg-destructive/10 text-destructive text-xs flex items-center gap-2">
-              <AlertTriangle className="size-4 shrink-0" />
-              <span>{formattedActionError}</span>
-            </div>
-          )}
+            {formattedActionError && (
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>{formattedActionError}</span>
+              </div>
+            )}
+          </DialogBody>
 
-          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting}
               onClick={() => setShowStartDialog(false)}
-              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -351,7 +339,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting || !canStart}
               onClick={handleStart}
-              className="h-10 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
             >
               {isStarting ? (
                 <>
@@ -370,57 +358,41 @@ export function TournamentStatusControls({
                 </>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Confirmation Dialog: Cancel started tournament / Reopen Setup */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-        >
-          {/* Header */}
-          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowResetDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5">
               <RotateCcw className="size-5 text-muted-foreground shrink-0" />
-              <h3 className="font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate">
-                {t('cancelStartedTitle')}
-              </h3>
-            </div>
+              <span>{t('cancelStartedTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowResetDialog(false)}
-              aria-label={tCommon('cancel')}
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          <div className="p-5 flex flex-col gap-3">
+          <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {t('cancelStartedDesc')}
             </p>
 
             {formattedActionError && (
-              <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>
             )}
-          </div>
+          </DialogBody>
 
-          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isResetting}
               onClick={() => setShowResetDialog(false)}
-              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -430,7 +402,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold gap-1.5 enabled:active:scale-[0.96]"
             >
               {isResetting ? (
                 <>
@@ -444,57 +416,41 @@ export function TournamentStatusControls({
                 </>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent
-          showCloseButton={false}
-          className="max-w-md w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/40 backdrop-blur-xl shadow-2xl p-0 overflow-hidden flex flex-col min-h-0"
-        >
-          {/* Header */}
-          <div className="px-5 py-4 border-b border-border/40 bg-muted/5 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0 pr-2">
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
               <Trash2 className="size-5 text-destructive shrink-0" />
-              <h3 className="font-extrabold text-base sm:text-lg text-destructive tracking-tight truncate">
-                {t('deleteTitle')}
-              </h3>
-            </div>
+              <span>{t('deleteTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowDeleteDialog(false)}
-              aria-label={tCommon('cancel')}
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0"
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-
-          <div className="p-5 flex flex-col gap-3">
+          <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {t('deleteDesc', { name: tournamentName })}
             </p>
 
             {formattedActionError && (
-              <div className="p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>
             )}
-          </div>
+          </DialogBody>
 
-          <div className="p-4 sm:px-5 sm:py-3.5 border-t border-border/40 bg-muted/5 flex items-center justify-end gap-2.5 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="ghost"
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {tCommon('cancel')}
             </Button>
@@ -504,7 +460,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-10 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isDeleting ? (
                 <>
@@ -518,7 +474,7 @@ export function TournamentStatusControls({
                 </>
               )}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
