@@ -28,7 +28,7 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
           </div>
 
           {/* Tournament Specs Summary - Divided Strip */}
-          <div className="grid grid-cols-3 rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] divide-x divide-border/40 overflow-hidden text-center py-2.5 shadow-xs">
+          <div className="grid grid-cols-3 rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] divide-x divide-border/40 overflow-hidden text-center py-2.5">
             <div className="px-3">
               <span className="text-[10px] uppercase font-bold text-muted-foreground block">Format</span>
               <span className="font-bold text-foreground text-xs sm:text-sm">{tournament.game_mode} Double Out</span>
@@ -54,7 +54,7 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
                 {t('noPlayersYet')}
               </div>
             ) : (
-              <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] overflow-hidden max-h-[300px] shadow-xs">
+              <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] overflow-hidden max-h-[300px]">
                 <div className="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-border/40">
                   {players.slice(0, 15).map((player, idx) => (
                     <div
@@ -81,13 +81,13 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
         </div>
 
         {/* Right 5 cols: Giant High-Contrast QR Code Card */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-card/25 border border-border/70 backdrop-blur-[2px] shadow-xl text-center gap-4">
+        <div className="lg:col-span-5 flex flex-col items-center justify-center p-8 rounded-3xl bg-card/25 border border-border/70 backdrop-blur-[2px] text-center gap-4">
           <span className="text-xs font-black tracking-widest text-primary uppercase flex items-center gap-2">
             <QrCode className="w-4 h-4" />
             {t('scanToJoin')}
           </span>
 
-          <div className="p-4 bg-white rounded-2xl shadow-xl flex items-center justify-center">
+          <div className="p-4 bg-white rounded-2xl flex items-center justify-center">
             <QRCodeSVG value={joinUrl} size={200} level="M" />
           </div>
 

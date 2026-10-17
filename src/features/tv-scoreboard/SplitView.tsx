@@ -131,8 +131,8 @@ export function SplitView({ model }: { model: TvViewModel }) {
           </div>
 
           {/* Compact Mobile Follow Companion Card */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex items-center gap-3.5 shadow-xs shrink-0">
-            <div className="p-2 bg-white rounded-xl shadow-xs shrink-0">
+          <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex items-center gap-3.5 shrink-0">
+            <div className="p-2 bg-white rounded-xl shrink-0">
               <QRCodeSVG value={joinUrl} size={80} level="M" />
             </div>
 
