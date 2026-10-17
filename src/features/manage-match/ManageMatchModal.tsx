@@ -89,6 +89,9 @@ export function ManageMatchModal({
             playerMap={playerMap}
             settlement={state.settlement}
             isSubmitting={state.isSubmittingResult}
+            isCompleted={isCompleted}
+            isResetting={state.isResettingMatch}
+            onReset={state.resetMatch}
             onSetMode={state.setMode}
             onSetLegs={state.setLegs}
             onSetQuickWinner={state.setQuickWinner}
@@ -103,7 +106,6 @@ export function ManageMatchModal({
           isSubmitting={state.isSubmittingResult}
           isResetting={state.isResettingMatch}
           canConfirm={Boolean(state.settlement.winnerId)}
-          onReset={state.resetMatch}
           onClose={onClose}
           onConfirm={state.confirmResult}
         />

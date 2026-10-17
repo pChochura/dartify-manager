@@ -28,7 +28,6 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
 import type { TournamentRow } from '@/types/rows';
 
 interface TournamentDetailsOverlayProps {
@@ -295,39 +294,22 @@ export function TournamentDetailsOverlay({
           </DialogBody>
 
           {/* Footer */}
-          <DialogFooter className="justify-between">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setOpen(false)}
-              className="rounded-xl border-border/40 text-xs"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {t('close')}
             </Button>
-            <div className="flex items-center gap-2">
-              <CloneTournamentDialog
-                tournamentId={tournament.id}
-                tournamentName={tournament.name}
-                trigger={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="rounded-xl border-border/70 gap-1.5 text-xs font-semibold hover:bg-muted/40"
-                  >
-                    <Copy className="size-3.5 text-muted-foreground" />
-                    <span>{tTourn('cloneBtn')}</span>
-                  </Button>
-                }
-              />
-              <Button asChild size="sm" className="rounded-xl font-bold gap-1.5 shadow-xs text-xs enabled:active:scale-[0.96]">
-                <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                  <span>{t('manageBracket')}</span>
-                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                </Link>
-              </Button>
-            </div>
+            <Button asChild size="sm" className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]">
+              <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                <span>{t('manageBracket')}</span>
+                <ArrowRight className="size-4 rtl:-scale-x-100" />
+              </Link>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -260,18 +260,20 @@ export function TournamentPasswordInfoBox({
             <DialogFooter>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
+                size="sm"
                 disabled={isPending}
                 onClick={() => setIsDialogOpen(false)}
-                className="h-9 px-4 rounded-xl text-xs font-semibold"
+                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {t('cancelBtn')}
               </Button>
 
               <Button
                 type="submit"
+                size="sm"
                 disabled={isPending || !dialogInput.trim()}
-                className="h-9 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-1.5"
+                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold shadow-xs gap-1.5 enabled:active:scale-[0.96]"
               >
                 {isPending ? (
                   <>

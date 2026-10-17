@@ -132,9 +132,9 @@ export function IdleStationScreen({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon"
+                size="sm"
                 onClick={() => setMobileMenuOpen(false)}
-                className="h-9 w-9 rounded-xl border border-border/40 hover:bg-muted/40"
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
                 aria-label={tNav('closeMenu')}
               >
                 <X className="size-4" />

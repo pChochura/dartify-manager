@@ -1,7 +1,8 @@
 'use client';
 
-import { CheckCircle2, Loader2, RotateCcw } from '@/components/icons';
+import { CheckCircle2, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { DialogFooter } from '@/components/ui/dialog';
 import type { SettlementMode } from '@/domain/tournament/manage-match';
 import type { Translator } from './model';
 
@@ -12,7 +13,7 @@ interface Props {
   isSubmitting: boolean;
   isResetting: boolean;
   canConfirm: boolean;
-  onReset: () => void;
+  onReset?: () => void;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -24,75 +25,47 @@ export function ManageMatchFooter({
   isSubmitting: isSubmittingResult,
   isResetting: isResettingMatch,
   canConfirm,
-  onReset: handleResetMatch,
   onClose,
   onConfirm: handleConfirmWinner,
 }: Props) {
   return (
-    <div className="px-5 py-3.5 shrink-0 border-t border-border/40 bg-muted/10 flex flex-col-reverse md:flex-row items-stretch md:items-center justify-between gap-3 min-w-0 flex-wrap">
-      {isCompleted ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={isSubmittingResult || isResettingMatch}
-          onClick={handleResetMatch}
-          className="h-9 px-3.5 rounded-xl text-xs sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 font-semibold w-full md:w-auto justify-center enabled:active:scale-[0.96] shrink-0"
-        >
-          {isResettingMatch ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin shrink-0" />
-              <span>{tModal('reopeningMatch')}</span>
-            </>
-          ) : (
-            <>
-              <RotateCcw className="size-3.5 shrink-0" />
-              <span>{tModal('reopenMatch')}</span>
-            </>
-          )}
-        </Button>
-      ) : (
-        <div className="hidden md:block" />
-      )}
+    <DialogFooter>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={isSubmittingResult || isResettingMatch}
+        onClick={onClose}
+        className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+      >
+        {tModal('close')}
+      </Button>
 
-      <div className="flex items-center gap-2.5 justify-end w-full md:w-auto shrink-0">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isSubmittingResult || isResettingMatch}
-          onClick={onClose}
-          className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/40 hover:bg-card/30 flex-1 md:flex-none justify-center enabled:active:scale-[0.96]"
-        >
-          {tModal('close')}
-        </Button>
-
-        <Button
-          type="button"
-          size="sm"
-          disabled={isSubmittingResult || isResettingMatch || !canConfirm}
-          onClick={handleConfirmWinner}
-          className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs flex-1 md:flex-none justify-center enabled:active:scale-[0.96]"
-        >
-          {isSubmittingResult ? (
-            <>
-              <Loader2 className="size-4 animate-spin shrink-0" />
-              <span>{tModal('savingResult')}</span>
-            </>
-          ) : (
-            <>
-              <CheckCircle2 className="size-4 shrink-0" />
-              <span>
-                {mode === 'walkover'
-                  ? tModal('confirmWalkover')
-                  : isCompleted
-                  ? tModal('updateResult')
-                  : tModal('confirmResult')}
-              </span>
-            </>
-          )}
-        </Button>
-      </div>
-    </div>
+      <Button
+        type="button"
+        size="sm"
+        disabled={isSubmittingResult || isResettingMatch || !canConfirm}
+        onClick={handleConfirmWinner}
+        className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+      >
+        {isSubmittingResult ? (
+          <>
+            <Loader2 className="size-4 animate-spin shrink-0" />
+            <span>{tModal('savingResult')}</span>
+          </>
+        ) : (
+          <>
+            <CheckCircle2 className="size-4 shrink-0" />
+            <span>
+              {mode === 'walkover'
+                ? tModal('confirmWalkover')
+                : isCompleted
+                ? tModal('updateResult')
+                : tModal('confirmResult')}
+            </span>
+          </>
+        )}
+      </Button>
+    </DialogFooter>
   );
 }

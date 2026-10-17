@@ -180,11 +180,11 @@ export function VenueSettingsDialog({
             <DialogFooter>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 disabled={saving}
                 onClick={() => setOpen(false)}
-                className="h-9 rounded-xl text-xs font-semibold"
+                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {tCommon('cancel')}
               </Button>
@@ -192,7 +192,7 @@ export function VenueSettingsDialog({
                 type="submit"
                 size="sm"
                 disabled={saving}
-                className="h-9 rounded-xl font-bold text-xs gap-1.5 shadow-xs"
+                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
               >
                 {saving ? (
                   <>

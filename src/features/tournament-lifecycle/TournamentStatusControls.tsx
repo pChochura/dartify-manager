@@ -326,11 +326,11 @@ export function TournamentStatusControls({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting}
               onClick={() => setShowStartDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -339,7 +339,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting || !canStart}
               onClick={handleStart}
-              className="h-9 px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
             >
               {isStarting ? (
                 <>
@@ -388,21 +388,20 @@ export function TournamentStatusControls({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={isResetting}
               onClick={() => setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="outline"
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm bg-amber-600 hover:bg-amber-600/90 text-white font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isResetting ? (
                 <>
@@ -446,11 +445,11 @@ export function TournamentStatusControls({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>

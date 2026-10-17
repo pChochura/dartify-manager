@@ -18,7 +18,6 @@ import {
   Copy,
   Check,
   Download,
-  ExternalLink,
   Target,
   Wifi,
 } from '@/components/icons';
@@ -149,22 +148,23 @@ export function BoardQRCodeModal({
         </DialogBody>
 
         {/* Footer Actions */}
-        <DialogFooter className="gap-2.5">
+        <DialogFooter>
           <Button
             asChild
             variant="outline"
-            className="rounded-xl h-9 px-3.5 text-xs font-semibold gap-1.5 border-border/40"
+            size="sm"
+            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="size-3.5" />
               <span>{t('openPanel')}</span>
             </a>
           </Button>
 
           <Button
             type="button"
+            size="sm"
             onClick={handleDownloadSticker}
-            className="flex-1 rounded-xl h-9 text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
+            className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
           >
             <Download className="size-4" />
             <span>{t('downloadSticker')}</span>

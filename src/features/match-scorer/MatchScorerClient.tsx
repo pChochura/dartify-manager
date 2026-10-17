@@ -354,10 +354,11 @@ export function MatchScorerClient({
               </div>
 
               <Button
+                type="button"
                 variant="ghost"
-                size="icon"
+                size="sm"
                 onClick={() => setMobileMenuOpen(false)}
-                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
                 aria-label={t('close')}
               >
                 <X className="size-4" />
@@ -930,7 +931,7 @@ export function MatchScorerClient({
               variant="outline"
               size="sm"
               onClick={() => setShowHistory(false)}
-              className="w-full h-9 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {t('close')}
             </Button>

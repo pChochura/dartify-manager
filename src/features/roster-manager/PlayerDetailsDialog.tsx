@@ -323,11 +323,11 @@ export function PlayerDetailsDialog({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {t('playersManagement.cancel') || 'Anuluj'}
             </Button>

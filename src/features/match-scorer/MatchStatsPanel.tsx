@@ -212,7 +212,7 @@ export function MatchStatsPanel({
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="w-full h-9 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             {t('close')}
           </Button>

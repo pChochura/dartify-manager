@@ -482,16 +482,18 @@ export function DivisionSwitcherBar({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
+              size="sm"
               onClick={() => setIsAddOpen(false)}
-              className="rounded-xl h-9 text-xs font-semibold"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="submit"
+              size="sm"
               disabled={isSubmitting}
-              className="rounded-xl h-9 text-xs font-bold gap-1.5 shadow-xs"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isSubmitting ? (
                 <>
