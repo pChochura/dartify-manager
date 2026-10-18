@@ -62,7 +62,7 @@ export function TournamentPacingStrip({ estimate, className }: TournamentPacingS
         {!isCompleted && formattedCompletionTime && (
           <Badge
             variant="outline"
-            className="font-mono text-[11px] font-semibold border-primary/30 text-primary bg-primary/10 gap-1.5 px-2.5 py-0.5 rounded-lg"
+            className="font-mono text-[11px] font-semibold border-primary/30 text-primary bg-primary/10 gap-1.5 px-2.5 py-0.5 rounded-lg ml-auto shrink-0"
           >
             <span className="size-1.5 rounded-full bg-primary shrink-0" />
             <span>{t('estimatedCompletionTime', { time: formattedCompletionTime })}</span>

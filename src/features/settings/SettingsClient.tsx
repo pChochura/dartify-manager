@@ -8,7 +8,7 @@ import {
   Vibrate,
   Play,
   RotateCcw,
-  Check,
+  Settings,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -30,7 +30,9 @@ export function SettingsClient() {
   });
 
   const handleTestSound = (tone: SoundTone) => {
-    playSynthesizedTone(tone, settings.soundVolume / 100);
+    // If volume is muted (0%), play preview at comfortable 50% so user can hear the tone
+    const volume = settings.soundVolume > 0 ? settings.soundVolume / 100 : 0.5;
+    playSynthesizedTone(tone, volume);
   };
 
   const handleTestVibration = (pattern: VibrationPattern) => {
@@ -58,6 +60,7 @@ export function SettingsClient() {
   ];
 
   const volumes = [
+    { value: 0, label: t('mute') },
     { value: 30, label: '30%' },
     { value: 70, label: '70%' },
     { value: 100, label: '100%' },
@@ -71,60 +74,82 @@ export function SettingsClient() {
 
   return (
     <div className="flex flex-col gap-8 max-w-3xl mx-auto w-full pb-16">
-      {/* Title Header */}
+      {/* 1. Page Header with Title, Context & Reset Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/40">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
-            {t('pageTitle')}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            {t('pageSubtitle')}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-2xl bg-card border border-border/50 flex items-center justify-center text-primary shadow-xs shrink-0">
+            <Settings className="size-5" />
+          </div>
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight truncate">
+              {t('pageTitle')}
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              {t('pageSubtitle')}
+            </p>
+          </div>
         </div>
 
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={resetDefaults}
-          className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground gap-1.5 self-start sm:self-auto border-0 shadow-none"
+          className="h-9 px-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground gap-2 shadow-xs transition-colors self-start sm:self-auto shrink-0"
         >
           <RotateCcw className="size-3.5" />
           <span>{t('resetDefaults')}</span>
         </Button>
       </div>
 
-      {/* 1. AUDIO & SOUNDS SECTION */}
-      <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between pb-2 border-b border-border/40">
-          <div className="flex items-center gap-2">
-            <Volume2 className="size-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-              {t('audioSectionTitle')}
-            </h2>
+      {/* 2. Audio & Sounds Section Card */}
+      <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+        {/* Section Header */}
+        <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <Volume2 className="size-4" />
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                {t('audioSectionTitle')}
+              </h2>
+              <p className="text-xs text-muted-foreground truncate max-w-xs sm:max-w-md">
+                {t('audioSectionDesc')}
+              </p>
+            </div>
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <span className="text-xs font-semibold text-muted-foreground">
-              {settings.soundEnabled ? t('enabled') : t('disabled')}
-            </span>
-            <Checkbox
-              checked={settings.soundEnabled}
-              onCheckedChange={(checked) => updateSettings({ soundEnabled: Boolean(checked) })}
-              aria-label={t('soundToggle')}
-            />
-          </label>
+          {/* Master Switch on the right (ml-auto keeps it right-aligned when wrapping) */}
+          <div className="ml-auto shrink-0 flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {settings.soundEnabled ? t('enabled') : t('disabled')}
+              </span>
+              <Checkbox
+                checked={settings.soundEnabled}
+                onCheckedChange={(checked) => updateSettings({ soundEnabled: Boolean(checked) })}
+                aria-label={t('soundToggle')}
+              />
+            </label>
+          </div>
         </div>
 
-        <div className={cn('flex flex-col gap-5 transition-opacity', !settings.soundEnabled && 'opacity-40 pointer-events-none')}>
-          {/* Volume Pill Switcher */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-4 rounded-2xl bg-card/40 border border-border/40">
-            <div className="flex flex-col">
+        {/* Section Body */}
+        <div
+          className={cn(
+            'flex flex-col divide-y divide-border/30 transition-opacity',
+            !settings.soundEnabled && 'opacity-40 pointer-events-none'
+          )}
+        >
+          {/* Item 1: Master Volume */}
+          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col gap-0.5">
               <span className="text-xs font-bold text-foreground">{t('volumeLabel')}</span>
               <span className="text-[11px] text-muted-foreground">{t('volumeDesc')}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 self-start sm:self-auto">
+            <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
               {volumes.map((v) => (
                 <button
                   key={v.value}
@@ -143,182 +168,286 @@ export function SettingsClient() {
             </div>
           </div>
 
-          {/* Match Call Tone Selector */}
-          <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card/40 border border-border/40">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-foreground">{t('matchCallToneLabel')}</span>
-                <span className="text-[11px] text-muted-foreground">{t('matchCallToneDesc')}</span>
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleTestSound(settings.matchCallTone)}
-                className="h-8 px-2.5 text-xs rounded-xl gap-1.5 border-border/60 hover:bg-card"
-              >
-                <Play className="size-3 text-primary fill-primary" />
-                <span>{t('previewTone')}</span>
-              </Button>
+          {/* Item 2: Match Call Tone Selector */}
+          <div className="p-5 flex flex-col gap-3.5">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-xs font-bold text-foreground">{t('matchCallToneLabel')}</span>
+              <span className="text-[11px] text-muted-foreground">{t('matchCallToneDesc')}</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              {tones.map((tone) => (
-                <button
-                  key={tone.id}
-                  type="button"
-                  onClick={() => updateSettings({ matchCallTone: tone.id })}
-                  className={cn(
-                    'flex items-center justify-between p-3 rounded-xl border text-left transition-all',
-                    settings.matchCallTone === tone.id
-                      ? 'bg-primary/10 border-primary/40 text-foreground font-bold shadow-xs'
-                      : 'bg-muted/10 border-border/30 hover:bg-muted/20 text-muted-foreground'
-                  )}
-                >
-                  <span className="text-xs">{tone.label}</span>
-                  {settings.matchCallTone === tone.id && (
-                    <Check className="size-3.5 text-primary shrink-0" />
-                  )}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {tones.map((tone) => {
+                const isSelected = settings.matchCallTone === tone.id;
+                return (
+                  <div
+                    key={tone.id}
+                    onClick={() => {
+                      updateSettings({ matchCallTone: tone.id });
+                      handleTestSound(tone.id);
+                    }}
+                    className={cn(
+                      'flex items-center justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer group',
+                      isSelected
+                        ? 'bg-primary/10 border-primary/40 text-foreground shadow-xs'
+                        : 'bg-card/40 border-border/40 hover:bg-card/70 hover:border-border/60 text-muted-foreground'
+                    )}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                      <div
+                        className={cn(
+                          'size-4 rounded-full border flex items-center justify-center shrink-0 transition-colors',
+                          isSelected
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border/80 group-hover:border-foreground/50'
+                        )}
+                      >
+                        {isSelected && (
+                          <span className="size-1.5 rounded-full bg-primary-foreground" />
+                        )}
+                      </div>
+                      <span
+                        className={cn(
+                          'text-xs truncate',
+                          isSelected ? 'font-bold text-foreground' : 'font-medium'
+                        )}
+                      >
+                        {tone.label}
+                      </span>
+                    </div>
+
+                    {/* Unified Play Preview Button */}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleTestSound(tone.id);
+                      }}
+                      className="size-8 p-0 rounded-xl border border-border/50 bg-card/60 hover:bg-card text-muted-foreground hover:text-foreground flex items-center justify-center transition-all shadow-xs shrink-0 active:scale-95"
+                      aria-label={t('previewTone')}
+                      title={t('previewTone')}
+                    >
+                      <Play className="size-3 text-primary fill-primary" />
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Auxiliary Tones (Referee & Victory) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Referee Duty Sound */}
-            <div className="p-4 rounded-2xl bg-card/40 border border-border/40 flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-xs font-bold text-foreground truncate">{t('refereeToneLabel')}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleTestSound('referee_call')}
-                  className="h-6 px-2 text-[11px] rounded-lg gap-1 text-muted-foreground hover:text-foreground self-start p-0 border-0 shadow-none"
-                >
-                  <Play className="size-2.5 text-primary fill-primary" />
-                  <span>{t('previewTone')}</span>
-                </Button>
+          {/* Item 3: Auxiliary Tones (Referee Duty & Victory Fanfare) */}
+          <div className="p-5 flex flex-col gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Referee Duty Sound */}
+              <div className="p-4 rounded-2xl bg-card/40 border border-border/40 flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-2 min-w-0">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-xs font-bold text-foreground truncate">
+                      {t('refereeToneLabel')}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {t('refereeToneDesc')}
+                    </span>
+                  </div>
+                  {/* Unified Play Button */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleTestSound('referee_call')}
+                    className="h-8 px-2.5 rounded-xl border-border/50 bg-card/60 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-all shadow-xs self-start active:scale-95"
+                  >
+                    <Play className="size-3 text-primary fill-primary" />
+                    <span>{t('previewTone')}</span>
+                  </Button>
+                </div>
+
+                <Checkbox
+                  checked={settings.refereeDutyTone}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ refereeDutyTone: Boolean(checked) })
+                  }
+                  aria-label={t('refereeToneLabel')}
+                />
               </div>
 
-              <Checkbox
-                checked={settings.refereeDutyTone}
-                onCheckedChange={(checked) => updateSettings({ refereeDutyTone: Boolean(checked) })}
-                aria-label={t('refereeToneLabel')}
-              />
-            </div>
+              {/* Victory Fanfare */}
+              <div className="p-4 rounded-2xl bg-card/40 border border-border/40 flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-2 min-w-0">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-xs font-bold text-foreground truncate">
+                      {t('victoryToneLabel')}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {t('victoryToneDesc')}
+                    </span>
+                  </div>
+                  {/* Unified Play Button */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleTestSound('victory_fanfare')}
+                    className="h-8 px-2.5 rounded-xl border-border/50 bg-card/60 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-all shadow-xs self-start active:scale-95"
+                  >
+                    <Play className="size-3 text-primary fill-primary" />
+                    <span>{t('previewTone')}</span>
+                  </Button>
+                </div>
 
-            {/* Victory Fanfare */}
-            <div className="p-4 rounded-2xl bg-card/40 border border-border/40 flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-xs font-bold text-foreground truncate">{t('victoryToneLabel')}</span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleTestSound('victory_fanfare')}
-                  className="h-6 px-2 text-[11px] rounded-lg gap-1 text-muted-foreground hover:text-foreground self-start p-0 border-0 shadow-none"
-                >
-                  <Play className="size-2.5 text-primary fill-primary" />
-                  <span>{t('previewTone')}</span>
-                </Button>
+                <Checkbox
+                  checked={settings.victoryTone}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ victoryTone: Boolean(checked) })
+                  }
+                  aria-label={t('victoryToneLabel')}
+                />
               </div>
-
-              <Checkbox
-                checked={settings.victoryTone}
-                onCheckedChange={(checked) => updateSettings({ victoryTone: Boolean(checked) })}
-                aria-label={t('victoryToneLabel')}
-              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. HAPTICS & VIBRATION SECTION */}
-      <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between pb-2 border-b border-border/40">
-          <div className="flex items-center gap-2">
-            <Vibrate className="size-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-              {t('hapticsSectionTitle')}
-            </h2>
+      {/* 3. Haptics & Vibration Section Card */}
+      <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+        {/* Section Header */}
+        <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <Vibrate className="size-4" />
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                {t('hapticsSectionTitle')}
+              </h2>
+              <p className="text-xs text-muted-foreground truncate max-w-xs sm:max-w-md">
+                {t('hapticsSectionDesc')}
+              </p>
+            </div>
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <span className="text-xs font-semibold text-muted-foreground">
-              {settings.vibrationEnabled ? t('enabled') : t('disabled')}
-            </span>
-            <Checkbox
-              checked={settings.vibrationEnabled}
-              onCheckedChange={(checked) => updateSettings({ vibrationEnabled: Boolean(checked) })}
-              aria-label={t('vibrationToggle')}
-            />
-          </label>
+          {/* Master Switch on the right (ml-auto keeps it right-aligned when wrapping) */}
+          <div className="ml-auto shrink-0 flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <span className="text-xs font-semibold text-muted-foreground">
+                {settings.vibrationEnabled ? t('enabled') : t('disabled')}
+              </span>
+              <Checkbox
+                checked={settings.vibrationEnabled}
+                onCheckedChange={(checked) =>
+                  updateSettings({ vibrationEnabled: Boolean(checked) })
+                }
+                aria-label={t('vibrationToggle')}
+              />
+            </label>
+          </div>
         </div>
 
-        <div className={cn('flex flex-col gap-4 transition-opacity', !settings.vibrationEnabled && 'opacity-40 pointer-events-none')}>
-          <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card/40 border border-border/40">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-foreground">{t('vibrationPatternLabel')}</span>
-                <span className="text-[11px] text-muted-foreground">{t('vibrationPatternDesc')}</span>
-              </div>
+        {/* Section Body */}
+        <div
+          className={cn(
+            'p-5 flex flex-col gap-3.5 transition-opacity',
+            !settings.vibrationEnabled && 'opacity-40 pointer-events-none'
+          )}
+        >
+          <div className="flex flex-col gap-0.5">
+            <span className="text-xs font-bold text-foreground">{t('vibrationPatternLabel')}</span>
+            <span className="text-[11px] text-muted-foreground">{t('vibrationPatternDesc')}</span>
+          </div>
 
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleTestVibration(settings.vibrationPattern)}
-                className="h-8 px-2.5 text-xs rounded-xl gap-1.5 border-border/60 hover:bg-card"
-              >
-                <Vibrate className="size-3 text-primary" />
-                <span>{t('testVibration')}</span>
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              {vibrationPatterns.map((pat) => (
-                <button
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {vibrationPatterns.map((pat) => {
+              const isSelected = settings.vibrationPattern === pat.id;
+              return (
+                <div
                   key={pat.id}
-                  type="button"
-                  onClick={() => updateSettings({ vibrationPattern: pat.id })}
+                  onClick={() => {
+                    updateSettings({ vibrationPattern: pat.id });
+                    handleTestVibration(pat.id);
+                  }}
                   className={cn(
-                    'flex flex-col items-start gap-1 p-3 rounded-xl border text-left transition-all',
-                    settings.vibrationPattern === pat.id
-                      ? 'bg-primary/10 border-primary/40 text-foreground font-bold shadow-xs'
-                      : 'bg-muted/10 border-border/30 hover:bg-muted/20 text-muted-foreground'
+                    'flex flex-col justify-between p-4 rounded-2xl border text-left transition-all cursor-pointer group gap-3',
+                    isSelected
+                      ? 'bg-primary/10 border-primary/40 text-foreground shadow-xs'
+                      : 'bg-card/40 border-border/40 hover:bg-card/70 hover:border-border/60 text-muted-foreground'
                   )}
                 >
-                  <span className="text-xs">{pat.label}</span>
-                  <span className="text-[10px] text-muted-foreground font-normal leading-tight">
-                    {pat.desc}
-                  </span>
-                </button>
-              ))}
-            </div>
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={cn(
+                          'size-3.5 rounded-full border flex items-center justify-center shrink-0 transition-colors',
+                          isSelected
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border/80 group-hover:border-foreground/50'
+                        )}
+                      >
+                        {isSelected && (
+                          <span className="size-1 rounded-full bg-primary-foreground" />
+                        )}
+                      </div>
+                      <span
+                        className={cn(
+                          'text-xs truncate',
+                          isSelected ? 'font-bold text-foreground' : 'font-semibold'
+                        )}
+                      >
+                        {pat.label}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-muted-foreground font-normal leading-relaxed pl-5.5">
+                      {pat.desc}
+                    </span>
+                  </div>
+
+                  {/* Unified Vibration Test Button */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleTestVibration(pat.id);
+                    }}
+                    className="h-8 px-2.5 rounded-xl border-border/50 bg-card/60 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-all shadow-xs self-start active:scale-95 ml-5.5"
+                  >
+                    <Vibrate className="size-3 text-primary" />
+                    <span>{t('testVibration')}</span>
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* 3. SYSTEM NOTIFICATIONS & PERMISSIONS */}
-      <div className="flex flex-col gap-5">
-        <div className="flex items-center justify-between pb-2 border-b border-border/40">
-          <div className="flex items-center gap-2">
-            <Bell className="size-4 text-primary" />
-            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-              {t('notificationsSectionTitle')}
-            </h2>
+      {/* 4. Browser Notifications & Selective Alerts Section Card */}
+      <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+        {/* Section Header */}
+        <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <Bell className="size-4" />
+            </div>
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                {t('notificationsSectionTitle')}
+              </h2>
+              <p className="text-xs text-muted-foreground truncate max-w-xs sm:max-w-md">
+                {t('notificationsSectionDesc')}
+              </p>
+            </div>
           </div>
 
-          <div>
+          {/* Permission Status Badge or Trigger (ml-auto keeps it right-aligned when wrapping on mobile) */}
+          <div className="ml-auto shrink-0 flex items-center">
             {permissionState === 'granted' ? (
-              <Badge className="bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-mono text-[11px]">
+              <Badge className="bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-mono text-[11px] px-2.5 py-0.5 rounded-lg shrink-0">
                 {t('permissionGranted')}
               </Badge>
             ) : permissionState === 'denied' ? (
-              <Badge variant="destructive" className="font-mono text-[11px]">
+              <Badge variant="destructive" className="font-mono text-[11px] px-2.5 py-0.5 rounded-lg shrink-0">
                 {t('permissionDenied')}
               </Badge>
             ) : (
@@ -327,7 +456,7 @@ export function SettingsClient() {
                 variant="outline"
                 size="sm"
                 onClick={handleRequestPermission}
-                className="h-7 px-2.5 rounded-lg text-xs font-semibold border-primary/40 text-primary hover:bg-primary/10"
+                className="h-8 px-3 rounded-xl text-xs font-semibold border-primary/40 text-primary hover:bg-primary/10 shrink-0"
               >
                 {t('enableBrowserNotifications')}
               </Button>
@@ -335,98 +464,147 @@ export function SettingsClient() {
           </div>
         </div>
 
-        {/* Detailed Alert Preferences */}
-        <div className="flex flex-col gap-6">
-          {/* Player Alerts */}
-          <div className="flex flex-col gap-3">
-            <span className="text-xs font-black uppercase tracking-wider text-muted-foreground/70">
+        {/* Section Body: Divided Alert Groups */}
+        <div className="flex flex-col divide-y divide-border/30">
+          {/* Player Alerts Group */}
+          <div className="flex flex-col">
+            <div className="px-5 pt-4 pb-2 text-[11px] font-black uppercase tracking-wider text-muted-foreground/70 bg-muted/5">
               {t('playerAlertsGroup')}
-            </span>
+            </div>
 
-            <div className="flex flex-col divide-y divide-border/30 rounded-2xl bg-card/40 border border-border/40 overflow-hidden">
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyMatchCallLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyMatchCallDesc')}</span>
+            <div className="flex flex-col divide-y divide-border/30">
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyMatchCallLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyMatchCallDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyMatchCall}
-                  onCheckedChange={(checked) => updateSettings({ notifyMatchCall: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyMatchCall: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyOnDeckLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyOnDeckDesc')}</span>
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyOnDeckLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyOnDeckDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyOnDeck}
-                  onCheckedChange={(checked) => updateSettings({ notifyOnDeck: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyOnDeck: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyRefereeDutyLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyRefereeDutyDesc')}</span>
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyRefereeDutyLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyRefereeDutyDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyRefereeDuty}
-                  onCheckedChange={(checked) => updateSettings({ notifyRefereeDuty: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyRefereeDuty: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyAdvancementLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyAdvancementDesc')}</span>
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyAdvancementLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyAdvancementDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyAdvancement}
-                  onCheckedChange={(checked) => updateSettings({ notifyAdvancement: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyAdvancement: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyBoardChangeLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyBoardChangeDesc')}</span>
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyBoardChangeLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyBoardChangeDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyBoardChange}
-                  onCheckedChange={(checked) => updateSettings({ notifyBoardChange: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyBoardChange: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
             </div>
           </div>
 
-          {/* Organizer Alerts */}
-          <div className="flex flex-col gap-3">
-            <span className="text-xs font-black uppercase tracking-wider text-muted-foreground/70">
+          {/* Organizer Alerts Group */}
+          <div className="flex flex-col">
+            <div className="px-5 pt-4 pb-2 text-[11px] font-black uppercase tracking-wider text-muted-foreground/70 bg-muted/5 border-t border-border/40">
               {t('organizerAlertsGroup')}
-            </span>
+            </div>
 
-            <div className="flex flex-col divide-y divide-border/30 rounded-2xl bg-card/40 border border-border/40 overflow-hidden">
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyIdleBoardLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyIdleBoardDesc')}</span>
+            <div className="flex flex-col divide-y divide-border/30">
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyIdleBoardLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyIdleBoardDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyIdleBoard}
-                  onCheckedChange={(checked) => updateSettings({ notifyIdleBoard: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyIdleBoard: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3.5 hover:bg-muted/10 cursor-pointer">
-                <div className="flex flex-col pr-4">
-                  <span className="text-xs font-bold text-foreground">{t('notifyPhaseCompleteLabel')}</span>
-                  <span className="text-[11px] text-muted-foreground">{t('notifyPhaseCompleteDesc')}</span>
+              <label className="flex items-center justify-between p-4 hover:bg-muted/10 cursor-pointer select-none transition-colors">
+                <div className="flex flex-col pr-4 min-w-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground">
+                    {t('notifyPhaseCompleteLabel')}
+                  </span>
+                  <span className="text-[11px] sm:text-xs text-muted-foreground">
+                    {t('notifyPhaseCompleteDesc')}
+                  </span>
                 </div>
                 <Checkbox
                   checked={settings.notifyPhaseComplete}
-                  onCheckedChange={(checked) => updateSettings({ notifyPhaseComplete: Boolean(checked) })}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ notifyPhaseComplete: Boolean(checked) })
+                  }
+                  className="ml-4 shrink-0"
                 />
               </label>
             </div>

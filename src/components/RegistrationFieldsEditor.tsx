@@ -116,7 +116,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
               {tr('registrationFields.title', 'Dodatkowe pola rejestracji graczy', 'Custom Player Registration Fields')}
             </span>
           </Label>
-          <Badge variant="outline" className="text-xs font-mono rounded-lg border-border/70">
+          <Badge variant="outline" className="text-xs font-mono rounded-lg border-border/70 ml-auto shrink-0">
             {tr(
               'registrationFields.countBadge',
               `${fields.length} pól`,

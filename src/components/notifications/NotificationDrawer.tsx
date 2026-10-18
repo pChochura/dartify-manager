@@ -18,24 +18,34 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useNotificationInbox, type TournamentNotification } from '@/hooks/useNotificationInbox';
-import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 
 interface NotificationDrawerProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-function formatRelativeTime(timestamp: number): string {
+function formatRelativeTime(
+  timestamp: number,
+  t: (key: string, values?: Record<string, string | number>) => string
+): string {
   const diffSec = Math.floor((Date.now() - timestamp) / 1000);
-  if (diffSec < 60) return 'Just now';
+  if (diffSec < 60) return t('notifications.justNow');
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return t('notifications.minutesAgo', { m: diffMin });
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) return t('notifications.hoursAgo', { h: diffHours });
   const diffDays = Math.floor(diffHours / 24);
-  return `${diffDays}d ago`;
+  return t('notifications.daysAgo', { d: diffDays });
 }
 
 function getNotificationIcon(type: TournamentNotification['type']) {
@@ -71,88 +81,28 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
     removeNotification,
   } = useNotificationInbox();
 
-  // Android / PWA system back button closes the drawer
-  useDismissOnBack({
-    isOpen,
-    onDismiss: onClose,
-  });
-
-  // Lock body scroll and handle Escape key
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Drawer Container */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={tTourn('notifications.hubTitle')}
-        className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-hidden rounded-3xl border border-border/60 bg-card/95 shadow-2xl backdrop-blur-2xl flex flex-col animate-in fade-in-0 zoom-in-95 duration-150 z-50"
-      >
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border/40 flex items-center justify-between shrink-0 bg-muted/10">
-          <div className="flex items-center gap-2.5">
-            <Bell className="size-4 text-primary" />
-            <h2 className="text-sm font-bold text-foreground">
-              {tTourn('notifications.hubTitle')}
-            </h2>
-            {unreadCount > 0 && (
-              <Badge className="bg-primary/20 text-primary border-primary/30 font-mono text-xs px-2 py-0.2 rounded-full">
-                {unreadCount} {tTourn('notifications.newBadge')}
-              </Badge>
-            )}
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md w-full max-h-[85dvh] flex flex-col p-0 overflow-hidden">
+        {/* Header matching standard overlay dialog style */}
+        <DialogHeader onClose={onClose}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Bell className="size-5 text-primary shrink-0" />
+            <div className="flex items-center gap-2 min-w-0 flex-wrap">
+              <DialogTitle className="truncate">
+                {tTourn('notifications.hubTitle')}
+              </DialogTitle>
+              {unreadCount > 0 && (
+                <Badge className="bg-primary/20 text-primary border-primary/30 font-mono text-xs px-2 py-0.5 rounded-full shrink-0">
+                  {unreadCount} {tTourn('notifications.newBadge')}
+                </Badge>
+              )}
+            </div>
           </div>
+        </DialogHeader>
 
-          <div className="flex items-center gap-1.5">
-            {unreadCount > 0 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={markAllAsRead}
-                className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground rounded-xl gap-1 border-0 shadow-none"
-                title={tTourn('notifications.markAllRead')}
-              >
-                <Check className="size-3.5" />
-                <span className="hidden sm:inline">{tTourn('notifications.markAllRead')}</span>
-              </Button>
-            )}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={onClose}
-              className="size-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none"
-              aria-label={tCommon('close')}
-            >
-              <X className="size-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Notifications List */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar divide-y divide-border/30">
+        {/* Dialog Body with notifications list */}
+        <DialogBody className="p-0 gap-0 divide-y divide-border/30 flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-6 text-center gap-3">
               <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center text-muted-foreground">
@@ -184,14 +134,19 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
                 <div className="flex items-start justify-between gap-2.5">
                   <div className="flex items-center gap-2 min-w-0">
                     {getNotificationIcon(item.type)}
-                    <span className={cn('text-xs truncate', item.isRead ? 'font-medium text-foreground' : 'font-bold text-foreground')}>
+                    <span
+                      className={cn(
+                        'text-xs truncate',
+                        item.isRead ? 'font-medium text-foreground' : 'font-bold text-foreground'
+                      )}
+                    >
                       {item.title}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
                     <span className="text-[10px] font-mono text-muted-foreground">
-                      {formatRelativeTime(item.timestamp)}
+                      {formatRelativeTime(item.timestamp, tTourn)}
                     </span>
                     {!item.isRead && (
                       <span className="size-2 rounded-full bg-primary shrink-0" />
@@ -233,39 +188,53 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
               </div>
             ))
           )}
-        </div>
+        </DialogBody>
 
-        {/* Footer */}
-        <div className="px-4 py-3 border-t border-border/40 bg-muted/10 flex items-center justify-between gap-2 shrink-0">
-          {notifications.length > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={clearHistory}
-              className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive rounded-xl gap-1.5 border-0 shadow-none"
-            >
-              <Trash2 className="size-3.5" />
-              <span>{tTourn('notifications.clearHistory')}</span>
-            </Button>
-          ) : (
-            <div />
-          )}
+        {/* Standard Overlay Footer */}
+        <DialogFooter className="justify-between px-5 py-3 border-t border-border/40 bg-muted/10 shrink-0">
+          <div className="flex items-center gap-2">
+            {notifications.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={clearHistory}
+                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive rounded-xl gap-1.5 border-0 shadow-none"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{tTourn('notifications.clearHistory')}</span>
+              </Button>
+            )}
+            {unreadCount > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={markAllAsRead}
+                className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-xl gap-1.5 border-0 shadow-none"
+              >
+                <Check className="size-3.5" />
+                <span>{tTourn('notifications.markAllRead')}</span>
+              </Button>
+            )}
+          </div>
 
           <Button
             asChild
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-xl gap-1.5 border-0 shadow-none"
+            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground rounded-xl gap-1.5 border-0 shadow-none ml-auto"
           >
             <Link href="/settings">
               <Settings className="size-3.5" />
               <span>{tNav('settings')}</span>
             </Link>
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
+
+export { NotificationDrawer as NotificationOverlay };

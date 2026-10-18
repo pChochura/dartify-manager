@@ -31,7 +31,7 @@ export function MatchQueueStrip({
   return (
     <div className="flex flex-col gap-2.5 w-full max-w-full min-w-0">
       {/* Strip Title & Count */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Clock className="size-4 text-muted-foreground" />
           <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
@@ -40,7 +40,7 @@ export function MatchQueueStrip({
         </div>
         <Badge
           variant="outline"
-          className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40"
+          className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40 ml-auto shrink-0"
         >
           {t('queueCount', { count: queue.length })}
         </Badge>

@@ -389,7 +389,7 @@ export function BoardMonitor({
 
       {/* Boards Section Header & Explanatory Label */}
       <div className="flex flex-col gap-1.5 pt-1">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Target className="size-4 text-muted-foreground" />
             <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
@@ -398,7 +398,7 @@ export function BoardMonitor({
           </div>
           <Badge
             variant="outline"
-            className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40"
+            className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40 ml-auto shrink-0"
           >
             {tMonitor('boardsSectionCount', {
               active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
