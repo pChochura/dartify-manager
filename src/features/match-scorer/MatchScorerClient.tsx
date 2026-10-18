@@ -38,6 +38,7 @@ import {
   ChevronRight,
   Loader2,
   Scale,
+  Target,
   X,
   BarChart2,
   Play,
@@ -909,8 +910,9 @@ export function MatchScorerClient({
                       {/* Remaining / checkout score */}
                       <div className="font-mono text-right min-w-[50px]">
                         {isLegCheckout ? (
-                          <span className="text-xs sm:text-sm font-bold text-primary">
-                            0 🎯
+                          <span className="text-xs sm:text-sm font-bold text-primary flex items-center justify-end gap-1">
+                            <span>0</span>
+                            <Target className="size-3 text-primary" />
                           </span>
                         ) : (
                           <span className="text-xs sm:text-sm font-semibold text-muted-foreground/80">

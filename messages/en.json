@@ -36,8 +36,7 @@
     "organizerConsoleDesc": "Tournaments, boards & bracket management",
     "dartifyTvDesc": "Live spectator pub scoreboard & screen",
     "joinTournamentDesc": "Enter code or scan QR code to join lobby",
-    "scorerDesc": "Touch-optimized refereeing keypad",
-    "supabaseConnected": "Supabase eu-central-1"
+    "scorerDesc": "Touch-optimized refereeing keypad"
   },
   "Home": {
     "titlePrefix": "Run your pub tournament.",
@@ -57,21 +56,7 @@
       "scorerBadge": "At the Board",
       "tvTitle": "Venue TV Display",
       "tvDesc": "16:9 fullscreen scoreboard showing active matches, leg scores, and board calls.",
-      "tvBadge": "16:9 Wall Display",
-      "scorerHubSectionTitle": "Live Tournaments & Physical Boards",
-      "scorerHubEmptyTitle": "No active matches in play right now",
-      "scorerHubEmptyDesc": "Start a tournament from the organizer dashboard to referee live board matches.",
-      "scorerHubEmptyBtn": "Go to Organizer Dashboard",
-      "scorerHubLiveBadge": "Live Matches",
-      "scorerHubBoards": "{count} Physical Boards",
-      "scorerHubFormat": "{mode} Double Out",
-      "scorerHubActiveBoardsLabel": "Active Boards in Play:",
-      "scorerHubNoPending": "Matches pending queue assignment",
-      "scorerHubStatusCalling": "Calling — Ready to Start",
-      "scorerHubStatusLeg": "Leg {leg} ({p1} – {p2})",
-      "scorerHubScoreBtn": "Score",
-      "scorerHubConsoleBtn": "Dashboard",
-      "scorerHubFooter": "Dartify Tournament Platform • Board Match Refereeing"
+      "tvBadge": "16:9 Wall Display"
     },
     "features": {
       "tagline": "Built for the Pub",
@@ -89,14 +74,10 @@
       "primaryBtn": "Create Tournament",
       "secondaryBtn": "Follow Live Tournaments"
     },
-    "infraTitle": "Supabase & PWA Ready",
-    "infraDesc": "Connected to active project (Dartify / eu-central-1) with Realtime WebSockets.",
     "footer": "Dartify Tournament Platform • Progressive Web Application"
   },
   "Auth": {
     "signInTitle": "Sign In",
-    "signInBtn": "Sign In",
-    "signInSubtitle": "Log in to manage tournaments, track your stats, or join matches",
     "roleSelectorLabel": "I am signing in as:",
     "rolePlayer": "Player",
     "roleOrganizer": "Organizer",
@@ -107,7 +88,6 @@
     "registerAsPlayer": "Create Player Account",
     "registerAsOrganizer": "Create Organizer Account",
     "registerTitle": "Create Account",
-    "registerSubtitle": "Track career stats, enter tournaments, and host matches in Dartify",
     "fullName": "Name / Nickname",
     "fullNamePlaceholder": "e.g. Luke or DartMaster",
     "fullNamePlayer": "Player Nickname",
@@ -464,13 +444,6 @@
     "noPasswordSet": "No password required",
     "tournamentPassword": "Tournament Password",
     "tournamentPasswordDesc": "Share this password with players who want to join this tournament.",
-    "quickPresets": "Quick Venue Presets",
-    "presets": {
-      "p8b2": "8 Players • 2 Boards (Fast)",
-      "p16b2": "16 Players • 2 Boards (Standard)",
-      "p16b4": "16 Players • 4 Boards (Double Speed)",
-      "p32b4": "32 Players • 4 Boards (Championship)"
-    },
     "bracketSimulation": {
       "title": "Bracket & Bye Engine Preview",
       "fullBracket": "Full Bracket",
@@ -819,24 +792,12 @@
     },
     "boardQrModal": {
       "title": "Board #{number} — QR Code & Station",
-      "subtitle": "Dedicated referee / player board station scorekeeper",
       "lanStatus": "Venue LAN Wi-Fi: {ip}",
-      "pinSectionTitle": "Tournament Password",
-      "passwordSectionTitle": "Tournament Password",
-      "newPinBtn": "New Password",
-      "newPinTitle": "Generate new tournament password",
-      "copyPin": "Copy Password",
-      "pinCopied": "Copied",
-      "copyPassword": "Copy Password",
-      "passwordCopied": "Copied",
       "copyLink": "Copy Station Link",
       "linkCopied": "Link Copied",
       "openPanel": "Open Station",
       "downloadSticker": "Download Station Sticker (PNG)",
-      "pinRegenerateError": "Failed to update tournament password.",
-      "pinExplanation": "Players or referees enter this password on mobile after scanning the QR code to access scorekeeping. Changing the password immediately revokes previous sessions on all stations.",
-      "passwordExplanation": "Players and referees use this password to authorize mobile devices and station tablets across all boards in this tournament.",
-      "stickerTitle": "🎯 DARTIFY SCOREKEEPER",
+      "stickerTitle": "DARTIFY SCOREKEEPER",
       "stickerBoard": "BOARD #{number}",
       "stickerInstruction1": "1. SCAN WITH PHONE AT THE BOARD",
       "stickerInstruction2": "Enter the password below to unlock scorekeeping:",
@@ -1094,20 +1055,6 @@
     "defaultSponsorSubtext": "Live scores streamed in your venue",
     "registeredPlayers": "Registered Players ({count}/{max})",
     "noPlayersYet": "Waiting for players to join...",
-    "status": {
-      "open": "Registration Open",
-      "in_progress": "Live in Progress",
-      "completed": "Completed",
-      "cancelled": "Cancelled"
-    },
-    "hubTitle": "Smart TV Quick Connect",
-    "hubSubtitle": "Pair this display with your organizer device or enter a tournament code",
-    "activeTournaments": "Available Tournaments",
-    "noActiveTournaments": "No available tournaments",
-    "noActiveTournamentsDesc": "Create a new tournament in the organizer dashboard or enter a slug/ID below.",
-    "enterSlugPlaceholder": "Enter slug or tournament ID...",
-    "openBoard": "Launch TV View",
-    "playersCount": "{count} players",
     "boardsCount": "{count} boards",
     "connect": {
       "standbyBadge": "Display Standby",

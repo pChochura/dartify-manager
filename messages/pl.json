@@ -36,8 +36,7 @@
     "organizerConsoleDesc": "Turnieje, tarcze i zarządzanie drabinką",
     "dartifyTvDesc": "Tablica wyników na żywo do pubu",
     "joinTournamentDesc": "Wpisz kod lub zeskanuj kod QR, aby dołączyć",
-    "scorerDesc": "Dotykowy panel sędziowski tarczy",
-    "supabaseConnected": "Supabase eu-central-1"
+    "scorerDesc": "Dotykowy panel sędziowski tarczy"
   },
   "Home": {
     "titlePrefix": "Turniej darta w Twoim pubie.",
@@ -57,21 +56,7 @@
       "scorerBadge": "Przy tarczy",
       "tvTitle": "Ekran w Lokalu",
       "tvDesc": "Pełnoekranowy widok 16:9 na telewizor z aktualnymi meczami, wynikami i wywołaniami tarcz.",
-      "tvBadge": "Ekran 16:9",
-      "scorerHubSectionTitle": "Turnieje na żywo i fizyczne tarcze",
-      "scorerHubEmptyTitle": "Brak aktywnych meczów w tej chwili",
-      "scorerHubEmptyDesc": "Uruchom turniej w panelu organizatora, aby sędziować mecze na tarczach.",
-      "scorerHubEmptyBtn": "Przejdź do panelu organizatora",
-      "scorerHubLiveBadge": "Na żywo",
-      "scorerHubBoards": "{count} fizyczne tarcze",
-      "scorerHubFormat": "{mode} Double Out",
-      "scorerHubActiveBoardsLabel": "Aktywne tarcze w grze:",
-      "scorerHubNoPending": "Mecze oczekują na przypisanie tarczy",
-      "scorerHubStatusCalling": "Zapraszamy — Gotowi do startu",
-      "scorerHubStatusLeg": "Leg {leg} ({p1} – {p2})",
-      "scorerHubScoreBtn": "Wyniki",
-      "scorerHubConsoleBtn": "Dashboard",
-      "scorerHubFooter": "Dartify Tournament Platform • Sędziowanie meczów przy tarczy"
+      "tvBadge": "Ekran 16:9"
     },
     "features": {
       "tagline": "Stworzone do lokalu",
@@ -89,14 +74,10 @@
       "primaryBtn": "Stwórz turniej",
       "secondaryBtn": "Oglądaj turnieje na żywo"
     },
-    "infraTitle": "Supabase & PWA Gotowe",
-    "infraDesc": "Połączono z aktywnym projektem (Dartify / eu-central-1) z WebSockets Realtime.",
     "footer": "Dartify Tournament Platform • Progresywna Aplikacja Webowa"
   },
   "Auth": {
     "signInTitle": "Logowanie",
-    "signInBtn": "Zaloguj się",
-    "signInSubtitle": "Zaloguj się, aby zarządzać turniejami, śledzić statystyki i dołączać do meczów",
     "roleSelectorLabel": "Loguję się jako:",
     "rolePlayer": "Gracz",
     "roleOrganizer": "Organizator",
@@ -107,7 +88,6 @@
     "registerAsPlayer": "Utwórz konto gracza",
     "registerAsOrganizer": "Utwórz konto organizatora",
     "registerTitle": "Utwórz konto",
-    "registerSubtitle": "Śledź statystyki kariery, dołączaj do turniejów i twórz rozgrywki w Dartify",
     "fullName": "Imię i nazwisko lub pseudonim",
     "fullNamePlaceholder": "np. Jan Kowalski lub DartMaster",
     "fullNamePlayer": "Pseudonim gracza",
@@ -464,13 +444,6 @@
     "noPasswordSet": "Brak hasła",
     "tournamentPassword": "Hasło turnieju",
     "tournamentPasswordDesc": "Przekaż to hasło zawodnikom, którzy mają dołączyć do turnieju.",
-    "quickPresets": "Szybkie konfiguracje lokalu",
-    "presets": {
-      "p8b2": "8 graczy • 2 tarcze (Szybki)",
-      "p16b2": "16 graczy • 2 tarcze (Standard)",
-      "p16b4": "16 graczy • 4 tarcze (Podwójne tempo)",
-      "p32b4": "32 graczy • 4 tarcze (Mistrzowski)"
-    },
     "bracketSimulation": {
       "title": "Podgląd struktury drabinki i wolnych losów (Byes)",
       "fullBracket": "Pełna drabinka",
@@ -819,24 +792,12 @@
     },
     "boardQrModal": {
       "title": "Tarcza #{number} — Kod QR & Stanowisko",
-      "subtitle": "Dedykowane stanowisko sędziego/zawodnika przy tarczy",
       "lanStatus": "Sieć LAN lokalu: {ip}",
-      "pinSectionTitle": "Hasło turnieju",
-      "passwordSectionTitle": "Hasło turnieju",
-      "newPinBtn": "Nowe hasło",
-      "newPinTitle": "Wygeneruj nowe hasło turnieju",
-      "copyPin": "Kopiuj hasło",
-      "pinCopied": "Skopiowano",
-      "copyPassword": "Kopiuj hasło",
-      "passwordCopied": "Skopiowano",
       "copyLink": "Kopiuj link stacji",
       "linkCopied": "Skopiowano link",
       "openPanel": "Otwórz stację",
       "downloadSticker": "Pobierz naklejkę stanowiska (PNG)",
-      "pinRegenerateError": "Nie udało się zmienić hasła turnieju.",
-      "pinExplanation": "Zawodnicy lub sędziowie wpisują to hasło na telefonie po zeskanowaniu kodu QR, aby uzyskać dostęp do wprowadzania punktów. Zmiana hasła natychmiastowo unieważnia dotychczasowe sesje na wszystkich stanowiskach.",
-      "passwordExplanation": "Zawodnicy i sędziowie używają tego hasła do autoryzacji telefonów oraz tabletów przy wszystkich tarczach w tym turnieju.",
-      "stickerTitle": "🎯 DARTIFY SCOREKEEPER",
+      "stickerTitle": "DARTIFY SCOREKEEPER",
       "stickerBoard": "TARCZA #{number}",
       "stickerInstruction1": "1. ZESKANUJ APARATEM PRZY TARCZY",
       "stickerInstruction2": "Wprowadź hasło poniżej, aby odblokować panel wpisywania punktów:",
@@ -1094,20 +1055,6 @@
     "defaultSponsorSubtext": "Wyniki na żywo na ekranach Twojego lokalu",
     "registeredPlayers": "Zapisani gracze ({count}/{max})",
     "noPlayersYet": "Czekamy na pierwszych graczy...",
-    "status": {
-      "open": "Zapisy otwarte",
-      "in_progress": "Na żywo",
-      "completed": "Zakończony",
-      "cancelled": "Anulowany"
-    },
-    "hubTitle": "Szybkie Połączenie Smart TV",
-    "hubSubtitle": "Sparuj ten ekran ze smartfonem organizatora lub wpisz kod turnieju",
-    "activeTournaments": "Dostępne Turnieje",
-    "noActiveTournaments": "Brak dostępnych turniejów",
-    "noActiveTournamentsDesc": "Stwórz nowy turniej w panelu organizatora lub wpisz slug/identyfikator poniżej.",
-    "enterSlugPlaceholder": "Wpisz slug lub ID turnieju...",
-    "openBoard": "Uruchom widok TV",
-    "playersCount": "{count} graczy",
     "boardsCount": "{count} tarcz",
     "connect": {
       "standbyBadge": "Ekran gotowości TV",

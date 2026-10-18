@@ -54,7 +54,7 @@ const localUrl = `http://localhost:${port}`;
 const mDnsUrl = `http://dartify.local:${port}`;
 
 console.log('\n' + '='.repeat(68));
-console.log('   🎯  DARTIFY LOCAL HUB — OFFLINE TOURNAMENT SERVER  🎯');
+console.log('   DARTIFY LOCAL HUB — OFFLINE TOURNAMENT SERVER');
 console.log('='.repeat(68));
 console.log(`  Mode:           LOCAL STANDALONE HUB (Offline-First / Path B)`);
 console.log(`  Local Host:     ${localUrl}`);

@@ -54,7 +54,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 54px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('🎯 DARTIFY', canvas.width / 2, 140);
+    ctx.fillText('DARTIFY', canvas.width / 2, 140);
 
     ctx.fillStyle = '#64748b';
     ctx.font = '600 28px system-ui, sans-serif';
