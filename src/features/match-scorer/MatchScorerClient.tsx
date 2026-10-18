@@ -23,6 +23,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
@@ -82,6 +83,12 @@ export function MatchScorerClient({
   const tGroup = useTranslations('GroupStage');
   const [showGroupStandings, setShowGroupStandings] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  // Close menu sheet on back button / swipe gesture
+  useDismissOnBack({
+    isOpen: mobileMenuOpen,
+    onDismiss: () => setMobileMenuOpen(false),
+  });
 
   // Close mobile menu on Escape and lock body scroll
   React.useEffect(() => {

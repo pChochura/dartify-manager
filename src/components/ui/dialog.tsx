@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from '@/components/icons'
+import { useDismissOnBack } from "@/hooks/useDismissOnBack"
 
 function Dialog({
   ...props
@@ -52,11 +53,26 @@ function DialogContent({
   overlayClassName,
   children,
   showCloseButton = false,
+  onDismiss,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   overlayClassName?: string
+  onDismiss?: () => void
 }) {
+  const closeTriggerRef = React.useRef<HTMLButtonElement>(null)
+
+  useDismissOnBack({
+    isOpen: true,
+    onDismiss: () => {
+      if (onDismiss) {
+        onDismiss()
+      } else {
+        closeTriggerRef.current?.click()
+      }
+    },
+  })
+
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
@@ -68,6 +84,13 @@ function DialogContent({
         )}
         {...props}
       >
+        <DialogPrimitive.Close
+          ref={closeTriggerRef}
+          data-slot="dialog-back-dismiss-trigger"
+          className="hidden pointer-events-none"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

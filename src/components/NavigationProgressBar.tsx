@@ -55,6 +55,9 @@ export function NavigationProgressBar() {
   const statusRef = useRef(status);
   statusRef.current = status;
 
+  const currentPathRef = useRef(pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : ''));
+  currentPathRef.current = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
+
   // Complete progress whenever route or query params change
   useEffect(() => {
     if (statusRef.current !== 'idle') {
@@ -101,7 +104,19 @@ export function NavigationProgressBar() {
       }
     };
 
-    const handlePopState = () => {
+    const handlePopState = (e: PopStateEvent) => {
+      if (e.state?.dartifyOverlay) {
+        return;
+      }
+      try {
+        const currentLocation = window.location.pathname + window.location.search;
+        const lastLocation = currentPathRef.current;
+        if (currentLocation === lastLocation) {
+          return;
+        }
+      } catch {
+        // Ignore parsing errors and trigger progress
+      }
       startProgress();
     };
 

@@ -20,6 +20,7 @@ import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import type { TVViewMode } from './useTvPresentation';
 import type { Translator } from './model';
 import type { TournamentRow } from '@/types/rows';
@@ -68,6 +69,12 @@ export function TVHeader({
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const tNav = useTranslations('Nav');
   const tTourn = useTranslations('Tournament');
+
+  // Close overlay on back button / swipe gesture
+  useDismissOnBack({
+    isOpen: mobileMenuOpen,
+    onDismiss: () => setMobileMenuOpen(false),
+  });
 
   // Close overlay on Escape and lock body scroll
   React.useEffect(() => {

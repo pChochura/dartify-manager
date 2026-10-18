@@ -23,6 +23,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 
 export function BrandLink({
   href = '/',
@@ -78,6 +79,12 @@ export function AppHeader({
   const tNav = useTranslations('Nav');
   const tCommon = useTranslations('Common');
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close overlay on back button / swipe gesture
+  useDismissOnBack({
+    isOpen: mobileOpen,
+    onDismiss: () => setMobileOpen(false),
+  });
 
   // Close overlay on route transition
   useEffect(() => {

@@ -7,6 +7,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import type { Translator } from './model';
 import type { BoardRow, MatchRow, TournamentRow } from '@/types/rows';
 
@@ -29,6 +30,12 @@ export function IdleStationScreen({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const tNav = useTranslations('Nav');
   const tCommon = useTranslations('Common');
+
+  // Close overlay on back button / swipe gesture
+  useDismissOnBack({
+    isOpen: mobileMenuOpen,
+    onDismiss: () => setMobileMenuOpen(false),
+  });
 
   // Handle ESC key and scroll lock for mobile menu
   useEffect(() => {
