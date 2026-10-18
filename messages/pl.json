@@ -1489,6 +1489,13 @@
     "notifyIdleBoardLabel": "Ostrzeżenie o wolnej tarczy",
     "notifyIdleBoardDesc": "Alert, gdy tarcza stoi pusta, a w kolejce czekają mecze",
     "notifyPhaseCompleteLabel": "Faza grupowa zakończona",
-    "notifyPhaseCompleteDesc": "Alert, gdy wszystkie mecze grupowe się skończą i drabinka jest gotowa"
+    "notifyPhaseCompleteDesc": "Alert, gdy wszystkie mecze grupowe się skończą i drabinka jest gotowa",
+    "testNotificationButton": "Przetestuj powiadomienie",
+    "testNotificationSent": "Wysłano alert testowy!",
+    "testNotificationRowLabel": "Test dostarczania alertów",
+    "testNotificationRowDesc": "Zasymuluj wywołanie meczu z aktualnymi ustawieniami dźwięku, wibracji i powiadomień",
+    "testNotificationTitle": "Wywołanie meczu • Tarcza 3",
+    "testNotificationBody": "Twój mecz przeciwko Jan Kowalski rozpoczyna się na tarczy 3.",
+    "testNotificationAction": "Zobacz ustawienia"
   }
 }

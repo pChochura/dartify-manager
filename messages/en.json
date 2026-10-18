@@ -1489,6 +1489,13 @@
     "notifyIdleBoardLabel": "Idle Board Warning",
     "notifyIdleBoardDesc": "Alert when a board is empty while queued matches are waiting",
     "notifyPhaseCompleteLabel": "Group Phase Complete",
-    "notifyPhaseCompleteDesc": "Alert when all group stage games conclude and bracket is ready"
+    "notifyPhaseCompleteDesc": "Alert when all group stage games conclude and bracket is ready",
+    "testNotificationButton": "Test Notification",
+    "testNotificationSent": "Test Alert Sent!",
+    "testNotificationRowLabel": "Preview Alert Delivery",
+    "testNotificationRowDesc": "Simulate a live match call with your current sound, vibration, and push settings",
+    "testNotificationTitle": "Match Call • Board 3",
+    "testNotificationBody": "Your match against John Doe is starting now on Board 3.",
+    "testNotificationAction": "View Settings"
   }
 }

@@ -5,16 +5,19 @@ import { useTranslations } from 'next-intl';
 import {
   Volume2,
   Bell,
+  BellRing,
   Vibrate,
   Play,
   RotateCcw,
   Settings,
+  Check,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { useNotificationSettings } from '@/hooks/useNotificationSettings';
+import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { playSynthesizedTone, type SoundTone } from '@/lib/audio/sound-synthesizer';
 import { triggerVibration, type VibrationPattern } from '@/lib/audio/haptics';
 
@@ -22,6 +25,8 @@ export function SettingsClient() {
   const t = useTranslations('Settings');
 
   const { settings, updateSettings, resetDefaults } = useNotificationSettings();
+  const { addNotification } = useNotificationInbox();
+  const [testSent, setTestSent] = useState(false);
   const [permissionState, setPermissionState] = useState<NotificationPermission>(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       return Notification.permission;
@@ -37,6 +42,38 @@ export function SettingsClient() {
 
   const handleTestVibration = (pattern: VibrationPattern) => {
     triggerVibration(pattern);
+  };
+
+  const handleSendTestNotification = async () => {
+    // If browser supports notifications but permission is still 'default', request it
+    if (
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'default'
+    ) {
+      try {
+        const result = await Notification.requestPermission();
+        setPermissionState(result);
+        if (result === 'granted') {
+          updateSettings({ systemNotificationsEnabled: true });
+        }
+      } catch {
+        // Permission request failed or dismissed
+      }
+    }
+
+    // Dispatch sensory cue (tone + vibration + native push) and add to in-app notification inbox
+    addNotification({
+      type: 'match_call',
+      title: t('testNotificationTitle'),
+      message: t('testNotificationBody'),
+      boardNumber: 3,
+      actionUrl: '/settings',
+      actionLabel: t('testNotificationAction'),
+    });
+
+    setTestSent(true);
+    setTimeout(() => setTestSent(false), 3000);
   };
 
   const handleRequestPermission = async () => {
@@ -90,16 +127,43 @@ export function SettingsClient() {
           </div>
         </div>
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={resetDefaults}
-          className="h-9 px-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground gap-2 shadow-xs transition-colors self-start sm:self-auto shrink-0"
-        >
-          <RotateCcw className="size-3.5" />
-          <span>{t('resetDefaults')}</span>
-        </Button>
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleSendTestNotification}
+            className={cn(
+              'h-9 px-3.5 rounded-xl text-xs font-semibold gap-2 shadow-xs transition-colors shrink-0',
+              testSent
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                : 'border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary'
+            )}
+          >
+            {testSent ? (
+              <>
+                <Check className="size-3.5 text-emerald-400" />
+                <span>{t('testNotificationSent')}</span>
+              </>
+            ) : (
+              <>
+                <BellRing className="size-3.5" />
+                <span>{t('testNotificationButton')}</span>
+              </>
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={resetDefaults}
+            className="h-9 px-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground gap-2 shadow-xs transition-colors shrink-0"
+          >
+            <RotateCcw className="size-3.5" />
+            <span>{t('resetDefaults')}</span>
+          </Button>
+        </div>
       </div>
 
       {/* 2. Audio & Sounds Section Card */}
@@ -466,6 +530,43 @@ export function SettingsClient() {
 
         {/* Section Body: Divided Alert Groups */}
         <div className="flex flex-col divide-y divide-border/30">
+          {/* Alert Delivery Simulation Row */}
+          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/5">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="text-xs sm:text-sm font-semibold text-foreground">
+                {t('testNotificationRowLabel')}
+              </span>
+              <span className="text-[11px] sm:text-xs text-muted-foreground">
+                {t('testNotificationRowDesc')}
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleSendTestNotification}
+              className={cn(
+                'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 self-start sm:self-auto shrink-0 transition-colors',
+                testSent
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                  : 'border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary'
+              )}
+            >
+              {testSent ? (
+                <>
+                  <Check className="size-3.5 text-emerald-400" />
+                  <span>{t('testNotificationSent')}</span>
+                </>
+              ) : (
+                <>
+                  <BellRing className="size-3.5" />
+                  <span>{t('testNotificationButton')}</span>
+                </>
+              )}
+            </Button>
+          </div>
+
           {/* Player Alerts Group */}
           <div className="flex flex-col">
             <div className="px-5 pt-4 pb-2 text-[11px] font-black uppercase tracking-wider text-muted-foreground/70 bg-muted/5">
