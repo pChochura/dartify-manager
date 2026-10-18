@@ -16,7 +16,7 @@ export function TVFooter({
   currentAdIndex: number;
 }) {
   return (
-    <footer className="border-t border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 py-2 flex items-center justify-between gap-4 shrink-0 z-30">
+    <footer className="border-t border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 py-2 pb-safe flex items-center justify-between gap-4 shrink-0 z-30">
       {/* Left: Sponsor / Venue Banner Content */}
       <div className="flex items-center gap-3 min-w-0">
         {ads.length > 0 && ads[currentAdIndex] ? (

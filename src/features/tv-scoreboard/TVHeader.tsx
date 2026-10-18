@@ -90,7 +90,7 @@ export function TVHeader({
 
   return (
     <>
-      <header className="h-16 border-b border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4 shrink-0 z-30">
+      <header className="min-h-16 pt-safe border-b border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4 shrink-0 z-30">
         {/* Left: Brand & Tournament Name */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
@@ -259,7 +259,7 @@ export function TVHeader({
             role="dialog"
             aria-modal="true"
             aria-label={t('tvMenu')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[420px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar pb-safe"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">

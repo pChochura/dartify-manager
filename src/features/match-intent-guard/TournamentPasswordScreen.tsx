@@ -50,7 +50,7 @@ export function TournamentPasswordScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10">
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10 pt-safe pb-safe pl-safe pr-safe">
       {/* Top Header */}
       <header className="w-full max-w-[420px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
         <div className="flex items-center gap-2.5">

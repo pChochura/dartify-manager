@@ -205,10 +205,10 @@ export function MatchScorerClient({
   const quickScorePresets = [26, 41, 45, 60, 81, 85, 100, 140, 180, 0];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-y-auto sm:overflow-hidden font-sans relative z-10">
+    <div className="h-[100dvh] max-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-y-auto sm:overflow-hidden font-sans relative z-10 pl-safe pr-safe">
       {/* FLOATING FIXED BUST NOTIFICATION (ZERO LAYOUT DISPLACEMENT) */}
       {bustAlert && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
+        <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
           <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" />
             <span>
@@ -220,7 +220,7 @@ export function MatchScorerClient({
 
       {/* FLOATING FIXED ERROR ALERT */}
       {errorMessage && !bustAlert && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
+        <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
           <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" />
             <span>{errorMessage}</span>
@@ -229,7 +229,7 @@ export function MatchScorerClient({
       )}
 
       {/* 1. FLAT INTENTIONAL HEADER */}
-      <header className="h-14 sm:h-16 border-b border-border/70 bg-card/40 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+      <header className="min-h-14 sm:min-h-16 pt-safe border-b border-border/70 bg-card/40 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <Button
             asChild
@@ -626,7 +626,7 @@ export function MatchScorerClient({
           </section>
 
           {/* Tactile Numeric Keypad & Submit */}
-          <section className="flex-1 px-3 sm:px-4 pb-3 sm:pb-4 flex flex-col justify-end gap-2 sm:gap-2.5 w-full">
+          <section className="flex-1 px-3 sm:px-4 pb-3 sm:pb-4 pb-safe flex flex-col justify-end gap-2 sm:gap-2.5 w-full">
             {/* 3x4 Keypad Grid */}
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2 flex-1 max-h-[240px] sm:max-h-[300px] md:max-h-[340px]">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
