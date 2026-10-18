@@ -210,7 +210,7 @@ export function JoinedLobbyView({
           {/* Status Notice Banner */}
           {isInProgress ? (
             <div className="p-4 rounded-xl bg-primary/10 border border-primary/20 text-foreground flex items-center gap-3">
-              <Radio className="size-5 shrink-0 motion-safe:animate-pulse text-muted-foreground" />
+              <Radio className="size-5 shrink-0 text-muted-foreground" />
               <p className="text-xs sm:text-sm font-semibold leading-relaxed">
                 {t('tournamentStartedNotice')}
               </p>

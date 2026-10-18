@@ -60,7 +60,7 @@ export function PlayerScoreCard({
             variant="outline"
             className="border-primary/40 bg-primary/20 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-md gap-1 shrink-0"
           >
-            <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
+            <span className="size-1.5 rounded-full bg-primary" />
             <span>{t('throwing')}</span>
           </Badge>
         ) : (

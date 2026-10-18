@@ -67,10 +67,33 @@ function LoginForm() {
       formData.append('next', nextUrl);
     }
 
+    const resolveErrorMessage = (errKey: string): string => {
+      switch (errKey) {
+        case 'invalidCredentials':
+          return t('invalidCredentials');
+        case 'emailNotConfirmed':
+          return t('emailNotConfirmed');
+        case 'tooManyRequests':
+          return t('tooManyRequests');
+        case 'userNotFound':
+          return t('userNotFound');
+        case 'userDisabled':
+          return t('userDisabled');
+        case 'emailInvalid':
+          return t('emailInvalid');
+        case 'passwordRequired':
+          return t('passwordRequired');
+        default:
+          if (errKey.toLowerCase().includes('invalid')) return t('invalidCredentials');
+          if (errKey.toLowerCase().includes('email')) return t('emailInvalid');
+          return t('unexpectedError');
+      }
+    };
+
     try {
       const res = await signInAction(formData);
       if (res?.error) {
-        setServerError(res.error);
+        setServerError(resolveErrorMessage(res.error));
         setLoading(false);
       }
     } catch (err: unknown) {

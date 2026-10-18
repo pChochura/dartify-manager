@@ -64,7 +64,7 @@ export function TournamentPacingStrip({ estimate, className }: TournamentPacingS
             variant="outline"
             className="font-mono text-[11px] font-semibold border-primary/30 text-primary bg-primary/10 gap-1.5 px-2.5 py-0.5 rounded-lg"
           >
-            <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse shrink-0" />
+            <span className="size-1.5 rounded-full bg-primary shrink-0" />
             <span>{t('estimatedCompletionTime', { time: formattedCompletionTime })}</span>
           </Badge>
         )}

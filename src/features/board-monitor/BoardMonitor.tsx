@@ -328,7 +328,7 @@ export function BoardMonitor({
               <span
                 className={cn(
                   'w-2 h-2 rounded-full',
-                  autoAssignBoards ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'
+                  autoAssignBoards ? 'bg-emerald-400' : 'bg-amber-400'
                 )}
               />
               <span>
@@ -503,12 +503,12 @@ export function BoardMonitor({
                       <div className="shrink-0">
                         {isCalling ? (
                           callingStatus?.isOverdue ? (
-                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
+                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
                               {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
                             </span>
                           ) : (
-                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5 motion-safe:animate-pulse">
+                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                               {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
                             </span>

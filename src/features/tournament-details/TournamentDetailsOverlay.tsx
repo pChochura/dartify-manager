@@ -5,9 +5,6 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
   Trophy,
-  Target,
-  LayoutGrid,
-  Users,
   Calendar,
   UserCheck,
   QrCode,
@@ -131,166 +128,159 @@ export function TournamentDetailsOverlay({
             </div>
           </DialogHeader>
 
-          {/* Scrollable details list divided by dividers */}
-          <DialogBody className="divide-y divide-border/25 pr-1 py-1">
-              {/* Game Mode */}
-              <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Target className="size-4 text-muted-foreground shrink-0" />
-                  <span>{tTourn('gameModeLabel')}</span>
-                </div>
-                <span className="font-mono font-semibold text-foreground">
+          {/* Content: Structured with Divided Metrics & Cards */}
+          <DialogBody className="p-5 sm:p-6 gap-4 sm:gap-5">
+            {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/50 bg-card/25 overflow-hidden text-center min-w-0 w-full shadow-xs">
+              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                  {tTourn('gameModeLabel')}
+                </span>
+                <span className="font-mono font-bold text-sm text-foreground">
                   {getModeLabel(tournament.game_mode)}
                 </span>
+                <span className="text-[10px] text-muted-foreground truncate">
+                  Double Out
+                </span>
               </div>
 
-              {/* Match Length / Legs to Win */}
-              <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Trophy className="size-4 text-muted-foreground shrink-0" />
-                  <span>{tTourn('matchLength')}</span>
-                </div>
-                <span className="font-mono font-semibold text-foreground">
+              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                  {tTourn('matchLength')}
+                </span>
+                <span className="font-mono font-bold text-sm text-primary">
                   {tTourn('firstToLegs', { count: tournament.legs_to_win })}
                 </span>
-              </div>
-
-              {/* Physical Boards */}
-              <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <LayoutGrid className="size-4 text-muted-foreground shrink-0" />
-                  <span>{tTourn('boardsCountLabel')}</span>
-                </div>
-                <span className="font-mono font-semibold text-foreground">
-                  {tournament.boards_count} {t('boards')}
+                <span className="text-[10px] text-muted-foreground truncate">
+                  Race to {tournament.legs_to_win}
                 </span>
               </div>
 
-              {/* Player Capacity */}
-              <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Users className="size-4 text-muted-foreground shrink-0" />
-                  <span>{tTourn('maxPlayersLabel')}</span>
-                </div>
-                <span className="font-mono font-semibold text-foreground">
-                  {t('max')} {tournament.max_players}
+              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                  {tTourn('boardsCountLabel')}
+                </span>
+                <span className="font-mono font-bold text-sm text-foreground">
+                  {tournament.boards_count}
+                </span>
+                <span className="text-[10px] text-muted-foreground">
+                  {t('boards')}
                 </span>
               </div>
 
+              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                  {tTourn('maxPlayersLabel')}
+                </span>
+                <span className="font-mono font-bold text-sm text-foreground">
+                  {tournament.max_players}
+                </span>
+                <span className="text-[10px] text-muted-foreground">
+                  {t('max')}
+                </span>
+              </div>
+            </div>
+
+            {/* 2. Rules & Access Row */}
+            <div className="rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
               {/* Referee Rules */}
-              <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <UserCheck className="size-4 text-muted-foreground shrink-0" />
-                  <span>{tTourn('groupRefereesLabel')}</span>
+              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                  <UserCheck className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="font-medium text-foreground truncate">{tTourn('groupRefereesLabel')}</span>
                 </div>
-                <span className="text-right text-xs font-semibold text-foreground">
+                <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.has_group_referees ? tTourn('groupRefereesEnabled') : tTourn('groupRefereesDisabled')}
                 </span>
               </div>
 
-              {/* Created Date */}
-              {createdFormatted && (
-                <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Calendar className="size-4 text-muted-foreground/70 shrink-0" />
-                    <span>{t('createdDate')}</span>
+              {/* Private Tournament Password (if set and showPassword is true) */}
+              {showPassword && tournament.is_private && tournament.password && (
+                <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                    <Lock className="size-4 shrink-0 text-amber-500" />
+                    <span className="font-medium text-foreground truncate">{tTourn('passwordLabel')}</span>
                   </div>
-                  <span className="font-mono text-muted-foreground">
-                    {createdFormatted}
+                  <span className="font-mono font-bold text-xs sm:text-sm text-foreground px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 shrink-0">
+                    {tournament.password}
                   </span>
                 </div>
               )}
 
-              {/* Public Tournament & Bracket URL */}
-              {tournament.public_slug && (
-                <div className="flex flex-col gap-2 py-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Globe className="size-4 text-muted-foreground shrink-0" />
-                      <span>{tTourn('publicViewLink')}</span>
-                    </div>
+              {/* Created Date */}
+              {createdFormatted && (
+                <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                    <Calendar className="size-4 shrink-0 text-muted-foreground/70" />
+                    <span className="font-medium text-foreground truncate">{t('createdDate')}</span>
+                  </div>
+                  <span className="font-mono text-muted-foreground text-xs shrink-0">
+                    {createdFormatted}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* 3. Share & Live Access Cards */}
+            {tournament.public_slug && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 w-full">
+                {/* Public Bracket Link Card */}
+                <div className="p-3 sm:p-3.5 rounded-2xl border border-border/40 bg-card/25 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
+                      <Globe className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{tTourn('publicViewLink')}</span>
+                    </span>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={handleCopyPublicLink}
-                      className="h-7 px-2 text-[11px] gap-1 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
                     >
-                      {copiedPublic ? (
-                        <>
-                          <Check className="size-3 text-emerald-400" />
-                          <span className="text-emerald-400 font-semibold">{t('linkCopied')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3" />
-                          <span>{t('copyLink')}</span>
-                        </>
-                      )}
+                      {copiedPublic ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
+                      <span>{copiedPublic ? t('linkCopied') : t('copyLink')}</span>
                     </Button>
                   </div>
                   <Link
                     href={`/tournaments/${tournament.public_slug}`}
                     target="_blank"
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors group/link"
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
                   >
                     <span className="truncate">/tournaments/{tournament.public_slug}</span>
-                    <ExternalLink className="size-3.5 text-muted-foreground group-hover/link:text-foreground shrink-0 transition-colors" />
+                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
                   </Link>
                 </div>
-              )}
 
-              {/* Player Check-in URL */}
-              {tournament.public_slug && (
-                <div className="flex flex-col gap-2 py-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <QrCode className="size-4 text-muted-foreground shrink-0" />
-                      <span>{tTourn('slugLabel')}</span>
-                    </div>
+                {/* Player Check-in Link Card */}
+                <div className="p-3 sm:p-3.5 rounded-2xl border border-border/40 bg-card/25 flex flex-col justify-between gap-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
+                      <QrCode className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{tTourn('slugLabel')}</span>
+                    </span>
                     <Button
                       type="button"
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={handleCopyLink}
-                      className="h-7 px-2 text-[11px] gap-1 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
                     >
-                      {copied ? (
-                        <>
-                          <Check className="size-3 text-emerald-400" />
-                          <span className="text-emerald-400 font-semibold">{t('linkCopied')}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3" />
-                          <span>{t('copyLink')}</span>
-                        </>
-                      )}
+                      {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
+                      <span>{copied ? t('linkCopied') : t('copyLink')}</span>
                     </Button>
                   </div>
                   <Link
                     href={`/join/${tournament.public_slug}`}
                     target="_blank"
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors group/link"
+                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
                   >
                     <span className="truncate">/join/{tournament.public_slug}</span>
-                    <ExternalLink className="size-3.5 text-muted-foreground group-hover/link:text-foreground shrink-0 transition-colors" />
+                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
                   </Link>
                 </div>
-              )}
-
-              {/* Entry Password (if private and password set and showPassword is true) */}
-              {showPassword && tournament.is_private && tournament.password && (
-                <div className="flex items-center justify-between py-2.5 text-xs sm:text-sm">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Lock className="size-4 text-muted-foreground shrink-0" />
-                    <span>{tTourn('passwordLabel')}</span>
-                  </div>
-                  <span className="font-mono font-bold text-foreground">
-                    {tournament.password}
-                  </span>
-                </div>
-              )}
+              </div>
+            )}
           </DialogBody>
 
           {/* Footer */}

@@ -208,7 +208,7 @@ export function DivisionSwitcherBar({
                   className={cn(
                     'size-1.5 rounded-full',
                     div.status === 'in_progress'
-                      ? 'bg-emerald-500 animate-pulse'
+                      ? 'bg-emerald-500'
                       : div.status === 'completed'
                       ? 'bg-muted-foreground'
                       : 'bg-primary/70'

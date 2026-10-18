@@ -44,7 +44,7 @@ export function GroupMatrixTable({
   return (
     <div
       className={cn(
-        "-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col",
+        "w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col",
         className
       )}
     >
@@ -63,7 +63,7 @@ export function GroupMatrixTable({
       </div>
 
       {/* Crosstable Matrix Scrollable Area */}
-      <div className="overflow-x-auto stylized-scrollbar">
+      <div className="w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar">
         <table className="w-full text-left border-collapse text-xs select-none min-w-[540px] sm:min-w-[560px]">
           <thead>
             <tr className="border-b border-border/40 text-[11px] font-semibold text-muted-foreground bg-muted/5 uppercase tracking-wider">
@@ -253,7 +253,7 @@ export function GroupMatrixTable({
                             <button
                               type="button"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className="w-full py-0.5 rounded-lg font-mono text-[11px] font-bold bg-primary/10 text-primary border border-primary/30 flex flex-col items-center justify-center leading-tight hover:bg-primary/20 motion-safe:animate-pulse"
+                              className="w-full py-0.5 rounded-lg font-mono text-[11px] font-bold bg-primary/10 text-primary border border-primary/30 flex flex-col items-center justify-center leading-tight hover:bg-primary/20"
                             >
                               <div className="flex items-center gap-0.5">
                                 <span>{cell.myLegsWon}</span>

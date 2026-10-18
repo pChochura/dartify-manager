@@ -93,10 +93,28 @@ function RegisterForm() {
       formData.append('next', nextUrl);
     }
 
+    const resolveErrorMessage = (errKey: string): string => {
+      switch (errKey) {
+        case 'userAlreadyExists':
+          return t('userAlreadyExists');
+        case 'emailInvalid':
+          return t('emailInvalid');
+        case 'passwordMinLength':
+          return t('passwordMinLength');
+        case 'passwordsDoNotMatch':
+          return t('passwordsDoNotMatch');
+        default:
+          if (errKey.toLowerCase().includes('already') || errKey.toLowerCase().includes('exists')) {
+            return t('userAlreadyExists');
+          }
+          return t('unexpectedError');
+      }
+    };
+
     try {
       const res = await signUpAction(formData);
       if (res?.error) {
-        setServerError(res.error);
+        setServerError(resolveErrorMessage(res.error));
         setLoading(false);
       }
     } catch (err: unknown) {

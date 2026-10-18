@@ -371,7 +371,7 @@ export function MatchThrowsModal({
                 )}
                 {isInProgress ? (
                   <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0">
-                    <Radio className="size-2.5 motion-safe:animate-pulse" />
+                    <Radio className="size-2.5" />
                     <span>{t('liveMatchBadge')}</span>
                   </Badge>
                 ) : isCalling ? (
@@ -697,7 +697,7 @@ export function MatchThrowsModal({
                 </div>
               </div>
             ) : (
-              <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 overflow-x-auto bg-card/15">
+              <div className="w-full max-w-full min-w-0 rounded-xl border border-border/40 overflow-x-auto bg-card/15">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">

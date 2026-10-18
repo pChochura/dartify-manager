@@ -50,7 +50,7 @@ export function VenueStationWaitingScreen({
 
           <div className="flex flex-col gap-2 max-w-sm">
             <div className="inline-flex items-center justify-center gap-2">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="size-2 rounded-full bg-emerald-500" />
               <span className="text-xs font-semibold text-emerald-500 uppercase tracking-wider font-mono">
                 {t('stationOnline')}
               </span>

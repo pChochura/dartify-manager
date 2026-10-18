@@ -155,7 +155,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                             <span
                               className={`font-bold uppercase tracking-wider ${
                                 isCalling
-                                  ? 'text-amber-300 motion-safe:animate-pulse'
+                                  ? 'text-amber-300'
                                   : isLive
                                   ? 'text-emerald-300'
                                   : isCompleted

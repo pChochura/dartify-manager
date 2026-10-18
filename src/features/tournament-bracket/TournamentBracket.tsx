@@ -94,7 +94,7 @@ export function TournamentBracket({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -137,7 +137,7 @@ export function TournamentBracket({
       ))}
 
       {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="-mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
+      <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 px-4 sm:px-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
         <div className="flex items-stretch gap-6 sm:gap-8 min-w-max">
           {columns.map(({ phaseIndex, round, phase, matches: roundMatches, title }) => (
             <div key={`${phaseIndex}-${round}`} className="flex flex-col w-[260px] sm:w-[280px]">

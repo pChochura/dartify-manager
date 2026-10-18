@@ -266,7 +266,7 @@ export function PublicMatchView({
         </div>
 
         {/* Scoreboard Hero: Unified Card with Hairline Divider */}
-        <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
+        <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
           {/* Format Strip */}
           <div className="px-4 py-2 sm:px-5 sm:py-2.5 bg-muted/15 dark:bg-muted/5 border-b border-border/40 flex items-center justify-between text-xs text-muted-foreground">
             <div className="flex items-center gap-2">
@@ -420,7 +420,7 @@ export function PublicMatchView({
             </h3>
           </div>
 
-          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
+          <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
             {/* 3-Dart Average */}
             <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-r border-b sm:border-b-0 border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
@@ -537,8 +537,8 @@ export function PublicMatchView({
               </div>
             </div>
           ) : (
-            <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 overflow-hidden bg-card/20 shadow-xs">
-              <div className="overflow-x-auto stylized-scrollbar">
+            <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 overflow-hidden bg-card/20 shadow-xs">
+              <div className="w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/15 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">

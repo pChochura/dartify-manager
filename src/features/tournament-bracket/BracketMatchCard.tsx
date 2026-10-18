@@ -96,7 +96,7 @@ export function BracketMatchCard({
             className={cn(
               "text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0",
               isCalling
-                ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40 motion-safe:animate-pulse"
+                ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40"
                 : isInProgress
                 ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
                 : isCompleted

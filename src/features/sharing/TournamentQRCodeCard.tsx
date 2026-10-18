@@ -148,7 +148,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         {/* Local Hub Network Status Badge */}
         {lanIp && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span>Wi-Fi LAN: {lanIp}</span>
           </div>
         )}

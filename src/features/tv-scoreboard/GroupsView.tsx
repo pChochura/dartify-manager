@@ -179,10 +179,7 @@ export function GroupsView({ model }: GroupsViewProps) {
               {activeMatch && (
                 <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-primary truncate">
-                    <span className="relative flex size-2 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                      <span className="relative inline-flex rounded-full size-2 bg-primary" />
-                    </span>
+                    <span className="size-2 rounded-full bg-primary shrink-0" />
                     <span className="truncate">
                       {playerMap.get(activeMatch.player1_id || '')?.nickname || 'TBD'} vs{' '}
                       {playerMap.get(activeMatch.player2_id || '')?.nickname || 'TBD'}

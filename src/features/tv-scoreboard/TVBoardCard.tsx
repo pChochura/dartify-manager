@@ -60,9 +60,9 @@ export function TVBoardCard({
           >
             {t('board', { number: board.board_number })}
             {isCalling ? (
-              <span className="size-2 rounded-full bg-amber-400 motion-safe:animate-pulse shrink-0" />
+              <span className="size-2 rounded-full bg-amber-400 shrink-0" />
             ) : isActive ? (
-              <span className="size-2 rounded-full bg-emerald-400 motion-safe:animate-pulse shrink-0" />
+              <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
             ) : null}
           </span>
         </div>
@@ -70,7 +70,7 @@ export function TVBoardCard({
         {/* Round Badge or Calling or Waiting status on the right */}
         {isCalling ? (
           <span
-            className={`font-black uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap motion-safe:animate-pulse ${
+            className={`font-black uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
               isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
             }`}
           >

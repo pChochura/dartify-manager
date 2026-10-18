@@ -9,7 +9,7 @@ export function AppFrame({
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-h-screen flex-col bg-transparent text-foreground antialiased relative z-10", className)}>
+    <div className={cn("flex min-h-screen flex-col bg-transparent text-foreground antialiased relative z-10 w-full max-w-full min-w-0 overflow-x-clip", className)}>
       {children}
     </div>
   );
@@ -28,7 +28,7 @@ export function PageContainer({
   width?: "max-w-xl" | "max-w-4xl" | "max-w-5xl" | "max-w-6xl";
 }) {
   return (
-    <main className={cn("mx-auto flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-6 md:py-10", width, className)}>
+    <main className={cn("mx-auto flex w-full max-w-full min-w-0 flex-1 flex-col gap-8 px-4 py-8 sm:px-6 md:py-10", width, className)}>
       {children}
     </main>
   );

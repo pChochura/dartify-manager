@@ -76,16 +76,13 @@ export function PlayerInPlayView({
   } = inPlayState;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
       {/* 1. HERO PERSPECTIVE CARD: Active Match OR Active Referee OR Next Match */}
       {activeMatch ? (
         <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/10 via-card/30 to-card/20 backdrop-blur-md p-4 sm:p-6 shadow-lg flex flex-col gap-4 sm:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
-              <span className="relative flex size-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-                <span className="relative inline-flex rounded-full size-2.5 bg-primary" />
-              </span>
+              <span className="size-2.5 rounded-full bg-primary shrink-0" />
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
                 {activeMatch.status === 'calling' ? tPlay('calledToBoard') : tPlay('matchInProgress')}
               </span>
@@ -375,7 +372,7 @@ export function PlayerInPlayView({
           </div>
 
           {/* Quick Group Standings Preview List - Full Width on Mobile */}
-          <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/30">
+          <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/30">
             {groupContext.standings.map((standing, index) => {
               const rank = index + 1;
               const isQualifying = rank <= groupContext.qualifiersPerGroup;

@@ -21,16 +21,16 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
 
   // Client / Server Validation
   if (!email || !validateEmail(email)) {
-    return { error: 'Please enter a valid email address.' };
+    return { error: 'emailInvalid' };
   }
 
   const strength = evaluatePassword(password || '');
   if (!strength.hasMinLength) {
-    return { error: 'Password must be at least 8 characters long.' };
+    return { error: 'passwordMinLength' };
   }
 
   if (password !== confirmPassword) {
-    return { error: 'Passwords do not match.' };
+    return { error: 'passwordsDoNotMatch' };
   }
 
   const supabase = createClient();
@@ -53,7 +53,11 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
   });
 
   if (error) {
-    return { error: error.message };
+    const msg = error.message.toLowerCase();
+    if (msg.includes('already') || msg.includes('exists')) {
+      return { error: 'userAlreadyExists' };
+    }
+    return { error: 'unexpectedError' };
   }
 
   redirect('/auth/check-email');
@@ -66,11 +70,11 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
   const role = (formData.get('role') as string)?.trim();
 
   if (!email || !validateEmail(email)) {
-    return { error: 'Please enter a valid email address.' };
+    return { error: 'emailInvalid' };
   }
 
   if (!password) {
-    return { error: 'Please enter your password.' };
+    return { error: 'passwordRequired' };
   }
 
   const supabase = createClient();
@@ -80,7 +84,20 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
   });
 
   if (error) {
-    return { error: error.message };
+    const msg = error.message.toLowerCase();
+    if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
+      return { error: 'invalidCredentials' };
+    }
+    if (msg.includes('email not confirmed')) {
+      return { error: 'emailNotConfirmed' };
+    }
+    if (msg.includes('too many requests')) {
+      return { error: 'tooManyRequests' };
+    }
+    if (msg.includes('user disabled') || msg.includes('banned')) {
+      return { error: 'userDisabled' };
+    }
+    return { error: 'invalidCredentials' };
   }
 
   if (data?.user) {
@@ -126,7 +143,7 @@ export async function forgotPasswordAction(formData: FormData): Promise<AuthActi
   const email = (formData.get('email') as string)?.trim();
 
   if (!email || !validateEmail(email)) {
-    return { error: 'Please enter a valid email address.' };
+    return { error: 'emailInvalid' };
   }
 
   const supabase = createClient();
@@ -137,12 +154,11 @@ export async function forgotPasswordAction(formData: FormData): Promise<AuthActi
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: 'unexpectedError' };
   }
 
   return {
     success: true,
-    message: 'Password reset link has been sent to your email address.',
   };
 }
 
@@ -152,11 +168,11 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
 
   const strength = evaluatePassword(password || '');
   if (!strength.hasMinLength) {
-    return { error: 'Password must be at least 8 characters long.' };
+    return { error: 'passwordMinLength' };
   }
 
   if (password !== confirmPassword) {
-    return { error: 'Passwords do not match.' };
+    return { error: 'passwordsDoNotMatch' };
   }
 
   const supabase = createClient();
@@ -165,7 +181,7 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: 'unexpectedError' };
   }
 
   redirect('/dashboard');

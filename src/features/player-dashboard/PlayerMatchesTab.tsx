@@ -29,7 +29,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
 
   return (
     <>
-      <div className="-mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
+      <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
         {matches.map((m) => {
           const tournamentHref = `/tournaments/${m.tournamentSlug || m.tournamentId}`;
           const matchPublicHref = `/match/${m.id}?from=/player`;

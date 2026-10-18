@@ -179,11 +179,8 @@ export function IdleStationScreen({
       {/* Center Idle Waiting Translucent Card */}
       <div className="w-full max-w-md mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-6 sm:p-8 flex flex-col items-center text-center gap-5 my-auto">
         <div className="relative">
-          <Target className="size-16 sm:size-20 text-muted-foreground motion-safe:animate-pulse" />
-          <span className="absolute -top-1 -right-1 flex size-3.5">
-            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full size-3.5 bg-emerald-500" />
-          </span>
+          <Target className="size-16 sm:size-20 text-muted-foreground" />
+          <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-emerald-500" />
         </div>
 
         <div className="flex flex-col gap-1.5">

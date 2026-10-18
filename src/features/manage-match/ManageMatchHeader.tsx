@@ -33,12 +33,12 @@ export function ManageMatchHeader({
               {tModal('completedMatchBadge')}
             </Badge>
           ) : match.status === 'calling' ? (
-            <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0 motion-safe:animate-pulse">
+            <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-800 dark:text-amber-300 border-amber-500/40 bg-amber-500/15 px-2 py-0.5 shrink-0">
               {tModal('callingMatchBadge')}
             </Badge>
           ) : match.status === 'in_progress' ? (
             <Badge variant="outline" className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 shrink-0">
-              {match.status}
+              {tModal('inProgressMatchBadge')}
             </Badge>
           ) : null}
         </div>

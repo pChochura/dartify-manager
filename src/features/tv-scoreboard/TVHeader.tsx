@@ -146,7 +146,7 @@ export function TVHeader({
               {/* Offline Resiliency Status Indicator */}
               {isOffline && (
                 <div
-                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black shadow-inner animate-pulse"
+                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black shadow-inner"
                   title={t('offlineCacheTooltip')}
                 >
                   <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -192,7 +192,7 @@ export function TVHeader({
                     className={`h-9 w-9 rounded-xl border-border/60 transition-colors enabled:active:scale-[0.96] ${
                       isCasting
                         ? 'bg-primary/15 border-primary/40 text-primary font-semibold shadow-xs'
-                        : 'bg-primary/10 border-primary/30 text-primary animate-pulse'
+                        : 'bg-primary/10 border-primary/30 text-primary'
                     }`}
                   >
                     <Cast className="size-4" />
@@ -379,7 +379,7 @@ export function TVHeader({
                       isCasting
                         ? 'bg-primary/15 border-primary/40 text-primary'
                         : isCastConnecting
-                        ? 'bg-primary/10 border-primary/30 text-primary animate-pulse'
+                        ? 'bg-primary/10 border-primary/30 text-primary'
                         : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -414,7 +414,7 @@ export function TVHeader({
                 <Clock className="size-3.5 text-primary" />
                 <span>{currentTime}</span>
                 {isOffline && (
-                  <span className="text-[10px] text-amber-400 font-bold ml-1.5 animate-pulse">
+                  <span className="text-[10px] text-amber-400 font-bold ml-1.5">
                     {t('offline')}
                   </span>
                 )}

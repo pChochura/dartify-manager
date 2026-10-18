@@ -235,7 +235,7 @@ export function VenueAndBoardsSection({
                   <span className="text-xs font-bold text-foreground">
                     {t('boardStation', { number: boardNum })}
                   </span>
-                  <span className="size-2 rounded-full bg-emerald-500/80 motion-safe:animate-pulse" />
+                  <span className="size-2 rounded-full bg-emerald-500/80" />
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-muted-foreground mt-auto">
                   <span>{t('boardStationReady')}</span>

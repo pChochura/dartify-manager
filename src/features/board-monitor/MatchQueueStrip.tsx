@@ -29,7 +29,7 @@ export function MatchQueueStrip({
   if (queue.length === 0) return null;
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2.5 w-full max-w-full min-w-0">
       {/* Strip Title & Count */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -47,7 +47,7 @@ export function MatchQueueStrip({
       </div>
 
       {/* Horizontal Carousel */}
-      <div className="flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-4 sm:mx-0 px-4 sm:px-1">
+      <div className="w-full max-w-full min-w-0 flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-4 sm:mx-0 px-4 sm:px-1">
         {queue.map((item) => {
           const p1 = item.player1Id ? playerMap.get(item.player1Id) : null;
           const p2 = item.player2Id ? playerMap.get(item.player2Id) : null;

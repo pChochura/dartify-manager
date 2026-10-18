@@ -99,7 +99,7 @@ export default async function Home() {
               className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
             >
               <Link href="/join">
-                <Radio className="size-4 me-2 text-primary animate-pulse" />
+                <Radio className="size-4 me-2 text-primary" />
                 <span>{t("followLiveBtn")}</span>
               </Link>
             </Button>
@@ -226,7 +226,7 @@ export default async function Home() {
               className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
             >
               <Link href="/join">
-                <Radio className="size-4 me-2 text-primary animate-pulse" />
+                <Radio className="size-4 me-2 text-primary" />
                 <span>{t("cta.secondaryBtn")}</span>
               </Link>
             </Button>

@@ -58,7 +58,7 @@ export function ScorerHubClient({
       {refereeMatches.length > 0 && (
         <section className="flex flex-col gap-3">
           <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="size-2 rounded-full bg-emerald-500" />
             <h3 className="text-base font-bold text-foreground">
               {t('refereeDutyTitle')}
             </h3>

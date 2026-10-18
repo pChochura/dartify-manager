@@ -474,7 +474,7 @@ export function MatchScorerClient({
       {match.status === 'calling' && (
         <div className="bg-amber-500/[0.08] border-b border-amber-500/30 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="size-2 rounded-full bg-amber-400 motion-safe:animate-pulse shrink-0" />
+            <span className="size-2 rounded-full bg-amber-400 shrink-0" />
             <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
               <span className="font-bold text-xs sm:text-sm text-foreground truncate">
                 {t('callingBanner', {

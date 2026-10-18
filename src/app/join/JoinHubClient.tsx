@@ -135,7 +135,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   )}
                 >
                   {'live' in filter && filter.live && filter.count > 0 ? (
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-emerald-500" />
                   ) : null}
                   <span>{filter.label}</span>
                   <span

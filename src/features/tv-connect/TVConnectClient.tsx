@@ -144,7 +144,7 @@ export function TVConnectClient({
                 {t('connect.title')}
               </span>
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="size-1.5 rounded-full bg-emerald-500" />
                 <span>{t('connect.standbyBadge')}</span>
               </span>
             </div>
@@ -168,7 +168,7 @@ export function TVConnectClient({
 
       {/* Connecting Overlay Banner if triggered */}
       {connectingSlug && (
-        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center gap-3 text-primary animate-pulse">
+        <div className="p-4 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center gap-3 text-primary">
           <Radio className="size-5 animate-spin" />
           <span className="font-bold text-sm sm:text-base">
             {t('connect.connectingStatus', { name: connectingSlug })}
@@ -209,10 +209,7 @@ export function TVConnectClient({
             </div>
 
             <div className="inline-flex items-center gap-2 mt-2 text-xs text-muted-foreground font-medium">
-              <span className="relative flex size-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full size-2 bg-emerald-500" />
-              </span>
+              <span className="size-2 rounded-full bg-emerald-500 shrink-0" />
               <span>{t('connect.waitingStatus')}</span>
             </div>
           </div>

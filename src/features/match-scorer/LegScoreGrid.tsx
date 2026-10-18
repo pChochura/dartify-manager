@@ -89,7 +89,7 @@ export function LegScoreGrid({
         <div className="flex items-center gap-1.5 min-w-0">
           {isActive && isCurrentLeg ? (
             <span
-              className="size-1.5 rounded-full bg-primary shrink-0 motion-safe:animate-pulse"
+              className="size-1.5 rounded-full bg-primary shrink-0"
               aria-hidden="true"
             />
           ) : (
@@ -231,7 +231,7 @@ export function LegScoreGrid({
               ) : (
                 /* Subtle active turn highlight */
                 <span
-                  className="w-8 h-4 rounded bg-amber-400/20 border border-amber-400/40 inline-flex items-center justify-center motion-safe:animate-pulse"
+                  className="w-8 h-4 rounded bg-amber-400/20 border border-amber-400/40 inline-flex items-center justify-center"
                   aria-label="Active turn"
                 >
                   <span className="size-1 rounded-full bg-amber-400/80" />

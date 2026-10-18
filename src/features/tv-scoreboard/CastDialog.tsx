@@ -85,10 +85,7 @@ export function CastDialog({
           {isCasting ? (
             <div className="py-3.5 px-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
+                <span className="size-2.5 rounded-full bg-emerald-500 shrink-0" />
                 <div className="min-w-0">
                   <span className="text-xs font-bold text-foreground block truncate">
                     {t('connectedTo', { device: deviceName || 'Chromecast' })}
