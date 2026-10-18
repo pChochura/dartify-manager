@@ -47,7 +47,7 @@ export function MatchQueueStrip({
       </div>
 
       {/* Horizontal Carousel */}
-      <div className="w-full max-w-full min-w-0 flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-4 sm:mx-0 px-4 sm:px-1">
+      <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 flex items-stretch gap-3 overflow-x-auto stylized-scrollbar pb-1.5 -mx-4 sm:w-full sm:max-w-full sm:mx-0 px-4 sm:px-1">
         {queue.map((item) => {
           const p1 = item.player1Id ? playerMap.get(item.player1Id) : null;
           const p2 = item.player2Id ? playerMap.get(item.player2Id) : null;

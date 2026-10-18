@@ -259,7 +259,7 @@ export function TVHeader({
             role="dialog"
             aria-modal="true"
             aria-label={t('tvMenu')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar pb-safe"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -409,7 +409,7 @@ export function TVHeader({
             </div>
 
             {/* Section 3: Status & Theme/Language Settings */}
-            <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-3">
+            <div className="pt-3.5 pb-1 border-t border-border/40 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
                 <Clock className="size-3.5 text-primary" />
                 <span>{currentTime}</span>

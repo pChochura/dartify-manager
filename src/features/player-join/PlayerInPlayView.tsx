@@ -372,7 +372,7 @@ export function PlayerInPlayView({
           </div>
 
           {/* Quick Group Standings Preview List - Full Width on Mobile */}
-          <div className="w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/30">
+          <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/30">
             {groupContext.standings.map((standing, index) => {
               const rank = index + 1;
               const isQualifying = rank <= groupContext.qualifiersPerGroup;

@@ -44,7 +44,7 @@ export function GroupMatrixTable({
   return (
     <div
       className={cn(
-        "w-full max-w-full min-w-0 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col",
+        "w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card overflow-hidden shadow-xs flex flex-col",
         className
       )}
     >

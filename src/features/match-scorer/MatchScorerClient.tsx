@@ -626,7 +626,7 @@ export function MatchScorerClient({
           </section>
 
           {/* Tactile Numeric Keypad & Submit */}
-          <section className="flex-1 px-3 sm:px-4 pb-3 sm:pb-4 pb-safe flex flex-col justify-end gap-2 sm:gap-2.5 w-full">
+          <section className="flex-1 px-3 sm:px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))] flex flex-col justify-end gap-2 sm:gap-2.5 w-full">
             {/* 3x4 Keypad Grid */}
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2 flex-1 max-h-[240px] sm:max-h-[300px] md:max-h-[340px]">
               {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
