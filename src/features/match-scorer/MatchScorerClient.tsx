@@ -19,7 +19,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogBody,
-  DialogFooter,
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
@@ -926,18 +925,6 @@ export function MatchScorerClient({
               })
             )}
           </DialogBody>
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowHistory(false)}
-              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-            >
-              {t('close')}
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
