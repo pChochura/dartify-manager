@@ -15,6 +15,7 @@ import {
   X,
   ChevronRight,
   LogOut,
+  Settings,
 } from '@/components/icons';
 import { signOutAction } from '@/app/auth/actions';
 import { DartifyLogo } from '@/components/DartifyLogo';
@@ -24,6 +25,7 @@ import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 export function BrandLink({
   href = '/',
@@ -150,6 +152,14 @@ export function AppHeader({
       icon: Smartphone,
       isActive: pathname === '/scorer',
     },
+    {
+      href: '/settings',
+      label: tNav('settings'),
+      fullLabel: tNav('settings'),
+      desc: tNav('settingsDesc'),
+      icon: Settings,
+      isActive: pathname === '/settings',
+    },
   ];
 
   return (
@@ -217,6 +227,9 @@ export function AppHeader({
 
             {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}
             {children ? <div className="flex items-center gap-2">{children}</div> : null}
+
+            {/* Notification Hub Bell (Height = h-9 w-9) */}
+            <NotificationBell />
 
             {/* Menu Button (All Screen Sizes, Height = h-9 w-9) */}
             <Button

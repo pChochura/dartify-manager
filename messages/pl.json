@@ -36,7 +36,9 @@
     "organizerConsoleDesc": "Turnieje, tarcze i zarządzanie drabinką",
     "dartifyTvDesc": "Tablica wyników na żywo do pubu",
     "joinTournamentDesc": "Wpisz kod lub zeskanuj kod QR, aby dołączyć",
-    "scorerDesc": "Dotykowy panel sędziowski tarczy"
+    "scorerDesc": "Dotykowy panel sędziowski tarczy",
+    "settings": "Ustawienia",
+    "settingsDesc": "Personalizuj dźwięki, wibracje i powiadomienia"
   },
   "Home": {
     "titlePrefix": "Turniej darta w Twoim pubie.",
@@ -205,6 +207,19 @@
     "settingsSaved": "Ustawienia lokalu i tarcz zostały pomyślnie zapisane."
   },
   "Tournament": {
+    "notifications": {
+      "hubTitle": "Powiadomienia",
+      "newBadge": "nowe",
+      "markAllRead": "Oznacz wszystkie jako przeczytane",
+      "clearHistory": "Wyczyść historię",
+      "allCaughtUpTitle": "Brak nowych powiadomień",
+      "allCaughtUpDesc": "Wszystko przeczytane. Powiadomienia o meczach i tarczy pojawią się tutaj.",
+      "viewAction": "Zobacz",
+      "boardChangeTitle": "Zmiana tarczy",
+      "boardChangeDesc": "Twój mecz został przeniesiony na tarczę {number}",
+      "groupsCompleteTitle": "Faza grupowa zakończona",
+      "groupsCompleteDesc": "Wszystkie mecze fazy grupowej zostały rozegrane. Faza pucharowa gotowa do startu."
+    },
     "divisions": {
       "title": "Sekcje i kategorie turnieju",
       "subtitle": "Prowadź równoległe drabinki (np. Mężczyźni, Kobiety, Juniorzy) na tarczach lokalu",
@@ -1410,5 +1425,60 @@
     "totalDartsThrown": "Łącznie: {count}",
     "milestonesTons": "Łącznie 100+",
     "checkoutStats": "Zakończenie"
+  },
+  "Settings": {
+    "pageTitle": "Ustawienia i powiadomienia",
+    "pageSubtitle": "Dostosuj sygnały dźwiękowe, wibracje oraz alerty turniejowe",
+    "resetDefaults": "Przywróć domyślne",
+    "audioSectionTitle": "Dźwięki i sygnały",
+    "enabled": "Włączone",
+    "disabled": "Wyciszone",
+    "soundToggle": "Włącz sygnały dźwiękowe",
+    "volumeLabel": "Głośność",
+    "volumeDesc": "Poziom głośności wywołań meczowych i powiadomień",
+    "matchCallToneLabel": "Dźwięk wywołania do tarczy",
+    "matchCallToneDesc": "Odtwarzany w momencie wywołania zawodnika do tarczy",
+    "previewTone": "Testuj",
+    "tones": {
+      "classicChime": "Klasyczny gong (D5–A5)",
+      "modernTriad": "Nowoczesna triada (C5–E5–G5)",
+      "crispBell": "Czysty dzwonek (880 Hz)",
+      "urgentStaccato": "Szybkie staccato"
+    },
+    "refereeToneLabel": "Dźwięk wyznaczenia na sędziego",
+    "victoryToneLabel": "Fanfara zwycięstwa",
+    "hapticsSectionTitle": "Wibracje i haptyka",
+    "vibrationToggle": "Włącz wibracje",
+    "vibrationPatternLabel": "Wzorzec wibracji",
+    "vibrationPatternDesc": "Wzorzec wibracji używany przy wywołaniach na telefonie",
+    "testVibration": "Testuj wibrację",
+    "vibrations": {
+      "pubAlert": "Tryb pubowy",
+      "pubAlertDesc": "Intensywny rytm dla głośnych sal",
+      "gentle": "Delikatny puls",
+      "gentleDesc": "Dwa subtelne impulsy",
+      "single": "Pojedyncza wibracja",
+      "singleDesc": "Krótkie potwierdzenie"
+    },
+    "notificationsSectionTitle": "Powiadomienia systemowe",
+    "permissionGranted": "Aktywne w przeglądarce",
+    "permissionDenied": "Zablokowane w przeglądarce",
+    "enableBrowserNotifications": "Włącz powiadomienia",
+    "playerAlertsGroup": "Alerty gracza",
+    "notifyMatchCallLabel": "Wywołanie do tarczy",
+    "notifyMatchCallDesc": "Natychmiastowy alert po przydzieleniu meczu do tarczy",
+    "notifyOnDeckLabel": "Ostrzeżenie o kolejce",
+    "notifyOnDeckDesc": "Wczesne ostrzeżenie, gdy poprzedzający mecz wchodzi w decydującego lega",
+    "notifyRefereeDutyLabel": "Wyznaczenie na sędziego / pisarza",
+    "notifyRefereeDutyDesc": "Powiadomienie o obowiązku sędziowania przy tarczy",
+    "notifyAdvancementLabel": "Awans do kolejnej fazy",
+    "notifyAdvancementDesc": "Powiadomienie o awansie ze strefy grupowej lub rundy pucharowej",
+    "notifyBoardChangeLabel": "Zmiana tarczy",
+    "notifyBoardChangeDesc": "Powiadomienie, jeśli Twój mecz zostanie przeniesiony na inną tarczę",
+    "organizerAlertsGroup": "Alerty organizatora",
+    "notifyIdleBoardLabel": "Ostrzeżenie o wolnej tarczy",
+    "notifyIdleBoardDesc": "Alert, gdy tarcza stoi pusta, a w kolejce czekają mecze",
+    "notifyPhaseCompleteLabel": "Faza grupowa zakończona",
+    "notifyPhaseCompleteDesc": "Alert, gdy wszystkie mecze grupowe się skończą i drabinka jest gotowa"
   }
 }

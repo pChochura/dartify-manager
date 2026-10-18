@@ -36,7 +36,9 @@
     "organizerConsoleDesc": "Tournaments, boards & bracket management",
     "dartifyTvDesc": "Live spectator pub scoreboard & screen",
     "joinTournamentDesc": "Enter code or scan QR code to join lobby",
-    "scorerDesc": "Touch-optimized refereeing keypad"
+    "scorerDesc": "Touch-optimized refereeing keypad",
+    "settings": "Settings",
+    "settingsDesc": "Customize sounds, vibration & alerts"
   },
   "Home": {
     "titlePrefix": "Run your pub tournament.",
@@ -205,6 +207,19 @@
     "settingsSaved": "Venue and board settings saved successfully."
   },
   "Tournament": {
+    "notifications": {
+      "hubTitle": "Notifications",
+      "newBadge": "new",
+      "markAllRead": "Mark all read",
+      "clearHistory": "Clear history",
+      "allCaughtUpTitle": "All caught up!",
+      "allCaughtUpDesc": "You have no unread notifications. Match calls and tournament alerts will appear here.",
+      "viewAction": "View",
+      "boardChangeTitle": "Board Reassigned",
+      "boardChangeDesc": "Your match has moved to Board {number}",
+      "groupsCompleteTitle": "Group Stage Complete",
+      "groupsCompleteDesc": "All group stage matches have concluded. Knockout bracket is ready."
+    },
     "divisions": {
       "title": "Tournament Divisions & Categories",
       "subtitle": "Run multiple brackets (e.g. Men, Women, Juniors) simultaneously on venue boards",
@@ -1410,5 +1425,60 @@
     "totalDartsThrown": "Total: {count}",
     "milestonesTons": "Total 100+",
     "checkoutStats": "Checkout"
+  },
+  "Settings": {
+    "pageTitle": "Settings & Alerts",
+    "pageSubtitle": "Customize audio chimes, vibration, and tournament notifications",
+    "resetDefaults": "Reset to Defaults",
+    "audioSectionTitle": "Audio & Chimes",
+    "enabled": "Enabled",
+    "disabled": "Muted",
+    "soundToggle": "Enable sound chimes",
+    "volumeLabel": "Volume",
+    "volumeDesc": "Sound output level for match calls and alerts",
+    "matchCallToneLabel": "Match Call Chime",
+    "matchCallToneDesc": "Played immediately when called to a board",
+    "previewTone": "Test",
+    "tones": {
+      "classicChime": "Classic Chime (D5–A5)",
+      "modernTriad": "Modern Triad (C5–E5–G5)",
+      "crispBell": "Crisp Bell (880 Hz)",
+      "urgentStaccato": "Urgent Staccato"
+    },
+    "refereeToneLabel": "Referee Duty Chime",
+    "victoryToneLabel": "Victory Fanfare",
+    "hapticsSectionTitle": "Haptics & Vibration",
+    "vibrationToggle": "Enable vibration alerts",
+    "vibrationPatternLabel": "Vibration Pattern",
+    "vibrationPatternDesc": "Pattern used for incoming match calls on mobile devices",
+    "testVibration": "Test Haptics",
+    "vibrations": {
+      "pubAlert": "Pub Alert",
+      "pubAlertDesc": "Intense pulses designed for noisy environments",
+      "gentle": "Gentle Pulse",
+      "gentleDesc": "Two subtle buzzes",
+      "single": "Single Buzz",
+      "singleDesc": "Short confirmation"
+    },
+    "notificationsSectionTitle": "System Notifications",
+    "permissionGranted": "Active in Browser",
+    "permissionDenied": "Blocked in Browser",
+    "enableBrowserNotifications": "Enable Browser Alerts",
+    "playerAlertsGroup": "Player Alerts",
+    "notifyMatchCallLabel": "Called to Board",
+    "notifyMatchCallDesc": "Immediate alert when your match is assigned to a board",
+    "notifyOnDeckLabel": "On Deck Warning",
+    "notifyOnDeckDesc": "Advance alert when preceding match enters final leg",
+    "notifyRefereeDutyLabel": "Referee Duty Assignment",
+    "notifyRefereeDutyDesc": "Alert when assigned to referee or score a board",
+    "notifyAdvancementLabel": "Tournament Advancement",
+    "notifyAdvancementDesc": "Alert upon qualifying for knockout or next bracket round",
+    "notifyBoardChangeLabel": "Board Reassignment",
+    "notifyBoardChangeDesc": "Alert if your active match is moved to a different board",
+    "organizerAlertsGroup": "Organizer Alerts",
+    "notifyIdleBoardLabel": "Idle Board Warning",
+    "notifyIdleBoardDesc": "Alert when a board is empty while queued matches are waiting",
+    "notifyPhaseCompleteLabel": "Group Phase Complete",
+    "notifyPhaseCompleteDesc": "Alert when all group stage games conclude and bracket is ready"
   }
 }

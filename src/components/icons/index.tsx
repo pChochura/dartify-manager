@@ -64,6 +64,41 @@ export const Backspace = createIcon("Backspace", (
   <line x1="17" y1="9.5" x2="12" y2="14.5"/>
   </>
 ));
+export const Bell = createIcon("Bell", (
+  <>
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </>
+));
+export const BellOff = createIcon("BellOff", (
+  <>
+    <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+    <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    <line x1="2" y1="2" x2="22" y2="22" />
+  </>
+));
+export const Volume2 = createIcon("Volume2", (
+  <>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </>
+));
+export const VolumeX = createIcon("VolumeX", (
+  <>
+    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+    <line x1="22" y1="9" x2="16" y2="15" />
+    <line x1="16" y1="9" x2="22" y2="15" />
+  </>
+));
+export const Vibrate = createIcon("Vibrate", (
+  <>
+    <path d="m2 8 2 2-2 2 2 2-2 2" />
+    <path d="m22 8-2 2 2 2-2 2 2 2" />
+    <rect width="8" height="14" x="8" y="5" rx="1" />
+  </>
+));
 export const Banknote = createIcon("Banknote", (
   <>
     <rect x="2" y="6" width="20" height="12" rx="2"/>

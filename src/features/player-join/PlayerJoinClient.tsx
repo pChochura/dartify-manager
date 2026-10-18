@@ -9,6 +9,7 @@ import { RegistrationView } from './RegistrationView';
 import type { Translator } from './model';
 import { usePlayerLobby } from './usePlayerLobby';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
+import { useTournamentNotifications } from '@/hooks/useTournamentNotifications';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
@@ -58,6 +59,14 @@ export function PlayerJoinClient({
     initialNickname: currentUser?.nickname,
     currentUser,
     translateError: (code) => t(`errors.${code}`),
+  });
+
+  useTournamentNotifications({
+    tournament,
+    matches,
+    boards,
+    playerId: lobby.storedPlayer?.id,
+    isOrganizer: false,
   });
 
   const modeLabel = KNOWN_MODES.includes(tournament.game_mode)
