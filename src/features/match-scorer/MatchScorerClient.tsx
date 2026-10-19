@@ -148,6 +148,9 @@ export function MatchScorerClient({
     isStartingMatch,
     isReopeningMatch,
     isOffline,
+    offlineQueueCount,
+    isSyncingQueue,
+    syncOfflineQueue,
     errorMessage,
     bustAlert,
     legWonData,
@@ -505,15 +508,41 @@ export function MatchScorerClient({
       )}
 
       {/* OFFLINE STATUS NOTIFICATION BANNER */}
-      {isOffline && (
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs text-amber-300">
+      {(isOffline || offlineQueueCount > 0) && (
+        <div className="bg-amber-500/15 border-b border-amber-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs text-amber-300 flex-wrap">
           <div className="flex items-center gap-2 text-xs font-semibold">
-            <WifiOff className="size-4 shrink-0 text-amber-400" />
-            <span>{t('offlineBanner')}</span>
+            {isSyncingQueue ? (
+              <Loader2 className="size-4 shrink-0 text-amber-400 animate-spin" />
+            ) : (
+              <WifiOff className="size-4 shrink-0 text-amber-400" />
+            )}
+            <span>
+              {isSyncingQueue
+                ? t('syncingThrows', { count: offlineQueueCount })
+                : isOffline
+                ? t('offlineBanner')
+                : t('pendingSyncBanner', { count: offlineQueueCount })}
+            </span>
+            {offlineQueueCount > 0 && (
+              <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 font-bold">
+                {t('pendingThrowsCount', { count: offlineQueueCount })}
+              </span>
+            )}
           </div>
-          <span className="text-[11px] font-mono text-amber-400/80 hidden sm:inline">
-            {t('offlineBannerDesc')}
-          </span>
+          <div className="flex items-center gap-3">
+            {!isOffline && offlineQueueCount > 0 && !isSyncingQueue && (
+              <button
+                type="button"
+                onClick={syncOfflineQueue}
+                className="text-[11px] font-bold text-amber-400 hover:text-amber-200 underline cursor-pointer"
+              >
+                {t('syncNowBtn')}
+              </button>
+            )}
+            <span className="text-[11px] font-mono text-amber-400/80 hidden sm:inline">
+              {t('offlineBannerDesc')}
+            </span>
+          </div>
         </div>
       )}
 

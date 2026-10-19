@@ -2,6 +2,7 @@ import type {
   BoardDistributor,
   BoardRepository,
   MatchAdminRepository,
+  MatchSnapshot,
   PlayerRepository,
   TournamentDeps,
   TournamentRepository,
@@ -133,6 +134,15 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       const { error } = await db
         .from('tournaments')
         .update({ status: 'open', updated_at: new Date().toISOString() })
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async setStatus(tournamentId, ownerId, status) {
+      const { error } = await db
+        .from('tournaments')
+        .update({ status, updated_at: new Date().toISOString() })
         .eq('id', tournamentId)
         .eq('organizer_id', ownerId);
       return error ? err('unexpected', error.message) : ok(true as const);
@@ -419,17 +429,18 @@ export function createPlayerRepository(db: Db): PlayerRepository {
 }
 
 export function createMatchAdminRepository(db: Db): MatchAdminRepository {
-  const toAssignment = (row: { id: string; board_id: string | null; started_at: string | null }) => ({
+  const toAssignment = (row: { id: string; board_id: string | null; started_at: string | null; status?: string | null }) => ({
     id: row.id,
     boardId: row.board_id,
     startedAt: row.started_at,
+    status: row.status ?? undefined,
   });
 
   return {
     async findInTournament(tournamentId, matchId) {
       const { data } = await db
         .from('matches')
-        .select('id, board_id, started_at')
+        .select('id, board_id, started_at, status')
         .eq('id', matchId)
         .eq('tournament_id', tournamentId)
         .single();
@@ -439,7 +450,7 @@ export function createMatchAdminRepository(db: Db): MatchAdminRepository {
     async findOnBoard(tournamentId, boardId) {
       const { data } = await db
         .from('matches')
-        .select('id, board_id, started_at')
+        .select('id, board_id, started_at, status')
         .eq('tournament_id', tournamentId)
         .eq('board_id', boardId);
       return (data || []).map(toAssignment);
@@ -458,6 +469,24 @@ export function createMatchAdminRepository(db: Db): MatchAdminRepository {
 
     async deleteAll(tournamentId) {
       await db.from('matches').delete().eq('tournament_id', tournamentId);
+    },
+
+    async getSnapshot(tournamentId) {
+      const { data } = await db
+        .from('matches')
+        .select('*')
+        .eq('tournament_id', tournamentId);
+      return (data || []) as unknown as MatchSnapshot[];
+    },
+
+    async restoreSnapshot(tournamentId, matches) {
+      if (!matches || matches.length === 0) return ok(true as const);
+      const rows = matches.map((m) => ({
+        ...m,
+        tournament_id: tournamentId,
+      }));
+      const { error } = await db.from('matches').insert(rows as Database['public']['Tables']['matches']['Insert'][]);
+      return error ? err('unexpected', error.message) : ok(true as const);
     },
   };
 }

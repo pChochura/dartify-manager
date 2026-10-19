@@ -11,6 +11,7 @@ import {
   reassignMatchBoard,
   removePlayer,
   resetTournament,
+  restoreTournamentSnapshot,
   updatePlayerCheckIn,
   updatePlayerDetails,
   updatePlayerFeePaid,
@@ -54,6 +55,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
       updateLiveSettings: async (_t, _o, data) => (log(`updateLiveSettings:${data.name || ''}:${data.legsToWin || ''}`), ok(true as const)),
       reopen: async () => (log('reopen'), ok(true as const)),
+      setStatus: async (_t, _o, status) => (log(`setStatus:${status}`), ok(true as const)),
       delete: async () => (log('delete'), ok(true as const)),
     },
     boards: {
@@ -82,6 +84,34 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       unassignBoard: async (id) => log(`unassign:${id}`),
       assignBoard: async (id, board) => log(`assign:${id}:${board}`),
       deleteAll: async () => log('matches.deleteAll'),
+      getSnapshot: async () => [{
+        id: 'm1',
+        round: 1,
+        match_order: 1,
+        phase_index: 0,
+        group_number: null,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: null,
+        player1_score: 501,
+        player2_score: 501,
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        current_leg: 1,
+        current_turn_player_id: 'p1',
+        status: 'in_progress',
+        board_id: 'b1',
+        started_at: '2026-01-01',
+        ended_at: null,
+        game_mode: '501',
+        legs_to_win: 3,
+        next_match_id: null,
+        next_match_slot: null,
+        next_loser_match_id: null,
+        next_loser_match_slot: null,
+        referee_id: null,
+      }],
+      restoreSnapshot: async (_t, m) => (log(`restoreSnapshot:${m.length}`), ok(true as const)),
     },
     distributor: { assignQueuedMatches: async () => log('distribute') },
     clock: { now: () => '2026-01-01T00:00:00Z' },
@@ -141,10 +171,62 @@ describe('tournament use-cases', () => {
     expect(calls).toEqual([]);
   });
 
-  it('resets a tournament', async () => {
+  it('resets a tournament and generates a rollback snapshot', async () => {
     const { deps, calls } = createFakes({ status: 'in_progress' });
-    await resetTournament(deps, 'u1', 't1');
+    const res = await resetTournament(deps, 'u1', 't1');
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.value.snapshot.tournamentId).toBe('t1');
+      expect(res.value.snapshot.previousStatus).toBe('in_progress');
+      expect(res.value.snapshot.matches.length).toBe(1);
+    }
     expect(calls).toEqual(['reopen', 'matches.deleteAll', 'boards.reset']);
+  });
+
+  it('restores tournament matches, status, and boards from snapshot', async () => {
+    const { deps, calls } = createFakes({ status: 'open' });
+    const snapshot = {
+      tournamentId: 't1',
+      previousStatus: 'in_progress',
+      timestamp: '2026-01-01T00:00:00Z',
+      matches: [{
+        id: 'm1',
+        round: 1,
+        match_order: 1,
+        phase_index: 0,
+        group_number: null,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: null,
+        player1_score: 501,
+        player2_score: 501,
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        current_leg: 1,
+        current_turn_player_id: 'p1',
+        status: 'in_progress',
+        board_id: 'b1',
+        started_at: '2026-01-01',
+        ended_at: null,
+        game_mode: '501',
+        legs_to_win: 3,
+        next_match_id: null,
+        next_match_slot: null,
+        next_loser_match_id: null,
+        next_loser_match_slot: null,
+        referee_id: null,
+      }],
+    };
+
+    const res = await restoreTournamentSnapshot(deps, 'u1', 't1', snapshot);
+    expect(res.ok).toBe(true);
+    expect(calls).toEqual([
+      'matches.deleteAll',
+      'restoreSnapshot:1',
+      'setStatus:in_progress',
+      'boards.reset',
+      'boards.activate:b1:m1',
+    ]);
   });
 
   it('adds players with the next seed and refuses removal once started', async () => {
@@ -166,6 +248,16 @@ describe('tournament use-cases', () => {
   it('reports unknown matches', async () => {
     const { deps } = createFakes();
     expect(await reassignMatchBoard(deps, 'u1', 't1', 'nope', null)).toEqual(err('not_found', 'Match not found.'));
+  });
+
+  it('rejects board reassignment when target board has active match in progress', async () => {
+    const { deps } = createFakes();
+    deps.matches.findOnBoard = async () => [{ id: 'other', boardId: 'new', startedAt: '2026-01-01', status: 'in_progress' }];
+    const result = await reassignMatchBoard(deps, 'u1', 't1', 'm1', 'new');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe('conflict');
+    }
   });
 
   it('clones an existing tournament with default (Copy) name', async () => {

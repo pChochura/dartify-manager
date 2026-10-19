@@ -5,8 +5,10 @@ import { useRouter } from 'next/navigation';
 import {
   startTournamentAction,
   resetTournamentAction,
+  restoreTournamentSnapshotAction,
   deleteTournamentAction,
 } from '@/app/dashboard/tournaments/actions';
+import type { TournamentResetSnapshot } from '@/application/tournament/ports';
 
 /** Dialog state and server-action calls for starting, resetting and deleting a tournament. */
 export function useTournamentLifecycle(tournamentId: string) {
@@ -21,6 +23,16 @@ export function useTournamentLifecycle(tournamentId: string) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<TournamentResetSnapshot | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = window.localStorage.getItem(`dartify_tournament_snapshot_${tournamentId}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [isRestoringSnapshot, setIsRestoringSnapshot] = useState(false);
 
   const refresh = () => startTransition(() => router.refresh());
 
@@ -72,6 +84,17 @@ export function useTournamentLifecycle(tournamentId: string) {
         setActionError(res.error);
         setIsResetting(false);
       } else {
+        if (res.snapshot && typeof window !== 'undefined') {
+          try {
+            window.localStorage.setItem(
+              `dartify_tournament_snapshot_${tournamentId}`,
+              JSON.stringify(res.snapshot)
+            );
+            setSavedSnapshot(res.snapshot);
+          } catch {
+            // ignore
+          }
+        }
         setShowResetDialog(false);
         reloadPage();
       }
@@ -79,6 +102,35 @@ export function useTournamentLifecycle(tournamentId: string) {
       setActionError('Failed to reset tournament.');
       setIsResetting(false);
     }
+  };
+
+  const restoreSnapshot = async () => {
+    if (!savedSnapshot) return;
+    setActionError(null);
+    setIsRestoringSnapshot(true);
+    try {
+      const res = await restoreTournamentSnapshotAction(tournamentId, savedSnapshot);
+      if (res?.error) {
+        setActionError(res.error);
+        setIsRestoringSnapshot(false);
+      } else {
+        if (typeof window !== 'undefined') {
+          window.localStorage.removeItem(`dartify_tournament_snapshot_${tournamentId}`);
+        }
+        setSavedSnapshot(null);
+        reloadPage();
+      }
+    } catch {
+      setActionError('Failed to restore tournament snapshot.');
+      setIsRestoringSnapshot(false);
+    }
+  };
+
+  const dismissSnapshot = () => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(`dartify_tournament_snapshot_${tournamentId}`);
+    }
+    setSavedSnapshot(null);
   };
 
   const remove = async () => {
@@ -102,6 +154,7 @@ export function useTournamentLifecycle(tournamentId: string) {
     actionError, clearActionError, openStartDialog, openResetDialog, openDeleteDialog,
     isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds, start,
     isResetting, showResetDialog, setShowResetDialog, reset,
+    savedSnapshot, isRestoringSnapshot, restoreSnapshot, dismissSnapshot,
     isDeleting, showDeleteDialog, setShowDeleteDialog, remove,
   };
 }

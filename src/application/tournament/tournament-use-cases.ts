@@ -1,6 +1,6 @@
 import { serializeTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { generateTournamentSlug } from '@/lib/slug';
-import { planBoardReassignment } from '@/domain/tournament/board-reassignment';
+import { planBoardReassignment, validateBoardReassignment } from '@/domain/tournament/board-reassignment';
 import { planAddPlayer, planBulkAddPlayers, parseNicknameList, validateNickname } from '@/domain/tournament/roster';
 import { generateTournamentPassword } from '@/domain/tournament/password';
 import {
@@ -9,7 +9,7 @@ import {
   type TournamentSettingsInput,
 } from '@/domain/tournament/settings';
 import { err, ok, type Result } from '@/lib/result';
-import type { OwnedTournament, PlayerRecord, TournamentDeps } from './ports';
+import type { OwnedTournament, PlayerRecord, TournamentDeps, TournamentResetSnapshot } from './ports';
 
 const NOT_FOUND = 'Tournament not found or unauthorized.';
 
@@ -132,15 +132,70 @@ export async function updateLiveTournament(
   return ok(true);
 }
 
-export async function resetTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
+export async function resetTournament(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string
+): Promise<Result<{ snapshot: TournamentResetSnapshot }>> {
   const tournament = await requireOwned(deps, tournamentId, ownerId);
   if (!tournament.ok) return tournament;
+
+  const matches = deps.matches.getSnapshot ? await deps.matches.getSnapshot(tournamentId) : [];
+  const snapshot: TournamentResetSnapshot = {
+    tournamentId,
+    previousStatus: tournament.value.status,
+    timestamp: deps.clock.now(),
+    matches,
+  };
 
   const reopened = await deps.tournaments.reopen(tournamentId, ownerId);
   if (!reopened.ok) return reopened;
 
   await deps.matches.deleteAll(tournamentId);
   await deps.boards.resetAllToIdle(tournamentId);
+  return ok({ snapshot });
+}
+
+export async function restoreTournamentSnapshot(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  snapshot: TournamentResetSnapshot
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  if (snapshot.tournamentId !== tournamentId) {
+    return err('invalid_input', 'Snapshot does not match this tournament.');
+  }
+
+  // Clear current draft matches if any exist
+  await deps.matches.deleteAll(tournamentId);
+
+  // Restore snapshot matches
+  if (deps.matches.restoreSnapshot && snapshot.matches.length > 0) {
+    const restored = await deps.matches.restoreSnapshot(tournamentId, snapshot.matches);
+    if (!restored.ok) return restored;
+  }
+
+  // Restore status
+  if (deps.tournaments.setStatus) {
+    const statusRes = await deps.tournaments.setStatus(
+      tournamentId,
+      ownerId,
+      snapshot.previousStatus || 'in_progress'
+    );
+    if (!statusRes.ok) return statusRes;
+  }
+
+  // Restore boards if matches were active
+  await deps.boards.resetAllToIdle(tournamentId);
+  for (const match of snapshot.matches) {
+    if (match.board_id && (match.status === 'in_progress' || match.status === 'calling')) {
+      await deps.boards.activate(match.board_id, match.id);
+    }
+  }
+
   return ok(true);
 }
 
@@ -303,7 +358,12 @@ export async function reassignMatchBoard(
 
   const now = deps.clock.now();
   const occupants = targetBoardId ? await deps.matches.findOnBoard(tournamentId, targetBoardId) : [];
-  const plan = planBoardReassignment(match, targetBoardId, occupants.filter((m) => m.id !== matchId), now);
+  const otherOccupants = occupants.filter((m) => m.id !== matchId);
+
+  const validation = validateBoardReassignment(match, targetBoardId, otherOccupants);
+  if (!validation.ok) return validation;
+
+  const plan = planBoardReassignment(match, targetBoardId, otherOccupants, now);
 
   for (const id of plan.matchesToUnassign) await deps.matches.unassignBoard(id, now);
   for (const boardId of plan.boardsToFree) await deps.boards.setIdle(boardId);

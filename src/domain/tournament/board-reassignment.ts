@@ -1,7 +1,30 @@
+import { err, ok, type Result } from '@/lib/result';
+
 export interface BoardAssignmentMatch {
   id: string;
   boardId: string | null;
   startedAt: string | null;
+  status?: string;
+}
+
+/**
+ * Validates whether moving a match to targetBoardId is safe.
+ * Rejects reassignment if target board is currently occupied by an active match in progress.
+ */
+export function validateBoardReassignment(
+  match: BoardAssignmentMatch,
+  targetBoardId: string | null,
+  matchesOnTargetBoard: BoardAssignmentMatch[]
+): Result<true> {
+  if (targetBoardId) {
+    const activeOccupant = matchesOnTargetBoard.find(
+      (m) => m.id !== match.id && m.status === 'in_progress'
+    );
+    if (activeOccupant) {
+      return err('conflict', 'Target board is currently occupied by an active match in progress.');
+    }
+  }
+  return ok(true);
 }
 
 export interface BoardReassignmentPlan {

@@ -18,12 +18,14 @@ import {
   resetTournament,
   restorePlayer,
   restoreTournament,
+  restoreTournamentSnapshot,
   updateLiveTournament,
   updatePlayerCheckIn,
   updatePlayerDetails,
   updatePlayerFeePaid,
   updateTournament,
 } from '@/application/tournament/tournament-use-cases';
+import type { TournamentResetSnapshot } from '@/application/tournament/ports';
 import { generatePin } from '@/domain/board/pin';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
 import {
@@ -658,6 +660,20 @@ export async function resetTournamentAction(tournamentId: string) {
   if (!user) return { error: UNAUTHORIZED };
 
   const result = await resetTournament(deps, user.id, tournamentId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true, snapshot: result.value.snapshot };
+}
+
+export async function restoreTournamentSnapshotAction(
+  tournamentId: string,
+  snapshot: TournamentResetSnapshot
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await restoreTournamentSnapshot(deps, user.id, tournamentId, snapshot);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId, true);

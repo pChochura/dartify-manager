@@ -42,6 +42,7 @@ export interface TournamentRepository {
       boardDispatchMode?: string;
     }
   ): Promise<Result<true>>;
+  setStatus?(tournamentId: string, ownerId: string, status: string): Promise<Result<true>>;
 }
 
 export interface BoardRepository {
@@ -80,12 +81,49 @@ export interface PlayerRepository {
   ): Promise<Result<true>>;
 }
 
+export interface MatchSnapshot {
+  id: string;
+  round: number;
+  match_order: number;
+  phase_index: number;
+  group_number: number | null;
+  player1_id: string | null;
+  player2_id: string | null;
+  winner_id: string | null;
+  player1_score: number;
+  player2_score: number;
+  player1_legs_won: number;
+  player2_legs_won: number;
+  current_leg: number;
+  current_turn_player_id: string | null;
+  status: string;
+  board_id: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+  game_mode: string | null;
+  legs_to_win: number | null;
+  next_match_id: string | null;
+  next_match_slot: number | null;
+  next_loser_match_id: string | null;
+  next_loser_match_slot: number | null;
+  referee_id: string | null;
+}
+
+export interface TournamentResetSnapshot {
+  tournamentId: string;
+  previousStatus: string;
+  timestamp: string;
+  matches: MatchSnapshot[];
+}
+
 export interface MatchAdminRepository {
   findInTournament(tournamentId: string, matchId: string): Promise<BoardAssignmentMatch | null>;
   findOnBoard(tournamentId: string, boardId: string): Promise<BoardAssignmentMatch[]>;
   unassignBoard(matchId: string, now: string): Promise<void>;
   assignBoard(matchId: string, boardId: string, startedAt: string, now: string): Promise<void>;
   deleteAll(tournamentId: string): Promise<void>;
+  getSnapshot?(tournamentId: string): Promise<MatchSnapshot[]>;
+  restoreSnapshot?(tournamentId: string, matches: MatchSnapshot[]): Promise<Result<true>>;
 }
 
 export interface BoardDistributor {

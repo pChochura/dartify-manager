@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import {
@@ -16,6 +16,12 @@ import {
   calculateMatchLiveStats,
   type PlayerLiveStats,
 } from '@/domain/match/stats';
+import {
+  loadOfflineQueue,
+  enqueueOfflineThrow,
+  dequeueOfflineThrow,
+  type OfflineThrow,
+} from './offline-queue';
 import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type { PlayerLiveStats };
@@ -55,6 +61,8 @@ export function useMatchScorer({
   const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [isReopeningMatch, setIsReopeningMatch] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
+  const [offlineQueue, setOfflineQueue] = useState<OfflineThrow[]>(() => loadOfflineQueue(initialMatch.id));
+  const [isSyncingQueue, setIsSyncingQueue] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Fixed floating bust alert (zero layout shift)
@@ -162,6 +170,39 @@ export function useMatchScorer({
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  // Flush offline queue when connection is restored
+  const syncOfflineQueue = useCallback(async () => {
+    if (isSyncingQueue) return;
+    const currentQueue = loadOfflineQueue(match.id);
+    if (currentQueue.length === 0) return;
+
+    setIsSyncingQueue(true);
+    try {
+      for (const item of currentQueue) {
+        const res = await recordThrowAction(item.matchId, item.playerId, item.score, item.isDoubleCheckout);
+        if (res.error) {
+          setErrorMessage(res.error);
+          break;
+        }
+        const updated = dequeueOfflineThrow(match.id, item.id);
+        setOfflineQueue(updated);
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+      }
+    } catch {
+      // Retain items in queue for next sync
+    } finally {
+      setIsSyncingQueue(false);
+    }
+  }, [isSyncingQueue, match.id]);
+
+  useEffect(() => {
+    if (!isOffline && offlineQueue.length > 0 && !isSyncingQueue) {
+      syncOfflineQueue();
+    }
+  }, [isOffline, offlineQueue.length, isSyncingQueue, syncOfflineQueue]);
 
   // Haptic feedback helper
   const triggerHaptic = (duration = 10) => {
@@ -354,11 +395,26 @@ export function useMatchScorer({
     setMatch(optimisticMatch);
     setThrows((prev) => [optimisticThrow, ...prev]);
 
+    if (isOffline) {
+      const offlineItem: OfflineThrow = {
+        id: tempThrowId,
+        matchId: match.id,
+        playerId: targetPlayerId,
+        score: scoreVal,
+        isDoubleCheckout: false,
+        timestamp: Date.now(),
+      };
+      const updatedQueue = enqueueOfflineThrow(offlineItem);
+      setOfflineQueue(updatedQueue);
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const res = await recordThrowAction(match.id, targetPlayerId, scoreVal, false);
 
       if (res.error) {
-        // Revert immediately to previous state!
+        // Revert immediately on domain rejection!
         setMatch(previousMatch);
         setThrows(previousThrows);
         setInputScore(previousInputScore);
@@ -400,15 +456,18 @@ export function useMatchScorer({
         }
       }
     } catch {
-      // Revert immediately on network or unexpected error!
-      setMatch(previousMatch);
-      setThrows(previousThrows);
-      setInputScore(previousInputScore);
-      setBustAlert(null);
-      setLegWonData(null);
-      setMatchWonData(null);
-      setErrorMessage('Failed to record score. Please try again.');
-      triggerHaptic(50);
+      // Network drop during request: buffer throw locally instead of reverting score!
+      const offlineItem: OfflineThrow = {
+        id: tempThrowId,
+        matchId: match.id,
+        playerId: targetPlayerId,
+        score: scoreVal,
+        isDoubleCheckout: false,
+        timestamp: Date.now(),
+      };
+      const updatedQueue = enqueueOfflineThrow(offlineItem);
+      setOfflineQueue(updatedQueue);
+      setIsOffline(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -459,6 +518,21 @@ export function useMatchScorer({
     });
     setTimeout(() => setBustAlert(null), 2500);
 
+    if (isOffline) {
+      const offlineItem: OfflineThrow = {
+        id: tempThrowId,
+        matchId: match.id,
+        playerId: targetPlayerId,
+        score: 0,
+        isDoubleCheckout: false,
+        timestamp: Date.now(),
+      };
+      const updatedQueue = enqueueOfflineThrow(offlineItem);
+      setOfflineQueue(updatedQueue);
+      setIsSubmitting(false);
+      return;
+    }
+
     try {
       const res = await recordThrowAction(match.id, targetPlayerId, 0, true);
       if (res.error) {
@@ -480,12 +554,18 @@ export function useMatchScorer({
         }
       }
     } catch {
-      setMatch(previousMatch);
-      setThrows(previousThrows);
-      setInputScore(previousInputScore);
-      setBustAlert(null);
-      setErrorMessage('Failed to record bust.');
-      triggerHaptic(50);
+      // Network drop during bust request: buffer locally
+      const offlineItem: OfflineThrow = {
+        id: tempThrowId,
+        matchId: match.id,
+        playerId: targetPlayerId,
+        score: 0,
+        isDoubleCheckout: false,
+        timestamp: Date.now(),
+      };
+      const updatedQueue = enqueueOfflineThrow(offlineItem);
+      setOfflineQueue(updatedQueue);
+      setIsOffline(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -497,6 +577,20 @@ export function useMatchScorer({
     setIsUndoing(true);
     setErrorMessage(null);
     triggerHaptic(20);
+
+    // If there are unsynced throws in the offline queue, dequeue the latest one locally
+    if (offlineQueue.length > 0) {
+      const lastItem = offlineQueue[offlineQueue.length - 1];
+      const updated = dequeueOfflineThrow(match.id, lastItem.id);
+      setOfflineQueue(updated);
+      setThrows((prev) => prev.filter((th) => th.id !== lastItem.id));
+      setLegWonData(null);
+      setMatchWonData(null);
+      setBustAlert(null);
+      setInputScore('');
+      setIsUndoing(false);
+      return;
+    }
 
     try {
       const res = await undoLastThrowAction(match.id);
@@ -587,6 +681,7 @@ export function useMatchScorer({
 
   return {
     match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, isReopeningMatch, isOffline, errorMessage,
+    offlineQueueCount: offlineQueue.length, isSyncingQueue, syncOfflineQueue,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
     showStats, setShowStats, p1Stats, p2Stats,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,

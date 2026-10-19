@@ -465,6 +465,9 @@
     "cancelStartedDesc": "Are you sure you want to cancel the started tournament? It will return to setup mode (open registration), allowing you to edit tournament settings, add or remove players, and restart. Any active matches and boards will be reset.",
     "cancelStartedConfirm": "Yes, Reopen Setup",
     "cancellingTournament": "Reopening...",
+    "resetSnapshotNotice": "This tournament was recently reset to draft. If this was a mistake, you can restore previous matches and progress.",
+    "restoreResetSnapshot": "Restore Pre-Reset Matches",
+    "restoringResetSnapshot": "Restoring matches...",
     "deleteTournament": "Move to Trash",
     "deleteTitle": "Move Tournament to Trash",
     "deleteDesc": "Are you sure you want to move \"{name}\" to trash? It will be archived for 30 days and can be restored at any time from your Organizer Dashboard.",
@@ -1025,7 +1028,12 @@
       "applyToAllPendingLabel": "Apply to all pending matches in tournament",
       "saveLegsBtn": "Update Format",
       "savingLegs": "Updating format...",
-      "legsUpdatedSuccess": "Match format updated successfully."
+      "legsUpdatedSuccess": "Match format updated successfully.",
+      "walkoverSettledBadge": "Walkover Awarded",
+      "walkoverSettledNotice": "Notice: This match was settled by walkover forfeit. If the missing player has arrived or was marked by mistake, you can undo the walkover and return the match to active play.",
+      "undoWalkover": "Undo Walkover",
+      "undoWalkoverDesc": "Revoke walkover and return match to active play",
+      "undoingWalkover": "Undoing walkover..."
     }
   },
   "PlayerJoin": {
@@ -1324,6 +1332,10 @@
     "reopeningMatch": "Reopening match...",
     "offlineBanner": "Working in offline buffer mode",
     "offlineBannerDesc": "Scores are cached locally and will synchronize when connection is restored",
+    "pendingSyncBanner": "{count, plural, =1 {1 throw cached locally} other {# throws cached locally}}",
+    "pendingThrowsCount": "{count, plural, =1 {1 queued} other {# queued}}",
+    "syncingThrows": "Syncing {count, plural, =1 {1 throw} other {# throws}}...",
+    "syncNowBtn": "Sync now",
     "matchCompleted": "Match Completed",
     "returnToHub": "Scorer Hub",
     "viewTournament": "Tournament Dashboard",

@@ -301,6 +301,43 @@ export function TournamentStatusControls({
             </Button>
           </TooltipGuide>
         </div>
+
+        {/* Rollback Snapshot Notice for Reset Recovery */}
+        {isOpen && lifecycle.savedSnapshot && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-foreground mt-2 w-full">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <RotateCcw className="size-4 text-amber-500 shrink-0" />
+              <span className="text-muted-foreground leading-relaxed">
+                {t('resetSnapshotNotice')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={lifecycle.dismissSnapshot}
+                className="h-8 px-2.5 rounded-xl text-xs text-muted-foreground hover:text-foreground"
+              >
+                <span>{tCommon('cancel') || 'Odrzuć'}</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={lifecycle.isRestoringSnapshot}
+                onClick={lifecycle.restoreSnapshot}
+                className="h-8 px-3 rounded-xl text-xs font-bold gap-1.5 enabled:active:scale-[0.96]"
+              >
+                {lifecycle.isRestoringSnapshot ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-3.5" />
+                )}
+                <span>{t('restoreResetSnapshot')}</span>
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}

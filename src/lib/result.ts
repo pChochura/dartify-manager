@@ -2,6 +2,7 @@ export type DomainErrorCode =
   | 'not_found'
   | 'invalid_input'
   | 'invalid_state'
+  | 'conflict'
   | 'unauthorized'
   | 'unexpected';
 

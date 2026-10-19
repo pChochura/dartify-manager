@@ -465,6 +465,9 @@
     "cancelStartedDesc": "Czy na pewno chcesz anulować rozpoczęty turniej? Status powróci do etapu konfiguracji (otwarte zapisy), co pozwoli na ponowną edycję parametrów turnieju, dodawanie lub usuwanie graczy oraz ponowny start. Wszystkie mecze i tarcze zostaną zresetowane.",
     "cancelStartedConfirm": "Tak, przywróć tryb edycji",
     "cancellingTournament": "Przywracanie...",
+    "resetSnapshotNotice": "Ten turniej został niedawno zresetowany do wersji roboczej. Jeśli to pomyłka, możesz przywrócić wszystkie wcześniejsze mecze i postęp turnieju.",
+    "restoreResetSnapshot": "Przywróć mecze sprzed resetu",
+    "restoringResetSnapshot": "Przywracanie meczów...",
     "deleteTournament": "Przenieś do kosza",
     "deleteTitle": "Przenieś turniej do kosza",
     "deleteDesc": "Czy na pewno chcesz przenieść turniej \"{name}\" do kosza? Będzie przechowywany przez 30 dni i możesz go w każdej chwili przywrócić z panelu organizatora.",
@@ -1025,7 +1028,12 @@
       "applyToAllPendingLabel": "Zastosuj do wszystkich oczekujących meczów w turnieju",
       "saveLegsBtn": "Zaktualizuj format",
       "savingLegs": "Aktualizowanie formatu...",
-      "legsUpdatedSuccess": "Format meczu został zaktualizowany."
+      "legsUpdatedSuccess": "Format meczu został zaktualizowany.",
+      "walkoverSettledBadge": "Przyznany walkower",
+      "walkoverSettledNotice": "Uwaga: Ten mecz został rozstrzygnięty walkowerem. Jeśli zawodnik dotarł na miejsce lub został oznaczony przez pomyłkę, możesz cofnąć walkower i przywrócić mecz do aktywnej gry.",
+      "undoWalkover": "Cofnij walkower",
+      "undoWalkoverDesc": "Cofnij walkower i przywróć mecz do aktywnej gry",
+      "undoingWalkover": "Cofanie walkowera..."
     }
   },
   "PlayerJoin": {
@@ -1324,6 +1332,10 @@
     "reopeningMatch": "Wznawianie meczu...",
     "offlineBanner": "Praca w trybie lokalnego bufora (offline)",
     "offlineBannerDesc": "Wyniki są buforowane lokalnie i zostaną zsynchronizowane po przywróceniu sieci",
+    "pendingSyncBanner": "{count, plural, one {1 rzut zapisany lokalnie} few {# rzuty zapisane lokalnie} many {# rzutów zapisanych lokalnie} other {# rzutów zapisanych lokalnie}}",
+    "pendingThrowsCount": "{count, plural, one {1 w kolejce} few {# w kolejce} many {# w kolejce} other {# w kolejce}}",
+    "syncingThrows": "Synchronizowanie {count, plural, one {1 rzutu} few {# rzutów} many {# rzutów} other {# rzutów}}...",
+    "syncNowBtn": "Zsynchronizuj teraz",
     "matchCompleted": "Mecz zakończony",
     "returnToHub": "Lista meczów",
     "viewTournament": "Panel turnieju",

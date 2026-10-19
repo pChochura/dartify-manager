@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planBoardReassignment } from './board-reassignment';
+import { planBoardReassignment, validateBoardReassignment } from './board-reassignment';
 import { parseNicknameList, planAddPlayer, planBulkAddPlayers, validateNickname } from './roster';
 import { planBoardCountChange, validateTournamentSettings } from './settings';
 import { createTournamentPhase, serializeTournamentPhases } from './phases';
@@ -131,5 +131,35 @@ describe('planBoardReassignment', () => {
     expect(plan.assignment?.startedAt).toBe('earlier');
     expect(plan.boardsToFree).toEqual([]);
     expect(plan.redistribute).toBe(false);
+  });
+});
+
+describe('validateBoardReassignment', () => {
+  const match = { id: 'm1', boardId: null, startedAt: null };
+
+  it('permits unassigning board (target null)', () => {
+    expect(validateBoardReassignment(match, null, [])).toEqual({ ok: true, value: true });
+  });
+
+  it('permits moving to idle board', () => {
+    expect(validateBoardReassignment(match, 'b1', [])).toEqual({ ok: true, value: true });
+  });
+
+  it('permits moving to board with scheduled/calling match', () => {
+    expect(validateBoardReassignment(match, 'b1', [{ id: 'm2', boardId: 'b1', startedAt: null, status: 'calling' }])).toEqual({
+      ok: true,
+      value: true,
+    });
+  });
+
+  it('rejects reassignment when target board has active match in progress', () => {
+    const res = validateBoardReassignment(match, 'b1', [
+      { id: 'm2', boardId: 'b1', startedAt: '2026-01-01', status: 'in_progress' },
+    ]);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error.code).toBe('conflict');
+      expect(res.error.message).toContain('active match in progress');
+    }
   });
 });
