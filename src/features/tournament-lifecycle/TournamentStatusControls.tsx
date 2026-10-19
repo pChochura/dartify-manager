@@ -12,6 +12,7 @@ import {
   Loader2,
   CheckCircle2,
   UserCheck,
+  Clock,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,9 @@ import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
 import type { RosterPlayer } from '@/features/roster-manager/model';
 import { StartTournamentDraftCanvas } from './StartTournamentDraftCanvas';
 import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
-import { parseTournamentPhases, recommendGroupCount } from '@/domain/tournament/phases';
+import { parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
+import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import type { PlayerRow } from '@/types/rows';
 import type { Json } from '@/types/database';
 
@@ -46,6 +49,9 @@ interface TournamentStatusControlsProps {
   players?: RosterPlayer[];
   bracketType?: string;
   phases?: Json | null;
+  boardsCount?: number;
+  legsToWin?: number;
+  gameMode?: string;
 }
 
 export function TournamentStatusControls({
@@ -56,6 +62,9 @@ export function TournamentStatusControls({
   players,
   bracketType,
   phases,
+  boardsCount = 1,
+  legsToWin = 2,
+  gameMode = '501',
 }: TournamentStatusControlsProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -110,13 +119,45 @@ export function TournamentStatusControls({
 
   const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
 
-  const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
-  const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
-  const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
-
   const parsedPhases = parseTournamentPhases(phases);
   const firstPhase = parsedPhases[0];
   const isGroupStage = firstPhase?.format === 'groups' || firstPhase?.format === 'round_robin' || bracketType === 'groups' || bracketType === 'round_robin';
+
+  const structurePreview = useMemo(() => {
+    const fallbackFormat: TournamentPhaseFormat = bracketType === 'double_elimination'
+      ? 'double_elimination'
+      : bracketType === 'groups'
+      ? 'groups'
+      : 'single_elimination';
+
+    const effectivePhases = parsedPhases.length > 0
+      ? parsedPhases
+      : [{
+          id: 'default',
+          name: 'Single Elimination',
+          format: fallbackFormat,
+          gameMode: gameMode || '501',
+          legsToWin: legsToWin || 2,
+          groupCount: recommendGroupCount(confirmedCount),
+          qualifiersPerGroup: 2,
+          hasGroupReferees: true,
+        }];
+    return calculateStructurePreview({
+      playerCount: Math.max(2, confirmedCount),
+      boardsCount: Math.max(1, boardsCount || 1),
+      phases: effectivePhases,
+      baseGameMode: gameMode || '501',
+      baseLegsToWin: legsToWin || 2,
+    });
+  }, [confirmedCount, boardsCount, parsedPhases, bracketType, gameMode, legsToWin]);
+
+  const estimatedTimeString = confirmedCount >= 2
+    ? formatEstimatedTimeDisplay(structurePreview.pacing.estimatedMinutes)
+    : '—';
+
+  const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
+  const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
+  const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
 
   useEffect(() => {
     if (confirmedPlayers.length > 0) {
@@ -278,7 +319,7 @@ export function TournamentStatusControls({
             </p>
 
             {/* Metric overview - Unified Divided Strip */}
-            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs">
               <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
                 <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
                   {confirmedCount}
@@ -310,6 +351,15 @@ export function TournamentStatusControls({
                 </span>
                 <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
                   {t('bracketSimulation.metrics.r1Matches')}
+                </span>
+              </div>
+              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 col-span-2 sm:col-span-1">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-primary leading-tight">
+                  {estimatedTimeString}
+                </span>
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground flex items-center gap-1 tracking-wider leading-none">
+                  <Clock className="size-3 text-primary" />
+                  {t('bracketSimulation.metrics.time')}
                 </span>
               </div>
             </div>

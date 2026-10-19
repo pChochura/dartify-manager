@@ -12,7 +12,6 @@ import {
   Trophy, 
   Users 
 } from '@/components/icons';
-import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -340,9 +339,9 @@ export function StartTournamentDraftCanvas({
                   <span className="text-xs font-bold text-amber-300">
                     {t('startDialog.directByeTitle')}
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0.2 border-amber-500/40 text-amber-300 bg-amber-500/10 shrink-0">
+                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border border-amber-500/40 text-amber-300 bg-amber-500/10 shrink-0 inline-flex items-center justify-center leading-none">
                     {byes.length}
-                  </Badge>
+                  </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-normal">
                   {t('startDialog.directByeSubtitle')}
@@ -374,9 +373,9 @@ export function StartTournamentDraftCanvas({
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <Badge className="text-[9px] px-1.5 py-0.5 font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                      <span className="text-[9px] px-1.5 py-0.5 font-bold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0 select-none pointer-events-none">
                         {t('startDialog.directByeBadge')}
-                      </Badge>
+                      </span>
 
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -424,9 +423,9 @@ export function StartTournamentDraftCanvas({
                 <span className="text-xs font-bold text-foreground">
                   {t('startDialog.round1MatchesTitle')}
                 </span>
-                <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0.2 border-border/60 text-muted-foreground shrink-0">
+                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full border border-border/60 text-muted-foreground bg-muted/20 shrink-0 inline-flex items-center justify-center leading-none">
                   {round1Matches.length}
-                </Badge>
+                </span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-normal">
                 {t('startDialog.round1MatchesSubtitle')}

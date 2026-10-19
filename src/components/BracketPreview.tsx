@@ -1,13 +1,27 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { Info, Layers, ShieldCheck, Swords, Trophy } from '@/components/icons';
+import { Clock, Info, Layers, ShieldCheck, Swords, Trophy } from '@/components/icons';
+import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
+import { parseTournamentPhases, type TournamentPhase } from '@/domain/tournament/phases';
+import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
+import type { Json } from '@/types/database';
 
 interface BracketPreviewProps {
   playerCount: number;
+  boardsCount?: number;
+  phases?: TournamentPhase[] | Json | null;
+  gameMode?: string | null;
+  legsToWin?: number | null;
 }
 
-export function BracketPreview({ playerCount }: BracketPreviewProps) {
+export function BracketPreview({
+  playerCount,
+  boardsCount = 1,
+  phases,
+  gameMode = '501',
+  legsToWin = 2,
+}: BracketPreviewProps) {
   const t = useTranslations('Tournament.bracketSimulation');
   const locale = useLocale();
 
@@ -27,6 +41,33 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
 
   const isClean = byes === 0;
 
+  // Calculate projected tournament pacing
+  const parsedPhases = Array.isArray(phases) && phases.length > 0 && typeof phases[0] === 'object' && phases[0] !== null && 'format' in phases[0]
+    ? (phases as TournamentPhase[])
+    : parseTournamentPhases(phases as Json);
+  const effectivePhases = parsedPhases.length > 0
+    ? parsedPhases
+    : [{
+        id: 'default',
+        name: 'Single Elimination',
+        format: 'single_elimination' as const,
+        gameMode: gameMode || '501',
+        legsToWin: legsToWin || 2,
+        groupCount: 1,
+        qualifiersPerGroup: 1,
+        hasGroupReferees: true,
+      }];
+
+  const structure = calculateStructurePreview({
+    playerCount,
+    boardsCount: Math.max(1, boardsCount),
+    phases: effectivePhases,
+    baseGameMode: gameMode || '501',
+    baseLegsToWin: legsToWin || 2,
+  });
+
+  const estimatedTimeString = formatEstimatedTimeDisplay(structure.pacing.estimatedMinutes);
+
   const formatMatches = (count: number) => {
     if (locale === 'pl') {
       const mod10 = count % 10;
@@ -43,12 +84,12 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
     <div className="border-t border-border/40 flex flex-col">
       {/* Header */}
       <div className="px-5 py-3.5 bg-muted/5 flex items-center justify-between gap-3 border-b border-border/40">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-          <Layers className="size-4 text-primary" />
-          <span>{t('title')}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2 min-w-0">
+          <Layers className="size-4 text-primary shrink-0" />
+          <span className="truncate">{t('title')}</span>
         </span>
         <span
-          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border font-mono ${
+          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border font-mono shrink-0 whitespace-nowrap inline-flex items-center leading-normal ${
             isClean
               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
               : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
@@ -71,7 +112,7 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
       </div>
 
       {/* Grid of Metrics - Unified Divided Strip without nested boxes */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 border-y border-border/40 bg-muted/[0.04] text-center">
+      <div className="grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-border/40 border-y border-border/40 bg-muted/[0.04] text-center">
         <div className="p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             {t('metrics.players')}
@@ -103,6 +144,16 @@ export function BracketPreview({ playerCount }: BracketPreviewProps) {
             <span>{t('metrics.r1Matches')}</span>
           </span>
           <span className="font-mono font-black text-base text-foreground">{matchesInR1}</span>
+        </div>
+
+        <div className="p-3 flex flex-col items-center justify-center gap-1 col-span-2 sm:col-span-1">
+          <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
+            <Clock className="size-3 text-primary" />
+            <span>{t('metrics.time')}</span>
+          </span>
+          <span className="font-mono font-black text-base text-primary">
+            {estimatedTimeString}
+          </span>
         </div>
       </div>
 

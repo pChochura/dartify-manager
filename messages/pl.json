@@ -487,7 +487,8 @@
         "players": "Graczy",
         "gridSize": "Rozmiar siatki",
         "byes": "Wolne losy (II runda)",
-        "r1Matches": "Mecze I rundy"
+        "r1Matches": "Mecze I rundy",
+        "time": "Czas"
       }
     },
     "startTournament": "Wystartuj turniej",

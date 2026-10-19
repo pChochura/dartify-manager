@@ -48,6 +48,18 @@ export function splitRemainingMinutes(totalMinutes: number): RemainingTimeDurati
 }
 
 /**
+ * Formats a duration in minutes to a clean display string (e.g. "~1h 30m" or "~45 min").
+ */
+export function formatEstimatedTimeDisplay(totalMinutes: number): string {
+  if (totalMinutes <= 0) return '—';
+  const { hours, minutes } = splitRemainingMinutes(totalMinutes);
+  if (hours > 0) {
+    return minutes > 0 ? `~${hours}h ${minutes}m` : `~${hours}h`;
+  }
+  return `~${minutes} min`;
+}
+
+/**
  * Computes live tournament pacing, remaining matches, and estimated completion time.
  * Pure business logic with zero framework or infrastructure dependencies.
  */

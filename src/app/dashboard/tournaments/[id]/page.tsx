@@ -15,13 +15,16 @@ import { findTournamentById, findTournamentDivisions, loadTournamentLiveData } f
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
+import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import { 
   Tv, 
   Target, 
   Layers, 
   Flame,
   Globe,
-  Lock
+  Lock,
+  Clock,
 } from '@/components/icons';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
@@ -66,6 +69,15 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
       isOpen ? tournament.bracket_type as TournamentPhaseFormat : 'single_elimination',
       tournament.max_players
     );
+
+  const projectedDuration = calculateStructurePreview({
+    playerCount: Math.max(2, tournament.max_players || playersList.length || 2),
+    boardsCount: Math.max(1, boardsList.length),
+    phases: configuredPhases,
+    baseGameMode: tournament.game_mode || '501',
+    baseLegsToWin: tournament.legs_to_win || 2,
+  });
+  const dashboardEstimatedTimeString = formatEstimatedTimeDisplay(projectedDuration.pacing.estimatedMinutes);
   const getModeLabel = (mode: string) => {
     switch (mode) {
       case '501': return t('modes.501');
@@ -162,6 +174,13 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   <span>{t('visibilityPrivate')}</span>
                 </Badge>
               )}
+              {isOpen && (
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-border/40 bg-card/40 text-foreground flex items-center gap-1.5 font-mono shadow-2xs">
+                  <Clock className="size-3 text-primary" />
+                  <span className="text-muted-foreground font-sans text-[11px]">{t('bracketSimulation.metrics.time')}:</span>
+                  <span className="font-bold">{dashboardEstimatedTimeString}</span>
+                </Badge>
+              )}
             </div>
             <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">{tournament.name}</h1>
           </div>
@@ -173,6 +192,9 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             players={playersList}
             bracketType={tournament.bracket_type}
             phases={tournament.phases}
+            boardsCount={boardsList.length}
+            legsToWin={tournament.legs_to_win}
+            gameMode={tournament.game_mode}
           />
         </div>
 
@@ -320,7 +342,13 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 </div>
 
                 {/* Bracket Simulation */}
-                <BracketPreview playerCount={tournament.max_players} />
+                <BracketPreview
+                  playerCount={tournament.max_players}
+                  boardsCount={boardsList.length}
+                  phases={configuredPhases}
+                  gameMode={tournament.game_mode}
+                  legsToWin={tournament.legs_to_win}
+                />
               </div>
 
               {/* Venue Physical Boards - Divided Card */}

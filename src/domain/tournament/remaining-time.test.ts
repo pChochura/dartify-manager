@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   calculateTournamentRemainingTime,
+  formatEstimatedTimeDisplay,
   splitRemainingMinutes,
 } from './remaining-time';
 import type { MatchRow } from '@/types/rows';
@@ -45,6 +46,28 @@ describe('splitRemainingMinutes', () => {
     expect(splitRemainingMinutes(45)).toEqual({ hours: 0, minutes: 45, totalMinutes: 45 });
     expect(splitRemainingMinutes(60)).toEqual({ hours: 1, minutes: 0, totalMinutes: 60 });
     expect(splitRemainingMinutes(135)).toEqual({ hours: 2, minutes: 15, totalMinutes: 135 });
+  });
+});
+
+describe('formatEstimatedTimeDisplay', () => {
+  it('formats non-positive minutes as a dash', () => {
+    expect(formatEstimatedTimeDisplay(0)).toBe('—');
+    expect(formatEstimatedTimeDisplay(-5)).toBe('—');
+  });
+
+  it('formats sub-hour minutes', () => {
+    expect(formatEstimatedTimeDisplay(45)).toBe('~45 min');
+    expect(formatEstimatedTimeDisplay(10)).toBe('~10 min');
+  });
+
+  it('formats exact hours', () => {
+    expect(formatEstimatedTimeDisplay(60)).toBe('~1h');
+    expect(formatEstimatedTimeDisplay(120)).toBe('~2h');
+  });
+
+  it('formats hours and minutes', () => {
+    expect(formatEstimatedTimeDisplay(75)).toBe('~1h 15m');
+    expect(formatEstimatedTimeDisplay(150)).toBe('~2h 30m');
   });
 });
 

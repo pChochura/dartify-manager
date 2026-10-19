@@ -487,7 +487,8 @@
         "players": "Players",
         "gridSize": "Grid Size",
         "byes": "Byes (R2)",
-        "r1Matches": "R1 Matches"
+        "r1Matches": "R1 Matches",
+        "time": "Est. Time"
       }
     },
     "startTournament": "Start Tournament",
