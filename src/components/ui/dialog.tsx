@@ -68,6 +68,15 @@ function DialogContent({
       if (onDismiss) {
         onDismiss()
       } else {
+        // Dispatch synthetic Escape keydown on document to trigger Radix DismissableLayer
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Escape',
+            code: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          })
+        )
         closeTriggerRef.current?.click()
       }
     },
@@ -87,7 +96,7 @@ function DialogContent({
         <DialogPrimitive.Close
           ref={closeTriggerRef}
           data-slot="dialog-back-dismiss-trigger"
-          className="hidden pointer-events-none"
+          className="sr-only"
           tabIndex={-1}
           aria-hidden="true"
         />

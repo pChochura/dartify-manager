@@ -40,6 +40,7 @@ describe('setupDismissOnBack', () => {
 
       globalThis.window = {
         CloseWatcher: MockCloseWatcher as unknown as typeof window.CloseWatcher,
+        location: { href: 'http://localhost/' },
       } as unknown as Window & typeof globalThis;
 
       const cleanup = setupDismissOnBack({ isOpen: true, onDismiss });
@@ -68,6 +69,7 @@ describe('setupDismissOnBack', () => {
       const backMock = vi.fn();
 
       globalThis.window = {
+        location: { href: 'http://localhost/tournament/123' },
         history: {
           get state() {
             return currentState;
@@ -100,7 +102,7 @@ describe('setupDismissOnBack', () => {
       expect(backMock).not.toHaveBeenCalled();
     });
 
-    it('calls history.back() on cleanup if closed manually (without popstate)', () => {
+    it('calls history.back() on cleanup if closed manually (without popstate) on same URL', () => {
       const onDismiss = vi.fn();
       let currentState: Record<string, unknown> = {};
 
@@ -110,6 +112,7 @@ describe('setupDismissOnBack', () => {
       const backMock = vi.fn();
 
       globalThis.window = {
+        location: { href: 'http://localhost/tournament/123' },
         history: {
           get state() {
             return currentState;
@@ -132,12 +135,49 @@ describe('setupDismissOnBack', () => {
       expect(onDismiss).not.toHaveBeenCalled();
     });
 
+    it('does not call history.back() on cleanup if closed manually after navigating to a different URL', () => {
+      const onDismiss = vi.fn();
+      let currentState: Record<string, unknown> = {};
+
+      const pushStateMock = vi.fn((state: Record<string, unknown>) => {
+        currentState = state;
+      });
+      const backMock = vi.fn();
+      const mockLocation = { href: 'http://localhost/tournament/123' };
+
+      globalThis.window = {
+        location: mockLocation,
+        history: {
+          get state() {
+            return currentState;
+          },
+          pushState: pushStateMock,
+          back: backMock,
+        },
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } as unknown as Window & typeof globalThis;
+
+      const cleanup = setupDismissOnBack({ isOpen: true, onDismiss });
+      expect(pushStateMock).toHaveBeenCalledTimes(1);
+
+      // Route change occurs while dialog was closing
+      mockLocation.href = 'http://localhost/dashboard';
+
+      // Teardown
+      cleanup?.();
+
+      expect(backMock).not.toHaveBeenCalled();
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
     it('does not dismiss when navigating into child overlay state', () => {
       const onDismiss = vi.fn();
       let popstateHandler: ((event: unknown) => void) | null = null;
       let currentState: Record<string, unknown> = {};
 
       globalThis.window = {
+        location: { href: 'http://localhost/tournament/123' },
         history: {
           get state() {
             return currentState;
@@ -165,82 +205,41 @@ describe('setupDismissOnBack', () => {
       expect(onDismiss).not.toHaveBeenCalled();
     });
 
-    it('converts pushState to replaceState when navigating to a new route while overlay is open', () => {
-      const onDismiss = vi.fn();
-      let currentState: Record<string, unknown> = { page: 'dashboard' };
-
+    it('stacks multiple fallback overlays and pops correctly', () => {
+      let currentState1: Record<string, unknown> = {};
       const pushStateMock = vi.fn((state: Record<string, unknown>) => {
-        currentState = state;
-      });
-      const replaceStateMock = vi.fn((state: Record<string, unknown>) => {
-        currentState = state;
+        currentState1 = state;
       });
       const backMock = vi.fn();
 
       globalThis.window = {
+        location: { href: 'http://localhost/tournament/123' },
         history: {
           get state() {
-            return currentState;
+            return currentState1;
           },
           pushState: pushStateMock,
-          replaceState: replaceStateMock,
           back: backMock,
         },
         addEventListener: vi.fn(),
         removeEventListener: vi.fn(),
       } as unknown as Window & typeof globalThis;
 
-      const cleanup = setupDismissOnBack({ isOpen: true, onDismiss });
-      // 1st call was the overlay push
-      expect(pushStateMock).toHaveBeenCalledTimes(1);
-      expect(currentState.dartifyOverlay).toBeDefined();
+      const onDismiss1 = vi.fn();
+      const onDismiss2 = vi.fn();
 
-      // Now Next.js navigates to /settings by calling pushState without dartifyOverlay
-      window.history.pushState({ page: 'settings' }, '', '/settings');
+      const cleanup1 = setupDismissOnBack({ isOpen: true, onDismiss: onDismiss1 });
+      const cleanup2 = setupDismissOnBack({ isOpen: true, onDismiss: onDismiss2 });
 
-      // It must be converted to replaceState to avoid extra history entry!
-      expect(replaceStateMock).toHaveBeenCalledTimes(1);
-      expect(currentState).toEqual({ page: 'settings' });
-
-      // When the overlay unmounts / cleans up after route change, history.back() must NOT be called
-      cleanup?.();
-      expect(backMock).not.toHaveBeenCalled();
-      expect(onDismiss).not.toHaveBeenCalled();
-    });
-
-    it('allows pushState when stacking a child overlay on top of an existing overlay', () => {
-      const onDismiss = vi.fn();
-      let currentState: Record<string, unknown> = {};
-
-      const pushStateMock = vi.fn((state: Record<string, unknown>) => {
-        currentState = state;
-      });
-      const replaceStateMock = vi.fn((state: Record<string, unknown>) => {
-        currentState = state;
-      });
-
-      globalThis.window = {
-        history: {
-          get state() {
-            return currentState;
-          },
-          pushState: pushStateMock,
-          replaceState: replaceStateMock,
-          back: vi.fn(),
-        },
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      } as unknown as Window & typeof globalThis;
-
-      // Parent overlay opens
-      setupDismissOnBack({ isOpen: true, onDismiss });
-      expect(pushStateMock).toHaveBeenCalledTimes(1);
-
-      // Child overlay opens on top
-      window.history.pushState({ dartifyOverlay: 'child_overlay' }, '');
       expect(pushStateMock).toHaveBeenCalledTimes(2);
-      expect(replaceStateMock).not.toHaveBeenCalled();
-      expect(currentState.dartifyOverlay).toBe('child_overlay');
+
+      // Close child manually
+      cleanup2?.();
+      expect(backMock).toHaveBeenCalledTimes(1);
+
+      // Close parent manually
+      cleanup1?.();
+      expect(backMock).toHaveBeenCalledTimes(2);
     });
   });
 });
