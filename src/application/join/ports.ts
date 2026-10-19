@@ -16,13 +16,19 @@ export interface JoinedPlayer {
 export interface JoinRepository {
   findBySlug(slug: string): Promise<JoinableTournament | null>;
   countPlayers(tournamentId: string): Promise<number>;
-  nicknameTaken(tournamentId: string, nickname: string): Promise<boolean>;
+  nicknameTaken(tournamentId: string, nickname: string, excludePlayerId?: string): Promise<boolean>;
   addPlayer(
     tournamentId: string,
     nickname: string,
     seedNumber: number,
     registrationData?: RegistrationData,
     userId?: string | null
+  ): Promise<Result<JoinedPlayer>>;
+  updatePlayer(
+    tournamentId: string,
+    playerId: string,
+    nickname: string,
+    registrationData?: RegistrationData
   ): Promise<Result<JoinedPlayer>>;
   removePlayer(tournamentId: string, playerId: string): Promise<Result<true>>;
 }

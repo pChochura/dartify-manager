@@ -12,9 +12,12 @@ import {
   confirmAllPlayers,
   createTournament,
   deleteTournament,
+  permanentDeleteTournament,
   reassignMatchBoard,
   removePlayer,
   resetTournament,
+  restorePlayer,
+  restoreTournament,
   updatePlayerCheckIn,
   updatePlayerDetails,
   updatePlayerFeePaid,
@@ -447,6 +450,17 @@ export async function removePlayerAction(tournamentId: string, playerId: string)
   return { success: true };
 }
 
+export async function restorePlayerAction(tournamentId: string, playerId: string) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await restorePlayer(deps, user.id, tournamentId, playerId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
 export async function updatePlayerCheckInAction(
   tournamentId: string,
   playerId: string,
@@ -530,6 +544,28 @@ export async function deleteTournamentAction(tournamentId: string) {
 
   revalidatePath('/dashboard');
   redirect('/dashboard');
+}
+
+export async function restoreTournamentAction(tournamentId: string) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await restoreTournament(deps, user.id, tournamentId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/dashboard');
+  return { success: true };
+}
+
+export async function permanentDeleteTournamentAction(tournamentId: string) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await permanentDeleteTournament(deps, user.id, tournamentId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidatePath('/dashboard');
+  return { success: true };
 }
 
 export async function cloneTournamentAction(

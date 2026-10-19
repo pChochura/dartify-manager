@@ -63,3 +63,45 @@ export async function leaveTournament(
   if (!removed.ok) return removed;
   return ok({ tournamentId: tournament.id });
 }
+
+export async function updatePlayerRegistration(
+  repo: JoinRepository,
+  slug: string,
+  playerId: string,
+  nickname: string,
+  registrationData?: Record<string, unknown>
+): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
+  const name = validateJoinNickname(nickname);
+  if (!name.ok) return name;
+
+  const tournament = await repo.findBySlug(slug);
+  if (!tournament) return err('not_found', 'Tournament not found.');
+
+  if (tournament.status !== 'open') {
+    return err('invalid_state', 'Cannot edit registration once tournament has started.');
+  }
+
+  if (await repo.nicknameTaken(tournament.id, name.value, playerId)) {
+    return err('invalid_input', `Nickname "${name.value}" is already taken in this tournament.`);
+  }
+
+  let cleanedRegistrationData: Record<string, string | number | boolean> = {};
+  if (tournament.registrationFields && tournament.registrationFields.length > 0) {
+    const validatedData = validatePlayerRegistrationData(
+      tournament.registrationFields,
+      registrationData ?? {}
+    );
+    if (!validatedData.ok) return validatedData;
+    cleanedRegistrationData = validatedData.value;
+  }
+
+  const updated = await repo.updatePlayer(
+    tournament.id,
+    playerId,
+    name.value,
+    cleanedRegistrationData
+  );
+  if (!updated.ok) return updated;
+
+  return ok({ player: updated.value, tournamentId: tournament.id });
+}

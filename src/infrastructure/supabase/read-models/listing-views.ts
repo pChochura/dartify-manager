@@ -12,6 +12,7 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
     .from('tournaments')
     .select('*, players(count)')
     .eq('is_private', false)
+    .is('deleted_at', null)
     .in('status', ['open', 'in_progress', 'completed'])
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -47,6 +48,7 @@ export async function listRecentTournaments(db: Db, limit = 24): Promise<Tournam
     .from('tournaments')
     .select('*, players(count)')
     .eq('is_private', false)
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(limit);
   return (data ?? []) as TournamentWithPlayerCount[];
@@ -54,7 +56,12 @@ export async function listRecentTournaments(db: Db, limit = 24): Promise<Tournam
 
 
 export async function findTournamentByPublicSlug(db: Db, slug: string): Promise<TournamentRow | null> {
-  const { data } = await db.from('tournaments').select('*').eq('public_slug', slug).maybeSingle();
+  const { data } = await db
+    .from('tournaments')
+    .select('*')
+    .eq('public_slug', slug)
+    .is('deleted_at', null)
+    .maybeSingle();
   return data ?? null;
 }
 
@@ -63,18 +70,38 @@ export async function listPlayersOfTournament(db: Db, tournamentId: string): Pro
     .from('players')
     .select('*')
     .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: true });
+  return data ?? [];
+}
+
+export async function listArchivedPlayersOfTournament(db: Db, tournamentId: string): Promise<PlayerRow[]> {
+  const { data } = await db
+    .from('players')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .not('deleted_at', 'is', null)
     .order('created_at', { ascending: true });
   return data ?? [];
 }
 
 export async function loadOrganizerDashboard(db: Db, organizerId: string) {
   const { data: profile } = await db.from('profiles').select('*').eq('id', organizerId).single();
-  const { data: tournaments } = await db
+  const { data: allTournaments } = await db
     .from('tournaments')
     .select('*')
     .eq('organizer_id', organizerId)
     .order('created_at', { ascending: false });
-  return { profile: profile ?? null, tournaments: tournaments ?? [] };
+
+  const rawList = allTournaments ?? [];
+  const tournaments = rawList.filter((t) => !t.deleted_at);
+  const archivedTournaments = rawList.filter((t) => Boolean(t.deleted_at));
+
+  return {
+    profile: profile ?? null,
+    tournaments,
+    archivedTournaments,
+  };
 }
 
 export async function findUserProfile(db: Db, userId: string) {
@@ -107,6 +134,7 @@ export async function listOrganizerActiveTournaments(
     .from('tournaments')
     .select('id, name, public_slug, status, boards_count')
     .eq('organizer_id', organizerId)
+    .is('deleted_at', null)
     .in('status', ['open', 'in_progress'])
     .order('created_at', { ascending: false });
   return (data ?? []) as OrganizerActiveTournamentSummary[];

@@ -140,6 +140,7 @@ export function PlayerJoinClient({
               modeLabel={modeLabel}
               currentUser={currentUser}
               onRequestLeave={() => lobby.setShowLeaveDialog(true)}
+              onUpdateRegistration={lobby.updateRegistration}
             />
           )
         ) : (

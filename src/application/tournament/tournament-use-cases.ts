@@ -122,6 +122,22 @@ export async function deleteTournament(deps: TournamentDeps, ownerId: string, to
   return deps.tournaments.delete(tournamentId, ownerId);
 }
 
+export async function restoreTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
+  if (deps.tournaments.restore) {
+    return deps.tournaments.restore(tournamentId, ownerId);
+  }
+  return ok(true);
+}
+
+export async function permanentDeleteTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (deps.tournaments.permanentDelete) {
+    return deps.tournaments.permanentDelete(tournamentId, ownerId);
+  }
+  return deps.tournaments.delete(tournamentId, ownerId);
+}
+
 export async function addPlayer(
   deps: TournamentDeps,
   ownerId: string,
@@ -172,6 +188,23 @@ export async function removePlayer(
     return err('invalid_state', 'Cannot remove players from an ongoing or completed tournament.');
   }
   return deps.players.delete(tournamentId, playerId);
+}
+
+export async function restorePlayer(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  playerId: string
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (tournament.value.status !== 'open') {
+    return err('invalid_state', 'Cannot restore players to an ongoing or completed tournament.');
+  }
+  if (deps.players.restore) {
+    return deps.players.restore(tournamentId, playerId);
+  }
+  return ok(true);
 }
 
 export async function updatePlayerCheckIn(

@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   Target,
@@ -15,9 +16,11 @@ import {
   User,
   Check,
   Trash,
+  Sliders,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EditRegistrationDialog } from './EditRegistrationDialog';
 import type { Translator } from './model';
 import type { StoredPlayer } from './usePlayerLobby';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
@@ -33,6 +36,10 @@ interface Props {
   modeLabel: string;
   currentUser?: { id: string; nickname?: string | null } | null;
   onRequestLeave: () => void;
+  onUpdateRegistration?: (
+    newNickname: string,
+    registrationData?: Record<string, string | number | boolean>
+  ) => Promise<{ ok: boolean; error?: string }>;
 }
 
 /** Waiting room shown once the player has checked in. */
@@ -46,9 +53,11 @@ export function JoinedLobbyView({
   modeLabel,
   currentUser,
   onRequestLeave,
+  onUpdateRegistration,
 }: Props) {
   const isConfirmed = storedPlayer.check_in_status === 'confirmed';
   const isAbsent = storedPlayer.check_in_status === 'absent';
+  const [showEditDialog, setShowEditDialog] = useState(false);
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
@@ -59,16 +68,30 @@ export function JoinedLobbyView({
           <div className="flex flex-col items-start gap-3">
             <Check className="size-8 text-primary" />
 
-            <div className="flex flex-col gap-1 items-start">
+            <div className="flex flex-col gap-1 items-start w-full">
               <Badge
                 variant="outline"
                 className="font-mono text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-md px-2 py-0.5"
               >
                 {t('seedBadge', { seed: storedPlayer.seed_number || 1 })}
               </Badge>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground mt-1">
-                {storedPlayer.nickname}
-              </h1>
+              <div className="flex items-center justify-between gap-2 w-full mt-1">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
+                  {storedPlayer.nickname}
+                </h1>
+                {isOpen && onUpdateRegistration && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowEditDialog(true)}
+                    className="h-8 px-2.5 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 text-muted-foreground hover:text-foreground shrink-0 enabled:active:scale-[0.96]"
+                  >
+                    <Sliders className="size-3 text-muted-foreground" />
+                    <span>{t('editRegistrationBtn') || 'Edytuj dane'}</span>
+                  </Button>
+                )}
+              </div>
               <p className="text-xs text-muted-foreground">{t('lobbySubtitle')}</p>
 
               {/* Attendance & Fee Status Chips */}
@@ -285,6 +308,17 @@ export function JoinedLobbyView({
           </div>
         </div>
       </div>
+
+      {isOpen && onUpdateRegistration && (
+        <EditRegistrationDialog
+          storedPlayer={storedPlayer}
+          tournament={tournament}
+          open={showEditDialog}
+          onOpenChange={setShowEditDialog}
+          onSave={onUpdateRegistration}
+          t={t}
+        />
+      )}
     </div>
   );
 }

@@ -174,8 +174,8 @@
     "created": "Utworzono: {date}",
     "viewDetails": "Szczegóły turnieju",
     "close": "Zamknij",
-    "copyLink": "Kopiuj link do zapisów",
-    "linkCopied": "Skopiowano link!",
+    "copyLink": "Kopiuj",
+    "linkCopied": "Skopiowano!",
     "createdDate": "Utworzono",
     "venueOverview": "Informacje o lokalu",
     "venueSettings": "Ustawienia lokalu",
@@ -204,7 +204,22 @@
     "boardStation": "Tarcza {number}",
     "boardStationReady": "Gotowa do gry",
     "boardStationOpen": "Otwórz stację tarczy",
-    "settingsSaved": "Ustawienia lokalu i tarcz zostały pomyślnie zapisane."
+    "settingsSaved": "Ustawienia lokalu i tarcz zostały pomyślnie zapisane.",
+    "trash": {
+      "tabTitle": "Kosz",
+      "emptyTitle": "Kosz jest pusty",
+      "emptyDesc": "Usunięte turnieje trafiają tutaj na 30 dni, zanim zostaną bezpowrotnie skasowane. Możesz je w każdej chwili przywrócić.",
+      "deletedBadge": "W koszu",
+      "deletedOn": "Usunięto: {date}",
+      "daysRemaining": "{count, plural, one {Pozostał # dzień} few {Pozostały # dni} other {Pozostało # dni}}",
+      "restoreBtn": "Przywróć",
+      "deletePermanentlyBtn": "Usuń bezpowrotnie",
+      "confirmDeleteTitle": "Usunąć turniej bezpowrotnie?",
+      "confirmDeleteDesc": "Czy na pewno chcesz bezpowrotnie usunąć turniej \"{name}\"? Wszystkie mecze, gracze, tarcze i statystyki zostaną trwale skasowane. Tej operacji nie można cofnąć.",
+      "confirmDeleteAction": "Usuń trwale",
+      "restoreError": "Nie udało się przywrócić turnieju.",
+      "permanentDeleteError": "Nie udało się trwale usunąć turnieju."
+    }
   },
   "Tournament": {
     "notifications": {
@@ -444,13 +459,13 @@
     "cancelStartedDesc": "Czy na pewno chcesz anulować rozpoczęty turniej? Status powróci do etapu konfiguracji (otwarte zapisy), co pozwoli na ponowną edycję parametrów turnieju, dodawanie lub usuwanie graczy oraz ponowny start. Wszystkie mecze i tarcze zostaną zresetowane.",
     "cancelStartedConfirm": "Tak, przywróć tryb edycji",
     "cancellingTournament": "Przywracanie...",
-    "deleteTournament": "Usuń turniej",
-    "deleteTitle": "Trwałe usunięcie turnieju",
-    "deleteDesc": "Czy na pewno chcesz bezpowrotnie usunąć turniej \"{name}\"? Ta operacja jest nieodwracalna. Wszyscy zapisani gracze, tarcze i historia pojedynków zostaną natychmiast skasowane.",
-    "deleteConfirm": "Usuń bezpowrotnie",
-    "deletingTournament": "Usuwanie...",
+    "deleteTournament": "Przenieś do kosza",
+    "deleteTitle": "Przenieś turniej do kosza",
+    "deleteDesc": "Czy na pewno chcesz przenieść turniej \"{name}\" do kosza? Będzie przechowywany przez 30 dni i możesz go w każdej chwili przywrócić z panelu organizatora.",
+    "deleteConfirm": "Przenieś do kosza",
+    "deletingTournament": "Przenoszenie...",
     "dangerZone": "Strefa niebezpieczna",
-    "dangerZoneDesc": "Nieodwracalne operacje dotyczące tego turnieju",
+    "dangerZoneDesc": "Przeniesienie turnieju do kosza lub zarządzanie archiwizacją",
     "reopenSetup": "Wznów konfigurację",
     "cloneBtn": "Klonuj",
     "cloneDialog": {
@@ -564,6 +579,12 @@
     },
     "rosterStats": {
       "confirmedBadge": "potwierdzonych"
+    },
+    "roster": {
+      "playerRemoved": "Zawodnik \"{name}\" został usunięty ze składu.",
+      "undoBtn": "Cofnij",
+      "removedPlayersDrawer": "{count, plural, one {Usunięty zawodnik (#)} few {Usunięci zawodnicy (#)} other {Usuniętych zawodników (#)}}",
+      "restorePlayerBtn": "Przywróć"
     },
     "rosterFilter": {
       "all": "Wszyscy",
@@ -1027,7 +1048,13 @@
     "boards": "{count} tarcz w lokalu",
     "capacityLabel": "Pojemność",
     "passwordProtected": "Wymagane hasło",
-    "leaveLobby": "Zmień nick / Opuść",
+    "editRegistrationBtn": "Edytuj dane",
+    "editRegistration": {
+      "title": "Edytuj swoje zgłoszenie",
+      "subtitle": "Możesz zmienić swój pseudonim oraz dane zgłoszeniowe bez opuszczania turnieju i utraty miejsca.",
+      "saveBtn": "Zapisz zmiany"
+    },
+    "leaveLobby": "Opuść turniej",
     "leaveConfirm": "Czy na pewno chcesz wypisać się z poczekalni turnieju?",
     "leaving": "Wypisywanie...",
     "liveIndicator": "NA ŻYWO",

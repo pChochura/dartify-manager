@@ -11,7 +11,7 @@ import { TournamentStatusControls } from '@/features/tournament-lifecycle/Tourna
 import { TournamentPerspectiveView } from '@/features/tournament-view/TournamentPerspectiveView';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
-import { findTournamentById, findTournamentDivisions, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
+import { findTournamentById, findTournamentDivisions, loadTournamentLiveData, loadArchivedPlayers } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
@@ -51,10 +51,16 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     notFound();
   }
 
+  if (tournament.deleted_at) {
+    redirect('/dashboard');
+  }
+
   const { players: playersList, boards: boardsList, matches: matchesList } = await loadTournamentLiveData(
     supabase,
     tournament
   );
+
+  const archivedPlayersList = await loadArchivedPlayers(supabase, tournament.id);
 
   const rootTournamentId = tournament.parent_tournament_id || tournament.id;
   const divisionsList = await findTournamentDivisions(supabase, tournament);
@@ -428,6 +434,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <ManualPlayerManager
                 tournamentId={tournament.id}
                 players={playersList}
+                archivedPlayers={archivedPlayersList}
                 maxPlayers={tournament.max_players}
                 isOpen={isOpen}
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}

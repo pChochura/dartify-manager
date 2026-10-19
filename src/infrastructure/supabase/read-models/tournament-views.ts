@@ -12,7 +12,12 @@ export interface TournamentLiveData {
 /** Resolves a tournament by id, falling back to its public slug when the value is not a UUID. */
 export async function findTournamentByIdOrSlug(db: Db, idOrSlug: string): Promise<TournamentRow | null> {
   const column = UUID_PATTERN.test(idOrSlug) ? 'id' : 'public_slug';
-  const { data } = await db.from('tournaments').select('*').eq(column, idOrSlug).maybeSingle();
+  const { data } = await db
+    .from('tournaments')
+    .select('*')
+    .eq(column, idOrSlug)
+    .is('deleted_at', null)
+    .maybeSingle();
   return data ?? null;
 }
 
@@ -53,7 +58,9 @@ export async function loadTournamentLiveData(db: Db, tournament: TournamentRow):
     .from('players')
     .select('*')
     .eq('tournament_id', tournament.id)
-    .order('created_at', { ascending: true });
+    .is('deleted_at', null)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
 
   const boards = await loadBoardsProvisioningIfMissing(db, tournament);
 
@@ -65,6 +72,18 @@ export async function loadTournamentLiveData(db: Db, tournament: TournamentRow):
     .order('match_order', { ascending: true });
 
   return { players: players ?? [], boards, matches: matches ?? [] };
+}
+
+/** Loads players that were soft-deleted/removed from the tournament (for undo/restoration). */
+export async function loadArchivedPlayers(db: Db, tournamentId: string): Promise<PlayerRow[]> {
+  const { data: players } = await db
+    .from('players')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .not('deleted_at', 'is', null)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
+  return players ?? [];
 }
 
 /** Active sponsor ads for a tournament, including global ones. */
@@ -95,6 +114,7 @@ export async function loadAllocatedBoardsForOrganizer(
     .from('tournaments')
     .select('id, name, status, boards(board_number)')
     .eq('organizer_id', organizerId)
+    .is('deleted_at', null)
     .in('status', ['open', 'in_progress']);
 
   if (excludeTournamentId) {
@@ -155,6 +175,7 @@ export async function findTournamentDivisions(
     .from('tournaments')
     .select('id, name, division_name, public_slug, is_consolation, status, assigned_boards, max_players, parent_tournament_id')
     .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`)
+    .is('deleted_at', null)
     .order('created_at', { ascending: true });
 
   return data ?? [];

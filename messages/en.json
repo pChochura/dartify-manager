@@ -174,8 +174,8 @@
     "created": "Created {date}",
     "viewDetails": "View Details",
     "close": "Close",
-    "copyLink": "Copy Check-in Link",
-    "linkCopied": "Link copied!",
+    "copyLink": "Copy",
+    "linkCopied": "Copied!",
     "createdDate": "Created",
     "venueOverview": "Venue Overview",
     "venueSettings": "Venue Settings",
@@ -204,7 +204,22 @@
     "boardStation": "Board {number}",
     "boardStationReady": "Ready for Matches",
     "boardStationOpen": "Launch Scorer Station",
-    "settingsSaved": "Venue and board settings saved successfully."
+    "settingsSaved": "Venue and board settings saved successfully.",
+    "trash": {
+      "tabTitle": "Trash",
+      "emptyTitle": "Trash is empty",
+      "emptyDesc": "Soft-deleted tournaments stay here for 30 days before permanent deletion. You can restore them anytime.",
+      "deletedBadge": "In trash",
+      "deletedOn": "Deleted: {date}",
+      "daysRemaining": "{count, plural, one {# day remaining} other {# days remaining}}",
+      "restoreBtn": "Restore",
+      "deletePermanentlyBtn": "Delete permanently",
+      "confirmDeleteTitle": "Permanently delete tournament?",
+      "confirmDeleteDesc": "Are you sure you want to permanently delete \"{name}\"? All matches, player records, board allocations, and statistics will be erased forever. This cannot be undone.",
+      "confirmDeleteAction": "Delete forever",
+      "restoreError": "Failed to restore tournament.",
+      "permanentDeleteError": "Failed to permanently delete tournament."
+    }
   },
   "Tournament": {
     "notifications": {
@@ -444,13 +459,13 @@
     "cancelStartedDesc": "Are you sure you want to cancel the started tournament? It will return to setup mode (open registration), allowing you to edit tournament settings, add or remove players, and restart. Any active matches and boards will be reset.",
     "cancelStartedConfirm": "Yes, Reopen Setup",
     "cancellingTournament": "Reopening...",
-    "deleteTournament": "Delete Tournament",
-    "deleteTitle": "Delete Tournament Permanently",
-    "deleteDesc": "Are you sure you want to permanently delete \"{name}\"? This action cannot be undone. All players, boards, and match records will be deleted immediately.",
-    "deleteConfirm": "Delete Permanently",
-    "deletingTournament": "Deleting...",
+    "deleteTournament": "Move to Trash",
+    "deleteTitle": "Move Tournament to Trash",
+    "deleteDesc": "Are you sure you want to move \"{name}\" to trash? It will be archived for 30 days and can be restored at any time from your Organizer Dashboard.",
+    "deleteConfirm": "Move to Trash",
+    "deletingTournament": "Moving to Trash...",
     "dangerZone": "Danger Zone",
-    "dangerZoneDesc": "Irreversible actions for this tournament",
+    "dangerZoneDesc": "Move this tournament to trash or manage archiving",
     "reopenSetup": "Reopen Setup",
     "cloneBtn": "Clone",
     "cloneDialog": {
@@ -564,6 +579,12 @@
     },
     "rosterStats": {
       "confirmedBadge": "confirmed"
+    },
+    "roster": {
+      "playerRemoved": "Player \"{name}\" was removed from roster.",
+      "undoBtn": "Undo",
+      "removedPlayersDrawer": "{count, plural, one {Removed player (#)} other {Removed players (#)}}",
+      "restorePlayerBtn": "Restore"
     },
     "rosterFilter": {
       "all": "All",
@@ -1027,7 +1048,13 @@
     "boards": "{count} Boards",
     "capacityLabel": "Capacity",
     "passwordProtected": "Password Protected",
-    "leaveLobby": "Change Nickname / Leave",
+    "editRegistrationBtn": "Edit Info",
+    "editRegistration": {
+      "title": "Edit Your Registration",
+      "subtitle": "You can update your nickname and additional details without leaving the tournament or losing your spot.",
+      "saveBtn": "Save changes"
+    },
+    "leaveLobby": "Leave Tournament",
     "leaveConfirm": "Are you sure you want to withdraw from the lobby?",
     "leaving": "Withdrawing...",
     "liveIndicator": "LIVE",

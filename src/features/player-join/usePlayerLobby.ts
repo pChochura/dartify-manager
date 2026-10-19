@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { subscribeToLobby } from '@/lib/supabase/realtime';
-import { joinTournamentBySlugAction, leaveTournamentAction } from '@/app/join/actions';
+import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface StoredPlayer {
@@ -203,6 +203,52 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     }
   };
 
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+
+  const updateRegistration = async (
+    newNickname: string,
+    newRegistrationData?: Record<string, string | number | boolean>
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!storedPlayer) return { ok: false, error: 'No player registered.' };
+    const trimmed = newNickname.trim();
+    if (trimmed.length < 2) return { ok: false, error: translateError('tooShort') };
+    if (trimmed.length > 30) return { ok: false, error: translateError('tooLong') };
+
+    setIsUpdating(true);
+    setUpdateError(null);
+
+    try {
+      const res = await updatePlayerRegistrationAction(
+        tournament.public_slug,
+        storedPlayer.id,
+        trimmed,
+        newRegistrationData
+      );
+      if (res?.error) {
+        setUpdateError(res.error);
+        return { ok: false, error: res.error };
+      } else if (res?.player) {
+        const updated: StoredPlayer = {
+          ...storedPlayer,
+          nickname: res.player.nickname,
+          registration_data: res.player.registration_data,
+        };
+        localStorage.setItem(storageKey, JSON.stringify(updated));
+        setStoredPlayer(updated);
+        refresh();
+        return { ok: true };
+      }
+      return { ok: false, error: 'Failed to update.' };
+    } catch {
+      const msg = 'Failed to update player registration.';
+      setUpdateError(msg);
+      return { ok: false, error: msg };
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   return {
     nickname,
     changeNickname,
@@ -225,5 +271,8 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     isCapacityFull,
     join,
     leave,
+    isUpdating,
+    updateError,
+    updateRegistration,
   };
 }

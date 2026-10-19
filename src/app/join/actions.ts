@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
-import { joinTournament, leaveTournament } from '@/application/join/join-use-cases';
+import { joinTournament, leaveTournament, updatePlayerRegistration } from '@/application/join/join-use-cases';
 import { claimPlayerEntry } from '@/application/player/player-use-cases';
 import { createJoinRepository } from '@/infrastructure/supabase/join-repository';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
@@ -82,6 +82,30 @@ export async function leaveTournamentAction(
 
   revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
   return { success: true };
+}
+
+export async function updatePlayerRegistrationAction(
+  slug: string,
+  playerId: string,
+  nickname: string,
+  registrationData?: Record<string, unknown>
+): Promise<JoinResult> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const result = await updatePlayerRegistration(
+    createJoinRepository(supabase),
+    slug,
+    playerId,
+    nickname,
+    registrationData
+  );
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateJoinPaths(slug, result.value.tournamentId, !!user?.id);
+  return { success: true, player: result.value.player };
 }
 
 export async function claimGuestEntryAction(

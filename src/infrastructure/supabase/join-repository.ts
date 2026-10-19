@@ -12,6 +12,7 @@ export function createJoinRepository(db: Db): JoinRepository {
         .from('tournaments')
         .select('id, status, max_players, is_private, password, registration_fields')
         .eq('public_slug', slug)
+        .is('deleted_at', null)
         .single();
       return data
         ? {
@@ -26,17 +27,27 @@ export function createJoinRepository(db: Db): JoinRepository {
     },
 
     async countPlayers(tournamentId) {
-      const { count } = await db.from('players').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId);
+      const { count } = await db
+        .from('players')
+        .select('id', { count: 'exact', head: true })
+        .eq('tournament_id', tournamentId)
+        .is('deleted_at', null);
       return count || 0;
     },
 
-    async nicknameTaken(tournamentId, nickname) {
-      const { data } = await db
+    async nicknameTaken(tournamentId, nickname, excludePlayerId) {
+      let query = db
         .from('players')
         .select('id')
         .eq('tournament_id', tournamentId)
         .ilike('nickname', nickname)
-        .maybeSingle();
+        .is('deleted_at', null);
+
+      if (excludePlayerId) {
+        query = query.neq('id', excludePlayerId);
+      }
+
+      const { data } = await query.maybeSingle();
       return !!data;
     },
 
@@ -73,8 +84,43 @@ export function createJoinRepository(db: Db): JoinRepository {
       });
     },
 
+    async updatePlayer(tournamentId, playerId, nickname, registrationData) {
+      const { data, error } = await db
+        .from('players')
+        .update({
+          nickname,
+          ...(registrationData !== undefined ? { registration_data: registrationData } : {}),
+        })
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId)
+        .is('deleted_at', null)
+        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data')
+        .single();
+      if (error || !data) {
+        if (error?.code === UNIQUE_VIOLATION) {
+          return err('invalid_input', `Nickname "${nickname}" is already registered in this tournament.`);
+        }
+        return err('unexpected', error?.message || 'Failed to update player registration.');
+      }
+      return ok({
+        id: data.id,
+        nickname: data.nickname,
+        seed_number: data.seed_number,
+        tournament_id: data.tournament_id,
+        user_id: data.user_id,
+        check_in_status: data.check_in_status,
+        fee_paid: data.fee_paid,
+        registration_data: data.registration_data as Record<string, string | number | boolean> | null,
+      });
+    },
+
     async removePlayer(tournamentId, playerId) {
-      const { error } = await db.from('players').delete().eq('id', playerId).eq('tournament_id', tournamentId);
+      // Soft delete player so they can be restored via Undo or Removed Players drawer
+      const { error } = await db
+        .from('players')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
   };

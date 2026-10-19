@@ -6,12 +6,12 @@ import {
   addPlayerAction,
   bulkAddPlayersAction,
   removePlayerAction,
+  restorePlayerAction,
   updatePlayerCheckInAction,
   updatePlayerFeePaidAction,
   confirmAllPlayersAction,
   updatePlayerDetailsAction,
 } from '@/app/dashboard/tournaments/actions';
-import { applyChange } from '@/domain/tournament/live-state';
 import {
   analyzeBulkNames,
   isNicknameTaken,
@@ -23,21 +23,54 @@ import {
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import type { Translator, RosterPlayer } from './model';
 
+export interface UndoPlayerState {
+  player: RosterPlayer;
+}
+
+export function compareRosterPlayers(a: RosterPlayer, b: RosterPlayer): number {
+  if (a.seed_number && b.seed_number && a.seed_number !== b.seed_number) {
+    return a.seed_number - b.seed_number;
+  }
+  if (a.seed_number && !b.seed_number) return -1;
+  if (!a.seed_number && b.seed_number) return 1;
+
+  const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
+  const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
+  if (timeA !== timeB) return timeA - timeB;
+
+  return a.id.localeCompare(b.id);
+}
+
 interface Options {
   tournamentId: string;
   players: RosterPlayer[];
+  archivedPlayers?: RosterPlayer[];
   maxPlayers: number;
   isOpen: boolean;
   t: Translator;
 }
 
 /** Roster state for the organizer: live player list, check-in, fee tracking, single/bulk add, removal and search. */
-export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t }: Options) {
+export function useRosterManager({
+  tournamentId,
+  players,
+  archivedPlayers,
+  maxPlayers,
+  isOpen,
+  t,
+}: Options) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(players);
+  const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(() =>
+    [...players].sort(compareRosterPlayers)
+  );
   const localPlayersRef = useRef(localPlayers);
+  const [archivedList, setArchivedList] = useState<RosterPlayer[]>(archivedPlayers ?? []);
+  const [undoState, setUndoState] = useState<UndoPlayerState | null>(null);
+  const [restoringPlayerId, setRestoringPlayerId] = useState<string | null>(null);
+  const undoTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<RosterFilterOption>('all');
 
@@ -59,7 +92,25 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
 
-  useEffect(() => setLocalPlayers(players), [players]);
+  useEffect(() => {
+    setLocalPlayers([...players].sort(compareRosterPlayers));
+  }, [players]);
+
+  useEffect(() => {
+    setArchivedList(archivedPlayers ?? []);
+  }, [archivedPlayers]);
+
+  const clearUndoTimer = () => {
+    if (undoTimeoutRef.current) {
+      clearTimeout(undoTimeoutRef.current);
+      undoTimeoutRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearUndoTimer();
+  }, []);
+
   useEffect(() => {
     localPlayersRef.current = localPlayers;
   }, [localPlayers]);
@@ -73,13 +124,39 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
   useEffect(() => {
     return subscribeToPlayers<RosterPlayer>(
       tournamentId,
-      (id) => localPlayersRef.current.some((p) => p.id === id),
+      (id) => localPlayersRef.current.some((p) => p.id === id) || archivedList.some((p) => p.id === id),
       (event) => {
-        setLocalPlayers((prev) => applyChange(prev, event, () => 0));
+        if (event.type === 'INSERT') {
+          if (event.row.deleted_at) {
+            setArchivedList((prev) => [event.row, ...prev.filter((p) => p.id !== event.row.id)]);
+          } else {
+            setLocalPlayers((prev) => {
+              const next = [...prev.filter((p) => p.id !== event.row.id), event.row];
+              return next.sort(compareRosterPlayers);
+            });
+          }
+        } else if (event.type === 'UPDATE') {
+          if (event.row.deleted_at) {
+            setLocalPlayers((prev) => prev.filter((p) => p.id !== event.row.id));
+            setArchivedList((prev) => [event.row, ...prev.filter((p) => p.id !== event.row.id)]);
+          } else {
+            setArchivedList((prev) => prev.filter((p) => p.id !== event.row.id));
+            setLocalPlayers((prev) => {
+              const exists = prev.some((p) => p.id === event.row.id);
+              const next = exists
+                ? prev.map((p) => (p.id === event.row.id ? event.row : p))
+                : [...prev, event.row];
+              return next.sort(compareRosterPlayers);
+            });
+          }
+        } else if (event.type === 'DELETE') {
+          setLocalPlayers((prev) => prev.filter((p) => p.id !== event.id));
+          setArchivedList((prev) => prev.filter((p) => p.id !== event.id));
+        }
         refreshRef.current();
       }
     );
-  }, [tournamentId]);
+  }, [tournamentId, archivedList]);
 
   const nicknames = useMemo(() => localPlayers.map((p) => p.nickname), [localPlayers]);
   const rosterStats = useMemo(() => computeRosterStats(localPlayers, maxPlayers), [localPlayers, maxPlayers]);
@@ -160,19 +237,95 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
 
   const removePlayer = async (playerId: string) => {
     if (!isOpen || removingId) return;
+    const playerToRemove = localPlayers.find((p) => p.id === playerId);
+    if (!playerToRemove) return;
+
     setRemovingId(playerId);
+    clearUndoTimer();
+
+    // Optimistically remove from active roster and add to archived list
+    setLocalPlayers((prev) => prev.filter((p) => p.id !== playerId));
+    setArchivedList((prev) => [
+      { ...playerToRemove, deleted_at: new Date().toISOString() },
+      ...prev.filter((p) => p.id !== playerId),
+    ]);
+
+    // Show floating undo toast for 10 seconds
+    setUndoState({ player: playerToRemove });
+    undoTimeoutRef.current = setTimeout(() => {
+      setUndoState(null);
+    }, 10000);
+
     try {
       const result = await removePlayerAction(tournamentId, playerId);
-      if (result.error) setSingleError(result.error);
-      else {
-        setLocalPlayers((prev) => prev.filter((p) => p.id !== playerId));
+      if (result.error) {
+        setSingleError(result.error);
+        clearUndoTimer();
+        setUndoState(null);
+        setLocalPlayers((prev) =>
+          [...prev, playerToRemove].sort(compareRosterPlayers)
+        );
+        setArchivedList((prev) => prev.filter((p) => p.id !== playerId));
+      } else {
         refresh();
       }
     } catch {
       setSingleError('Failed to remove player.');
+      clearUndoTimer();
+      setUndoState(null);
+      setLocalPlayers((prev) =>
+        [...prev, playerToRemove].sort(compareRosterPlayers)
+      );
+      setArchivedList((prev) => prev.filter((p) => p.id !== playerId));
     } finally {
       setRemovingId(null);
     }
+  };
+
+  const restorePlayer = async (playerId: string) => {
+    if (!isOpen || restoringPlayerId) return;
+    const playerToRestore =
+      (undoState?.player.id === playerId ? undoState.player : null) ||
+      archivedList.find((p) => p.id === playerId);
+    if (!playerToRestore) return;
+
+    clearUndoTimer();
+    setUndoState(null);
+    setRestoringPlayerId(playerId);
+
+    // Optimistic restore with deterministic sorting
+    setArchivedList((prev) => prev.filter((p) => p.id !== playerId));
+    setLocalPlayers((prev) =>
+      [...prev, { ...playerToRestore, deleted_at: null }].sort(compareRosterPlayers)
+    );
+
+    try {
+      const result = await restorePlayerAction(tournamentId, playerId);
+      if (result.error) {
+        setSingleError(result.error);
+        setLocalPlayers((prev) => prev.filter((p) => p.id !== playerId));
+        setArchivedList((prev) => [playerToRestore, ...prev]);
+      } else {
+        refresh();
+      }
+    } catch {
+      setSingleError('Failed to restore player.');
+      setLocalPlayers((prev) => prev.filter((p) => p.id !== playerId));
+      setArchivedList((prev) => [playerToRestore, ...prev]);
+    } finally {
+      setRestoringPlayerId(null);
+    }
+  };
+
+  const undoRemove = () => {
+    if (undoState) {
+      restorePlayer(undoState.player.id);
+    }
+  };
+
+  const dismissUndo = () => {
+    clearUndoTimer();
+    setUndoState(null);
   };
 
   const toggleCheckIn = async (playerId: string) => {
@@ -373,6 +526,12 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
     addBulk,
     removingId,
     removePlayer,
+    undoState,
+    undoRemove,
+    dismissUndo,
+    archivedPlayers: archivedList,
+    restoringPlayerId,
+    restorePlayer,
     toggleCheckIn,
     updatingCheckInId,
     toggleFee,

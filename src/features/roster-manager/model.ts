@@ -14,6 +14,7 @@ export interface RosterPlayer {
   registration_data?: Json | null;
   user_id?: string | null;
   created_at?: string | null;
+  deleted_at?: string | null;
   tournament_id?: string;
 }
 

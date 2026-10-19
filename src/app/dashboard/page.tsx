@@ -27,8 +27,10 @@ import {
   ArrowRight,
   Info,
   Building2,
+  Trash2,
 } from '@/components/icons';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
+import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
 
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
@@ -48,7 +50,7 @@ export default async function DashboardPage() {
     redirect('/auth/login?role=organizer&next=/dashboard');
   }
 
-  const { profile, tournaments } = await loadOrganizerDashboard(supabase, user.id);
+  const { profile, tournaments, archivedTournaments } = await loadOrganizerDashboard(supabase, user.id);
 
   const getModeLabel = (mode: string) => {
     switch (mode) {
@@ -256,7 +258,7 @@ export default async function DashboardPage() {
 
           <TabsContent value="tournaments" className="mt-0 flex flex-col gap-8 outline-none">
             {/* Tournaments List Section */}
-            {allTournaments.length === 0 ? (
+            {allTournaments.length === 0 && archivedTournaments.length === 0 ? (
               <EmptyState
                 icon={<Trophy className="size-6" />}
                 title={t('noTournamentsTitle')}
@@ -298,6 +300,18 @@ export default async function DashboardPage() {
                         {historicalTournaments.length}
                       </span>
                     </TabsTrigger>
+                    <TabsTrigger
+                      value="trash"
+                      className="group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                    >
+                      <Trash2 className="size-3.5 text-muted-foreground group-data-[state=active]:text-destructive transition-colors" />
+                      <span>{t('trash.tabTitle') || 'Kosz'}</span>
+                      {archivedTournaments.length > 0 && (
+                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive font-semibold transition-colors">
+                          {archivedTournaments.length}
+                        </span>
+                      )}
+                    </TabsTrigger>
                   </TabsList>
                 </div>
 
@@ -335,6 +349,12 @@ export default async function DashboardPage() {
                       {historicalTournaments.map(renderTournamentCard)}
                     </div>
                   )}
+                </TabsContent>
+
+                <TabsContent value="trash" className="mt-0 outline-none">
+                  <ArchivedTournamentsSection
+                    archivedTournaments={archivedTournaments}
+                  />
                 </TabsContent>
               </Tabs>
             )}

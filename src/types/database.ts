@@ -252,6 +252,7 @@ export type Database = {
           checked_in: boolean | null
           checked_in_at: string | null
           created_at: string | null
+          deleted_at: string | null
           fee_paid: boolean
           id: string
           nickname: string
@@ -265,6 +266,7 @@ export type Database = {
           checked_in?: boolean | null
           checked_in_at?: string | null
           created_at?: string | null
+          deleted_at?: string | null
           fee_paid?: boolean
           id?: string
           nickname: string
@@ -278,6 +280,7 @@ export type Database = {
           checked_in?: boolean | null
           checked_in_at?: string | null
           created_at?: string | null
+          deleted_at?: string | null
           fee_paid?: boolean
           id?: string
           nickname?: string
@@ -393,6 +396,7 @@ export type Database = {
           boards_count: number
           bracket_type: string
           created_at: string | null
+          deleted_at: string | null
           game_mode: string
           has_group_referees: boolean
           id: string
@@ -419,6 +423,7 @@ export type Database = {
           boards_count?: number
           bracket_type?: string
           created_at?: string | null
+          deleted_at?: string | null
           game_mode?: string
           has_group_referees?: boolean
           id?: string
@@ -445,6 +450,7 @@ export type Database = {
           boards_count?: number
           bracket_type?: string
           created_at?: string | null
+          deleted_at?: string | null
           game_mode?: string
           has_group_referees?: boolean
           id?: string

@@ -29,6 +29,8 @@ export interface TournamentRepository {
   updateSettings(tournamentId: string, ownerId: string, settings: TournamentSettings): Promise<Result<true>>;
   reopen(tournamentId: string, ownerId: string): Promise<Result<true>>;
   delete(tournamentId: string, ownerId: string): Promise<Result<true>>;
+  restore?(tournamentId: string, ownerId: string): Promise<Result<true>>;
+  permanentDelete?(tournamentId: string, ownerId: string): Promise<Result<true>>;
 }
 
 export interface BoardRepository {
@@ -47,6 +49,7 @@ export interface PlayerRepository {
   insert(tournamentId: string, nickname: string, seedNumber: number): Promise<Result<PlayerRecord>>;
   insertMany(tournamentId: string, records: { nickname: string; seedNumber: number }[]): Promise<Result<true>>;
   delete(tournamentId: string, playerId: string): Promise<Result<true>>;
+  restore?(tournamentId: string, playerId: string): Promise<Result<true>>;
   updateCheckIn(tournamentId: string, playerId: string, checkInStatus: string, feePaid?: boolean): Promise<Result<true>>;
   updateFeePaid(tournamentId: string, playerId: string, feePaid: boolean): Promise<Result<true>>;
   confirmAll(tournamentId: string): Promise<Result<{ count: number }>>;

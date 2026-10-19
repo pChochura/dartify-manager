@@ -3,7 +3,7 @@ import { err, ok } from '@/lib/result';
 import { authorizeOrganizer, generatePin, planPinRotation, planPinVerification } from '@/domain/board/pin';
 import { canLeave, planJoin } from '@/domain/tournament/join';
 import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
-import { joinTournament, leaveTournament } from '@/application/join/join-use-cases';
+import { joinTournament, leaveTournament, updatePlayerRegistration } from '@/application/join/join-use-cases';
 import type { BoardAccessDeps, BoardAccessRecord } from '@/application/board/ports';
 import type { JoinRepository } from '@/application/join/ports';
 
@@ -95,6 +95,7 @@ describe('join rules', () => {
     countPlayers: async () => 0,
     nicknameTaken: async () => false,
     addPlayer: async (t, nickname, seed) => ok({ id: 'p', nickname, seed_number: seed, tournament_id: t }),
+    updatePlayer: async (t, id, nickname) => ok({ id, nickname, seed_number: 1, tournament_id: t }),
     removePlayer: async () => ok(true as const),
     ...overrides,
   });
@@ -102,6 +103,11 @@ describe('join rules', () => {
   it('joins and leaves', async () => {
     expect(await joinTournament(repo(), 's', ' Ann ')).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann', seed_number: 1 } } });
     expect(await leaveTournament(repo(), 's', 'p')).toEqual(ok({ tournamentId: 't' }));
+  });
+
+  it('updates player registration without leaving', async () => {
+    const res = await updatePlayerRegistration(repo(), 's', 'p', 'NewNick');
+    expect(res).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'NewNick' } } });
   });
 
   it('reports taken nicknames, unknown tournaments and bad nicknames', async () => {

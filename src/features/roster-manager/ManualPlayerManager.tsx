@@ -1,8 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2, Loader2, Search, UserCheck, Users } from '@/components/icons';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Loader2,
+  RotateCcw,
+  Search,
+  Trash2,
+  UserCheck,
+  Users,
+  X,
+} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +28,7 @@ import { useRosterManager } from './useRosterManager';
 interface ManualPlayerManagerProps {
   tournamentId: string;
   players: RosterPlayer[];
+  archivedPlayers?: RosterPlayer[];
   maxPlayers: number;
   isOpen: boolean;
   registrationFields?: RegistrationFieldDefinition[];
@@ -25,12 +37,14 @@ interface ManualPlayerManagerProps {
 export function ManualPlayerManager({
   tournamentId,
   players,
+  archivedPlayers,
   maxPlayers,
   isOpen,
   registrationFields = [],
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
-  const roster = useRosterManager({ tournamentId, players, maxPlayers, isOpen, t });
+  const roster = useRosterManager({ tournamentId, players, archivedPlayers, maxPlayers, isOpen, t });
+  const [showArchived, setShowArchived] = useState(false);
 
   const hasUnconfirmed = roster.rosterStats.registered > 0;
   const showSearch = roster.players.length > 5 || roster.searchQuery.length > 0;
@@ -167,6 +181,60 @@ export function ManualPlayerManager({
         />
       </div>
 
+      {/* Removed Players Drawer */}
+      {roster.archivedPlayers.length > 0 && (
+        <div className="border-t border-border/40 bg-muted/5">
+          <button
+            type="button"
+            onClick={() => setShowArchived((prev) => !prev)}
+            className="w-full px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <div className="flex items-center gap-2 font-medium">
+              <Trash2 className="size-3.5 text-muted-foreground/70" />
+              <span>
+                {t('roster.removedPlayersDrawer', { count: roster.archivedPlayers.length }) ||
+                  `Usunięci zawodnicy (${roster.archivedPlayers.length})`}
+              </span>
+            </div>
+            {showArchived ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
+          </button>
+
+          {showArchived && (
+            <div className="px-4 sm:px-5 pb-4 flex flex-col divide-y divide-border/20">
+              {roster.archivedPlayers.map((player) => (
+                <div key={player.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-[11px] text-muted-foreground/60 w-6 shrink-0">
+                      #{player.seed_number || '-'}
+                    </span>
+                    <span className="font-semibold text-foreground/80 truncate">
+                      {player.nickname}
+                    </span>
+                  </div>
+                  {isOpen && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={roster.restoringPlayerId === player.id}
+                      onClick={() => roster.restorePlayer(player.id)}
+                      className="h-7 px-2.5 rounded-lg text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 text-foreground enabled:active:scale-[0.96]"
+                    >
+                      {roster.restoringPlayerId === player.id ? (
+                        <Loader2 className="size-3 animate-spin" />
+                      ) : (
+                        <RotateCcw className="size-3 text-primary" />
+                      )}
+                      <span>{t('roster.restorePlayerBtn') || 'Przywróć'}</span>
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Player details & custom registration fields dialog */}
       <PlayerDetailsDialog
         t={t}
@@ -178,6 +246,45 @@ export function ManualPlayerManager({
         error={roster.detailsError}
         onSave={roster.updatePlayerDetails}
       />
+
+      {/* Floating Undo Removal Toast */}
+      {roster.undoState && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-md p-3.5 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/70 shadow-2xl flex items-center justify-between gap-3 animate-in fade-in-0 slide-in-from-bottom-5 duration-200"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RotateCcw className="size-4 text-primary shrink-0" />
+            <p className="text-xs font-medium text-foreground truncate">
+              {t('roster.playerRemoved', { name: roster.undoState.player.nickname }) ||
+                `Gracz ${roster.undoState.player.nickname} został usunięty.`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={roster.undoRemove}
+              className="h-8 px-3.5 rounded-xl text-xs font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{t('roster.undoBtn') || 'Cofnij'}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={roster.dismissUndo}
+              className="size-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+              aria-label="Dismiss"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

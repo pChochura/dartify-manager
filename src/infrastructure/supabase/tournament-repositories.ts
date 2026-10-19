@@ -139,6 +139,25 @@ export function createTournamentRepository(db: Db): TournamentRepository {
     },
 
     async delete(tournamentId, ownerId) {
+      // Soft-delete to support reversible trash / 30-day restore
+      const { error } = await db
+        .from('tournaments')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async restore(tournamentId, ownerId) {
+      const { error } = await db
+        .from('tournaments')
+        .update({ deleted_at: null })
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async permanentDelete(tournamentId, ownerId) {
       // Cascades to players, boards, matches and ads.
       const { error } = await db.from('tournaments').delete().eq('id', tournamentId).eq('organizer_id', ownerId);
       return error ? err('unexpected', error.message) : ok(true as const);
@@ -228,12 +247,12 @@ export function createBoardRepository(db: Db): BoardRepository {
 export function createPlayerRepository(db: Db): PlayerRepository {
   return {
     async count(tournamentId) {
-      const { count } = await db.from('players').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId);
+      const { count } = await db.from('players').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId).is('deleted_at', null);
       return count || 0;
     },
 
     async nicknames(tournamentId) {
-      const { data } = await db.from('players').select('nickname').eq('tournament_id', tournamentId);
+      const { data } = await db.from('players').select('nickname').eq('tournament_id', tournamentId).is('deleted_at', null);
       return (data || []).map((p) => p.nickname);
     },
 
@@ -276,7 +295,21 @@ export function createPlayerRepository(db: Db): PlayerRepository {
     },
 
     async delete(tournamentId, playerId) {
-      const { error } = await db.from('players').delete().eq('id', playerId).eq('tournament_id', tournamentId);
+      // Soft-delete to support instant undo toast and roster recovery
+      const { error } = await db
+        .from('players')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async restore(tournamentId, playerId) {
+      const { error } = await db
+        .from('players')
+        .update({ deleted_at: null })
+        .eq('id', playerId)
+        .eq('tournament_id', tournamentId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
 
