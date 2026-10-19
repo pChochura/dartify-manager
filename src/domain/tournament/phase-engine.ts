@@ -118,23 +118,33 @@ function buildGroupPhase(
   tournament: TournamentRow,
   phase: TournamentPhase,
   phaseIndex: number,
-  players: PlayerRow[]
+  players: PlayerRow[],
+  customGroups?: PlayerRow[][]
 ): MatchInsert[] {
   const orderedPlayers = sortedPlayers(players);
   const groupCount = phase.format === 'round_robin' ? 1 : phase.groupCount;
-  if (groupCount > Math.floor(orderedPlayers.length / 2)) {
-    throw new Error('Each group needs at least two registered players.');
+
+  let groups: PlayerRow[][];
+  if (customGroups && customGroups.length > 0) {
+    groups = customGroups;
+  } else {
+    if (groupCount > Math.floor(orderedPlayers.length / 2)) {
+      throw new Error('Each group needs at least two registered players.');
+    }
+
+    groups = Array.from({ length: groupCount }, () => [] as PlayerRow[]);
+    orderedPlayers.forEach((player, index) => {
+      const groupIndex = index % groupCount;
+      const position = Math.floor(index / groupCount);
+      const targetGroup = position % 2 === 0 ? groupIndex : groupCount - groupIndex - 1;
+      groups[targetGroup].push(player);
+    });
   }
 
-  const groups = Array.from({ length: groupCount }, () => [] as PlayerRow[]);
-  orderedPlayers.forEach((player, index) => {
-    const groupIndex = index % groupCount;
-    const position = Math.floor(index / groupCount);
-    const targetGroup = position % 2 === 0 ? groupIndex : groupCount - groupIndex - 1;
-    groups[targetGroup].push(player);
-  });
-
   const smallestGroupSize = Math.min(...groups.map((group) => group.length));
+  if (smallestGroupSize < 2) {
+    throw new Error('Each group needs at least two registered players.');
+  }
   if (phase.qualifiersPerGroup > smallestGroupSize) {
     throw new Error('Each group must contain at least as many players as the number of qualifiers.');
   }
@@ -335,10 +345,11 @@ export function buildTournamentPhaseMatches(
   tournament: TournamentRow,
   phase: TournamentPhase,
   phaseIndex: number,
-  players: PlayerRow[]
+  players: PlayerRow[],
+  customGroups?: PlayerRow[][]
 ): MatchInsert[] {
   if (phase.format === 'groups' || phase.format === 'round_robin') {
-    return buildGroupPhase(tournament, phase, phaseIndex, players);
+    return buildGroupPhase(tournament, phase, phaseIndex, players, customGroups);
   }
   if (phase.format === 'double_elimination') {
     return buildDoubleElimination(tournament, phase, phaseIndex, players);

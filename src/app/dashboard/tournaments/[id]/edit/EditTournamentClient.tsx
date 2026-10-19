@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type SetStateAction } from 'react';
+import { useState, useRef, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { updateTournamentAction, deleteTournamentAction } from '../../actions';
 import { useTranslations } from 'next-intl';
@@ -88,6 +88,15 @@ export function EditTournamentClient({
   const [submitting, setSubmitting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const bottomErrorRef = useRef<HTMLDivElement>(null);
+
+  const showError = (msg: string) => {
+    setServerError(msg);
+    setSubmitting(false);
+    setTimeout(() => {
+      bottomErrorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  };
 
   const updateMaxPlayers = (value: SetStateAction<number>) => {
     setMaxPlayers((current) => {
@@ -133,12 +142,12 @@ export function EditTournamentClient({
     setServerError('');
 
     if (!name.trim()) {
-      setServerError(t('nameRequired'));
+      showError(t('nameRequired'));
       return;
     }
 
     if (selectedBoardNumbers.length === 0) {
-      setServerError(t('venueBoards.minBoardsRequired'));
+      showError(t('venueBoards.minBoardsRequired'));
       return;
     }
 
@@ -162,15 +171,13 @@ export function EditTournamentClient({
     try {
       const res = await updateTournamentAction(tournament.id, formData);
       if (res?.error) {
-        setServerError(res.error);
-        setSubmitting(false);
+        showError(res.error);
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
         return; // Redirecting to tournament overview
       }
-      setServerError('An unexpected error occurred. Please try again.');
-      setSubmitting(false);
+      showError('An unexpected error occurred. Please try again.');
     }
   };
 
@@ -329,6 +336,11 @@ export function EditTournamentClient({
                 />
               </div>
             )}
+          </div>
+
+          {/* Bottom inline error notice right above action buttons */}
+          <div ref={bottomErrorRef} className="w-full">
+            {serverError ? <InlineNotice className="w-full">{serverError}</InlineNotice> : null}
           </div>
 
           {/* Action Buttons */}

@@ -28,6 +28,7 @@ type MatchInsert = Database['public']['Tables']['matches']['Insert'];
 export interface GenerateBracketOptions {
   shuffleSeeds?: boolean;
   orderedPlayerIds?: string[];
+  customGroups?: string[][];
 }
 
 export interface MatchResolutionOptions {
@@ -368,9 +369,17 @@ export async function startTournamentWithEngine(
   const firstPhase = resolvePhaseGroupCount(phases[0], tournament.max_players, orderedPlayers.length);
   phases[0] = firstPhase;
 
+  let customGroupRows: PlayerRow[][] | undefined = undefined;
+  if (options?.customGroups && options.customGroups.length > 0) {
+    const pMap = new Map(players.map((p) => [p.id, p]));
+    customGroupRows = options.customGroups.map((grp) =>
+      grp.map((id) => pMap.get(id)).filter((p): p is PlayerRow => Boolean(p))
+    );
+  }
+
   let phaseMatches: MatchInsert[];
   try {
-    phaseMatches = buildTournamentPhaseMatches(tournament, firstPhase, 0, orderedPlayers);
+    phaseMatches = buildTournamentPhaseMatches(tournament, firstPhase, 0, orderedPlayers, customGroupRows);
   } catch (error) {
     return { error: errorMessage(error, 'Failed to prepare tournament phase.') };
   }

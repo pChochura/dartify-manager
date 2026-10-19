@@ -147,3 +147,89 @@ export function swapDraftPlayers(
 
   return result;
 }
+
+export interface BracketDraftView {
+  byes: Array<{
+    player: PlayerRow;
+    seedNumber: number;
+    matchIndex: number;
+  }>;
+  round1Matches: Array<{
+    matchNumber: number;
+    matchIndex: number;
+    slot1: { player: PlayerRow; seedNumber: number };
+    slot2: { player: PlayerRow; seedNumber: number };
+  }>;
+}
+
+/**
+ * Builds a clear partitioned bracket view separating players who receive a direct BYE to Round 2
+ * from pairings who actually compete in physical Round 1 matches.
+ */
+export function buildBracketDraftView(
+  bracketSize: number,
+  orderedPlayers: PlayerRow[]
+): BracketDraftView {
+  const matches = buildBracketDraftMatches(bracketSize, orderedPlayers);
+  const byes: BracketDraftView['byes'] = [];
+  const round1Matches: BracketDraftView['round1Matches'] = [];
+  let r1Counter = 1;
+
+  for (const match of matches) {
+    if (match.advancingPlayer) {
+      const slot = match.slot1.player ? match.slot1 : match.slot2;
+      byes.push({
+        player: match.advancingPlayer,
+        seedNumber: slot.seedNumber,
+        matchIndex: match.matchIndex,
+      });
+    } else if (match.slot1.player && match.slot2.player) {
+      round1Matches.push({
+        matchNumber: r1Counter++,
+        matchIndex: match.matchIndex,
+        slot1: { player: match.slot1.player, seedNumber: match.slot1.seedNumber },
+        slot2: { player: match.slot2.player, seedNumber: match.slot2.seedNumber },
+      });
+    }
+  }
+
+  // Order byes by seed number ascending for clean top-seed presentation
+  byes.sort((a, b) => a.seedNumber - b.seedNumber);
+
+  return { byes, round1Matches };
+}
+
+/**
+ * Moves a player from their current group into another target group.
+ */
+export function movePlayerToGroup(
+  groups: GroupDraft[],
+  playerId: string,
+  targetGroupIndex: number
+): GroupDraft[] {
+  let movingPlayer: PlayerRow | null = null;
+
+  const filtered = groups.map((group) => {
+    const found = group.players.find((p) => p.id === playerId);
+    if (found) {
+      movingPlayer = found;
+      return {
+        ...group,
+        players: group.players.filter((p) => p.id !== playerId),
+      };
+    }
+    return group;
+  });
+
+  if (!movingPlayer) return groups;
+
+  return filtered.map((group) => {
+    if (group.groupIndex === targetGroupIndex) {
+      return {
+        ...group,
+        players: [...group.players, movingPlayer!],
+      };
+    }
+    return group;
+  });
+}

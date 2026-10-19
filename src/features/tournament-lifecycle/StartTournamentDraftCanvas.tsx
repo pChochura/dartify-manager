@@ -20,10 +20,12 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { 
-  buildBracketDraftMatches, 
+  buildBracketDraftView, 
   buildGroupDraft, 
+  movePlayerToGroup,
   swapDraftPlayers, 
-  type DraftGenerationMode 
+  type DraftGenerationMode,
+  type GroupDraft
 } from '@/domain/tournament/seeding';
 import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
 import { parseTournamentPhases, recommendGroupCount } from '@/domain/tournament/phases';
@@ -38,6 +40,8 @@ interface StartTournamentDraftCanvasProps {
   onOrderedPlayersChange: (players: PlayerRow[]) => void;
   draftMode: DraftGenerationMode;
   onDraftModeChange: (mode: DraftGenerationMode) => void;
+  groups?: GroupDraft[];
+  onGroupsChange?: (groups: GroupDraft[]) => void;
 }
 
 export function StartTournamentDraftCanvas({
@@ -48,10 +52,13 @@ export function StartTournamentDraftCanvas({
   onOrderedPlayersChange,
   draftMode,
   onDraftModeChange,
+  groups: externalGroups,
+  onGroupsChange,
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null);
 
   const parsedPhases = parseTournamentPhases(rawPhases);
   const firstPhase = parsedPhases[0];
@@ -82,41 +89,132 @@ export function StartTournamentDraftCanvas({
   const handleDrop = (e: React.DragEvent, targetPlayerId: string) => {
     e.preventDefault();
     setDragOverPlayerId(null);
+    setDragOverGroupId(null);
     const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerId;
     setDraggedPlayerId(null);
-    if (sourcePlayerId && sourcePlayerId !== targetPlayerId) {
-      onOrderedPlayersChange(swapDraftPlayers(orderedPlayers, sourcePlayerId, targetPlayerId));
+
+    if (!sourcePlayerId || sourcePlayerId === targetPlayerId) return;
+
+    if (isGroupStage && currentGroups.length > 0) {
+      // Find source and target in groups
+      let srcGroupIdx = -1;
+      let tgtGroupIdx = -1;
+      currentGroups.forEach((g) => {
+        if (g.players.some((p) => p.id === sourcePlayerId)) srcGroupIdx = g.groupIndex;
+        if (g.players.some((p) => p.id === targetPlayerId)) tgtGroupIdx = g.groupIndex;
+      });
+
+      if (srcGroupIdx !== -1 && tgtGroupIdx !== -1) {
+        const nextGroups = currentGroups.map((g) => ({
+          ...g,
+          players: g.players.map((p) => {
+            if (p.id === sourcePlayerId) {
+              const tgtP = currentGroups[tgtGroupIdx].players.find((tp) => tp.id === targetPlayerId);
+              return tgtP || p;
+            }
+            if (p.id === targetPlayerId) {
+              const srcP = currentGroups[srcGroupIdx].players.find((sp) => sp.id === sourcePlayerId);
+              return srcP || p;
+            }
+            return p;
+          }),
+        }));
+        handleUpdateGroups(nextGroups);
+        return;
+      }
+    }
+
+    onOrderedPlayersChange(swapDraftPlayers(orderedPlayers, sourcePlayerId, targetPlayerId));
+  };
+
+  const handleDropIntoGroup = (e: React.DragEvent, targetGroupIndex: number) => {
+    e.preventDefault();
+    setDragOverGroupId(null);
+    setDragOverPlayerId(null);
+    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerId;
+    setDraggedPlayerId(null);
+
+    if (sourcePlayerId) {
+      handleMovePlayer(sourcePlayerId, targetGroupIndex);
     }
   };
 
   const handleSwap = (playerAId: string, playerBId: string) => {
+    if (isGroupStage && currentGroups.length > 0) {
+      let srcGroupIdx = -1;
+      let tgtGroupIdx = -1;
+      currentGroups.forEach((g) => {
+        if (g.players.some((p) => p.id === playerAId)) srcGroupIdx = g.groupIndex;
+        if (g.players.some((p) => p.id === playerBId)) tgtGroupIdx = g.groupIndex;
+      });
+
+      if (srcGroupIdx !== -1 && tgtGroupIdx !== -1) {
+        const nextGroups = currentGroups.map((g) => ({
+          ...g,
+          players: g.players.map((p) => {
+            if (p.id === playerAId) {
+              return currentGroups[tgtGroupIdx].players.find((tp) => tp.id === playerBId) || p;
+            }
+            if (p.id === playerBId) {
+              return currentGroups[srcGroupIdx].players.find((sp) => sp.id === playerAId) || p;
+            }
+            return p;
+          }),
+        }));
+        handleUpdateGroups(nextGroups);
+        return;
+      }
+    }
+
     onOrderedPlayersChange(swapDraftPlayers(orderedPlayers, playerAId, playerBId));
   };
 
-  // Bracket matches draft
-  const bracketMatches = !isGroupStage ? buildBracketDraftMatches(bracketSize, orderedPlayers) : [];
+  const handleMovePlayer = (playerId: string, targetGroupIndex: number) => {
+    const updated = movePlayerToGroup(currentGroups, playerId, targetGroupIndex);
+    handleUpdateGroups(updated);
+  };
 
-  // Group draft
+  const handleUpdateGroups = (newGroups: GroupDraft[]) => {
+    if (onGroupsChange) {
+      onGroupsChange(newGroups);
+    }
+    const flattened = newGroups.flatMap((g) => g.players);
+    onOrderedPlayersChange(flattened);
+  };
+
+  // Group count calculation
   const groupCount = isGroupStage
     ? (firstPhase?.format === 'round_robin' || bracketType === 'round_robin' ? 1 : firstPhase?.groupCount || recommendGroupCount(confirmedPlayers.length))
     : 1;
-  const groups = isGroupStage ? buildGroupDraft(groupCount, orderedPlayers) : [];
 
-  // Helper to find location label for in-place swap list
+  // Active groups data (either externally managed or derived from orderedPlayers)
+  const currentGroups: GroupDraft[] = externalGroups && externalGroups.length > 0
+    ? externalGroups
+    : isGroupStage
+    ? buildGroupDraft(groupCount, orderedPlayers)
+    : [];
+
+  // Partitioned bracket view (BYEs vs. physical Round 1 matches)
+  const { byes, round1Matches } = !isGroupStage
+    ? buildBracketDraftView(bracketSize, orderedPlayers)
+    : { byes: [], round1Matches: [] };
+
+  // Helper to determine where a player currently resides for the in-place swap menu
   const getPlayerLocationLabel = (playerId: string) => {
     if (isGroupStage) {
-      for (const group of groups) {
+      for (const group of currentGroups) {
         if (group.players.some((p) => p.id === playerId)) {
           return t('startDialog.inGroup', { letter: group.groupLetter });
         }
       }
     } else {
-      for (const match of bracketMatches) {
-        if (match.slot1.player?.id === playerId || match.slot2.player?.id === playerId) {
-          const isAdvancing = match.advancingPlayer?.id === playerId;
-          return isAdvancing 
-            ? `${t('startDialog.inMatch', { number: match.matchIndex + 1 })} (BYE)`
-            : t('startDialog.inMatch', { number: match.matchIndex + 1 });
+      const isAdvancing = byes.some((b) => b.player.id === playerId);
+      if (isAdvancing) {
+        return t('startDialog.directByeBadge');
+      }
+      for (const match of round1Matches) {
+        if (match.slot1.player.id === playerId || match.slot2.player.id === playerId) {
+          return t('startDialog.inMatch', { number: match.matchNumber });
         }
       }
     }
@@ -194,8 +292,8 @@ export function StartTournamentDraftCanvas({
         </div>
       </div>
 
-      {/* 2. Draft Canvas Header with Help Text */}
-      <div className="flex items-center justify-between gap-3 pt-2 border-t border-border/40">
+      {/* 2. Draft Canvas Header */}
+      <div className="flex items-center justify-between pt-1 border-t border-border/40">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
             {isGroupStage ? (
@@ -211,193 +309,259 @@ export function StartTournamentDraftCanvas({
             )}
           </span>
           <span className="text-[11px] text-muted-foreground">
-            {t('startDialog.draftSubtitle')}
+            {isGroupStage ? t('startDialog.dragHintGroup') : t('startDialog.dragHintBracket')}
           </span>
         </div>
       </div>
 
-      {/* 3. Interactive Content: Elimination Matches or Groups */}
+      {/* 3. Interactive Content */}
       {!isGroupStage ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto stylized-scrollbar pr-1">
-          {bracketMatches.map((match) => {
-            const hasBye = Boolean(match.advancingPlayer);
-
-            return (
-              <div
-                key={match.matchIndex}
-                className={cn(
-                  "flex flex-col p-3 rounded-xl border transition-colors bg-card/40 gap-2",
-                  hasBye ? "border-amber-500/30 bg-amber-500/[0.03]" : "border-border/60"
-                )}
-              >
-                {/* Match Header */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('startDialog.matchNumber', { number: match.matchIndex + 1 })}
+        /* Elimination Bracket Draft: Partitioned Direct BYEs + Round 1 Matches */
+        <div className="flex flex-col gap-4 max-h-[380px] overflow-y-auto stylized-scrollbar pr-1">
+          {/* Direct to Round 2 (BYEs) Section */}
+          {byes.length > 0 && (
+            <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-3.5 sm:p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="size-4 text-amber-400 shrink-0" />
+                  <span className="text-xs font-bold text-amber-300">
+                    {t('startDialog.directByeTitle')}
                   </span>
-                  {hasBye && (
-                    <Badge variant="outline" className="text-[9px] font-semibold border-amber-500/40 bg-amber-500/10 text-amber-400 gap-1 py-0 px-1.5">
-                      <Sparkles className="size-2.5" />
-                      <span>{t('startDialog.byeBadge')}</span>
-                    </Badge>
-                  )}
+                  <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 bg-amber-500/10">
+                    {byes.length} {t('playersRegistered').toLowerCase()}
+                  </Badge>
                 </div>
-
-                {/* Match Slots */}
-                <div className="flex flex-col gap-1.5">
-                  {/* Slot 1 */}
-                  {match.slot1.player ? (
-                    <div
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, match.slot1.player!.id)}
-                      onDragOver={(e) => handleDragOver(e, match.slot1.player!.id)}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, match.slot1.player!.id)}
-                      className={cn(
-                        "flex items-center justify-between gap-2 p-2 rounded-lg border text-xs transition-all cursor-grab active:cursor-grabbing",
-                        dragOverPlayerId === match.slot1.player.id
-                          ? "border-primary bg-primary/20 scale-[0.99]"
-                          : match.advancingPlayer?.id === match.slot1.player.id
-                          ? "border-amber-500/30 bg-card font-semibold text-foreground shadow-2xs"
-                          : "border-border/50 bg-card/60 text-foreground hover:border-border"
-                      )}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        {match.slot1.player.seed_number ? (
-                          <span className="text-[10px] font-mono font-bold text-amber-400 shrink-0">
-                            #{match.slot1.player.seed_number}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-mono text-muted-foreground/60 shrink-0">
-                            #{match.slot1.seedNumber}
-                          </span>
-                        )}
-                        <span className="truncate font-medium">{match.slot1.player.nickname}</span>
-                      </div>
-
-                      {/* In-Place Swap Trigger */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer"
-                            title={t('startDialog.swapAction')}
-                            aria-label={t('startDialog.swapAction')}
-                          >
-                            <ArrowLeftRight className="size-3" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-52 max-h-56 overflow-y-auto">
-                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
-                            {t('startDialog.swapWithTitle', { player: match.slot1.player.nickname })}
-                          </div>
-                          {orderedPlayers
-                            .filter((p) => p.id !== match.slot1.player!.id)
-                            .map((otherPlayer) => (
-                              <DropdownMenuItem
-                                key={otherPlayer.id}
-                                onClick={() => handleSwap(match.slot1.player!.id, otherPlayer.id)}
-                                className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1.5"
-                              >
-                                <span className="truncate">{otherPlayer.nickname}</span>
-                                <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                                  {getPlayerLocationLabel(otherPlayer.id)}
-                                </span>
-                              </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between p-2 rounded-lg border border-dashed border-border/40 bg-muted/5 text-xs text-muted-foreground/60 italic">
-                      <span>{t('startDialog.byeSlot')}</span>
-                      <span className="text-[10px] font-mono">#{match.slot1.seedNumber}</span>
-                    </div>
-                  )}
-
-                  {/* Slot 2 */}
-                  {match.slot2.player ? (
-                    <div
-                      draggable
-                      onDragStart={(e) => handleDragStart(e, match.slot2.player!.id)}
-                      onDragOver={(e) => handleDragOver(e, match.slot2.player!.id)}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => handleDrop(e, match.slot2.player!.id)}
-                      className={cn(
-                        "flex items-center justify-between gap-2 p-2 rounded-lg border text-xs transition-all cursor-grab active:cursor-grabbing",
-                        dragOverPlayerId === match.slot2.player.id
-                          ? "border-primary bg-primary/20 scale-[0.99]"
-                          : match.advancingPlayer?.id === match.slot2.player.id
-                          ? "border-amber-500/30 bg-card font-semibold text-foreground shadow-2xs"
-                          : "border-border/50 bg-card/60 text-foreground hover:border-border"
-                      )}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        {match.slot2.player.seed_number ? (
-                          <span className="text-[10px] font-mono font-bold text-amber-400 shrink-0">
-                            #{match.slot2.player.seed_number}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-mono text-muted-foreground/60 shrink-0">
-                            #{match.slot2.seedNumber}
-                          </span>
-                        )}
-                        <span className="truncate font-medium">{match.slot2.player.nickname}</span>
-                      </div>
-
-                      {/* In-Place Swap Trigger */}
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer"
-                            title={t('startDialog.swapAction')}
-                            aria-label={t('startDialog.swapAction')}
-                          >
-                            <ArrowLeftRight className="size-3" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-52 max-h-56 overflow-y-auto">
-                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
-                            {t('startDialog.swapWithTitle', { player: match.slot2.player.nickname })}
-                          </div>
-                          {orderedPlayers
-                            .filter((p) => p.id !== match.slot2.player!.id)
-                            .map((otherPlayer) => (
-                              <DropdownMenuItem
-                                key={otherPlayer.id}
-                                onClick={() => handleSwap(match.slot2.player!.id, otherPlayer.id)}
-                                className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1.5"
-                              >
-                                <span className="truncate">{otherPlayer.nickname}</span>
-                                <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                                  {getPlayerLocationLabel(otherPlayer.id)}
-                                </span>
-                              </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-between p-2 rounded-lg border border-dashed border-border/40 bg-muted/5 text-xs text-muted-foreground/60 italic">
-                      <span>{t('startDialog.byeSlot')}</span>
-                      <span className="text-[10px] font-mono">#{match.slot2.seedNumber}</span>
-                    </div>
-                  )}
-                </div>
+                <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                  {t('startDialog.directByeSubtitle')}
+                </span>
               </div>
-            );
-          })}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                {byes.map(({ player, seedNumber }) => (
+                  <div
+                    key={player.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(e, player.id)}
+                    onDragOver={(e) => handleDragOver(e, player.id)}
+                    onDragLeave={handleDragLeave}
+                    onDrop={(e) => handleDrop(e, player.id)}
+                    className={cn(
+                      "flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                      dragOverPlayerId === player.id
+                        ? "border-primary bg-primary/20 scale-[0.99]"
+                        : "border-amber-500/40 bg-card/85 text-foreground hover:border-amber-500/60 shadow-2xs"
+                    )}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-[10px] font-mono font-extrabold text-amber-400 shrink-0 px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20">
+                        #{seedNumber}
+                      </span>
+                      <span className="truncate font-semibold">{player.nickname}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Badge className="text-[9px] px-1.5 py-0.5 font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        {t('startDialog.directByeBadge')}
+                      </Badge>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer"
+                            title={t('startDialog.swapAction')}
+                            aria-label={t('startDialog.swapAction')}
+                          >
+                            <ArrowLeftRight className="size-3" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 max-h-56 overflow-y-auto">
+                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
+                            {t('startDialog.swapWithTitle', { player: player.nickname })}
+                          </div>
+                          {orderedPlayers
+                            .filter((p) => p.id !== player.id)
+                            .map((otherPlayer) => (
+                              <DropdownMenuItem
+                                key={otherPlayer.id}
+                                onClick={() => handleSwap(player.id, otherPlayer.id)}
+                                className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1.5"
+                              >
+                                <span className="truncate">{otherPlayer.nickname}</span>
+                                <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                                  {getPlayerLocationLabel(otherPlayer.id)}
+                                </span>
+                              </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Round 1 Physical Matches Section */}
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trophy className="size-4 text-primary shrink-0" />
+                <span className="text-xs font-bold text-foreground">
+                  {t('startDialog.round1MatchesTitle')}
+                </span>
+                <Badge variant="outline" className="text-[10px] font-mono border-border/60 text-muted-foreground">
+                  {round1Matches.length} {round1Matches.length === 1 ? 'mecz' : 'mecze'}
+                </Badge>
+              </div>
+              <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                {t('startDialog.round1MatchesSubtitle')}
+              </span>
+            </div>
+
+            {round1Matches.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border/40 bg-card/20 text-center text-xs text-muted-foreground">
+                {t('startDialog.noByesNotice')}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {round1Matches.map((m) => (
+                  <div
+                    key={m.matchIndex}
+                    className="flex flex-col gap-1.5 p-3 rounded-2xl border border-border/60 bg-card/40"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground px-0.5">
+                      <span>{t('startDialog.matchNumber', { number: m.matchNumber })}</span>
+                    </div>
+
+                    {/* Player 1 Slot */}
+                    <div
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, m.slot1.player.id)}
+                      onDragOver={(e) => handleDragOver(e, m.slot1.player.id)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => handleDrop(e, m.slot1.player.id)}
+                      className={cn(
+                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                        dragOverPlayerId === m.slot1.player.id
+                          ? "border-primary bg-primary/20 scale-[0.99]"
+                          : "border-border/50 bg-card/70 text-foreground hover:border-border"
+                      )}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono font-bold text-muted-foreground shrink-0 px-1.5 py-0.5 rounded-md bg-muted/30 border border-border/40">
+                          #{m.slot1.seedNumber}
+                        </span>
+                        <span className="truncate font-medium">{m.slot1.player.nickname}</span>
+                      </div>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer"
+                            title={t('startDialog.swapAction')}
+                            aria-label={t('startDialog.swapAction')}
+                          >
+                            <ArrowLeftRight className="size-3" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 max-h-56 overflow-y-auto">
+                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
+                            {t('startDialog.swapWithTitle', { player: m.slot1.player.nickname })}
+                          </div>
+                          {orderedPlayers
+                            .filter((p) => p.id !== m.slot1.player.id)
+                            .map((otherPlayer) => (
+                              <DropdownMenuItem
+                                key={otherPlayer.id}
+                                onClick={() => handleSwap(m.slot1.player.id, otherPlayer.id)}
+                                className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1.5"
+                              >
+                                <span className="truncate">{otherPlayer.nickname}</span>
+                                <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                                  {getPlayerLocationLabel(otherPlayer.id)}
+                                </span>
+                              </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    <div className="flex items-center justify-center my-0.5">
+                      <span className="text-[9px] font-mono font-extrabold uppercase tracking-widest text-muted-foreground/50 px-2 py-0.2 rounded-full bg-muted/15 border border-border/30">
+                        VS
+                      </span>
+                    </div>
+
+                    {/* Player 2 Slot */}
+                    <div
+                      draggable
+                      onDragStart={(e) => handleDragStart(e, m.slot2.player.id)}
+                      onDragOver={(e) => handleDragOver(e, m.slot2.player.id)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => handleDrop(e, m.slot2.player.id)}
+                      className={cn(
+                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                        dragOverPlayerId === m.slot2.player.id
+                          ? "border-primary bg-primary/20 scale-[0.99]"
+                          : "border-border/50 bg-card/70 text-foreground hover:border-border"
+                      )}
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono font-bold text-muted-foreground shrink-0 px-1.5 py-0.5 rounded-md bg-muted/30 border border-border/40">
+                          #{m.slot2.seedNumber}
+                        </span>
+                        <span className="truncate font-medium">{m.slot2.player.nickname}</span>
+                      </div>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className="size-6 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer"
+                            title={t('startDialog.swapAction')}
+                            aria-label={t('startDialog.swapAction')}
+                          >
+                            <ArrowLeftRight className="size-3" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 max-h-56 overflow-y-auto">
+                          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
+                            {t('startDialog.swapWithTitle', { player: m.slot2.player.nickname })}
+                          </div>
+                          {orderedPlayers
+                            .filter((p) => p.id !== m.slot2.player.id)
+                            .map((otherPlayer) => (
+                              <DropdownMenuItem
+                                key={otherPlayer.id}
+                                onClick={() => handleSwap(m.slot2.player.id, otherPlayer.id)}
+                                className="flex items-center justify-between gap-2 text-xs cursor-pointer py-1.5"
+                              >
+                                <span className="truncate">{otherPlayer.nickname}</span>
+                                <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                                  {getPlayerLocationLabel(otherPlayer.id)}
+                                </span>
+                              </DropdownMenuItem>
+                            ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         /* Group Stage Draft */
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto stylized-scrollbar pr-1">
-          {groups.map((group) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto stylized-scrollbar pr-1">
+          {currentGroups.map((group) => (
             <div
               key={group.groupIndex}
-              className="flex flex-col p-3 rounded-xl border border-border/60 bg-card/40 gap-2.5"
+              className="flex flex-col p-3 rounded-2xl border border-border/60 bg-card/40 gap-2.5"
             >
-              <div className="flex items-center justify-between pb-1 border-b border-border/40">
+              <div className="flex items-center justify-between pb-1.5 border-b border-border/40">
                 <span className="text-xs font-bold uppercase tracking-wider text-foreground">
                   {t('startDialog.groupTitle', { letter: group.groupLetter })}
                 </span>
@@ -416,22 +580,22 @@ export function StartTournamentDraftCanvas({
                     onDragLeave={handleDragLeave}
                     onDrop={(e) => handleDrop(e, player.id)}
                     className={cn(
-                      "flex items-center justify-between gap-2 p-2 rounded-lg border text-xs transition-all cursor-grab active:cursor-grabbing",
+                      "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
                       dragOverPlayerId === player.id
                         ? "border-primary bg-primary/20 scale-[0.99]"
-                        : "border-border/50 bg-card/60 text-foreground hover:border-border"
+                        : "border-border/50 bg-card/70 text-foreground hover:border-border"
                     )}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       {player.seed_number ? (
-                        <span className="text-[10px] font-mono font-bold text-amber-400 shrink-0">
+                        <span className="text-[10px] font-mono font-bold text-amber-400 shrink-0 px-1 py-0.2 rounded bg-amber-500/10 border border-amber-500/20">
                           #{player.seed_number}
                         </span>
                       ) : null}
                       <span className="truncate font-medium">{player.nickname}</span>
                     </div>
 
-                    {/* In-Place Swap Trigger */}
+                    {/* In-Place Actions Dropdown */}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
@@ -443,7 +607,30 @@ export function StartTournamentDraftCanvas({
                           <ArrowLeftRight className="size-3" />
                         </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-52 max-h-56 overflow-y-auto">
+                      <DropdownMenuContent align="end" className="w-56 max-h-60 overflow-y-auto">
+                        {/* 1. Move to another group options */}
+                        {currentGroups.length > 1 && (
+                          <>
+                            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
+                              {t('startDialog.moveToGroup', { letter: '...' })}
+                            </div>
+                            {currentGroups
+                              .filter((g) => g.groupIndex !== group.groupIndex)
+                              .map((targetGrp) => (
+                                <DropdownMenuItem
+                                  key={`move-to-${targetGrp.groupIndex}`}
+                                  onClick={() => handleMovePlayer(player.id, targetGrp.groupIndex)}
+                                  className="flex items-center gap-2 text-xs cursor-pointer py-1.5 text-primary"
+                                >
+                                  <ArrowLeftRight className="size-3 shrink-0" />
+                                  <span>{t('startDialog.moveToGroup', { letter: targetGrp.groupLetter })}</span>
+                                </DropdownMenuItem>
+                              ))}
+                            <div className="my-1 border-t border-border/40" />
+                          </>
+                        )}
+
+                        {/* 2. Swap with another player options */}
                         <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40">
                           {t('startDialog.swapWithTitle', { player: player.nickname })}
                         </div>
@@ -465,6 +652,27 @@ export function StartTournamentDraftCanvas({
                     </DropdownMenu>
                   </div>
                 ))}
+
+                {/* Striped Outlined Drop Zone to Move Player to this Group */}
+                {draggedPlayerId && (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverGroupId(group.groupIndex);
+                    }}
+                    onDragLeave={() => setDragOverGroupId(null)}
+                    onDrop={(e) => handleDropIntoGroup(e, group.groupIndex)}
+                    className={cn(
+                      "border-2 border-dashed rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer animate-in fade-in duration-150",
+                      dragOverGroupId === group.groupIndex
+                        ? "border-primary bg-primary/20 text-primary scale-[0.99]"
+                        : "border-border/70 bg-muted/15 text-muted-foreground hover:border-primary/60 hover:text-foreground hover:bg-muted/30"
+                    )}
+                  >
+                    <ArrowLeftRight className="size-3.5 shrink-0" />
+                    <span>{t('startDialog.moveToGroup', { letter: group.groupLetter })}</span>
+                  </div>
+                )}
               </div>
             </div>
           ))}

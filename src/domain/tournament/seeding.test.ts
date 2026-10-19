@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   generateOrderedPlayers,
   buildBracketDraftMatches,
+  buildBracketDraftView,
   buildGroupDraft,
+  movePlayerToGroup,
   swapDraftPlayers,
 } from './seeding';
 import { playerRow } from './test-fixtures';
@@ -12,6 +14,47 @@ describe('seeding and draft domain', () => {
   const p2 = playerRow('p2', { nickname: 'Bob', seed_number: 2, created_at: '2026-01-01T10:05:00Z' });
   const p3 = playerRow('p3', { nickname: 'Charlie', seed_number: null, created_at: '2026-01-01T09:00:00Z' });
   const p4 = playerRow('p4', { nickname: 'Dave', seed_number: null, created_at: '2026-01-01T10:10:00Z' });
+  const p5 = playerRow('p5', { nickname: 'Eve', seed_number: null, created_at: '2026-01-01T10:15:00Z' });
+
+  describe('buildBracketDraftView', () => {
+    it('cleanly separates direct BYEs to Round 2 from physical Round 1 matches without empty ghost slots', () => {
+      // 5 players in bracket of 8 -> 3 BYEs (seeds 1, 2, 3), 1 R1 match (seeds 4 vs 5)
+      const list = [p1, p2, p3, p4, p5];
+      const view = buildBracketDraftView(8, list);
+
+      expect(view.byes.length).toBe(3);
+      expect(view.byes.map((b) => b.player.id)).toEqual(['p1', 'p2', 'p3']);
+      expect(view.byes.map((b) => b.seedNumber)).toEqual([1, 2, 3]);
+
+      expect(view.round1Matches.length).toBe(1);
+      expect(view.round1Matches[0].matchNumber).toBe(1);
+      expect(view.round1Matches[0].slot1.player.id).toBe('p4');
+      expect(view.round1Matches[0].slot1.seedNumber).toBe(4);
+      expect(view.round1Matches[0].slot2.player.id).toBe('p5');
+      expect(view.round1Matches[0].slot2.seedNumber).toBe(5);
+    });
+
+    it('returns empty byes list for a clean power-of-two bracket', () => {
+      const list = [p1, p2, p3, p4];
+      const view = buildBracketDraftView(4, list);
+
+      expect(view.byes.length).toBe(0);
+      expect(view.round1Matches.length).toBe(2);
+    });
+  });
+
+  describe('movePlayerToGroup', () => {
+    it('moves a player to another group without swapping', () => {
+      const groups = [
+        { groupIndex: 0, groupLetter: 'A', players: [p1, p2, p3] },
+        { groupIndex: 1, groupLetter: 'B', players: [p4] },
+      ];
+
+      const updated = movePlayerToGroup(groups, 'p2', 1);
+      expect(updated[0].players.map((p) => p.id)).toEqual(['p1', 'p3']);
+      expect(updated[1].players.map((p) => p.id)).toEqual(['p4', 'p2']);
+    });
+  });
 
   describe('generateOrderedPlayers', () => {
     it('orders by explicit seed then registration time in seeded mode', () => {

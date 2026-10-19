@@ -45,7 +45,7 @@ export function useTournamentLifecycle(tournamentId: string) {
     setShowDeleteDialog(true);
   };
 
-  const start = async (options?: { shuffleSeeds?: boolean; orderedPlayerIds?: string[] }) => {
+  const start = async (options?: { shuffleSeeds?: boolean; orderedPlayerIds?: string[]; customGroups?: string[][] }) => {
     setActionError(null);
     setIsStarting(true);
     try {

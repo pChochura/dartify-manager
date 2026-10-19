@@ -33,7 +33,8 @@ import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
 import type { RosterPlayer } from '@/features/roster-manager/model';
 import { StartTournamentDraftCanvas } from './StartTournamentDraftCanvas';
-import { generateOrderedPlayers, type DraftGenerationMode } from '@/domain/tournament/seeding';
+import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
+import { parseTournamentPhases, recommendGroupCount } from '@/domain/tournament/phases';
 import type { PlayerRow } from '@/types/rows';
 import type { Json } from '@/types/database';
 
@@ -111,18 +112,37 @@ export function TournamentStatusControls({
 
   const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
+  const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
+
+  const parsedPhases = parseTournamentPhases(phases);
+  const firstPhase = parsedPhases[0];
+  const isGroupStage = firstPhase?.format === 'groups' || firstPhase?.format === 'round_robin' || bracketType === 'groups' || bracketType === 'round_robin';
 
   useEffect(() => {
     if (confirmedPlayers.length > 0) {
-      setOrderedPlayers(generateOrderedPlayers(confirmedPlayers as PlayerRow[], draftMode));
+      const initial = generateOrderedPlayers(confirmedPlayers as PlayerRow[], draftMode);
+      setOrderedPlayers(initial);
+      if (isGroupStage) {
+        const groupCount = firstPhase?.format === 'round_robin' || bracketType === 'round_robin' ? 1 : firstPhase?.groupCount || recommendGroupCount(confirmedPlayers.length);
+        setCustomGroups(buildGroupDraft(groupCount, initial));
+      } else {
+        setCustomGroups([]);
+      }
     } else {
       setOrderedPlayers([]);
+      setCustomGroups([]);
     }
-  }, [confirmedPlayers, draftMode]);
+  }, [confirmedPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
   const handleStartWithDraft = async () => {
-    const orderedPlayerIds = orderedPlayers.map((p) => p.id);
-    await handleStart({ orderedPlayerIds });
+    if (isGroupStage && customGroups.length > 0) {
+      const orderedPlayerIds = customGroups.flatMap((g) => g.players.map((p) => p.id));
+      const customGroupIds = customGroups.map((g) => g.players.map((p) => p.id));
+      await handleStart({ orderedPlayerIds, customGroups: customGroupIds });
+    } else {
+      const orderedPlayerIds = orderedPlayers.map((p) => p.id);
+      await handleStart({ orderedPlayerIds });
+    }
   };
 
   const handleConfirmAllAndStart = async () => {
@@ -135,7 +155,15 @@ export function TournamentStatusControls({
         checked_in: true,
       })) as PlayerRow[];
       const freshlyOrdered = generateOrderedPlayers(allConfirmed, draftMode);
-      await handleStart({ orderedPlayerIds: freshlyOrdered.map((p) => p.id) });
+      if (isGroupStage) {
+        const groupCount = firstPhase?.format === 'round_robin' || bracketType === 'round_robin' ? 1 : firstPhase?.groupCount || recommendGroupCount(allConfirmed.length);
+        const freshlyGrouped = buildGroupDraft(groupCount, freshlyOrdered);
+        const orderedPlayerIds = freshlyGrouped.flatMap((g) => g.players.map((p) => p.id));
+        const customGroupIds = freshlyGrouped.map((g) => g.players.map((p) => p.id));
+        await handleStart({ orderedPlayerIds, customGroups: customGroupIds });
+      } else {
+        await handleStart({ orderedPlayerIds: freshlyOrdered.map((p) => p.id) });
+      }
     } finally {
       setIsConfirmingAllAndStarting(false);
     }
@@ -250,33 +278,39 @@ export function TournamentStatusControls({
             </p>
 
             {/* Metric overview - Unified Divided Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden text-center min-w-0 w-full">
-              <div className="p-2.5 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs">
+              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
+                  {confirmedCount}
+                </span>
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground flex items-center gap-1 tracking-wider leading-none">
                   <UserCheck className="size-3 text-emerald-400" />
                   {t('checkIn.confirmedPlayers') || 'Potwierdzeni'}
                 </span>
-                <span className="font-mono font-bold text-sm text-emerald-400">{confirmedCount}</span>
               </div>
-              <div className="p-2.5 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
+                  {bracketSize}
+                </span>
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
                   {t('bracketSimulation.metrics.gridSize')}
                 </span>
-                <span className="font-mono font-bold text-sm text-primary">{bracketSize}</span>
               </div>
-              <div className="p-2.5 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                  {t('bracketSimulation.metrics.byes')}
-                </span>
-                <span className={`font-mono font-bold text-sm ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
+                <span className={`font-mono font-extrabold text-base sm:text-lg leading-tight ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
                   {byes}
                 </span>
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
+                  {t('bracketSimulation.metrics.byes')}
+                </span>
               </div>
-              <div className="p-2.5 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
+              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
+                  {r1Matches}
+                </span>
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
                   {t('bracketSimulation.metrics.r1Matches')}
                 </span>
-                <span className="font-mono font-bold text-sm text-emerald-400">{r1Matches}</span>
               </div>
             </div>
 
@@ -336,6 +370,8 @@ export function TournamentStatusControls({
                   onDraftModeChange={setDraftMode}
                   bracketType={bracketType}
                   phases={phases}
+                  groups={customGroups}
+                  onGroupsChange={setCustomGroups}
                 />
               </div>
             )}
