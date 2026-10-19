@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { planBoardAllocations } from './board-allocation';
 import {
   evaluatePhaseProgress,
+  evaluatePhaseRollbackEligibility,
   getChampionId,
   getEliminationPhaseWinnerId,
   orderPlayersBySeed,
@@ -111,3 +112,64 @@ describe('phase progress', () => {
     expect(getEliminationPhaseWinnerId(matches)).toBe('champ');
   });
 });
+
+describe('evaluatePhaseRollbackEligibility', () => {
+  it('rejects rollback when there are no matches', () => {
+    expect(evaluatePhaseRollbackEligibility([])).toEqual({
+      canRollback: false,
+      currentPhaseIndex: 0,
+      reason: 'no_matches',
+    });
+  });
+
+  it('rejects rollback when tournament is still on initial phase (phase 0)', () => {
+    const matches = [
+      matchRow({ id: 'm1', phase_index: 0, status: 'completed' }),
+      matchRow({ id: 'm2', phase_index: 0, status: 'in_progress' }),
+    ];
+    expect(evaluatePhaseRollbackEligibility(matches)).toEqual({
+      canRollback: false,
+      currentPhaseIndex: 0,
+      reason: 'initial_phase',
+    });
+  });
+
+  it('allows rollback when latest phase has only pending or scheduled matches', () => {
+    const matches = [
+      matchRow({ id: 'g1', phase_index: 0, status: 'completed' }),
+      matchRow({ id: 'k1', phase_index: 1, status: 'pending' }),
+      matchRow({ id: 'k2', phase_index: 1, status: 'scheduled' }),
+    ];
+    expect(evaluatePhaseRollbackEligibility(matches)).toEqual({
+      canRollback: true,
+      currentPhaseIndex: 1,
+    });
+  });
+
+  it('rejects rollback when latest phase has an active match in progress', () => {
+    const matches = [
+      matchRow({ id: 'g1', phase_index: 0, status: 'completed' }),
+      matchRow({ id: 'k1', phase_index: 1, status: 'in_progress' }),
+      matchRow({ id: 'k2', phase_index: 1, status: 'pending' }),
+    ];
+    expect(evaluatePhaseRollbackEligibility(matches)).toEqual({
+      canRollback: false,
+      currentPhaseIndex: 1,
+      reason: 'phase_in_progress',
+    });
+  });
+
+  it('rejects rollback when latest phase has any legs won or completed match', () => {
+    const matches = [
+      matchRow({ id: 'g1', phase_index: 0, status: 'completed' }),
+      matchRow({ id: 'k1', phase_index: 1, status: 'pending', player1_legs_won: 1 }),
+      matchRow({ id: 'k2', phase_index: 1, status: 'pending' }),
+    ];
+    expect(evaluatePhaseRollbackEligibility(matches)).toEqual({
+      canRollback: false,
+      currentPhaseIndex: 1,
+      reason: 'phase_in_progress',
+    });
+  });
+});
+

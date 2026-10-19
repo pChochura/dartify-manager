@@ -32,6 +32,7 @@ import {
   completeMatchAndAdvance,
   resetMatchResult,
   reopenMatchResult,
+  rollbackTournamentPhase,
   startTournamentWithEngine,
   assignIdleBoardsToQueuedMatches,
   type GenerateBracketOptions,
@@ -404,6 +405,8 @@ export async function resetMatchResultAction(tournamentId: string, matchId: stri
   if (result.error) return { error: result.error };
 
   revalidateTournament(tournamentId);
+  revalidatePath(`/match/${matchId}`);
+  revalidatePath(`/tournaments/${tournamentId}`);
   return { success: true };
 }
 
@@ -416,7 +419,22 @@ export async function reopenMatchResultAction(tournamentId: string, matchId: str
   if (result.error) return { error: result.error };
 
   revalidateTournament(tournamentId);
+  revalidatePath(`/match/${matchId}`);
+  revalidatePath(`/tournaments/${tournamentId}`);
   return { success: true };
+}
+
+export async function rollbackTournamentPhaseAction(tournamentId: string) {
+  const { supabase, user } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await rollbackTournamentPhase(supabase, tournamentId, user.id);
+  if (result.error) return { error: result.error };
+
+  revalidateTournament(tournamentId);
+  revalidatePath(`/tournaments/${tournamentId}`);
+  revalidatePath(`/tv/${tournamentId}`);
+  return { success: true, rolledBackFromPhaseIndex: result.rolledBackFromPhaseIndex };
 }
 
 export async function substitutePlayerAction(

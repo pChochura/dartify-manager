@@ -468,6 +468,12 @@
     "resetSnapshotNotice": "Ten turniej został niedawno zresetowany do wersji roboczej. Jeśli to pomyłka, możesz przywrócić wszystkie wcześniejsze mecze i postęp turnieju.",
     "restoreResetSnapshot": "Przywróć mecze sprzed resetu",
     "restoringResetSnapshot": "Przywracanie meczów...",
+    "rollbackPhase": "Cofnij fazę",
+    "rollbackPhaseDesc": "Cofnij wygenerowaną fazę turnieju do poprzedniej fazy",
+    "rollbackPhaseConfirmTitle": "Cofnięcie do poprzedniej fazy",
+    "rollbackPhaseConfirmNotice": "Mecze w bieżącej fazie turnieju nie zostały jeszcze rozpoczęte. Cofnięcie usunie te mecze i przywróci poprzednią fazę, co pozwoli na poprawienie wyników meczów lub kwalifikacji.",
+    "rollingBackPhase": "Cofanie fazy...",
+    "rollbackPhaseSuccess": "Faza turnieju została cofnięta.",
     "deleteTournament": "Przenieś do kosza",
     "deleteTitle": "Przenieś turniej do kosza",
     "deleteDesc": "Czy na pewno chcesz przenieść turniej \"{name}\" do kosza? Będzie przechowywany przez 30 dni i możesz go w każdej chwili przywrócić z panelu organizatora.",
@@ -1033,7 +1039,9 @@
       "walkoverSettledNotice": "Uwaga: Ten mecz został rozstrzygnięty walkowerem. Jeśli zawodnik dotarł na miejsce lub został oznaczony przez pomyłkę, możesz cofnąć walkower i przywrócić mecz do aktywnej gry.",
       "undoWalkover": "Cofnij walkower",
       "undoWalkoverDesc": "Cofnij walkower i przywróć mecz do aktywnej gry",
-      "undoingWalkover": "Cofanie walkowera..."
+      "undoingWalkover": "Cofanie walkowera...",
+      "inProgressMatchBadge": "Mecz w toku",
+      "inProgressMatchNotice": "Ten mecz jest obecnie rozgrywany na tarczy. Jeśli został rozpoczęty przez pomyłkę lub wymaga rozegrania od nowa, możesz zresetować go do stanu oczekującego 0:0 i zwolnić tarczę."
     }
   },
   "PlayerJoin": {
@@ -1330,6 +1338,10 @@
     "returnToDashboard": "Wróć do panelu",
     "reopenMatch": "Wznów mecz",
     "reopeningMatch": "Wznawianie meczu...",
+    "resetMatch": "Zresetuj mecz (0:0)",
+    "resettingMatch": "Resetowanie meczu...",
+    "resetMatchModalTitle": "Zresetować mecz do 0:0?",
+    "resetMatchModalDesc": "Spowoduje to zresetowanie wszystkich legów do 0:0, usunięcie zarejestrowanych rzutów i zwolnienie tarczy. Tej operacji nie można cofnąć.",
     "offlineBanner": "Praca w trybie lokalnego bufora (offline)",
     "offlineBannerDesc": "Wyniki są buforowane lokalnie i zostaną zsynchronizowane po przywróceniu sieci",
     "pendingSyncBanner": "{count, plural, one {1 rzut zapisany lokalnie} few {# rzuty zapisane lokalnie} many {# rzutów zapisanych lokalnie} other {# rzutów zapisanych lokalnie}}",

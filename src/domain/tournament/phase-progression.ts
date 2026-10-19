@@ -88,3 +88,41 @@ export function getEliminationPhaseWinnerId(phaseMatches: MatchRow[]): string | 
     .sort((a, b) => b.round - a.round || a.match_order - b.match_order)[0];
   return finalMatch?.winner_id ?? null;
 }
+
+export interface PhaseRollbackEligibility {
+  canRollback: boolean;
+  currentPhaseIndex: number;
+  reason?: 'initial_phase' | 'phase_in_progress' | 'no_matches';
+}
+
+/**
+ * Checks whether the tournament's latest phase can be safely rolled back.
+ * Rollback is permitted when the latest phase is > 0 and no match in that phase
+ * has started throwing darts or completed.
+ */
+export function evaluatePhaseRollbackEligibility(matches: MatchRow[]): PhaseRollbackEligibility {
+  if (matches.length === 0) {
+    return { canRollback: false, currentPhaseIndex: 0, reason: 'no_matches' };
+  }
+
+  const currentPhaseIndex = Math.max(...matches.map((m) => m.phase_index ?? 0));
+  if (currentPhaseIndex === 0) {
+    return { canRollback: false, currentPhaseIndex: 0, reason: 'initial_phase' };
+  }
+
+  const currentPhaseMatches = matches.filter((m) => (m.phase_index ?? 0) === currentPhaseIndex);
+  const hasStarted = currentPhaseMatches.some(
+    (m) =>
+      m.status === 'in_progress' ||
+      m.status === 'completed' ||
+      m.status === 'walkover' ||
+      (m.player1_legs_won ?? 0) > 0 ||
+      (m.player2_legs_won ?? 0) > 0
+  );
+
+  if (hasStarted) {
+    return { canRollback: false, currentPhaseIndex, reason: 'phase_in_progress' };
+  }
+
+  return { canRollback: true, currentPhaseIndex };
+}

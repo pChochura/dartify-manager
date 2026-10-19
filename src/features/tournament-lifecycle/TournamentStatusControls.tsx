@@ -24,6 +24,7 @@ import {
   DialogBody,
   DialogFooter,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { formatTournamentError } from '@/features/tournament-lifecycle/formatTournamentError';
@@ -38,7 +39,8 @@ import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type
 import { parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
 import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
-import type { PlayerRow } from '@/types/rows';
+import { evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
+import type { PlayerRow, MatchRow } from '@/types/rows';
 import type { Json } from '@/types/database';
 
 interface TournamentStatusControlsProps {
@@ -52,6 +54,7 @@ interface TournamentStatusControlsProps {
   boardsCount?: number;
   legsToWin?: number;
   gameMode?: string;
+  matches?: MatchRow[];
 }
 
 export function TournamentStatusControls({
@@ -65,6 +68,7 @@ export function TournamentStatusControls({
   boardsCount = 1,
   legsToWin = 2,
   gameMode = '501',
+  matches,
 }: TournamentStatusControlsProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -118,6 +122,11 @@ export function TournamentStatusControls({
   const canStart = confirmedCount >= 2;
 
   const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
+
+  const rollbackEligibility = useMemo(
+    () => evaluatePhaseRollbackEligibility(matches || []),
+    [matches]
+  );
 
   const parsedPhases = parseTournamentPhases(phases);
   const firstPhase = parsedPhases[0];
@@ -271,6 +280,23 @@ export function TournamentStatusControls({
               <RotateCcw className="size-4" />
               <span>{t('cancelStartedTournament')}</span>
             </Button>
+          )}
+
+          {/* Phase Rollback Action (When next phase has been generated but not started) */}
+          {rollbackEligibility.canRollback && (
+            <TooltipGuide content={t('rollbackPhaseDesc')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                onClick={lifecycle.openRollbackPhaseDialog}
+                disabled={lifecycle.isRollingBackPhase}
+                className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-500 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
+              >
+                <RotateCcw className="size-4" />
+                <span>{t('rollbackPhase')}</span>
+              </Button>
+            </TooltipGuide>
           )}
 
           {/* When Status is COMPLETED or CANCELLED: Reopen Setup */}
@@ -613,6 +639,66 @@ export function TournamentStatusControls({
                 <>
                   <Trash2 className="size-4" />
                   <span>{t('deleteConfirm')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Phase Rollback Confirmation Dialog */}
+      <Dialog
+        open={lifecycle.showRollbackPhaseDialog}
+        onOpenChange={lifecycle.setShowRollbackPhaseDialog}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => lifecycle.setShowRollbackPhaseDialog(false)}>
+            <div className="flex items-center gap-2">
+              <RotateCcw className="size-4 sm:size-5 text-amber-500" />
+              <DialogTitle>{t('rollbackPhaseConfirmTitle')}</DialogTitle>
+            </div>
+            <DialogDescription className="font-sans text-xs text-muted-foreground leading-relaxed">
+              {t('rollbackPhaseConfirmNotice')}
+            </DialogDescription>
+          </DialogHeader>
+
+          {formattedActionError && (
+            <DialogBody className="pt-0">
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertTriangle className="size-4 shrink-0" />
+                <span>{formattedActionError}</span>
+              </div>
+            </DialogBody>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={lifecycle.isRollingBackPhase}
+              onClick={() => lifecycle.setShowRollbackPhaseDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={lifecycle.isRollingBackPhase}
+              onClick={lifecycle.rollbackPhase}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {lifecycle.isRollingBackPhase ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('rollingBackPhase')}</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="size-4" />
+                  <span>{t('rollbackPhase')}</span>
                 </>
               )}
             </Button>

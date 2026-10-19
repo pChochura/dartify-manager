@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Trophy, CheckCircle2, UserX, AlertTriangle, RotateCcw, Loader2 } from '@/components/icons';
+import { Trophy, CheckCircle2, UserX, AlertTriangle, RotateCcw, Loader2, Play } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MatchSide, SettlementMode, SettlementState } from '@/domain/tournament/manage-match';
@@ -169,6 +169,42 @@ export function ScoreSettlementSection({
           </div>
         );
       })()}
+
+      {!isCompleted && match.status === 'in_progress' && (
+        <div className="p-3.5 rounded-2xl border border-sky-500/30 bg-sky-500/[0.06] flex flex-col gap-2.5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div className="flex flex-col gap-1 min-w-0 flex-1">
+              <span className="text-xs font-bold text-sky-500 flex items-center gap-1.5">
+                <Play className="size-3.5 fill-current shrink-0" />
+                {tModal('inProgressMatchBadge')}
+              </span>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {tModal('inProgressMatchNotice')}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+              {onReset && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSubmitting || isReopening || isResetting}
+                  onClick={onReset}
+                  className="h-8 px-2.5 rounded-xl text-xs font-semibold border-destructive/40 text-destructive hover:bg-destructive/10 shrink-0 gap-1.5 enabled:active:scale-[0.96]"
+                  title={tModal('resetMatchDesc')}
+                >
+                  {isResetting ? (
+                    <Loader2 className="size-3.5 animate-spin shrink-0" />
+                  ) : (
+                    <RotateCcw className="size-3.5 shrink-0" />
+                  )}
+                  <span>{tModal('resetMatch')}</span>
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {mode === 'score' ? (
         /* Regular Match Score Settlement */

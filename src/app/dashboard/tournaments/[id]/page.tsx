@@ -201,6 +201,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             boardsCount={boardsList.length}
             legsToWin={tournament.legs_to_win}
             gameMode={tournament.game_mode}
+            matches={matchesList}
           />
         </div>
 

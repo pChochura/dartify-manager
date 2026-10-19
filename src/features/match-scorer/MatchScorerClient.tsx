@@ -19,6 +19,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogBody,
+  DialogFooter,
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
@@ -83,6 +84,7 @@ export function MatchScorerClient({
   const router = useRouter();
   const t = useTranslations('MatchScorer');
   const tGroup = useTranslations('GroupStage');
+  const tCommon = useTranslations('Common');
   const [showGroupStandings, setShowGroupStandings] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -147,6 +149,10 @@ export function MatchScorerClient({
     isFinalizing,
     isStartingMatch,
     isReopeningMatch,
+    isResettingMatch,
+    showResetDialog,
+    setShowResetDialog,
+    handleResetMatch,
     isOffline,
     offlineQueueCount,
     isSyncingQueue,
@@ -473,6 +479,24 @@ export function MatchScorerClient({
                       <Play className="size-4 text-primary fill-current" />
                     )}
                     <span>{t('reopenMatch')}</span>
+                  </div>
+                </button>
+              )}
+
+              {/* Reset Match (if in progress or completed) */}
+              {(match.status === 'in_progress' || match.status === 'completed' || match.status === 'walkover') && (
+                <button
+                  type="button"
+                  disabled={isResettingMatch}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowResetDialog(true);
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all enabled:active:scale-[0.97]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <RotateCcw className="size-4 text-destructive" />
+                    <span>{t('resetMatch')}</span>
                   </div>
                 </button>
               )}
@@ -1086,6 +1110,54 @@ export function MatchScorerClient({
           boardMap={new Map((tournamentBoards || []).map((b) => [b.id, b]))}
         />
       )}
+
+      {/* 11. RESET MATCH CONFIRMATION DIALOG */}
+      <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowResetDialog(false)}>
+            <div className="flex items-center gap-2">
+              <RotateCcw className="size-4 sm:size-5 text-destructive" />
+              <DialogTitle>{t('resetMatchModalTitle')}</DialogTitle>
+            </div>
+            <DialogDescription className="text-xs text-muted-foreground leading-relaxed font-sans">
+              {t('resetMatchModalDesc')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isResettingMatch}
+              onClick={() => setShowResetDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isResettingMatch}
+              onClick={handleResetMatch}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {isResettingMatch ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('resettingMatch')}</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw className="size-4" />
+                  <span>{t('resetMatch')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

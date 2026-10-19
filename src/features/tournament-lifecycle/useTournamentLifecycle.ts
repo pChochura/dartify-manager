@@ -6,6 +6,7 @@ import {
   startTournamentAction,
   resetTournamentAction,
   restoreTournamentSnapshotAction,
+  rollbackTournamentPhaseAction,
   deleteTournamentAction,
 } from '@/app/dashboard/tournaments/actions';
 import type { TournamentResetSnapshot } from '@/application/tournament/ports';
@@ -133,6 +134,32 @@ export function useTournamentLifecycle(tournamentId: string) {
     setSavedSnapshot(null);
   };
 
+  const [showRollbackPhaseDialog, setShowRollbackPhaseDialog] = useState(false);
+  const [isRollingBackPhase, setIsRollingBackPhase] = useState(false);
+
+  const openRollbackPhaseDialog = () => {
+    setActionError(null);
+    setShowRollbackPhaseDialog(true);
+  };
+
+  const rollbackPhase = async () => {
+    setActionError(null);
+    setIsRollingBackPhase(true);
+    try {
+      const res = await rollbackTournamentPhaseAction(tournamentId);
+      if (res?.error) {
+        setActionError(res.error);
+        setIsRollingBackPhase(false);
+      } else {
+        setShowRollbackPhaseDialog(false);
+        reloadPage();
+      }
+    } catch {
+      setActionError('Failed to roll back tournament phase.');
+      setIsRollingBackPhase(false);
+    }
+  };
+
   const remove = async () => {
     setActionError(null);
     setIsDeleting(true);
@@ -154,6 +181,7 @@ export function useTournamentLifecycle(tournamentId: string) {
     actionError, clearActionError, openStartDialog, openResetDialog, openDeleteDialog,
     isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds, start,
     isResetting, showResetDialog, setShowResetDialog, reset,
+    showRollbackPhaseDialog, setShowRollbackPhaseDialog, isRollingBackPhase, openRollbackPhaseDialog, rollbackPhase,
     savedSnapshot, isRestoringSnapshot, restoreSnapshot, dismissSnapshot,
     isDeleting, showDeleteDialog, setShowDeleteDialog, remove,
   };

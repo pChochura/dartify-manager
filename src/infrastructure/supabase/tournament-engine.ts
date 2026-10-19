@@ -7,6 +7,7 @@ import { planMatchResolution, type MatchResolution } from '@/domain/tournament/m
 import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
 import {
   evaluatePhaseProgress,
+  evaluatePhaseRollbackEligibility,
   getEliminationPhaseWinnerId,
   orderPlayersBySeed,
   resolvePhaseGroupCount,
@@ -234,6 +235,10 @@ async function applyMatchResolutionAndCascade(
         await transferEliminatedPlayerToConsolation(supabase, tournament, currentMatch, loserId);
       }
     }
+  }
+
+  if (resolution.type === 'reset') {
+    await supabase.from('throws').delete().eq('match_id', matchId);
   }
 
   for (const boardId of Array.from(plan.value.boardsToFree)) {
@@ -510,3 +515,86 @@ async function advanceTournamentPhaseIfComplete(
   await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
   return { complete: true };
 }
+
+/**
+ * Rolls back the latest generated tournament phase (e.g. from knockout back to groups),
+ * freeing boards and deleting pending phase matches so previous phase scores can be amended.
+ */
+export async function rollbackTournamentPhase(
+  supabase: Db,
+  tournamentId: string,
+  organizerId: string
+): Promise<{ success: boolean; rolledBackFromPhaseIndex?: number; error?: string }> {
+  const { data: tournament, error: tournError } = await supabase
+    .from('tournaments')
+    .select('id, organizer_id, status')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tournError || !tournament || tournament.organizer_id !== organizerId) {
+    return { success: false, error: 'Tournament not found or unauthorized.' };
+  }
+
+  const { data: matches, error: matchesError } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId);
+
+  if (matchesError || !matches || matches.length === 0) {
+    return { success: false, error: 'No tournament matches found.' };
+  }
+
+  const eligibility = evaluatePhaseRollbackEligibility(matches);
+  if (!eligibility.canRollback) {
+    const errorMsg =
+      eligibility.reason === 'initial_phase'
+        ? 'Cannot roll back initial tournament phase.'
+        : eligibility.reason === 'phase_in_progress'
+        ? 'Cannot roll back phase: one or more matches in this phase have already started or finished.'
+        : 'Cannot roll back phase.';
+    return { success: false, error: errorMsg };
+  }
+
+  const targetPhaseMatches = matches.filter(
+    (m) => (m.phase_index ?? 0) === eligibility.currentPhaseIndex
+  );
+
+  const boardsToFree = targetPhaseMatches
+    .map((m) => m.board_id)
+    .filter(Boolean) as string[];
+
+  const now = new Date().toISOString();
+  if (boardsToFree.length > 0) {
+    await supabase
+      .from('boards')
+      .update({ status: 'idle', current_match_id: null, updated_at: now })
+      .in('id', boardsToFree);
+  }
+
+  const matchIds = targetPhaseMatches.map((m) => m.id);
+  if (matchIds.length > 0) {
+    await supabase.from('throws').delete().in('match_id', matchIds);
+  }
+
+  const { error: deleteError } = await supabase
+    .from('matches')
+    .delete()
+    .eq('tournament_id', tournamentId)
+    .eq('phase_index', eligibility.currentPhaseIndex);
+
+  if (deleteError) {
+    return { success: false, error: deleteError.message };
+  }
+
+  if (tournament.status === 'completed') {
+    await supabase
+      .from('tournaments')
+      .update({ status: 'in_progress', updated_at: now })
+      .eq('id', tournamentId);
+  }
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+
+  return { success: true, rolledBackFromPhaseIndex: eligibility.currentPhaseIndex };
+}
+

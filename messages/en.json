@@ -468,6 +468,12 @@
     "resetSnapshotNotice": "This tournament was recently reset to draft. If this was a mistake, you can restore previous matches and progress.",
     "restoreResetSnapshot": "Restore Pre-Reset Matches",
     "restoringResetSnapshot": "Restoring matches...",
+    "rollbackPhase": "Roll back phase",
+    "rollbackPhaseDesc": "Roll back the generated phase to the previous phase",
+    "rollbackPhaseConfirmTitle": "Roll back to previous phase",
+    "rollbackPhaseConfirmNotice": "Matches in the current phase have not started yet. Rolling back will remove these matches and return the tournament to the previous phase, allowing you to correct previous match scores or qualifiers.",
+    "rollingBackPhase": "Rolling back phase...",
+    "rollbackPhaseSuccess": "Tournament phase has been rolled back.",
     "deleteTournament": "Move to Trash",
     "deleteTitle": "Move Tournament to Trash",
     "deleteDesc": "Are you sure you want to move \"{name}\" to trash? It will be archived for 30 days and can be restored at any time from your Organizer Dashboard.",
@@ -1033,7 +1039,9 @@
       "walkoverSettledNotice": "Notice: This match was settled by walkover forfeit. If the missing player has arrived or was marked by mistake, you can undo the walkover and return the match to active play.",
       "undoWalkover": "Undo Walkover",
       "undoWalkoverDesc": "Revoke walkover and return match to active play",
-      "undoingWalkover": "Undoing walkover..."
+      "undoingWalkover": "Undoing walkover...",
+      "inProgressMatchBadge": "Match in Progress",
+      "inProgressMatchNotice": "This match is currently active on a board. If started by mistake or needing to be replayed from scratch, you can reset it to pending 0:0 and free the board."
     }
   },
   "PlayerJoin": {
@@ -1330,6 +1338,10 @@
     "returnToDashboard": "Return to Dashboard",
     "reopenMatch": "Reopen Match",
     "reopeningMatch": "Reopening match...",
+    "resetMatch": "Reset Match (0:0)",
+    "resettingMatch": "Resetting match...",
+    "resetMatchModalTitle": "Reset match to 0:0?",
+    "resetMatchModalDesc": "This will reset all legs to 0:0, clear recorded throws, and free the board. This action cannot be undone.",
     "offlineBanner": "Working in offline buffer mode",
     "offlineBannerDesc": "Scores are cached locally and will synchronize when connection is restored",
     "pendingSyncBanner": "{count, plural, =1 {1 throw cached locally} other {# throws cached locally}}",

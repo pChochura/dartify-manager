@@ -9,6 +9,7 @@ import {
   startMatchAction,
   ThrowRow,
 } from '@/app/match/actions';
+import { resetMatchResultAction } from '@/app/dashboard/tournaments/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
@@ -20,6 +21,7 @@ import {
   loadOfflineQueue,
   enqueueOfflineThrow,
   dequeueOfflineThrow,
+  clearOfflineQueue,
   type OfflineThrow,
 } from './offline-queue';
 import type { MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -679,9 +681,56 @@ export function useMatchScorer({
     }
   };
 
+  const [isResettingMatch, setIsResettingMatch] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
+
+  const handleResetMatch = async () => {
+    if (isResettingMatch) return;
+    setIsResettingMatch(true);
+    setErrorMessage(null);
+    triggerHaptic(20);
+
+    try {
+      const res = await resetMatchResultAction(tournament.id, match.id);
+      if (res?.error) {
+        setErrorMessage(res.error);
+        triggerHaptic(50);
+      } else {
+        clearOfflineQueue(match.id);
+        setOfflineQueue([]);
+        setThrows([]);
+        const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
+        setMatch((prev) => ({
+          ...prev,
+          status: 'pending',
+          winner_id: null,
+          player1_legs_won: 0,
+          player2_legs_won: 0,
+          player1_score: startingScore,
+          player2_score: startingScore,
+          current_leg: 1,
+          board_id: null,
+          ended_at: null,
+        }));
+        setMatchWonData(null);
+        setLegWonData(null);
+        setInputScore('');
+        setShowResetDialog(false);
+        triggerHaptic(20);
+        router.refresh();
+      }
+    } catch {
+      setErrorMessage('Failed to reset match.');
+      triggerHaptic(50);
+    } finally {
+      setIsResettingMatch(false);
+    }
+  };
+
   return {
     match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, isReopeningMatch, isOffline, errorMessage,
     offlineQueueCount: offlineQueue.length, isSyncingQueue, syncOfflineQueue,
+    isResettingMatch, showResetDialog, setShowResetDialog, handleResetMatch,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
     showStats, setShowStats, p1Stats, p2Stats,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
