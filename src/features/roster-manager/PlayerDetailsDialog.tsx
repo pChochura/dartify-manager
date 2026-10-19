@@ -32,6 +32,7 @@ import {
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { resolveCheckInStatus, type PlayerCheckInStatus } from '@/domain/tournament/roster';
 import type { RosterPlayer, Translator } from './model';
+import { SubstitutePlayerDialog } from './SubstitutePlayerDialog';
 
 interface Props {
   t: Translator;
@@ -46,6 +47,7 @@ interface Props {
   onRestore?: (playerId: string) => Promise<void>;
   isRestoring?: boolean;
   onSubstitute?: (oldPlayerId: string, newNickname: string) => Promise<boolean>;
+  onOpenSubstitute?: (player: RosterPlayer) => void;
   isSubstituting?: boolean;
   substituteError?: string | null;
   onSave: (
@@ -73,6 +75,7 @@ export function PlayerDetailsDialog({
   onRestore,
   isRestoring = false,
   onSubstitute,
+  onOpenSubstitute,
   isSubstituting = false,
   substituteError,
   onSave,
@@ -82,9 +85,7 @@ export function PlayerDetailsDialog({
   const [checkInStatus, setCheckInStatus] = useState<PlayerCheckInStatus>('registered');
   const [feePaid, setFeePaid] = useState(false);
   const [regData, setRegData] = useState<Record<string, string | number | boolean>>({});
-  const [showSubstituteInput, setShowSubstituteInput] = useState(false);
-  const [substituteNickname, setSubstituteNickname] = useState('');
-  const [localSubstituteError, setLocalSubstituteError] = useState<string | null>(null);
+  const [showSubstituteModal, setShowSubstituteModal] = useState(false);
 
   const isArchived = Boolean(player?.deleted_at);
 
@@ -99,9 +100,7 @@ export function PlayerDetailsDialog({
           ? { ...(player.registration_data as Record<string, string | number | boolean>) }
           : {}
       );
-      setShowSubstituteInput(false);
-      setSubstituteNickname('');
-      setLocalSubstituteError(null);
+      setShowSubstituteModal(false);
     }
   }, [player]);
 
@@ -124,7 +123,8 @@ export function PlayerDetailsDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         {/* Divided Header */}
         <DialogHeader onClose={() => onOpenChange(false)}>
@@ -392,83 +392,34 @@ export function PlayerDetailsDialog({
             </div>
 
             {/* Live Tournament Player Substitution */}
-            {!isArchived && tournamentStatus === 'in_progress' && onSubstitute && (
-              <div className="flex flex-col gap-2.5 pt-3 border-t border-border/40">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <ArrowLeftRight className="size-4 text-primary" />
-                    <span className="text-xs font-bold text-foreground">
-                      {t('roster.substituteTitle') || 'Zastępstwo gracza'}
-                    </span>
+            {!isArchived && tournamentStatus === 'in_progress' && (onOpenSubstitute || onSubstitute) && (
+              <div className="flex items-center justify-between gap-3 pt-3 border-t border-border/40">
+                <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                    <ArrowLeftRight className="size-3.5 text-primary shrink-0" />
+                    <span>{t('roster.substituteTitle') || 'Zastępstwo gracza'}</span>
                   </div>
-                  {!showSubstituteInput && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setShowSubstituteInput(true);
-                        setLocalSubstituteError(null);
-                      }}
-                      className="h-7 px-2.5 text-xs font-semibold rounded-lg border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
-                    >
-                      {t('roster.substituteBtn') || 'Zastąp gracza'}
-                    </Button>
-                  )}
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {t('roster.substituteDesc')}
+                  </p>
                 </div>
-
-                {showSubstituteInput && (
-                  <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-card/40 border border-border/60 animate-in fade-in-0 duration-150">
-                    <p className="text-[11px] text-muted-foreground">
-                      {t('roster.substituteDesc') || 'Zastąp gracza nowym uczestnikiem. Nowy gracz przejmie rozstawienie i pozycję w drabince (dostępne tylko dla graczy, którzy nie oddali jeszcze rzutów).'}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        value={substituteNickname}
-                        onChange={(e) => setSubstituteNickname(e.target.value)}
-                        placeholder={t('roster.newNicknamePlaceholder') || 'Nowy pseudonim gracza...'}
-                        className="h-9 text-xs rounded-xl bg-background/60"
-                        autoFocus
-                      />
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={isSubstituting || !substituteNickname.trim()}
-                        onClick={async () => {
-                          const success = await onSubstitute(player.id, substituteNickname.trim());
-                          if (!success) {
-                            // error is handled via substituteError
-                          }
-                        }}
-                        className="h-9 px-3 text-xs font-bold rounded-xl shrink-0 gap-1.5"
-                      >
-                        {isSubstituting ? (
-                          <Loader2 className="size-3.5 animate-spin" />
-                        ) : (
-                          <span>{t('roster.confirmSubstituteBtn') || 'Zatwierdź'}</span>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setShowSubstituteInput(false);
-                          setSubstituteNickname('');
-                          setLocalSubstituteError(null);
-                        }}
-                        className="h-9 px-2 text-xs rounded-xl shrink-0 text-muted-foreground"
-                      >
-                        {t('playersManagement.cancel') || 'Anuluj'}
-                      </Button>
-                    </div>
-                    {(substituteError || localSubstituteError) && (
-                      <div className="text-[11px] text-destructive font-medium">
-                        {substituteError || localSubstituteError}
-                      </div>
-                    )}
-                  </div>
-                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (onOpenSubstitute) {
+                      onOpenChange(false);
+                      onOpenSubstitute(player);
+                    } else {
+                      setShowSubstituteModal(true);
+                    }
+                  }}
+                  className="h-8 px-3 rounded-xl border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96]"
+                >
+                  <ArrowLeftRight className="size-3.5" />
+                  <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
+                </Button>
               </div>
             )}
 
@@ -524,5 +475,23 @@ export function PlayerDetailsDialog({
         </form>
       </DialogContent>
     </Dialog>
+
+    {onSubstitute && (
+      <SubstitutePlayerDialog
+        open={showSubstituteModal}
+        onOpenChange={setShowSubstituteModal}
+        player={player}
+        onSubstitute={async (oldId, newName) => {
+          const success = await onSubstitute(oldId, newName);
+          if (success) {
+            onOpenChange(false);
+          }
+          return success;
+        }}
+        isSubstituting={isSubstituting}
+        error={substituteError}
+      />
+    )}
+    </>
   );
 }

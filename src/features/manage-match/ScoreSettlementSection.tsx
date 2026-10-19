@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Trophy, CheckCircle2, UserX, AlertTriangle, RotateCcw, Loader2, Play } from '@/components/icons';
+import { Trophy, CheckCircle2, UserX, AlertTriangle, RotateCcw, Loader2, Play, ArrowLeftRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { MatchSide, SettlementMode, SettlementState } from '@/domain/tournament/manage-match';
@@ -25,6 +25,7 @@ interface Props {
   onSetLegs: (side: MatchSide, legs: number) => void;
   onSetQuickWinner: (side: MatchSide) => void;
   onSetWinner: (winnerId: string | null) => void;
+  onSubstitutePlayer?: (player: PlayerRow) => void;
 }
 
 /** Unified score settlement and walkover outcome controls. */
@@ -45,6 +46,7 @@ export function ScoreSettlementSection({
   onSetLegs,
   onSetQuickWinner,
   onSetWinner,
+  onSubstitutePlayer,
 }: Props) {
   const { mode, p1Legs, p2Legs, winnerId } = settlement;
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
@@ -244,19 +246,35 @@ export function ScoreSettlementSection({
               )}
             </div>
 
-            {p1 ? (
-              <Link
-                href={`/player/${p1.user_id || p1.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-sm truncate hover:underline hover:text-primary transition-colors"
-                title={p1.nickname}
-              >
-                {p1.nickname}
-              </Link>
-            ) : (
-              <span className="font-bold text-sm truncate text-muted-foreground">Player 1</span>
-            )}
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              {p1 ? (
+                <Link
+                  href={`/player/${p1.user_id || p1.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-sm truncate hover:underline hover:text-primary transition-colors flex-1 min-w-0"
+                  title={p1.nickname}
+                >
+                  {p1.nickname}
+                </Link>
+              ) : (
+                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">Player 1</span>
+              )}
+
+              {!isCompleted && p1 && onSubstitutePlayer && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onSubstitutePlayer(p1)}
+                  className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg gap-1 shrink-0 cursor-pointer"
+                  title={tModal('substitutePlayerDesc')}
+                >
+                  <ArrowLeftRight className="size-3 text-primary" />
+                  <span className="hidden sm:inline">{tModal('substitutePlayer')}</span>
+                </Button>
+              )}
+            </div>
 
             {/* Score Selector */}
             <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">
@@ -327,19 +345,35 @@ export function ScoreSettlementSection({
               )}
             </div>
 
-            {p2 ? (
-              <Link
-                href={`/player/${p2.user_id || p2.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-sm truncate hover:underline hover:text-primary transition-colors"
-                title={p2.nickname}
-              >
-                {p2.nickname}
-              </Link>
-            ) : (
-              <span className="font-bold text-sm truncate text-muted-foreground">Player 2</span>
-            )}
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              {p2 ? (
+                <Link
+                  href={`/player/${p2.user_id || p2.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-sm truncate hover:underline hover:text-primary transition-colors flex-1 min-w-0"
+                  title={p2.nickname}
+                >
+                  {p2.nickname}
+                </Link>
+              ) : (
+                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">Player 2</span>
+              )}
+
+              {!isCompleted && p2 && onSubstitutePlayer && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onSubstitutePlayer(p2)}
+                  className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-lg gap-1 shrink-0 cursor-pointer"
+                  title={tModal('substitutePlayerDesc')}
+                >
+                  <ArrowLeftRight className="size-3 text-primary" />
+                  <span className="hidden sm:inline">{tModal('substitutePlayer')}</span>
+                </Button>
+              )}
+            </div>
 
             {/* Score Selector */}
             <div className="flex items-center gap-2 mt-1 min-w-0 flex-wrap">

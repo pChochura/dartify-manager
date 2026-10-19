@@ -606,8 +606,12 @@
       "substituteTitle": "Substitute Player",
       "substituteBtn": "Substitute",
       "substituteDesc": "Replace player with a new participant. The substitute takes over the seed and match slots (only for players with 0 darts thrown).",
+      "substituteModalDesc": "Enter the nickname of the new participant. They will replace {name} across all tournament matches, brackets, and groups.",
+      "substituteEligibilityNote": "Only allowed before player throws their first dart",
+      "substituteNicknameLabel": "New Player Nickname",
+      "currentParticipant": "Current participant",
       "newNicknamePlaceholder": "New player nickname...",
-      "confirmSubstituteBtn": "Confirm Substitute",
+      "confirmSubstituteBtn": "Confirm Substitution",
       "substituting": "Substituting player...",
       "substituteSuccess": "Player replaced successfully."
     },
@@ -1041,7 +1045,11 @@
       "undoWalkoverDesc": "Revoke walkover and return match to active play",
       "undoingWalkover": "Undoing walkover...",
       "inProgressMatchBadge": "Match in Progress",
-      "inProgressMatchNotice": "This match is currently active on a board. If started by mistake or needing to be replayed from scratch, you can reset it to pending 0:0 and free the board."
+      "inProgressMatchNotice": "This match is currently active on a board. If started by mistake or needing to be replayed from scratch, you can reset it to pending 0:0 and free the board.",
+      "resetMatchModalTitle": "Reset match to 0:0?",
+      "resetMatchModalDesc": "This will reset all legs to 0:0, clear recorded throws, and free the assigned board. This action cannot be undone.",
+      "substitutePlayer": "Replace",
+      "substitutePlayerDesc": "Replace this player with a substitute participant before play begins"
     }
   },
   "PlayerJoin": {

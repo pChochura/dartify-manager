@@ -606,6 +606,10 @@
       "substituteTitle": "Zastępstwo gracza",
       "substituteBtn": "Zastąp",
       "substituteDesc": "Zastąp gracza nowym uczestnikiem. Nowy gracz przejmie rozstawienie i pozycję w drabince (dostępne tylko dla graczy, którzy nie oddali jeszcze rzutów).",
+      "substituteModalDesc": "Wprowadź pseudonim nowego uczestnika. Przejmie on pozycję gracza {name} we wszystkich meczach turniejowych, drabince i grupach.",
+      "substituteEligibilityNote": "Dostępne tylko przed oddaniem pierwszego rzutu przez gracza",
+      "substituteNicknameLabel": "Pseudonim nowego gracza",
+      "currentParticipant": "Obecny uczestnik",
       "newNicknamePlaceholder": "Nowy pseudonim gracza...",
       "confirmSubstituteBtn": "Zatwierdź zastępstwo",
       "substituting": "Zastępowanie gracza...",
@@ -1041,7 +1045,11 @@
       "undoWalkoverDesc": "Cofnij walkower i przywróć mecz do aktywnej gry",
       "undoingWalkover": "Cofanie walkowera...",
       "inProgressMatchBadge": "Mecz w toku",
-      "inProgressMatchNotice": "Ten mecz jest obecnie rozgrywany na tarczy. Jeśli został rozpoczęty przez pomyłkę lub wymaga rozegrania od nowa, możesz zresetować go do stanu oczekującego 0:0 i zwolnić tarczę."
+      "inProgressMatchNotice": "Ten mecz jest obecnie rozgrywany na tarczy. Jeśli został rozpoczęty przez pomyłkę lub wymaga rozegrania od nowa, możesz zresetować go do stanu oczekującego 0:0 i zwolnić tarczę.",
+      "resetMatchModalTitle": "Zresetować mecz do 0:0?",
+      "resetMatchModalDesc": "Spowoduje to zresetowanie wszystkich legów do 0:0, usunięcie zarejestrowanych rzutów i zwolnienie przypisanej tarczy. Tej operacji nie można cofnąć.",
+      "substitutePlayer": "Zastąp",
+      "substitutePlayerDesc": "Zastąp tego gracza rezerwowym uczestnikiem przed rozpoczęciem gry"
     }
   },
   "PlayerJoin": {

@@ -1115,14 +1115,17 @@ export function MatchScorerClient({
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader onClose={() => setShowResetDialog(false)}>
-            <div className="flex items-center gap-2">
-              <RotateCcw className="size-4 sm:size-5 text-destructive" />
-              <DialogTitle>{t('resetMatchModalTitle')}</DialogTitle>
-            </div>
-            <DialogDescription className="text-xs text-muted-foreground leading-relaxed font-sans">
-              {t('resetMatchModalDesc')}
-            </DialogDescription>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <RotateCcw className="size-5 text-destructive shrink-0" />
+              <span>{t('resetMatchModalTitle')}</span>
+            </DialogTitle>
           </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('resetMatchModalDesc')}
+            </p>
+          </DialogBody>
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button

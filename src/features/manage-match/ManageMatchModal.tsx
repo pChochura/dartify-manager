@@ -1,9 +1,20 @@
 'use client';
 
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle } from '@/components/icons';
-import { Dialog, DialogContent, DialogBody } from '@/components/ui/dialog';
+import { AlertCircle, RotateCcw, Loader2 } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
+import { substitutePlayerAction } from '@/app/dashboard/tournaments/actions';
+import { SubstitutePlayerDialog } from '@/features/roster-manager/SubstitutePlayerDialog';
 import { BoardAssignmentSection } from './BoardAssignmentSection';
 import { MatchFormatSection } from './MatchFormatSection';
 import { KeypadBanner, ManageMatchHeader } from './ManageMatchHeader';
@@ -38,6 +49,8 @@ export function ManageMatchModal({
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
   const tModal = useTranslations('Tournament.manageMatchModal') as unknown as Translator;
   const state = useManageMatch({ tournamentId, match, legsToWin, onClose });
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [substitutingPlayer, setSubstitutingPlayer] = useState<PlayerRow | null>(null);
 
   if (!match) return null;
 
@@ -45,16 +58,17 @@ export function ManageMatchModal({
   const isCompleted = isMatchSettled(match);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-2xl">
-        <ManageMatchHeader
-          tModal={tModal}
-          match={match}
-          isCompleted={isCompleted}
-          onClose={onClose}
-        />
+    <>
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-2xl overflow-hidden">
+          <ManageMatchHeader
+            tModal={tModal}
+            match={match}
+            isCompleted={isCompleted}
+            onClose={onClose}
+          />
 
-        <DialogBody className="p-0 gap-0 divide-y divide-border/40 min-w-0">
+          <DialogBody className="p-0 gap-0 divide-y divide-border/40 min-w-0 max-w-full overflow-x-hidden">
           {state.actionError && (
             <div className="px-5 py-2.5 bg-destructive/10 text-xs text-destructive flex items-center gap-2 min-w-0">
               <AlertCircle className="size-4 shrink-0" />
@@ -104,13 +118,14 @@ export function ManageMatchModal({
             isSubmitting={state.isSubmittingResult}
             isCompleted={isCompleted}
             isResetting={state.isResettingMatch}
-            onReset={state.resetMatch}
+            onReset={() => setShowResetConfirm(true)}
             isReopening={state.isReopeningMatch}
             onReopen={state.reopenMatch}
             onSetMode={state.setMode}
             onSetLegs={state.setLegs}
             onSetQuickWinner={state.setQuickWinner}
             onSetWinner={state.setWinner}
+            onSubstitutePlayer={(p) => setSubstitutingPlayer(p)}
           />
         </DialogBody>
 
@@ -126,5 +141,76 @@ export function ManageMatchModal({
         />
       </DialogContent>
     </Dialog>
+
+    {/* Reset Match Confirmation Dialog */}
+    <Dialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
+      <DialogContent className="max-w-md">
+        <DialogHeader onClose={() => setShowResetConfirm(false)}>
+          <DialogTitle className="flex items-center gap-2.5 text-destructive">
+            <RotateCcw className="size-5 text-destructive shrink-0" />
+            <span>{tModal('resetMatchModalTitle')}</span>
+          </DialogTitle>
+        </DialogHeader>
+
+        <DialogBody className="gap-3">
+          <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+            {tModal('resetMatchModalDesc')}
+          </p>
+        </DialogBody>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={state.isResettingMatch}
+            onClick={() => setShowResetConfirm(false)}
+            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+          >
+            {tModal('close')}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            size="sm"
+            disabled={state.isResettingMatch}
+            onClick={async () => {
+              await state.resetMatch();
+              setShowResetConfirm(false);
+            }}
+            className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+          >
+            {state.isResettingMatch ? (
+              <>
+                <Loader2 className="size-4 animate-spin shrink-0" />
+                <span>{tModal('resettingMatch')}</span>
+              </>
+            ) : (
+              <>
+                <RotateCcw className="size-4 shrink-0" />
+                <span>{tModal('resetMatch')}</span>
+              </>
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    {/* Dedicated Standalone Substitute Player Dialog */}
+    <SubstitutePlayerDialog
+      open={Boolean(substitutingPlayer)}
+      onOpenChange={(open) => !open && setSubstitutingPlayer(null)}
+      player={substitutingPlayer}
+      onSubstitute={async (oldPlayerId, newNickname) => {
+        const res = await substitutePlayerAction(tournamentId, oldPlayerId, newNickname);
+        if (res.error) {
+          return false;
+        }
+        setSubstitutingPlayer(null);
+        onClose();
+        return true;
+      }}
+    />
+    </>
   );
 }

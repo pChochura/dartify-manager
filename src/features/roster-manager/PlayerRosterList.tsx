@@ -14,6 +14,7 @@ import {
   User,
   UserX,
   ExternalLink,
+  ArrowLeftRight,
 } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ interface Props {
   players: RosterPlayer[];
   filteredPlayers: RosterPlayer[];
   isOpen: boolean;
+  tournamentStatus?: string;
   removingId: string | null;
   updatingCheckInId?: string | null;
   updatingFeeId?: string | null;
@@ -42,6 +44,7 @@ interface Props {
   onToggleFee?: (playerId: string) => void;
   onMarkAbsent?: (playerId: string) => void;
   onSelectPlayer?: (player: RosterPlayer) => void;
+  onSubstitutePlayer?: (player: RosterPlayer) => void;
 }
 
 export function PlayerRosterList({
@@ -49,6 +52,7 @@ export function PlayerRosterList({
   players: localPlayers,
   filteredPlayers,
   isOpen,
+  tournamentStatus,
   removingId,
   updatingCheckInId,
   updatingFeeId,
@@ -57,6 +61,7 @@ export function PlayerRosterList({
   onToggleFee,
   onMarkAbsent,
   onSelectPlayer,
+  onSubstitutePlayer,
 }: Props) {
   const tCommon = useTranslations('Common');
 
@@ -285,6 +290,13 @@ export function PlayerRosterList({
                       <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
                     </Link>
                   </DropdownMenuItem>
+
+                  {tournamentStatus === 'in_progress' && onSubstitutePlayer && (
+                    <DropdownMenuItem onClick={() => onSubstitutePlayer(player)}>
+                      <ArrowLeftRight className="size-4 mr-2 text-primary" />
+                      <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
+                    </DropdownMenuItem>
+                  )}
 
                   {isOpen && onMarkAbsent && !isAbsent && (
                     <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>

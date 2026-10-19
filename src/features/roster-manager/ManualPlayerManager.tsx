@@ -25,6 +25,7 @@ import { BulkAddDialog } from './BulkAddDialog';
 import { PlayerDetailsDialog } from './PlayerDetailsDialog';
 import { PlayerRosterList } from './PlayerRosterList';
 import { SingleAddForm } from './SingleAddForm';
+import { SubstitutePlayerDialog } from './SubstitutePlayerDialog';
 import type { RosterPlayer, Translator } from './model';
 import { useRosterManager } from './useRosterManager';
 
@@ -50,6 +51,7 @@ export function ManualPlayerManager({
   const t = useTranslations('Tournament') as unknown as Translator;
   const roster = useRosterManager({ tournamentId, players, archivedPlayers, maxPlayers, isOpen, t });
   const [showArchived, setShowArchived] = useState(false);
+  const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
 
   const hasUnconfirmed = roster.rosterStats.registered > 0;
   const showSearch = roster.players.length > 5 || roster.searchQuery.length > 0;
@@ -175,6 +177,7 @@ export function ManualPlayerManager({
           players={roster.players}
           filteredPlayers={roster.filteredPlayers}
           isOpen={isOpen}
+          tournamentStatus={tournamentStatus}
           removingId={roster.removingId}
           updatingCheckInId={roster.updatingCheckInId}
           updatingFeeId={roster.updatingFeeId}
@@ -183,6 +186,7 @@ export function ManualPlayerManager({
           onToggleFee={roster.toggleFee}
           onMarkAbsent={roster.markAbsent}
           onSelectPlayer={roster.setEditingPlayer}
+          onSubstitutePlayer={(p) => setSubstitutingPlayer(p)}
         />
       </div>
 
@@ -275,10 +279,21 @@ export function ManualPlayerManager({
         tournamentStatus={tournamentStatus}
         onRestore={roster.restorePlayer}
         isRestoring={Boolean(roster.restoringPlayerId)}
+        onOpenSubstitute={(p) => setSubstitutingPlayer(p)}
         onSubstitute={roster.substitutePlayer}
         isSubstituting={roster.isSubstituting}
         substituteError={roster.substituteError}
         onSave={roster.updatePlayerDetails}
+      />
+
+      {/* Standalone Dedicated Substitute Player Dialog */}
+      <SubstitutePlayerDialog
+        open={Boolean(substitutingPlayer)}
+        onOpenChange={(open) => !open && setSubstitutingPlayer(null)}
+        player={substitutingPlayer}
+        onSubstitute={roster.substitutePlayer}
+        isSubstituting={roster.isSubstituting}
+        error={roster.substituteError}
       />
 
       {/* Floating Undo Removal Toast */}
