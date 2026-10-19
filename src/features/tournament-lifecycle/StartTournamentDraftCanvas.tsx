@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import type { PlayerRow } from '@/types/rows';
 import { 
@@ -56,6 +56,7 @@ export function StartTournamentDraftCanvas({
   onGroupsChange,
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
+  const draggedPlayerIdRef = useRef<string | null>(null);
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
   const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null);
@@ -69,29 +70,38 @@ export function StartTournamentDraftCanvas({
 
   // Drag and drop event handlers
   const handleDragStart = (e: React.DragEvent, playerId: string) => {
+    draggedPlayerIdRef.current = playerId;
     e.dataTransfer.setData('text/plain', playerId);
     e.dataTransfer.effectAllowed = 'move';
     setDraggedPlayerId(playerId);
   };
 
+  const handleDragEnd = () => {
+    draggedPlayerIdRef.current = null;
+    setDraggedPlayerId(null);
+    setDragOverPlayerId(null);
+    setDragOverGroupId(null);
+  };
+
   const handleDragOver = (e: React.DragEvent, targetPlayerId: string) => {
     e.preventDefault();
+    e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
     if (dragOverPlayerId !== targetPlayerId) {
       setDragOverPlayerId(targetPlayerId);
     }
   };
 
-  const handleDragLeave = () => {
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.stopPropagation();
     setDragOverPlayerId(null);
   };
 
   const handleDrop = (e: React.DragEvent, targetPlayerId: string) => {
     e.preventDefault();
-    setDragOverPlayerId(null);
-    setDragOverGroupId(null);
-    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerId;
-    setDraggedPlayerId(null);
+    e.stopPropagation();
+    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerIdRef.current || draggedPlayerId;
+    handleDragEnd();
 
     if (!sourcePlayerId || sourcePlayerId === targetPlayerId) return;
 
@@ -129,10 +139,9 @@ export function StartTournamentDraftCanvas({
 
   const handleDropIntoGroup = (e: React.DragEvent, targetGroupIndex: number) => {
     e.preventDefault();
-    setDragOverGroupId(null);
-    setDragOverPlayerId(null);
-    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerId;
-    setDraggedPlayerId(null);
+    e.stopPropagation();
+    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerIdRef.current || draggedPlayerId;
+    handleDragEnd();
 
     if (sourcePlayerId) {
       handleMovePlayer(sourcePlayerId, targetGroupIndex);
@@ -170,6 +179,10 @@ export function StartTournamentDraftCanvas({
   };
 
   const handleMovePlayer = (playerId: string, targetGroupIndex: number) => {
+    const currentGroup = currentGroups.find((g) => g.players.some((p) => p.id === playerId));
+    if (currentGroup && currentGroup.groupIndex === targetGroupIndex) {
+      return;
+    }
     const updated = movePlayerToGroup(currentGroups, playerId, targetGroupIndex);
     handleUpdateGroups(updated);
   };
@@ -293,8 +306,8 @@ export function StartTournamentDraftCanvas({
       </div>
 
       {/* 2. Draft Canvas Header */}
-      <div className="flex items-center justify-between pt-1 border-t border-border/40">
-        <div className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between pt-4 pb-1 border-t border-border/40 mt-1">
+        <div className="flex flex-col gap-1">
           <span className="text-xs font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
             {isGroupStage ? (
               <>
@@ -321,34 +334,35 @@ export function StartTournamentDraftCanvas({
           {/* Direct to Round 2 (BYEs) Section */}
           {byes.length > 0 && (
             <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-3.5 sm:p-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <Sparkles className="size-4 text-amber-400 shrink-0" />
                   <span className="text-xs font-bold text-amber-300">
                     {t('startDialog.directByeTitle')}
                   </span>
-                  <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 bg-amber-500/10">
-                    {byes.length} {t('playersRegistered').toLowerCase()}
+                  <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0.2 border-amber-500/40 text-amber-300 bg-amber-500/10 shrink-0">
+                    {byes.length}
                   </Badge>
                 </div>
-                <span className="text-[10px] text-muted-foreground hidden sm:inline">
+                <p className="text-[11px] text-muted-foreground leading-normal">
                   {t('startDialog.directByeSubtitle')}
-                </span>
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {byes.map(({ player, seedNumber }) => (
                   <div
                     key={player.id}
                     draggable
                     onDragStart={(e) => handleDragStart(e, player.id)}
+                    onDragEnd={handleDragEnd}
                     onDragOver={(e) => handleDragOver(e, player.id)}
                     onDragLeave={handleDragLeave}
                     onDrop={(e) => handleDrop(e, player.id)}
                     className={cn(
-                      "flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                      "flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs transition-colors cursor-grab active:cursor-grabbing",
                       dragOverPlayerId === player.id
-                        ? "border-primary bg-primary/20 scale-[0.99]"
+                        ? "border-primary bg-primary/20"
                         : "border-amber-500/40 bg-card/85 text-foreground hover:border-amber-500/60 shadow-2xs"
                     )}
                   >
@@ -404,19 +418,19 @@ export function StartTournamentDraftCanvas({
 
           {/* Round 1 Physical Matches Section */}
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <Trophy className="size-4 text-primary shrink-0" />
                 <span className="text-xs font-bold text-foreground">
                   {t('startDialog.round1MatchesTitle')}
                 </span>
-                <Badge variant="outline" className="text-[10px] font-mono border-border/60 text-muted-foreground">
-                  {round1Matches.length} {round1Matches.length === 1 ? 'mecz' : 'mecze'}
+                <Badge variant="outline" className="text-[10px] font-mono px-1.5 py-0.2 border-border/60 text-muted-foreground shrink-0">
+                  {round1Matches.length}
                 </Badge>
               </div>
-              <span className="text-[10px] text-muted-foreground hidden sm:inline">
+              <p className="text-[11px] text-muted-foreground leading-normal">
                 {t('startDialog.round1MatchesSubtitle')}
-              </span>
+              </p>
             </div>
 
             {round1Matches.length === 0 ? (
@@ -438,13 +452,14 @@ export function StartTournamentDraftCanvas({
                     <div
                       draggable
                       onDragStart={(e) => handleDragStart(e, m.slot1.player.id)}
+                      onDragEnd={handleDragEnd}
                       onDragOver={(e) => handleDragOver(e, m.slot1.player.id)}
                       onDragLeave={handleDragLeave}
                       onDrop={(e) => handleDrop(e, m.slot1.player.id)}
                       className={cn(
-                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-colors cursor-grab active:cursor-grabbing",
                         dragOverPlayerId === m.slot1.player.id
-                          ? "border-primary bg-primary/20 scale-[0.99]"
+                          ? "border-primary bg-primary/20"
                           : "border-border/50 bg-card/70 text-foreground hover:border-border"
                       )}
                     >
@@ -498,13 +513,14 @@ export function StartTournamentDraftCanvas({
                     <div
                       draggable
                       onDragStart={(e) => handleDragStart(e, m.slot2.player.id)}
+                      onDragEnd={handleDragEnd}
                       onDragOver={(e) => handleDragOver(e, m.slot2.player.id)}
                       onDragLeave={handleDragLeave}
                       onDrop={(e) => handleDrop(e, m.slot2.player.id)}
                       className={cn(
-                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                        "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-colors cursor-grab active:cursor-grabbing",
                         dragOverPlayerId === m.slot2.player.id
-                          ? "border-primary bg-primary/20 scale-[0.99]"
+                          ? "border-primary bg-primary/20"
                           : "border-border/50 bg-card/70 text-foreground hover:border-border"
                       )}
                     >
@@ -576,13 +592,14 @@ export function StartTournamentDraftCanvas({
                     key={player.id}
                     draggable
                     onDragStart={(e) => handleDragStart(e, player.id)}
+                    onDragEnd={handleDragEnd}
                     onDragOver={(e) => handleDragOver(e, player.id)}
                     onDragLeave={handleDragLeave}
                     onDrop={(e) => handleDrop(e, player.id)}
                     className={cn(
-                      "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-all cursor-grab active:cursor-grabbing",
+                      "flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-colors cursor-grab active:cursor-grabbing",
                       dragOverPlayerId === player.id
-                        ? "border-primary bg-primary/20 scale-[0.99]"
+                        ? "border-primary bg-primary/20"
                         : "border-border/50 bg-card/70 text-foreground hover:border-border"
                     )}
                   >
@@ -653,23 +670,34 @@ export function StartTournamentDraftCanvas({
                   </div>
                 ))}
 
-                {/* Striped Outlined Drop Zone to Move Player to this Group */}
-                {draggedPlayerId && (
+                {/* Drop Zone to Move Player to this Group */}
+                {currentGroups.length > 1 && (
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
-                      setDragOverGroupId(group.groupIndex);
+                      e.stopPropagation();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverGroupId !== group.groupIndex) {
+                        setDragOverGroupId(group.groupIndex);
+                      }
                     }}
-                    onDragLeave={() => setDragOverGroupId(null)}
+                    onDragLeave={(e) => {
+                      e.stopPropagation();
+                      if (dragOverGroupId === group.groupIndex) {
+                        setDragOverGroupId(null);
+                      }
+                    }}
                     onDrop={(e) => handleDropIntoGroup(e, group.groupIndex)}
                     className={cn(
-                      "border-2 border-dashed rounded-xl p-2.5 flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer animate-in fade-in duration-150",
+                      "h-8 rounded-xl border border-dashed flex items-center justify-center gap-1.5 text-xs font-medium transition-colors select-none",
                       dragOverGroupId === group.groupIndex
-                        ? "border-primary bg-primary/20 text-primary scale-[0.99]"
-                        : "border-border/70 bg-muted/15 text-muted-foreground hover:border-primary/60 hover:text-foreground hover:bg-muted/30"
+                        ? "border-primary bg-primary/20 text-primary font-semibold"
+                        : draggedPlayerId
+                        ? "border-primary/40 bg-primary/5 text-primary/80"
+                        : "border-border/40 bg-muted/10 text-muted-foreground/60 hover:border-border/70 hover:text-muted-foreground hover:bg-muted/20"
                     )}
                   >
-                    <ArrowLeftRight className="size-3.5 shrink-0" />
+                    <ArrowLeftRight className="size-3 shrink-0" />
                     <span>{t('startDialog.moveToGroup', { letter: group.groupLetter })}</span>
                   </div>
                 )}
