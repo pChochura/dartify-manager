@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useTransition } from 'react';
-import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Sliders, Eye, Users } from '@/components/icons';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
@@ -34,29 +34,71 @@ export function TournamentPerspectiveView({
 }: TournamentPerspectiveViewProps) {
   const t = useTranslations('Tournament');
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
 
   const viewParam = searchParams.get('view') as PerspectiveMode | null;
   const initialMode: PerspectiveMode = viewParam === 'viewer' || viewParam === 'roster' ? viewParam : 'organizer';
 
   const [mode, setMode] = useState<PerspectiveMode>(initialMode);
-  const [isPending, startTransition] = useTransition();
+  const [visitedModes, setVisitedModes] = useState<Set<PerspectiveMode>>(() => new Set([initialMode]));
 
   const handleSelectMode = (newMode: PerspectiveMode) => {
     if (newMode === mode) return;
-    startTransition(() => {
-      setMode(newMode);
-      const params = new URLSearchParams(searchParams.toString());
-      if (newMode === 'organizer') {
-        params.delete('view');
-      } else {
-        params.set('view', newMode);
-      }
-      const query = params.toString();
-      router.replace(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+    setMode(newMode);
+    setVisitedModes((prev) => {
+      if (prev.has(newMode)) return prev;
+      const next = new Set(prev);
+      next.add(newMode);
+      return next;
     });
+
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (newMode === 'organizer') {
+        url.searchParams.delete('view');
+      } else {
+        url.searchParams.set('view', newMode);
+      }
+      window.history.replaceState(null, '', url.toString());
+    }
   };
+
+  // Sync state if user navigates back/forward with browser history
+  useEffect(() => {
+    const handlePopState = () => {
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get('view') as PerspectiveMode | null;
+      const targetMode: PerspectiveMode = view === 'viewer' || view === 'roster' ? view : 'organizer';
+      setMode(targetMode);
+      setVisitedModes((prev) => {
+        if (prev.has(targetMode)) return prev;
+        const next = new Set(prev);
+        next.add(targetMode);
+        return next;
+      });
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Sync state if external searchParams change
+  useEffect(() => {
+    const viewParam = searchParams.get('view') as PerspectiveMode | null;
+    const targetMode: PerspectiveMode = viewParam === 'viewer' || viewParam === 'roster' ? viewParam : 'organizer';
+    setMode((currentMode) => {
+      if (currentMode !== targetMode) {
+        setVisitedModes((prev) => {
+          if (prev.has(targetMode)) return prev;
+          const next = new Set(prev);
+          next.add(targetMode);
+          return next;
+        });
+        return targetMode;
+      }
+      return currentMode;
+    });
+  }, [searchParams]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -132,21 +174,12 @@ export function TournamentPerspectiveView({
 
       {/* Perspective Views */}
       <div className="relative">
-        {isPending && (
-          <div className="absolute -top-4 left-0 right-0 h-0.5 bg-primary/20 overflow-hidden z-10">
-            <div className="h-full bg-primary animate-pulse w-full" />
-          </div>
-        )}
-
-        <div
-          key={mode}
-          className={cn(
-            "flex flex-col gap-10 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-200 transition-opacity",
-            isPending && "opacity-70"
-          )}
-        >
-          {mode === 'organizer' && (
-            <section aria-label={t('perspectiveOrganizer')}>
+        <div className="flex flex-col gap-10">
+          {visitedModes.has('organizer') && (
+            <section
+              aria-label={t('perspectiveOrganizer')}
+              className={cn(mode !== 'organizer' && 'hidden')}
+            >
               <BoardMonitor
                 tournamentId={tournament.id}
                 tournamentName={tournament.name}
@@ -164,8 +197,11 @@ export function TournamentPerspectiveView({
             </section>
           )}
 
-          {mode === 'viewer' && (
-            <section aria-label={t('perspectiveViewer')}>
+          {visitedModes.has('viewer') && (
+            <section
+              aria-label={t('perspectiveViewer')}
+              className={cn(mode !== 'viewer' && 'hidden')}
+            >
               <TournamentBracket
                 tournamentId={tournament.id}
                 tournamentStatus={tournament.status}
@@ -175,12 +211,16 @@ export function TournamentPerspectiveView({
                 phases={configuredPhases}
                 players={players}
                 boards={initialBoards}
+                isVisible={mode === 'viewer'}
               />
             </section>
           )}
 
-          {mode === 'roster' && (
-            <section aria-label={t('roster.tabTitle')}>
+          {visitedModes.has('roster') && (
+            <section
+              aria-label={t('roster.tabTitle')}
+              className={cn(mode !== 'roster' && 'hidden')}
+            >
               <ManualPlayerManager
                 tournamentId={tournament.id}
                 players={players}

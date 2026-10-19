@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import {
@@ -57,7 +57,7 @@ export function useMatchScorer({
 
   // Input state
   const [inputScore, setInputScore] = useState<string>('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSubmitting = false;
   const [isUndoing, setIsUndoing] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
@@ -173,38 +173,65 @@ export function useMatchScorer({
     };
   }, []);
 
-  // Flush offline queue when connection is restored
-  const syncOfflineQueue = useCallback(async () => {
-    if (isSyncingQueue) return;
-    const currentQueue = loadOfflineQueue(match.id);
-    if (currentQueue.length === 0) return;
+  const isSyncingRef = useRef(false);
 
+  // Flush queue in background sequentially
+  const syncOfflineQueue = useCallback(async () => {
+    if (isSyncingRef.current) return;
+    isSyncingRef.current = true;
     setIsSyncingQueue(true);
+
     try {
-      for (const item of currentQueue) {
-        const res = await recordThrowAction(item.matchId, item.playerId, item.score, item.isDoubleCheckout);
-        if (res.error) {
-          setErrorMessage(res.error);
+      while (true) {
+        const currentQueue = loadOfflineQueue(match.id);
+        if (currentQueue.length === 0) break;
+        const item = currentQueue[0];
+
+        try {
+          const isManualBust = item.isManualBust ?? (item.score === 0 && item.isDoubleCheckout);
+          const res = await recordThrowAction(item.matchId, item.playerId, item.score, isManualBust);
+
+          if (res.error) {
+            setErrorMessage(res.error);
+            break;
+          }
+
+          // Dequeue the synced throw
+          const remaining = dequeueOfflineThrow(match.id, item.id);
+          setOfflineQueue(remaining);
+
+          // Reconcile throw id with authoritative database record
+          if (res.newThrow) {
+            setThrows((prev) => [
+              res.newThrow!,
+              ...prev.filter((th) => th.id !== item.id && th.id !== res.newThrow!.id),
+            ]);
+          }
+
+          // Only reconcile match state when the queue is completely empty
+          // (otherwise, subsequent optimistic throws in the queue are ahead of the server)
+          if (remaining.length === 0 && res.updatedMatch) {
+            setMatch(res.updatedMatch);
+          }
+
+          setIsOffline(false);
+        } catch {
+          // Network failure during request: retain items in queue and pause
+          setIsOffline(true);
           break;
         }
-        const updated = dequeueOfflineThrow(match.id, item.id);
-        setOfflineQueue(updated);
-        if (res.updatedMatch) {
-          setMatch(res.updatedMatch);
-        }
       }
-    } catch {
-      // Retain items in queue for next sync
     } finally {
+      isSyncingRef.current = false;
       setIsSyncingQueue(false);
     }
-  }, [isSyncingQueue, match.id]);
+  }, [match.id]);
 
   useEffect(() => {
-    if (!isOffline && offlineQueue.length > 0 && !isSyncingQueue) {
+    if (offlineQueue.length > 0 && !isSyncingQueue) {
       syncOfflineQueue();
     }
-  }, [isOffline, offlineQueue.length, isSyncingQueue, syncOfflineQueue]);
+  }, [offlineQueue.length, isSyncingQueue, syncOfflineQueue]);
 
   // Haptic feedback helper
   const triggerHaptic = (duration = 10) => {
@@ -281,22 +308,18 @@ export function useMatchScorer({
 
   // Submit Score Handler
   const handleSubmitScore = async () => {
-    if (inputScore === '' || enteredNum === null || isSubmitting) return;
+    if (inputScore === '' || enteredNum === null) return;
 
     if (enteredNum < 0 || enteredNum > 180) {
       setErrorMessage('Score must be between 0 and 180.');
       return;
     }
 
-    setIsSubmitting(true);
     setErrorMessage(null);
     triggerHaptic(15);
 
     const targetPlayerId = activePlayerId!;
     const scoreVal = enteredNum;
-    const previousMatch = match;
-    const previousThrows = throws;
-    const previousInputScore = inputScore;
 
     // Immediately clear input for instant tactile response
     setInputScore('');
@@ -397,96 +420,27 @@ export function useMatchScorer({
     setMatch(optimisticMatch);
     setThrows((prev) => [optimisticThrow, ...prev]);
 
-    if (isOffline) {
-      const offlineItem: OfflineThrow = {
-        id: tempThrowId,
-        matchId: match.id,
-        playerId: targetPlayerId,
-        score: scoreVal,
-        isDoubleCheckout: false,
-        timestamp: Date.now(),
-      };
-      const updatedQueue = enqueueOfflineThrow(offlineItem);
-      setOfflineQueue(updatedQueue);
-      setIsSubmitting(false);
-      return;
-    }
-
-    try {
-      const res = await recordThrowAction(match.id, targetPlayerId, scoreVal, false);
-
-      if (res.error) {
-        // Revert immediately on domain rejection!
-        setMatch(previousMatch);
-        setThrows(previousThrows);
-        setInputScore(previousInputScore);
-        setBustAlert(null);
-        setLegWonData(null);
-        setMatchWonData(null);
-        setErrorMessage(res.error);
-        triggerHaptic(50);
-      } else {
-        // Authoritative server state reconciliation
-        if (res.updatedMatch) {
-          setMatch(res.updatedMatch);
-        }
-        if (res.newThrow) {
-          setThrows((prev) => [
-            res.newThrow!,
-            ...prev.filter((th) => th.id !== tempThrowId && th.id !== res.newThrow!.id),
-          ]);
-        }
-        if (res.bust) {
-          setBustAlert({
-            restoredScore: res.restoredScore ?? activeScore,
-            playerNickname: activePlayer?.nickname || 'Player',
-          });
-          setTimeout(() => setBustAlert(null), 2500);
-        } else if (res.matchWon) {
-          setMatchWonData({
-            winnerName: activePlayer?.nickname || 'Champion',
-            winnerId: targetPlayerId,
-            p1Legs: res.player1LegsWon ?? optimisticMatch.player1_legs_won,
-            p2Legs: res.player2LegsWon ?? optimisticMatch.player2_legs_won,
-          });
-        } else if (res.legWon) {
-          setLegWonData({
-            winnerName: activePlayer?.nickname || 'Player',
-            legNumber: previousMatch.current_leg,
-            checkoutScore: scoreVal,
-          });
-        }
-      }
-    } catch {
-      // Network drop during request: buffer throw locally instead of reverting score!
-      const offlineItem: OfflineThrow = {
-        id: tempThrowId,
-        matchId: match.id,
-        playerId: targetPlayerId,
-        score: scoreVal,
-        isDoubleCheckout: false,
-        timestamp: Date.now(),
-      };
-      const updatedQueue = enqueueOfflineThrow(offlineItem);
-      setOfflineQueue(updatedQueue);
-      setIsOffline(true);
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Enqueue throw right away into persistent queue for background sync
+    const queueItem: OfflineThrow = {
+      id: tempThrowId,
+      matchId: match.id,
+      playerId: targetPlayerId,
+      score: scoreVal,
+      isDoubleCheckout: false,
+      isManualBust: false,
+      timestamp: Date.now(),
+    };
+    const updatedQueue = enqueueOfflineThrow(queueItem);
+    setOfflineQueue(updatedQueue);
   };
 
   // Manual Bust Handler
   const handleManualBust = async () => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
     setErrorMessage(null);
     triggerHaptic(30);
 
     const targetPlayerId = activePlayerId!;
     const opponentId = isP1Active ? match.player2_id : match.player1_id;
-    const previousMatch = match;
-    const previousThrows = throws;
-    const previousInputScore = inputScore;
     setInputScore('');
 
     const currentLegThrows = throws.filter((th) => th.leg_number === match.current_leg);
@@ -520,57 +474,18 @@ export function useMatchScorer({
     });
     setTimeout(() => setBustAlert(null), 2500);
 
-    if (isOffline) {
-      const offlineItem: OfflineThrow = {
-        id: tempThrowId,
-        matchId: match.id,
-        playerId: targetPlayerId,
-        score: 0,
-        isDoubleCheckout: false,
-        timestamp: Date.now(),
-      };
-      const updatedQueue = enqueueOfflineThrow(offlineItem);
-      setOfflineQueue(updatedQueue);
-      setIsSubmitting(false);
-      return;
-    }
-
-    try {
-      const res = await recordThrowAction(match.id, targetPlayerId, 0, true);
-      if (res.error) {
-        setMatch(previousMatch);
-        setThrows(previousThrows);
-        setInputScore(previousInputScore);
-        setBustAlert(null);
-        setErrorMessage(res.error);
-        triggerHaptic(50);
-      } else {
-        if (res.updatedMatch) {
-          setMatch(res.updatedMatch);
-        }
-        if (res.newThrow) {
-          setThrows((prev) => [
-            res.newThrow!,
-            ...prev.filter((th) => th.id !== tempThrowId && th.id !== res.newThrow!.id),
-          ]);
-        }
-      }
-    } catch {
-      // Network drop during bust request: buffer locally
-      const offlineItem: OfflineThrow = {
-        id: tempThrowId,
-        matchId: match.id,
-        playerId: targetPlayerId,
-        score: 0,
-        isDoubleCheckout: false,
-        timestamp: Date.now(),
-      };
-      const updatedQueue = enqueueOfflineThrow(offlineItem);
-      setOfflineQueue(updatedQueue);
-      setIsOffline(true);
-    } finally {
-      setIsSubmitting(false);
-    }
+    // Enqueue bust right away into persistent queue for background sync
+    const queueItem: OfflineThrow = {
+      id: tempThrowId,
+      matchId: match.id,
+      playerId: targetPlayerId,
+      score: 0,
+      isDoubleCheckout: false,
+      isManualBust: true,
+      timestamp: Date.now(),
+    };
+    const updatedQueue = enqueueOfflineThrow(queueItem);
+    setOfflineQueue(updatedQueue);
   };
 
   // Undo Handler

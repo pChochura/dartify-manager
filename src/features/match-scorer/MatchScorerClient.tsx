@@ -732,7 +732,6 @@ export function MatchScorerClient({
                 <button
                   key={digit}
                   type="button"
-                  disabled={isSubmitting}
                   onClick={() => handleDigitPress(digit)}
                   className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-xl sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
                 >
@@ -743,7 +742,6 @@ export function MatchScorerClient({
               {/* Bottom row: Manual Bust, 0, Backspace */}
               <button
                 type="button"
-                disabled={isSubmitting}
                 onClick={handleManualBust}
                 title={`${t('manualBust')} (B)`}
                 className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-destructive/10 hover:bg-destructive/20 border border-destructive/20 font-bold text-xs sm:text-sm uppercase text-destructive flex items-center justify-center enabled:active:scale-[0.96] transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-destructive/40"
@@ -753,7 +751,6 @@ export function MatchScorerClient({
 
               <button
                 type="button"
-                disabled={isSubmitting}
                 onClick={() => handleDigitPress('0')}
                 className="h-full min-h-[48px] sm:min-h-[58px] md:min-h-[66px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-xl sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
               >
@@ -762,7 +759,7 @@ export function MatchScorerClient({
 
               <button
                 type="button"
-                disabled={isSubmitting || inputScore === ''}
+                disabled={inputScore === ''}
                 onClick={handleBackspace}
                 aria-label={t('backspace')}
                 title={`${t('backspace')} (Backspace)`}
@@ -777,7 +774,7 @@ export function MatchScorerClient({
               <Button
                 type="button"
                 variant="outline"
-                disabled={isUndoing || throws.length === 0 || isSubmitting}
+                disabled={isUndoing || throws.length === 0}
                 onClick={handleUndo}
                 aria-label={t('undo')}
                 title={`${t('undo')} (U / Ctrl+Z)`}
@@ -798,22 +795,13 @@ export function MatchScorerClient({
 
               <Button
                 type="button"
-                disabled={isSubmitting || inputScore === ''}
+                disabled={inputScore === ''}
                 onClick={handleSubmitScore}
                 title={`${t('submitScore')} (Enter)`}
-                className="flex-1 h-12 sm:h-14 md:h-15 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-sm sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2.5 enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-sm"
+                className="flex-1 h-12 sm:h-14 md:h-15 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-sm sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2.5 enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-sm disabled:opacity-40"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="size-5 animate-spin" />
-                    <span>{t('submitting')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="size-5" />
-                    <span>{t('submitScore')}</span>
-                  </>
-                )}
+                <Check className="size-5" />
+                <span>{t('submitScore')}</span>
               </Button>
             </div>
           </section>

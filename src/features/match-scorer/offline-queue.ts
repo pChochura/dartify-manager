@@ -4,6 +4,7 @@ export interface OfflineThrow {
   playerId: string;
   score: number;
   isDoubleCheckout: boolean;
+  isManualBust?: boolean;
   timestamp: number;
 }
 
