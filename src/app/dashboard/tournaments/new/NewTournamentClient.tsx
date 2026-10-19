@@ -27,6 +27,9 @@ import {
   ChevronDown,
   ChevronUp,
   Sliders,
+  Target,
+  Users,
+  Layers,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -66,7 +69,7 @@ export function NewTournamentClient({
   const [password, setPassword] = useState(() => generateTournamentPassword());
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
-  const [enableLuckyLoser, setEnableLuckyLoser] = useState(true);
+  const [enableLuckyLoser, setEnableLuckyLoser] = useState(false);
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
   const [phases, setPhases] = useState(() =>
@@ -201,8 +204,15 @@ export function NewTournamentClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: Form */}
           <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
-            {/* Section 1: Tournament Name & Primary Settings Card */}
+            {/* Card 1: Tournament Identity & Format */}
             <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-6">
+              <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+                <Target className="size-4 text-primary shrink-0" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('identitySectionTitle')}
+                </h2>
+              </div>
+
               <div className="flex flex-col gap-2">
                 <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('nameLabel')} <span className="text-destructive">*</span>
@@ -218,42 +228,53 @@ export function NewTournamentClient({
                 />
               </div>
 
-              {/* Core Configuration */}
-              <div className="flex flex-col gap-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                    {t('primarySettingsTitle')}
-                  </h2>
-                </div>
-
-                <TournamentConfigurationFields
-                  mode="core"
-                  gameMode={gameMode}
-                  setGameMode={setGameMode}
-                  bracketType={bracketType}
-                  setBracketType={updateBracketType}
-                  boardsCount={boardsCount}
-                  setBoardsCount={setBoardsCount}
-                  venueBoardsCount={venueBoardsCount}
-                  allocatedBoards={allocatedBoards}
-                  selectedBoardNumbers={selectedBoardNumbers}
-                  setSelectedBoardNumbers={setSelectedBoardNumbers}
-                  maxPlayers={maxPlayers}
-                  setMaxPlayers={updateMaxPlayers}
-                  legsToWin={legsToWin}
-                  setLegsToWin={setLegsToWin}
-                  isPrivate={isPrivate}
-                  setIsPrivate={setIsPrivate}
-                  password={password}
-                  setPassword={setPassword}
-                  idPrefix="new-tournament"
-                  t={t}
-                />
-              </div>
+              {/* Format Configuration */}
+              <TournamentConfigurationFields
+                mode="format"
+                gameMode={gameMode}
+                setGameMode={setGameMode}
+                bracketType={bracketType}
+                setBracketType={updateBracketType}
+                legsToWin={legsToWin}
+                setLegsToWin={setLegsToWin}
+                idPrefix="new-tournament-format"
+                t={t}
+              />
             </div>
 
-            {/* Section: Tournament Divisions & Lucky Loser */}
+            {/* Card 2: Capacity (Boards & Players) */}
             <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+              <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+                <Users className="size-4 text-primary shrink-0" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('capacitySectionTitle')}
+                </h2>
+              </div>
+
+              <TournamentConfigurationFields
+                mode="capacity"
+                boardsCount={boardsCount}
+                setBoardsCount={setBoardsCount}
+                venueBoardsCount={venueBoardsCount}
+                allocatedBoards={allocatedBoards}
+                selectedBoardNumbers={selectedBoardNumbers}
+                setSelectedBoardNumbers={setSelectedBoardNumbers}
+                maxPlayers={maxPlayers}
+                setMaxPlayers={updateMaxPlayers}
+                idPrefix="new-tournament-capacity"
+                t={t}
+              />
+            </div>
+
+            {/* Card 3: Tournament Divisions & Lucky Loser */}
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+              <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+                <Layers className="size-4 text-primary shrink-0" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('divisionsSectionTitle')}
+                </h2>
+              </div>
+
               <TournamentDivisionsSection
                 totalVenueBoards={totalBoards}
                 enableLuckyLoser={enableLuckyLoser}
@@ -302,16 +323,7 @@ export function NewTournamentClient({
                 <div className="flex flex-col gap-6 pt-4 border-t border-border/40">
                   <TournamentConfigurationFields
                     mode="advanced"
-                    gameMode={gameMode}
-                    setGameMode={setGameMode}
                     bracketType={bracketType}
-                    setBracketType={updateBracketType}
-                    boardsCount={boardsCount}
-                    setBoardsCount={setBoardsCount}
-                    maxPlayers={maxPlayers}
-                    setMaxPlayers={updateMaxPlayers}
-                    legsToWin={legsToWin}
-                    setLegsToWin={setLegsToWin}
                     isPrivate={isPrivate}
                     setIsPrivate={setIsPrivate}
                     password={password}

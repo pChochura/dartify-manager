@@ -238,6 +238,15 @@
       "luckyLoserDesc": "Automatically move first-round eliminated players into a secondary consolation bracket",
       "luckyLoserSwitch": "Enable Lucky Loser secondary bracket",
       "luckyLoserHelp": "Players eliminated in their opening match are automatically enrolled in this bracket.",
+      "luckyLoserTurnOff": "Disabled",
+      "luckyLoserOffDesc": "Only one main bracket. Losing a match eliminates the player from the tournament.",
+      "luckyLoserTurnOn": "Enabled (Recommended)",
+      "luckyLoserOnDesc": "Players eliminated in the opening round continue playing in a secondary bracket.",
+      "luckyLoserEnabled": "Enabled",
+      "luckyLoserDisabled": "Disabled",
+      "extraCategoriesTitle": "Additional Categories (Optional)",
+      "extraCategoriesSubtitle": "Run separate parallel brackets on venue boards",
+      "noExtraCategoriesDesc": "Tournament runs as a single Open bracket.",
       "boardAllocationTitle": "Board Allocation",
       "allBoardsShared": "All Venue Boards (Shared Pool)",
       "specificBoards": "Specific Boards",
@@ -305,6 +314,9 @@
     "perspectiveOrganizerDesc": "Dartboard monitor, tournament password, and live match queue",
     "perspectiveViewerDesc": "Interactive bracket tree, group crosstables, and qualification paths",
     "primarySettingsTitle": "Tournament Details",
+    "identitySectionTitle": "Tournament Identity & Format",
+    "capacitySectionTitle": "Venue Boards & Player Limit",
+    "divisionsSectionTitle": "Consolation Bracket & Categories",
     "presetsLabel": "Quick Presets",
     "advancedSettings": "Advanced Settings & Custom Rules",
     "advancedSettingsSubtitle": "Phases editor, idle player refereeing, visibility password, and registration fields",
@@ -619,11 +631,32 @@
       "cricket": "Cricket",
       "custom": "Custom starting score..."
     },
+    "modesShort": {
+      "501": "501",
+      "301": "301",
+      "701": "701",
+      "1001": "1001",
+      "cricket": "Cricket",
+      "custom": "Custom"
+    },
     "brackets": {
       "single_elimination": "Single Elimination",
       "double_elimination": "Double Elimination",
       "round_robin": "Round Robin (Groups)",
       "groups": "Groups Stage"
+    },
+    "bracketsShort": {
+      "single_elimination": "Single Elimination",
+      "double_elimination": "Double Elimination",
+      "groups": "Group Stage",
+      "round_robin": "Round Robin"
+    },
+    "legsPresets": {
+      "1": "1 leg",
+      "2": "First to 2 (Bo3)",
+      "3": "First to 3 (Bo5)",
+      "4": "First to 4 (Bo7)",
+      "5": "First to 5 (Bo9)"
     },
     "bracket": {
       "title": "Tournament Bracket",

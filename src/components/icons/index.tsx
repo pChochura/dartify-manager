@@ -301,6 +301,11 @@ export const Play = createIcon("Play", (
     <polygon points="6 4 20 12 6 20 6 4"/>
   </>
 ));
+export const Minus = createIcon("Minus", (
+  <>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </>
+));
 export const Plus = createIcon("Plus", (
   <>
     <line x1="12" y1="5" x2="12" y2="19"/>

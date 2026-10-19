@@ -238,6 +238,15 @@
       "luckyLoserDesc": "Automatycznie przenoś graczy wyeliminowanych w 1. rundzie do dodatkowej drabinki",
       "luckyLoserSwitch": "Włącz dodatkową drabinkę Lucky Loser",
       "luckyLoserHelp": "Gracze wyeliminowani w pierwszym meczu zostaną automatycznie dopisani do tej drabinki.",
+      "luckyLoserTurnOff": "Wyłączony",
+      "luckyLoserOffDesc": "Tylko jedna drabinka główna. Porażka w meczu oznacza zakończenie turnieju.",
+      "luckyLoserTurnOn": "Włączony (Dodatkowa drabinka)",
+      "luckyLoserOnDesc": "Zawodnicy wyeliminowani w 1. rundzie grają dalej w turnieju pocieszenia.",
+      "luckyLoserEnabled": "Włączony",
+      "luckyLoserDisabled": "Wyłączony",
+      "extraCategoriesTitle": "Dodatkowe kategorie (opcjonalnie)",
+      "extraCategoriesSubtitle": "Podziel turniej na osobne drabinki (np. Kobiety, Juniorzy) rozgrywane równolegle",
+      "noExtraCategoriesDesc": "Turniej prowadzony jest w jednej głównej drabince Open.",
       "boardAllocationTitle": "Przydział tarcz",
       "allBoardsShared": "Wszystkie tarcze lokalu (pula wspólna)",
       "specificBoards": "Wybrane tarcze",
@@ -305,6 +314,9 @@
     "perspectiveOrganizerDesc": "Monitor tarcz, hasło turnieju i kolejka meczów na żywo",
     "perspectiveViewerDesc": "Drabinka turniejowa, tabele grupowe i ścieżka awansu",
     "primarySettingsTitle": "Szczegóły turnieju",
+    "identitySectionTitle": "Tożsamość i format gry",
+    "capacitySectionTitle": "Tarcze i limit graczy",
+    "divisionsSectionTitle": "Turniej pocieszenia i kategorie",
     "presetsLabel": "Szybkie szablony",
     "advancedSettings": "Zaawansowane ustawienia i reguły",
     "advancedSettingsSubtitle": "Edytor faz, sędziowanie grupowe, hasło dostępu i pola rejestracji",
@@ -619,11 +631,32 @@
       "cricket": "Cricket",
       "custom": "Własny wynik punktowy..."
     },
+    "modesShort": {
+      "501": "501",
+      "301": "301",
+      "701": "701",
+      "1001": "1001",
+      "cricket": "Cricket",
+      "custom": "Własny"
+    },
     "brackets": {
       "single_elimination": "Pojedyncza eliminacja (Pucharowy)",
       "double_elimination": "Podwójna eliminacja",
       "round_robin": "Każdy z każdym (Grupowy)",
       "groups": "Faza grupowa"
+    },
+    "bracketsShort": {
+      "single_elimination": "Pojedyncza eliminacja",
+      "double_elimination": "Podwójna eliminacja",
+      "groups": "Faza grupowa",
+      "round_robin": "Każdy z każdym"
+    },
+    "legsPresets": {
+      "1": "1 leg",
+      "2": "Do 2 (Bo3)",
+      "3": "Do 3 (Bo5)",
+      "4": "Do 4 (Bo7)",
+      "5": "Do 5 (Bo9)"
     },
     "bracket": {
       "title": "Drabinka Turniejowa",

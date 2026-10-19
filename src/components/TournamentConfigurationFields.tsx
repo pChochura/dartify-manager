@@ -1,7 +1,20 @@
 'use client';
 
 import type { Dispatch, SetStateAction } from 'react';
-import { Flame, Globe, KeyRound, Layers, Lock, RotateCcw, Scale, Target, Users } from '@/components/icons';
+import { 
+  Flame, 
+  Globe, 
+  KeyRound, 
+  Layers, 
+  Lock, 
+  Minus, 
+  Plus, 
+  RotateCcw, 
+  Scale, 
+  Target, 
+  Trophy, 
+  Users 
+} from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -13,54 +26,63 @@ import { cn } from '@/lib/utils';
 
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
 const CUSTOM_PRESETS = [201, 601, 801, 1501];
+const LEGS_PRESETS = [1, 2, 3, 4, 5];
+const PLAYER_PRESETS = [8, 12, 16, 24, 32, 64];
 
-interface TournamentConfigurationFieldsProps {
-  gameMode: string;
-  setGameMode: Dispatch<SetStateAction<string>>;
-  bracketType: string;
-  setBracketType: Dispatch<SetStateAction<string>>;
-  boardsCount: number;
-  setBoardsCount: Dispatch<SetStateAction<number>>;
+const BRACKET_OPTIONS = [
+  { value: 'single_elimination', icon: Trophy },
+  { value: 'double_elimination', icon: RotateCcw },
+  { value: 'groups', icon: Users },
+  { value: 'round_robin', icon: Layers },
+];
+
+export interface TournamentConfigurationFieldsProps {
+  gameMode?: string;
+  setGameMode?: Dispatch<SetStateAction<string>>;
+  bracketType?: string;
+  setBracketType?: Dispatch<SetStateAction<string>>;
+  boardsCount?: number;
+  setBoardsCount?: Dispatch<SetStateAction<number>>;
   venueBoardsCount?: number;
   allocatedBoards?: AllocatedBoardInfo[];
   selectedBoardNumbers?: number[];
   setSelectedBoardNumbers?: Dispatch<SetStateAction<number[]>>;
-  maxPlayers: number;
-  setMaxPlayers: Dispatch<SetStateAction<number>>;
-  legsToWin: number;
-  setLegsToWin: Dispatch<SetStateAction<number>>;
-  isPrivate: boolean;
-  setIsPrivate: Dispatch<SetStateAction<boolean>>;
-  password: string;
-  setPassword: Dispatch<SetStateAction<string>>;
+  maxPlayers?: number;
+  setMaxPlayers?: Dispatch<SetStateAction<number>>;
+  legsToWin?: number;
+  setLegsToWin?: Dispatch<SetStateAction<number>>;
+  isPrivate?: boolean;
+  setIsPrivate?: Dispatch<SetStateAction<boolean>>;
+  password?: string;
+  setPassword?: Dispatch<SetStateAction<string>>;
   hasGroupReferees?: boolean;
   setHasGroupReferees?: Dispatch<SetStateAction<boolean>>;
   registrationFields?: RegistrationFieldDefinition[];
   setRegistrationFields?: Dispatch<SetStateAction<RegistrationFieldDefinition[]>>;
   locale?: string;
   idPrefix: string;
-  mode?: 'all' | 'core' | 'advanced';
+  mode?: 'all' | 'core' | 'format' | 'capacity' | 'advanced';
   t: (key: string, values?: Record<string, string | number>) => string;
 }
 
 export function TournamentConfigurationFields({
-  gameMode,
+  gameMode = '501',
   setGameMode,
-  bracketType,
+  bracketType = 'single_elimination',
   setBracketType,
-  boardsCount,
+  boardsCount = 2,
   setBoardsCount,
   venueBoardsCount,
   allocatedBoards,
   selectedBoardNumbers,
   setSelectedBoardNumbers,
-  maxPlayers,
+  maxPlayers = 16,
   setMaxPlayers,
-  legsToWin,
+  legsToWin = 2,
   setLegsToWin,
-  isPrivate,
+  isPrivate = false,
   setIsPrivate,
-  password,
+  password = '',
   setPassword,
   hasGroupReferees = true,
   setHasGroupReferees,
@@ -71,60 +93,81 @@ export function TournamentConfigurationFields({
   mode = 'all',
   t,
 }: TournamentConfigurationFieldsProps) {
-  const fieldClassName = "flex flex-col gap-2";
   const labelClassName = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground";
-  const selectClassName = "flex h-11 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer";
-  const inputClassName = "h-11 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors";
+  const inputClassName = "h-10 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors";
 
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
-  const showCore = mode === 'all' || mode === 'core';
+
+  const showFormat = mode === 'all' || mode === 'core' || mode === 'format';
+  const showCapacity = mode === 'all' || mode === 'core' || mode === 'capacity';
   const showAdvanced = mode === 'all' || mode === 'advanced';
 
   return (
-    <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
-      {showCore && (
-        <>
-          <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-game-mode`} className={labelClassName}>
+    <div className="flex flex-col gap-6">
+      {/* 1. Format Configuration Section */}
+      {showFormat && (
+        <div className="flex flex-col gap-5">
+          {/* Game Mode Selector */}
+          <div className="flex flex-col gap-2.5">
+            <input type="hidden" name="game_mode" value={gameMode} />
+            <Label className={labelClassName}>
               <Target className="size-3.5 text-muted-foreground" />
               <span>{t('gameModeLabel')}</span>
             </Label>
-            <select
-              id={`${idPrefix}-game-mode`}
-              name={isCustomMode ? undefined : 'game_mode'}
-              value={isCustomMode ? 'custom' : gameMode}
-              onChange={(event) => {
-                const val = event.target.value;
-                if (val === 'custom') {
-                  setGameMode('601');
-                } else {
-                  setGameMode(val);
-                }
-              }}
-              className={selectClassName}
-            >
-              <option value="501">{t('modes.501')}</option>
-              <option value="301">{t('modes.301')}</option>
-              <option value="701">{t('modes.701')}</option>
-              <option value="1001">{t('modes.1001')}</option>
-              <option value="cricket">{t('modes.cricket')}</option>
-              <option value="custom">{t('modes.custom')}</option>
-            </select>
+            
+            <div className="flex flex-wrap gap-1.5 p-0 bg-transparent border-0">
+              {STANDARD_MODES.map((modeKey) => {
+                const isSelected = !isCustomMode && gameMode === modeKey;
+                return (
+                  <button
+                    key={modeKey}
+                    type="button"
+                    onClick={() => setGameMode?.(modeKey)}
+                    className={cn(
+                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border cursor-pointer",
+                      isSelected
+                        ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                    )}
+                  >
+                    {t(`modesShort.${modeKey}`)}
+                  </button>
+                );
+              })}
 
+              {/* Custom Mode Toggle Button */}
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isCustomMode) {
+                    setGameMode?.('601');
+                  }
+                }}
+                className={cn(
+                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border cursor-pointer",
+                  isCustomMode
+                    ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                )}
+              >
+                {t('modesShort.custom')}
+              </button>
+            </div>
+
+            {/* Custom Mode Starting Score Input */}
             {isCustomMode && (
-              <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border/40 bg-muted/10 p-3">
+              <div className="mt-1 flex flex-col gap-2 rounded-xl border border-border/40 bg-muted/10 p-3">
                 <Label htmlFor={`${idPrefix}-custom-game-mode`} className="text-xs font-semibold text-foreground">
                   {t('customScoreLabel')}
                 </Label>
                 <div className="flex items-center gap-2">
                   <Input
                     id={`${idPrefix}-custom-game-mode`}
-                    name="game_mode"
                     type="number"
                     min="101"
                     max="9999"
                     value={gameMode}
-                    onChange={(e) => setGameMode(e.target.value)}
+                    onChange={(e) => setGameMode?.(e.target.value)}
                     placeholder={t('customScorePlaceholder')}
                     className={inputClassName}
                   />
@@ -136,12 +179,13 @@ export function TournamentConfigurationFields({
                     <button
                       key={preset}
                       type="button"
-                      onClick={() => setGameMode(String(preset))}
-                      className={`rounded-lg px-2.5 py-1 text-xs font-mono transition-all border enabled:active:scale-[0.96] ${
+                      onClick={() => setGameMode?.(String(preset))}
+                      className={cn(
+                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border cursor-pointer",
                         gameMode === String(preset)
-                          ? 'bg-card text-foreground font-bold shadow-xs border-border/50'
-                          : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                      }`}
+                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                      )}
                     >
                       {preset}
                     </button>
@@ -149,126 +193,276 @@ export function TournamentConfigurationFields({
                 </div>
               </div>
             )}
-
-            <span className="text-xs leading-relaxed text-muted-foreground">{t('gameModeDesc')}</span>
           </div>
 
-          <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-bracket-type`} className={labelClassName}>
+          {/* Bracket Type Selector */}
+          <div className="flex flex-col gap-2.5">
+            <input type="hidden" name="bracket_type" value={bracketType} />
+            <Label className={labelClassName}>
               <Layers className="size-3.5 text-muted-foreground" />
               <span>{t('bracketTypeLabel')}</span>
             </Label>
-            <select
-              id={`${idPrefix}-bracket-type`}
-              name="bracket_type"
-              value={bracketType}
-              onChange={(event) => setBracketType(event.target.value)}
-              className={selectClassName}
-            >
-              <option value="single_elimination">{t('brackets.single_elimination')}</option>
-              <option value="double_elimination">{t('brackets.double_elimination')}</option>
-              <option value="round_robin">{t('brackets.round_robin')}</option>
-              <option value="groups">{t('brackets.groups')}</option>
-            </select>
-            <span className="text-xs leading-relaxed text-muted-foreground">{t('bracketTypeDesc')}</span>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {BRACKET_OPTIONS.map(({ value, icon: Icon }) => {
+                const isSelected = bracketType === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setBracketType?.(value)}
+                    className={cn(
+                      "flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer group",
+                      isSelected
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "size-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                        isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground group-hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="size-4" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-medium leading-tight">
+                      {t(`bracketsShort.${value}`)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {allocatedBoards ? (
-            <div className="col-span-1 md:col-span-2">
-              <VenueBoardSelector
-                venueBoardsCount={venueBoardsCount ?? 4}
-                allocatedBoards={allocatedBoards}
-                selectedBoardNumbers={selectedBoardNumbers ?? Array.from({ length: boardsCount }, (_, i) => i + 1)}
-                onChange={(selected) => {
-                  if (setSelectedBoardNumbers) {
-                    setSelectedBoardNumbers(selected);
-                  }
-                  setBoardsCount(selected.length);
-                }}
-                idPrefix={idPrefix}
-              />
+          {/* Legs to Win */}
+          <div className="flex flex-col gap-2.5">
+            <input type="hidden" name="legs_to_win" value={legsToWin} />
+            <Label className={labelClassName}>
+              <Target className="size-3.5 text-muted-foreground" />
+              <span>{t('legsToWinLabel')}</span>
+            </Label>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Stepper */}
+              <div className="flex items-center h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
+                <button
+                  type="button"
+                  disabled={legsToWin <= 1}
+                  onClick={() => setLegsToWin?.(Math.max(1, legsToWin - 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Decrease legs to win"
+                >
+                  <Minus className="size-4" />
+                </button>
+                <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
+                  {legsToWin}
+                </span>
+                <button
+                  type="button"
+                  disabled={legsToWin >= 15}
+                  onClick={() => setLegsToWin?.(Math.min(15, legsToWin + 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Increase legs to win"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
+
+              {/* Quick Presets */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {LEGS_PRESETS.map((preset) => {
+                  const isSelected = legsToWin === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setLegsToWin?.(preset)}
+                      className={cn(
+                        "h-8 px-2.5 rounded-xl text-xs font-medium transition-all border cursor-pointer",
+                        isSelected
+                          ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                      )}
+                    >
+                      {t(`legsPresets.${preset}`)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Capacity Section (Boards & Max Players) */}
+      {showCapacity && (
+        <div className="flex flex-col gap-5">
+          {/* Boards Allocation */}
+          {allocatedBoards ? (
+            <VenueBoardSelector
+              venueBoardsCount={venueBoardsCount ?? 4}
+              allocatedBoards={allocatedBoards}
+              selectedBoardNumbers={selectedBoardNumbers ?? Array.from({ length: boardsCount }, (_, i) => i + 1)}
+              onChange={(selected) => {
+                if (setSelectedBoardNumbers) {
+                  setSelectedBoardNumbers(selected);
+                }
+                setBoardsCount?.(selected.length);
+              }}
+              idPrefix={idPrefix}
+            />
           ) : (
-            <div className={fieldClassName}>
+            <div className="flex flex-col gap-2.5">
+              <input type="hidden" name="boards_count" value={boardsCount} />
               <Label htmlFor={`${idPrefix}-boards-count`} className={labelClassName}>
                 <Flame className="size-3.5 text-muted-foreground" />
                 <span>{t('boardsCountLabel')}</span>
               </Label>
-              <Input
-                id={`${idPrefix}-boards-count`}
-                name="boards_count"
-                type="number"
-                min="1"
-                max="16"
-                value={boardsCount}
-                onChange={(event) => setBoardsCount(parseInt(event.target.value, 10) || 1)}
-                className={inputClassName}
-              />
-              <span className="text-xs leading-relaxed text-muted-foreground">{t('boardsCountDesc')}</span>
+              <div className="flex items-center h-10 w-fit rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
+                <button
+                  type="button"
+                  disabled={boardsCount <= 1}
+                  onClick={() => setBoardsCount?.(Math.max(1, boardsCount - 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Decrease boards count"
+                >
+                  <Minus className="size-4" />
+                </button>
+                <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
+                  {boardsCount}
+                </span>
+                <button
+                  type="button"
+                  disabled={boardsCount >= 16}
+                  onClick={() => setBoardsCount?.(Math.min(16, boardsCount + 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Increase boards count"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
             </div>
           )}
 
-          <div className={fieldClassName}>
+          {/* Max Players */}
+          <div className="flex flex-col gap-2.5">
+            <input type="hidden" name="max_players" value={maxPlayers} />
             <Label htmlFor={`${idPrefix}-max-players`} className={labelClassName}>
               <Users className="size-3.5 text-muted-foreground" />
               <span>{t('maxPlayersLabel')}</span>
             </Label>
-            <Input
-              id={`${idPrefix}-max-players`}
-              name="max_players"
-              type="number"
-              min="2"
-              max="128"
-              value={maxPlayers}
-              onChange={(event) => setMaxPlayers(parseInt(event.target.value, 10) || 2)}
-              className={inputClassName}
-            />
-            <span className="text-xs leading-relaxed text-muted-foreground">{t('maxPlayersDesc')}</span>
-          </div>
 
-          <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-legs-to-win`} className={labelClassName}>
-              <Target className="size-3.5 text-muted-foreground" />
-              <span>{t('legsToWinLabel')}</span>
-            </Label>
-            <Input
-              id={`${idPrefix}-legs-to-win`}
-              name="legs_to_win"
-              type="number"
-              min="1"
-              max="10"
-              value={legsToWin}
-              onChange={(event) => setLegsToWin(parseInt(event.target.value, 10) || 1)}
-              className={inputClassName}
-            />
-            <span className="text-xs leading-relaxed text-muted-foreground">{t('legsToWinDesc')}</span>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Stepper with direct editable number input */}
+              <div className="flex items-center h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
+                <button
+                  type="button"
+                  disabled={maxPlayers <= 2}
+                  onClick={() => setMaxPlayers?.(Math.max(2, maxPlayers - 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Decrease max players"
+                >
+                  <Minus className="size-4" />
+                </button>
+                <input
+                  id={`${idPrefix}-max-players`}
+                  type="number"
+                  min="2"
+                  max="128"
+                  value={maxPlayers}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(parsed)) {
+                      setMaxPlayers?.(Math.max(2, Math.min(128, parsed)));
+                    }
+                  }}
+                  className="w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={maxPlayers >= 128}
+                  onClick={() => setMaxPlayers?.(Math.min(128, maxPlayers + 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Increase max players"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
+
+              {/* Quick Presets */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {PLAYER_PRESETS.map((preset) => {
+                  const isSelected = maxPlayers === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setMaxPlayers?.(preset)}
+                      className={cn(
+                        "h-8 px-2.5 rounded-xl text-xs font-mono transition-all border cursor-pointer",
+                        isSelected
+                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                      )}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-        </>
+        </div>
       )}
 
+      {/* 3. Advanced Configuration Section */}
       {showAdvanced && (
-        <>
-          <div className={fieldClassName}>
-            <Label htmlFor={`${idPrefix}-visibility`} className={labelClassName}>
+        <div className="flex flex-col gap-5">
+          {/* Visibility Segmented Switch */}
+          <div className="flex flex-col gap-2">
+            <input type="hidden" name="is_private" value={isPrivate ? 'true' : 'false'} />
+            <Label className={labelClassName}>
               {isPrivate ? <Lock className="size-3.5 text-muted-foreground" /> : <Globe className="size-3.5 text-muted-foreground" />}
               <span>{t('visibilityLabel')}</span>
             </Label>
-            <select
-              id={`${idPrefix}-visibility`}
-              name="is_private"
-              value={isPrivate ? 'true' : 'false'}
-              onChange={(event) => setIsPrivate(event.target.value === 'true')}
-              className={selectClassName}
-            >
-              <option value="false">{t('visibilityPublic')}</option>
-              <option value="true">{t('visibilityPrivate')}</option>
-            </select>
-            <span className="text-xs leading-relaxed text-muted-foreground">
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPrivate?.(false)}
+                className={cn(
+                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                  !isPrivate
+                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                )}
+              >
+                <Globe className="size-4" />
+                <span>{t('visibilityPublic')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsPrivate?.(true)}
+                className={cn(
+                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                  isPrivate
+                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                )}
+              >
+                <Lock className="size-4" />
+                <span>{t('visibilityPrivate')}</span>
+              </button>
+            </div>
+
+            <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
               {isPrivate ? t('visibilityPrivateDesc') : t('visibilityPublicDesc')}
             </span>
           </div>
 
-          <div className={fieldClassName}>
+          {/* Access Password */}
+          <div className="flex flex-col gap-2">
             <Label htmlFor={`${idPrefix}-password`} className={labelClassName}>
               <KeyRound className="size-3.5 text-muted-foreground" />
               <span>{t('passwordLabel')}</span>
@@ -280,7 +474,7 @@ export function TournamentConfigurationFields({
                 type="text"
                 maxLength={64}
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => setPassword?.(event.target.value)}
                 placeholder={t('passwordPlaceholder')}
                 className={cn(inputClassName, "pr-10 sm:pr-32 font-mono tracking-wider")}
               />
@@ -288,7 +482,7 @@ export function TournamentConfigurationFields({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setPassword(generateTournamentPassword())}
+                onClick={() => setPassword?.(generateTournamentPassword())}
                 className="absolute right-1.5 h-8 px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/40 gap-1.5 rounded-lg transition-colors cursor-pointer"
                 title={t('regeneratePassword')}
                 aria-label={t('regeneratePassword')}
@@ -300,9 +494,11 @@ export function TournamentConfigurationFields({
             <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
           </div>
 
+          {/* Group Referees Segmented Switch */}
           {setHasGroupReferees && (
-            <div className={fieldClassName}>
-              <Label htmlFor={`${idPrefix}-group-referees`} className={labelClassName}>
+            <div className="flex flex-col gap-2">
+              <input type="hidden" name="has_group_referees" value={hasGroupReferees ? 'true' : 'false'} />
+              <Label className={labelClassName}>
                 <Scale className="size-3.5 text-muted-foreground" />
                 <span>
                   {bracketType === 'groups' || bracketType === 'round_robin'
@@ -310,20 +506,42 @@ export function TournamentConfigurationFields({
                     : t('refereesLabel')}
                 </span>
               </Label>
-              <select
-                id={`${idPrefix}-group-referees`}
-                name="has_group_referees"
-                value={hasGroupReferees ? 'true' : 'false'}
-                onChange={(event) => setHasGroupReferees(event.target.value === 'true')}
-                className={selectClassName}
-              >
-                <option value="true">{t('groupRefereesEnabled')}</option>
-                <option value="false">{t('groupRefereesDisabled')}</option>
-              </select>
-              <span className="text-xs leading-relaxed text-muted-foreground">{t('groupRefereesDesc')}</span>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHasGroupReferees(true)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                    hasGroupReferees
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                  )}
+                >
+                  <Scale className="size-4" />
+                  <span>{t('groupRefereesEnabled')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHasGroupReferees(false)}
+                  className={cn(
+                    "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                    !hasGroupReferees
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                  )}
+                >
+                  <span>{t('groupRefereesDisabled')}</span>
+                </button>
+              </div>
+
+              <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                {t('groupRefereesDesc')}
+              </span>
             </div>
           )}
 
+          {/* Registration Fields Editor */}
           {registrationFields && setRegistrationFields && (
             <RegistrationFieldsEditor
               fields={registrationFields}
@@ -332,7 +550,7 @@ export function TournamentConfigurationFields({
               locale={locale}
             />
           )}
-        </>
+        </div>
       )}
     </div>
   );

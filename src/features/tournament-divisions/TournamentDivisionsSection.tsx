@@ -4,10 +4,10 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { DivisionBoardPicker } from '@/components/DivisionBoardPicker';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
-import { Layers, Plus, Trash2, Target, ChevronDown, ChevronUp } from '@/components/icons';
+import { Layers, Plus, Trash2, Target, ChevronDown, ChevronUp, Trophy } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import {
   createDefaultTournamentPhases,
   recommendGroupCount,
@@ -118,54 +118,104 @@ export function TournamentDivisionsSection({
   ];
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Header Info */}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Layers className="size-4 text-primary" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-            {t('title')}
-          </h2>
-        </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {t('subtitle')}
-        </p>
-      </div>
-
-      {/* Lucky Loser Switch (Clean unboxed row) */}
-      <div className="pt-4 border-t border-border/40 flex flex-col gap-3.5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <Checkbox
-              id="enable-lucky-loser"
-              checked={enableLuckyLoser}
-              onCheckedChange={(checked) => setEnableLuckyLoser(Boolean(checked))}
-              className="mt-0.5 rounded-full"
-            />
-            <div
-              className="flex flex-col gap-0.5 cursor-pointer"
-              onClick={() => setEnableLuckyLoser(!enableLuckyLoser)}
-            >
-              <div className="flex items-center gap-2">
-                <Label
-                  htmlFor="enable-lucky-loser"
-                  className="text-sm font-bold text-foreground cursor-pointer"
-                >
-                  {t('luckyLoserTitle')}
-                </Label>
-                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  {t('consolationBadge')}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('luckyLoserDesc')}
-              </p>
-            </div>
+    <div className="flex flex-col gap-6">
+      {/* 1. Lucky Loser Prominent 2-State Segmented Banner */}
+      <div className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Trophy className="size-4 text-amber-400 shrink-0" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {t('luckyLoserTitle')}
+            </h3>
+            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              {t('consolationBadge')}
+            </span>
           </div>
+
+          <span
+            className={cn(
+              "text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border transition-colors",
+              enableLuckyLoser
+                ? "bg-amber-500/15 border-amber-500/30 text-amber-400"
+                : "bg-muted/30 border-border/50 text-muted-foreground"
+            )}
+          >
+            {enableLuckyLoser ? t('luckyLoserEnabled') : t('luckyLoserDisabled')}
+          </span>
         </div>
 
+        {/* 2-State Choice Banner: Distinct & Unambiguous */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {/* Option A: Disabled (Default) */}
+          <button
+            type="button"
+            onClick={() => setEnableLuckyLoser(false)}
+            className={cn(
+              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
+              !enableLuckyLoser
+                ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className={cn(
+                  "size-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                  !enableLuckyLoser
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border/80 group-hover:border-foreground/50"
+                )}
+              >
+                {!enableLuckyLoser && (
+                  <span className="size-1.5 rounded-full bg-primary-foreground" />
+                )}
+              </div>
+              <span className={cn("text-xs", !enableLuckyLoser ? "font-bold text-foreground" : "font-medium")}>
+                {t('luckyLoserTurnOff')}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground font-normal leading-relaxed mt-1.5 pl-6.5">
+              {t('luckyLoserOffDesc')}
+            </p>
+          </button>
+
+          {/* Option B: Enabled (Consolation Bracket) */}
+          <button
+            type="button"
+            onClick={() => setEnableLuckyLoser(true)}
+            className={cn(
+              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
+              enableLuckyLoser
+                ? "bg-amber-500/10 border-amber-500/40 text-foreground shadow-xs"
+                : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <div
+                className={cn(
+                  "size-4 rounded-full border flex items-center justify-center shrink-0 transition-colors",
+                  enableLuckyLoser
+                    ? "border-amber-400 bg-amber-400 text-black"
+                    : "border-border/80 group-hover:border-foreground/50"
+                )}
+              >
+                {enableLuckyLoser && (
+                  <span className="size-1.5 rounded-full bg-black" />
+                )}
+              </div>
+              <span className={cn("text-xs", enableLuckyLoser ? "font-bold text-foreground" : "font-medium")}>
+                {t('luckyLoserTurnOn')}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground font-normal leading-relaxed mt-1.5 pl-6.5">
+              {t('luckyLoserOnDesc')}
+            </p>
+          </button>
+        </div>
+
+        {/* Board Picker for Lucky Loser (only when turned on) */}
         {enableLuckyLoser && (
-          <div className="pl-7 pt-1 flex flex-col gap-2">
+          <div className="pt-2 flex flex-col gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {t('boardAllocationTitle')} ({t('divisionLuckyLoser')})
             </span>
@@ -180,6 +230,20 @@ export function TournamentDivisionsSection({
           </div>
         )}
       </div>
+
+      {/* 2. Extra Categories / Divisions (Optional Subsection) */}
+      <div className="pt-5 border-t border-border/40 flex flex-col gap-3.5">
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2">
+            <Layers className="size-4 text-primary" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {t('extraCategoriesTitle')}
+            </h4>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {t('extraCategoriesSubtitle')}
+          </p>
+        </div>
 
       {/* Extra Divisions List */}
       {extraDivisions.length > 0 && (
@@ -428,6 +492,7 @@ export function TournamentDivisionsSection({
           <Plus className="size-3.5 text-primary" />
           <span>{t('customPreset')}</span>
         </button>
+      </div>
       </div>
     </div>
   );
