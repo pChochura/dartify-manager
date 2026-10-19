@@ -333,8 +333,8 @@ export const Qrcode = createIcon("Qrcode", (
 ));
 export const RotateCcw = createIcon("RotateCcw", (
   <>
-    <path d="M4 4v5h5"/>
-  <path d="M4 9a8 8 0 1 1 2.34 5.66"/>
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
   </>
 ));
 export const Scale = createIcon("Scale", (
@@ -432,8 +432,8 @@ export const Tv = createIcon("Tv", (
 ));
 export const User = createIcon("User", (
   <>
-    <circle cx="12" cy="8" r="4"/>
-  <path d="M4 21v-2a7 7 0 0 1 16 0v2"/>
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
   </>
 ));
 export const Users = createIcon("Users", (
