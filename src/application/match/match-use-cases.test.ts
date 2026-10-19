@@ -71,7 +71,17 @@ function createFakes(initial: Match) {
     completion: {
       complete: async (input) => {
         completions.push(input);
-        match = { ...match, status: 'completed', winnerId: input.winnerId };
+        match = {
+          ...match,
+          status: 'completed',
+          winnerId: input.winnerId,
+          player1LegsWon: input.player1LegsWon,
+          player2LegsWon: input.player2LegsWon,
+        };
+        return {};
+      },
+      reopen: async () => {
+        match = { ...match, status: 'in_progress', winnerId: null };
         return {};
       },
     },
@@ -140,6 +150,40 @@ describe('undoLastThrow', () => {
     expect(result).toMatchObject({ ok: true, value: { undoneThrowId: 't1' } });
     expect(throwList).toHaveLength(0);
     expect(getMatch()).toMatchObject({ player1Score: 501, currentTurnPlayerId: 'p1' });
+  });
+
+  it('calls completion.reopen and restores in_progress state when undoing a match-winning throw', async () => {
+    const { deps, throwList, getMatch } = createFakes(createMatch({ player1Score: 40, player1LegsWon: 1 }));
+    await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 40 });
+    expect(getMatch().status).toBe('completed');
+    expect(getMatch().winnerId).toBe('p1');
+
+    const result = await undoLastThrow(deps, 'm1');
+    expect(result).toMatchObject({ ok: true, value: { undoneThrowId: 't1' } });
+    expect(throwList).toHaveLength(0);
+    expect(getMatch()).toMatchObject({
+      status: 'in_progress',
+      winnerId: null,
+      player1Score: 40,
+      player1LegsWon: 1,
+      currentTurnPlayerId: 'p1',
+    });
+  });
+
+  it('blocks undoing winning throw if completion.reopen returns an error', async () => {
+    const { deps, getMatch } = createFakes(createMatch({ player1Score: 40, player1LegsWon: 1 }));
+    await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 40 });
+    expect(getMatch().status).toBe('completed');
+
+    deps.completion.reopen = async () => ({
+      error: 'Cannot reopen match: The subsequent match in the bracket has already started or completed.',
+    });
+
+    const result = await undoLastThrow(deps, 'm1');
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_state', message: expect.stringContaining('subsequent match') },
+    });
   });
 });
 

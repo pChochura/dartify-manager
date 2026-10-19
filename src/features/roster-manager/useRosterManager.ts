@@ -11,6 +11,7 @@ import {
   updatePlayerFeePaidAction,
   confirmAllPlayersAction,
   updatePlayerDetailsAction,
+  substitutePlayerAction,
 } from '@/app/dashboard/tournaments/actions';
 import {
   analyzeBulkNames,
@@ -91,6 +92,8 @@ export function useRosterManager({
   const [editingPlayer, setEditingPlayer] = useState<RosterPlayer | null>(null);
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
+  const [isSubstituting, setIsSubstituting] = useState(false);
+  const [substituteError, setSubstituteError] = useState<string | null>(null);
 
   useEffect(() => {
     setLocalPlayers([...players].sort(compareRosterPlayers));
@@ -501,6 +504,28 @@ export function useRosterManager({
     }
   };
 
+  const substitutePlayer = async (oldPlayerId: string, newNickname: string): Promise<boolean> => {
+    setIsSubstituting(true);
+    setSubstituteError(null);
+    try {
+      const res = await substitutePlayerAction(tournamentId, oldPlayerId, newNickname);
+      if (res.error) {
+        setSubstituteError(res.error);
+        return false;
+      }
+      setEditingPlayer(null);
+      startTransition(() => {
+        router.refresh();
+      });
+      return true;
+    } catch {
+      setSubstituteError('Failed to substitute player.');
+      return false;
+    } finally {
+      setIsSubstituting(false);
+    }
+  };
+
   return {
     players: localPlayers,
     filteredPlayers,
@@ -544,5 +569,8 @@ export function useRosterManager({
     updatePlayerDetails,
     isSavingDetails,
     detailsError,
+    substitutePlayer,
+    isSubstituting,
+    substituteError,
   };
 }

@@ -6,6 +6,7 @@ import {
   advanceMatchWinnerAction,
   reassignMatchBoardAction,
   resetMatchResultAction,
+  reopenMatchResultAction,
   walkoverMatchAction,
 } from '@/app/dashboard/tournaments/actions';
 import {
@@ -166,6 +167,18 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     );
   };
 
+  const [isReopeningMatch, setIsReopeningMatch] = useState(false);
+
+  const reopenMatch = async () => {
+    if (!match) return;
+    await run(
+      () => reopenMatchResultAction(tournamentId, match.id),
+      'Failed to reopen match.',
+      setIsReopeningMatch,
+      closeAndRefresh
+    );
+  };
+
   return {
     selectedBoardId,
     selectBoard,
@@ -179,10 +192,12 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     setWinner,
     isSubmittingResult,
     isResettingMatch,
+    isReopeningMatch,
     actionError,
     confirmResult,
     confirmWinner,
     awardWalkover,
     resetMatch,
+    reopenMatch,
   };
 }

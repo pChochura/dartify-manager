@@ -210,6 +210,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             initialBoards={boardsList}
             initialMatches={matchesList}
             players={playersList}
+            archivedPlayers={archivedPlayersList}
             configuredPhases={configuredPhases}
           />
         ) : (
@@ -437,6 +438,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 archivedPlayers={archivedPlayersList}
                 maxPlayers={tournament.max_players}
                 isOpen={isOpen}
+                tournamentStatus={tournament.status}
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
               />
             </div>

@@ -60,6 +60,56 @@ describe('planMatchResolution', () => {
     expect(result.value.matchUpdates.get('a')).toMatchObject({ status: 'pending', winner_id: null, player1_score: 501, player2_score: 501, current_turn_player_id: 'p1' });
   });
 
+  it('reopens a completed match to in_progress, clears winner, and removes player from downstream pending match', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], status: 'completed', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 1, board_id: null };
+    matches[2] = { ...matches[2], player1_id: 'p1', status: 'pending' };
+
+    const result = plan(matches, 'a', { type: 'reopen' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    // Target match is now in_progress with legs preserved
+    expect(result.value.matchUpdates.get('a')).toMatchObject({
+      status: 'in_progress',
+      winner_id: null,
+      ended_at: null,
+    });
+    // Downstream match had p1 cleared back to null
+    expect(result.value.matchUpdates.get('f')).toMatchObject({
+      player1_id: null,
+      status: 'pending',
+    });
+  });
+
+  it('blocks reopening if the downstream match has already started or completed', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], status: 'completed', winner_id: 'p1', board_id: null };
+    matches[2] = { ...matches[2], player1_id: 'p1', status: 'in_progress' };
+
+    const inProgressResult = plan(matches, 'a', { type: 'reopen' });
+    expect(inProgressResult).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_state' },
+    });
+
+    matches[2] = { ...matches[2], status: 'completed', winner_id: 'p1' };
+    const completedResult = plan(matches, 'a', { type: 'reopen' });
+    expect(completedResult).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_state' },
+    });
+  });
+
+  it('rejects reopening non-completed matches', () => {
+    const matches = bracket();
+    const result = plan(matches, 'a', { type: 'reopen' });
+    expect(result).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_state' },
+    });
+  });
+
   it('only reopens the reset final when the lower-bracket finalist wins', () => {
     const matches = [
       matchRow({ id: 'gf', status: 'in_progress', player1_id: 'w', player2_id: 'l', next_match_id: 'reset', next_match_slot: 1, next_loser_match_id: 'reset', next_loser_match_slot: 2 }),
@@ -71,3 +121,4 @@ describe('planMatchResolution', () => {
     expect(upperWins.ok && upperWins.value.matchUpdates.get('reset')?.status).toBe('cancelled');
   });
 });
+

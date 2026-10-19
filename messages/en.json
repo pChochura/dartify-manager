@@ -584,7 +584,17 @@
       "playerRemoved": "Player \"{name}\" was removed from roster.",
       "undoBtn": "Undo",
       "removedPlayersDrawer": "{count, plural, one {Removed player (#)} other {Removed players (#)}}",
-      "restorePlayerBtn": "Restore"
+      "restorePlayerBtn": "Restore",
+      "tabTitle": "Roster",
+      "perspectiveRosterDesc": "Live player check-ins, fees, profiles, and in-place player substitutions",
+      "archivedBadge": "Archived",
+      "substituteTitle": "Substitute Player",
+      "substituteBtn": "Substitute",
+      "substituteDesc": "Replace player with a new participant. The substitute takes over the seed and match slots (only for players with 0 darts thrown).",
+      "newNicknamePlaceholder": "New player nickname...",
+      "confirmSubstituteBtn": "Confirm Substitute",
+      "substituting": "Substituting player...",
+      "substituteSuccess": "Player replaced successfully."
     },
     "rosterFilter": {
       "all": "All",
@@ -624,7 +634,9 @@
       "call": "Call",
       "sendEmail": "Email",
       "additionalInfoTitle": "Registration data",
-      "fee": "Entry fee"
+      "fee": "Entry fee",
+      "archivedPlayerNotice": "This player has been removed from the roster.",
+      "restorePlayer": "Restore Player"
     },
     "qrCode": {
       "title": "Player Check-In QR Code",
@@ -977,8 +989,11 @@
       "completedMatchBadge": "Completed Match (Editing)",
       "editCompletedNotice": "Notice: This match was already settled. You can adjust legs won or change the winner. Changing the winner will automatically adapt the bracket and reset match scores in subsequent rounds where the previous player competed.",
       "updateResult": "Update Match Result",
-      "reopenMatch": "Reset Result (Reopen)",
-      "reopeningMatch": "Resetting match..."
+      "reopenMatch": "Reopen Match",
+      "reopeningMatch": "Reopening match...",
+      "resetMatch": "Reset (0:0)",
+      "resettingMatch": "Resetting...",
+      "resetMatchDesc": "Reset match back to initial 0:0 pending state"
     }
   },
   "PlayerJoin": {
@@ -1270,6 +1285,13 @@
     "victorySubtitle": "{player} wins the match {score}!",
     "finalizeMatchBtn": "Finalize Match & Free Board",
     "finalizing": "Freeing board & advancing...",
+    "undoWinningThrow": "Undo Winning Throw",
+    "undoing": "Undoing...",
+    "returnToDashboard": "Return to Dashboard",
+    "reopenMatch": "Reopen Match",
+    "reopeningMatch": "Reopening match...",
+    "offlineBanner": "Working in offline buffer mode",
+    "offlineBannerDesc": "Scores are cached locally and will synchronize when connection is restored",
     "matchCompleted": "Match Completed",
     "returnToHub": "Scorer Hub",
     "viewTournament": "Tournament Dashboard",

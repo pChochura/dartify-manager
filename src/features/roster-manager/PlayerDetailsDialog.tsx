@@ -12,6 +12,8 @@ import {
   UserX,
   Banknote,
   ExternalLink,
+  ArrowLeftRight,
+  RotateCcw,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,6 +41,13 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   isSaving: boolean;
   error: string | null;
+  isOpen?: boolean;
+  tournamentStatus?: string;
+  onRestore?: (playerId: string) => Promise<void>;
+  isRestoring?: boolean;
+  onSubstitute?: (oldPlayerId: string, newNickname: string) => Promise<boolean>;
+  isSubstituting?: boolean;
+  substituteError?: string | null;
   onSave: (
     playerId: string,
     data: {
@@ -59,6 +68,13 @@ export function PlayerDetailsDialog({
   onOpenChange,
   isSaving,
   error,
+  isOpen = false,
+  tournamentStatus,
+  onRestore,
+  isRestoring = false,
+  onSubstitute,
+  isSubstituting = false,
+  substituteError,
   onSave,
 }: Props) {
   const [nickname, setNickname] = useState('');
@@ -66,6 +82,11 @@ export function PlayerDetailsDialog({
   const [checkInStatus, setCheckInStatus] = useState<PlayerCheckInStatus>('registered');
   const [feePaid, setFeePaid] = useState(false);
   const [regData, setRegData] = useState<Record<string, string | number | boolean>>({});
+  const [showSubstituteInput, setShowSubstituteInput] = useState(false);
+  const [substituteNickname, setSubstituteNickname] = useState('');
+  const [localSubstituteError, setLocalSubstituteError] = useState<string | null>(null);
+
+  const isArchived = Boolean(player?.deleted_at);
 
   useEffect(() => {
     if (player) {
@@ -78,6 +99,9 @@ export function PlayerDetailsDialog({
           ? { ...(player.registration_data as Record<string, string | number | boolean>) }
           : {}
       );
+      setShowSubstituteInput(false);
+      setSubstituteNickname('');
+      setLocalSubstituteError(null);
     }
   }, [player]);
 
@@ -89,6 +113,7 @@ export function PlayerDetailsDialog({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isArchived) return;
     await onSave(player.id, {
       nickname: nickname.trim(),
       checkInStatus,
@@ -120,6 +145,11 @@ export function PlayerDetailsDialog({
                 <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
               </Badge>
             </Link>
+            {isArchived && (
+              <Badge variant="outline" className="text-[10px] font-mono rounded-md border-destructive/40 bg-destructive/10 text-destructive shrink-0">
+                {t('roster.archivedBadge') || 'Usunięty'}
+              </Badge>
+            )}
           </div>
           <DialogDescription>
             {t('playerDetails.desc') || 'Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.'}
@@ -128,6 +158,27 @@ export function PlayerDetailsDialog({
 
         <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
           <DialogBody>
+            {/* Archived Notice Banner */}
+            {isArchived && (
+              <div className="p-3 rounded-xl bg-destructive/5 border border-destructive/20 text-xs text-muted-foreground flex items-center justify-between gap-3">
+                <span>{t('playerDetails.archivedPlayerNotice') || 'Ten gracz został usunięty z listy.'}</span>
+                {onRestore && isOpen && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={isRestoring}
+                    onClick={async () => {
+                      await onRestore(player.id);
+                      onOpenChange(false);
+                    }}
+                    className="h-7 px-2.5 rounded-lg text-xs font-semibold gap-1.5 shrink-0"
+                  >
+                    {isRestoring ? <Loader2 className="size-3 animate-spin" /> : <RotateCcw className="size-3" />}
+                    <span>{t('playerDetails.restorePlayer') || 'Przywróć'}</span>
+                  </Button>
+                )}
+              </div>
+            )}
 
             {/* Nickname & Seed */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -340,6 +391,87 @@ export function PlayerDetailsDialog({
               )}
             </div>
 
+            {/* Live Tournament Player Substitution */}
+            {!isArchived && tournamentStatus === 'in_progress' && onSubstitute && (
+              <div className="flex flex-col gap-2.5 pt-3 border-t border-border/40">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ArrowLeftRight className="size-4 text-primary" />
+                    <span className="text-xs font-bold text-foreground">
+                      {t('roster.substituteTitle') || 'Zastępstwo gracza'}
+                    </span>
+                  </div>
+                  {!showSubstituteInput && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setShowSubstituteInput(true);
+                        setLocalSubstituteError(null);
+                      }}
+                      className="h-7 px-2.5 text-xs font-semibold rounded-lg border-primary/30 text-primary hover:bg-primary/10 cursor-pointer"
+                    >
+                      {t('roster.substituteBtn') || 'Zastąp gracza'}
+                    </Button>
+                  )}
+                </div>
+
+                {showSubstituteInput && (
+                  <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-card/40 border border-border/60 animate-in fade-in-0 duration-150">
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('roster.substituteDesc') || 'Zastąp gracza nowym uczestnikiem. Nowy gracz przejmie rozstawienie i pozycję w drabince (dostępne tylko dla graczy, którzy nie oddali jeszcze rzutów).'}
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={substituteNickname}
+                        onChange={(e) => setSubstituteNickname(e.target.value)}
+                        placeholder={t('roster.newNicknamePlaceholder') || 'Nowy pseudonim gracza...'}
+                        className="h-9 text-xs rounded-xl bg-background/60"
+                        autoFocus
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={isSubstituting || !substituteNickname.trim()}
+                        onClick={async () => {
+                          const success = await onSubstitute(player.id, substituteNickname.trim());
+                          if (!success) {
+                            // error is handled via substituteError
+                          }
+                        }}
+                        className="h-9 px-3 text-xs font-bold rounded-xl shrink-0 gap-1.5"
+                      >
+                        {isSubstituting ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <span>{t('roster.confirmSubstituteBtn') || 'Zatwierdź'}</span>
+                        )}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setShowSubstituteInput(false);
+                          setSubstituteNickname('');
+                          setLocalSubstituteError(null);
+                        }}
+                        className="h-9 px-2 text-xs rounded-xl shrink-0 text-muted-foreground"
+                      >
+                        {t('playersManagement.cancel') || 'Anuluj'}
+                      </Button>
+                    </div>
+                    {(substituteError || localSubstituteError) && (
+                      <div className="text-[11px] text-destructive font-medium">
+                        {substituteError || localSubstituteError}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {error && (
               <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
                 {error}
@@ -349,31 +481,45 @@ export function PlayerDetailsDialog({
 
           {/* Divided Footer */}
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isSaving}
-              onClick={() => onOpenChange(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-            >
-              {t('playersManagement.cancel') || 'Anuluj'}
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={isSaving || !nickname.trim()}
-              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>{t('saving') || 'Zapisywanie...'}</span>
-                </>
-              ) : (
-                <span>{t('saveChanges') || 'Zapisz zmiany'}</span>
-              )}
-            </Button>
+            {isArchived ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+              >
+                {t('close') || 'Zamknij'}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSaving}
+                  onClick={() => onOpenChange(false)}
+                  className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+                >
+                  {t('playersManagement.cancel') || 'Anuluj'}
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  disabled={isSaving || !nickname.trim()}
+                  className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>{t('saving') || 'Zapisywanie...'}</span>
+                    </>
+                  ) : (
+                    <span>{t('saveChanges') || 'Zapisz zmiany'}</span>
+                  )}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

@@ -44,6 +44,8 @@ import {
   Play,
   Menu,
   Tv,
+  Undo2,
+  WifiOff,
 } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -144,6 +146,8 @@ export function MatchScorerClient({
     isUndoing,
     isFinalizing,
     isStartingMatch,
+    isReopeningMatch,
+    isOffline,
     errorMessage,
     bustAlert,
     legWonData,
@@ -168,6 +172,7 @@ export function MatchScorerClient({
     handleUndo,
     handleStartMatch,
     handleFinalizeMatch,
+    handleReopenMatch,
   } = useMatchScorer({
     initialMatch,
     tournament,
@@ -447,6 +452,28 @@ export function MatchScorerClient({
                 </span>
               </button>
 
+              {/* Reopen Match (if completed) */}
+              {(match.status === 'completed' || match.status === 'walkover') && (
+                <button
+                  type="button"
+                  disabled={isReopeningMatch}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleReopenMatch();
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    {isReopeningMatch ? (
+                      <Loader2 className="size-4 animate-spin text-primary" />
+                    ) : (
+                      <Play className="size-4 text-primary fill-current" />
+                    )}
+                    <span>{t('reopenMatch')}</span>
+                  </div>
+                </button>
+              )}
+
               {/* Link to TV Scoreboard */}
               <Link
                 href={`/tv/${tournament.public_slug || tournament.id}`}
@@ -474,6 +501,19 @@ export function MatchScorerClient({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* OFFLINE STATUS NOTIFICATION BANNER */}
+      {isOffline && (
+        <div className="bg-amber-500/15 border-b border-amber-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs text-amber-300">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <WifiOff className="size-4 shrink-0 text-amber-400" />
+            <span>{t('offlineBanner')}</span>
+          </div>
+          <span className="text-[11px] font-mono text-amber-400/80 hidden sm:inline">
+            {t('offlineBannerDesc')}
+          </span>
         </div>
       )}
 
@@ -824,22 +864,75 @@ export function MatchScorerClient({
               </div>
             </div>
 
-            {/* Finalize Button */}
-            <Button
-              type="button"
-              disabled={isFinalizing}
-              onClick={handleFinalizeMatch}
-              className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 mt-1 shadow-sm enabled:active:scale-[0.96] transition-all"
-            >
-              {isFinalizing ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  <span>{t('finalizing')}</span>
-                </>
-              ) : (
-                <span>{t('finalizeMatchBtn')}</span>
-              )}
-            </Button>
+            {/* Action Buttons on Victory Overlay */}
+            {match.status === 'completed' || match.status === 'walkover' ? (
+              <div className="flex flex-col gap-2 w-full mt-1">
+                <Button
+                  type="button"
+                  onClick={handleFinalizeMatch}
+                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 shadow-sm enabled:active:scale-[0.96] transition-all"
+                >
+                  <ArrowLeft className="size-4 rtl:-scale-x-100" />
+                  <span>{t('returnToDashboard')}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isReopeningMatch}
+                  onClick={handleReopenMatch}
+                  className="w-full h-11 rounded-xl font-bold text-xs sm:text-sm border-border/60 bg-card/40 hover:bg-card/80 text-foreground flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all"
+                >
+                  {isReopeningMatch ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>{t('reopeningMatch')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="size-3.5 fill-current text-primary" />
+                      <span>{t('reopenMatch')}</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2 w-full mt-1">
+                <Button
+                  type="button"
+                  disabled={isFinalizing}
+                  onClick={handleFinalizeMatch}
+                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 shadow-sm enabled:active:scale-[0.96] transition-all"
+                >
+                  {isFinalizing ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>{t('finalizing')}</span>
+                    </>
+                  ) : (
+                    <span>{t('finalizeMatchBtn')}</span>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isUndoing || isFinalizing}
+                  onClick={handleUndo}
+                  className="w-full h-11 rounded-xl font-bold text-xs sm:text-sm border-border/60 bg-card/40 hover:bg-card/80 text-foreground flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all"
+                >
+                  {isUndoing ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>{t('undoing')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Undo2 className="size-4 text-primary" />
+                      <span>{t('undoWinningThrow')}</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}

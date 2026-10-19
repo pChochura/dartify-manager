@@ -19,6 +19,8 @@ interface Props {
   isCompleted?: boolean;
   isResetting?: boolean;
   onReset?: () => void;
+  isReopening?: boolean;
+  onReopen?: () => void;
   onSetMode: (mode: SettlementMode) => void;
   onSetLegs: (side: MatchSide, legs: number) => void;
   onSetQuickWinner: (side: MatchSide) => void;
@@ -37,6 +39,8 @@ export function ScoreSettlementSection({
   isCompleted = false,
   isResetting = false,
   onReset,
+  isReopening = false,
+  onReopen,
   onSetMode,
   onSetLegs,
   onSetQuickWinner,
@@ -113,28 +117,48 @@ export function ScoreSettlementSection({
                 {tModal('editCompletedNotice')}
               </p>
             </div>
-            {onReset && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isSubmitting || isResetting}
-                onClick={onReset}
-                className="h-8 px-3 rounded-xl text-xs font-semibold border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 shrink-0 gap-1.5 self-start sm:self-center"
-              >
-                {isResetting ? (
-                  <>
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-center flex-wrap">
+              {onReopen && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSubmitting || isReopening || isResetting}
+                  onClick={onReopen}
+                  className="h-8 px-3 rounded-xl text-xs font-semibold border-amber-500/40 text-amber-500 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-400 shrink-0 gap-1.5"
+                >
+                  {isReopening ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin shrink-0" />
+                      <span>{tModal('reopeningMatch')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <RotateCcw className="size-3.5 shrink-0" />
+                      <span>{tModal('reopenMatch')}</span>
+                    </>
+                  )}
+                </Button>
+              )}
+              {onReset && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isSubmitting || isReopening || isResetting}
+                  onClick={onReset}
+                  className="h-8 px-2.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 gap-1.5"
+                  title={tModal('resetMatchDesc')}
+                >
+                  {isResetting ? (
                     <Loader2 className="size-3.5 animate-spin shrink-0" />
-                    <span>{tModal('reopeningMatch')}</span>
-                  </>
-                ) : (
-                  <>
+                  ) : (
                     <RotateCcw className="size-3.5 shrink-0" />
-                    <span>{tModal('reopenMatch')}</span>
-                  </>
-                )}
-              </Button>
-            )}
+                  )}
+                  <span>{tModal('resetMatch')}</span>
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       )}

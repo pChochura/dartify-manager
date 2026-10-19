@@ -1,5 +1,5 @@
 import type { Clock, MatchCompletionService, MatchDeps, MatchRepository, ThrowRepository } from '@/application/match/ports';
-import { completeMatchAndAdvance } from '@/infrastructure/supabase/tournament-engine';
+import { completeMatchAndAdvance, reopenMatchResult } from '@/infrastructure/supabase/tournament-engine';
 import {
   matchFromRow,
   matchPatchToRow,
@@ -99,6 +99,10 @@ export function createMatchCompletionService(db: Db): MatchCompletionService {
         player1LegsWon,
         player2LegsWon,
       });
+      return { error: result.error };
+    },
+    async reopen(tournamentId, matchId) {
+      const result = await reopenMatchResult(db, tournamentId, matchId);
       return { error: result.error };
     },
   };

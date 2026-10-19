@@ -32,6 +32,7 @@ export interface MatchCompletionInput {
 /** Settles a match and cascades the result through the bracket and board allocation. */
 export interface MatchCompletionService {
   complete(input: MatchCompletionInput): Promise<{ error?: string }>;
+  reopen?(tournamentId: string, matchId: string): Promise<{ error?: string }>;
 }
 
 export interface Clock {

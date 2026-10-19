@@ -5,6 +5,7 @@ import {
   recordThrowAction,
   undoLastThrowAction,
   finalizeMatchScorerAction,
+  reopenMatchScorerAction,
   startMatchAction,
   ThrowRow,
 } from '@/app/match/actions';
@@ -52,6 +53,8 @@ export function useMatchScorer({
   const [isUndoing, setIsUndoing] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
+  const [isReopeningMatch, setIsReopeningMatch] = useState(false);
+  const [isOffline, setIsOffline] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Fixed floating bust alert (zero layout shift)
@@ -142,6 +145,23 @@ export function useMatchScorer({
       onThrowDeleted: (id) => setThrows((prev) => prev.filter((th) => th.id !== id)),
     });
   }, [match.id, player1, player2]);
+
+  // Network connectivity listener
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!navigator.onLine) setIsOffline(true);
+
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Haptic feedback helper
   const triggerHaptic = (duration = 10) => {
@@ -535,12 +555,42 @@ export function useMatchScorer({
     }
   };
 
+  // Reopen Match Handler (preserves throws and leg scores, returns to in_progress)
+  const handleReopenMatch = async () => {
+    if (isReopeningMatch || (match.status !== 'completed' && match.status !== 'walkover')) return;
+    setIsReopeningMatch(true);
+    setErrorMessage(null);
+    triggerHaptic(20);
+
+    try {
+      const res = await reopenMatchScorerAction(match.id);
+      if (res.error) {
+        setErrorMessage(res.error);
+        triggerHaptic(50);
+      } else {
+        setMatch((prev) => ({
+          ...prev,
+          status: 'in_progress',
+          winner_id: null,
+          ended_at: null,
+        }));
+        setMatchWonData(null);
+        triggerHaptic(20);
+      }
+    } catch {
+      setErrorMessage('Failed to reopen match.');
+      triggerHaptic(50);
+    } finally {
+      setIsReopeningMatch(false);
+    }
+  };
+
   return {
-    match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, errorMessage,
+    match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, isReopeningMatch, isOffline, errorMessage,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
     showStats, setShowStats, p1Stats, p2Stats,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
-    handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch,
+    handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch, handleReopenMatch,
   };
 }

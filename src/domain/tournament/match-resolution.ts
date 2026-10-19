@@ -3,7 +3,7 @@ import { getStartingScore } from './bracket-utils';
 import type { MatchRow } from '@/types/rows';
 
 export interface MatchResolution {
-  type: 'settle' | 'reset';
+  type: 'settle' | 'reset' | 'reopen';
   winnerId?: string;
   status?: 'completed' | 'walkover';
   player1LegsWon?: number;
@@ -31,8 +31,8 @@ const getOutcome = (match: MatchRow, isLoser: boolean): string | null => {
 };
 
 /**
- * Computes every change needed to settle or reset a match, cascading participant changes
- * through later bracket matches (resetting their scores, clearing winners, freeing boards).
+ * Computes every change needed to settle, reset, or reopen a match, cascading participant changes
+ * through later bracket matches (clearing downstream slots, freeing boards).
  */
 export function planMatchResolution(input: PlanMatchResolutionInput): Result<MatchResolutionPlan> {
   const { tournamentGameMode, matches, matchId, resolution, now } = input;
@@ -59,6 +59,21 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     }
   }
 
+  if (resolution.type === 'reopen') {
+    if (targetMatch.status !== 'completed' && targetMatch.status !== 'walkover') {
+      return err('invalid_state', 'Only completed or walkover matches can be reopened.');
+    }
+
+    // Eligibility Guard: Block reopening if the downstream match has already started playing or finished
+    const downstreamIds = [targetMatch.next_match_id, targetMatch.next_loser_match_id].filter(Boolean) as string[];
+    for (const downstreamId of downstreamIds) {
+      const downstreamMatch = matchMap.get(downstreamId);
+      if (downstreamMatch && (downstreamMatch.status === 'in_progress' || downstreamMatch.status === 'completed')) {
+        return err('invalid_state', 'Cannot reopen match: The subsequent match in the bracket has already started or completed.');
+      }
+    }
+  }
+
   const boardsToFree = new Set<string>();
   const matchUpdates = new Map<string, Partial<MatchRow>>();
   const newWinnerId = resolution.type === 'settle' ? resolution.winnerId! : null;
@@ -79,6 +94,16 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     targetMatch.winner_id = newWinnerId;
     targetMatch.status = targetUpdate.status!;
     targetMatch.board_id = null;
+  } else if (resolution.type === 'reopen') {
+    const targetUpdate: Partial<MatchRow> = {
+      status: 'in_progress',
+      winner_id: null,
+      ended_at: null,
+      updated_at: now,
+    };
+    matchUpdates.set(targetMatch.id, targetUpdate);
+    targetMatch.winner_id = null;
+    targetMatch.status = 'in_progress';
   } else {
     matchUpdates.set(targetMatch.id, {
       status: 'pending',

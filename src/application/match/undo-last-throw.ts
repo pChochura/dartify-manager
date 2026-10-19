@@ -20,6 +20,13 @@ export async function undoLastThrow(deps: MatchDeps, matchId: string): Promise<R
   const lastThrow = await throws.findLast(matchId);
   if (!lastThrow) return err('invalid_state', 'No throws recorded to undo.');
 
+  if (match.status === 'completed' || match.status === 'walkover') {
+    if (deps.completion.reopen) {
+      const reopenRes = await deps.completion.reopen(match.tournamentId, matchId);
+      if (reopenRes.error) return err('invalid_state', reopenRes.error);
+    }
+  }
+
   await throws.delete(lastThrow.id);
 
   const opponentId = lastThrow.playerId === match.player1Id ? match.player2Id : match.player1Id;

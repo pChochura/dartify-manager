@@ -278,9 +278,14 @@ export async function completeMatchAndAdvance(
   });
 }
 
-/** Resets a match to pending and removes its participants from later matches. */
+/** Resets a match to pending (0:0) and removes its participants from later matches. */
 export async function resetMatchResult(supabase: Db, tournamentId: string, matchId: string) {
   return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, { type: 'reset' });
+}
+
+/** Reopens a completed match back to in_progress, preserving scores, and clears downstream slots. */
+export async function reopenMatchResult(supabase: Db, tournamentId: string, matchId: string) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, { type: 'reopen' });
 }
 
 /** Seeds players, builds the first phase, persists it and calls the first matches to boards. */

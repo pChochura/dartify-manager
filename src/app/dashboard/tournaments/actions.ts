@@ -27,6 +27,7 @@ import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repos
 import {
   completeMatchAndAdvance,
   resetMatchResult,
+  reopenMatchResult,
   startTournamentWithEngine,
   assignIdleBoardsToQueuedMatches,
   type GenerateBracketOptions,
@@ -400,6 +401,132 @@ export async function resetMatchResultAction(tournamentId: string, matchId: stri
 
   revalidateTournament(tournamentId);
   return { success: true };
+}
+
+export async function reopenMatchResultAction(tournamentId: string, matchId: string) {
+  const { supabase, user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+  if (!(await deps.tournaments.findOwned(tournamentId, user.id))) return { error: UNAUTHORIZED };
+
+  const result = await reopenMatchResult(supabase, tournamentId, matchId);
+  if (result.error) return { error: result.error };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function substitutePlayerAction(
+  tournamentId: string,
+  oldPlayerId: string,
+  newNickname: string
+) {
+  const { supabase, user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+  const tournament = await deps.tournaments.findOwned(tournamentId, user.id);
+  if (!tournament) return { error: UNAUTHORIZED };
+  if (tournament.status === 'completed') return { error: 'Tournament is already completed.' };
+
+  const trimmed = newNickname.trim();
+  if (trimmed.length < 2 || trimmed.length > 32) {
+    return { error: 'Nickname must be between 2 and 32 characters.' };
+  }
+
+  // Load old player
+  const { data: oldPlayer, error: oldPlayerErr } = await supabase
+    .from('players')
+    .select('*')
+    .eq('id', oldPlayerId)
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
+    .single();
+
+  if (oldPlayerErr || !oldPlayer) {
+    return { error: 'Player not found in active roster.' };
+  }
+
+  // Check if old player has already thrown any darts in this tournament
+  const { data: throwsRecord } = await supabase
+    .from('throws')
+    .select('id, matches!inner(tournament_id)')
+    .eq('player_id', oldPlayerId)
+    .eq('matches.tournament_id', tournamentId)
+    .limit(1);
+
+  if (throwsRecord && throwsRecord.length > 0) {
+    return { error: 'Cannot substitute player: Player has already thrown darts in this tournament.' };
+  }
+
+  // Check if old player was part of any completed or walkover match
+  const { data: completedMatches } = await supabase
+    .from('matches')
+    .select('id')
+    .eq('tournament_id', tournamentId)
+    .in('status', ['completed', 'walkover'])
+    .or(`player1_id.eq.${oldPlayerId},player2_id.eq.${oldPlayerId}`)
+    .limit(1);
+
+  if (completedMatches && completedMatches.length > 0) {
+    return { error: 'Cannot substitute player: Player was part of a finished match.' };
+  }
+
+  // Check if new nickname is already taken by another active player in this tournament
+  const { data: existingPlayer } = await supabase
+    .from('players')
+    .select('id')
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
+    .ilike('nickname', trimmed)
+    .maybeSingle();
+
+  if (existingPlayer) {
+    return { error: `Nickname "${trimmed}" is already taken.` };
+  }
+
+  // Insert substitute player
+  const { data: newPlayer, error: insertErr } = await supabase
+    .from('players')
+    .insert({
+      tournament_id: tournamentId,
+      nickname: trimmed,
+      seed_number: oldPlayer.seed_number,
+      check_in_status: 'confirmed',
+      checked_in: true,
+      fee_paid: oldPlayer.fee_paid,
+    })
+    .select()
+    .single();
+
+  if (insertErr || !newPlayer) {
+    return { error: 'Failed to create substitute player record.' };
+  }
+
+  // Soft-delete old player
+  await supabase
+    .from('players')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('id', oldPlayerId);
+
+  // Update participant slots across all matches in this tournament
+  await supabase
+    .from('matches')
+    .update({ player1_id: newPlayer.id })
+    .eq('tournament_id', tournamentId)
+    .eq('player1_id', oldPlayerId);
+
+  await supabase
+    .from('matches')
+    .update({ player2_id: newPlayer.id })
+    .eq('tournament_id', tournamentId)
+    .eq('player2_id', oldPlayerId);
+
+  await supabase
+    .from('matches')
+    .update({ current_turn_player_id: newPlayer.id })
+    .eq('tournament_id', tournamentId)
+    .eq('current_turn_player_id', oldPlayerId);
+
+  revalidateTournament(tournamentId);
+  return { success: true, newPlayerId: newPlayer.id };
 }
 
 export async function reassignMatchBoardAction(

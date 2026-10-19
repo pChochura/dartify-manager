@@ -92,6 +92,8 @@ export function ManageMatchModal({
             isCompleted={isCompleted}
             isResetting={state.isResettingMatch}
             onReset={state.resetMatch}
+            isReopening={state.isReopeningMatch}
+            onReopen={state.reopenMatch}
             onSetMode={state.setMode}
             onSetLegs={state.setLegs}
             onSetQuickWinner={state.setQuickWinner}

@@ -584,7 +584,17 @@
       "playerRemoved": "Zawodnik \"{name}\" został usunięty ze składu.",
       "undoBtn": "Cofnij",
       "removedPlayersDrawer": "{count, plural, one {Usunięty zawodnik (#)} few {Usunięci zawodnicy (#)} other {Usuniętych zawodników (#)}}",
-      "restorePlayerBtn": "Przywróć"
+      "restorePlayerBtn": "Przywróć",
+      "tabTitle": "Zawodnicy",
+      "perspectiveRosterDesc": "Obecność graczy, wpisowe, profile oraz zastępstwa w trwającym turnieju",
+      "archivedBadge": "Usunięty",
+      "substituteTitle": "Zastępstwo gracza",
+      "substituteBtn": "Zastąp",
+      "substituteDesc": "Zastąp gracza nowym uczestnikiem. Nowy gracz przejmie rozstawienie i pozycję w drabince (dostępne tylko dla graczy, którzy nie oddali jeszcze rzutów).",
+      "newNicknamePlaceholder": "Nowy pseudonim gracza...",
+      "confirmSubstituteBtn": "Zatwierdź zastępstwo",
+      "substituting": "Zastępowanie gracza...",
+      "substituteSuccess": "Gracz został pomyślnie zastąpiony."
     },
     "rosterFilter": {
       "all": "Wszyscy",
@@ -624,7 +634,9 @@
       "call": "Zadzwoń",
       "sendEmail": "Napisz",
       "additionalInfoTitle": "Dane rejestracyjne",
-      "fee": "Wpisowe"
+      "fee": "Wpisowe",
+      "archivedPlayerNotice": "Ten gracz został usunięty z listy.",
+      "restorePlayer": "Przywróć gracza"
     },
     "qrCode": {
       "title": "Kod QR do rejestracji graczy",
@@ -977,8 +989,11 @@
       "completedMatchBadge": "Mecz rozstrzygnięty (Edycja)",
       "editCompletedNotice": "Uwaga: Mecz został już rozstrzygnięty. Możesz skorygować liczbę legów lub zmienić zwycięzcę. Jeśli zmienisz zwycięzcę, drabinka automatycznie zaktualizuje kolejne pary i zresetuje wyniki meczów w kolejnych rundach, w których brał udział dotychczasowy gracz.",
       "updateResult": "Zaktualizuj wynik meczu",
-      "reopenMatch": "Cofnij rozstrzygnięcie (Wznów)",
-      "reopeningMatch": "Resetowanie meczu..."
+      "reopenMatch": "Wznów mecz",
+      "reopeningMatch": "Wznawianie meczu...",
+      "resetMatch": "Zresetuj (0:0)",
+      "resettingMatch": "Resetowanie...",
+      "resetMatchDesc": "Zresetuj mecz do stanu początkowego 0:0"
     }
   },
   "PlayerJoin": {
@@ -1270,6 +1285,13 @@
     "victorySubtitle": "{player} wygrywa spotkanie {score}!",
     "finalizeMatchBtn": "Zakończ mecz i zwolnij tarczę",
     "finalizing": "Zwalnianie tarczy...",
+    "undoWinningThrow": "Cofnij zwycięski rzut",
+    "undoing": "Cofanie...",
+    "returnToDashboard": "Wróć do panelu",
+    "reopenMatch": "Wznów mecz",
+    "reopeningMatch": "Wznawianie meczu...",
+    "offlineBanner": "Praca w trybie lokalnego bufora (offline)",
+    "offlineBannerDesc": "Wyniki są buforowane lokalnie i zostaną zsynchronizowane po przywróceniu sieci",
     "matchCompleted": "Mecz zakończony",
     "returnToHub": "Lista meczów",
     "viewTournament": "Panel turnieju",

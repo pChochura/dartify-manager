@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   Loader2,
   RotateCcw,
   Search,
@@ -17,6 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { TooltipGuide } from '@/components/ui/tooltip';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { BulkAddDialog } from './BulkAddDialog';
 import { PlayerDetailsDialog } from './PlayerDetailsDialog';
@@ -31,6 +34,7 @@ interface ManualPlayerManagerProps {
   archivedPlayers?: RosterPlayer[];
   maxPlayers: number;
   isOpen: boolean;
+  tournamentStatus?: string;
   registrationFields?: RegistrationFieldDefinition[];
 }
 
@@ -40,6 +44,7 @@ export function ManualPlayerManager({
   archivedPlayers,
   maxPlayers,
   isOpen,
+  tournamentStatus,
   registrationFields = [],
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
@@ -202,15 +207,37 @@ export function ManualPlayerManager({
           {showArchived && (
             <div className="px-4 sm:px-5 pb-4 flex flex-col divide-y divide-border/20">
               {roster.archivedPlayers.map((player) => (
-                <div key={player.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono text-[11px] text-muted-foreground/60 w-6 shrink-0">
-                      #{player.seed_number || '-'}
+                <div
+                  key={player.id}
+                  className="py-2.5 flex items-center justify-between gap-3 text-xs group hover:bg-muted/10 px-2 -mx-2 rounded-lg transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span className="font-mono text-xs font-bold text-muted-foreground/50 w-6 text-right shrink-0">
+                      {player.seed_number ? `#${player.seed_number}` : '-'}
                     </span>
-                    <span className="font-semibold text-foreground/80 truncate">
-                      {player.nickname}
-                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => roster.setEditingPlayer(player)}
+                      className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground line-through text-muted-foreground"
+                      title={t('playerDetails.open')}
+                    >
+                      <span>{player.nickname}</span>
+                    </button>
+
+                    <TooltipGuide content={t('playerDetails.viewProfile')}>
+                      <Link
+                        href={`/player/${player.user_id || player.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
+                        aria-label={t('playerDetails.viewProfile')}
+                      >
+                        <ExternalLink className="size-3.5" />
+                      </Link>
+                    </TooltipGuide>
                   </div>
+
                   {isOpen && (
                     <Button
                       type="button"
@@ -218,14 +245,14 @@ export function ManualPlayerManager({
                       size="sm"
                       disabled={roster.restoringPlayerId === player.id}
                       onClick={() => roster.restorePlayer(player.id)}
-                      className="h-7 px-2.5 rounded-lg text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 text-foreground enabled:active:scale-[0.96]"
+                      className="h-7 px-2.5 rounded-lg text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 text-foreground enabled:active:scale-[0.96] shrink-0"
                     >
                       {roster.restoringPlayerId === player.id ? (
                         <Loader2 className="size-3 animate-spin" />
                       ) : (
                         <RotateCcw className="size-3 text-primary" />
                       )}
-                      <span>{t('roster.restorePlayerBtn') || 'Przywróć'}</span>
+                      <span>{t('roster.restorePlayerBtn')}</span>
                     </Button>
                   )}
                 </div>
@@ -244,6 +271,13 @@ export function ManualPlayerManager({
         onOpenChange={(open) => !open && roster.setEditingPlayer(null)}
         isSaving={roster.isSavingDetails}
         error={roster.detailsError}
+        isOpen={isOpen}
+        tournamentStatus={tournamentStatus}
+        onRestore={roster.restorePlayer}
+        isRestoring={Boolean(roster.restoringPlayerId)}
+        onSubstitute={roster.substitutePlayer}
+        isSubstituting={roster.isSubstituting}
+        substituteError={roster.substituteError}
         onSave={roster.updatePlayerDetails}
       />
 

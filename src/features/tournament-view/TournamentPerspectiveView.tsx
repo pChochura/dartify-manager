@@ -3,21 +3,24 @@
 import React, { useState, useTransition } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Sliders, Eye } from '@/components/icons';
+import { Sliders, Eye, Users } from '@/components/icons';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
 import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
+import { ManualPlayerManager } from '@/features/roster-manager/ManualPlayerManager';
+import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
 
-export type PerspectiveMode = 'organizer' | 'viewer';
+export type PerspectiveMode = 'organizer' | 'viewer' | 'roster';
 
 interface TournamentPerspectiveViewProps {
   tournament: TournamentRow;
   initialBoards: BoardRow[];
   initialMatches: MatchRow[];
   players: PlayerRow[];
+  archivedPlayers?: PlayerRow[];
   configuredPhases: TournamentPhase[];
 }
 
@@ -26,6 +29,7 @@ export function TournamentPerspectiveView({
   initialBoards,
   initialMatches,
   players,
+  archivedPlayers,
   configuredPhases,
 }: TournamentPerspectiveViewProps) {
   const t = useTranslations('Tournament');
@@ -34,7 +38,7 @@ export function TournamentPerspectiveView({
   const pathname = usePathname();
 
   const viewParam = searchParams.get('view') as PerspectiveMode | null;
-  const initialMode: PerspectiveMode = viewParam === 'viewer' ? 'viewer' : 'organizer';
+  const initialMode: PerspectiveMode = viewParam === 'viewer' || viewParam === 'roster' ? viewParam : 'organizer';
 
   const [mode, setMode] = useState<PerspectiveMode>(initialMode);
   const [isPending, startTransition] = useTransition();
@@ -65,7 +69,9 @@ export function TournamentPerspectiveView({
           <span className="text-xs text-muted-foreground/80">
             {mode === 'organizer'
               ? t('perspectiveOrganizerDesc')
-              : t('perspectiveViewerDesc')}
+              : mode === 'viewer'
+              ? t('perspectiveViewerDesc')
+              : t('roster.perspectiveRosterDesc')}
           </span>
         </div>
 
@@ -104,6 +110,22 @@ export function TournamentPerspectiveView({
           >
             <Eye className="size-3.5" />
             <span>{t('perspectiveViewer')}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'roster'}
+            onClick={() => handleSelectMode('roster')}
+            className={cn(
+              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+              mode === 'roster'
+                ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
+                : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+            )}
+          >
+            <Users className="size-3.5" />
+            <span>{t('roster.tabTitle')}</span>
           </button>
         </div>
       </div>
@@ -153,6 +175,20 @@ export function TournamentPerspectiveView({
                 phases={configuredPhases}
                 players={players}
                 boards={initialBoards}
+              />
+            </section>
+          )}
+
+          {mode === 'roster' && (
+            <section aria-label={t('roster.tabTitle')}>
+              <ManualPlayerManager
+                tournamentId={tournament.id}
+                players={players}
+                archivedPlayers={archivedPlayers}
+                maxPlayers={tournament.max_players}
+                isOpen={tournament.status === 'open'}
+                tournamentStatus={tournament.status}
+                registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
               />
             </section>
           )}

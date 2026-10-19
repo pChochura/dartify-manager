@@ -449,6 +449,17 @@ export const Wifi = createIcon("Wifi", (
     <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
   </>
 ));
+export const WifiOff = createIcon("WifiOff", (
+  <>
+    <line x1="2" y1="2" x2="22" y2="22" />
+    <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+    <path d="M2 8.82a15 15 0 0 1 4.17-2.65" />
+    <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.82" />
+    <path d="M16.85 11.25a10 10 0 0 1 2.22 1.3" />
+    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
+    <line x1="12" y1="20" x2="12.01" y2="20" />
+  </>
+));
 export const X = createIcon("X", (
   <>
     <line x1="6" y1="6" x2="18" y2="18"/>
@@ -515,3 +526,5 @@ export const Building2 = Building;
 
 export const QrCode = Qrcode;
 export const Edit3 = Sliders;
+export const Undo = RotateCcw;
+export const Undo2 = RotateCcw;
