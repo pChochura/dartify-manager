@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import type { PlayerRow } from '@/types/rows';
 import { 
@@ -55,7 +55,12 @@ export function StartTournamentDraftCanvas({
   onGroupsChange,
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
+  const canvasRef = useRef<HTMLDivElement>(null);
   const draggedPlayerIdRef = useRef<string | null>(null);
+  const scrollContainerRef = useRef<HTMLElement | null>(null);
+  const scrollVelocityRef = useRef<number>(0);
+  const animFrameRef = useRef<number | null>(null);
+
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
   const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null);
@@ -67,16 +72,110 @@ export function StartTournamentDraftCanvas({
   // Compute bracket metrics
   const { bracketSize } = computeBracketMetrics(confirmedPlayers.length);
 
+  // Auto-scroll loop controls for drag & drop
+  const stopAutoScroll = useCallback(() => {
+    if (animFrameRef.current !== null) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+    }
+    scrollVelocityRef.current = 0;
+  }, []);
+
+  const startAutoScrollLoop = useCallback(() => {
+    if (animFrameRef.current !== null) return;
+
+    const loop = () => {
+      if (scrollVelocityRef.current !== 0 && scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop += scrollVelocityRef.current;
+        animFrameRef.current = requestAnimationFrame(loop);
+      } else {
+        animFrameRef.current = null;
+      }
+    };
+    animFrameRef.current = requestAnimationFrame(loop);
+  }, []);
+
+  const findScrollContainer = (el: HTMLElement | null): HTMLElement | null => {
+    if (!el) return null;
+    const dialogBody = el.closest('[data-slot="dialog-body"]') as HTMLElement | null;
+    if (dialogBody) return dialogBody;
+    let parent = el.parentElement;
+    while (parent && parent !== document.body) {
+      const style = window.getComputedStyle(parent);
+      if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+        return parent;
+      }
+      parent = parent.parentElement;
+    }
+    return (document.scrollingElement as HTMLElement) || document.documentElement;
+  };
+
+  // Edge auto-scrolling listener when dragging
+  useEffect(() => {
+    if (!draggedPlayerId) {
+      stopAutoScroll();
+      return;
+    }
+
+    const EDGE_THRESHOLD = 70;
+    const MAX_SPEED = 14;
+
+    const handleWindowDragOver = (e: DragEvent) => {
+      if (!draggedPlayerIdRef.current) {
+        stopAutoScroll();
+        return;
+      }
+
+      const container = scrollContainerRef.current;
+      if (!container) return;
+
+      const rect = container.getBoundingClientRect();
+      const clientY = e.clientY;
+
+      if (clientY < rect.top + EDGE_THRESHOLD && clientY >= rect.top - 50) {
+        const dist = (rect.top + EDGE_THRESHOLD) - clientY;
+        const ratio = Math.min(1, Math.max(0.1, dist / EDGE_THRESHOLD));
+        scrollVelocityRef.current = -Math.round(ratio * MAX_SPEED);
+        startAutoScrollLoop();
+      } else if (clientY > rect.bottom - EDGE_THRESHOLD && clientY <= rect.bottom + 50) {
+        const dist = clientY - (rect.bottom - EDGE_THRESHOLD);
+        const ratio = Math.min(1, Math.max(0.1, dist / EDGE_THRESHOLD));
+        scrollVelocityRef.current = Math.round(ratio * MAX_SPEED);
+        startAutoScrollLoop();
+      } else {
+        scrollVelocityRef.current = 0;
+      }
+    };
+
+    const handleWindowDragEnd = () => {
+      stopAutoScroll();
+    };
+
+    window.addEventListener('dragover', handleWindowDragOver, { capture: true, passive: true });
+    window.addEventListener('dragend', handleWindowDragEnd, { capture: true });
+    window.addEventListener('drop', handleWindowDragEnd, { capture: true });
+
+    return () => {
+      window.removeEventListener('dragover', handleWindowDragOver, { capture: true });
+      window.removeEventListener('dragend', handleWindowDragEnd, { capture: true });
+      window.removeEventListener('drop', handleWindowDragEnd, { capture: true });
+      stopAutoScroll();
+    };
+  }, [draggedPlayerId, startAutoScrollLoop, stopAutoScroll]);
+
   // Drag and drop event handlers
   const handleDragStart = (e: React.DragEvent, playerId: string) => {
     draggedPlayerIdRef.current = playerId;
+    scrollContainerRef.current = findScrollContainer(canvasRef.current);
     e.dataTransfer.setData('text/plain', playerId);
     e.dataTransfer.effectAllowed = 'move';
     setDraggedPlayerId(playerId);
   };
 
   const handleDragEnd = () => {
+    stopAutoScroll();
     draggedPlayerIdRef.current = null;
+    scrollContainerRef.current = null;
     setDraggedPlayerId(null);
     setDragOverPlayerId(null);
     setDragOverGroupId(null);
@@ -234,7 +333,7 @@ export function StartTournamentDraftCanvas({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={canvasRef} className="flex flex-col gap-4">
       {/* 1. Generation Mode Selector */}
       <div className="flex flex-col gap-2">
         <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -329,7 +428,7 @@ export function StartTournamentDraftCanvas({
       {/* 3. Interactive Content */}
       {!isGroupStage ? (
         /* Elimination Bracket Draft: Partitioned Direct BYEs + Round 1 Matches */
-        <div className="flex flex-col gap-4 max-h-[380px] overflow-y-auto stylized-scrollbar pr-1">
+        <div className="flex flex-col gap-4">
           {/* Direct to Round 2 (BYEs) Section */}
           {byes.length > 0 && (
             <div className="flex flex-col gap-2.5 rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-3.5 sm:p-4">
@@ -570,7 +669,7 @@ export function StartTournamentDraftCanvas({
         </div>
       ) : (
         /* Group Stage Draft */
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[380px] overflow-y-auto stylized-scrollbar pr-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {currentGroups.map((group) => (
             <div
               key={group.groupIndex}
