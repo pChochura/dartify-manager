@@ -5,6 +5,7 @@ import { AlertCircle } from '@/components/icons';
 import { Dialog, DialogContent, DialogBody } from '@/components/ui/dialog';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
 import { BoardAssignmentSection } from './BoardAssignmentSection';
+import { MatchFormatSection } from './MatchFormatSection';
 import { KeypadBanner, ManageMatchHeader } from './ManageMatchHeader';
 import { ManageMatchFooter } from './ManageMatchFooter';
 import { ScoreSettlementSection } from './ScoreSettlementSection';
@@ -81,11 +82,23 @@ export function ManageMatchModal({
             onSave={state.saveBoard}
           />
 
+          <MatchFormatSection
+            tModal={tModal}
+            match={match}
+            legsToWin={state.currentLegsToWin}
+            onSetLegsToWin={state.setCurrentLegsToWin}
+            applyToAllPending={state.applyToAllPending}
+            onSetApplyToAllPending={state.setApplyToAllPending}
+            isSaving={state.isSavingLegs}
+            saved={state.legsSavedSuccess}
+            onSave={state.saveLegs}
+          />
+
           <ScoreSettlementSection
             t={t}
             tModal={tModal}
             match={match}
-            legsToWin={legsToWin}
+            legsToWin={state.currentLegsToWin}
             playerMap={playerMap}
             settlement={state.settlement}
             isSubmitting={state.isSubmittingResult}

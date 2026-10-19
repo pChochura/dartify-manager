@@ -2,7 +2,12 @@
 
 import { useState, useRef, type SetStateAction } from 'react';
 import Link from 'next/link';
-import { updateTournamentAction, deleteTournamentAction } from '../../actions';
+import { useRouter } from 'next/navigation';
+import {
+  updateTournamentAction,
+  deleteTournamentAction,
+  updateLiveTournamentSettingsAction,
+} from '../../actions';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,6 +44,7 @@ import {
   Sliders,
   Target,
   Users,
+  AlertCircle,
 } from '@/components/icons';
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
@@ -48,6 +54,7 @@ interface EditTournamentClientProps {
   initialBoardNumbers: number[];
   venueBoardsCount: number;
   allocatedBoards: AllocatedBoardInfo[];
+  isLive?: boolean;
 }
 
 export function EditTournamentClient({
@@ -55,7 +62,9 @@ export function EditTournamentClient({
   initialBoardNumbers,
   venueBoardsCount,
   allocatedBoards,
+  isLive = false,
 }: EditTournamentClientProps) {
+  const router = useRouter();
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
 
@@ -146,6 +155,30 @@ export function EditTournamentClient({
       return;
     }
 
+    if (isLive) {
+      setSubmitting(true);
+      try {
+        const res = await updateLiveTournamentSettingsAction(tournament.id, {
+          name: name.trim(),
+          legsToWin,
+          password: isPrivate ? (password.trim() || null) : null,
+        });
+        if (res?.error) {
+          showError(res.error);
+        } else {
+          router.push(`/dashboard/tournaments/${tournament.id}`);
+        }
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
+          return;
+        }
+        showError('An unexpected error occurred. Please try again.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     if (selectedBoardNumbers.length === 0) {
       showError(t('venueBoards.minBoardsRequired'));
       return;
@@ -211,6 +244,16 @@ export function EditTournamentClient({
 
       {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
 
+      {isLive && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 text-xs flex items-start gap-3 text-amber-500 dark:text-amber-400">
+          <AlertCircle className="size-5 shrink-0 mt-0.5" />
+          <div className="flex flex-col gap-1">
+            <span className="font-bold text-sm text-foreground">{t('liveEditNoticeTitle')}</span>
+            <span className="text-muted-foreground leading-relaxed">{t('liveEditNoticeDesc')}</span>
+          </div>
+        </div>
+      )}
+
       {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         {/* Left Column: Form */}
@@ -248,6 +291,7 @@ export function EditTournamentClient({
               setBracketType={updateBracketType}
               legsToWin={legsToWin}
               setLegsToWin={setLegsToWin}
+              disabledFields={isLive ? { gameMode: true, bracketType: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}
             />
@@ -262,6 +306,13 @@ export function EditTournamentClient({
               </h2>
             </div>
 
+            {isLive ? (
+              <div className="rounded-xl border border-border/40 bg-muted/10 p-3.5 text-xs text-muted-foreground leading-relaxed flex items-start gap-2.5">
+                <AlertCircle className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+                <span>{t('boardsManagedInMonitor')}</span>
+              </div>
+            ) : null}
+
             <TournamentConfigurationFields
               mode="capacity"
               boardsCount={boardsCount}
@@ -272,6 +323,7 @@ export function EditTournamentClient({
               setSelectedBoardNumbers={setSelectedBoardNumbers}
               maxPlayers={maxPlayers}
               setMaxPlayers={updateMaxPlayers}
+              disabledFields={isLive ? { boards: true, maxPlayers: true } : undefined}
               idPrefix="edit-tournament-capacity"
               t={t}
             />
@@ -326,14 +378,21 @@ export function EditTournamentClient({
                 />
 
                 {/* Phases Editor */}
-                <TournamentPhasesEditor
-                  unboxed
-                  phases={phases}
-                  setPhases={setPhases}
-                  playerCount={maxPlayers}
-                  baseGameMode={gameMode}
-                  t={t}
-                />
+                {isLive ? (
+                  <div className="rounded-xl border border-border/40 bg-muted/10 p-3.5 text-xs text-muted-foreground leading-relaxed flex items-center gap-2.5">
+                    <AlertCircle className="size-4 text-muted-foreground shrink-0" />
+                    <span>{t('structuralSettingsLocked')}</span>
+                  </div>
+                ) : (
+                  <TournamentPhasesEditor
+                    unboxed
+                    phases={phases}
+                    setPhases={setPhases}
+                    playerCount={maxPlayers}
+                    baseGameMode={gameMode}
+                    t={t}
+                  />
+                )}
               </div>
             )}
           </div>

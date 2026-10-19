@@ -104,6 +104,34 @@ export async function updateTournament(
   return ok(true);
 }
 
+export async function updateLiveTournament(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  data: {
+    name?: string;
+    legsToWin?: number;
+    password?: string | null;
+    autoAssignBoards?: boolean;
+    boardDispatchMode?: string;
+  }
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (tournament.value.status === 'completed' || tournament.value.status === 'cancelled') {
+    return err('invalid_state', 'Cannot update settings of completed or cancelled tournament.');
+  }
+
+  if (data.legsToWin !== undefined && (data.legsToWin < 1 || data.legsToWin > 21)) {
+    return err('invalid_input', 'Legs to win must be between 1 and 21.');
+  }
+
+  if (deps.tournaments.updateLiveSettings) {
+    return deps.tournaments.updateLiveSettings(tournamentId, ownerId, data);
+  }
+  return ok(true);
+}
+
 export async function resetTournament(deps: TournamentDeps, ownerId: string, tournamentId: string): Promise<Result<true>> {
   const tournament = await requireOwned(deps, tournamentId, ownerId);
   if (!tournament.ok) return tournament;

@@ -17,9 +17,19 @@ import {
   AlertCircle,
   Loader2,
   Plus,
+  Pause,
+  Trash2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
 import { AssignMatchToBoardModal } from './AssignMatchToBoardModal';
@@ -38,6 +48,10 @@ import {
   dispatchReadyMatchesAction,
   recallCallingMatchAction,
   callMatchToBoardAction,
+  addLiveBoardAction,
+  pauseLiveBoardAction,
+  resumeLiveBoardAction,
+  removeLiveBoardAction,
 } from '@/app/dashboard/tournaments/actions';
 import { startMatchAction } from '@/app/match/actions';
 import { cn } from '@/lib/utils';
@@ -242,6 +256,91 @@ export function BoardMonitor({
     }
   };
 
+  // Live Board management states
+  const [isAddingBoard, setIsAddingBoard] = useState(false);
+  const [busyBoardId, setBusyBoardId] = useState<string | null>(null);
+  const [boardToRemove, setBoardToRemove] = useState<BoardRow | null>(null);
+  const [boardActionError, setBoardActionError] = useState<string | null>(null);
+
+  // Add new board to active tournament
+  const handleAddBoard = async () => {
+    if (isAddingBoard) return;
+    setIsAddingBoard(true);
+    setBoardActionError(null);
+    try {
+      const res = await addLiveBoardAction(tournamentId);
+      if (res?.error) {
+        setBoardActionError(res.error);
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setBoardActionError('Failed to add board.');
+    } finally {
+      setIsAddingBoard(false);
+    }
+  };
+
+  // Pause an idle board
+  const handlePauseBoard = async (boardId: string) => {
+    if (busyBoardId) return;
+    setBusyBoardId(boardId);
+    setBoardActionError(null);
+    try {
+      const res = await pauseLiveBoardAction(tournamentId, boardId);
+      if (res?.error) {
+        setBoardActionError(res.error);
+      } else {
+        updateBoard(boardId, (b) => ({ ...b, status: 'paused' }));
+        router.refresh();
+      }
+    } catch {
+      setBoardActionError('Failed to pause board.');
+    } finally {
+      setBusyBoardId(null);
+    }
+  };
+
+  // Resume a paused board
+  const handleResumeBoard = async (boardId: string) => {
+    if (busyBoardId) return;
+    setBusyBoardId(boardId);
+    setBoardActionError(null);
+    try {
+      const res = await resumeLiveBoardAction(tournamentId, boardId);
+      if (res?.error) {
+        setBoardActionError(res.error);
+      } else {
+        updateBoard(boardId, (b) => ({ ...b, status: 'idle' }));
+        router.refresh();
+      }
+    } catch {
+      setBoardActionError('Failed to resume board.');
+    } finally {
+      setBusyBoardId(null);
+    }
+  };
+
+  // Confirm and delete board
+  const handleConfirmRemoveBoard = async () => {
+    if (!boardToRemove || busyBoardId) return;
+    setBusyBoardId(boardToRemove.id);
+    setBoardActionError(null);
+    try {
+      const res = await removeLiveBoardAction(tournamentId, boardToRemove.id);
+      if (res?.error) {
+        setBoardActionError(res.error);
+      } else {
+        setBoardToRemove(null);
+        router.refresh();
+      }
+    } catch {
+      setBoardActionError('Failed to remove board.');
+    } finally {
+      setBusyBoardId(null);
+    }
+  };
+
   // Live Tournament Remaining Time & Pacing calculation
   const remainingTimeEstimate = calculateTournamentRemainingTime({
     tournamentStatus: tournamentStatus || 'in_progress',
@@ -388,7 +487,7 @@ export function BoardMonitor({
       />
 
       {/* Boards Section Header & Explanatory Label */}
-      <div className="flex flex-col gap-1.5 pt-1">
+      <div className="flex flex-col gap-2 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Target className="size-4 text-muted-foreground" />
@@ -396,16 +495,50 @@ export function BoardMonitor({
               {tMonitor('boardsSectionTitle')}
             </h3>
           </div>
-          <Badge
-            variant="outline"
-            className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40 ml-auto shrink-0"
-          >
-            {tMonitor('boardsSectionCount', {
-              active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
-              total: localBoards.length,
-            })}
-          </Badge>
+          <div className="flex items-center gap-2 ml-auto shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isAddingBoard}
+              onClick={handleAddBoard}
+              className="h-8 px-3 rounded-xl border-border/40 hover:bg-card hover:border-border text-foreground font-semibold text-xs gap-1.5 cursor-pointer shadow-2xs"
+            >
+              {isAddingBoard ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Plus className="size-3.5 text-primary" />
+              )}
+              <span>{isAddingBoard ? tMonitor('addingBoard') : tMonitor('addBoardBtn')}</span>
+            </Button>
+            <Badge
+              variant="outline"
+              className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40 shrink-0"
+            >
+              {tMonitor('boardsSectionCount', {
+                active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
+                total: localBoards.length,
+              })}
+            </Badge>
+          </div>
         </div>
+
+        {boardActionError && (
+          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="size-4 shrink-0" />
+              <span className="truncate">{boardActionError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setBoardActionError(null)}
+              className="text-xs font-bold hover:underline shrink-0 cursor-pointer"
+            >
+              {t('close')}
+            </button>
+          </div>
+        )}
+
         <p className="text-xs text-muted-foreground leading-relaxed">
           {tMonitor('boardsSectionDesc')}
         </p>
@@ -422,6 +555,7 @@ export function BoardMonitor({
           const isCalling = (board.status === 'calling' || currentMatch?.status === 'calling') && Boolean(currentMatch);
           const isInProgress = (board.status === 'active' || currentMatch?.status === 'in_progress') && Boolean(currentMatch);
           const isActive = isCalling || isInProgress;
+          const isPaused = board.status === 'paused';
 
           const callingStatus = currentMatch ? getCallingMatchStatus(currentMatch, 180, currentTime) : null;
 
@@ -429,7 +563,7 @@ export function BoardMonitor({
             <div
               key={board.id}
               onClick={() => {
-                if (!isActive) {
+                if (!isActive && !isPaused) {
                   setAssignModalBoard(board);
                 }
               }}
@@ -441,6 +575,8 @@ export function BoardMonitor({
                     : 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5'
                   : isActive
                   ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-emerald-500/5'
+                  : isPaused
+                  ? 'border-border/30 bg-muted/10 opacity-75'
                   : 'border-border/40 bg-card/10 hover:border-border/70 hover:bg-card/20 transition-all cursor-pointer group'
               )}
             >
@@ -457,6 +593,8 @@ export function BoardMonitor({
                             : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
                           : isActive
                           ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                          : isPaused
+                          ? 'bg-muted/30 text-muted-foreground border-border/40'
                           : 'bg-card/60 text-foreground border-border/50 shadow-2xs'
                       )}
                     >
@@ -467,20 +605,78 @@ export function BoardMonitor({
                     </span>
                   </div>
 
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setQrModalBoard(board);
-                    }}
-                    className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
-                    title={tMonitor('qrButtonTitle')}
-                    aria-label={tMonitor('qrButtonTitle')}
-                  >
-                    <QrCode className="size-3.5" />
-                  </Button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    {!isActive && !isPaused && (
+                      <>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={busyBoardId === board.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handlePauseBoard(board.id);
+                          }}
+                          className="size-7 p-0 rounded-lg text-muted-foreground hover:text-amber-400 hover:bg-amber-500/10 shrink-0 cursor-pointer"
+                          title={tMonitor('pauseBoardBtn')}
+                          aria-label={tMonitor('pauseBoardBtn')}
+                        >
+                          {busyBoardId === board.id ? <Loader2 className="size-3.5 animate-spin" /> : <Pause className="size-3.5" />}
+                        </Button>
+
+                        {localBoards.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={busyBoardId === board.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setBoardToRemove(board);
+                            }}
+                            className="size-7 p-0 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 cursor-pointer"
+                            title={tMonitor('removeBoardBtn')}
+                            aria-label={tMonitor('removeBoardBtn')}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        )}
+                      </>
+                    )}
+
+                    {isPaused && localBoards.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busyBoardId === board.id}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setBoardToRemove(board);
+                        }}
+                        className="size-7 p-0 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 cursor-pointer"
+                        title={tMonitor('removeBoardBtn')}
+                        aria-label={tMonitor('removeBoardBtn')}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    )}
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setQrModalBoard(board);
+                      }}
+                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
+                      title={tMonitor('qrButtonTitle')}
+                      aria-label={tMonitor('qrButtonTitle')}
+                    >
+                      <QrCode className="size-3.5" />
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Second Row: Status & Match / Idle Information */}
@@ -563,6 +759,36 @@ export function BoardMonitor({
                         )}
                         <span className={`font-mono font-black text-sm sm:text-base shrink-0 ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
                           {currentMatch.player2_legs_won}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : isPaused ? (
+                  <div className="flex flex-col flex-1">
+                    {/* Paused Status Bar */}
+                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Pause className="size-3.5 text-amber-500 shrink-0" />
+                        <span className="truncate">{tMonitor('pausedDesc')}</span>
+                      </div>
+                      <div className="shrink-0">
+                        <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-400 border-amber-500/30 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                          {tMonitor('statusPaused')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
+                      <div className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500/80">
+                        <Pause className="size-5" />
+                      </div>
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="text-xs font-semibold text-foreground">
+                          {tMonitor('boardPausedTitle')}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
+                          {tMonitor('boardPausedDesc')}
                         </span>
                       </div>
                     </div>
@@ -680,6 +906,27 @@ export function BoardMonitor({
                     </>
                   )}
                 </div>
+              ) : isPaused ? (
+                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={busyBoardId === board.id}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleResumeBoard(board.id);
+                    }}
+                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-400 hover:text-emerald-300 transition-all cursor-pointer"
+                  >
+                    {busyBoardId === board.id ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Play className="size-3.5 fill-current" />
+                    )}
+                    <span>{busyBoardId === board.id ? tMonitor('resumingBoard') : tMonitor('resumeBoardBtn')}</span>
+                  </Button>
+                </div>
               ) : (
                 <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col">
                   <Button
@@ -732,6 +979,47 @@ export function BoardMonitor({
         playerMap={playerMap}
         onAssignMatch={handleAssignMatchToBoard}
       />
+
+      {/* Confirmation Dialog for Removing a Board */}
+      <Dialog open={Boolean(boardToRemove)} onOpenChange={(open) => !open && setBoardToRemove(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold">
+              {boardToRemove && tMonitor('confirmRemoveBoardTitle', { number: boardToRemove.board_number })}
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {boardToRemove &&
+              tMonitor('confirmRemoveBoardDesc', {
+                number: boardToRemove.board_number,
+                count: Math.max(1, localBoards.length - 1),
+              })}
+          </DialogBody>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setBoardToRemove(null)}
+              disabled={Boolean(busyBoardId)}
+              className="rounded-xl font-semibold text-xs cursor-pointer"
+            >
+              {t('close')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={handleConfirmRemoveBoard}
+              disabled={Boolean(busyBoardId)}
+              className="rounded-xl font-bold text-xs gap-1.5 shadow-xs cursor-pointer"
+            >
+              {busyBoardId ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
+              <span>{busyBoardId ? tMonitor('removingBoard') : tMonitor('confirmRemoveBoardAction')}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

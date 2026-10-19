@@ -162,6 +162,25 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       const { error } = await db.from('tournaments').delete().eq('id', tournamentId).eq('organizer_id', ownerId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
+
+    async updateLiveSettings(tournamentId, ownerId, settings) {
+      const updates: Database['public']['Tables']['tournaments']['Update'] = {
+        updated_at: new Date().toISOString(),
+      };
+      if (settings.name) updates.name = settings.name;
+      if (settings.legsToWin !== undefined) updates.legs_to_win = settings.legsToWin;
+      if (settings.password !== undefined) updates.password = settings.password;
+      if (settings.autoAssignBoards !== undefined) updates.auto_assign_boards = settings.autoAssignBoards;
+      if (settings.boardDispatchMode !== undefined) updates.board_dispatch_mode = settings.boardDispatchMode;
+
+      const { error } = await db
+        .from('tournaments')
+        .update(updates)
+        .eq('id', tournamentId)
+        .eq('organizer_id', ownerId);
+
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
   };
 }
 
@@ -240,6 +259,27 @@ export function createBoardRepository(db: Db): BoardRepository {
       }
 
       return ok(true as const);
+    },
+
+    async remove(boardId) {
+      const { error } = await db.from('boards').delete().eq('id', boardId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async pause(boardId) {
+      const { error } = await db
+        .from('boards')
+        .update({ status: 'paused', updated_at: new Date().toISOString() })
+        .eq('id', boardId);
+      return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async resume(boardId) {
+      const { error } = await db
+        .from('boards')
+        .update({ status: 'idle', updated_at: new Date().toISOString() })
+        .eq('id', boardId);
+      return error ? err('unexpected', error.message) : ok(true as const);
     },
   };
 }

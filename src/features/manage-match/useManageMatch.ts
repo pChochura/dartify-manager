@@ -8,6 +8,7 @@ import {
   resetMatchResultAction,
   reopenMatchResultAction,
   walkoverMatchAction,
+  updateMatchLegsAction,
 } from '@/app/dashboard/tournaments/actions';
 import {
   applyLegChange,
@@ -36,6 +37,10 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
   const [selectedBoardId, setSelectedBoardId] = useState('');
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
+  const [currentLegsToWin, setCurrentLegsToWin] = useState(match?.legs_to_win ?? legsToWin);
+  const [applyToAllPending, setApplyToAllPending] = useState(false);
+  const [isSavingLegs, setIsSavingLegs] = useState(false);
+  const [legsSavedSuccess, setLegsSavedSuccess] = useState(false);
   const [settlement, setSettlement] = useState<SettlementState>({ mode: 'score', p1Legs: 0, p2Legs: 0, winnerId: null });
   const [isSubmittingResult, setIsSubmittingResult] = useState(false);
   const [isResettingMatch, setIsResettingMatch] = useState(false);
@@ -45,9 +50,12 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     if (!match) return;
     setSelectedBoardId(match.board_id || '');
     setSettlement(initialSettlement(match));
+    setCurrentLegsToWin(match.legs_to_win ?? legsToWin);
+    setApplyToAllPending(false);
     setActionError(null);
     setBoardSavedSuccess(false);
-  }, [match]);
+    setLegsSavedSuccess(false);
+  }, [match, legsToWin]);
 
   const refresh = useCallback(() => {
     startTransition(() => {
@@ -99,18 +107,32 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     );
   };
 
+  const saveLegs = async () => {
+    if (!match) return;
+    setLegsSavedSuccess(false);
+    await run(
+      () => updateMatchLegsAction(tournamentId, match.id, currentLegsToWin, applyToAllPending),
+      'Failed to update match format.',
+      setIsSavingLegs,
+      () => {
+        setLegsSavedSuccess(true);
+        refresh();
+      }
+    );
+  };
+
   const setMode = (mode: SettlementMode) => {
     setSettlement((s) => ({ ...s, mode }));
   };
 
   const setLegs = (side: MatchSide, legs: number) => {
     if (!match) return;
-    setSettlement((s) => applyLegChange(s, side, legs, match, legsToWin));
+    setSettlement((s) => applyLegChange(s, side, legs, match, currentLegsToWin));
   };
 
   const handleSetQuickWinner = (side: MatchSide) => {
     if (!match) return;
-    setSettlement((s) => setQuickWinner(s, side, match, legsToWin));
+    setSettlement((s) => setQuickWinner(s, side, match, currentLegsToWin));
   };
 
   const setWinner = (winnerId: string | null) => setSettlement((s) => ({ ...s, winnerId }));
@@ -185,6 +207,13 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     isSavingBoard,
     boardSavedSuccess,
     saveBoard,
+    currentLegsToWin,
+    setCurrentLegsToWin,
+    applyToAllPending,
+    setApplyToAllPending,
+    isSavingLegs,
+    legsSavedSuccess,
+    saveLegs,
     settlement,
     setMode,
     setLegs,

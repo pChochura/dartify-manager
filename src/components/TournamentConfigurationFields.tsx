@@ -62,6 +62,13 @@ export interface TournamentConfigurationFieldsProps {
   locale?: string;
   idPrefix: string;
   mode?: 'all' | 'core' | 'format' | 'capacity' | 'advanced';
+  disabledFields?: {
+    gameMode?: boolean;
+    bracketType?: boolean;
+    boards?: boolean;
+    maxPlayers?: boolean;
+    legsToWin?: boolean;
+  };
   t: (key: string, values?: Record<string, string | number>) => string;
 }
 
@@ -91,6 +98,7 @@ export function TournamentConfigurationFields({
   locale,
   idPrefix,
   mode = 'all',
+  disabledFields = {},
   t,
 }: TournamentConfigurationFieldsProps) {
   const labelClassName = "flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground";
@@ -122,13 +130,16 @@ export function TournamentConfigurationFields({
                   <button
                     key={modeKey}
                     type="button"
+                    disabled={disabledFields.gameMode}
                     onClick={() => setGameMode?.(modeKey)}
                     className={cn(
-                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border cursor-pointer",
+                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border",
+                      disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                         : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
                     )}
+                    title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
                   >
                     {t(`modesShort.${modeKey}`)}
                   </button>
@@ -138,17 +149,20 @@ export function TournamentConfigurationFields({
               {/* Custom Mode Toggle Button */}
               <button
                 type="button"
+                disabled={disabledFields.gameMode}
                 onClick={() => {
                   if (!isCustomMode) {
                     setGameMode?.('601');
                   }
                 }}
                 className={cn(
-                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border cursor-pointer",
+                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border",
+                  disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   isCustomMode
                     ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                     : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
                 )}
+                title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
               >
                 {t('modesShort.custom')}
               </button>
@@ -167,6 +181,7 @@ export function TournamentConfigurationFields({
                     min="101"
                     max="9999"
                     value={gameMode}
+                    disabled={disabledFields.gameMode}
                     onChange={(e) => setGameMode?.(e.target.value)}
                     placeholder={t('customScorePlaceholder')}
                     className={inputClassName}
@@ -179,9 +194,11 @@ export function TournamentConfigurationFields({
                     <button
                       key={preset}
                       type="button"
+                      disabled={disabledFields.gameMode}
                       onClick={() => setGameMode?.(String(preset))}
                       className={cn(
-                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border cursor-pointer",
+                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border",
+                        disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                         gameMode === String(preset)
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                           : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
@@ -210,13 +227,16 @@ export function TournamentConfigurationFields({
                   <button
                     key={value}
                     type="button"
+                    disabled={disabledFields.bracketType}
                     onClick={() => setBracketType?.(value)}
                     className={cn(
-                      "flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer group",
+                      "flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all group",
+                      disabledFields.bracketType ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                         : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
                     )}
+                    title={disabledFields.bracketType ? t('structuralSettingsLocked') : undefined}
                   >
                     <div
                       className={cn(
@@ -358,7 +378,7 @@ export function TournamentConfigurationFields({
               <div className="flex items-center h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
                 <button
                   type="button"
-                  disabled={maxPlayers <= 2}
+                  disabled={maxPlayers <= 2 || disabledFields.maxPlayers}
                   onClick={() => setMaxPlayers?.(Math.max(2, maxPlayers - 1))}
                   className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Decrease max players"
@@ -371,17 +391,21 @@ export function TournamentConfigurationFields({
                   min="2"
                   max="128"
                   value={maxPlayers}
+                  disabled={disabledFields.maxPlayers}
                   onChange={(e) => {
                     const parsed = parseInt(e.target.value, 10);
                     if (!Number.isNaN(parsed)) {
                       setMaxPlayers?.(Math.max(2, Math.min(128, parsed)));
                     }
                   }}
-                  className="w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none"
+                  className={cn(
+                    "w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none",
+                    disabledFields.maxPlayers && "opacity-60 cursor-not-allowed"
+                  )}
                 />
                 <button
                   type="button"
-                  disabled={maxPlayers >= 128}
+                  disabled={maxPlayers >= 128 || disabledFields.maxPlayers}
                   onClick={() => setMaxPlayers?.(Math.min(128, maxPlayers + 1))}
                   className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   aria-label="Increase max players"
@@ -398,9 +422,11 @@ export function TournamentConfigurationFields({
                     <button
                       key={preset}
                       type="button"
+                      disabled={disabledFields.maxPlayers}
                       onClick={() => setMaxPlayers?.(preset)}
                       className={cn(
-                        "h-8 px-2.5 rounded-xl text-xs font-mono transition-all border cursor-pointer",
+                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border",
+                        disabledFields.maxPlayers ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                         isSelected
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                           : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"

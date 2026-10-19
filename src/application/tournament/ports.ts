@@ -31,6 +31,17 @@ export interface TournamentRepository {
   delete(tournamentId: string, ownerId: string): Promise<Result<true>>;
   restore?(tournamentId: string, ownerId: string): Promise<Result<true>>;
   permanentDelete?(tournamentId: string, ownerId: string): Promise<Result<true>>;
+  updateLiveSettings?(
+    tournamentId: string,
+    ownerId: string,
+    settings: {
+      name?: string;
+      legsToWin?: number;
+      password?: string | null;
+      autoAssignBoards?: boolean;
+      boardDispatchMode?: string;
+    }
+  ): Promise<Result<true>>;
 }
 
 export interface BoardRepository {
@@ -41,6 +52,9 @@ export interface BoardRepository {
   setIdle(boardId: string): Promise<void>;
   activate(boardId: string, matchId: string): Promise<void>;
   syncBoardNumbers?(tournamentId: string, boardNumbers: number[]): Promise<Result<true>>;
+  remove?(boardId: string): Promise<Result<true>>;
+  pause?(boardId: string): Promise<Result<true>>;
+  resume?(boardId: string): Promise<Result<true>>;
 }
 
 export interface PlayerRepository {

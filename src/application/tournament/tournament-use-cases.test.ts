@@ -15,6 +15,7 @@ import {
   updatePlayerDetails,
   updatePlayerFeePaid,
   updateTournament,
+  updateLiveTournament,
 } from './tournament-use-cases';
 
 const phasesJson = JSON.stringify(serializeTournamentPhases([createTournamentPhase('single_elimination', 16, 0)]));
@@ -51,6 +52,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
         registrationFields: [],
       }),
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
+      updateLiveSettings: async (_t, _o, data) => (log(`updateLiveSettings:${data.name || ''}:${data.legsToWin || ''}`), ok(true as const)),
       reopen: async () => (log('reopen'), ok(true as const)),
       delete: async () => (log('delete'), ok(true as const)),
     },
@@ -242,6 +244,37 @@ describe('tournament use-cases', () => {
     });
     expect(updateRes.ok).toBe(true);
     expect(calls.some((c) => c.startsWith('playerData:p1:'))).toBe(true);
+  });
+
+  it('handles updateLiveTournament for live tournaments', async () => {
+    const { deps, calls } = createFakes({ status: 'in_progress' });
+
+    // Valid update
+    const validRes = await updateLiveTournament(deps, 'u1', 't1', {
+      name: 'Championship Live',
+      legsToWin: 3,
+    });
+    expect(validRes.ok).toBe(true);
+    expect(calls).toContain('updateLiveSettings:Championship Live:3');
+
+    // Rejects invalid legs to win
+    const invalidLegsRes = await updateLiveTournament(deps, 'u1', 't1', {
+      legsToWin: 0,
+    });
+    expect(invalidLegsRes.ok).toBe(false);
+    if (!invalidLegsRes.ok) {
+      expect(invalidLegsRes.error.code).toBe('invalid_input');
+    }
+
+    // Rejects completed tournament
+    const { deps: completedDeps } = createFakes({ status: 'completed' });
+    const completedRes = await updateLiveTournament(completedDeps, 'u1', 't1', {
+      name: 'New Name',
+    });
+    expect(completedRes.ok).toBe(false);
+    if (!completedRes.ok) {
+      expect(completedRes.error.code).toBe('invalid_state');
+    }
   });
 });
 

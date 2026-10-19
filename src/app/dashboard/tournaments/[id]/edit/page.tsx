@@ -40,7 +40,8 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
     redirect('/dashboard');
   }
 
-  const isEditable = tournament.status === 'open';
+  const isLive = tournament.status === 'in_progress';
+  const isEditable = tournament.status === 'open' || isLive;
 
   // Load existing boards of this tournament via read-model
   const currentBoards = await loadTournamentBoards(supabase, tournament.id);
@@ -88,6 +89,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             initialBoardNumbers={currentBoardNumbers}
             venueBoardsCount={venueBoardsCount}
             allocatedBoards={allocatedBoards}
+            isLive={isLive}
           />
         )}
       </PageContainer>

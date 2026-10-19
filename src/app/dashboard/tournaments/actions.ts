@@ -18,11 +18,13 @@ import {
   resetTournament,
   restorePlayer,
   restoreTournament,
+  updateLiveTournament,
   updatePlayerCheckIn,
   updatePlayerDetails,
   updatePlayerFeePaid,
   updateTournament,
 } from '@/application/tournament/tournament-use-cases';
+import { generatePin } from '@/domain/board/pin';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
 import {
   completeMatchAndAdvance,
@@ -857,3 +859,222 @@ export async function updateTournamentPasswordAction(
   revalidatePath(`/match/[id]`, 'page');
   return { success: true, newPassword: normalized };
 }
+
+export async function addLiveBoardAction(tournamentId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: tournament, error: tErr } = await supabase
+    .from('tournaments')
+    .select('id, name, organizer_id, status, boards_count')
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id)
+    .single();
+
+  if (tErr || !tournament) return { error: 'Tournament not found or unauthorized.' };
+  if (tournament.status === 'completed' || tournament.status === 'cancelled') {
+    return { error: 'Cannot add boards to a completed or cancelled tournament.' };
+  }
+
+  const { data: boards } = await supabase
+    .from('boards')
+    .select('board_number')
+    .eq('tournament_id', tournamentId);
+
+  const existingNumbers = (boards || []).map((b) => b.board_number);
+
+  const { data: otherActive } = await supabase
+    .from('tournaments')
+    .select('id, name, boards(board_number)')
+    .eq('organizer_id', user.id)
+    .neq('id', tournamentId)
+    .in('status', ['open', 'in_progress']);
+
+  const otherAllocated = new Set<number>();
+  if (otherActive) {
+    for (const t of otherActive) {
+      for (const b of (t.boards as Array<{ board_number: number }>) || []) {
+        otherAllocated.add(b.board_number);
+      }
+    }
+  }
+
+  let candidate = 1;
+  while (existingNumbers.includes(candidate) || otherAllocated.has(candidate)) {
+    candidate++;
+  }
+
+  const pin = generatePin();
+  const { data: newBoard, error: insertError } = await supabase
+    .from('boards')
+    .insert({
+      tournament_id: tournamentId,
+      board_number: candidate,
+      status: 'idle',
+      pin,
+    })
+    .select()
+    .single();
+
+  if (insertError) return { error: insertError.message };
+
+  await supabase
+    .from('tournaments')
+    .update({
+      boards_count: existingNumbers.length + 1,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', tournamentId);
+
+  revalidateTournament(tournamentId, true);
+  return { success: true, board: newBoard };
+}
+
+export async function pauseLiveBoardAction(tournamentId: string, boardId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: board, error: bErr } = await supabase
+    .from('boards')
+    .select('id, status, current_match_id')
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId)
+    .single();
+
+  if (bErr || !board) return { error: 'Board not found.' };
+  if (board.status === 'active' || board.status === 'calling' || board.current_match_id) {
+    return { error: 'Cannot pause board with an active or calling match. Please recall or settle the match first.' };
+  }
+
+  const { error: updateError } = await supabase
+    .from('boards')
+    .update({ status: 'paused', updated_at: new Date().toISOString() })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+
+  if (updateError) return { error: updateError.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function resumeLiveBoardAction(tournamentId: string, boardId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { error: updateError } = await supabase
+    .from('boards')
+    .update({ status: 'idle', updated_at: new Date().toISOString() })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+
+  if (updateError) return { error: updateError.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function removeLiveBoardAction(tournamentId: string, boardId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: board, error: bErr } = await supabase
+    .from('boards')
+    .select('id, status, current_match_id')
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId)
+    .single();
+
+  if (bErr || !board) return { error: 'Board not found.' };
+  if (board.status === 'active' || board.status === 'calling' || board.current_match_id) {
+    return { error: 'Cannot remove board with an active or calling match. Please recall or settle the match first.' };
+  }
+
+  const { data: allBoards } = await supabase
+    .from('boards')
+    .select('id')
+    .eq('tournament_id', tournamentId);
+
+  if ((allBoards || []).length <= 1) {
+    return { error: 'A tournament must have at least 1 board.' };
+  }
+
+  const { error: deleteError } = await supabase
+    .from('boards')
+    .delete()
+    .eq('id', boardId);
+
+  if (deleteError) return { error: deleteError.message };
+
+  await supabase
+    .from('tournaments')
+    .update({
+      boards_count: Math.max(1, (allBoards || []).length - 1),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', tournamentId);
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function updateMatchLegsAction(
+  tournamentId: string,
+  matchId: string,
+  legsToWin: number,
+  applyToAllPending = false
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  if (legsToWin < 1 || legsToWin > 21) {
+    return { error: 'Legs to win must be between 1 and 21.' };
+  }
+
+  const now = new Date().toISOString();
+
+  const { error: mErr } = await supabase
+    .from('matches')
+    .update({ legs_to_win: legsToWin, updated_at: now })
+    .eq('id', matchId)
+    .eq('tournament_id', tournamentId);
+
+  if (mErr) return { error: mErr.message };
+
+  if (applyToAllPending) {
+    await supabase
+      .from('matches')
+      .update({ legs_to_win: legsToWin, updated_at: now })
+      .eq('tournament_id', tournamentId)
+      .eq('status', 'pending');
+
+    await supabase
+      .from('tournaments')
+      .update({ legs_to_win: legsToWin, updated_at: now })
+      .eq('id', tournamentId);
+  }
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function updateLiveTournamentSettingsAction(
+  tournamentId: string,
+  data: {
+    name?: string;
+    legsToWin?: number;
+    password?: string | null;
+    autoAssignBoards?: boolean;
+    boardDispatchMode?: BoardDispatchMode;
+  }
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await updateLiveTournament(deps, user.id, tournamentId, data);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
