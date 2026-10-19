@@ -27,6 +27,7 @@ type MatchInsert = Database['public']['Tables']['matches']['Insert'];
 
 export interface GenerateBracketOptions {
   shuffleSeeds?: boolean;
+  orderedPlayerIds?: string[];
 }
 
 export interface MatchResolutionOptions {
@@ -337,7 +338,22 @@ export async function startTournamentWithEngine(
 
   let orderedPlayers: PlayerRow[];
   let seedUpdates: Array<{ id: string; seed_number: number }> = [];
-  if (options?.shuffleSeeds) {
+  if (options?.orderedPlayerIds && options.orderedPlayerIds.length > 0) {
+    const playerMap = new Map(players.map((p) => [p.id, p]));
+    const customOrdered: PlayerRow[] = [];
+    for (const id of options.orderedPlayerIds) {
+      const found = playerMap.get(id);
+      if (found) {
+        customOrdered.push(found);
+        playerMap.delete(id);
+      }
+    }
+    for (const remaining of Array.from(playerMap.values())) {
+      customOrdered.push(remaining);
+    }
+    orderedPlayers = customOrdered.map((p, idx) => ({ ...p, seed_number: idx + 1 }));
+    seedUpdates = orderedPlayers.map((p) => ({ id: p.id, seed_number: p.seed_number as number }));
+  } else if (options?.shuffleSeeds) {
     const shuffled = shuffleAndSeedPlayers(players);
     orderedPlayers = shuffled.players;
     seedUpdates = shuffled.seedUpdates;

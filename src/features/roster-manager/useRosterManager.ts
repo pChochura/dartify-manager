@@ -310,6 +310,7 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
       registrationData?: Record<string, string | number | boolean>;
       feePaid?: boolean;
       checkInStatus?: string;
+      seedNumber?: number | null;
     }
   ) => {
     setIsSavingDetails(true);
@@ -331,6 +332,7 @@ export function useRosterManager({ tournamentId, players, maxPlayers, isOpen, t 
             fee_paid: data.feePaid !== undefined ? data.feePaid : p.fee_paid,
             check_in_status: data.checkInStatus ?? p.check_in_status,
             checked_in: data.checkInStatus ? data.checkInStatus === 'confirmed' : p.checked_in,
+            seed_number: data.seedNumber !== undefined ? data.seedNumber : p.seed_number,
           };
         })
       );

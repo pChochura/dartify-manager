@@ -46,6 +46,7 @@ interface Props {
       registrationData?: Record<string, string | number | boolean>;
       feePaid?: boolean;
       checkInStatus?: string;
+      seedNumber?: number | null;
     }
   ) => Promise<boolean>;
 }
@@ -61,6 +62,7 @@ export function PlayerDetailsDialog({
   onSave,
 }: Props) {
   const [nickname, setNickname] = useState('');
+  const [seedNumber, setSeedNumber] = useState<number | null>(null);
   const [checkInStatus, setCheckInStatus] = useState<PlayerCheckInStatus>('registered');
   const [feePaid, setFeePaid] = useState(false);
   const [regData, setRegData] = useState<Record<string, string | number | boolean>>({});
@@ -68,6 +70,7 @@ export function PlayerDetailsDialog({
   useEffect(() => {
     if (player) {
       setNickname(player.nickname);
+      setSeedNumber(player.seed_number ?? null);
       setCheckInStatus(resolveCheckInStatus(player));
       setFeePaid(Boolean(player.fee_paid));
       setRegData(
@@ -91,6 +94,7 @@ export function PlayerDetailsDialog({
       checkInStatus,
       feePaid,
       registrationData: regData,
+      seedNumber,
     });
   };
 
@@ -140,9 +144,33 @@ export function PlayerDetailsDialog({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs font-semibold text-foreground">{t('playerDetails.seedLabel') || 'Rozstawienie'}</Label>
-                <div className="h-10 px-3 rounded-xl border border-border/60 bg-muted/20 flex items-center justify-center text-xs font-mono font-bold text-muted-foreground">
-                  #{player.seed_number || 1}
+                <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
+                  {t('playerDetails.seedLabel') || 'Rozstawienie'}
+                </Label>
+                <div className="relative flex items-center">
+                  <Input
+                    id="player-seed"
+                    type="number"
+                    min="1"
+                    max="128"
+                    value={seedNumber ?? ''}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
+                    }}
+                    placeholder="—"
+                    className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
+                  />
+                  {seedNumber !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setSeedNumber(null)}
+                      className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
+                      title={t('playerDetails.clearSeed') || 'Wyczyść'}
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

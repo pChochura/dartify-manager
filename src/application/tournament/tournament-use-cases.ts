@@ -219,6 +219,7 @@ export async function updatePlayerDetails(
     registrationData?: Record<string, string | number | boolean>;
     feePaid?: boolean;
     checkInStatus?: string;
+    seedNumber?: number | null;
   }
 ): Promise<Result<true>> {
   const tournament = await requireOwned(deps, tournamentId, ownerId);

@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import {
+  generateOrderedPlayers,
+  buildBracketDraftMatches,
+  buildGroupDraft,
+  swapDraftPlayers,
+} from './seeding';
+import { playerRow } from './test-fixtures';
+
+describe('seeding and draft domain', () => {
+  const p1 = playerRow('p1', { nickname: 'Alice', seed_number: 1, created_at: '2026-01-01T10:00:00Z' });
+  const p2 = playerRow('p2', { nickname: 'Bob', seed_number: 2, created_at: '2026-01-01T10:05:00Z' });
+  const p3 = playerRow('p3', { nickname: 'Charlie', seed_number: null, created_at: '2026-01-01T09:00:00Z' });
+  const p4 = playerRow('p4', { nickname: 'Dave', seed_number: null, created_at: '2026-01-01T10:10:00Z' });
+
+  describe('generateOrderedPlayers', () => {
+    it('orders by explicit seed then registration time in seeded mode', () => {
+      const result = generateOrderedPlayers([p4, p3, p2, p1], 'seeded');
+      expect(result.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    });
+
+    it('orders strictly by registration time in registration mode', () => {
+      const result = generateOrderedPlayers([p1, p2, p3, p4], 'registration');
+      expect(result.map((p) => p.id)).toEqual(['p3', 'p1', 'p2', 'p4']);
+    });
+
+    it('shuffles players randomly in random mode', () => {
+      // Deterministic pseudo-random that reverses
+      const mockRandom = () => 0;
+      const result = generateOrderedPlayers([p1, p2, p3], 'random', mockRandom);
+      expect(result.length).toBe(3);
+    });
+  });
+
+  describe('buildBracketDraftMatches', () => {
+    it('creates 4 matches for bracket size 8 with 6 players and assigns 2 byes to top seeds', () => {
+      // Seeds in 8 bracket: [1, 8, 4, 5, 2, 7, 3, 6]
+      const players = [
+        playerRow('p1'),
+        playerRow('p2'),
+        playerRow('p3'),
+        playerRow('p4'),
+        playerRow('p5'),
+        playerRow('p6'),
+      ];
+
+      const matches = buildBracketDraftMatches(8, players);
+      expect(matches.length).toBe(4);
+
+      // Match 0: Seed 1 (p1) vs Seed 8 (BYE) -> p1 advances
+      expect(matches[0].slot1.player?.id).toBe('p1');
+      expect(matches[0].slot1.seedNumber).toBe(1);
+      expect(matches[0].slot2.isBye).toBe(true);
+      expect(matches[0].advancingPlayer?.id).toBe('p1');
+
+      // Match 1: Seed 4 (p4) vs Seed 5 (p5) -> regular match
+      expect(matches[1].slot1.player?.id).toBe('p4');
+      expect(matches[1].slot2.player?.id).toBe('p5');
+      expect(matches[1].advancingPlayer).toBeNull();
+
+      // Match 2: Seed 2 (p2) vs Seed 7 (BYE) -> p2 advances
+      expect(matches[2].slot1.player?.id).toBe('p2');
+      expect(matches[2].slot2.isBye).toBe(true);
+      expect(matches[2].advancingPlayer?.id).toBe('p2');
+
+      // Match 3: Seed 3 (p3) vs Seed 6 (p6) -> regular match
+      expect(matches[3].slot1.player?.id).toBe('p3');
+      expect(matches[3].slot2.player?.id).toBe('p6');
+      expect(matches[3].advancingPlayer).toBeNull();
+    });
+  });
+
+  describe('buildGroupDraft', () => {
+    it('uses snake seeding across groups', () => {
+      const players = [
+        playerRow('p1'), // Seed 1 -> Group A
+        playerRow('p2'), // Seed 2 -> Group B
+        playerRow('p3'), // Seed 3 -> Group B
+        playerRow('p4'), // Seed 4 -> Group A
+        playerRow('p5'), // Seed 5 -> Group A
+        playerRow('p6'), // Seed 6 -> Group B
+      ];
+
+      const groups = buildGroupDraft(2, players);
+      expect(groups.length).toBe(2);
+      expect(groups[0].groupLetter).toBe('A');
+      expect(groups[0].players.map((p) => p.id)).toEqual(['p1', 'p4', 'p5']);
+      expect(groups[1].groupLetter).toBe('B');
+      expect(groups[1].players.map((p) => p.id)).toEqual(['p2', 'p3', 'p6']);
+    });
+  });
+
+  describe('swapDraftPlayers', () => {
+    it('swaps two players in the list', () => {
+      const list = [p1, p2, p3, p4];
+      const swapped = swapDraftPlayers(list, 'p1', 'p4');
+      expect(swapped.map((p) => p.id)).toEqual(['p4', 'p2', 'p3', 'p1']);
+      // Original is not mutated
+      expect(list.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    });
+
+    it('returns same array if player IDs are identical or not found', () => {
+      const list = [p1, p2];
+      expect(swapDraftPlayers(list, 'p1', 'p1')).toBe(list);
+      expect(swapDraftPlayers(list, 'p1', 'unknown')).toBe(list);
+    });
+  });
+});

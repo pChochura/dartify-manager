@@ -47,6 +47,14 @@ export const ArrowLeft = createIcon("ArrowLeft", (
     <path d="M19 12H5M11 18l-6-6 6-6"/>
   </>
 ));
+export const ArrowLeftRight = createIcon("ArrowLeftRight", (
+  <>
+    <path d="m16 3 4 4-4 4"/>
+    <path d="M20 7H4"/>
+    <path d="m8 21-4-4 4-4"/>
+    <path d="M4 17h16"/>
+  </>
+));
 export const ArrowRight = createIcon("ArrowRight", (
   <>
     <path d="M5 12h14M13 6l6 6-6 6"/>

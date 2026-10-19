@@ -171,6 +171,8 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             status={tournament.status}
             playerCount={playersList.length}
             players={playersList}
+            bracketType={tournament.bracket_type}
+            phases={tournament.phases}
           />
         </div>
 

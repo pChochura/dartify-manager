@@ -10,13 +10,11 @@ import {
   Trash2, 
   AlertTriangle, 
   Loader2,
-  Dices,
   CheckCircle2,
   UserCheck,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   Dialog,
@@ -34,6 +32,10 @@ import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
 import type { RosterPlayer } from '@/features/roster-manager/model';
+import { StartTournamentDraftCanvas } from './StartTournamentDraftCanvas';
+import { generateOrderedPlayers, type DraftGenerationMode } from '@/domain/tournament/seeding';
+import type { PlayerRow } from '@/types/rows';
+import type { Json } from '@/types/database';
 
 interface TournamentStatusControlsProps {
   tournamentId: string;
@@ -41,6 +43,8 @@ interface TournamentStatusControlsProps {
   status: string;
   playerCount: number;
   players?: RosterPlayer[];
+  bracketType?: string;
+  phases?: Json | null;
 }
 
 export function TournamentStatusControls({
@@ -49,12 +53,14 @@ export function TournamentStatusControls({
   status,
   playerCount,
   players,
+  bracketType,
+  phases,
 }: TournamentStatusControlsProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
   const lifecycle = useTournamentLifecycle(tournamentId);
   const {
-    actionError, isStarting, showStartDialog, setShowStartDialog, shuffleSeeds, setShuffleSeeds,
+    actionError, isStarting, showStartDialog, setShowStartDialog,
     isResetting, showResetDialog, setShowResetDialog, isDeleting, showDeleteDialog, setShowDeleteDialog,
   } = lifecycle;
   const formattedActionError = formatTournamentError(actionError, (key) => t(key));
@@ -103,11 +109,33 @@ export function TournamentStatusControls({
 
   const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
 
+  const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
+  const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
+
+  useEffect(() => {
+    if (confirmedPlayers.length > 0) {
+      setOrderedPlayers(generateOrderedPlayers(confirmedPlayers as PlayerRow[], draftMode));
+    } else {
+      setOrderedPlayers([]);
+    }
+  }, [confirmedPlayers, draftMode]);
+
+  const handleStartWithDraft = async () => {
+    const orderedPlayerIds = orderedPlayers.map((p) => p.id);
+    await handleStart({ orderedPlayerIds });
+  };
+
   const handleConfirmAllAndStart = async () => {
     setIsConfirmingAllAndStarting(true);
     try {
       await confirmAllPlayersAction(tournamentId);
-      await handleStart();
+      const allConfirmed = localPlayers.map((p) => ({
+        ...p,
+        check_in_status: 'confirmed',
+        checked_in: true,
+      })) as PlayerRow[];
+      const freshlyOrdered = generateOrderedPlayers(allConfirmed, draftMode);
+      await handleStart({ orderedPlayerIds: freshlyOrdered.map((p) => p.id) });
     } finally {
       setIsConfirmingAllAndStarting(false);
     }
@@ -208,7 +236,7 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="sm:max-w-3xl max-h-[92dvh]">
           <DialogHeader onClose={() => setShowStartDialog(false)}>
             <DialogTitle className="flex items-center gap-2.5">
               <Play className="size-5 text-muted-foreground fill-current shrink-0 translate-x-0.5" />
@@ -216,7 +244,7 @@ export function TournamentStatusControls({
             </DialogTitle>
           </DialogHeader>
 
-          <DialogBody className="gap-3.5">
+          <DialogBody className="gap-4">
             <p className="text-xs leading-relaxed text-muted-foreground">
               {t('startDialog.desc')}
             </p>
@@ -297,23 +325,20 @@ export function TournamentStatusControls({
               </div>
             )}
 
-            {/* Shuffle seeds toggle */}
-            <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-border/60 bg-muted/20 hover:bg-muted/30 cursor-pointer transition-colors">
-              <Checkbox
-                checked={shuffleSeeds}
-                onCheckedChange={(checked) => setShuffleSeeds(Boolean(checked))}
-                className="mt-0.5"
-              />
-              <div className="flex flex-col gap-0.5 select-none">
-                <span className="text-xs font-semibold flex items-center gap-1.5">
-                  <Dices className="size-3.5 text-muted-foreground" />
-                  {t('startDialog.shuffleLabel')}
-                </span>
-                <span className="text-[11px] text-muted-foreground leading-normal">
-                  {t('startDialog.shuffleDesc')}
-                </span>
+            {/* Draft Canvas when canStart */}
+            {canStart && (
+              <div className="pt-1">
+                <StartTournamentDraftCanvas
+                  confirmedPlayers={confirmedPlayers as PlayerRow[]}
+                  orderedPlayers={orderedPlayers}
+                  onOrderedPlayersChange={setOrderedPlayers}
+                  draftMode={draftMode}
+                  onDraftModeChange={setDraftMode}
+                  bracketType={bracketType}
+                  phases={phases}
+                />
               </div>
-            </label>
+            )}
 
             {formattedActionError && (
               <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
@@ -338,7 +363,7 @@ export function TournamentStatusControls({
               type="button"
               size="sm"
               disabled={isStarting || isConfirmingAllAndStarting || !canStart}
-              onClick={handleStart}
+              onClick={handleStartWithDraft}
               className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
             >
               {isStarting ? (
@@ -348,13 +373,8 @@ export function TournamentStatusControls({
                 </>
               ) : (
                 <>
-                  <Play className="size-4 fill-current translate-x-0.5" />
-                  <span>
-                    {unconfirmedCount > 0
-                      ? t('startDialog.startConfirmedOnly', { count: confirmedCount }) ||
-                        `Start z potwierdzonymi (${confirmedCount})`
-                      : t('startDialog.startConfirm')}
-                  </span>
+                  <Play className="size-4 fill-current shrink-0" />
+                  <span>{t('startDialog.confirmAndStart')}</span>
                 </>
               )}
             </Button>

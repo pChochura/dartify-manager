@@ -103,10 +103,19 @@ export function PlayerRosterList({
             } ${isRemoving ? 'opacity-40 pointer-events-none' : ''}`}
           >
             {/* Player Seed & Name (Clicking opens details) */}
-            <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <span className="font-mono text-xs font-bold text-muted-foreground/50 w-6 text-right shrink-0">
                 #{originalIndex + 1}
               </span>
+
+              {player.seed_number ? (
+                <span
+                  className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
+                  title={t('playerDetails.seedLabel') || 'Rozstawienie'}
+                >
+                  #{player.seed_number}
+                </span>
+              ) : null}
 
               <button
                 type="button"

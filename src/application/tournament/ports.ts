@@ -58,6 +58,7 @@ export interface PlayerRepository {
       registrationData?: Record<string, string | number | boolean>;
       feePaid?: boolean;
       checkInStatus?: string;
+      seedNumber?: number | null;
     }
   ): Promise<Result<true>>;
 }

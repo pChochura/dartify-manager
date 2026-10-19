@@ -333,6 +333,7 @@ export function createPlayerRepository(db: Db): PlayerRepository {
         updatePayload.checked_in = data.checkInStatus === 'confirmed';
         if (data.checkInStatus === 'confirmed') updatePayload.checked_in_at = new Date().toISOString();
       }
+      if (data.seedNumber !== undefined) updatePayload.seed_number = data.seedNumber;
 
       const { error } = await db
         .from('players')

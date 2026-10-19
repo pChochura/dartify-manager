@@ -497,6 +497,7 @@ export async function updatePlayerDetailsAction(
     registrationData?: Record<string, string | number | boolean>;
     feePaid?: boolean;
     checkInStatus?: string;
+    seedNumber?: number | null;
   }
 ) {
   const { user, deps } = await organizerContext();
