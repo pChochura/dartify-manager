@@ -489,7 +489,7 @@ export function PlayerDetailsDialog({
                 onClick={() => onOpenChange(false)}
                 className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
-                {t('close') || 'Zamknij'}
+                {t('playerDetails.close') || t('close') || 'Zamknij'}
               </Button>
             ) : (
               <>

@@ -452,6 +452,7 @@
     "editSubtitle": "Update tournament parameters before matches begin",
     "saveChanges": "Save Changes",
     "saving": "Saving changes...",
+    "close": "Close",
     "editLockedTitle": "Settings Locked",
     "editLockedDesc": "This tournament is already in progress or completed and cannot be modified.",
     "cancelStartedTournament": "Cancel & Reopen Setup",
@@ -636,7 +637,8 @@
       "additionalInfoTitle": "Registration data",
       "fee": "Entry fee",
       "archivedPlayerNotice": "This player has been removed from the roster.",
-      "restorePlayer": "Restore Player"
+      "restorePlayer": "Restore Player",
+      "close": "Close"
     },
     "qrCode": {
       "title": "Player Check-In QR Code",

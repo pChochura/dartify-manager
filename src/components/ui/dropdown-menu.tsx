@@ -5,10 +5,45 @@ import { cn } from "@/lib/utils"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { CheckIcon, ChevronRightIcon } from '@/components/icons'
 
+interface DropdownMenuControlContextValue {
+  open: boolean;
+  setOpen: (next: boolean | ((prev: boolean) => boolean)) => void;
+}
+
+const DropdownMenuControlContext = React.createContext<DropdownMenuControlContextValue | null>(null);
+
 function DropdownMenu({
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+
+  const setOpen = React.useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const nextVal = typeof next === 'function' ? next(open) : next;
+      if (!isControlled) {
+        setUncontrolledOpen(nextVal);
+      }
+      controlledOnOpenChange?.(nextVal);
+    },
+    [isControlled, open, controlledOnOpenChange]
+  );
+
+  const contextValue = React.useMemo(() => ({ open, setOpen }), [open, setOpen]);
+
+  return (
+    <DropdownMenuControlContext.Provider value={contextValue}>
+      <DropdownMenuPrimitive.Root
+        data-slot="dropdown-menu"
+        open={open}
+        onOpenChange={setOpen}
+        {...props}
+      />
+    </DropdownMenuControlContext.Provider>
+  );
 }
 
 function DropdownMenuPortal({
@@ -20,14 +55,66 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const control = React.useContext(DropdownMenuControlContext);
+  const isTouchOrPenRef = React.useRef(false);
+  const touchStartPosRef = React.useRef<{ x: number; y: number } | null>(null);
+
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onPointerDown={(event) => {
+        onPointerDown?.(event);
+        if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+          isTouchOrPenRef.current = true;
+          touchStartPosRef.current = { x: event.clientX, y: event.clientY };
+          // Suppress Radix's composeEventHandlers from eagerly toggling the menu
+          // on initial touch contact. This allows native mobile touch scrolling to
+          // proceed unhindered without accidentally opening the menu.
+          event.preventDefault();
+        } else {
+          isTouchOrPenRef.current = false;
+          touchStartPosRef.current = null;
+        }
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event);
+        if (touchStartPosRef.current && (event.pointerType === 'touch' || event.pointerType === 'pen')) {
+          const dx = Math.abs(event.clientX - touchStartPosRef.current.x);
+          const dy = Math.abs(event.clientY - touchStartPosRef.current.y);
+          // If finger moved more than 8px, it is a drag/scroll gesture, not a deliberate tap
+          if (dx > 8 || dy > 8) {
+            isTouchOrPenRef.current = false;
+            touchStartPosRef.current = null;
+          }
+        }
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event);
+        touchStartPosRef.current = null;
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event);
+        isTouchOrPenRef.current = false;
+        touchStartPosRef.current = null;
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+        // Only toggle here if the interaction was touch/pen and was verified as a non-scrolling tap
+        if (isTouchOrPenRef.current && control) {
+          isTouchOrPenRef.current = false;
+          control.setOpen((prev) => !prev);
+        }
+      }}
       {...props}
     />
-  )
+  );
 }
 
 function DropdownMenuContent({

@@ -76,7 +76,7 @@ export function TournamentPerspectiveView({
         </div>
 
         <div
-          className="flex items-center gap-1.5 bg-transparent border-0 p-0 self-start sm:self-auto"
+          className="flex items-center gap-1.5 bg-transparent border-0 p-0 self-start sm:self-auto max-w-full overflow-x-auto no-scrollbar"
           role="tablist"
           aria-label={t('perspective')}
         >
@@ -86,13 +86,13 @@ export function TournamentPerspectiveView({
             aria-selected={mode === 'organizer'}
             onClick={() => handleSelectMode('organizer')}
             className={cn(
-              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap',
               mode === 'organizer'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                 : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
             )}
           >
-            <Sliders className="size-3.5" />
+            <Sliders className="size-3.5 shrink-0" />
             <span>{t('perspectiveOrganizer')}</span>
           </button>
 
@@ -102,13 +102,13 @@ export function TournamentPerspectiveView({
             aria-selected={mode === 'viewer'}
             onClick={() => handleSelectMode('viewer')}
             className={cn(
-              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap',
               mode === 'viewer'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                 : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
             )}
           >
-            <Eye className="size-3.5" />
+            <Eye className="size-3.5 shrink-0" />
             <span>{t('perspectiveViewer')}</span>
           </button>
 
@@ -118,13 +118,13 @@ export function TournamentPerspectiveView({
             aria-selected={mode === 'roster'}
             onClick={() => handleSelectMode('roster')}
             className={cn(
-              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+              'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer shrink-0 whitespace-nowrap',
               mode === 'roster'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                 : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
             )}
           >
-            <Users className="size-3.5" />
+            <Users className="size-3.5 shrink-0" />
             <span>{t('roster.tabTitle')}</span>
           </button>
         </div>

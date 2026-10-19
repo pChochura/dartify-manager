@@ -88,9 +88,13 @@ describe('i18n message interpolation', () => {
     expect(plMessages.MatchDetails.winner).toBe('Zwycięzca');
   });
 
-  it('correctly translates Tournament.playerDetails.viewProfile in English and Polish', () => {
+  it('correctly translates Tournament.playerDetails.viewProfile and close in English and Polish', () => {
     expect(enMessages.Tournament.playerDetails.viewProfile).toBe('View profile');
     expect(plMessages.Tournament.playerDetails.viewProfile).toBe('Zobacz profil');
+    expect(enMessages.Tournament.playerDetails.close).toBe('Close');
+    expect(plMessages.Tournament.playerDetails.close).toBe('Zamknij');
+    expect(enMessages.Tournament.close).toBe('Close');
+    expect(plMessages.Tournament.close).toBe('Zamknij');
   });
 
   it('contains no uninterpolated placeholders across all English messages', () => {

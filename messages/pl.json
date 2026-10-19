@@ -452,6 +452,7 @@
     "editSubtitle": "Zmień konfigurację turnieju przed rozpoczęciem meczów",
     "saveChanges": "Zapisz zmiany",
     "saving": "Zapisywanie zmian...",
+    "close": "Zamknij",
     "editLockedTitle": "Konfiguracja zablokowana",
     "editLockedDesc": "Turniej wystartował lub został zakończony i jego parametry nie mogą być zmieniane.",
     "cancelStartedTournament": "Anuluj i wznów edycję",
@@ -636,7 +637,8 @@
       "additionalInfoTitle": "Dane rejestracyjne",
       "fee": "Wpisowe",
       "archivedPlayerNotice": "Ten gracz został usunięty z listy.",
-      "restorePlayer": "Przywróć gracza"
+      "restorePlayer": "Przywróć gracza",
+      "close": "Zamknij"
     },
     "qrCode": {
       "title": "Kod QR do rejestracji graczy",
