@@ -48,18 +48,7 @@ function DialogOverlay({
   )
 }
 
-function DialogContent({
-  className,
-  overlayClassName,
-  children,
-  showCloseButton = false,
-  onDismiss,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean
-  overlayClassName?: string
-  onDismiss?: () => void
-}) {
+function DialogBackDismissHandler({ onDismiss }: { onDismiss?: () => void }) {
   const closeTriggerRef = React.useRef<HTMLButtonElement>(null)
 
   useDismissOnBack({
@@ -83,6 +72,29 @@ function DialogContent({
   })
 
   return (
+    <DialogPrimitive.Close
+      ref={closeTriggerRef}
+      data-slot="dialog-back-dismiss-trigger"
+      className="sr-only"
+      tabIndex={-1}
+      aria-hidden="true"
+    />
+  )
+}
+
+function DialogContent({
+  className,
+  overlayClassName,
+  children,
+  showCloseButton = false,
+  onDismiss,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  showCloseButton?: boolean
+  overlayClassName?: string
+  onDismiss?: () => void
+}) {
+  return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
@@ -93,13 +105,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <DialogPrimitive.Close
-          ref={closeTriggerRef}
-          data-slot="dialog-back-dismiss-trigger"
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
+        <DialogBackDismissHandler onDismiss={onDismiss} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
