@@ -114,9 +114,7 @@ export function SettingsClient() {
       {/* 1. Page Header with Title, Context & Reset Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/40">
         <div className="flex items-center gap-3">
-          <div className="size-10 rounded-2xl bg-card border border-border/50 flex items-center justify-center text-primary shadow-xs shrink-0">
-            <Settings className="size-5" />
-          </div>
+          <Settings className="size-6 text-muted-foreground shrink-0" />
           <div className="flex flex-col gap-0.5 min-w-0">
             <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight truncate">
               {t('pageTitle')}
@@ -171,9 +169,7 @@ export function SettingsClient() {
         {/* Section Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Volume2 className="size-4" />
-            </div>
+            <Volume2 className="size-5 text-primary shrink-0" />
             <div className="flex flex-col gap-0.5 min-w-0">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
                 {t('audioSectionTitle')}
@@ -378,9 +374,7 @@ export function SettingsClient() {
         {/* Section Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Vibrate className="size-4" />
-            </div>
+            <Vibrate className="size-5 text-primary shrink-0" />
             <div className="flex flex-col gap-0.5 min-w-0">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
                 {t('hapticsSectionTitle')}
@@ -491,9 +485,7 @@ export function SettingsClient() {
         {/* Section Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Bell className="size-4" />
-            </div>
+            <Bell className="size-5 text-primary shrink-0" />
             <div className="flex flex-col gap-0.5 min-w-0">
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
                 {t('notificationsSectionTitle')}

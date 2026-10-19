@@ -164,5 +164,83 @@ describe('setupDismissOnBack', () => {
       // Parent must NOT dismiss
       expect(onDismiss).not.toHaveBeenCalled();
     });
+
+    it('converts pushState to replaceState when navigating to a new route while overlay is open', () => {
+      const onDismiss = vi.fn();
+      let currentState: Record<string, unknown> = { page: 'dashboard' };
+
+      const pushStateMock = vi.fn((state: Record<string, unknown>) => {
+        currentState = state;
+      });
+      const replaceStateMock = vi.fn((state: Record<string, unknown>) => {
+        currentState = state;
+      });
+      const backMock = vi.fn();
+
+      globalThis.window = {
+        history: {
+          get state() {
+            return currentState;
+          },
+          pushState: pushStateMock,
+          replaceState: replaceStateMock,
+          back: backMock,
+        },
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } as unknown as Window & typeof globalThis;
+
+      const cleanup = setupDismissOnBack({ isOpen: true, onDismiss });
+      // 1st call was the overlay push
+      expect(pushStateMock).toHaveBeenCalledTimes(1);
+      expect(currentState.dartifyOverlay).toBeDefined();
+
+      // Now Next.js navigates to /settings by calling pushState without dartifyOverlay
+      window.history.pushState({ page: 'settings' }, '', '/settings');
+
+      // It must be converted to replaceState to avoid extra history entry!
+      expect(replaceStateMock).toHaveBeenCalledTimes(1);
+      expect(currentState).toEqual({ page: 'settings' });
+
+      // When the overlay unmounts / cleans up after route change, history.back() must NOT be called
+      cleanup?.();
+      expect(backMock).not.toHaveBeenCalled();
+      expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    it('allows pushState when stacking a child overlay on top of an existing overlay', () => {
+      const onDismiss = vi.fn();
+      let currentState: Record<string, unknown> = {};
+
+      const pushStateMock = vi.fn((state: Record<string, unknown>) => {
+        currentState = state;
+      });
+      const replaceStateMock = vi.fn((state: Record<string, unknown>) => {
+        currentState = state;
+      });
+
+      globalThis.window = {
+        history: {
+          get state() {
+            return currentState;
+          },
+          pushState: pushStateMock,
+          replaceState: replaceStateMock,
+          back: vi.fn(),
+        },
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      } as unknown as Window & typeof globalThis;
+
+      // Parent overlay opens
+      setupDismissOnBack({ isOpen: true, onDismiss });
+      expect(pushStateMock).toHaveBeenCalledTimes(1);
+
+      // Child overlay opens on top
+      window.history.pushState({ dartifyOverlay: 'child_overlay' }, '');
+      expect(pushStateMock).toHaveBeenCalledTimes(2);
+      expect(replaceStateMock).not.toHaveBeenCalled();
+      expect(currentState.dartifyOverlay).toBe('child_overlay');
+    });
   });
 });

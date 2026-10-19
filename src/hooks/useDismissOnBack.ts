@@ -17,6 +17,9 @@ export interface CloseWatcherInstance extends EventTarget {
 declare global {
   interface Window {
     CloseWatcher?: new (options?: { signal?: AbortSignal }) => CloseWatcherInstance;
+    __dartifyHistoryPatched?: boolean;
+    __dartifyOriginalPushState?: typeof window.history.pushState;
+    __dartifyIsNavigating?: boolean;
   }
 }
 
@@ -35,6 +38,90 @@ export interface UseDismissOnBackOptions {
    * Defaults to false.
    */
   disabled?: boolean;
+}
+
+/**
+ * Ensures window.history.pushState is patched so that any route transition
+ * initiated while an overlay is open cleanly replaces the overlay history entry
+ * rather than trapping an orphaned dummy entry in the browser history stack.
+ */
+export function ensureHistoryPatched(win: Window = window): void {
+  if (typeof win === 'undefined' || !win.history || win.__dartifyHistoryPatched) {
+    return;
+  }
+
+  const originalPush = win.history.pushState.bind(win.history);
+  win.__dartifyOriginalPushState = originalPush;
+
+  win.history.pushState = function dartifyPushState(state: unknown, unused: string, url?: string | URL | null) {
+    const currentState = win.history.state;
+    const currentOverlayId =
+      currentState && typeof currentState === 'object' && 'dartifyOverlay' in currentState
+        ? (currentState as Record<string, unknown>).dartifyOverlay
+        : undefined;
+
+    const isIncomingOverlay = Boolean(
+      state && typeof state === 'object' && 'dartifyOverlay' in (state as Record<string, unknown>)
+    );
+
+    // If an overlay is currently on the stack and the incoming call is a page navigation
+    // (not another overlay), replace the overlay entry instead of creating an orphaned entry.
+    if (currentOverlayId && !isIncomingOverlay) {
+      win.__dartifyIsNavigating = true;
+      try {
+        if (typeof win.history.replaceState === 'function') {
+          return win.history.replaceState(state, unused, url);
+        }
+      } finally {
+        setTimeout(() => {
+          win.__dartifyIsNavigating = false;
+        }, 300);
+      }
+    }
+
+    return originalPush(state, unused, url);
+  };
+
+  // Intercept anchor clicks in capture phase so overlay teardown knows navigation is beginning
+  if (typeof win.document !== 'undefined' && typeof win.document.addEventListener === 'function') {
+    win.document.addEventListener(
+      'click',
+      (e: MouseEvent) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) {
+          return;
+        }
+        const target = e.target as Element | null;
+        const anchor = target?.closest ? target.closest('a') : null;
+        if (!anchor) return;
+
+        const href = anchor.getAttribute('href');
+        if (
+          !href ||
+          href.startsWith('#') ||
+          href.startsWith('mailto:') ||
+          href.startsWith('tel:') ||
+          anchor.target === '_blank'
+        ) {
+          return;
+        }
+
+        try {
+          const targetUrl = new URL(anchor.href, win.location.href);
+          if (targetUrl.origin === win.location.origin) {
+            win.__dartifyIsNavigating = true;
+            setTimeout(() => {
+              win.__dartifyIsNavigating = false;
+            }, 500);
+          }
+        } catch {
+          // Ignore URL parsing errors
+        }
+      },
+      { capture: true }
+    );
+  }
+
+  win.__dartifyHistoryPatched = true;
 }
 
 /**
@@ -67,6 +154,8 @@ export function setupDismissOnBack({
   }
 
   // 2. Fallback Strategy: Stack-aware history.pushState + popstate listener
+  ensureHistoryPatched(window);
+
   const overlayId = `dartify_overlay_${Math.random().toString(36).slice(2, 9)}`;
   let closedViaPopstate = false;
 
@@ -97,10 +186,12 @@ export function setupDismissOnBack({
   return () => {
     window.removeEventListener('popstate', handlePopState);
 
+    const isNavigating = Boolean(window.__dartifyIsNavigating);
+
     // If the overlay was closed via UI (X button, backdrop tap, form submit)
     // rather than back button, and our pushed state is still at the top of history,
-    // clean it up using history.back().
-    if (!closedViaPopstate) {
+    // clean it up using history.back(), UNLESS we are navigating away.
+    if (!closedViaPopstate && !isNavigating) {
       try {
         if (window.history.state && window.history.state.dartifyOverlay === overlayId) {
           window.history.back();
