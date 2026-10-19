@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
-  Tv,
   Share2,
   Check,
   UserCheck,
@@ -71,81 +70,67 @@ export function PublicTournamentClient({
   return (
     <AppFrame>
       <AppHeader context={tournament.name}>
-        <div className="flex items-center gap-2">
-          {tournament.public_slug && isOpen && (
-            <Button
-              asChild
-              size="sm"
-              className="h-9 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
-            >
-              <Link href={`/join/${tournament.public_slug}`}>
-                <UserCheck className="size-3.5 mr-1.5" />
-                <span>{t('openLobbyLink')}</span>
-              </Link>
-            </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleShare}
+          className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
+          title={t('copyShareLink')}
+        >
+          {copied ? (
+            <>
+              <Check className="size-3.5 text-emerald-400" />
+              <span className="text-emerald-400 hidden sm:inline">{t('linkCopied')}</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="size-3.5 text-muted-foreground" />
+              <span className="hidden sm:inline">{t('copyShareLink')}</span>
+            </>
           )}
-
-          {/* Quick Option 2: Dartify TV */}
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 px-2.5 sm:px-3"
-          >
-            <Link href={`/tv/${tournament.public_slug || tournament.id}`} target="_blank">
-              <Tv className="size-3.5 sm:mr-1.5 text-muted-foreground" />
-              <span className="hidden sm:inline">{t('tvLink')}</span>
-            </Link>
-          </Button>
-
-          {/* Quick Option 2 (fallback): Share Link when Join Lobby is absent */}
-          {(!tournament.public_slug || !isOpen) && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleShare}
-              className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30"
-              title={t('copyShareLink')}
-            >
-              {copied ? (
-                <>
-                  <Check className="size-3.5 sm:mr-1.5 text-emerald-400" />
-                  <span className="text-emerald-400 hidden sm:inline">{t('linkCopied')}</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="size-3.5 sm:mr-1.5 text-muted-foreground" />
-                  <span className="hidden sm:inline">{t('copyShareLink')}</span>
-                </>
-              )}
-            </Button>
-          )}
-        </div>
+        </Button>
       </AppHeader>
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-8">
         {/* Tournament Hero Card */}
-        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
-              {isOpen
-                ? tTourn('status.open')
-                : isInProgress
-                ? tTourn('status.in_progress')
-                : tTourn('status.completed')}
-            </StatusBadge>
-            {tournament.public_slug && (
-              <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
-            )}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="flex flex-col gap-2 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
+                {isOpen
+                  ? tTourn('status.open')
+                  : isInProgress
+                  ? tTourn('status.in_progress')
+                  : tTourn('status.completed')}
+              </StatusBadge>
+              {tournament.public_slug && (
+                <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
+              )}
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
+              {tournament.name}
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              {t('subtitle')}
+            </p>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
-            {tournament.name}
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            {t('subtitle')}
-          </p>
+          {tournament.public_slug && isOpen && (
+            <div className="shrink-0 flex items-center w-full sm:w-auto">
+              <Button
+                asChild
+                size="default"
+                className="h-10 sm:h-11 rounded-xl px-5 font-bold text-xs sm:text-sm shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 enabled:active:scale-[0.96] w-full sm:w-auto"
+              >
+                <Link href={`/join/${tournament.public_slug}`}>
+                  <UserCheck className="size-4" />
+                  <span>{t('openLobbyLink')}</span>
+                </Link>
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Live Standings & Bracket Area */}
