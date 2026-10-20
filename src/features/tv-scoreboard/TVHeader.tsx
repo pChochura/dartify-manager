@@ -215,7 +215,7 @@ export function TVHeader({
                         : 'bg-card/40 text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    {autoRotate ? <Play className="size-3.5 fill-current" /> : <Pause className="size-3.5" />}
+                    {autoRotate ? <Pause className="size-3.5" /> : <Play className="size-3.5 fill-current" />}
                   </Button>
                 </TooltipGuide>
               )}
@@ -356,7 +356,7 @@ export function TVHeader({
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      {autoRotate ? <Play className="size-4 fill-current" /> : <Pause className="size-4" />}
+                      {autoRotate ? <Pause className="size-4" /> : <Play className="size-4 fill-current" />}
                       <span>{t('autoRotate')}</span>
                     </div>
                     <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-background/50 border border-border/40">

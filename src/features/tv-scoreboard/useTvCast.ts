@@ -77,7 +77,7 @@ export function useTvCast(tournamentSlugOrId: string) {
   const [platform, setPlatform] = useState<DevicePlatform>('desktop');
   const [isCastSupported, setIsCastSupported] = useState(false);
 
-  const activePresentationConn = useRef<{ terminate: () => void } | null>(null);
+  const activePresentationConn = useRef<{ terminate?: () => void; close?: () => void } | null>(null);
 
   const castUrl = useMemo(() => {
     if (!effectiveOrigin) return '';
@@ -118,6 +118,44 @@ export function useTvCast(tournamentSlugOrId: string) {
       try {
         const appId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID || DASHCAST_APP_ID;
         const req = new win.PresentationRequest([`cast:${appId}`, 'cast:CC1AD845', castUrl]);
+
+        (req as unknown as { onconnectionavailable?: (e: { connection: unknown }) => void }).onconnectionavailable =
+          (e: { connection: unknown }) => {
+            const conn = e.connection as {
+              send?: (data: string) => void;
+              terminate?: () => void;
+              close?: () => void;
+              addEventListener: (type: string, listener: () => void) => void;
+              state?: string;
+            };
+            activePresentationConn.current = conn;
+            setConnectionState('connected');
+            setDeviceName('Chromecast');
+
+            const sendUrl = () => {
+              if (castUrl && conn.send) {
+                try {
+                  conn.send(JSON.stringify({ url: castUrl, force: true }));
+                } catch {
+                  // ignore
+                }
+              }
+            };
+            if (conn.state === 'connected') sendUrl();
+            else conn.addEventListener('connect', sendUrl);
+
+            conn.addEventListener('terminate', () => {
+              setConnectionState('idle');
+              setDeviceName(null);
+              activePresentationConn.current = null;
+            });
+            conn.addEventListener('close', () => {
+              setConnectionState('idle');
+              setDeviceName(null);
+              activePresentationConn.current = null;
+            });
+          };
+
         const navWithPresentation = navigator as unknown as { presentation?: { defaultRequest?: unknown } };
         if (navWithPresentation.presentation) {
           navWithPresentation.presentation.defaultRequest = req;
@@ -219,10 +257,14 @@ export function useTvCast(tournamentSlugOrId: string) {
 
           if (castUrl && session.sendMessage) {
             try {
-              await session.sendMessage(DASHCAST_NAMESPACE, {
-                url: castUrl,
-                force: true,
-              });
+              // DashCast receiver parses message with JSON.parse(event.data)
+              await session.sendMessage(
+                DASHCAST_NAMESPACE,
+                JSON.stringify({
+                  url: castUrl,
+                  force: true,
+                })
+              );
             } catch (msgErr) {
               console.warn('[Dartify Cast] DashCast sendMessage failed:', msgErr);
             }
@@ -263,6 +305,22 @@ export function useTvCast(tournamentSlugOrId: string) {
         activePresentationConn.current = connection;
         setConnectionState('connected');
         setDeviceName('Chromecast');
+
+        const sendUrl = () => {
+          if (castUrl && (connection as unknown as { send?: (data: string) => void }).send) {
+            try {
+              (connection as unknown as { send: (data: string) => void }).send(
+                JSON.stringify({ url: castUrl, force: true })
+              );
+            } catch {
+              // ignore
+            }
+          }
+        };
+
+        const connWithState = connection as unknown as { state?: string; addEventListener: (t: string, fn: () => void) => void };
+        if (connWithState.state === 'connected') sendUrl();
+        else connWithState.addEventListener('connect', sendUrl);
 
         connection.addEventListener('terminate', () => {
           setConnectionState('idle');
@@ -308,7 +366,11 @@ export function useTvCast(tournamentSlugOrId: string) {
 
     if (activePresentationConn.current) {
       try {
-        activePresentationConn.current.terminate();
+        if (activePresentationConn.current.terminate) {
+          activePresentationConn.current.terminate();
+        } else if (activePresentationConn.current.close) {
+          activePresentationConn.current.close();
+        }
       } catch {
         // no-op
       }

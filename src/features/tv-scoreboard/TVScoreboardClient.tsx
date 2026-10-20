@@ -155,7 +155,7 @@ export function TVScoreboardClient({
     <div
       ref={containerRef}
       className={cn(
-        "h-[100dvh] max-h-[100dvh] overflow-hidden bg-background text-foreground flex flex-col justify-between select-none font-sans transition-[opacity,transform] duration-300 ease-out pl-safe pr-safe",
+        "fixed inset-0 h-screen h-[100dvh] max-h-screen max-h-[100dvh] w-screen max-w-full overflow-hidden bg-background text-foreground flex flex-col justify-between select-none font-sans transition-[opacity,transform] duration-300 ease-out pl-safe pr-safe",
         presentation.isFullscreen && "bg-background"
       )}
     >

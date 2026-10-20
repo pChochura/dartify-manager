@@ -56,8 +56,9 @@ export function useTvPresentation(options: {
     const isCast =
       params.get('mode') === 'cast' ||
       params.get('cast') === 'true' ||
+      params.get('autoscroll') === 'true' ||
       window.self !== window.top ||
-      /CrKey|Chromecast/i.test(navigator.userAgent);
+      /CrKey|Chromecast|GoogleTV|SmartTV|Tizen|WebOS|Android TV/i.test(navigator.userAgent);
 
     if (isCast) {
       setIsCastReceiver(true);

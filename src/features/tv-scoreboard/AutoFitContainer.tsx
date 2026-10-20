@@ -45,8 +45,8 @@ export function AutoFitContainer({
         if (availableW > 60 && availableH > 60 && (contentH > availableH || contentW > availableW)) {
           const scaleW = availableW / contentW;
           const scaleH = availableH / contentH;
-          // When autoScroll is enabled, fit to width (scaleW) and let vertical height scroll naturally!
-          const fitScale = autoScroll ? Math.min(1, scaleW) : Math.min(1, scaleW, scaleH);
+          // Scale to fit both dimensions if possible down to minimumScale
+          const fitScale = Math.min(1, scaleW, scaleH);
           const clampedScale = Math.max(minimumScale, fitScale);
 
           content.style.transform = `scale(${clampedScale})`;
@@ -58,15 +58,15 @@ export function AutoFitContainer({
             content.style.marginBottom = `-${heightDiff}px`;
           }
 
-          // In autoScroll mode, always allow container to scroll vertically if scaled content exceeds viewport
+          // If scaled content exceeds viewport even after scaling to minimumScale, allow vertical auto-scroll
           const scaledH = contentH * clampedScale;
           const fitsInView = scaledH <= availableH + 2;
-          container.style.overflowY = autoScroll ? 'auto' : fitsInView ? 'hidden' : 'auto';
+          container.style.overflowY = fitsInView ? 'hidden' : autoScroll ? 'auto' : 'hidden';
         } else {
           content.style.transform = 'none';
           content.style.width = '100%';
           content.style.marginBottom = '0px';
-          container.style.overflowY = autoScroll ? 'auto' : 'hidden';
+          container.style.overflowY = 'hidden';
         }
       } finally {
         rafId = requestAnimationFrame(() => {
@@ -99,9 +99,9 @@ export function AutoFitContainer({
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full flex-1 min-h-0 ${
-        autoScroll ? 'overflow-y-auto no-scrollbar' : 'overflow-y-hidden stylized-scrollbar'
-      } overflow-x-hidden flex flex-col items-center ${className}`}
+      className={`w-full h-full flex-1 min-h-0 overflow-y-hidden overflow-x-hidden ${
+        autoScroll ? 'no-scrollbar' : 'stylized-scrollbar'
+      } flex flex-col items-center ${className}`}
     >
       <div
         ref={contentRef}
