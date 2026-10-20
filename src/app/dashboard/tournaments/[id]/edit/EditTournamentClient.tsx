@@ -35,6 +35,11 @@ import {
   parseRegistrationFieldsJson,
   type RegistrationFieldDefinition,
 } from '@/domain/tournament/registration-fields';
+import {
+  toDateTimeLocalString,
+  fromDateTimeLocalString,
+  isTournamentScheduled,
+} from '@/domain/tournament/schedule';
 import { 
   Settings, 
   Loader2, 
@@ -45,6 +50,7 @@ import {
   Target,
   Users,
   AlertCircle,
+  Calendar,
 } from '@/components/icons';
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
@@ -80,6 +86,16 @@ export function EditTournamentClient({
   const [hasGroupReferees, setHasGroupReferees] = useState(tournament.has_group_referees ?? true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>(() =>
     parseRegistrationFieldsJson(tournament.registration_fields)
+  );
+  const [isScheduled, setIsScheduled] = useState(() => isTournamentScheduled(tournament.starts_at));
+  const [startsAt, setStartsAt] = useState(() =>
+    tournament.starts_at ? toDateTimeLocalString(tournament.starts_at) : ''
+  );
+  const [checkInDeadline, setCheckInDeadline] = useState(() =>
+    tournament.check_in_deadline ? toDateTimeLocalString(tournament.check_in_deadline) : ''
+  );
+  const [allowLateRegistration, setAllowLateRegistration] = useState(
+    () => tournament.allow_late_registration ?? false
   );
   const [phases, setPhases] = useState(() => {
     const storedPhases = parseTournamentPhases(tournament.phases);
@@ -201,6 +217,20 @@ export function EditTournamentClient({
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
 
+    if (isScheduled && startsAt) {
+      const parsedStartsAt = fromDateTimeLocalString(startsAt);
+      if (parsedStartsAt) {
+        formData.append('starts_at', parsedStartsAt);
+      }
+      if (checkInDeadline) {
+        const parsedDeadline = fromDateTimeLocalString(checkInDeadline);
+        if (parsedDeadline) {
+          formData.append('check_in_deadline', parsedDeadline);
+        }
+      }
+      formData.append('allow_late_registration', allowLateRegistration ? 'true' : 'false');
+    }
+
     try {
       const res = await updateTournamentAction(tournament.id, formData);
       if (res?.error) {
@@ -293,6 +323,31 @@ export function EditTournamentClient({
               setLegsToWin={setLegsToWin}
               disabledFields={isLive ? { gameMode: true, bracketType: true } : undefined}
               idPrefix="edit-tournament-format"
+              t={t}
+            />
+          </div>
+
+          {/* Card: Schedule & Check-in */}
+          <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+            <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+              <Calendar className="size-4 text-primary shrink-0" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                {t('scheduleSectionTitle')}
+              </h2>
+            </div>
+
+            <TournamentConfigurationFields
+              mode="schedule"
+              isScheduled={isScheduled}
+              setIsScheduled={setIsScheduled}
+              startsAt={startsAt}
+              setStartsAt={setStartsAt}
+              checkInDeadline={checkInDeadline}
+              setCheckInDeadline={setCheckInDeadline}
+              allowLateRegistration={allowLateRegistration}
+              setAllowLateRegistration={setAllowLateRegistration}
+              disabledFields={isLive ? { schedule: true } : undefined}
+              idPrefix="edit-tournament-schedule"
               t={t}
             />
           </div>

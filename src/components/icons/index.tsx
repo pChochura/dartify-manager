@@ -528,3 +528,5 @@ export const QrCode = Qrcode;
 export const Edit3 = Sliders;
 export const Undo = RotateCcw;
 export const Undo2 = RotateCcw;
+export const Ban = X;
+export const ShieldAlert = AlertCircle;

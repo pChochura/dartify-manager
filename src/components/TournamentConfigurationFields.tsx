@@ -2,6 +2,9 @@
 
 import type { Dispatch, SetStateAction } from 'react';
 import { 
+  Ban,
+  Calendar,
+  Clock,
   Flame, 
   Globe, 
   KeyRound, 
@@ -11,9 +14,11 @@ import {
   Plus, 
   RotateCcw, 
   Scale, 
+  ShieldAlert,
   Target, 
   Trophy, 
-  Users 
+  Users,
+  Zap
 } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -22,12 +27,14 @@ import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor'
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { generateTournamentPassword } from '@/domain/tournament/password';
+import { toDateTimeLocalString, fromDateTimeLocalString } from '@/domain/tournament/schedule';
 import { cn } from '@/lib/utils';
 
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
 const CUSTOM_PRESETS = [201, 601, 801, 1501];
 const LEGS_PRESETS = [1, 2, 3, 4, 5];
 const PLAYER_PRESETS = [8, 12, 16, 24, 32, 64];
+const DEADLINE_OFFSETS = [0, 15, 30, 60];
 
 const BRACKET_OPTIONS = [
   { value: 'single_elimination', icon: Trophy },
@@ -35,6 +42,13 @@ const BRACKET_OPTIONS = [
   { value: 'groups', icon: Users },
   { value: 'round_robin', icon: Layers },
 ];
+
+function getDefaultScheduledStartsAt(): string {
+  const d = new Date();
+  d.setMinutes(0, 0, 0);
+  d.setHours(d.getHours() + 2);
+  return toDateTimeLocalString(d);
+}
 
 export interface TournamentConfigurationFieldsProps {
   gameMode?: string;
@@ -59,15 +73,24 @@ export interface TournamentConfigurationFieldsProps {
   setHasGroupReferees?: Dispatch<SetStateAction<boolean>>;
   registrationFields?: RegistrationFieldDefinition[];
   setRegistrationFields?: Dispatch<SetStateAction<RegistrationFieldDefinition[]>>;
+  isScheduled?: boolean;
+  setIsScheduled?: Dispatch<SetStateAction<boolean>>;
+  startsAt?: string;
+  setStartsAt?: Dispatch<SetStateAction<string>>;
+  checkInDeadline?: string;
+  setCheckInDeadline?: Dispatch<SetStateAction<string>>;
+  allowLateRegistration?: boolean;
+  setAllowLateRegistration?: Dispatch<SetStateAction<boolean>>;
   locale?: string;
   idPrefix: string;
-  mode?: 'all' | 'core' | 'format' | 'capacity' | 'advanced';
+  mode?: 'all' | 'core' | 'format' | 'schedule' | 'capacity' | 'advanced';
   disabledFields?: {
     gameMode?: boolean;
     bracketType?: boolean;
     boards?: boolean;
     maxPlayers?: boolean;
     legsToWin?: boolean;
+    schedule?: boolean;
   };
   t: (key: string, values?: Record<string, string | number>) => string;
 }
@@ -95,6 +118,14 @@ export function TournamentConfigurationFields({
   setHasGroupReferees,
   registrationFields,
   setRegistrationFields,
+  isScheduled = false,
+  setIsScheduled,
+  startsAt = '',
+  setStartsAt,
+  checkInDeadline = '',
+  setCheckInDeadline,
+  allowLateRegistration = false,
+  setAllowLateRegistration,
   locale,
   idPrefix,
   mode = 'all',
@@ -107,8 +138,17 @@ export function TournamentConfigurationFields({
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
 
   const showFormat = mode === 'all' || mode === 'core' || mode === 'format';
+  const showSchedule = mode === 'all' || mode === 'schedule';
   const showCapacity = mode === 'all' || mode === 'core' || mode === 'capacity';
   const showAdvanced = mode === 'all' || mode === 'advanced';
+
+  const handleApplyDeadlineOffset = (offsetMinutes: number) => {
+    if (!startsAt) return;
+    const d = new Date(startsAt);
+    if (isNaN(d.getTime())) return;
+    const deadlineDate = new Date(d.getTime() - offsetMinutes * 60 * 1000);
+    setCheckInDeadline?.(toDateTimeLocalString(deadlineDate));
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -312,6 +352,203 @@ export function TournamentConfigurationFields({
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Schedule & Check-in Configuration Section */}
+      {showSchedule && (
+        <div className="flex flex-col gap-5">
+          {/* Hidden inputs for form actions */}
+          <input
+            type="hidden"
+            name="starts_at"
+            value={isScheduled && startsAt ? fromDateTimeLocalString(startsAt) || '' : ''}
+          />
+          <input
+            type="hidden"
+            name="check_in_deadline"
+            value={isScheduled && checkInDeadline ? fromDateTimeLocalString(checkInDeadline) || '' : ''}
+          />
+          <input
+            type="hidden"
+            name="allow_late_registration"
+            value={isScheduled && allowLateRegistration ? 'true' : 'false'}
+          />
+
+          {/* Timing Mode Segmented Switch */}
+          <div className="flex flex-col gap-2">
+            <Label className={labelClassName}>
+              {isScheduled ? (
+                <Calendar className="size-3.5 text-muted-foreground" />
+              ) : (
+                <Zap className="size-3.5 text-muted-foreground" />
+              )}
+              <span>{t('scheduleModeLabel')}</span>
+            </Label>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={disabledFields.schedule}
+                onClick={() => setIsScheduled?.(false)}
+                className={cn(
+                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                  disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                  !isScheduled
+                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                )}
+              >
+                <Zap className="size-4" />
+                <span>{t('scheduleModePlayNow')}</span>
+              </button>
+              <button
+                type="button"
+                disabled={disabledFields.schedule}
+                onClick={() => {
+                  setIsScheduled?.(true);
+                  if (!startsAt) {
+                    const def = getDefaultScheduledStartsAt();
+                    setStartsAt?.(def);
+                    const d = new Date(def);
+                    const deadlineD = new Date(d.getTime() - 15 * 60 * 1000);
+                    setCheckInDeadline?.(toDateTimeLocalString(deadlineD));
+                  }
+                }}
+                className={cn(
+                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                  disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                  isScheduled
+                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                )}
+              >
+                <Calendar className="size-4" />
+                <span>{t('scheduleModePlanned')}</span>
+              </button>
+            </div>
+
+            <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+              {isScheduled ? t('scheduleModePlannedDesc') : t('scheduleModePlayNowDesc')}
+            </span>
+          </div>
+
+          {/* Expanded Scheduling Inputs */}
+          {isScheduled && (
+            <div className="flex flex-col gap-4.5 pt-3 border-t border-border/40">
+              {/* Planned Start Time */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={`${idPrefix}-starts-at`} className={labelClassName}>
+                  <Calendar className="size-3.5 text-muted-foreground" />
+                  <span>{t('startsAtLabel')}</span>
+                </Label>
+                <Input
+                  id={`${idPrefix}-starts-at`}
+                  type="datetime-local"
+                  value={startsAt}
+                  disabled={disabledFields.schedule}
+                  onChange={(e) => {
+                    const newStart = e.target.value;
+                    setStartsAt?.(newStart);
+                    if (checkInDeadline && newStart && checkInDeadline > newStart) {
+                      setCheckInDeadline?.(newStart);
+                    }
+                  }}
+                  className={inputClassName}
+                />
+              </div>
+
+              {/* Check-in Deadline */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor={`${idPrefix}-check-in-deadline`} className={labelClassName}>
+                  <Clock className="size-3.5 text-muted-foreground" />
+                  <span>{t('checkInDeadlineLabel')}</span>
+                </Label>
+                <Input
+                  id={`${idPrefix}-check-in-deadline`}
+                  type="datetime-local"
+                  max={startsAt || undefined}
+                  value={checkInDeadline}
+                  disabled={disabledFields.schedule}
+                  onChange={(e) => setCheckInDeadline?.(e.target.value)}
+                  className={inputClassName}
+                />
+
+                {/* Quick Offset Presets */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <span className="text-[11px] text-muted-foreground">{t('presetOffsetLabel')}</span>
+                  {DEADLINE_OFFSETS.map((offset) => {
+                    const label =
+                      offset === 0
+                        ? t('presetAtStart')
+                        : offset === 15
+                        ? t('preset15mBefore')
+                        : offset === 30
+                        ? t('preset30mBefore')
+                        : t('preset1hBefore');
+                    return (
+                      <button
+                        key={offset}
+                        type="button"
+                        disabled={disabledFields.schedule || !startsAt}
+                        onClick={() => handleApplyDeadlineOffset(offset)}
+                        className="rounded-lg px-2.5 py-1 text-xs font-mono transition-all border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Post-Deadline Registration Policy Switch */}
+              <div className="flex flex-col gap-2 pt-1">
+                <Label className={labelClassName}>
+                  <ShieldAlert className="size-3.5 text-muted-foreground" />
+                  <span>{t('latePolicyLabel')}</span>
+                </Label>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    disabled={disabledFields.schedule}
+                    onClick={() => setAllowLateRegistration?.(false)}
+                    className={cn(
+                      "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all",
+                      disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                      !allowLateRegistration
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    )}
+                  >
+                    <Ban className="size-4" />
+                    <span>{t('latePolicyBlock')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={disabledFields.schedule}
+                    onClick={() => setAllowLateRegistration?.(true)}
+                    className={cn(
+                      "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all",
+                      disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                      allowLateRegistration
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    )}
+                  >
+                    <Users className="size-4" />
+                    <span>{t('latePolicyAllowWaiting')}</span>
+                  </button>
+                </div>
+
+                <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                  {allowLateRegistration
+                    ? t('latePolicyAllowWaitingDesc')
+                    : t('latePolicyBlockDesc')}
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

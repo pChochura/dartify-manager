@@ -55,6 +55,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           is_consolation: input.isConsolation ?? false,
           consolation_source_id: input.consolationSourceId ?? null,
           assigned_boards: input.assignedBoards ?? null,
+          starts_at: input.startsAt ?? null,
+          check_in_deadline: input.checkInDeadline ?? null,
+          allow_late_registration: input.allowLateRegistration ?? false,
         })
         .select()
         .single();
@@ -101,6 +104,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         password: data.password,
         hasGroupReferees: data.has_group_referees ?? true,
         registrationFields: parseRegistrationFieldsJson(data.registration_fields),
+        startsAt: data.starts_at ?? null,
+        checkInDeadline: data.check_in_deadline ?? null,
+        allowLateRegistration: data.allow_late_registration ?? false,
       };
     },
 
@@ -119,6 +125,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           password: settings.password,
           has_group_referees: settings.hasGroupReferees,
           registration_fields: (settings.registrationFields ?? []) as unknown as Json,
+          starts_at: settings.startsAt ?? null,
+          check_in_deadline: settings.checkInDeadline ?? null,
+          allow_late_registration: settings.allowLateRegistration ?? false,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)

@@ -9,6 +9,9 @@ export interface JoinableTournament {
   isPrivate?: boolean;
   password?: string | null;
   registrationFields?: RegistrationFieldDefinition[];
+  startsAt?: string | null;
+  checkInDeadline?: string | null;
+  allowLateRegistration?: boolean;
 }
 
 export function verifyTournamentPassword(
@@ -22,13 +25,26 @@ export function verifyTournamentPassword(
   return ok(true);
 }
 
-export function planJoin(tournament: JoinableTournament, currentCount: number): Result<{ seedNumber: number }> {
+export function planJoin(
+  tournament: JoinableTournament,
+  currentCount: number,
+  now: Date = new Date()
+): Result<{ seedNumber: number; isLate: boolean }> {
   if (tournament.status === 'in_progress') return err('invalid_state', 'Tournament has already started.');
   if (tournament.status !== 'open') return err('invalid_state', 'Registration is closed for this tournament.');
   if (currentCount >= tournament.maxPlayers) {
     return err('invalid_state', `Tournament capacity (${tournament.maxPlayers} players) has been reached.`);
   }
-  return ok({ seedNumber: currentCount + 1 });
+
+  const isPastDeadline = Boolean(
+    tournament.checkInDeadline && now.getTime() > new Date(tournament.checkInDeadline).getTime()
+  );
+
+  if (isPastDeadline && !tournament.allowLateRegistration) {
+    return err('invalid_state', 'Registration and check-in have closed for this tournament.');
+  }
+
+  return ok({ seedNumber: currentCount + 1, isLate: isPastDeadline });
 }
 
 export function validateJoinNickname(nickname: string | null | undefined): Result<string> {

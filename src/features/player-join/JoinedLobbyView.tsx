@@ -17,10 +17,12 @@ import {
   Check,
   Trash,
   Sliders,
+  Calendar,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { EditRegistrationDialog } from './EditRegistrationDialog';
+import { isTournamentScheduled } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
 import type { StoredPlayer } from './usePlayerLobby';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
@@ -139,6 +141,15 @@ export function JoinedLobbyView({
                     <span>{t('feeStatusUnpaid')}</span>
                   </Badge>
                 )}
+                {storedPlayer.registration_data?._is_late && (
+                  <Badge
+                    variant="outline"
+                    className="font-semibold text-xs border-amber-500/40 text-amber-500 dark:text-amber-400 bg-amber-500/10 rounded-lg gap-1.5 py-1 px-3"
+                  >
+                    <Clock className="size-3.5" />
+                    <span>{t('lateRegistrationBadge')}</span>
+                  </Badge>
+                )}
               </div>
             </div>
           </div>
@@ -182,7 +193,7 @@ export function JoinedLobbyView({
             </div>
 
             {tournament.has_group_referees && (
-              <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
+              <div className="py-3.5 flex items-center gap-3.5">
                 <Scale className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -190,6 +201,36 @@ export function JoinedLobbyView({
                   </span>
                   <span className="text-sm sm:text-base font-bold text-primary truncate">
                     {t('groupRefereeingActive')}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Scheduled Start Date & Time (if set) */}
+            {isTournamentScheduled(tournament.starts_at) && (
+              <div className="py-3.5 flex items-center gap-3.5">
+                <Calendar className="size-5 text-muted-foreground shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('startsAtLabel')}
+                  </span>
+                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
+                    {new Date(tournament.starts_at!).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Check-in Deadline (if set) */}
+            {tournament.check_in_deadline && (
+              <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
+                <Clock className="size-5 text-muted-foreground shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('checkInDeadlineLabel')}
+                  </span>
+                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
+                    {new Date(tournament.check_in_deadline).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
                   </span>
                 </div>
               </div>

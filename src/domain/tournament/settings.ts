@@ -24,6 +24,9 @@ export interface TournamentSettingsInput {
   isConsolation?: boolean;
   consolationSourceId?: string | null;
   assignedBoards?: number[] | null;
+  startsAt?: string | null;
+  checkInDeadline?: string | null;
+  allowLateRegistration?: boolean | string | null;
 }
 
 export interface TournamentSettings {
@@ -43,6 +46,9 @@ export interface TournamentSettings {
   isConsolation?: boolean;
   consolationSourceId?: string | null;
   assignedBoards?: number[] | null;
+  startsAt: string | null;
+  checkInDeadline: string | null;
+  allowLateRegistration: boolean;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -114,6 +120,35 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
   if (outOfRange(legsToWin, 1, 10)) return err('invalid_input', 'Legs to win must be between 1 and 10.');
   if (password && password.length > 64) return err('invalid_input', 'Password must not exceed 64 characters.');
 
+  let startsAt: string | null = null;
+  if (typeof input.startsAt === 'string' && input.startsAt.trim().length > 0) {
+    const d = new Date(input.startsAt.trim());
+    if (isNaN(d.getTime())) {
+      return err('invalid_input', 'Invalid tournament start date and time.');
+    }
+    startsAt = d.toISOString();
+  }
+
+  let checkInDeadline: string | null = null;
+  if (typeof input.checkInDeadline === 'string' && input.checkInDeadline.trim().length > 0) {
+    const d = new Date(input.checkInDeadline.trim());
+    if (isNaN(d.getTime())) {
+      return err('invalid_input', 'Invalid check-in deadline date and time.');
+    }
+    checkInDeadline = d.toISOString();
+  }
+
+  if (startsAt && checkInDeadline) {
+    if (new Date(checkInDeadline).getTime() > new Date(startsAt).getTime()) {
+      return err('invalid_input', 'Check-in deadline cannot be after the tournament start time.');
+    }
+  }
+
+  const allowLateRegistration =
+    input.allowLateRegistration === true ||
+    input.allowLateRegistration === 'true' ||
+    input.allowLateRegistration === 'on';
+
   const phases = parsePhasesJson(input.phasesJson, maxPlayers);
   if (!phases) {
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
@@ -139,6 +174,9 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     isConsolation: Boolean(input.isConsolation),
     consolationSourceId: input.consolationSourceId ?? null,
     assignedBoards: input.assignedBoards ?? null,
+    startsAt,
+    checkInDeadline,
+    allowLateRegistration,
   });
 }
 

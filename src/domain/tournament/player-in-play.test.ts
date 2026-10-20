@@ -28,6 +28,9 @@ const mockTournament: TournamentRow = {
   consolation_source_id: null,
   assigned_boards: null,
   deleted_at: null,
+  starts_at: null,
+  check_in_deadline: null,
+  allow_late_registration: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

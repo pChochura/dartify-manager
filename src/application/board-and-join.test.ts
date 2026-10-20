@@ -83,11 +83,25 @@ describe('join rules', () => {
   const open = { id: 't', status: 'open', maxPlayers: 2 };
 
   it('gates joining by status and capacity', () => {
-    expect(planJoin(open, 1)).toEqual(ok({ seedNumber: 2 }));
+    expect(planJoin(open, 1)).toEqual(ok({ seedNumber: 2, isLate: false }));
     expect(planJoin(open, 2).ok).toBe(false);
     expect(planJoin({ ...open, status: 'in_progress' }, 0)).toMatchObject({ error: { message: 'Tournament has already started.' } });
     expect(planJoin({ ...open, status: 'completed' }, 0)).toMatchObject({ error: { message: 'Registration is closed for this tournament.' } });
     expect(canLeave('in_progress').ok).toBe(false);
+  });
+
+  it('handles check-in deadlines and late registration policy', () => {
+    const past = '2026-10-24T17:45:00.000Z';
+    const now = new Date('2026-10-24T18:00:00.000Z');
+
+    const strict = { ...open, checkInDeadline: past, allowLateRegistration: false };
+    expect(planJoin(strict, 0, now)).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_state' },
+    });
+
+    const flexible = { ...open, checkInDeadline: past, allowLateRegistration: true };
+    expect(planJoin(flexible, 0, now)).toEqual(ok({ seedNumber: 1, isLate: true }));
   });
 
   const repo = (overrides: Partial<JoinRepository> = {}): JoinRepository => ({

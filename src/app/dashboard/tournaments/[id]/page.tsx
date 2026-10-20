@@ -25,6 +25,7 @@ import {
   Globe,
   Lock,
   Clock,
+  Calendar,
 } from '@/components/icons';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
@@ -185,6 +186,20 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   <Clock className="size-3 text-primary" />
                   <span className="text-muted-foreground font-sans text-[11px]">{t('bracketSimulation.metrics.time')}:</span>
                   <span className="font-bold">{dashboardEstimatedTimeString}</span>
+                </Badge>
+              )}
+              {tournament.starts_at && (
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-primary/30 bg-primary/10 text-primary flex items-center gap-1.5 font-mono shadow-2xs">
+                  <Calendar className="size-3" />
+                  <span className="text-muted-foreground font-sans text-[11px]">{t('startsAtLabel')}:</span>
+                  <span className="font-bold">{new Date(tournament.starts_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</span>
+                </Badge>
+              )}
+              {tournament.check_in_deadline && (
+                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-border/40 bg-card/40 text-foreground flex items-center gap-1.5 font-mono shadow-2xs">
+                  <Clock className="size-3 text-muted-foreground" />
+                  <span className="text-muted-foreground font-sans text-[11px]">{t('checkInDeadlineLabel')}:</span>
+                  <span className="font-bold">{new Date(tournament.check_in_deadline).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</span>
                 </Badge>
               )}
             </div>

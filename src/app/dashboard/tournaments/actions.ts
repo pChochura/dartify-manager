@@ -82,6 +82,12 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     }
   }
 
+  const startsAt = text('starts_at');
+  const checkInDeadline = text('check_in_deadline');
+  const allowLateRegistrationRaw = formData.get('allow_late_registration');
+  const allowLateRegistration =
+    allowLateRegistrationRaw === 'true' || allowLateRegistrationRaw === 'on';
+
   return {
     name: text('name'),
     gameMode: text('game_mode'),
@@ -96,6 +102,9 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     registrationFieldsJson: typeof registrationFields === 'string' ? registrationFields : null,
     divisionName,
     assignedBoards,
+    startsAt,
+    checkInDeadline,
+    allowLateRegistration,
   };
 }
 
@@ -194,6 +203,9 @@ export async function addTournamentDivisionAction(
     isConsolation: Boolean(input.isConsolation),
     consolationSourceId: input.isConsolation ? rootTournamentId : null,
     assignedBoards,
+    startsAt: parent.starts_at ?? null,
+    checkInDeadline: parent.check_in_deadline ?? null,
+    allowLateRegistration: parent.allow_late_registration ?? false,
   });
 
   if (!created.ok) return { error: created.error.message };

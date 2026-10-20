@@ -416,6 +416,9 @@ export type Database = {
           is_consolation: boolean
           consolation_source_id: string | null
           assigned_boards: number[] | null
+          starts_at: string | null
+          check_in_deadline: string | null
+          allow_late_registration: boolean
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -443,6 +446,9 @@ export type Database = {
           is_consolation?: boolean
           consolation_source_id?: string | null
           assigned_boards?: number[] | null
+          starts_at?: string | null
+          check_in_deadline?: string | null
+          allow_late_registration?: boolean
         }
         Update: {
           auto_assign_boards?: boolean
@@ -470,6 +476,9 @@ export type Database = {
           is_consolation?: boolean
           consolation_source_id?: string | null
           assigned_boards?: number[] | null
+          starts_at?: string | null
+          check_in_deadline?: string | null
+          allow_late_registration?: boolean
         }
         Relationships: [
           {

@@ -18,6 +18,7 @@ import {
   Target,
   Users,
   X,
+  Calendar,
 } from '@/components/icons';
 import {
   filterTournaments,
@@ -256,7 +257,17 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                         : tTourn('status.completed')}
                     </StatusBadge>
                   }
-                  identifier={`/${tourn.public_slug}`}
+                  identifier={
+                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                      {tourn.starts_at ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/30 font-mono">
+                          <Calendar className="size-3 shrink-0" />
+                          <span>{tTourn('scheduledShortBadge', { date: new Date(tourn.starts_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) })}</span>
+                        </span>
+                      ) : null}
+                      <span className="font-mono text-xs text-muted-foreground truncate">/{tourn.public_slug}</span>
+                    </div>
+                  }
                   metadata={
                     <>
                       {tourn.venue_name ? (

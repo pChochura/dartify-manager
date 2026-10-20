@@ -46,6 +46,35 @@ describe('validateTournamentSettings', () => {
     });
   });
 
+  it('accepts valid schedule and check-in deadline', () => {
+    const result = validateTournamentSettings({
+      ...valid,
+      startsAt: '2026-10-24T18:00:00.000Z',
+      checkInDeadline: '2026-10-24T17:45:00.000Z',
+      allowLateRegistration: true,
+    });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        startsAt: '2026-10-24T18:00:00.000Z',
+        checkInDeadline: '2026-10-24T17:45:00.000Z',
+        allowLateRegistration: true,
+      },
+    });
+  });
+
+  it('rejects check-in deadline after tournament start time', () => {
+    const result = validateTournamentSettings({
+      ...valid,
+      startsAt: '2026-10-24T18:00:00.000Z',
+      checkInDeadline: '2026-10-24T18:30:00.000Z',
+    });
+    expect(result.ok).toBe(false);
+    expect(result).toMatchObject({
+      error: { message: 'Check-in deadline cannot be after the tournament start time.' },
+    });
+  });
+
   it.each([
     [{ name: 'ab' }, 'at least 3 characters'],
     [{ boardsCount: '0' }, 'boards'],

@@ -21,6 +21,7 @@ import {
 } from '@/domain/tournament/phases';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { generateTournamentPassword } from '@/domain/tournament/password';
+import { fromDateTimeLocalString } from '@/domain/tournament/schedule';
 import {
   Trophy,
   Loader2,
@@ -30,6 +31,7 @@ import {
   Target,
   Users,
   Layers,
+  Calendar,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -69,6 +71,10 @@ export function NewTournamentClient({
   const [password, setPassword] = useState(() => generateTournamentPassword());
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
+  const [isScheduled, setIsScheduled] = useState(false);
+  const [startsAt, setStartsAt] = useState('');
+  const [checkInDeadline, setCheckInDeadline] = useState('');
+  const [allowLateRegistration, setAllowLateRegistration] = useState(false);
   const [enableLuckyLoser, setEnableLuckyLoser] = useState(false);
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
@@ -151,6 +157,20 @@ export function NewTournamentClient({
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
+
+    if (isScheduled && startsAt) {
+      const parsedStartsAt = fromDateTimeLocalString(startsAt);
+      if (parsedStartsAt) {
+        formData.append('starts_at', parsedStartsAt);
+      }
+      if (checkInDeadline) {
+        const parsedDeadline = fromDateTimeLocalString(checkInDeadline);
+        if (parsedDeadline) {
+          formData.append('check_in_deadline', parsedDeadline);
+        }
+      }
+      formData.append('allow_late_registration', allowLateRegistration ? 'true' : 'false');
+    }
 
     if (enableLuckyLoser) {
       formData.append('enable_lucky_loser', 'true');
@@ -245,6 +265,30 @@ export function NewTournamentClient({
                 legsToWin={legsToWin}
                 setLegsToWin={setLegsToWin}
                 idPrefix="new-tournament-format"
+                t={t}
+              />
+            </div>
+
+            {/* Card: Schedule & Check-in */}
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+              <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+                <Calendar className="size-4 text-primary shrink-0" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('scheduleSectionTitle')}
+                </h2>
+              </div>
+
+              <TournamentConfigurationFields
+                mode="schedule"
+                isScheduled={isScheduled}
+                setIsScheduled={setIsScheduled}
+                startsAt={startsAt}
+                setStartsAt={setStartsAt}
+                checkInDeadline={checkInDeadline}
+                setCheckInDeadline={setCheckInDeadline}
+                allowLateRegistration={allowLateRegistration}
+                setAllowLateRegistration={setAllowLateRegistration}
+                idPrefix="new-tournament-schedule"
                 t={t}
               />
             </div>

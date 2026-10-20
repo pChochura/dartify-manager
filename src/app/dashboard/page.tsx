@@ -28,6 +28,7 @@ import {
   Info,
   Building2,
   Trash2,
+  Calendar,
 } from '@/components/icons';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
@@ -111,18 +112,26 @@ export default async function DashboardPage() {
           </StatusBadge>
         }
         identifier={
-          tournament.is_private ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20">
-              <Lock className="size-3 shrink-0" />
-              <span>{tTourn('visibilityPrivate')}</span>
-              {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-600/30 dark:border-emerald-500/20">
-              <Globe className="size-3 shrink-0" />
-              <span>{tTourn('visibilityPublic')}</span>
-            </span>
-          )
+          <div className="flex items-center gap-1.5 flex-wrap justify-end">
+            {tournament.starts_at ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/30 font-mono">
+                <Calendar className="size-3 shrink-0" />
+                <span>{tTourn('scheduledShortBadge', { date: dateFormatter.format(new Date(tournament.starts_at)) })}</span>
+              </span>
+            ) : null}
+            {tournament.is_private ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20">
+                <Lock className="size-3 shrink-0" />
+                <span>{tTourn('visibilityPrivate')}</span>
+                {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-600/30 dark:border-emerald-500/20">
+                <Globe className="size-3 shrink-0" />
+                <span>{tTourn('visibilityPublic')}</span>
+              </span>
+            )}
+          </div>
         }
         metadata={
           <>

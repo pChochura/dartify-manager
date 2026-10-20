@@ -37,6 +37,10 @@ export async function joinTournament(
     cleanedRegistrationData = validatedData.value;
   }
 
+  if (plan.value.isLate) {
+    cleanedRegistrationData._is_late = true;
+  }
+
   const player = await repo.addPlayer(
     tournament.id,
     name.value,

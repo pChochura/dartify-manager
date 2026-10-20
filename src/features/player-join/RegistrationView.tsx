@@ -16,11 +16,15 @@ import {
   Scale,
   Trophy,
   Plus,
+  Calendar,
+  Clock,
+  Ban,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
+import { isTournamentScheduled, getCheckInWindowStatus } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -73,6 +77,10 @@ export function RegistrationView({
   onSubmit,
   onDismissRemovedNotice,
 }: Props) {
+  const checkInStatus = getCheckInWindowStatus(tournament);
+  const isCheckInClosed = checkInStatus === 'closed';
+  const isLateAllowed = checkInStatus === 'late_allowed';
+
   const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
   const hasMissingRequiredField = registrationFields.some((f) => {
     if (!f.required) return false;
@@ -198,6 +206,36 @@ export function RegistrationView({
                 </div>
               </div>
             )}
+
+            {/* Scheduled Start Date & Time (if set) */}
+            {isTournamentScheduled(tournament.starts_at) && (
+              <div className="py-3.5 flex items-center gap-3.5">
+                <Calendar className="size-5 text-muted-foreground shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('startsAtLabel')}
+                  </span>
+                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
+                    {new Date(tournament.starts_at!).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Check-in Deadline (if set) */}
+            {tournament.check_in_deadline && (
+              <div className="py-3.5 flex items-center gap-3.5">
+                <Clock className="size-5 text-muted-foreground shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t('checkInDeadlineLabel')}
+                  </span>
+                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
+                    {new Date(tournament.check_in_deadline).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -283,6 +321,21 @@ export function RegistrationView({
                 </Button>
               )}
             </div>
+          ) : isCheckInClosed ? (
+            <div className="p-8 my-auto rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center justify-center gap-3">
+              <Ban className="size-8 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground font-semibold">
+                {t('statusCheckInClosed')}
+              </p>
+              {tournament.public_slug && (
+                <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm gap-2 mt-1">
+                  <Link href={`/tournaments/${tournament.public_slug}`}>
+                    <Trophy className="size-3.5" />
+                    <span>{t('viewLiveTournamentBtn')}</span>
+                  </Link>
+                </Button>
+              )}
+            </div>
           ) : isCapacityFull ? (
             <div className="p-8 my-auto rounded-xl border border-dashed border-destructive/30 bg-destructive/10 text-center flex flex-col items-center justify-center gap-2.5">
               <AlertCircle className="size-8 text-destructive" />
@@ -292,6 +345,14 @@ export function RegistrationView({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {isLateAllowed && (
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-400 text-xs flex items-center gap-2.5">
+                  <Clock className="size-4 shrink-0" />
+                  <span className="leading-relaxed">
+                    {t('lateRegistrationWarning')}
+                  </span>
+                </div>
+              )}
               {currentUser ? (
                 <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2.5 text-xs">
                   <div className="flex items-center gap-2.5">
