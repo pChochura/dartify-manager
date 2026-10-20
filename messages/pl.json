@@ -1201,8 +1201,11 @@
       "copied": "Skopiowano!",
       "openTab": "Otwórz w karcie",
       "lanStatus": "Sieć LAN lokalu: {ip}",
-      "mobileIosNoticeTitle": "Przesyłanie w iOS / Safari",
-      "mobileIosNoticeDesc": "Przeglądarka Apple Safari nie obsługuje bezpośredniego wykrywania urządzeń. Zeskanuj kod QR lub wpisz poniższy link w przeglądarce telewizora Smart TV."
+      "castErrorHint": "Nie udało się otworzyć okna wyboru urządzeń. Upewnij się, że telefon i telewizor są w tej samej sieci Wi-Fi, lub użyj funkcji „Przesyłaj / Smart View” w panelu powiadomień telefonu.",
+      "androidMirrorTitle": "Szybkie przesyłanie z telefonu (Android)",
+      "androidMirrorDesc": "Jeśli przeglądarka nie wyświetla okna wyboru, rozwiń górny panel telefonu i kliknij „Przesyłaj” lub „Smart View”, aby klonować ekran na telewizor.",
+      "mobileIosNoticeTitle": "Klonowanie ekranu na Apple (iOS / iPhone)",
+      "mobileIosNoticeDesc": "Przeglądarka Safari na iPhone nie pozwala stronom na bezpośrednie sterowanie Chromecast. Aby wyświetlić tablicę: Otwórz Centrum sterowania (przesuń z prawego górnego rogu) → wybierz „Klonowanie ekranu” (AirPlay), lub zeskanuj poniższy kod QR na Smart TV."
     },
     "views": {
       "boards": "Tarcze",

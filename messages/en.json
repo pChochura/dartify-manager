@@ -1201,8 +1201,11 @@
       "copied": "Copied!",
       "openTab": "Open in Tab",
       "lanStatus": "Venue LAN: {ip}",
-      "mobileIosNoticeTitle": "Casting on iOS / Safari",
-      "mobileIosNoticeDesc": "Apple Safari does not support direct browser device discovery. Scan the QR code or enter the TV link below in your Smart TV browser."
+      "castErrorHint": "Could not open the device picker dialog. Make sure your phone and TV are connected to the same Wi-Fi network, or use \"Cast / Smart View\" in your phone's notification panel.",
+      "androidMirrorTitle": "Quick Screen Cast from Android",
+      "androidMirrorDesc": "If your mobile browser does not open the device picker, swipe down from the top of your phone and tap \"Cast\" or \"Smart View\" to mirror your screen to the TV.",
+      "mobileIosNoticeTitle": "Screen Mirroring on Apple (iOS / iPhone)",
+      "mobileIosNoticeDesc": "Safari on iOS does not permit websites to control Chromecast directly. To display the scoreboard: open Control Center (swipe down from top-right) → tap \"Screen Mirroring\" (AirPlay), or scan the QR code below on your Smart TV."
     },
     "views": {
       "boards": "Boards",

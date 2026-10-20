@@ -21,12 +21,14 @@ import {
   Tv,
   Wifi,
 } from '@/components/icons';
+import type { CastConnectionState } from './useTvCast';
 
 interface CastDialogProps {
   isOpen: boolean;
   onClose: () => void;
   tournamentName: string;
   isCasting: boolean;
+  connectionState?: CastConnectionState;
   deviceName: string | null;
   castUrl: string;
   lanIp?: string | null;
@@ -41,6 +43,7 @@ export function CastDialog({
   onClose,
   tournamentName,
   isCasting,
+  connectionState = 'idle',
   deviceName,
   castUrl,
   lanIp,
@@ -105,6 +108,20 @@ export function CastDialog({
                 {t('stopCasting')}
               </Button>
             </div>
+          ) : platform === 'ios' ? (
+            <div className="py-4 px-5 flex flex-col gap-2.5">
+              <div className="flex items-start gap-2.5 text-xs text-muted-foreground leading-relaxed">
+                <Info className="size-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <span className="font-bold text-foreground">
+                    {t('mobileIosNoticeTitle')}
+                  </span>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {t('mobileIosNoticeDesc')}
+                  </p>
+                </div>
+              </div>
+            </div>
           ) : (
             <div className="py-4 px-5 flex flex-col gap-2.5">
               <Button
@@ -119,6 +136,24 @@ export function CastDialog({
               <p className="text-[11px] text-muted-foreground text-center">
                 {t('searchHint')}
               </p>
+              {connectionState === 'error' && (
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed">
+                  {t('castErrorHint')}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Section 2: Mobile Android Quick Settings Screen Cast Note */}
+          {platform === 'android' && !isCasting && (
+            <div className="py-3 px-5 flex items-start gap-2.5 text-[11px] text-muted-foreground leading-relaxed bg-muted/10">
+              <Info className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-foreground block mb-0.5">
+                  {t('androidMirrorTitle')}
+                </span>
+                {t('androidMirrorDesc')}
+              </div>
             </div>
           )}
 
@@ -131,19 +166,6 @@ export function CastDialog({
                   {t('browserCastTitle')}
                 </span>
                 {t('browserCastDesc')}
-              </div>
-            </div>
-          )}
-
-          {/* iOS Safari Notice */}
-          {platform === 'ios' && !isCasting && (
-            <div className="py-3 px-5 flex items-start gap-2.5 text-[11px] text-muted-foreground leading-relaxed bg-muted/10">
-              <Info className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold text-foreground block mb-0.5">
-                  {t('mobileIosNoticeTitle')}
-                </span>
-                {t('mobileIosNoticeDesc')}
               </div>
             </div>
           )}

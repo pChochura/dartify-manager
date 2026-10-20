@@ -163,6 +163,7 @@ export function TVScoreboardClient({
         onClose={() => cast.setIsDialogOpen(false)}
         tournamentName={tournament.name}
         isCasting={cast.isCasting}
+        connectionState={cast.connectionState}
         deviceName={cast.deviceName}
         castUrl={cast.castUrl}
         lanIp={cast.lanIp}

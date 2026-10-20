@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Swords, Crown } from '@/components/icons';
@@ -14,16 +14,7 @@ import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import { BracketMatchCard } from './BracketMatchCard';
 import { GroupStandingsSection } from './GroupStandingsSection';
 import type { Translator } from './model';
-import { cn } from '@/lib/utils';
-
-interface BracketConnectorLine {
-  id: string;
-  path: string;
-  isActive: boolean;
-  isChampion: boolean;
-  status: 'active' | 'champion' | 'muted';
-  hasArrow?: boolean;
-}
+import { useBracketConnectorLines, BracketConnectorSvg } from '@/components/bracket/BracketConnectorSvg';
 
 interface TournamentBracketProps {
   tournamentId: string;
@@ -56,13 +47,19 @@ export function TournamentBracket({
   const [matchForThrows, setMatchForThrows] = useState<MatchRow | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const [lines, setLines] = useState<BracketConnectorLine[]>([]);
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const boardMap = new Map(localBoards.map((b) => [b.id, b]));
 
   const { activePhaseIndex, standings, columns, championId } = buildBracketView(localMatches, players, phases);
   const champion = championId ? playerMap.get(championId) : null;
+
+  const { lines } = useBracketConnectorLines({
+    containerRef,
+    columns,
+    championId,
+    isVisible,
+  });
 
   const roundTitleText = (title: RoundTitle) => {
     switch (title.kind) {
@@ -107,198 +104,6 @@ export function TournamentBracket({
       setMatchForThrows(match);
     }
   };
-
-  const updateLines = useCallback(() => {
-    const container = containerRef.current;
-    if (!container || !isVisible) return;
-
-    const containerRect = container.getBoundingClientRect();
-    if (containerRect.width === 0 || containerRect.height === 0) return;
-
-    const newLines: BracketConnectorLine[] = [];
-
-    // Draw lines between rounds
-    for (let c = 0; c < columns.length; c++) {
-      const col = columns[c];
-      const isLastCol = c === columns.length - 1;
-
-      if (!isLastCol) {
-        const nextCol = columns[c + 1];
-
-        nextCol.matches.forEach((targetMatch, tIdx) => {
-          const targetEl = container.querySelector<HTMLElement>(`[data-bracket-match="${targetMatch.id}"]`);
-          if (!targetEl) return;
-          const targetRect = targetEl.getBoundingClientRect();
-
-          const xTarget = Math.round(targetRect.left - containerRect.left - 2);
-          const yTarget = Math.round(targetRect.top + targetRect.height / 2 - containerRect.top);
-
-          // Find matches in current col that feed into targetMatch
-          let feeders = col.matches.filter((m) => m.next_match_id === targetMatch.id);
-          if (feeders.length === 0) {
-            const top = col.matches[2 * tIdx];
-            const bottom = col.matches[2 * tIdx + 1];
-            feeders = [top, bottom].filter(Boolean) as MatchRow[];
-          }
-
-          const feederElements = feeders
-            .map((m) => {
-              const el = container.querySelector<HTMLElement>(`[data-bracket-match="${m.id}"]`);
-              if (!el) return null;
-              const rect = el.getBoundingClientRect();
-              return {
-                match: m,
-                x: Math.round(rect.right - containerRect.left),
-                y: Math.round(rect.top + rect.height / 2 - containerRect.top),
-                isWon: Boolean(
-                  m.winner_id && (m.status === 'completed' || m.status === 'walkover' || m.status === 'bye')
-                ),
-              };
-            })
-            .filter((f): f is NonNullable<typeof f> => f !== null)
-            .sort((a, b) => a.y - b.y);
-
-          if (feederElements.length === 2) {
-            const feederA = feederElements[0]; // top
-            const feederB = feederElements[1]; // bottom
-
-            const xSource = Math.max(feederA.x, feederB.x);
-            const dx = Math.max(20, xTarget - xSource);
-            const midX = Math.round(xSource + dx * 0.45);
-
-            const rA = Math.max(2, Math.min(8, Math.round(dx / 4), Math.round(Math.abs(yTarget - feederA.y) / 2)));
-            const rB = Math.max(2, Math.min(8, Math.round(dx / 4), Math.round(Math.abs(feederB.y - yTarget) / 2)));
-
-            // Top feeder branch down to yTarget
-            const pathA = `M ${feederA.x} ${feederA.y} H ${midX - rA} Q ${midX} ${feederA.y} ${midX} ${feederA.y + rA} V ${yTarget}`;
-            newLines.push({
-              id: `${feederA.match.id}->${targetMatch.id}-top`,
-              path: pathA,
-              isActive: feederA.isWon,
-              isChampion: false,
-              status: feederA.isWon ? 'active' : 'muted',
-              hasArrow: false,
-            });
-
-            // Bottom feeder branch up to yTarget
-            const pathB = `M ${feederB.x} ${feederB.y} H ${midX - rB} Q ${midX} ${feederB.y} ${midX} ${feederB.y - rB} V ${yTarget}`;
-            newLines.push({
-              id: `${feederB.match.id}->${targetMatch.id}-bot`,
-              path: pathB,
-              isActive: feederB.isWon,
-              isChampion: false,
-              status: feederB.isWon ? 'active' : 'muted',
-              hasArrow: false,
-            });
-
-            // Shared horizontal stem leading into target card with arrowhead
-            const stemPath = `M ${midX} ${yTarget} H ${xTarget}`;
-            const isStemActive = feederA.isWon || feederB.isWon || Boolean(targetMatch.player1_id || targetMatch.player2_id);
-            newLines.push({
-              id: `${targetMatch.id}-stem`,
-              path: stemPath,
-              isActive: isStemActive,
-              isChampion: false,
-              status: isStemActive ? 'active' : 'muted',
-              hasArrow: true,
-            });
-          } else if (feederElements.length === 1) {
-            const feeder = feederElements[0];
-            const dx = Math.max(16, xTarget - feeder.x);
-            const dy = yTarget - feeder.y;
-            const midX = Math.round(feeder.x + dx * 0.5);
-
-            let path = '';
-            if (Math.abs(dy) < 3) {
-              path = `M ${feeder.x} ${feeder.y} H ${xTarget}`;
-            } else {
-              const r = Math.max(2, Math.min(8, Math.round(dx / 4), Math.round(Math.abs(dy) / 2)));
-              if (dy > 0) {
-                path = `M ${feeder.x} ${feeder.y} H ${midX - r} Q ${midX} ${feeder.y} ${midX} ${feeder.y + r} V ${yTarget - r} Q ${midX} ${yTarget} ${midX + r} ${yTarget} H ${xTarget}`;
-              } else {
-                path = `M ${feeder.x} ${feeder.y} H ${midX - r} Q ${midX} ${feeder.y} ${midX} ${feeder.y - r} V ${yTarget + r} Q ${midX} ${yTarget} ${midX + r} ${yTarget} H ${xTarget}`;
-              }
-            }
-
-            newLines.push({
-              id: `${feeder.match.id}->${targetMatch.id}-direct`,
-              path,
-              isActive: feeder.isWon,
-              isChampion: false,
-              status: feeder.isWon ? 'active' : 'muted',
-              hasArrow: true,
-            });
-          }
-        });
-      } else {
-        // Final round connecting to Champion podium
-        const championEl = container.querySelector<HTMLElement>('[data-champion-podium="true"]');
-        const finalMatch = col.matches[0];
-        if (championEl && finalMatch) {
-          const finalEl = container.querySelector<HTMLElement>(`[data-bracket-match="${finalMatch.id}"]`);
-          if (finalEl) {
-            const finalRect = finalEl.getBoundingClientRect();
-            const champRect = championEl.getBoundingClientRect();
-
-            const x0 = Math.round(finalRect.right - containerRect.left);
-            const y0 = Math.round(finalRect.top + finalRect.height / 2 - containerRect.top);
-            const xTarget = Math.round(champRect.left - containerRect.left - 2);
-            const yTarget = Math.round(champRect.top + champRect.height / 2 - containerRect.top);
-
-            const dx = Math.max(16, xTarget - x0);
-            const dy = yTarget - y0;
-            const midX = Math.round(x0 + dx * 0.5);
-
-            let path = '';
-            if (Math.abs(dy) < 3) {
-              path = `M ${x0} ${y0} H ${xTarget}`;
-            } else {
-              const r = Math.max(2, Math.min(8, Math.round(dx / 4), Math.round(Math.abs(dy) / 2)));
-              if (dy > 0) {
-                path = `M ${x0} ${y0} H ${midX - r} Q ${midX} ${y0} ${midX} ${y0 + r} V ${yTarget - r} Q ${midX} ${yTarget} ${midX + r} ${yTarget} H ${xTarget}`;
-              } else {
-                path = `M ${x0} ${y0} H ${midX - r} Q ${midX} ${y0} ${midX} ${y0 - r} V ${yTarget + r} Q ${midX} ${yTarget} ${midX + r} ${yTarget} H ${xTarget}`;
-              }
-            }
-
-            const hasChampion = Boolean(championId);
-            newLines.push({
-              id: `${finalMatch.id}->champion`,
-              path,
-              isActive: hasChampion,
-              isChampion: true,
-              status: hasChampion ? 'champion' : 'muted',
-              hasArrow: true,
-            });
-          }
-        }
-      }
-    }
-
-    setLines(newLines);
-  }, [columns, championId, isVisible]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || !isVisible) return;
-
-    const observer = new ResizeObserver(() => {
-      updateLines();
-    });
-
-    observer.observe(container);
-    window.addEventListener('resize', updateLines);
-
-    const rafId = requestAnimationFrame(() => {
-      updateLines();
-    });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', updateLines);
-      cancelAnimationFrame(rafId);
-    };
-  }, [updateLines, isVisible]);
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
@@ -350,72 +155,7 @@ export function TournamentBracket({
           className="relative flex items-stretch gap-8 sm:gap-11 min-w-max"
         >
           {/* SVG Connector Layer */}
-          <svg
-            className="absolute inset-0 pointer-events-none w-full h-full z-0 overflow-visible"
-            aria-hidden="true"
-          >
-            <defs>
-              <marker
-                id="bracket-arrow-active"
-                viewBox="0 0 10 10"
-                refX="7"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto"
-              >
-                <path d="M 1 2 L 7 5 L 1 8 z" className="fill-primary" />
-              </marker>
-              <marker
-                id="bracket-arrow-champion"
-                viewBox="0 0 10 10"
-                refX="7"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto"
-              >
-                <path d="M 1 2 L 7 5 L 1 8 z" fill="#f59e0b" />
-              </marker>
-              <marker
-                id="bracket-arrow-muted"
-                viewBox="0 0 10 10"
-                refX="7"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto"
-              >
-                <path d="M 1 2 L 7 5 L 1 8 z" fill="hsl(var(--muted-foreground) / 0.5)" />
-              </marker>
-            </defs>
-
-            {lines.map((line) => (
-              <path
-                key={line.id}
-                d={line.path}
-                fill="none"
-                className={cn(
-                  "transition-colors duration-200",
-                  line.status === 'champion'
-                    ? "stroke-amber-500/80 stroke-[2]"
-                    : line.status === 'active'
-                    ? "stroke-primary/75 stroke-[2]"
-                    : "stroke-border/70 stroke-[1.5]",
-                  line.isChampion && !line.isActive && "[stroke-dasharray:4_3]"
-                )}
-                markerEnd={
-                  line.hasArrow
-                    ? line.status === 'champion'
-                      ? "url(#bracket-arrow-champion)"
-                      : line.status === 'active'
-                      ? "url(#bracket-arrow-active)"
-                      : "url(#bracket-arrow-muted)"
-                    : undefined
-                }
-              />
-            ))}
-          </svg>
+          <BracketConnectorSvg lines={lines} markerPrefix="bracket" />
 
           {columns.map(({ phaseIndex, round, phase, matches: roundMatches, title }) => (
             <div key={`${phaseIndex}-${round}`} className="relative z-10 flex flex-col w-[260px] sm:w-[280px]">

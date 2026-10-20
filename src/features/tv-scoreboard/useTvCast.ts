@@ -103,7 +103,7 @@ export function useTvCast(tournamentSlugOrId: string) {
     ) {
       try {
         const appId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID || DASHCAST_APP_ID;
-        const req = new win.PresentationRequest([`cast:${appId}`, castUrl]);
+        const req = new win.PresentationRequest([`cast:${appId}`, 'cast:CC1AD845', castUrl]);
         const navWithPresentation = navigator as unknown as { presentation?: { defaultRequest?: unknown } };
         if (navWithPresentation.presentation) {
           navWithPresentation.presentation.defaultRequest = req;
@@ -172,10 +172,49 @@ export function useTvCast(tournamentSlugOrId: string) {
     if (typeof window === 'undefined') return;
     const win = window as WindowWithCast;
     const appId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID || DASHCAST_APP_ID;
+    const currentPlatform = getPlatform();
 
     setConnectionState('connecting');
 
-    // 1. Google Cast Web SDK (Desktop Chromium & Android Chrome with Cast Framework)
+    // 1. Android Mobile Chrome: Directly use PresentationRequest with pure castUrl!
+    if (currentPlatform === 'android') {
+      if (win.PresentationRequest && castUrl) {
+        try {
+          const request = new win.PresentationRequest([castUrl]);
+          const connection = await request.start();
+          activePresentationConn.current = connection;
+          setConnectionState('connected');
+          setDeviceName('Chromecast');
+
+          connection.addEventListener('terminate', () => {
+            setConnectionState('idle');
+            setDeviceName(null);
+            activePresentationConn.current = null;
+          });
+
+          connection.addEventListener('close', () => {
+            setConnectionState('idle');
+            setDeviceName(null);
+            activePresentationConn.current = null;
+          });
+          return;
+        } catch (err) {
+          console.log('[Dartify Cast] Android PresentationRequest error:', err);
+          setConnectionState('error');
+          return;
+        }
+      }
+      setConnectionState('error');
+      return;
+    }
+
+    // 2. iOS Devices: Safari / Chrome iOS cannot trigger Google Cast
+    if (currentPlatform === 'ios') {
+      setConnectionState('idle');
+      return;
+    }
+
+    // 3. Desktop: Google Cast Web SDK
     if (win.cast?.framework) {
       try {
         const context = win.cast.framework.CastContext.getInstance();
@@ -215,18 +254,10 @@ export function useTvCast(tournamentSlugOrId: string) {
       }
     }
 
-    // 2. W3C Presentation API fallback (e.g. mobile Chrome when Cast SDK not loaded yet)
-    if (win.PresentationRequest) {
+    // 4. Desktop PresentationRequest Fallback (e.g. Edge / Chromium without Cast extension)
+    if (win.PresentationRequest && castUrl) {
       try {
-        const urls = castUrl ? [`cast:${appId}`, castUrl] : [`cast:${appId}`];
-
-        let request: InstanceType<typeof win.PresentationRequest>;
-        try {
-          request = new win.PresentationRequest(urls);
-        } catch {
-          request = new win.PresentationRequest([`cast:${appId}`]);
-        }
-
+        const request = new win.PresentationRequest([`cast:${appId}`, castUrl]);
         const connection = await request.start();
         activePresentationConn.current = connection;
         setConnectionState('connected');
@@ -245,7 +276,7 @@ export function useTvCast(tournamentSlugOrId: string) {
         });
         return;
       } catch (err) {
-        console.log('[Dartify Cast] PresentationRequest cancelled or failed:', err);
+        console.log('[Dartify Cast] PresentationRequest fallback error:', err);
         setConnectionState('idle');
         return;
       }
