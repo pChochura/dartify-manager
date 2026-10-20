@@ -44,8 +44,8 @@ export function AutoFitContainer({
         if (availableW > 60 && availableH > 60 && (contentH > availableH || contentW > availableW)) {
           const scaleW = availableW / contentW;
           const scaleH = availableH / contentH;
-          // Scale to fit both dimensions
-          const fitScale = Math.min(1, scaleW, scaleH);
+          // When autoScroll is enabled, fit to width (scaleW) and let vertical height scroll naturally!
+          const fitScale = autoScroll ? Math.min(1, scaleW) : Math.min(1, scaleW, scaleH);
           const clampedScale = Math.max(minimumScale, fitScale);
 
           content.style.transform = `scale(${clampedScale})`;
@@ -57,15 +57,15 @@ export function AutoFitContainer({
             content.style.marginBottom = `-${heightDiff}px`;
           }
 
-          // If the scaled content fits within available height (with 2px rounding tolerance), lock overflow
+          // In autoScroll mode, always allow container to scroll vertically if scaled content exceeds viewport
           const scaledH = contentH * clampedScale;
           const fitsInView = scaledH <= availableH + 2;
-          container.style.overflowY = fitsInView ? 'hidden' : 'auto';
+          container.style.overflowY = autoScroll ? 'auto' : fitsInView ? 'hidden' : 'auto';
         } else {
           content.style.transform = 'none';
           content.style.width = '100%';
           content.style.marginBottom = '0px';
-          container.style.overflowY = 'hidden';
+          container.style.overflowY = autoScroll ? 'auto' : 'hidden';
         }
       } finally {
         requestAnimationFrame(() => {
@@ -84,14 +84,14 @@ export function AutoFitContainer({
       ro.disconnect();
       window.removeEventListener('resize', handleResize);
     };
-  }, [minimumScale]);
+  }, [minimumScale, autoScroll]);
 
   return (
     <div
       ref={containerRef}
-      className={`w-full h-full flex-1 min-h-0 overflow-y-hidden overflow-x-hidden ${
-        autoScroll ? 'no-scrollbar' : 'stylized-scrollbar'
-      } flex flex-col items-center ${className}`}
+      className={`w-full h-full flex-1 min-h-0 ${
+        autoScroll ? 'overflow-y-auto no-scrollbar' : 'overflow-y-hidden stylized-scrollbar'
+      } overflow-x-hidden flex flex-col items-center ${className}`}
     >
       <div
         ref={contentRef}

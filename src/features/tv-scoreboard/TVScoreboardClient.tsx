@@ -64,6 +64,8 @@ export function TVScoreboardClient({
 
   const presentation = useTvPresentation({
     isInProgress: tournament.status === 'in_progress',
+    isCompleted: tournament.status === 'completed',
+    isCasting: cast.isCasting,
     adCount: ads.length,
     fullscreenTarget: containerRef,
     hasGroups,
@@ -196,7 +198,18 @@ export function TVScoreboardClient({
           </div>
         )}
 
-        {tournament.status === 'completed' && <CompletedView model={model} />}
+        {tournament.status === 'completed' && (
+          <div
+            key={presentation.completedViewMode}
+            className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+          >
+            {presentation.completedViewMode === 'podium' ? (
+              <CompletedView model={model} />
+            ) : (
+              <BracketView model={model} />
+            )}
+          </div>
+        )}
       </main>
 
       <TVFooter t={t} tournament={tournament} ads={ads} currentAdIndex={presentation.currentAdIndex} />

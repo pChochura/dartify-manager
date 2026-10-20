@@ -5,19 +5,30 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 export type TVViewMode = 'split' | 'boards' | 'bracket' | 'queue' | 'groups';
 
 const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
-const ROTATE_EVERY_MS = 22_000;
+const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
 /** Presentation-only state: view rotation, auto-scroll, clock, fullscreen, ad cycling, cast detection and keyboard shortcuts. */
 export function useTvPresentation(options: {
   isInProgress: boolean;
+  isCompleted?: boolean;
+  isCasting?: boolean;
   adCount: number;
   fullscreenTarget: RefObject<HTMLElement>;
   hasGroups?: boolean;
   onTriggerCast?: () => void;
 }) {
-  const { isInProgress, adCount, fullscreenTarget, hasGroups = false, onTriggerCast } = options;
+  const {
+    isInProgress,
+    isCompleted = false,
+    isCasting = false,
+    adCount,
+    fullscreenTarget,
+    hasGroups = false,
+    onTriggerCast,
+  } = options;
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
+  const [completedViewMode, setCompletedViewMode] = useState<'podium' | 'bracket'>('podium');
   const [autoRotate, setAutoRotate] = useState(true);
   const [autoScroll, setAutoScroll] = useState(true);
   const [isCastReceiver, setIsCastReceiver] = useState(false);
@@ -62,12 +73,22 @@ export function useTvPresentation(options: {
     return () => clearInterval(interval);
   }, []);
 
+  // When active casting is triggered, automatically engage TV mode, auto-scroll and rotation
+  useEffect(() => {
+    if (isCasting) {
+      setIsCastReceiver(true);
+      setAutoRotate(true);
+      setAutoScroll(true);
+    }
+  }, [isCasting]);
+
   useEffect(() => {
     const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
+  // Cycle views for in-progress tournaments
   useEffect(() => {
     if (!autoRotate || !isInProgress) return;
     const timer = setInterval(() => {
@@ -75,6 +96,15 @@ export function useTvPresentation(options: {
     }, ROTATE_EVERY_MS);
     return () => clearInterval(timer);
   }, [autoRotate, isInProgress, rotationModes]);
+
+  // Cycle podium & bracket for completed tournaments
+  useEffect(() => {
+    if (!autoRotate || !isCompleted) return;
+    const timer = setInterval(() => {
+      setCompletedViewMode((prev) => (prev === 'podium' ? 'bracket' : 'podium'));
+    }, ROTATE_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [autoRotate, isCompleted]);
 
   useEffect(() => {
     if (adCount <= 1) return;
@@ -126,6 +156,7 @@ export function useTvPresentation(options: {
 
   return {
     viewMode,
+    completedViewMode,
     autoRotate,
     autoScroll,
     isCastReceiver,

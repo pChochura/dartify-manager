@@ -142,12 +142,16 @@ export function TVHeader({
 
         {/* Right Controls: Max 2 options + Menu button on all screen sizes */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* In Cast Receiver Kiosk mode, present a clean distraction-free status */}
-          {isCastReceiver ? (
+          {/* In Cast Receiver Kiosk mode or when casting, present a clean non-interactive broadcast header */}
+          {(isCastReceiver || isCasting) ? (
             <div className="flex items-center gap-2">
               <div className="h-9 flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold shadow-xs">
                 <Tv className="size-3.5" />
-                <span className="hidden sm:inline uppercase tracking-wider">{t('castReceiverBadge')}</span>
+                <span className="uppercase tracking-wider">
+                  {isCasting
+                    ? t('castingActive', { device: deviceName || 'TV' })
+                    : t('castReceiverBadge')}
+                </span>
               </div>
 
               {/* Offline Resiliency Status Indicator */}
@@ -166,6 +170,21 @@ export function TVHeader({
                 <Clock className="size-3.5 text-primary" />
                 <span>{currentTime}</span>
               </div>
+
+              {/* Subtle disconnect button on the casting device */}
+              {isCasting && onOpenCast && (
+                <TooltipGuide content={t('castDialog.stopCasting')}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={onOpenCast}
+                    className="h-9 px-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                    aria-label={t('castDialog.stopCasting')}
+                  >
+                    <X className="size-4" />
+                  </Button>
+                </TooltipGuide>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">
