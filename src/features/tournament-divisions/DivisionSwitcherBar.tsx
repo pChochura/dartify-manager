@@ -217,12 +217,6 @@ export function DivisionSwitcherBar({
 
                 <span>{displayName}</span>
 
-                {div.is_consolation && (
-                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    {t('consolationBadge')}
-                  </span>
-                )}
-
                 {div.assigned_boards && div.assigned_boards.length > 0 ? (
                   <span className="text-[10px] font-mono text-muted-foreground">
                     #{div.assigned_boards.join(', #')}

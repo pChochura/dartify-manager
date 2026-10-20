@@ -93,6 +93,13 @@ export function MatchStatsPanel({
       p2Win: p2Stats.highestCheckout > p1Stats.highestCheckout && p2Stats.highestCheckout > 0,
     },
     {
+      label: t('highFinishes'),
+      v1: p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(', ') : '—',
+      v2: p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—',
+      p1Win: p1Stats.highFinishes.length > p2Stats.highFinishes.length,
+      p2Win: p2Stats.highFinishes.length > p1Stats.highFinishes.length,
+    },
+    {
       label: t('bestLeg'),
       v1: p1Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p1Stats.bestLegDarts }) : t('noCheckoutsYet'),
       v2: p2Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p2Stats.bestLegDarts }) : t('noCheckoutsYet'),

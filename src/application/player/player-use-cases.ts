@@ -82,6 +82,10 @@ export async function updatePlayerProfile(
     fullName: data.fullName?.trim(),
     club: data.club?.trim(),
     phone: data.phone?.trim(),
+    address: data.address !== undefined ? data.address.trim() : undefined,
+    venueImageUrl: data.venueImageUrl !== undefined ? data.venueImageUrl.trim() : undefined,
+    website: data.website !== undefined ? data.website.trim() : undefined,
+    venueDescription: data.venueDescription !== undefined ? data.venueDescription.trim() : undefined,
   });
 }
 

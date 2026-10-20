@@ -32,6 +32,22 @@ export function PlayerStatsTab({ stats }: Props) {
     {
       icon: Target,
       iconColor: 'text-muted-foreground',
+      label: t('stats.doubleAccuracy'),
+      value: `${stats.doublePercentage}%`,
+      valueColor: 'text-foreground',
+      subtext: t('stats.doubleAccuracyDesc'),
+    },
+    {
+      icon: Trophy,
+      iconColor: 'text-muted-foreground',
+      label: t('stats.tournamentsWon'),
+      value: stats.tournamentsWon,
+      valueColor: 'text-foreground',
+      subtext: t('stats.tournamentsPlayed', { count: stats.totalTournaments }),
+    },
+    {
+      icon: Target,
+      iconColor: 'text-muted-foreground',
       label: t('stats.legsRecord'),
       value: `${stats.legWinRate}%`,
       valueColor: 'text-foreground',
@@ -77,23 +93,11 @@ export function PlayerStatsTab({ stats }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Core Match & Tournament Ratios - Unified Divided Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
-        {ratioItems.map((item, idx) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/40 rounded-xl border border-border/40 overflow-hidden">
+        {ratioItems.map((item) => (
           <div
             key={item.label}
-            className={cn(
-              'flex flex-col justify-between p-4 sm:p-5',
-              // Mobile (1 col): top border on all items after first
-              idx > 0 && 'border-t border-border/40',
-              // Tablet / Shrunk (2 cols): horizontal divider between row 1 and row 2
-              idx < 2 ? 'sm:border-t-0' : 'sm:border-t sm:border-border/40',
-              // Tablet / Shrunk (2 cols): vertical divider between col 0 and col 1
-              idx % 2 === 0 ? 'sm:border-r sm:border-border/40' : 'sm:border-r-0',
-              // Desktop (4 cols): no horizontal divider (single row)
-              'lg:border-t-0',
-              // Desktop (4 cols): vertical divider between columns
-              idx < 3 ? 'lg:border-r lg:border-border/40' : 'lg:border-r-0'
-            )}
+            className="flex flex-col justify-between p-4 sm:p-5 bg-card/25"
           >
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
               <item.icon className={cn('size-3.5', item.iconColor)} />

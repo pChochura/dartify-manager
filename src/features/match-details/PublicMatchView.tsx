@@ -6,7 +6,6 @@ import { useTranslations, useLocale } from 'next-intl';
 import {
   Trophy,
   Target,
-  Flame,
   ArrowLeft,
   Calendar,
   TrendingUp,
@@ -132,37 +131,25 @@ export function PublicMatchView({
   const renderPointsBadge = (points: number, isBust: boolean | null, scoreAfter: number) => {
     if (isBust) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
+        <span className="font-mono text-xs font-semibold text-muted-foreground uppercase">
           {t('bust')}
         </span>
       );
     }
     if (scoreAfter === 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-mono">
-          <Flame className="size-2.5" />
-          {points} ({t('checkoutBadge')})
+        <span className="font-mono text-xs font-bold text-foreground">
+          {points}{' '}
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase">
+            ({t('checkoutBadge')})
+          </span>
         </span>
       );
     }
     if (points === 180) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-mono">
+        <span className="font-mono text-xs font-black text-foreground">
           180!
-        </span>
-      );
-    }
-    if (points >= 140) {
-      return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-mono">
-          {points}
-        </span>
-      );
-    }
-    if (points >= 100) {
-      return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-mono">
-          {points}
         </span>
       );
     }
@@ -420,7 +407,7 @@ export function PublicMatchView({
             </h3>
           </div>
 
-          <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-4">
+          <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/20 overflow-hidden shadow-xs grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             {/* 3-Dart Average */}
             <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-r border-b sm:border-b-0 border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
@@ -471,17 +458,36 @@ export function PublicMatchView({
             </div>
 
             {/* Highest Checkout */}
-            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center">
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center border-r border-border/40">
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('highestCheckout')}
               </span>
               <div className="flex items-center justify-center gap-2 font-mono text-base sm:text-lg font-bold text-foreground mt-1">
-                <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-500 dark:text-emerald-400' : ''}>
+                <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-primary' : ''}>
                   {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                 </span>
                 <span className="opacity-30 text-xs">/</span>
-                <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-500 dark:text-emerald-400' : ''}>
+                <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-primary' : ''}>
                   {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
+                </span>
+              </div>
+              <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
+                {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}
+              </span>
+            </div>
+
+            {/* High Finishes (100+) */}
+            <div className="p-3.5 sm:p-4 flex flex-col items-center text-center col-span-2 sm:col-span-1">
+              <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
+                {t('highFinishes')}
+              </span>
+              <div className="flex items-center justify-center gap-1.5 font-mono text-xs font-bold text-foreground mt-2">
+                <span className={p1Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
+                  {p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(', ') : '—'}
+                </span>
+                <span className="opacity-30 text-xs px-0.5">vs</span>
+                <span className={p2Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
+                  {p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—'}
                 </span>
               </div>
               <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
@@ -522,6 +528,52 @@ export function PublicMatchView({
                 })}
               </div>
             )}
+          </div>
+
+          {/* Selected Leg Stats Strip */}
+          <div className="flex items-center justify-between px-3.5 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
+            <span className="text-[11px] text-muted-foreground font-sans font-semibold">
+              {t('legAverageLabel', { number: selectedLeg })}
+            </span>
+            <div className="flex items-center gap-3 font-bold text-foreground">
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground text-[11px] font-sans truncate max-w-[100px]">
+                  {player1?.nickname || 'P1'}:
+                </span>
+                <span
+                  className={
+                    p1Stats.legAverages[selectedLeg] !== undefined &&
+                    p2Stats.legAverages[selectedLeg] !== undefined &&
+                    p1Stats.legAverages[selectedLeg] > p2Stats.legAverages[selectedLeg]
+                      ? 'text-primary'
+                      : ''
+                  }
+                >
+                  {p1Stats.legAverages[selectedLeg] !== undefined
+                    ? p1Stats.legAverages[selectedLeg].toFixed(1)
+                    : '—'}
+                </span>
+              </div>
+              <span className="text-muted-foreground/30">•</span>
+              <div className="flex items-center gap-1">
+                <span className="text-muted-foreground text-[11px] font-sans truncate max-w-[100px]">
+                  {player2?.nickname || 'P2'}:
+                </span>
+                <span
+                  className={
+                    p1Stats.legAverages[selectedLeg] !== undefined &&
+                    p2Stats.legAverages[selectedLeg] !== undefined &&
+                    p2Stats.legAverages[selectedLeg] > p1Stats.legAverages[selectedLeg]
+                      ? 'text-primary'
+                      : ''
+                  }
+                >
+                  {p2Stats.legAverages[selectedLeg] !== undefined
+                    ? p2Stats.legAverages[selectedLeg].toFixed(1)
+                    : '—'}
+                </span>
+              </div>
+            </div>
           </div>
 
           {roundRows.length === 0 ? (

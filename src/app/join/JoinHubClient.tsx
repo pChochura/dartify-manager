@@ -245,6 +245,9 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   key={tourn.id}
                   href={bracketUrl}
                   title={tourn.name}
+                  image={tourn.venue_image_url}
+                  venueName={tourn.venue_name}
+                  venueAddress={tourn.venue_address}
                   status={
                     <StatusBadge
                       tone={getTournamentStatusTone(tourn.status)}

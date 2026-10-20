@@ -108,11 +108,6 @@ export function PlayerJoinClient({
                   )}
                 >
                   <span>{displayName}</span>
-                  {div.is_consolation && (
-                    <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                      {tTourn('divisions.consolationBadge')}
-                    </span>
-                  )}
                 </Link>
               );
             })}

@@ -26,6 +26,7 @@ import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
+import type { TournamentPhase } from '@/domain/tournament/phases';
 import { generateTournamentPassword } from '@/domain/tournament/password';
 import { toDateTimeLocalString, fromDateTimeLocalString } from '@/domain/tournament/schedule';
 import { cn } from '@/lib/utils';
@@ -81,6 +82,8 @@ export interface TournamentConfigurationFieldsProps {
   setCheckInDeadline?: Dispatch<SetStateAction<string>>;
   allowLateRegistration?: boolean;
   setAllowLateRegistration?: Dispatch<SetStateAction<boolean>>;
+  phases?: TournamentPhase[];
+  setPhases?: Dispatch<SetStateAction<TournamentPhase[]>>;
   locale?: string;
   idPrefix: string;
   mode?: 'all' | 'core' | 'format' | 'schedule' | 'capacity' | 'advanced';
@@ -126,6 +129,8 @@ export function TournamentConfigurationFields({
   setCheckInDeadline,
   allowLateRegistration = false,
   setAllowLateRegistration,
+  phases,
+  setPhases,
   locale,
   idPrefix,
   mode = 'all',
@@ -326,6 +331,154 @@ export function TournamentConfigurationFields({
                 );
               })}
             </div>
+
+            {/* Quick Group Customization Card */}
+            {(bracketType === 'groups' || bracketType === 'round_robin') && phases && phases.length > 0 && (
+              <div className="flex flex-col gap-3.5 p-4 rounded-xl border border-border/50 bg-card/40 shadow-xs mt-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Users className="size-3.5 text-primary" />
+                    <span>{t('phases.title')}</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {t('phases.groupsSummary', {
+                      groups: phases[0].groupCount,
+                      qualifiers: phases[0].qualifiersPerGroup,
+                    })}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Group Count */}
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="text-xs font-semibold text-foreground">
+                      {t('phases.groupCount')}
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      {/* Stepper */}
+                      <div className="flex items-center h-9 rounded-xl bg-background/50 border border-border/70 p-0.5">
+                        <button
+                          type="button"
+                          disabled={phases[0].groupCount <= 1}
+                          onClick={() => {
+                            const nextCount = Math.max(1, phases[0].groupCount - 1);
+                            setPhases?.((prev) =>
+                              prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: nextCount } : p))
+                            );
+                          }}
+                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        >
+                          <Minus className="size-3.5" />
+                        </button>
+                        <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
+                          {phases[0].groupCount}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={phases[0].groupCount >= 16}
+                          onClick={() => {
+                            const nextCount = Math.min(16, phases[0].groupCount + 1);
+                            setPhases?.((prev) =>
+                              prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: nextCount } : p))
+                            );
+                          }}
+                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        >
+                          <Plus className="size-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Quick preset chips */}
+                      <div className="flex items-center gap-1">
+                        {[2, 4, 8].map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => {
+                              setPhases?.((prev) =>
+                                prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: preset } : p))
+                              );
+                            }}
+                            className={cn(
+                              "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
+                              phases[0].groupCount === preset
+                                ? "bg-card text-foreground font-bold shadow-xs border-border/60"
+                                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                            )}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Qualifiers Per Group */}
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="text-xs font-semibold text-foreground">
+                      {t('phases.qualifiers')}
+                    </Label>
+                    <div className="flex items-center gap-2">
+                      {/* Stepper */}
+                      <div className="flex items-center h-9 rounded-xl bg-background/50 border border-border/70 p-0.5">
+                        <button
+                          type="button"
+                          disabled={phases[0].qualifiersPerGroup <= 1}
+                          onClick={() => {
+                            const nextQual = Math.max(1, phases[0].qualifiersPerGroup - 1);
+                            setPhases?.((prev) =>
+                              prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: nextQual } : p))
+                            );
+                          }}
+                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        >
+                          <Minus className="size-3.5" />
+                        </button>
+                        <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
+                          {phases[0].qualifiersPerGroup}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={phases[0].qualifiersPerGroup >= 8}
+                          onClick={() => {
+                            const nextQual = Math.min(8, phases[0].qualifiersPerGroup + 1);
+                            setPhases?.((prev) =>
+                              prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: nextQual } : p))
+                            );
+                          }}
+                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        >
+                          <Plus className="size-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Quick preset chips */}
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4].map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => {
+                              setPhases?.((prev) =>
+                                prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: preset } : p))
+                              );
+                            }}
+                            className={cn(
+                              "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
+                              phases[0].qualifiersPerGroup === preset
+                                ? "bg-card text-foreground font-bold shadow-xs border-border/60"
+                                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                            )}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Legs to Win */}

@@ -17,7 +17,7 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
 
-  const displayName = profile.nickname || profile.fullName || t('defaultPlayerName');
+  const displayName = profile.fullName || profile.nickname || t('defaultPlayerName');
   const initial = displayName.charAt(0).toUpperCase();
 
   const memberSinceFormatted = profile.createdAt
@@ -67,12 +67,12 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-              {profile.fullName && profile.fullName !== profile.nickname && (
-                <span>{profile.fullName}</span>
+              {profile.nickname && profile.nickname !== profile.fullName && (
+                <span className="font-medium text-foreground/80 font-mono">@{profile.nickname}</span>
               )}
               {memberSinceFormatted && (
                 <span>
-                  {profile.fullName && profile.fullName !== profile.nickname && '• '}
+                  {profile.nickname && profile.nickname !== profile.fullName && '• '}
                   {t('memberSince', { date: memberSinceFormatted })}
                 </span>
               )}

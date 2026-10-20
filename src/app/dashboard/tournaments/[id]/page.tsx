@@ -15,8 +15,6 @@ import { findTournamentById, findTournamentDivisions, loadTournamentLiveData, lo
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
-import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
-import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import { 
   Tv, 
   Target, 
@@ -76,15 +74,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
       isOpen ? tournament.bracket_type as TournamentPhaseFormat : 'single_elimination',
       tournament.max_players
     );
-
-  const projectedDuration = calculateStructurePreview({
-    playerCount: Math.max(2, tournament.max_players || playersList.length || 2),
-    boardsCount: Math.max(1, boardsList.length),
-    phases: configuredPhases,
-    baseGameMode: tournament.game_mode || '501',
-    baseLegsToWin: tournament.legs_to_win || 2,
-  });
-  const dashboardEstimatedTimeString = formatEstimatedTimeDisplay(projectedDuration.pacing.estimatedMinutes);
 
   const formatDateTimeParts = (dateStr: string | null | undefined) => {
     if (!dateStr) return null;
@@ -196,11 +185,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   })()}
                 </Badge>
               )}
-              {tournament.is_consolation && (
-                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-amber-500/30 bg-amber-500/10 text-amber-400">
-                  {t('divisions.consolationBadge')}
-                </Badge>
-              )}
               {tournament.is_private && (
                 <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 rounded-lg">
                   <Lock className="size-3" />
@@ -233,18 +217,11 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     <Target className="size-4 text-muted-foreground" />
                     <span>{t('overview')}</span>
                   </h2>
-                  {!tournament.starts_at && (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-card border border-border/50 text-xs font-semibold shadow-2xs">
-                      <Clock className="size-3.5 text-primary shrink-0" />
-                      <span className="text-muted-foreground font-sans">{t('bracketSimulation.metrics.time')}:</span>
-                      <span className="font-mono font-bold text-foreground">{dashboardEstimatedTimeString}</span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Schedule & Timing Strip */}
                 {tournament.starts_at && (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border/40 border-b border-border/40 bg-card/25">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40 border-b border-border/40 bg-card/25">
                     {/* Planned Start */}
                     <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 transition-colors hover:bg-card/20 min-w-0">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -287,21 +264,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                       ) : (
                         <span className="font-mono text-sm font-bold text-muted-foreground">—</span>
                       )}
-                    </div>
-
-                    {/* Estimated Duration */}
-                    <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 transition-colors hover:bg-card/20 min-w-0">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Clock className="size-3.5 text-primary shrink-0" />
-                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                          {t('tileEstDuration')}
-                        </span>
-                      </div>
-                      <div className="flex items-baseline">
-                        <span className="font-mono text-sm sm:text-base font-bold text-foreground whitespace-nowrap">
-                          {dashboardEstimatedTimeString}
-                        </span>
-                      </div>
                     </div>
                   </div>
                 )}

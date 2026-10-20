@@ -12,6 +12,10 @@ export interface UpdatePlayerProfileInput {
   club?: string;
   phone?: string;
   avatarUrl?: string;
+  address?: string;
+  venueImageUrl?: string;
+  venueDescription?: string;
+  website?: string;
 }
 
 export interface PlayerDashboardData {

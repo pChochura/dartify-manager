@@ -26,6 +26,9 @@ export interface PlayerLiveStats {
   highTons: number; // 140 - 179
   maxes: number; // 180
   highestCheckout: number;
+  highFinishes: number[]; // checkouts >= 100
+  allCheckouts: number[];
+  legAverages: Record<number, number>;
   bestLegDarts: number | null;
 }
 
@@ -38,6 +41,9 @@ export const EMPTY_PLAYER_STATS: PlayerLiveStats = {
   highTons: 0,
   maxes: 0,
   highestCheckout: 0,
+  highFinishes: [],
+  allCheckouts: [],
+  legAverages: {},
   bestLegDarts: null,
 };
 
@@ -78,8 +84,11 @@ export function calculatePlayerLiveStats(
   let highTons = 0;
   let maxes = 0;
   let highestCheckout = 0;
+  const highFinishes: number[] = [];
+  const allCheckouts: number[] = [];
 
-  // Track darts thrown per leg to compute best leg
+  // Track points and visits per leg to compute leg averages & best leg
+  const legPoints: Record<number, number> = {};
   const legThrowsCount: Record<number, number> = {};
   const legsWon: number[] = [];
 
@@ -101,10 +110,27 @@ export function calculatePlayerLiveStats(
       if (pts > highestCheckout) {
         highestCheckout = pts;
       }
+      allCheckouts.push(pts);
+      if (pts >= 100) {
+        highFinishes.push(pts);
+      }
       legsWon.push(th.legNumber);
     }
 
+    legPoints[th.legNumber] = (legPoints[th.legNumber] || 0) + pts;
     legThrowsCount[th.legNumber] = (legThrowsCount[th.legNumber] || 0) + 1;
+  }
+
+  // Sort high finishes descending
+  highFinishes.sort((a, b) => b - a);
+
+  // Calculate leg averages
+  const legAverages: Record<number, number> = {};
+  for (const legStr of Object.keys(legThrowsCount)) {
+    const legNum = Number(legStr);
+    const visits = legThrowsCount[legNum] || 0;
+    const pts = legPoints[legNum] || 0;
+    legAverages[legNum] = visits > 0 ? Math.round((pts / visits) * 10) / 10 : 0;
   }
 
   const dartsThrown = playerThrows.length * 3;
@@ -148,6 +174,9 @@ export function calculatePlayerLiveStats(
     highTons,
     maxes,
     highestCheckout,
+    highFinishes,
+    allCheckouts,
+    legAverages,
     bestLegDarts,
   };
 }

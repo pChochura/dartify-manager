@@ -308,7 +308,7 @@ export function TournamentStructureVisualizer({
                   </div>
 
                   {/* Divided Rounds Strip - Single seamless horizontal progression */}
-                  <div className="flex items-stretch divide-x divide-border/40 border-y border-border/40 py-2.5 overflow-x-auto stylized-scrollbar">
+                  <div className="flex items-stretch divide-x divide-border/40 border-y border-border/40 pt-2.5 pb-4 overflow-x-auto stylized-scrollbar min-h-[68px]">
                     {stage.bracket.rounds.map((round) => (
                       <div
                         key={round.roundNumber}

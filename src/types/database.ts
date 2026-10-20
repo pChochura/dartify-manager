@@ -301,6 +301,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
           avatar_url: string | null
           club: string | null
           created_at: string | null
@@ -310,8 +311,12 @@ export type Database = {
           nickname: string | null
           phone: string | null
           updated_at: string | null
+          venue_description: string | null
+          venue_image_url: string | null
+          website: string | null
         }
         Insert: {
+          address?: string | null
           avatar_url?: string | null
           club?: string | null
           created_at?: string | null
@@ -321,8 +326,12 @@ export type Database = {
           nickname?: string | null
           phone?: string | null
           updated_at?: string | null
+          venue_description?: string | null
+          venue_image_url?: string | null
+          website?: string | null
         }
         Update: {
+          address?: string | null
           avatar_url?: string | null
           club?: string | null
           created_at?: string | null
@@ -332,6 +341,9 @@ export type Database = {
           nickname?: string | null
           phone?: string | null
           updated_at?: string | null
+          venue_description?: string | null
+          venue_image_url?: string | null
+          website?: string | null
         }
         Relationships: []
       }

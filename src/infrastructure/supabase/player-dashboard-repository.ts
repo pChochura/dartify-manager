@@ -70,6 +70,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         avatarUrl: data.avatar_url,
         club: data.club,
         phone: data.phone,
+        address: data.address,
+        venueImageUrl: data.venue_image_url,
+        venueDescription: data.venue_description,
+        website: data.website,
         createdAt: data.created_at,
       };
     },
@@ -239,6 +243,9 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         let count100Plus = 0;
         let count140Plus = 0;
         let count180 = 0;
+        let doublesHit = 0;
+        let doublesAttempts = 0;
+        let doublePercentage = 0;
 
         if (currentPlayerId) {
           const { data: throws } = await db
@@ -262,6 +269,9 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
             count100Plus = turnStats.count100Plus;
             count140Plus = turnStats.count140Plus;
             count180 = turnStats.count180;
+            doublesHit = turnStats.doublesHit;
+            doublesAttempts = turnStats.doublesAttempts;
+            doublePercentage = turnStats.doublePercentage;
           }
         }
 
@@ -284,6 +294,9 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           count100Plus,
           count140Plus,
           count180,
+          doublesHit,
+          doublesAttempts,
+          doublePercentage,
         });
       }
 
@@ -298,6 +311,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       if (updateData.club !== undefined) updatePayload.club = updateData.club;
       if (updateData.phone !== undefined) updatePayload.phone = updateData.phone;
       if (updateData.avatarUrl !== undefined) updatePayload.avatar_url = updateData.avatarUrl;
+      if (updateData.address !== undefined) updatePayload.address = updateData.address;
+      if (updateData.venueImageUrl !== undefined) updatePayload.venue_image_url = updateData.venueImageUrl;
+      if (updateData.venueDescription !== undefined) updatePayload.venue_description = updateData.venueDescription;
+      if (updateData.website !== undefined) updatePayload.website = updateData.website;
       updatePayload.updated_at = new Date().toISOString();
 
       const { data, error } = await db
@@ -319,6 +336,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         avatarUrl: data.avatar_url,
         club: data.club,
         phone: data.phone,
+        address: data.address,
+        venueImageUrl: data.venue_image_url,
+        venueDescription: data.venue_description,
+        website: data.website,
         createdAt: data.created_at,
       });
     },

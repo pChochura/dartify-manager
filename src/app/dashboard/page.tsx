@@ -93,6 +93,9 @@ export default async function DashboardPage() {
     return (
       <TournamentCard
         key={tournament.id}
+        image={profile?.venue_image_url || profile?.avatar_url}
+        venueName={profile?.club || profile?.full_name}
+        venueAddress={profile?.address}
         title={
           <Link
             href={`/dashboard/tournaments/${tournament.id}`}
@@ -374,6 +377,9 @@ export default async function DashboardPage() {
               initialClub={profile?.club}
               initialFullName={profile?.full_name}
               initialPhone={profile?.phone}
+              initialAddress={profile?.address}
+              initialVenueImageUrl={profile?.venue_image_url}
+              initialWebsite={profile?.website}
               initialBoardsCount={defaultBoardsCount}
               email={user.email}
             />

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Building2, MapPin } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 export function TournamentCard({
@@ -16,6 +17,9 @@ export function TournamentCard({
   contentClassName,
   href,
   onClick,
+  image,
+  venueName,
+  venueAddress,
 }: {
   title: ReactNode;
   status?: ReactNode;
@@ -28,6 +32,9 @@ export function TournamentCard({
   contentClassName?: string;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  image?: string | null;
+  venueName?: string | null;
+  venueAddress?: string | null;
 }) {
   const router = useRouter();
   const isClickable = Boolean(href || onClick);
@@ -74,6 +81,19 @@ export function TournamentCard({
         className
       )}
     >
+      {/* Optional Venue Image Banner */}
+      {image ? (
+        <div className="relative w-full h-32 sm:h-36 overflow-hidden bg-muted/20 border-b border-border/40 shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt=""
+            className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent" />
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3">
         {status || identifier || slug ? (
           <div className="flex flex-col gap-1.5">
@@ -98,6 +118,25 @@ export function TournamentCard({
         <h3 className="min-w-0 break-words text-base font-bold tracking-tight text-foreground leading-snug">
           {title}
         </h3>
+
+        {/* Venue Information (Name and Address) */}
+        {(venueName || venueAddress) && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+            {venueName && (
+              <span className="flex items-center gap-1 font-medium text-foreground/90 truncate shrink-0">
+                <Building2 className="size-3.5 text-primary shrink-0" />
+                <span className="truncate">{venueName}</span>
+              </span>
+            )}
+            {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
+            {venueAddress && (
+              <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                <MapPin className="size-3 text-muted-foreground shrink-0" />
+                <span className="truncate">{venueAddress}</span>
+              </span>
+            )}
+          </div>
+        )}
 
         {metadata ? (
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground font-mono font-medium">

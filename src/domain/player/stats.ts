@@ -43,6 +43,9 @@ export interface PlayerMatchRecord {
   count100Plus: number;
   count140Plus: number;
   count180: number;
+  doublesHit?: number;
+  doublesAttempts?: number;
+  doublePercentage?: number;
 }
 
 export interface PlayerCareerStats {
@@ -61,6 +64,7 @@ export interface PlayerCareerStats {
   total140Plus: number;
   total100Plus: number;
   highestCheckout: number;
+  doublePercentage: number; // 0 - 100 percentage
 }
 
 export interface PlayerTournamentSummary {
@@ -88,6 +92,10 @@ export interface PlayerProfile {
   avatarUrl: string | null;
   club: string | null;
   phone: string | null;
+  address?: string | null;
+  venueImageUrl?: string | null;
+  venueDescription?: string | null;
+  website?: string | null;
   createdAt: string | null;
 }
 
@@ -119,6 +127,9 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
   count100Plus: number;
   count140Plus: number;
   count180: number;
+  doublesHit: number;
+  doublesAttempts: number;
+  doublePercentage: number;
 } {
   if (!throws || throws.length === 0) {
     return {
@@ -127,6 +138,9 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
       count100Plus: 0,
       count140Plus: 0,
       count180: 0,
+      doublesHit: 0,
+      doublesAttempts: 0,
+      doublePercentage: 0,
     };
   }
 
@@ -135,6 +149,8 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
   let count140Plus = 0;
   let count180 = 0;
   let highestCheckout = 0;
+  let doublesHit = 0;
+  let doublesAttempts = 0;
 
   for (const th of throws) {
     const pts = th.pointsScored || 0;
@@ -149,12 +165,22 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
     }
 
     // Checkout detection: turn ended the leg (scoreAfter === 0 and not a bust)
-    if (th.scoreAfter === 0 && !th.isBust && pts > highestCheckout) {
-      highestCheckout = pts;
+    if (th.scoreAfter === 0 && !th.isBust) {
+      if (pts > highestCheckout) {
+        highestCheckout = pts;
+      }
+      doublesHit++;
+      doublesAttempts++;
+    } else if (th.scoreBefore !== undefined && th.scoreBefore !== null && th.scoreBefore <= 50) {
+      doublesAttempts++;
     }
   }
 
   const threeDartAvg = Math.round((totalPoints / throws.length) * 10) / 10;
+  const doublePercentage =
+    doublesAttempts > 0
+      ? Math.round((doublesHit / doublesAttempts) * 1000) / 10
+      : 0;
 
   return {
     threeDartAvg,
@@ -162,6 +188,9 @@ export function calculateTurnStats(throws: ThrowSummary[]): {
     count100Plus,
     count140Plus,
     count180,
+    doublesHit,
+    doublesAttempts,
+    doublePercentage,
   };
 }
 
@@ -196,6 +225,8 @@ export function calculatePlayerCareerStats(
   let total140Plus = 0;
   let total100Plus = 0;
   let highestCheckout = 0;
+  let totalDoublesHit = 0;
+  let totalDoublesAttempts = 0;
 
   for (const m of matches) {
     if (m.isWinner) {
@@ -216,6 +247,11 @@ export function calculatePlayerCareerStats(
     total140Plus += m.count140Plus;
     total100Plus += m.count100Plus;
 
+    if (m.doublesAttempts) {
+      totalDoublesAttempts += m.doublesAttempts;
+      totalDoublesHit += m.doublesHit || 0;
+    }
+
     if (m.highestCheckout > highestCheckout) {
       highestCheckout = m.highestCheckout;
     }
@@ -230,6 +266,11 @@ export function calculatePlayerCareerStats(
 
   const overallThreeDartAvg =
     totalThrows > 0 ? Math.round((totalPointsWeighted / totalThrows) * 10) / 10 : 0;
+
+  const doublePercentage =
+    totalDoublesAttempts > 0
+      ? Math.round((totalDoublesHit / totalDoublesAttempts) * 1000) / 10
+      : 0;
 
   return {
     totalTournaments,
@@ -247,6 +288,7 @@ export function calculatePlayerCareerStats(
     total140Plus,
     total100Plus,
     highestCheckout,
+    doublePercentage,
   };
 }
 

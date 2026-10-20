@@ -7,7 +7,6 @@ import {
   X,
   Target,
   Trophy,
-  Flame,
   Radio,
   Swords,
   TrendingUp,
@@ -305,37 +304,25 @@ export function MatchThrowsModal({
   const renderPointsBadge = (points: number, isBust: boolean | null, scoreAfter: number) => {
     if (isBust) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30">
+        <span className="font-mono text-xs font-semibold text-muted-foreground uppercase">
           {t('bust')}
         </span>
       );
     }
     if (scoreAfter === 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/40 font-mono">
-          <Flame className="w-2.5 h-2.5" />
-          {points} ({t('checkoutBadge')})
+        <span className="font-mono text-xs font-bold text-foreground">
+          {points}{' '}
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase">
+            ({t('checkoutBadge')})
+          </span>
         </span>
       );
     }
     if (points === 180) {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-mono">
+        <span className="font-mono text-xs font-black text-foreground">
           180!
-        </span>
-      );
-    }
-    if (points >= 140) {
-      return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 font-mono">
-          {points}
-        </span>
-      );
-    }
-    if (points >= 100) {
-      return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 font-mono">
-          {points}
         </span>
       );
     }
@@ -575,7 +562,7 @@ export function MatchThrowsModal({
               </h4>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5 min-w-0">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 min-w-0">
               {/* 3-Dart Average */}
               <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
@@ -637,12 +624,32 @@ export function MatchThrowsModal({
                   <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
                   <div className="flex items-center justify-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
-                    <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
+                    <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-primary' : ''}>
                       {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                     </span>
                     <span className="opacity-30 text-xs">/</span>
-                    <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-emerald-600 dark:text-emerald-400' : ''}>
+                    <span className={p2Stats.highestCheckout > p1Stats.highestCheckout ? 'text-primary' : ''}>
                       {p2Stats.highestCheckout > 0 ? p2Stats.highestCheckout : t('noCheckout')}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* High Finishes (100+) */}
+              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden col-span-2 sm:col-span-1">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
+                  {t('highFinishes')}
+                </span>
+                {loading ? (
+                  <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-foreground mt-1 truncate max-w-full">
+                    <span className={p1Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
+                      {p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(', ') : '—'}
+                    </span>
+                    <span className="opacity-30 text-xs px-0.5">vs</span>
+                    <span className={p2Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
+                      {p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—'}
                     </span>
                   </div>
                 )}
@@ -699,7 +706,54 @@ export function MatchThrowsModal({
                 </div>
               </div>
             ) : (
-              <div className="w-full max-w-full min-w-0 rounded-xl border border-border/40 overflow-x-auto bg-card/15">
+              <div className="flex flex-col gap-2.5 w-full min-w-0">
+                {/* Selected Leg Stats Strip */}
+                <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
+                  <span className="text-[11px] text-muted-foreground font-sans font-semibold">
+                    {t('legAverageLabel', { number: selectedLeg })}
+                  </span>
+                  <div className="flex items-center gap-3 font-bold text-foreground">
+                    <div className="flex items-center gap-1">
+                      <span className="text-muted-foreground text-[11px] font-sans truncate max-w-[90px]">
+                        {p1?.nickname || 'P1'}:
+                      </span>
+                      <span
+                        className={
+                          p1Stats.legAverages[selectedLeg] !== undefined &&
+                          p2Stats.legAverages[selectedLeg] !== undefined &&
+                          p1Stats.legAverages[selectedLeg] > p2Stats.legAverages[selectedLeg]
+                            ? 'text-primary'
+                            : ''
+                        }
+                      >
+                        {p1Stats.legAverages[selectedLeg] !== undefined
+                          ? p1Stats.legAverages[selectedLeg].toFixed(1)
+                          : '—'}
+                      </span>
+                    </div>
+                    <span className="text-muted-foreground/30">•</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-muted-foreground text-[11px] font-sans truncate max-w-[90px]">
+                        {p2?.nickname || 'P2'}:
+                      </span>
+                      <span
+                        className={
+                          p1Stats.legAverages[selectedLeg] !== undefined &&
+                          p2Stats.legAverages[selectedLeg] !== undefined &&
+                          p2Stats.legAverages[selectedLeg] > p1Stats.legAverages[selectedLeg]
+                            ? 'text-primary'
+                            : ''
+                        }
+                      >
+                        {p2Stats.legAverages[selectedLeg] !== undefined
+                          ? p2Stats.legAverages[selectedLeg].toFixed(1)
+                          : '—'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="w-full max-w-full min-w-0 rounded-xl border border-border/40 overflow-x-auto bg-card/15">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
@@ -769,7 +823,8 @@ export function MatchThrowsModal({
                   </tbody>
                 </table>
               </div>
-            )}
+            </div>
+          )}
           </div>
         </DialogBody>
       </DialogContent>

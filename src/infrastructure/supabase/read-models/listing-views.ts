@@ -4,6 +4,9 @@ import type { Db } from '../match-mappers';
 export type TournamentWithPlayerCount = TournamentRow & {
   players: { count: number }[];
   venue_name?: string | null;
+  venue_address?: string | null;
+  venue_image_url?: string | null;
+  venue_website?: string | null;
 };
 export type PublicHubTournament = TournamentWithPlayerCount;
 
@@ -28,19 +31,22 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
   const { data: profiles } = organizerIds.length > 0
     ? await db
         .from('profiles')
-        .select('id, club, full_name, nickname')
+        .select('id, club, full_name, nickname, address, venue_image_url, avatar_url, website')
         .in('id', organizerIds)
     : { data: [] };
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
 
-  return tournaments.map((t) => ({
-    ...t,
-    venue_name:
-      profileMap.get(t.organizer_id)?.club ||
-      profileMap.get(t.organizer_id)?.full_name ||
-      null,
-  })) as PublicHubTournament[];
+  return tournaments.map((t) => {
+    const prof = profileMap.get(t.organizer_id);
+    return {
+      ...t,
+      venue_name: prof?.club || prof?.full_name || null,
+      venue_address: prof?.address || null,
+      venue_image_url: prof?.venue_image_url || prof?.avatar_url || null,
+      venue_website: prof?.website || null,
+    };
+  }) as PublicHubTournament[];
 }
 
 export async function listRecentTournaments(db: Db, limit = 24): Promise<TournamentWithPlayerCount[]> {

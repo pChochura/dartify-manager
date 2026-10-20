@@ -113,12 +113,16 @@ describe('Match Live Stats Domain', () => {
     expect(matchStats.player1.currentLegAvg).toBe(140);
     expect(matchStats.player1.bestLegDarts).toBe(15);
     expect(matchStats.player1.highestCheckout).toBe(100);
+    expect(matchStats.player1.highFinishes).toEqual([100]);
+    expect(matchStats.player1.legAverages[1]).toBe(100.2); // (100+100+100+101+100)/5 = 501/5 = 100.2
 
     // P2 checks
     expect(matchStats.player2.dartsThrown).toBe(12); // (3 + 1) visits * 3 = 12
     expect(matchStats.player2.currentLegDarts).toBe(3);
     expect(matchStats.player2.maxes).toBe(2);
     expect(matchStats.player2.highestCheckout).toBe(141);
+    expect(matchStats.player2.highFinishes).toEqual([141]);
     expect(matchStats.player2.bestLegDarts).toBe(9); // 3 visits to win Leg 2!
+    expect(matchStats.player2.legAverages[2]).toBe(167); // (180+180+141)/3 = 501/3 = 167.0
   });
 });

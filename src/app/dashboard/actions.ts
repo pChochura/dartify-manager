@@ -25,6 +25,10 @@ export async function updateVenueSettingsAction(
   const club = (formData.get('club') as string)?.trim();
   const fullName = (formData.get('fullName') as string)?.trim();
   const phone = (formData.get('phone') as string)?.trim();
+  const address = (formData.get('address') as string)?.trim();
+  const venueImageUrl = (formData.get('venueImageUrl') as string)?.trim();
+  const website = (formData.get('website') as string)?.trim();
+  const venueDescription = (formData.get('venueDescription') as string)?.trim();
   const boardsCountRaw = (formData.get('boardsCount') as string)?.trim();
   const boardsCount = boardsCountRaw ? parseInt(boardsCountRaw, 10) : undefined;
 
@@ -33,6 +37,10 @@ export async function updateVenueSettingsAction(
     club: club || undefined,
     fullName: fullName || undefined,
     phone: phone || undefined,
+    address: address !== undefined ? address : undefined,
+    venueImageUrl: venueImageUrl !== undefined ? venueImageUrl : undefined,
+    website: website !== undefined ? website : undefined,
+    venueDescription: venueDescription !== undefined ? venueDescription : undefined,
   });
 
   if (!result.ok) {

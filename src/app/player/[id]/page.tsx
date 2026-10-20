@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PlayerPublicPageProps): Promi
   const profile = await repo.getPlayerProfile(params.id);
 
   const t = await getTranslations('PlayerDashboard');
-  const name = profile?.nickname || profile?.fullName || t('defaultPlayerName');
+  const name = profile?.fullName || profile?.nickname || t('defaultPlayerName');
 
   return {
     title: `${name} • ${t('publicProfile')} | Dartify`,

@@ -12,7 +12,10 @@ import {
   Loader2, 
   Save, 
   Smartphone,
-  ExternalLink
+  ExternalLink,
+  MapPin,
+  ImageIcon,
+  Globe
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +27,9 @@ interface VenueAndBoardsSectionProps {
   initialClub?: string | null;
   initialFullName?: string | null;
   initialPhone?: string | null;
+  initialAddress?: string | null;
+  initialVenueImageUrl?: string | null;
+  initialWebsite?: string | null;
   initialBoardsCount?: number;
   email?: string | null;
 }
@@ -34,6 +40,9 @@ export function VenueAndBoardsSection({
   initialClub = '',
   initialFullName = '',
   initialPhone = '',
+  initialAddress = '',
+  initialVenueImageUrl = '',
+  initialWebsite = '',
   initialBoardsCount = 4,
   email = '',
 }: VenueAndBoardsSectionProps) {
@@ -42,6 +51,9 @@ export function VenueAndBoardsSection({
   const [club, setClub] = useState(initialClub ?? '');
   const [fullName, setFullName] = useState(initialFullName ?? '');
   const [phone, setPhone] = useState(initialPhone ?? '');
+  const [address, setAddress] = useState(initialAddress ?? '');
+  const [venueImageUrl, setVenueImageUrl] = useState(initialVenueImageUrl ?? '');
+  const [website, setWebsite] = useState(initialWebsite ?? '');
   const [boardsCount, setBoardsCount] = useState<number>(initialBoardsCount || 4);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +69,9 @@ export function VenueAndBoardsSection({
     formData.append('club', club);
     formData.append('fullName', fullName);
     formData.append('phone', phone);
+    formData.append('address', address);
+    formData.append('venueImageUrl', venueImageUrl);
+    formData.append('website', website);
     formData.append('boardsCount', String(boardsCount));
 
     try {
@@ -141,6 +156,23 @@ export function VenueAndBoardsSection({
               </div>
             </div>
 
+            {/* Venue Address */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-address" className="text-xs font-semibold text-foreground">
+                {t('venueAddress')}
+              </Label>
+              <div className="relative">
+                <MapPin className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder={t('venueAddressPlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
+                />
+              </div>
+            </div>
+
             {/* Contact Phone */}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="venue-phone" className="text-xs font-semibold text-foreground">
@@ -158,8 +190,42 @@ export function VenueAndBoardsSection({
               </div>
             </div>
 
+            {/* Venue Image URL */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-image-url" className="text-xs font-semibold text-foreground">
+                {t('venueImage')}
+              </Label>
+              <div className="relative">
+                <ImageIcon className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-image-url"
+                  value={venueImageUrl}
+                  onChange={(e) => setVenueImageUrl(e.target.value)}
+                  placeholder={t('venueImagePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            {/* Website / Social Media */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-website" className="text-xs font-semibold text-foreground">
+                {t('venueWebsite')}
+              </Label>
+              <div className="relative">
+                <Globe className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder={t('venueWebsitePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono text-xs"
+                />
+              </div>
+            </div>
+
             {/* Email (Read-only) */}
-            <div className="flex flex-col gap-1.5 opacity-80">
+            <div className="flex flex-col gap-1.5 opacity-80 md:col-span-2">
               <Label className="text-xs font-semibold text-muted-foreground">
                 Email
               </Label>

@@ -38,7 +38,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   return (
     <AppFrame>
       <AppHeader
-        context={profile.nickname || profile.fullName || t('title')}
+        context={profile.fullName || profile.nickname || t('title')}
         isAuthenticated={isOwner}
         backHref={!isOwner ? '/player' : undefined}
         backLabel={!isOwner ? t('backToMyDashboard') : undefined}

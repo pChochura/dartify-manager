@@ -126,11 +126,6 @@ export function TVHeader({
               })()}
             </span>
           )}
-          {tournament.is_consolation && (
-            <span className="hidden sm:inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
-              {t('luckyLoserBadge')}
-            </span>
-          )}
 
           {/* Current View Indicator Badge */}
           {tournament.status === 'in_progress' && (

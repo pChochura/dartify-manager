@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, type SetStateAction } from 'react';
+import { useState, useRef, useEffect, type SetStateAction } from 'react';
 import Link from 'next/link';
 import { createTournamentAction } from '../actions';
 import { useTranslations } from 'next-intl';
@@ -32,6 +32,7 @@ import {
   Users,
   Layers,
   Calendar,
+  FileText,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -84,6 +85,132 @@ export function NewTournamentClient({
       name: t(`brackets.${phase.format}`),
     }))
   );
+
+  const [draftRestored, setDraftRestored] = useState(false);
+  const DRAFT_KEY = 'dartify_new_tournament_draft_v1';
+
+  // Restore draft from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (draft && typeof draft === 'object') {
+        if (draft.name) setName(draft.name);
+        if (draft.gameMode) setGameMode(draft.gameMode);
+        if (draft.bracketType) setBracketType(draft.bracketType);
+        if (Array.isArray(draft.selectedBoardNumbers) && draft.selectedBoardNumbers.length > 0) {
+          setSelectedBoardNumbers(draft.selectedBoardNumbers);
+          setBoardsCount(draft.selectedBoardNumbers.length);
+        }
+        if (draft.maxPlayers) setMaxPlayers(draft.maxPlayers);
+        if (draft.legsToWin) setLegsToWin(draft.legsToWin);
+        if (typeof draft.isPrivate === 'boolean') setIsPrivate(draft.isPrivate);
+        if (draft.password) setPassword(draft.password);
+        if (typeof draft.hasGroupReferees === 'boolean') setHasGroupReferees(draft.hasGroupReferees);
+        if (typeof draft.isScheduled === 'boolean') setIsScheduled(draft.isScheduled);
+        if (draft.startsAt) setStartsAt(draft.startsAt);
+        if (draft.checkInDeadline) setCheckInDeadline(draft.checkInDeadline);
+        if (typeof draft.allowLateRegistration === 'boolean') setAllowLateRegistration(draft.allowLateRegistration);
+        if (typeof draft.enableLuckyLoser === 'boolean') setEnableLuckyLoser(draft.enableLuckyLoser);
+        if (Array.isArray(draft.luckyLoserBoards)) setLuckyLoserBoards(draft.luckyLoserBoards);
+        if (Array.isArray(draft.extraDivisions)) setExtraDivisions(draft.extraDivisions);
+        if (Array.isArray(draft.phases) && draft.phases.length > 0) setPhases(draft.phases);
+        if (Array.isArray(draft.registrationFields)) setRegistrationFields(draft.registrationFields);
+        setDraftRestored(true);
+      }
+    } catch {
+      // Ignore corrupted draft
+    }
+  }, []);
+
+  // Auto-save draft changes to localStorage
+  useEffect(() => {
+    if (!name.trim() && gameMode === '501' && bracketType === 'single_elimination' && !isScheduled && !enableLuckyLoser && extraDivisions.length === 0) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        const draft = {
+          name,
+          gameMode,
+          bracketType,
+          selectedBoardNumbers,
+          boardsCount,
+          maxPlayers,
+          legsToWin,
+          isPrivate,
+          password,
+          hasGroupReferees,
+          isScheduled,
+          startsAt,
+          checkInDeadline,
+          allowLateRegistration,
+          enableLuckyLoser,
+          luckyLoserBoards,
+          extraDivisions,
+          phases,
+          registrationFields,
+          updatedAt: Date.now(),
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Ignore storage errors
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [
+    name,
+    gameMode,
+    bracketType,
+    selectedBoardNumbers,
+    boardsCount,
+    maxPlayers,
+    legsToWin,
+    isPrivate,
+    password,
+    hasGroupReferees,
+    isScheduled,
+    startsAt,
+    checkInDeadline,
+    allowLateRegistration,
+    enableLuckyLoser,
+    luckyLoserBoards,
+    extraDivisions,
+    phases,
+    registrationFields,
+  ]);
+
+  const handleDiscardDraft = () => {
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {}
+    setName('');
+    setGameMode('501');
+    setBracketType('single_elimination');
+    setSelectedBoardNumbers(initialSelected);
+    setBoardsCount(initialSelected.length);
+    setMaxPlayers(16);
+    setLegsToWin(2);
+    setIsPrivate(false);
+    setPassword(generateTournamentPassword());
+    setHasGroupReferees(true);
+    setIsScheduled(false);
+    setStartsAt('');
+    setCheckInDeadline('');
+    setAllowLateRegistration(false);
+    setEnableLuckyLoser(false);
+    setLuckyLoserBoards(null);
+    setExtraDivisions([]);
+    setPhases(
+      createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
+        ...phase,
+        name: t(`brackets.${phase.format}`),
+      }))
+    );
+    setRegistrationFields([]);
+    setDraftRestored(false);
+  };
 
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -148,6 +275,14 @@ export function NewTournamentClient({
             name: t(`brackets.${phase.format}`),
             gameMode: existingPhase?.gameMode || gameMode || phase.gameMode,
             legsToWin: existingPhase?.legsToWin || legsToWin || phase.legsToWin,
+            groupCount:
+              existingPhase?.groupCount && (phase.format === 'groups' || phase.format === 'round_robin')
+                ? existingPhase.groupCount
+                : phase.groupCount,
+            qualifiersPerGroup:
+              existingPhase?.qualifiersPerGroup && (phase.format === 'groups' || phase.format === 'round_robin')
+                ? existingPhase.qualifiersPerGroup
+                : phase.qualifiersPerGroup,
           };
         });
       });
@@ -218,9 +353,16 @@ export function NewTournamentClient({
       const res = await createTournamentAction(formData);
       if (res?.error) {
         showError(res.error);
+      } else {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch {}
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
+        try {
+          localStorage.removeItem(DRAFT_KEY);
+        } catch {}
         return; // Redirecting to tournament page
       }
       showError('An unexpected error occurred. Please try again.');
@@ -256,9 +398,25 @@ export function NewTournamentClient({
         {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
 
         {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Column: Form */}
           <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
+            {draftRestored && (
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/10 text-xs font-semibold text-foreground">
+                <div className="flex items-center gap-2">
+                  <FileText className="size-4 text-primary shrink-0" />
+                  <span>{t('draftLoaded')}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDiscardDraft}
+                  className="text-xs font-bold text-destructive hover:underline cursor-pointer"
+                >
+                  {t('discardDraft')}
+                </button>
+              </div>
+            )}
+
             {/* Card 1: Tournament Identity & Format */}
             <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-6">
               <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
@@ -292,6 +450,8 @@ export function NewTournamentClient({
                 setBracketType={updateBracketType}
                 legsToWin={legsToWin}
                 setLegsToWin={updateLegsToWin}
+                phases={phases}
+                setPhases={setPhases}
                 idPrefix="new-tournament-format"
                 t={t}
               />
@@ -468,17 +628,19 @@ export function NewTournamentClient({
           </form>
 
           {/* Right Column: Sticky Live Bracket Preview */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
-            <TournamentStructureVisualizer
-              sidebar
-              playerCount={maxPlayers}
-              boardsCount={selectedBoardNumbers.length}
-              phases={phases}
-              baseGameMode={gameMode}
-              baseLegsToWin={legsToWin}
-              tournamentHasGroupReferees={hasGroupReferees}
-              t={t}
-            />
+          <div className="lg:col-span-5">
+            <div className="sticky top-24 flex flex-col gap-4">
+              <TournamentStructureVisualizer
+                sidebar
+                playerCount={maxPlayers}
+                boardsCount={selectedBoardNumbers.length}
+                phases={phases}
+                baseGameMode={gameMode}
+                baseLegsToWin={legsToWin}
+                tournamentHasGroupReferees={hasGroupReferees}
+                t={t}
+              />
+            </div>
           </div>
         </div>
       </PageContainer>

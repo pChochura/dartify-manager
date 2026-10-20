@@ -37,6 +37,19 @@ export const AlertCircle = createIcon("AlertCircle", (
   <line x1="12" y1="16" x2="12.01" y2="16"/>
   </>
 ));
+export const MapPin = createIcon("MapPin", (
+  <>
+    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+    <circle cx="12" cy="10" r="3" />
+  </>
+));
+export const ImageIcon = createIcon("ImageIcon", (
+  <>
+    <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+    <circle cx="9" cy="9" r="2" />
+    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+  </>
+));
 export const ArrowDown = createIcon("ArrowDown", (
   <>
     <path d="M12 5v14M19 12l-7 7-7-7"/>
