@@ -86,12 +86,18 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   });
   const dashboardEstimatedTimeString = formatEstimatedTimeDisplay(projectedDuration.pacing.estimatedMinutes);
 
-  const formatDateTime = (dateStr: string | null | undefined) => {
-    if (!dateStr) return '—';
+  const formatDateTimeParts = (dateStr: string | null | undefined) => {
+    if (!dateStr) return null;
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return '—';
-    return d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+    if (isNaN(d.getTime())) return null;
+    return {
+      date: d.toLocaleDateString(undefined, { dateStyle: 'short' }),
+      time: d.toLocaleTimeString(undefined, { timeStyle: 'short' }),
+    };
   };
+
+  const startsAtSchedule = formatDateTimeParts(tournament.starts_at);
+  const checkInDeadlineSchedule = formatDateTimeParts(tournament.check_in_deadline);
 
   const getModeLabel = (mode: string) => {
     switch (mode) {
@@ -240,45 +246,59 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 {tournament.starts_at && (
                   <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border/40 border-b border-border/40 bg-card/25">
                     {/* Planned Start */}
-                    <div className="p-4 flex items-center gap-3">
-                      <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                        <Calendar className="size-4" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
-                          {t('startsAtLabel')}
-                        </span>
-                        <span className="font-mono text-sm font-bold text-foreground truncate">
-                          {formatDateTime(tournament.starts_at)}
+                    <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 transition-colors hover:bg-card/20 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Calendar className="size-3.5 text-primary shrink-0" />
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                          {t('tilePlannedStart')}
                         </span>
                       </div>
+                      {startsAtSchedule ? (
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="font-mono text-sm sm:text-base font-bold text-foreground whitespace-nowrap">
+                            {startsAtSchedule.date}
+                          </span>
+                          <span className="font-mono text-xs sm:text-sm font-semibold text-primary whitespace-nowrap">
+                            {startsAtSchedule.time}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="font-mono text-sm font-bold text-muted-foreground">—</span>
+                      )}
                     </div>
 
                     {/* Check-in Deadline */}
-                    <div className="p-4 flex items-center gap-3">
-                      <div className="size-9 rounded-xl bg-card border border-border/50 flex items-center justify-center text-amber-500 shrink-0 shadow-2xs">
-                        <Clock className="size-4" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
-                          {t('checkInDeadlineLabel')}
-                        </span>
-                        <span className="font-mono text-sm font-bold text-foreground truncate">
-                          {formatDateTime(tournament.check_in_deadline)}
+                    <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 transition-colors hover:bg-card/20 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Clock className="size-3.5 text-amber-500 shrink-0" />
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                          {t('tileCheckInDeadline')}
                         </span>
                       </div>
+                      {checkInDeadlineSchedule ? (
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="font-mono text-sm sm:text-base font-bold text-foreground whitespace-nowrap">
+                            {checkInDeadlineSchedule.date}
+                          </span>
+                          <span className="font-mono text-xs sm:text-sm font-semibold text-amber-500 whitespace-nowrap">
+                            {checkInDeadlineSchedule.time}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="font-mono text-sm font-bold text-muted-foreground">—</span>
+                      )}
                     </div>
 
                     {/* Estimated Duration */}
-                    <div className="p-4 flex items-center gap-3">
-                      <div className="size-9 rounded-xl bg-card border border-border/50 flex items-center justify-center text-primary shrink-0 shadow-2xs">
-                        <Clock className="size-4" />
-                      </div>
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
-                          {t('bracketSimulation.metrics.time')}
+                    <div className="p-3.5 sm:p-4 flex flex-col gap-1.5 transition-colors hover:bg-card/20 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <Clock className="size-3.5 text-primary shrink-0" />
+                        <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                          {t('tileEstDuration')}
                         </span>
-                        <span className="font-mono text-sm font-bold text-foreground truncate">
+                      </div>
+                      <div className="flex items-baseline">
+                        <span className="font-mono text-sm sm:text-base font-bold text-foreground whitespace-nowrap">
                           {dashboardEstimatedTimeString}
                         </span>
                       </div>
