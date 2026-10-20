@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
+  Banknote,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -54,6 +55,8 @@ export function ManualPlayerManager({
   const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
 
   const hasUnconfirmed = roster.rosterStats.registered > 0;
+  const unpaidCount = roster.players.filter((p) => !p.fee_paid).length;
+  const hasUnpaid = unpaidCount > 0;
   const showSearch = roster.players.length > 5 || roster.searchQuery.length > 0;
 
   return (
@@ -120,6 +123,29 @@ export function ManualPlayerManager({
                 <span>
                   {t('checkIn.confirmAllBtn', { count: roster.rosterStats.registered }) ||
                     `Potwierdź (${roster.rosterStats.registered})`}
+                </span>
+              </Button>
+            )}
+
+            {/* Quick Mark-all-fee-paid button */}
+            {isOpen && hasUnpaid && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={roster.isMarkingAllFeePaid}
+                onClick={roster.markAllFeePaid}
+                className="h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] cursor-pointer"
+                title={t('markAllFeePaid') || 'Oznacz wpisowe wszystkich graczy jako opłacone'}
+              >
+                {roster.isMarkingAllFeePaid ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Banknote className="size-3.5" />
+                )}
+                <span>
+                  {t('markAllFeePaidBtn', { count: unpaidCount }) ||
+                    `Opłać (${unpaidCount})`}
                 </span>
               </Button>
             )}

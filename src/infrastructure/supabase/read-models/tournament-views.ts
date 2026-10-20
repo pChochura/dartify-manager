@@ -110,22 +110,45 @@ export async function loadAllocatedBoardsForOrganizer(
   organizerId: string,
   excludeTournamentId?: string
 ): Promise<AllocatedBoardRecord[]> {
-  let query = db
+  const excludedFamilyIds = new Set<string>();
+
+  if (excludeTournamentId) {
+    excludedFamilyIds.add(excludeTournamentId);
+    // Find parent_tournament_id to exclude all sister divisions and parent
+    const { data: currentTourn } = await db
+      .from('tournaments')
+      .select('id, parent_tournament_id')
+      .eq('id', excludeTournamentId)
+      .maybeSingle();
+
+    if (currentTourn) {
+      const rootId = currentTourn.parent_tournament_id || currentTourn.id;
+      excludedFamilyIds.add(rootId);
+
+      // Find any child divisions sharing this root
+      const { data: siblings } = await db
+        .from('tournaments')
+        .select('id')
+        .eq('parent_tournament_id', rootId);
+
+      if (siblings) {
+        siblings.forEach((s) => excludedFamilyIds.add(s.id));
+      }
+    }
+  }
+
+  const { data: activeTournaments } = await db
     .from('tournaments')
     .select('id, name, status, boards(board_number)')
     .eq('organizer_id', organizerId)
     .is('deleted_at', null)
     .in('status', ['open', 'in_progress']);
 
-  if (excludeTournamentId) {
-    query = query.neq('id', excludeTournamentId);
-  }
-
-  const { data: activeTournaments } = await query;
   const allocated: AllocatedBoardRecord[] = [];
 
   if (activeTournaments) {
     for (const t of activeTournaments) {
+      if (excludedFamilyIds.has(t.id)) continue;
       const boards = (t.boards as Array<{ board_number: number }>) || [];
       for (const b of boards) {
         if (typeof b.board_number === 'number') {

@@ -6,6 +6,7 @@ import {
   addPlayer,
   cloneTournament,
   confirmAllPlayers,
+  markAllPlayersFeePaid,
   createTournament,
   deleteTournament,
   reassignMatchBoard,
@@ -79,6 +80,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       updateCheckIn: async (_t, id, status, fee) => (log(`checkIn:${id}:${status}:${fee}`), ok(true as const)),
       updateFeePaid: async (_t, id, fee) => (log(`feePaid:${id}:${fee}`), ok(true as const)),
       confirmAll: async () => (log('confirmAll'), ok({ count: players.length })),
+      markAllFeePaid: async () => (log('markAllFeePaid'), ok({ count: players.length })),
       updatePlayerData: async (_t, id, data) => (log(`playerData:${id}:${JSON.stringify(data)}`), ok(true as const)),
     },
     matches: {
@@ -334,6 +336,10 @@ describe('tournament use-cases', () => {
     const confirmAllRes = await confirmAllPlayers(deps, 'u1', 't1');
     expect(confirmAllRes.ok).toBe(true);
     expect(calls).toContain('confirmAll');
+
+    const markAllFeeRes = await markAllPlayersFeePaid(deps, 'u1', 't1');
+    expect(markAllFeeRes.ok).toBe(true);
+    expect(calls).toContain('markAllFeePaid');
 
     const updateRes = await updatePlayerDetails(deps, 'u1', 't1', 'p1', {
       nickname: 'NewName',

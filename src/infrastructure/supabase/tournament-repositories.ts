@@ -159,19 +159,22 @@ export function createTournamentRepository(db: Db): TournamentRepository {
 
     async delete(tournamentId, ownerId) {
       // Soft-delete to support reversible trash / 30-day restore
+      // Also soft-delete all child divisions of this tournament
+      const now = new Date().toISOString();
       const { error } = await db
         .from('tournaments')
-        .update({ deleted_at: new Date().toISOString() })
-        .eq('id', tournamentId)
+        .update({ deleted_at: now })
+        .or(`id.eq.${tournamentId},parent_tournament_id.eq.${tournamentId}`)
         .eq('organizer_id', ownerId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
 
     async restore(tournamentId, ownerId) {
+      // Restore tournament and all associated child divisions
       const { error } = await db
         .from('tournaments')
         .update({ deleted_at: null })
-        .eq('id', tournamentId)
+        .or(`id.eq.${tournamentId},parent_tournament_id.eq.${tournamentId}`)
         .eq('organizer_id', ownerId);
       return error ? err('unexpected', error.message) : ok(true as const);
     },
@@ -410,6 +413,19 @@ export function createPlayerRepository(db: Db): PlayerRepository {
         })
         .eq('tournament_id', tournamentId)
         .eq('check_in_status', 'registered')
+        .select('id');
+      if (error) return err('unexpected', error.message);
+      return ok({ count: data?.length ?? 0 });
+    },
+
+    async markAllFeePaid(tournamentId) {
+      const { data, error } = await db
+        .from('players')
+        .update({
+          fee_paid: true,
+        })
+        .eq('tournament_id', tournamentId)
+        .eq('fee_paid', false)
         .select('id');
       if (error) return err('unexpected', error.message);
       return ok({ count: data?.length ?? 0 });

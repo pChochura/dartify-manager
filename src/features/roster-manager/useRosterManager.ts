@@ -10,6 +10,7 @@ import {
   updatePlayerCheckInAction,
   updatePlayerFeePaidAction,
   confirmAllPlayersAction,
+  markAllFeePaidAction,
   updatePlayerDetailsAction,
   substitutePlayerAction,
 } from '@/app/dashboard/tournaments/actions';
@@ -88,6 +89,7 @@ export function useRosterManager({
   const [updatingCheckInId, setUpdatingCheckInId] = useState<string | null>(null);
   const [updatingFeeId, setUpdatingFeeId] = useState<string | null>(null);
   const [isConfirmingAll, setIsConfirmingAll] = useState(false);
+  const [isMarkingAllFeePaid, setIsMarkingAllFeePaid] = useState(false);
 
   const [editingPlayer, setEditingPlayer] = useState<RosterPlayer | null>(null);
   const [isSavingDetails, setIsSavingDetails] = useState(false);
@@ -459,6 +461,28 @@ export function useRosterManager({
     }
   };
 
+  const markAllFeePaid = async () => {
+    if (isMarkingAllFeePaid) return;
+    setIsMarkingAllFeePaid(true);
+
+    // Optimistic update
+    setLocalPlayers((prev) =>
+      prev.map((p) => ({ ...p, fee_paid: true }))
+    );
+
+    try {
+      const result = await markAllFeePaidAction(tournamentId);
+      if (result.error) {
+        setSingleError(result.error);
+      }
+      refresh();
+    } catch {
+      setSingleError('Failed to mark all players fee paid.');
+    } finally {
+      setIsMarkingAllFeePaid(false);
+    }
+  };
+
   const updatePlayerDetails = async (
     playerId: string,
     data: {
@@ -564,6 +588,8 @@ export function useRosterManager({
     markAbsent,
     confirmAll,
     isConfirmingAll,
+    markAllFeePaid,
+    isMarkingAllFeePaid,
     editingPlayer,
     setEditingPlayer,
     updatePlayerDetails,

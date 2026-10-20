@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Flame, Lock, Tv, AlertCircle } from '@/components/icons';
+import { Check, Flame, Lock, Tv, AlertCircle, Plus, X } from '@/components/icons';
 
 export interface AllocatedBoardInfo {
   boardNumber: number;
@@ -18,6 +18,7 @@ export interface VenueBoardSelectorProps {
   onChange: (selected: number[]) => void;
   disabled?: boolean;
   idPrefix?: string;
+  allowTemporaryBoards?: boolean;
 }
 
 export function VenueBoardSelector({
@@ -27,25 +28,47 @@ export function VenueBoardSelector({
   onChange,
   disabled = false,
   idPrefix = 'venue-boards',
+  allowTemporaryBoards = true,
 }: VenueBoardSelectorProps) {
   const t = useTranslations('Tournament');
 
-  const allocatedMap = new Map<number, AllocatedBoardInfo>();
-  allocatedBoards.forEach((b) => allocatedMap.set(b.boardNumber, b));
+  const [extraBoards, setExtraBoards] = useState<number[]>(() => {
+    return selectedBoardNumbers.filter((n) => n > venueBoardsCount);
+  });
 
-  const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
-  const totalBoards = Math.max(venueBoardsCount, maxAllocated, 1);
+  const allocatedMap = useMemo(() => {
+    const map = new Map<number, AllocatedBoardInfo>();
+    allocatedBoards.forEach((b) => map.set(b.boardNumber, b));
+    return map;
+  }, [allocatedBoards]);
 
-  const boardItems = Array.from({ length: totalBoards }, (_, idx) => {
-    const boardNumber = idx + 1;
+  const maxAllocated = useMemo(() => {
+    return allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
+  }, [allocatedBoards]);
+
+  const allBoardNumbers = useMemo(() => {
+    const numbers = new Set<number>();
+    for (let i = 1; i <= Math.max(venueBoardsCount, maxAllocated, 1); i++) {
+      numbers.add(i);
+    }
+    extraBoards.forEach((n) => numbers.add(n));
+    selectedBoardNumbers.forEach((n) => {
+      if (n > venueBoardsCount) numbers.add(n);
+    });
+    return Array.from(numbers).sort((a, b) => a - b);
+  }, [venueBoardsCount, maxAllocated, extraBoards, selectedBoardNumbers]);
+
+  const boardItems = allBoardNumbers.map((boardNumber) => {
     const allocation = allocatedMap.get(boardNumber);
     const isAllocated = Boolean(allocation);
     const isSelected = selectedBoardNumbers.includes(boardNumber);
+    const isTemporary = boardNumber > venueBoardsCount;
     return {
       boardNumber,
       isAllocated,
       allocation,
       isSelected,
+      isTemporary,
     };
   });
 
@@ -59,6 +82,26 @@ export function VenueBoardSelector({
     } else {
       onChange([...selectedBoardNumbers, boardNumber].sort((a, b) => a - b));
     }
+  };
+
+  const handleAddTemporaryBoard = () => {
+    if (disabled) return;
+    const allKnown = [
+      ...Array.from({ length: venueBoardsCount }, (_, i) => i + 1),
+      ...allocatedBoards.map((b) => b.boardNumber),
+      ...selectedBoardNumbers,
+      ...extraBoards,
+    ];
+    const candidate = (allKnown.length > 0 ? Math.max(...allKnown) : 0) + 1;
+    setExtraBoards((prev) => Array.from(new Set([...prev, candidate])).sort((a, b) => a - b));
+    onChange(Array.from(new Set([...selectedBoardNumbers, candidate])).sort((a, b) => a - b));
+  };
+
+  const handleRemoveTemporaryBoard = (e: React.MouseEvent, boardNumber: number) => {
+    e.stopPropagation();
+    if (disabled) return;
+    setExtraBoards((prev) => prev.filter((n) => n !== boardNumber));
+    onChange(selectedBoardNumbers.filter((n) => n !== boardNumber));
   };
 
   const handleSelectAllFree = () => {
@@ -91,13 +134,27 @@ export function VenueBoardSelector({
           </span>
         </div>
 
-        {/* Right: Quick select/clear buttons */}
-        <div className="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
+        {/* Right: Quick select/clear & add temporary board buttons */}
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
+          {allowTemporaryBoards && (
+            <>
+              <button
+                type="button"
+                onClick={handleAddTemporaryBoard}
+                disabled={disabled}
+                className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-primary/30 text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="size-3.5" />
+                <span>{t('venueBoards.addTemporaryBoard')}</span>
+              </button>
+              <span className="text-border/60 text-xs select-none">•</span>
+            </>
+          )}
           <button
             type="button"
             onClick={handleSelectAllFree}
             disabled={disabled || availableBoards.length === 0 || allFreeSelected}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center cursor-pointer"
           >
             {t('venueBoards.selectAll')}
           </button>
@@ -106,7 +163,7 @@ export function VenueBoardSelector({
             type="button"
             onClick={handleDeselectAll}
             disabled={disabled || selectedBoardNumbers.length === 0}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center cursor-pointer"
           >
             {t('venueBoards.deselectAll')}
           </button>
@@ -127,7 +184,7 @@ export function VenueBoardSelector({
 
       {/* Boards Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-        {boardItems.map(({ boardNumber, isAllocated, allocation, isSelected }) => {
+        {boardItems.map(({ boardNumber, isAllocated, allocation, isSelected, isTemporary }) => {
           return (
             <button
               key={boardNumber}
@@ -150,23 +207,48 @@ export function VenueBoardSelector({
                   <span className="font-mono font-bold text-xs text-foreground truncate">
                     {t('venueBoards.boardNumber', { number: boardNumber })}
                   </span>
+                  {isTemporary && (
+                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0 leading-tight">
+                      {t('venueBoards.temporaryBadge')}
+                    </span>
+                  )}
                 </div>
 
-                {/* Circular indicator matching Dartify design system */}
-                <div
-                  className={`size-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${
-                    isAllocated
-                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-400'
-                      : isSelected
-                      ? 'border-primary bg-primary text-primary-foreground font-bold shadow-xs'
-                      : 'border-border/60 bg-transparent group-hover:border-foreground/60'
-                  }`}
-                >
-                  {isAllocated ? (
-                    <Lock className="size-2.5" />
-                  ) : isSelected ? (
-                    <Check className="size-3 stroke-[3]" />
-                  ) : null}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {/* Remove temporary board button */}
+                  {isTemporary && !isAllocated && (
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => handleRemoveTemporaryBoard(e, boardNumber)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          handleRemoveTemporaryBoard(e as unknown as React.MouseEvent, boardNumber);
+                        }
+                      }}
+                      title="Remove temporary board"
+                      className="size-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                    >
+                      <X className="size-3" />
+                    </span>
+                  )}
+
+                  {/* Circular indicator matching Dartify design system */}
+                  <div
+                    className={`size-5 rounded-full flex items-center justify-center shrink-0 border transition-all ${
+                      isAllocated
+                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-400'
+                        : isSelected
+                        ? 'border-primary bg-primary text-primary-foreground font-bold shadow-xs'
+                        : 'border-border/60 bg-transparent group-hover:border-foreground/60'
+                    }`}
+                  >
+                    {isAllocated ? (
+                      <Lock className="size-2.5" />
+                    ) : isSelected ? (
+                      <Check className="size-3 stroke-[3]" />
+                    ) : null}
+                  </div>
                 </div>
               </div>
 

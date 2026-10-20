@@ -86,7 +86,7 @@ export function TournamentStatusControls({
 
   const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(players || []);
   const localPlayersRef = useRef(localPlayers);
-  const [isConfirmingAllAndStarting, setIsConfirmingAllAndStarting] = useState(false);
+  const [isConfirmingAll, setIsConfirmingAll] = useState(false);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
@@ -197,27 +197,19 @@ export function TournamentStatusControls({
     }
   };
 
-  const handleConfirmAllAndStart = async () => {
-    setIsConfirmingAllAndStarting(true);
+  const handleConfirmAll = async () => {
+    setIsConfirmingAll(true);
     try {
       await confirmAllPlayersAction(tournamentId);
-      const allConfirmed = localPlayers.map((p) => ({
-        ...p,
-        check_in_status: 'confirmed',
-        checked_in: true,
-      })) as PlayerRow[];
-      const freshlyOrdered = generateOrderedPlayers(allConfirmed, draftMode);
-      if (isGroupStage) {
-        const groupCount = firstPhase?.format === 'round_robin' || bracketType === 'round_robin' ? 1 : firstPhase?.groupCount || recommendGroupCount(allConfirmed.length);
-        const freshlyGrouped = buildGroupDraft(groupCount, freshlyOrdered);
-        const orderedPlayerIds = freshlyGrouped.flatMap((g) => g.players.map((p) => p.id));
-        const customGroupIds = freshlyGrouped.map((g) => g.players.map((p) => p.id));
-        await handleStart({ orderedPlayerIds, customGroups: customGroupIds });
-      } else {
-        await handleStart({ orderedPlayerIds: freshlyOrdered.map((p) => p.id) });
-      }
+      setLocalPlayers((prev) =>
+        prev.map((p) => ({
+          ...p,
+          check_in_status: 'confirmed',
+          checked_in: true,
+        }))
+      );
     } finally {
-      setIsConfirmingAllAndStarting(false);
+      setIsConfirmingAll(false);
     }
   };
 
@@ -455,17 +447,18 @@ export function TournamentStatusControls({
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={isStarting || isConfirmingAllAndStarting}
-                  onClick={handleConfirmAllAndStart}
-                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5"
+                  disabled={isStarting || isConfirmingAll}
+                  onClick={handleConfirmAll}
+                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer"
                 >
-                  {isConfirmingAllAndStarting ? (
+                  {isConfirmingAll ? (
                     <Loader2 className="size-3.5 animate-spin" />
                   ) : (
                     <CheckCircle2 className="size-3.5 text-emerald-400" />
                   )}
                   <span>
-                    {t('startDialog.confirmAllAndStartBtn', { count: unconfirmedCount })}
+                    {t('startDialog.confirmAllBtn', { count: unconfirmedCount }) ||
+                      `Potwierdź obecność wszystkich (${unconfirmedCount})`}
                   </span>
                 </Button>
               </div>
@@ -510,7 +503,7 @@ export function TournamentStatusControls({
               type="button"
               variant="outline"
               size="sm"
-              disabled={isStarting || isConfirmingAllAndStarting}
+              disabled={isStarting || isConfirmingAll}
               onClick={() => setShowStartDialog(false)}
               className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
@@ -519,7 +512,7 @@ export function TournamentStatusControls({
             <Button
               type="button"
               size="sm"
-              disabled={isStarting || isConfirmingAllAndStarting || !canStart}
+              disabled={isStarting || isConfirmingAll || !canStart}
               onClick={handleStartWithDraft}
               className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
             >

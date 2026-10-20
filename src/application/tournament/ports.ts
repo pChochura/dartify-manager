@@ -68,6 +68,7 @@ export interface PlayerRepository {
   updateCheckIn(tournamentId: string, playerId: string, checkInStatus: string, feePaid?: boolean): Promise<Result<true>>;
   updateFeePaid(tournamentId: string, playerId: string, feePaid: boolean): Promise<Result<true>>;
   confirmAll(tournamentId: string): Promise<Result<{ count: number }>>;
+  markAllFeePaid(tournamentId: string): Promise<Result<{ count: number }>>;
   updatePlayerData(
     tournamentId: string,
     playerId: string,

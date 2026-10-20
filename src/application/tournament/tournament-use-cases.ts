@@ -325,6 +325,16 @@ export async function confirmAllPlayers(
   return deps.players.confirmAll(tournamentId);
 }
 
+export async function markAllPlayersFeePaid(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string
+): Promise<Result<{ count: number }>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  return deps.players.markAllFeePaid(tournamentId);
+}
+
 export async function updatePlayerDetails(
   deps: TournamentDeps,
   ownerId: string,

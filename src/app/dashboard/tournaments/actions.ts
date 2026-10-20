@@ -12,6 +12,7 @@ import {
   confirmAllPlayers,
   createTournament,
   deleteTournament,
+  markAllPlayersFeePaid,
   permanentDeleteTournament,
   reassignMatchBoard,
   removePlayer,
@@ -254,6 +255,7 @@ export async function createTournamentAction(formData: FormData): Promise<Create
       .from('tournaments')
       .select('id, name, boards(board_number)')
       .eq('organizer_id', user.id)
+      .is('deleted_at', null)
       .in('status', ['open', 'in_progress']);
 
     if (activeTournaments) {
@@ -337,15 +339,30 @@ export async function updateTournamentAction(
   if (!validated.ok) return { error: validated.error.message };
 
   if (validated.value.boardNumbers && validated.value.boardNumbers.length > 0) {
+    // Resolve family root to allow sharing boards across divisions of the same tournament
+    const { data: currentTourn } = await supabase
+      .from('tournaments')
+      .select('id, parent_tournament_id')
+      .eq('id', tournamentId)
+      .maybeSingle();
+
+    const rootId = currentTourn?.parent_tournament_id || tournamentId;
+    const { data: siblings } = await supabase
+      .from('tournaments')
+      .select('id')
+      .eq('parent_tournament_id', rootId);
+    const familyIds = new Set<string>([tournamentId, rootId, ...(siblings || []).map((s) => s.id)]);
+
     const { data: activeTournaments } = await supabase
       .from('tournaments')
       .select('id, name, boards(board_number)')
       .eq('organizer_id', user.id)
-      .neq('id', tournamentId)
+      .is('deleted_at', null)
       .in('status', ['open', 'in_progress']);
 
     if (activeTournaments) {
       for (const t of activeTournaments) {
+        if (familyIds.has(t.id)) continue; // Allow sharing boards across divisions!
         const allocated = (t.boards as Array<{ board_number: number }>)?.map((b) => b.board_number) || [];
         const conflict = validated.value.boardNumbers.find((num) => allocated.includes(num));
         if (conflict) {
@@ -664,6 +681,17 @@ export async function confirmAllPlayersAction(tournamentId: string) {
   return { success: true, count: result.value.count };
 }
 
+export async function markAllFeePaidAction(tournamentId: string) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await markAllPlayersFeePaid(deps, user.id, tournamentId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true, count: result.value.count };
+}
+
 export async function updatePlayerDetailsAction(
   tournamentId: string,
   playerId: string,
@@ -912,7 +940,7 @@ export async function addLiveBoardAction(tournamentId: string) {
 
   const { data: tournament, error: tErr } = await supabase
     .from('tournaments')
-    .select('id, name, organizer_id, status, boards_count')
+    .select('id, name, organizer_id, status, boards_count, assigned_boards, parent_tournament_id')
     .eq('id', tournamentId)
     .eq('organizer_id', user.id)
     .single();
@@ -929,16 +957,24 @@ export async function addLiveBoardAction(tournamentId: string) {
 
   const existingNumbers = (boards || []).map((b) => b.board_number);
 
+  const rootId = tournament.parent_tournament_id || tournament.id;
+  const { data: siblings } = await supabase
+    .from('tournaments')
+    .select('id')
+    .eq('parent_tournament_id', rootId);
+  const familyIds = new Set<string>([tournamentId, rootId, ...(siblings || []).map((s) => s.id)]);
+
   const { data: otherActive } = await supabase
     .from('tournaments')
     .select('id, name, boards(board_number)')
     .eq('organizer_id', user.id)
-    .neq('id', tournamentId)
+    .is('deleted_at', null)
     .in('status', ['open', 'in_progress']);
 
   const otherAllocated = new Set<number>();
   if (otherActive) {
     for (const t of otherActive) {
+      if (familyIds.has(t.id)) continue;
       for (const b of (t.boards as Array<{ board_number: number }>) || []) {
         otherAllocated.add(b.board_number);
       }
@@ -964,13 +1000,21 @@ export async function addLiveBoardAction(tournamentId: string) {
 
   if (insertError) return { error: insertError.message };
 
+  const updatedAssigned = Array.isArray(tournament.assigned_boards)
+    ? [...tournament.assigned_boards, candidate]
+    : null;
+
   await supabase
     .from('tournaments')
     .update({
       boards_count: existingNumbers.length + 1,
+      assigned_boards: updatedAssigned,
       updated_at: new Date().toISOString(),
     })
     .eq('id', tournamentId);
+
+  // Automatically assign queued matches to the newly added board immediately
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
 
   revalidateTournament(tournamentId, true);
   return { success: true, board: newBoard };
@@ -1026,7 +1070,7 @@ export async function removeLiveBoardAction(tournamentId: string, boardId: strin
 
   const { data: board, error: bErr } = await supabase
     .from('boards')
-    .select('id, status, current_match_id')
+    .select('id, status, current_match_id, board_number')
     .eq('id', boardId)
     .eq('tournament_id', tournamentId)
     .single();
@@ -1052,10 +1096,21 @@ export async function removeLiveBoardAction(tournamentId: string, boardId: strin
 
   if (deleteError) return { error: deleteError.message };
 
+  const { data: currentTourn } = await supabase
+    .from('tournaments')
+    .select('assigned_boards')
+    .eq('id', tournamentId)
+    .single();
+
+  const updatedAssigned = Array.isArray(currentTourn?.assigned_boards)
+    ? currentTourn.assigned_boards.filter((num: number) => num !== board.board_number)
+    : null;
+
   await supabase
     .from('tournaments')
     .update({
       boards_count: Math.max(1, (allBoards || []).length - 1),
+      assigned_boards: updatedAssigned,
       updated_at: new Date().toISOString(),
     })
     .eq('id', tournamentId);

@@ -114,15 +114,43 @@ export function NewTournamentClient({
     });
   };
 
+  const updateGameMode = (value: SetStateAction<string>) => {
+    setGameMode((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      setPhases((currentPhases) =>
+        currentPhases.map((phase) => ({ ...phase, gameMode: next }))
+      );
+      return next;
+    });
+  };
+
+  const updateLegsToWin = (value: SetStateAction<number>) => {
+    setLegsToWin((current) => {
+      const next = typeof value === 'function' ? value(current) : value;
+      setPhases((currentPhases) =>
+        currentPhases.map((phase) => ({ ...phase, legsToWin: next }))
+      );
+      return next;
+    });
+  };
+
   const updateBracketType = (value: SetStateAction<string>) => {
     setBracketType((current) => {
       const next = typeof value === 'function' ? value(current) : value;
-      setPhases(
-        createDefaultTournamentPhases(next as TournamentPhaseFormat, maxPlayers).map((phase) => ({
-          ...phase,
-          name: t(`brackets.${phase.format}`),
-        }))
-      );
+      if (next === current) return current;
+
+      setPhases((prevPhases) => {
+        const defaultPhases = createDefaultTournamentPhases(next as TournamentPhaseFormat, maxPlayers);
+        return defaultPhases.map((phase, idx) => {
+          const existingPhase = prevPhases[idx] || prevPhases[0];
+          return {
+            ...phase,
+            name: t(`brackets.${phase.format}`),
+            gameMode: existingPhase?.gameMode || gameMode || phase.gameMode,
+            legsToWin: existingPhase?.legsToWin || legsToWin || phase.legsToWin,
+          };
+        });
+      });
       return next;
     });
   };
@@ -259,11 +287,11 @@ export function NewTournamentClient({
               <TournamentConfigurationFields
                 mode="format"
                 gameMode={gameMode}
-                setGameMode={setGameMode}
+                setGameMode={updateGameMode}
                 bracketType={bracketType}
                 setBracketType={updateBracketType}
                 legsToWin={legsToWin}
-                setLegsToWin={setLegsToWin}
+                setLegsToWin={updateLegsToWin}
                 idPrefix="new-tournament-format"
                 t={t}
               />
