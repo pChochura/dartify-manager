@@ -87,6 +87,20 @@ export function useTvCast(tournamentSlugOrId: string) {
   // Detect platform capabilities and setup Google Cast Web Sender SDK if available
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Never initialize sender SDK on receiver devices or iframe kiosks
+    const params = new URLSearchParams(window.location.search);
+    const isReceiver =
+      params.get('mode') === 'cast' ||
+      params.get('cast') === 'true' ||
+      window.self !== window.top ||
+      /CrKey|Chromecast/i.test(navigator.userAgent);
+
+    if (isReceiver) {
+      setIsCastSupported(false);
+      return;
+    }
+
     const win = window as WindowWithCast;
     const currentPlatform = getPlatform();
     setPlatform(currentPlatform);
@@ -114,7 +128,7 @@ export function useTvCast(tournamentSlugOrId: string) {
     }
 
     const setupCastContext = () => {
-      if (!win.cast?.framework) return;
+      if (!win.cast?.framework?.CastContext) return;
       try {
         const context = win.cast.framework.CastContext.getInstance();
         const appId = process.env.NEXT_PUBLIC_CHROMECAST_APP_ID || DASHCAST_APP_ID;
@@ -150,7 +164,7 @@ export function useTvCast(tournamentSlugOrId: string) {
       }
     };
 
-    if (win.cast?.framework) {
+    if (win.cast?.framework?.CastContext) {
       setupCastContext();
     }
     win.__onGCastApiAvailable = (isAvailable: boolean) => {
@@ -183,7 +197,7 @@ export function useTvCast(tournamentSlugOrId: string) {
     setConnectionState('connecting');
 
     // 1. Google Cast Web SDK (Supported on Desktop Chrome/Edge & Android Chrome)
-    if (win.cast?.framework) {
+    if (win.cast?.framework?.CastContext) {
       try {
         const context = win.cast.framework.CastContext.getInstance();
         try {
@@ -283,7 +297,7 @@ export function useTvCast(tournamentSlugOrId: string) {
     if (typeof window === 'undefined') return;
     const win = window as WindowWithCast;
 
-    if (win.cast?.framework) {
+    if (win.cast?.framework?.CastContext) {
       try {
         const context = win.cast.framework.CastContext.getInstance();
         context.endCurrentSession(true);

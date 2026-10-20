@@ -42,6 +42,23 @@ export function TVScoreboardClient({
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Suppress benign browser ResizeObserver loop notification events from bubbling to Next.js error boundary
+  React.useEffect(() => {
+    const handleGlobalError = (event: ErrorEvent) => {
+      if (
+        event.message &&
+        (event.message.includes('ResizeObserver loop') ||
+          event.message.includes('ResizeObserver loop completed with undelivered notifications') ||
+          event.message.includes('ResizeObserver loop limit exceeded'))
+      ) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('error', handleGlobalError);
+    return () => window.removeEventListener('error', handleGlobalError);
+  }, []);
+
   const { tournament, players, boards, matches, ads, isOffline, settledMatch } = useTournamentLiveData({
     tournament: initialTournament,
     players: initialPlayers,
@@ -102,7 +119,10 @@ export function TVScoreboardClient({
       matches,
       playerMap,
       boardMap: new Map(boards.map((b) => [b.id, b])),
-      visibleBracketRounds: view.visibleRounds,
+      visibleBracketRounds:
+        view.visibleRounds.length > 0
+          ? view.visibleRounds
+          : view.rounds.slice(-Math.min(view.rounds.length, 4)),
       queuedMatches: view.queuedMatches,
       activeBoardsCount: view.activeBoardsCount,
       finalMatch: view.finalMatch,

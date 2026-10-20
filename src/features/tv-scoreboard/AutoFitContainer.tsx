@@ -21,6 +21,7 @@ export function AutoFitContainer({
   useTvAutoScroll(containerRef, { enabled: autoScroll });
 
   useEffect(() => {
+    let rafId: number | null = null;
     let isAdjusting = false;
 
     const handleResize = () => {
@@ -68,21 +69,30 @@ export function AutoFitContainer({
           container.style.overflowY = autoScroll ? 'auto' : 'hidden';
         }
       } finally {
-        requestAnimationFrame(() => {
+        rafId = requestAnimationFrame(() => {
           isAdjusting = false;
         });
       }
     };
 
+    const scheduledResize = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(handleResize);
+    };
+
     handleResize();
-    const ro = new ResizeObserver(handleResize);
-    if (containerRef.current) ro.observe(containerRef.current);
-    if (contentRef.current) ro.observe(contentRef.current);
-    window.addEventListener('resize', handleResize);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+      ro = new ResizeObserver(scheduledResize);
+      ro.observe(containerRef.current);
+    }
+    window.addEventListener('resize', scheduledResize);
 
     return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', handleResize);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect();
+      window.removeEventListener('resize', scheduledResize);
     };
   }, [minimumScale, autoScroll]);
 

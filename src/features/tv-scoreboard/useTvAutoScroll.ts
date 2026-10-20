@@ -44,6 +44,8 @@ export function useTvAutoScroll(
     let scrollState: TvScrollState = { ...INITIAL_TV_SCROLL_STATE };
     let animationFrameId: number | null = null;
     let lastTimestamp: number | null = null;
+    let prevOverflowable: boolean | null = null;
+    let prevPhase: TvScrollPhase = 'idle_top';
 
     const tick = (timestamp: number) => {
       if (!lastTimestamp) {
@@ -58,19 +60,29 @@ export function useTvAutoScroll(
       const scrollHeight = container.scrollHeight;
       const clientHeight = container.clientHeight;
       const overflowable = canAutoScroll(scrollHeight, clientHeight);
-      setCanScroll(overflowable);
+
+      if (overflowable !== prevOverflowable) {
+        prevOverflowable = overflowable;
+        setCanScroll(overflowable);
+      }
 
       if (overflowable) {
         const maxScroll = getMaxScrollDistance(scrollHeight, clientHeight);
         scrollState = computeNextScrollState(scrollState, deltaMs, maxScroll, config.current);
         container.scrollTop = scrollState.currentScrollTop;
-        setPhase(scrollState.phase);
+        if (scrollState.phase !== prevPhase) {
+          prevPhase = scrollState.phase;
+          setPhase(scrollState.phase);
+        }
       } else {
         if (container.scrollTop !== 0) {
           container.scrollTop = 0;
         }
         scrollState = { ...INITIAL_TV_SCROLL_STATE };
-        setPhase('idle_top');
+        if (prevPhase !== 'idle_top') {
+          prevPhase = 'idle_top';
+          setPhase('idle_top');
+        }
       }
 
       animationFrameId = requestAnimationFrame(tick);

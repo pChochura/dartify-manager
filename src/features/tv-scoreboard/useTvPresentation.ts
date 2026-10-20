@@ -53,7 +53,12 @@ export function useTvPresentation(options: {
     setOrigin(window.location.origin);
 
     const params = new URLSearchParams(window.location.search);
-    const isCast = params.get('mode') === 'cast' || params.get('cast') === 'true';
+    const isCast =
+      params.get('mode') === 'cast' ||
+      params.get('cast') === 'true' ||
+      window.self !== window.top ||
+      /CrKey|Chromecast/i.test(navigator.userAgent);
+
     if (isCast) {
       setIsCastReceiver(true);
       setAutoRotate(true);
@@ -66,8 +71,11 @@ export function useTvPresentation(options: {
       }
     }
 
-    const tick = () =>
-      setCurrentTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    const tick = () => {
+      const d = new Date();
+      const pad = (n: number) => (n < 10 ? '0' + n : String(n));
+      setCurrentTime(`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
+    };
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
