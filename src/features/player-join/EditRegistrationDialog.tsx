@@ -96,11 +96,10 @@ export function EditRegistrationDialog({
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-foreground">
-              {t('editRegistration.title') || 'Edytuj swoje zgłoszenie'}
+              {t('editRegistration.title')}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              {t('editRegistration.subtitle') ||
-                'Możesz zmienić swój pseudonim oraz dane zgłoszeniowe bez opuszczania turnieju.'}
+              {t('editRegistration.subtitle')}
             </DialogDescription>
           </DialogHeader>
 
@@ -252,7 +251,7 @@ export function EditRegistrationDialog({
               onClick={() => onOpenChange(false)}
               className="rounded-xl h-9 text-xs"
             >
-              {t('cancel') || 'Anuluj'}
+              {t('cancel')}
             </Button>
             <Button
               type="submit"
@@ -264,7 +263,7 @@ export function EditRegistrationDialog({
               ) : (
                 <Check className="size-3.5" />
               )}
-              <span>{t('editRegistration.saveBtn') || 'Zapisz zmiany'}</span>
+              <span>{t('editRegistration.saveBtn')}</span>
             </Button>
           </DialogFooter>
         </form>

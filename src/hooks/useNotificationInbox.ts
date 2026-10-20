@@ -104,15 +104,42 @@ export function dispatchNotificationSensoryAlert(
     'Notification' in window &&
     Notification.permission === 'granted'
   ) {
-    try {
-      new Notification(title, {
+    const showSysNotification = async () => {
+      const targetUrl = typeof window !== 'undefined' && window.location ? window.location.href : '/';
+      const options: NotificationOptions = {
         body: message,
         icon: '/icons/icon-192x192.png',
         badge: '/icons/icon-192x192.png',
-      });
-    } catch {
-      // Ignore notification constructor errors in unsupported WebViews
-    }
+        tag: `dartify_${type}`,
+        data: { url: targetUrl },
+      };
+
+      // Try Service Worker registration first (mandatory on Android Chrome and iOS PWAs)
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && 'showNotification' in reg) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        } catch {
+          // Fall through to Notification constructor
+        }
+      }
+
+      // Fallback to standard Notification constructor (Desktop Safari, Firefox, Chrome)
+      try {
+        const notif = new Notification(title, options);
+        notif.onclick = () => {
+          window.focus();
+          notif.close();
+        };
+      } catch {
+        // Ignore notification constructor errors in unsupported WebViews
+      }
+    };
+
+    void showSysNotification();
   }
 }
 

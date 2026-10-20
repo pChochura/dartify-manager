@@ -1052,6 +1052,11 @@
       "substitutePlayerDesc": "Zastąp tego gracza rezerwowym uczestnikiem przed rozpoczęciem gry"
     }
   },
+  "Player": {
+    "Join": {
+      "cancel": "Anuluj"
+    }
+  },
   "PlayerJoin": {
     "pageTitle": "Zapisy do Turnieju",
     "checkInSubtitle": "Wpisz swoje dane, aby dołączyć do poczekalni turnieju",
@@ -1123,8 +1128,11 @@
     "editRegistration": {
       "title": "Edytuj swoje zgłoszenie",
       "subtitle": "Możesz zmienić swój pseudonim oraz dane zgłoszeniowe bez opuszczania turnieju i utraty miejsca.",
-      "saveBtn": "Zapisz zmiany"
+      "saveBtn": "Zapisz zmiany",
+      "cancelBtn": "Anuluj",
+      "cancel": "Anuluj"
     },
+    "cancel": "Anuluj",
     "leaveLobby": "Opuść turniej",
     "leaveConfirm": "Czy na pewno chcesz wypisać się z poczekalni turnieju?",
     "leaving": "Wypisywanie...",

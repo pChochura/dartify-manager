@@ -1052,6 +1052,11 @@
       "substitutePlayerDesc": "Replace this player with a substitute participant before play begins"
     }
   },
+  "Player": {
+    "Join": {
+      "cancel": "Cancel"
+    }
+  },
   "PlayerJoin": {
     "pageTitle": "Tournament Check-In",
     "checkInSubtitle": "Enter your details to join the tournament lobby",
@@ -1123,8 +1128,11 @@
     "editRegistration": {
       "title": "Edit Your Registration",
       "subtitle": "You can update your nickname and additional details without leaving the tournament or losing your spot.",
-      "saveBtn": "Save changes"
+      "saveBtn": "Save changes",
+      "cancelBtn": "Cancel",
+      "cancel": "Cancel"
     },
+    "cancel": "Cancel",
     "leaveLobby": "Leave Tournament",
     "leaveConfirm": "Are you sure you want to withdraw from the lobby?",
     "leaving": "Withdrawing...",

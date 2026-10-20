@@ -46,19 +46,19 @@ export function SettingsClient() {
 
   const handleSendTestNotification = async () => {
     // If browser supports notifications but permission is still 'default', request it
-    if (
-      typeof window !== 'undefined' &&
-      'Notification' in window &&
-      Notification.permission === 'default'
-    ) {
-      try {
-        const result = await Notification.requestPermission();
-        setPermissionState(result);
-        if (result === 'granted') {
-          updateSettings({ systemNotificationsEnabled: true });
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission === 'default') {
+        try {
+          const result = await Notification.requestPermission();
+          setPermissionState(result);
+          if (result === 'granted') {
+            updateSettings({ systemNotificationsEnabled: true });
+          }
+        } catch {
+          // Permission request failed or dismissed
         }
-      } catch {
-        // Permission request failed or dismissed
+      } else if (Notification.permission === 'granted' && !settings.systemNotificationsEnabled) {
+        updateSettings({ systemNotificationsEnabled: true });
       }
     }
 
@@ -497,11 +497,25 @@ export function SettingsClient() {
           </div>
 
           {/* Permission Status Badge or Trigger (ml-auto keeps it right-aligned when wrapping on mobile) */}
-          <div className="ml-auto shrink-0 flex items-center">
+          <div className="ml-auto shrink-0 flex items-center gap-3">
             {permissionState === 'granted' ? (
-              <Badge className="bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-mono text-[11px] px-2.5 py-0.5 rounded-lg shrink-0">
-                {t('permissionGranted')}
-              </Badge>
+              <>
+                <Badge className="bg-emerald-500/15 border-emerald-500/30 text-emerald-400 font-mono text-[11px] px-2.5 py-0.5 rounded-lg shrink-0">
+                  {t('permissionGranted')}
+                </Badge>
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {settings.systemNotificationsEnabled ? t('enabled') : t('disabled')}
+                  </span>
+                  <Checkbox
+                    checked={settings.systemNotificationsEnabled}
+                    onCheckedChange={(checked) =>
+                      updateSettings({ systemNotificationsEnabled: Boolean(checked) })
+                    }
+                    aria-label={t('notificationsSectionTitle')}
+                  />
+                </label>
+              </>
             ) : permissionState === 'denied' ? (
               <Badge variant="destructive" className="font-mono text-[11px] px-2.5 py-0.5 rounded-lg shrink-0">
                 {t('permissionDenied')}

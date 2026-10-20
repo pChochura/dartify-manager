@@ -88,7 +88,7 @@ export function JoinedLobbyView({
                     className="h-8 px-2.5 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 text-muted-foreground hover:text-foreground shrink-0 enabled:active:scale-[0.96]"
                   >
                     <Sliders className="size-3 text-muted-foreground" />
-                    <span>{t('editRegistrationBtn') || 'Edytuj dane'}</span>
+                    <span>{t('editRegistrationBtn')}</span>
                   </Button>
                 )}
               </div>

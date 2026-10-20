@@ -36,7 +36,7 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   victoryTone: true,
   vibrationEnabled: true,
   vibrationPattern: 'pub_alert',
-  systemNotificationsEnabled: false,
+  systemNotificationsEnabled: true,
 
   // Player alerts
   notifyMatchCall: true,
@@ -123,6 +123,13 @@ export function useNotificationSettings() {
   }, []);
 
   const updateSettings = useCallback((updates: Partial<NotificationSettings>) => {
+    // Immediately persist to localStorage synchronously so any immediate alerts get updated settings
+    try {
+      const current = getStoredSettings();
+      saveStoredSettings({ ...current, ...updates });
+    } catch {
+      // Ignore
+    }
     setSettings((prev) => {
       const next = { ...prev, ...updates };
       saveStoredSettings(next);

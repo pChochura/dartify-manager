@@ -97,6 +97,15 @@ describe('i18n message interpolation', () => {
     expect(plMessages.Tournament.close).toBe('Zamknij');
   });
 
+  it('correctly translates PlayerJoin.cancel and Player.Join.cancel in English and Polish', () => {
+    expect(enMessages.PlayerJoin.cancel).toBe('Cancel');
+    expect(plMessages.PlayerJoin.cancel).toBe('Anuluj');
+    expect(enMessages.Player.Join.cancel).toBe('Cancel');
+    expect(plMessages.Player.Join.cancel).toBe('Anuluj');
+    expect(enMessages.PlayerJoin.editRegistration.cancel).toBe('Cancel');
+    expect(plMessages.PlayerJoin.editRegistration.cancel).toBe('Anuluj');
+  });
+
   it('contains no uninterpolated placeholders across all English messages', () => {
     const issues = validateMessageTree(enMessages, 'en');
     expect(issues).toEqual([]);
