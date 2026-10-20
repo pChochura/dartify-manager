@@ -108,8 +108,8 @@ export function dispatchNotificationSensoryAlert(
       const targetUrl = typeof window !== 'undefined' && window.location ? window.location.href : '/';
       const options: NotificationOptions = {
         body: message,
-        icon: '/icons/icon-192x192.png',
-        badge: '/icons/icon-192x192.png',
+        icon: '/icons/notification-icon.svg',
+        badge: '/icons/notification-badge.svg',
         tag: `dartify_${type}`,
         data: { url: targetUrl },
       };

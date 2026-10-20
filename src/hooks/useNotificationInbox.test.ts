@@ -82,6 +82,8 @@ describe('useNotificationInbox', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(showNotificationMock).toHaveBeenCalledWith('Board 1 Call', expect.objectContaining({
       body: 'Please report to Board 1',
+      icon: '/icons/notification-icon.svg',
+      badge: '/icons/notification-badge.svg',
     }));
   });
 
@@ -118,6 +120,8 @@ describe('useNotificationInbox', () => {
       title: 'Board 2 Call',
       options: expect.objectContaining({
         body: 'Please report to Board 2',
+        icon: '/icons/notification-icon.svg',
+        badge: '/icons/notification-badge.svg',
       }),
     }));
   });

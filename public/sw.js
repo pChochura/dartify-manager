@@ -7,6 +7,25 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim());
 });
 
+// Handle incoming push messages
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+  try {
+    const data = event.data.json();
+    const title = data.title || 'Dartify';
+    const options = {
+      body: data.message || data.body || '',
+      icon: data.icon || '/icons/notification-icon.svg',
+      badge: data.badge || '/icons/notification-badge.svg',
+      tag: data.tag || 'dartify_push',
+      data: { url: data.url || '/' },
+    };
+    event.waitUntil(self.registration.showNotification(title, options));
+  } catch {
+    // Ignore invalid push payload
+  }
+});
+
 // Focus or open tournament/match screen on notification click
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
