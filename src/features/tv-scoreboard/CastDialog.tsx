@@ -54,6 +54,11 @@ export function CastDialog({
   const t = useTranslations('TV.castDialog');
   const [copiedLink, setCopiedLink] = useState(false);
 
+  const isInsecureContext =
+    typeof window !== 'undefined' &&
+    window.isSecureContext === false &&
+    window.location.hostname !== 'localhost';
+
   const handleCopy = async () => {
     if (!castUrl) return;
     try {
@@ -128,19 +133,26 @@ export function CastDialog({
                 onClick={() => {
                   onStartCast();
                 }}
-                className="h-10 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98] shadow-sm cursor-pointer"
+                disabled={connectionState === 'connecting'}
+                className="h-10 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98] shadow-sm cursor-pointer disabled:opacity-70"
               >
-                <Cast className="size-4" />
-                <span>{t('searchDevices')}</span>
+                <Cast className={`size-4 ${connectionState === 'connecting' ? 'animate-pulse' : ''}`} />
+                <span>
+                  {connectionState === 'connecting' ? t('connecting') : t('searchDevices')}
+                </span>
               </Button>
               <p className="text-[11px] text-muted-foreground text-center">
                 {t('searchHint')}
               </p>
-              {connectionState === 'error' && (
+              {isInsecureContext ? (
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed">
+                  {t('insecureContextHint')}
+                </div>
+              ) : connectionState === 'error' ? (
                 <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed">
                   {t('castErrorHint')}
                 </div>
-              )}
+              ) : null}
             </div>
           )}
 

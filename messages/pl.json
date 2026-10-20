@@ -1202,6 +1202,8 @@
       "openTab": "Otwórz w karcie",
       "lanStatus": "Sieć LAN lokalu: {ip}",
       "castErrorHint": "Nie udało się otworzyć okna wyboru urządzeń. Upewnij się, że telefon i telewizor są w tej samej sieci Wi-Fi, lub użyj funkcji „Przesyłaj / Smart View” w panelu powiadomień telefonu.",
+      "insecureContextHint": "Bezpośrednie okno wyboru w przeglądarce jest blokowane przy połączeniu nieszyfrowanym HTTP (lokalny adres IP). Użyj funkcji „Przesyłaj / Smart View” w panelu powiadomień telefonu lub zeskanuj kod QR na Smart TV.",
+      "connecting": "Szukanie urządzeń...",
       "androidMirrorTitle": "Szybkie przesyłanie z telefonu (Android)",
       "androidMirrorDesc": "Jeśli przeglądarka nie wyświetla okna wyboru, rozwiń górny panel telefonu i kliknij „Przesyłaj” lub „Smart View”, aby klonować ekran na telewizor.",
       "mobileIosNoticeTitle": "Klonowanie ekranu na Apple (iOS / iPhone)",

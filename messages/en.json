@@ -1202,6 +1202,8 @@
       "openTab": "Open in Tab",
       "lanStatus": "Venue LAN: {ip}",
       "castErrorHint": "Could not open the device picker dialog. Make sure your phone and TV are connected to the same Wi-Fi network, or use \"Cast / Smart View\" in your phone's notification panel.",
+      "insecureContextHint": "Direct browser device discovery is blocked on unencrypted HTTP (local IP). Use \"Cast / Smart View\" in your phone's notification panel, or scan the QR code on your Smart TV.",
+      "connecting": "Searching devices...",
       "androidMirrorTitle": "Quick Screen Cast from Android",
       "androidMirrorDesc": "If your mobile browser does not open the device picker, swipe down from the top of your phone and tap \"Cast\" or \"Smart View\" to mirror your screen to the TV.",
       "mobileIosNoticeTitle": "Screen Mirroring on Apple (iOS / iPhone)",
