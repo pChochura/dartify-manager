@@ -81,11 +81,11 @@ export function CastDialog({
 
         {/* Content Flow Divided by Hairlines (No Nested Boxes) */}
         <DialogBody className="p-0 gap-0 divide-y divide-border/30">
-          {/* Section 1: Active Connection or Platform-Specific Trigger */}
+          {/* Section 1: Active Connection or Start Cast Action */}
           {isCasting ? (
             <div className="py-3.5 px-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="size-2.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="size-2.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
                 <div className="min-w-0">
                   <span className="text-xs font-bold text-foreground block truncate">
                     {t('connectedTo', { device: deviceName || 'Chromecast' })}
@@ -105,13 +105,13 @@ export function CastDialog({
                 {t('stopCasting')}
               </Button>
             </div>
-          ) : platform === 'android' ? (
-            <div className="py-3.5 px-5 flex flex-col gap-2">
+          ) : (
+            <div className="py-4 px-5 flex flex-col gap-2.5">
               <Button
                 onClick={() => {
                   onStartCast();
                 }}
-                className="h-9 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98]"
+                className="h-10 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98] shadow-sm cursor-pointer"
               >
                 <Cast className="size-4" />
                 <span>{t('searchDevices')}</span>
@@ -120,24 +120,30 @@ export function CastDialog({
                 {t('searchHint')}
               </p>
             </div>
-          ) : platform === 'ios' ? (
-            <div className="py-3.5 px-5 flex items-start gap-3 text-[11px] text-muted-foreground leading-relaxed">
-              <Info className="size-4 text-muted-foreground shrink-0 mt-0.5" />
+          )}
+
+          {/* Section 2: Browser Tab Cast Instructions (Chrome & Edge on Desktop) */}
+          {platform === 'desktop' && !isCasting && (
+            <div className="py-3 px-5 flex items-start gap-2.5 text-[11px] text-muted-foreground leading-relaxed bg-muted/10">
+              <Info className="size-3.5 text-primary shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-foreground block mb-0.5">
-                  {t('mobileIosNoticeTitle')}
-                </span>
-                {t('mobileIosNoticeDesc')}
-              </div>
-            </div>
-          ) : (
-            <div className="py-3.5 px-5 flex items-start gap-3 text-[11px] text-muted-foreground leading-relaxed">
-              <Info className="size-4 text-primary shrink-0 mt-0.5" />
-              <div>
-                <span className="font-bold text-foreground block mb-0.5">
+                <span className="font-semibold text-foreground block mb-0.5">
                   {t('browserCastTitle')}
                 </span>
                 {t('browserCastDesc')}
+              </div>
+            </div>
+          )}
+
+          {/* iOS Safari Notice */}
+          {platform === 'ios' && !isCasting && (
+            <div className="py-3 px-5 flex items-start gap-2.5 text-[11px] text-muted-foreground leading-relaxed bg-muted/10">
+              <Info className="size-3.5 text-muted-foreground shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-foreground block mb-0.5">
+                  {t('mobileIosNoticeTitle')}
+                </span>
+                {t('mobileIosNoticeDesc')}
               </div>
             </div>
           )}

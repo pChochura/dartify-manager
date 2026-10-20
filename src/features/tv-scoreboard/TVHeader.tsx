@@ -182,30 +182,8 @@ export function TVHeader({
                 </Button>
               </TooltipGuide>
 
-              {/* Option 2: Cast (if supported/active) or Auto-Rotate (if in progress) */}
-              {onOpenCast && (isCasting || isCastConnecting) ? (
-                <TooltipGuide
-                  content={
-                    isCasting
-                      ? t('castingActive', { device: deviceName || 'Chromecast' })
-                      : t('castToTv')
-                  }
-                >
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={onOpenCast}
-                    aria-label={t('castToTv')}
-                    className={`h-9 w-9 rounded-xl border-border/60 transition-colors enabled:active:scale-[0.96] ${
-                      isCasting
-                        ? 'bg-primary/15 border-primary/40 text-primary font-semibold shadow-xs'
-                        : 'bg-primary/10 border-primary/30 text-primary'
-                    }`}
-                  >
-                    <Cast className="size-4" />
-                  </Button>
-                </TooltipGuide>
-              ) : tournament.status === 'in_progress' ? (
+              {/* Option 2: Auto-Rotate (when tournament is in progress) */}
+              {tournament.status === 'in_progress' && (
                 <TooltipGuide content={t('autoRotate')}>
                   <Button
                     variant="outline"
@@ -221,19 +199,34 @@ export function TVHeader({
                     {autoRotate ? <Play className="size-3.5 fill-current" /> : <Pause className="size-3.5" />}
                   </Button>
                 </TooltipGuide>
-              ) : onOpenCast ? (
-                <TooltipGuide content={t('castToTv')}>
+              )}
+
+              {/* Option 3: Cast to TV */}
+              {onOpenCast && (
+                <TooltipGuide
+                  content={
+                    isCasting
+                      ? t('castingActive', { device: deviceName || 'Chromecast' })
+                      : t('castToTv')
+                  }
+                >
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={onOpenCast}
                     aria-label={t('castToTv')}
-                    className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                    className={`h-9 w-9 rounded-xl border-border/60 transition-colors enabled:active:scale-[0.96] ${
+                      isCasting
+                        ? 'bg-primary/15 border-primary/40 text-primary font-semibold shadow-xs'
+                        : isCastConnecting
+                        ? 'bg-primary/10 border-primary/30 text-primary animate-pulse'
+                        : 'bg-card/40 text-muted-foreground hover:text-foreground'
+                    }`}
                   >
                     <Cast className="size-4" />
                   </Button>
                 </TooltipGuide>
-              ) : null}
+              )}
 
               {/* Menu Button (Available on all screen sizes) */}
               <Button
