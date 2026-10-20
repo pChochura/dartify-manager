@@ -85,6 +85,14 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     baseLegsToWin: tournament.legs_to_win || 2,
   });
   const dashboardEstimatedTimeString = formatEstimatedTimeDisplay(projectedDuration.pacing.estimatedMinutes);
+
+  const formatDateTime = (dateStr: string | null | undefined) => {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+  };
+
   const getModeLabel = (mode: string) => {
     switch (mode) {
       case '501': return t('modes.501');
@@ -142,7 +150,19 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
         />
 
         {/* Header Command Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <TournamentStatusControls
+          tournamentId={tournament.id}
+          tournamentName={tournament.name}
+          status={tournament.status}
+          playerCount={playersList.length}
+          players={playersList}
+          bracketType={tournament.bracket_type}
+          phases={tournament.phases}
+          boardsCount={boardsList.length}
+          legsToWin={tournament.legs_to_win}
+          gameMode={tournament.game_mode}
+          matches={matchesList}
+        >
           <div className="flex min-w-0 flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge
@@ -181,44 +201,10 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   <span>{t('visibilityPrivate')}</span>
                 </Badge>
               )}
-              {isOpen && (
-                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-border/40 bg-card/40 text-foreground flex items-center gap-1.5 font-mono shadow-2xs">
-                  <Clock className="size-3 text-primary" />
-                  <span className="text-muted-foreground font-sans text-[11px]">{t('bracketSimulation.metrics.time')}:</span>
-                  <span className="font-bold">{dashboardEstimatedTimeString}</span>
-                </Badge>
-              )}
-              {tournament.starts_at && (
-                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-primary/30 bg-primary/10 text-primary flex items-center gap-1.5 font-mono shadow-2xs">
-                  <Calendar className="size-3" />
-                  <span className="text-muted-foreground font-sans text-[11px]">{t('startsAtLabel')}:</span>
-                  <span className="font-bold">{new Date(tournament.starts_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</span>
-                </Badge>
-              )}
-              {tournament.check_in_deadline && (
-                <Badge variant="outline" className="text-xs font-semibold px-2 py-0.5 rounded-lg border-border/40 bg-card/40 text-foreground flex items-center gap-1.5 font-mono shadow-2xs">
-                  <Clock className="size-3 text-muted-foreground" />
-                  <span className="text-muted-foreground font-sans text-[11px]">{t('checkInDeadlineLabel')}:</span>
-                  <span className="font-bold">{new Date(tournament.check_in_deadline).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</span>
-                </Badge>
-              )}
             </div>
             <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl">{tournament.name}</h1>
           </div>
-          <TournamentStatusControls
-            tournamentId={tournament.id}
-            tournamentName={tournament.name}
-            status={tournament.status}
-            playerCount={playersList.length}
-            players={playersList}
-            bracketType={tournament.bracket_type}
-            phases={tournament.phases}
-            boardsCount={boardsList.length}
-            legsToWin={tournament.legs_to_win}
-            gameMode={tournament.game_mode}
-            matches={matchesList}
-          />
-        </div>
+        </TournamentStatusControls>
 
         {!isOpen ? (
           <TournamentPerspectiveView
@@ -241,7 +227,64 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     <Target className="size-4 text-muted-foreground" />
                     <span>{t('overview')}</span>
                   </h2>
+                  {!tournament.starts_at && (
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-card border border-border/50 text-xs font-semibold shadow-2xs">
+                      <Clock className="size-3.5 text-primary shrink-0" />
+                      <span className="text-muted-foreground font-sans">{t('bracketSimulation.metrics.time')}:</span>
+                      <span className="font-mono font-bold text-foreground">{dashboardEstimatedTimeString}</span>
+                    </div>
+                  )}
                 </div>
+
+                {/* Schedule & Timing Strip */}
+                {tournament.starts_at && (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border/40 border-b border-border/40 bg-card/25">
+                    {/* Planned Start */}
+                    <div className="p-4 flex items-center gap-3">
+                      <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                        <Calendar className="size-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
+                          {t('startsAtLabel')}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-foreground truncate">
+                          {formatDateTime(tournament.starts_at)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Check-in Deadline */}
+                    <div className="p-4 flex items-center gap-3">
+                      <div className="size-9 rounded-xl bg-card border border-border/50 flex items-center justify-center text-amber-500 shrink-0 shadow-2xs">
+                        <Clock className="size-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
+                          {t('checkInDeadlineLabel')}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-foreground truncate">
+                          {formatDateTime(tournament.check_in_deadline)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Estimated Duration */}
+                    <div className="p-4 flex items-center gap-3">
+                      <div className="size-9 rounded-xl bg-card border border-border/50 flex items-center justify-center text-primary shrink-0 shadow-2xs">
+                        <Clock className="size-4" />
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground truncate">
+                          {t('bracketSimulation.metrics.time')}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-foreground truncate">
+                          {dashboardEstimatedTimeString}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Primary Parameters: Unified Divided Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-border/40">
