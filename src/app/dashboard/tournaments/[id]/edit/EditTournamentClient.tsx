@@ -315,7 +315,7 @@ export function EditTournamentClient({
       )}
 
       {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
         {/* Left Column: Form */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
           {/* Card 1: Tournament Identity & Format */}
@@ -522,17 +522,19 @@ export function EditTournamentClient({
         </form>
 
         {/* Right Column: Sticky Live Bracket Preview */}
-        <div className="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
-          <TournamentStructureVisualizer
-            sidebar
-            playerCount={maxPlayers}
-            boardsCount={selectedBoardNumbers.length}
-            phases={phases}
-            baseGameMode={gameMode}
-            baseLegsToWin={legsToWin}
-            tournamentHasGroupReferees={hasGroupReferees}
-            t={t}
-          />
+        <div className="lg:col-span-5">
+          <div className="sticky top-20 flex flex-col gap-4 max-h-[calc(100vh-6rem)] overflow-y-auto stylized-scrollbar">
+            <TournamentStructureVisualizer
+              sidebar
+              playerCount={maxPlayers}
+              boardsCount={selectedBoardNumbers.length}
+              phases={phases}
+              baseGameMode={gameMode}
+              baseLegsToWin={legsToWin}
+              tournamentHasGroupReferees={hasGroupReferees}
+              t={t}
+            />
+          </div>
         </div>
       </div>
 

@@ -56,12 +56,12 @@
   }
   html {
     scroll-padding-block-start: 4rem;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
   body {
     @apply bg-background text-foreground;
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
 

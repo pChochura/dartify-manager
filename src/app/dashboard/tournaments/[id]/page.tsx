@@ -207,7 +207,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           />
         ) : (
           /* 2-Column Layout: Setup Details & Live QR Code */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Column: Config, Boards & Players Lobby (7 cols) */}
             <div className="lg:col-span-7 flex flex-col gap-8">
               {/* Tournament Parameters - Divided Card */}
@@ -485,15 +485,17 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             </div>
 
             {/* Right Column: Live QR Code & Poster Generator + Tournament Password Info Box (5 cols) */}
-            <div className="lg:col-span-5 sticky top-24 flex flex-col gap-6">
-              <TournamentQRCodeCard
-                slug={tournament.public_slug}
-                tournamentName={tournament.name}
-              />
-              <TournamentPasswordInfoBox
-                tournamentId={tournament.id}
-                initialPassword={tournament.password ?? ''}
-              />
+            <div className="lg:col-span-5">
+              <div className="sticky top-20 flex flex-col gap-6 max-h-[calc(100vh-6rem)] overflow-y-auto stylized-scrollbar">
+                <TournamentQRCodeCard
+                  slug={tournament.public_slug}
+                  tournamentName={tournament.name}
+                />
+                <TournamentPasswordInfoBox
+                  tournamentId={tournament.id}
+                  initialPassword={tournament.password ?? ''}
+                />
+              </div>
             </div>
           </div>
         )}

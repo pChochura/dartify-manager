@@ -629,7 +629,7 @@ export function NewTournamentClient({
 
           {/* Right Column: Sticky Live Bracket Preview */}
           <div className="lg:col-span-5">
-            <div className="sticky top-24 flex flex-col gap-4">
+            <div className="sticky top-20 flex flex-col gap-4 max-h-[calc(100vh-6rem)] overflow-y-auto stylized-scrollbar">
               <TournamentStructureVisualizer
                 sidebar
                 playerCount={maxPlayers}
