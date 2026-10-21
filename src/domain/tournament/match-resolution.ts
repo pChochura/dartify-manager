@@ -17,6 +17,7 @@ export interface MatchResolutionPlan {
 
 export interface PlanMatchResolutionInput {
   tournamentGameMode: string;
+  hasReferees?: boolean;
   matches: MatchRow[];
   matchId: string;
   resolution: MatchResolution;
@@ -30,12 +31,63 @@ const getOutcome = (match: MatchRow, isLoser: boolean): string | null => {
   return match.winner_id === match.player1_id ? match.player2_id : match.player1_id;
 };
 
+function assignNextMatchRefereeIfEligible(
+  source: MatchRow,
+  sourceWinnerId: string | null,
+  matchMap: Map<string, MatchRow>,
+  matchUpdates: Map<string, Partial<MatchRow>>,
+  now: string,
+  hasReferees: boolean
+) {
+  if (!hasReferees || !source.next_match_id || source.next_loser_match_id) return;
+  const loserId =
+    source.player1_id && source.player2_id
+      ? (sourceWinnerId === source.player1_id ? source.player2_id : source.player1_id)
+      : null;
+  if (!loserId) return;
+
+  const parentMatch = matchMap.get(source.next_match_id);
+  if (!parentMatch || parentMatch.referee_id) return;
+
+  parentMatch.referee_id = loserId;
+  matchUpdates.set(parentMatch.id, {
+    ...(matchUpdates.get(parentMatch.id) || {}),
+    referee_id: loserId,
+    updated_at: now,
+  });
+}
+
+function clearNextMatchRefereeIfAssignedBySource(
+  source: MatchRow,
+  originalWinnerId: string | null,
+  matchMap: Map<string, MatchRow>,
+  matchUpdates: Map<string, Partial<MatchRow>>,
+  now: string
+) {
+  if (!source.next_match_id) return;
+  const loserId =
+    source.player1_id && source.player2_id
+      ? (originalWinnerId === source.player1_id ? source.player2_id : source.player1_id)
+      : null;
+  if (!loserId) return;
+
+  const parentMatch = matchMap.get(source.next_match_id);
+  if (!parentMatch || parentMatch.referee_id !== loserId) return;
+
+  parentMatch.referee_id = null;
+  matchUpdates.set(parentMatch.id, {
+    ...(matchUpdates.get(parentMatch.id) || {}),
+    referee_id: null,
+    updated_at: now,
+  });
+}
+
 /**
  * Computes every change needed to settle, reset, or reopen a match, cascading participant changes
  * through later bracket matches (clearing downstream slots, freeing boards).
  */
 export function planMatchResolution(input: PlanMatchResolutionInput): Result<MatchResolutionPlan> {
-  const { tournamentGameMode, matches, matchId, resolution, now } = input;
+  const { tournamentGameMode, hasReferees = true, matches, matchId, resolution, now } = input;
 
   if (matches.length === 0) return err('not_found', 'Failed to fetch tournament matches.');
 
@@ -94,6 +146,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     targetMatch.winner_id = newWinnerId;
     targetMatch.status = targetUpdate.status!;
     targetMatch.board_id = null;
+    assignNextMatchRefereeIfEligible(targetMatch, newWinnerId, matchMap, matchUpdates, now, hasReferees);
   } else if (resolution.type === 'reopen') {
     const targetUpdate: Partial<MatchRow> = {
       status: 'in_progress',
@@ -104,6 +157,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     matchUpdates.set(targetMatch.id, targetUpdate);
     targetMatch.winner_id = null;
     targetMatch.status = 'in_progress';
+    clearNextMatchRefereeIfAssignedBySource(targetMatch, originalMatchMap.get(targetMatch.id)!.winner_id, matchMap, matchUpdates, now);
   } else {
     matchUpdates.set(targetMatch.id, {
       status: 'pending',
@@ -121,6 +175,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     targetMatch.winner_id = null;
     targetMatch.status = 'pending';
     targetMatch.board_id = null;
+    clearNextMatchRefereeIfAssignedBySource(targetMatch, originalMatchMap.get(targetMatch.id)!.winner_id, matchMap, matchUpdates, now);
   }
 
   const outcomeQueue = [targetMatch];
@@ -175,7 +230,10 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
       parentMatch.winner_id = null;
       parentMatch.board_id = null;
       parentMatch.status = 'pending';
-      if (oldParentWinnerId) outcomeQueue.push(parentMatch);
+      if (oldParentWinnerId) {
+        clearNextMatchRefereeIfAssignedBySource(parentMatch, originalParent.winner_id, matchMap, matchUpdates, now);
+        outcomeQueue.push(parentMatch);
+      }
     }
   }
 

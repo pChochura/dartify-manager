@@ -30,13 +30,47 @@ describe('planMatchResolution', () => {
     expect(plan(phased)).toMatchObject({ ok: false, error: { code: 'invalid_state' } });
   });
 
-  it('settles the match, frees its board and advances the winner', () => {
+  it('settles the match, frees its board, advances the winner and assigns loser as next match referee', () => {
     const result = plan();
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(Array.from(result.value.boardsToFree)).toEqual(['b1']);
     expect(result.value.matchUpdates.get('a')).toMatchObject({ status: 'completed', winner_id: 'p1', board_id: null, ended_at: NOW });
-    expect(result.value.matchUpdates.get('f')).toMatchObject({ player1_id: 'p1', player2_id: 'p3', current_turn_player_id: 'p1', status: 'pending' });
+    expect(result.value.matchUpdates.get('f')).toMatchObject({
+      player1_id: 'p1',
+      player2_id: 'p3',
+      current_turn_player_id: 'p1',
+      status: 'pending',
+      referee_id: 'p2',
+    });
+  });
+
+  it('clears downstream referee when match is reopened', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], status: 'completed', winner_id: 'p1', board_id: null };
+    matches[2] = { ...matches[2], player1_id: 'p1', referee_id: 'p2', status: 'pending' };
+
+    const result = plan(matches, 'a', { type: 'reopen' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.matchUpdates.get('f')).toMatchObject({
+      player1_id: null,
+      referee_id: null,
+      status: 'pending',
+    });
+  });
+
+  it('leaves referee untouched if downstream match already has a referee assigned', () => {
+    const matches = bracket();
+    // f already has a referee (e.g. from an earlier finished feeder match)
+    matches[2] = { ...matches[2], referee_id: 'existing_ref' };
+
+    const result = plan(matches, 'a', { type: 'settle', winnerId: 'p1' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.matchUpdates.get('f')?.referee_id).toBeUndefined();
   });
 
   it('clears downstream results when a settled match is edited', () => {

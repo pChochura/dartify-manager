@@ -4,7 +4,7 @@ import { calculateBracketDimensions } from '@/domain/tournament/bracket-utils';
 import { planAutomaticByeAdvancement } from '@/domain/tournament/bye-advancement';
 import { planBoardAllocations, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { planMatchResolution, type MatchResolution } from '@/domain/tournament/match-resolution';
-import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
+import { buildTournamentPhaseMatches, getGroupStandings } from '@/domain/tournament/phase-engine';
 import {
   evaluatePhaseProgress,
   evaluatePhaseRollbackEligibility,
@@ -19,7 +19,7 @@ import {
   serializeTournamentPhases,
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
-import { rankGroupPlayers } from '@/domain/tournament/phase-engine';
+import { partitionGroupStandings } from '@/domain/tournament/referee-scheduler';
 import { isEligibleForConsolation } from '@/domain/tournament/divisions';
 import type { PlayerRow, TournamentRow, MatchRow } from '@/types/rows';
 
@@ -216,6 +216,7 @@ async function applyMatchResolutionAndCascade(
   const now = new Date().toISOString();
   const plan = planMatchResolution({
     tournamentGameMode: tournament.game_mode,
+    hasReferees: tournament.has_group_referees ?? true,
     matches: allMatches,
     matchId,
     resolution,
@@ -461,6 +462,7 @@ async function advanceTournamentPhaseIfComplete(
   const priorPhase = phases[currentPhaseIndex];
 
   let qualifiers: PlayerRow[] = [];
+  let groupContext: { playerGroupMap?: Map<string, number>; eliminatedByGroup?: Map<number, PlayerRow[]> } | undefined;
   if (priorPhase.format === 'groups' || priorPhase.format === 'round_robin') {
     const { data: players, error: playersError } = await supabase
       .from('players')
@@ -468,13 +470,17 @@ async function advanceTournamentPhaseIfComplete(
       .eq('tournament_id', tournamentId);
     if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
     const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
-    qualifiers = rankGroupPlayers(
-      currentPhaseMatches,
-      players,
-      groupCount,
+    const standings = getGroupStandings(currentPhaseMatches, players, groupCount);
+    const partition = partitionGroupStandings(
+      standings,
       priorPhase.qualifiersPerGroup,
       Boolean(priorPhase.extraQualifierForLargerGroups)
     );
+    qualifiers = partition.qualifiers;
+    groupContext = {
+      playerGroupMap: partition.playerGroupMap,
+      eliminatedByGroup: partition.eliminatedByGroup,
+    };
   } else {
     const winnerId = getEliminationPhaseWinnerId(currentPhaseMatches);
     if (winnerId) {
@@ -493,7 +499,14 @@ async function advanceTournamentPhaseIfComplete(
 
   let nextMatches: MatchInsert[];
   try {
-    nextMatches = buildTournamentPhaseMatches(tournament, nextPhase, currentPhaseIndex + 1, qualifiers);
+    nextMatches = buildTournamentPhaseMatches(
+      tournament,
+      nextPhase,
+      currentPhaseIndex + 1,
+      qualifiers,
+      undefined,
+      groupContext
+    );
   } catch (error) {
     return { error: errorMessage(error, 'Failed to prepare the next tournament phase.') };
   }

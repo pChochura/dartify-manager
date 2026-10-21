@@ -103,6 +103,77 @@ describe('buildTournamentPhaseMatches', () => {
     const finalMatch = matches.find((m) => m.round === 3);
     expect(finalMatch?.legs_to_win).toBe(6);
   });
+
+  it('assigns referees to Round 1 after groups using eliminated group players', () => {
+    // 4 qualifiers in semi-finals (phaseIndex 1)
+    const phase = createTournamentPhase('single_elimination', 4, 1);
+    const qualifiers = [
+      playerRow('q_a1', { seed_number: 1 }),
+      playerRow('q_a2', { seed_number: 2 }),
+      playerRow('q_b1', { seed_number: 3 }),
+      playerRow('q_b2', { seed_number: 4 }),
+    ];
+    const playerGroupMap = new Map([
+      ['q_a1', 1],
+      ['q_a2', 1],
+      ['q_b1', 2],
+      ['q_b2', 2],
+    ]);
+    const eliminatedByGroup = new Map([
+      [1, [playerRow('elim_a1'), playerRow('elim_a2')]],
+      [2, [playerRow('elim_b1')]],
+    ]);
+
+    const matches = buildTournamentPhaseMatches(
+      { ...tournament, has_group_referees: true } as TournamentRow,
+      phase,
+      1,
+      qualifiers,
+      undefined,
+      { playerGroupMap, eliminatedByGroup }
+    );
+
+    const r1 = matches.filter((m) => m.round === 1);
+    expect(r1).toHaveLength(2);
+    // Both round 1 matches should have a referee assigned from the eliminated players
+    const allElimIds = new Set(['elim_a1', 'elim_a2', 'elim_b1']);
+    expect(r1.every((m) => m.referee_id && allElimIds.has(m.referee_id))).toBe(true);
+  });
+
+  it('assigns bye players as referees for direct elimination Round 1 when byes exist', () => {
+    // 6 players in an 8-bracket => 2 byes (seed 1 and seed 2 get byes)
+    const phase = createTournamentPhase('single_elimination', 6, 0);
+    const matches = buildTournamentPhaseMatches(
+      { ...tournament, has_group_referees: true } as TournamentRow,
+      phase,
+      0,
+      players(6)
+    );
+
+    const r1Contested = matches.filter((m) => m.round === 1 && m.status !== 'bye');
+    expect(r1Contested).toHaveLength(2);
+    // Bye winners are p1 and p2; they should be assigned as referees to the 2 contested matches
+    const refs = r1Contested.map((m) => m.referee_id);
+    expect(refs).toContain('p1');
+    expect(refs).toContain('p2');
+  });
+
+  it('assigns later wave players as referees for direct elimination Round 1 when boards are limited', () => {
+    // 8 players, 4 matches, but only 2 boards => 2 waves in Round 1
+    const phase = createTournamentPhase('single_elimination', 8, 0);
+    const matches = buildTournamentPhaseMatches(
+      { ...tournament, has_group_referees: true, boards_count: 2 } as TournamentRow,
+      phase,
+      0,
+      players(8)
+    );
+
+    const r1 = matches.filter((m) => m.round === 1);
+    expect(r1).toHaveLength(4);
+    // Wave 1 matches (first 2) have referees assigned from wave 2 players
+    expect(r1[0].referee_id).toBeDefined();
+    expect(r1[1].referee_id).toBeDefined();
+  });
 });
 
 describe('rankGroupPlayers with extraQualifierForLargerGroups', () => {

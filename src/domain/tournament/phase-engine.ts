@@ -5,7 +5,12 @@ import {
   getStartingScore,
 } from '@/domain/tournament/bracket-utils';
 import type { TournamentPhase } from '@/domain/tournament/phases';
-import { assignGroupReferees } from '@/domain/tournament/referee-scheduler';
+import {
+  assignGroupReferees,
+  assignKnockoutRound1RefereesFromGroups,
+  assignKnockoutRound1RefereesDirect,
+  partitionGroupStandings,
+} from '@/domain/tournament/referee-scheduler';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
@@ -153,11 +158,17 @@ function buildGroupPhase(
   return createRoundRobinMatches(tournament, phase, phaseIndex, groups);
 }
 
+export interface KnockoutGroupContext {
+  playerGroupMap?: Map<string, number>;
+  eliminatedByGroup?: Map<number, PlayerRow[]>;
+}
+
 function buildSingleElimination(
   tournament: TournamentRow,
   phase: TournamentPhase,
   phaseIndex: number,
-  players: PlayerRow[]
+  players: PlayerRow[],
+  groupContext?: KnockoutGroupContext
 ): MatchInsert[] {
   if (players.length < 2) throw new Error('At least two players must qualify for an elimination phase.');
   const dimensions = calculateBracketDimensions(players.length);
@@ -207,6 +218,21 @@ function buildSingleElimination(
     }
   });
 
+  const hasReferees = phase.hasGroupReferees ?? tournament.has_group_referees ?? true;
+  if (groupContext?.playerGroupMap && groupContext?.eliminatedByGroup) {
+    byRound[1] = assignKnockoutRound1RefereesFromGroups(
+      byRound[1],
+      groupContext.playerGroupMap,
+      groupContext.eliminatedByGroup,
+      { hasReferees }
+    );
+  } else if (phaseIndex === 0) {
+    byRound[1] = assignKnockoutRound1RefereesDirect(byRound[1], {
+      hasReferees,
+      boardsCount: tournament.boards_count,
+    });
+  }
+
   for (let round = 2; round <= totalRounds; round++) {
     for (const match of byRound[round]) {
       if (match.player1_id && match.player2_id) {
@@ -222,7 +248,8 @@ function buildDoubleElimination(
   tournament: TournamentRow,
   phase: TournamentPhase,
   phaseIndex: number,
-  players: PlayerRow[]
+  players: PlayerRow[],
+  groupContext?: KnockoutGroupContext
 ): MatchInsert[] {
   const ordered = players;
   if (ordered.length < 2) throw new Error('At least two players must qualify for double elimination.');
@@ -289,6 +316,21 @@ function buildDoubleElimination(
     }
   });
 
+  const hasReferees = phase.hasGroupReferees ?? tournament.has_group_referees ?? true;
+  if (groupContext?.playerGroupMap && groupContext?.eliminatedByGroup) {
+    winners[1] = assignKnockoutRound1RefereesFromGroups(
+      winners[1],
+      groupContext.playerGroupMap,
+      groupContext.eliminatedByGroup,
+      { hasReferees }
+    );
+  } else if (phaseIndex === 0) {
+    winners[1] = assignKnockoutRound1RefereesDirect(winners[1], {
+      hasReferees,
+      boardsCount: tournament.boards_count,
+    });
+  }
+
   if (size === 2) {
     link(winners[1][0], losers[0][0], 1, true);
   } else {
@@ -348,15 +390,16 @@ export function buildTournamentPhaseMatches(
   phase: TournamentPhase,
   phaseIndex: number,
   players: PlayerRow[],
-  customGroups?: PlayerRow[][]
+  customGroups?: PlayerRow[][],
+  groupContext?: KnockoutGroupContext
 ): MatchInsert[] {
   if (phase.format === 'groups' || phase.format === 'round_robin') {
     return buildGroupPhase(tournament, phase, phaseIndex, players, customGroups);
   }
   if (phase.format === 'double_elimination') {
-    return buildDoubleElimination(tournament, phase, phaseIndex, players);
+    return buildDoubleElimination(tournament, phase, phaseIndex, players, groupContext);
   }
-  return buildSingleElimination(tournament, phase, phaseIndex, players);
+  return buildSingleElimination(tournament, phase, phaseIndex, players, groupContext);
 }
 
 export interface GroupStanding {
@@ -424,14 +467,6 @@ export function rankGroupPlayers(
   extraQualifierForLargerGroups = false
 ): PlayerRow[] {
   const standings = getGroupStandings(matches, players, groupCount);
-  if (!extraQualifierForLargerGroups || standings.length <= 1) {
-    return standings.flatMap((group) => group.slice(0, qualifiersPerGroup).map((standing) => standing.player));
-  }
-
-  const minGroupSize = Math.min(...standings.map((g) => g.length));
-  return standings.flatMap((group) => {
-    const isLargerGroup = group.length > minGroupSize;
-    const limit = isLargerGroup ? qualifiersPerGroup + 1 : qualifiersPerGroup;
-    return group.slice(0, limit).map((standing) => standing.player);
-  });
+  const partition = partitionGroupStandings(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
+  return partition.qualifiers;
 }
