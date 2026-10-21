@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Smartphone } from '@/components/icons';
+import { Loader2, RotateCcw, Smartphone, X } from '@/components/icons';
+import { unbindStationVenueAction } from '@/app/scorer/actions';
+import { forgetStationVenue } from '@/lib/browser/station-storage';
 
 interface VenueStationWaitingScreenProps {
   boardNumber: number;
@@ -17,9 +19,11 @@ interface VenueStationWaitingScreenProps {
 export function VenueStationWaitingScreen({
   boardNumber,
   venueName,
+  organizerId,
 }: VenueStationWaitingScreenProps) {
   const router = useRouter();
   const t = useTranslations('ScorerHub');
+  const [isPending, startTransition] = useTransition();
 
   // Periodically check for new tournament / match assignment on this board
   useEffect(() => {
@@ -28,6 +32,15 @@ export function VenueStationWaitingScreen({
     }, 10000);
     return () => clearInterval(interval);
   }, [router]);
+
+  const handleDisconnectVenue = () => {
+    startTransition(async () => {
+      forgetStationVenue();
+      await unbindStationVenueAction();
+      router.push(`/scorer?board=${boardNumber}`);
+      router.refresh();
+    });
+  };
 
   return (
     <AppFrame>
@@ -61,12 +74,14 @@ export function VenueStationWaitingScreen({
             </h1>
 
             <p className="text-sm text-muted-foreground leading-relaxed">
-              {t('stationWaitingDesc', { number: boardNumber })}
+              {venueName
+                ? t('stationOnlineDesc', { venue: venueName })
+                : t('stationWaitingDesc', { number: boardNumber })}
             </p>
           </div>
 
           {/* Quick Actions */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             <Button
               variant="outline"
               size="sm"
@@ -88,6 +103,20 @@ export function VenueStationWaitingScreen({
                 <span>{t('changeBoard')}</span>
               </Link>
             </Button>
+
+            {organizerId && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={isPending}
+                onClick={handleDisconnectVenue}
+                className="h-9 px-3.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-1.5"
+              >
+                {isPending ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3.5" />}
+                <span>{t('disconnectVenue')}</span>
+              </Button>
+            )}
           </div>
         </div>
       </main>

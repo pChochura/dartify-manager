@@ -1,0 +1,247 @@
+'use client';
+
+import React, { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { DartifyLogo } from '@/components/DartifyLogo';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  AlertCircle,
+  ArrowRight,
+  Building2,
+  Check,
+  Loader2,
+  Search,
+  Target,
+} from '@/components/icons';
+import { bindStationVenueAction, lookupTournamentBySlugAction } from '@/app/scorer/actions';
+import { rememberStationVenue } from '@/lib/browser/station-storage';
+import type { ActiveVenueOption } from '@/domain/board/station';
+
+interface StationConnectScreenProps {
+  boardNumber: number;
+  activeVenues: ActiveVenueOption[];
+  userVenue?: { id: string; name: string } | null;
+}
+
+export function StationConnectScreen({
+  boardNumber,
+  activeVenues,
+  userVenue,
+}: StationConnectScreenProps) {
+  const t = useTranslations('ScorerHub');
+  const router = useRouter();
+
+  const [selectedVenueId, setSelectedVenueId] = useState<string>(
+    userVenue ? userVenue.id : activeVenues[0]?.id || ''
+  );
+  const [slugInput, setSlugInput] = useState('');
+  const [rememberDevice, setRememberDevice] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const handleConnectVenue = (venueIdToConnect: string) => {
+    if (!venueIdToConnect) return;
+    setError(null);
+
+    startTransition(async () => {
+      try {
+        if (rememberDevice) {
+          rememberStationVenue(venueIdToConnect);
+          await bindStationVenueAction(venueIdToConnect);
+        }
+        router.push(`/scorer?board=${boardNumber}&venue=${encodeURIComponent(venueIdToConnect)}`);
+        router.refresh();
+      } catch {
+        setError(t('invalidTournamentOrSlug'));
+      }
+    });
+  };
+
+  const handleConnectSlug = (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = slugInput.trim().replace(/^\//, '');
+    if (!clean || isPending) return;
+
+    setError(null);
+    startTransition(async () => {
+      try {
+        const lookup = await lookupTournamentBySlugAction(clean);
+        if (!lookup.found) {
+          setError(t('invalidTournamentOrSlug'));
+          return;
+        }
+
+        if (rememberDevice && lookup.organizerId) {
+          rememberStationVenue(lookup.organizerId);
+          await bindStationVenueAction(lookup.organizerId);
+        }
+
+        const targetParam = lookup.publicSlug ? `slug=${encodeURIComponent(lookup.publicSlug)}` : `tournament=${encodeURIComponent(lookup.tournamentId!)}`;
+        router.push(`/scorer?board=${boardNumber}&${targetParam}`);
+        router.refresh();
+      } catch {
+        setError(t('invalidTournamentOrSlug'));
+      }
+    });
+  };
+
+  return (
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10 pt-safe pb-safe pl-safe pr-safe">
+      {/* Top Header */}
+      <header className="w-full max-w-[480px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
+        <div className="flex items-center gap-2.5">
+          <DartifyLogo size={28} />
+          <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
+            Dartify
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
+      </header>
+
+      {/* Center Setup Card */}
+      <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col items-center gap-6 my-auto shadow-sm">
+        {/* Board Number Badge */}
+        <div className="flex flex-col items-center gap-2 text-center">
+          <Badge
+            variant="outline"
+            className="font-mono text-xs font-bold px-3 py-1 bg-primary/10 border-primary/30 text-primary gap-1.5"
+          >
+            <Target className="size-3.5" />
+            <span>{t('stationBoardTitle', { number: boardNumber })}</span>
+          </Badge>
+
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mt-1">
+            {t('connectStationTitle', { number: boardNumber })}
+          </h1>
+
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-sm">
+            {t('connectStationDesc', { number: boardNumber })}
+          </p>
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="w-full p-3 rounded-xl bg-destructive/10 border border-destructive/30 flex items-center gap-2.5 text-xs text-destructive">
+            <AlertCircle className="size-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* 1. Quick Connect: Logged-in Organizer's Venue */}
+        {userVenue && (
+          <div className="w-full p-4 rounded-xl border border-primary/40 bg-primary/5 flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Building2 className="size-4 text-primary shrink-0" />
+              <span className="text-xs font-bold text-foreground">
+                {userVenue.name}
+              </span>
+            </div>
+
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleConnectVenue(userVenue.id)}
+              className="h-9 w-full rounded-xl font-bold text-xs bg-primary text-primary-foreground gap-1.5 shadow-xs"
+            >
+              {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+              <span>{t('connectYourVenue', { venue: userVenue.name })}</span>
+            </Button>
+          </div>
+        )}
+
+        {/* 2. Connect by Active Venue Dropdown */}
+        {activeVenues.length > 0 && (
+          <div className="w-full flex flex-col gap-2 pt-2 border-t border-border/40">
+            <Label htmlFor="venue-select" className="text-xs font-semibold text-foreground">
+              {t('selectVenueLabel')}
+            </Label>
+
+            <div className="flex items-center gap-2">
+              <select
+                id="venue-select"
+                value={selectedVenueId}
+                onChange={(e) => setSelectedVenueId(e.target.value)}
+                disabled={isPending}
+                className="flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-primary truncate"
+              >
+                {activeVenues.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name} {v.activeTournamentName ? `• ${v.activeTournamentName}` : ''}
+                  </option>
+                ))}
+              </select>
+
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!selectedVenueId || isPending}
+                onClick={() => handleConnectVenue(selectedVenueId)}
+                className="h-9 px-3.5 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 shrink-0 gap-1.5"
+              >
+                {isPending ? <Loader2 className="size-3 animate-spin" /> : <Building2 className="size-3.5" />}
+                <span>{t('connectVenueBtn')}</span>
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* 3. Connect by Tournament Slug or Code */}
+        <form onSubmit={handleConnectSlug} className="w-full flex flex-col gap-2 pt-2 border-t border-border/40">
+          <Label htmlFor="station-slug-input" className="text-xs font-semibold text-foreground">
+            {t('tournamentSlugLabel')}
+          </Label>
+
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Input
+                id="station-slug-input"
+                type="text"
+                value={slugInput}
+                onChange={(e) => setSlugInput(e.target.value)}
+                placeholder={t('tournamentSlugPlaceholder')}
+                disabled={isPending}
+                className="pl-8 h-9 rounded-xl font-mono text-xs border-border/60 bg-background/50"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              disabled={!slugInput.trim() || isPending}
+              className="h-9 px-3.5 rounded-xl text-xs font-semibold shrink-0 gap-1.5 bg-primary text-primary-foreground"
+            >
+              {isPending ? <Loader2 className="size-3 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
+              <span>{t('connectSlugBtn')}</span>
+            </Button>
+          </div>
+        </form>
+
+        {/* Remember station checkbox (rounded circular style per guardrails) */}
+        <label className="flex items-center gap-2.5 self-start cursor-pointer text-xs text-muted-foreground hover:text-foreground select-none pt-1">
+          <input
+            type="checkbox"
+            checked={rememberDevice}
+            onChange={(e) => setRememberDevice(e.target.checked)}
+            className="size-4 rounded-full border border-border/60 text-primary accent-primary cursor-pointer"
+          />
+          <span>{t('rememberStation')}</span>
+        </label>
+      </div>
+
+      {/* Footer Info */}
+      <footer className="w-full max-w-[480px] mx-auto text-center py-2 text-[11px] text-muted-foreground font-mono">
+        Dartify Venue Station Engine
+      </footer>
+    </div>
+  );
+}

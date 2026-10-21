@@ -41,3 +41,67 @@ export function resolveStationState(ctx: StationStateContext): StationOperationa
   }
   return 'idle_station';
 }
+
+export type StationBindingSource =
+  | 'query_tournament'
+  | 'query_slug'
+  | 'query_venue'
+  | 'cookie'
+  | 'user'
+  | 'none';
+
+export interface ResolvedStationBinding {
+  venueId: string | null;
+  tournamentId: string | null;
+  slug: string | null;
+  source: StationBindingSource;
+}
+
+export interface ActiveVenueOption {
+  id: string;
+  name: string;
+  address: string | null;
+  activeTournamentName: string | null;
+  activeTournamentSlug: string | null;
+}
+
+/**
+ * Resolves the tournament or venue binding for a board station in strict precedence order.
+ * Ensures zero-guessing: if no explicit parameter or saved device binding is available,
+ * returns source 'none'.
+ */
+export function resolveStationBinding(params: {
+  queryTournament?: string | null;
+  querySlug?: string | null;
+  queryVenue?: string | null;
+  cookieVenue?: string | null;
+  userVenueId?: string | null;
+}): ResolvedStationBinding {
+  const queryTourn = params.queryTournament?.trim();
+  if (queryTourn) {
+    return { venueId: null, tournamentId: queryTourn, slug: null, source: 'query_tournament' };
+  }
+
+  const querySlug = params.querySlug?.trim().replace(/^\//, '');
+  if (querySlug) {
+    return { venueId: null, tournamentId: null, slug: querySlug, source: 'query_slug' };
+  }
+
+  const queryVenue = params.queryVenue?.trim();
+  if (queryVenue) {
+    return { venueId: queryVenue, tournamentId: null, slug: null, source: 'query_venue' };
+  }
+
+  const cookieVenue = params.cookieVenue?.trim();
+  if (cookieVenue) {
+    return { venueId: cookieVenue, tournamentId: null, slug: null, source: 'cookie' };
+  }
+
+  const userVenue = params.userVenueId?.trim();
+  if (userVenue) {
+    return { venueId: userVenue, tournamentId: null, slug: null, source: 'user' };
+  }
+
+  return { venueId: null, tournamentId: null, slug: null, source: 'none' };
+}
+

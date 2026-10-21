@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveStationState, validateBoardNumber } from './station';
+import { resolveStationBinding, resolveStationState, validateBoardNumber } from './station';
 
 describe('validateBoardNumber', () => {
   it('accepts valid integers within range', () => {
@@ -73,5 +73,86 @@ describe('resolveStationState', () => {
         isAuthorized: true,
       })
     ).toBe('idle_station');
+  });
+});
+
+describe('resolveStationBinding', () => {
+  it('prioritizes query tournament over all other params', () => {
+    const res = resolveStationBinding({
+      queryTournament: 'tourn-123',
+      querySlug: 'slug-456',
+      queryVenue: 'venue-789',
+      cookieVenue: 'cookie-venue',
+      userVenueId: 'user-venue',
+    });
+    expect(res).toEqual({
+      venueId: null,
+      tournamentId: 'tourn-123',
+      slug: null,
+      source: 'query_tournament',
+    });
+  });
+
+  it('prioritizes query slug over venue and cookie params', () => {
+    const res = resolveStationBinding({
+      querySlug: '/friday-cup-2026',
+      queryVenue: 'venue-789',
+      cookieVenue: 'cookie-venue',
+    });
+    expect(res).toEqual({
+      venueId: null,
+      tournamentId: null,
+      slug: 'friday-cup-2026',
+      source: 'query_slug',
+    });
+  });
+
+  it('prioritizes query venue over cookie and user venue', () => {
+    const res = resolveStationBinding({
+      queryVenue: 'venue-789',
+      cookieVenue: 'cookie-venue',
+      userVenueId: 'user-venue',
+    });
+    expect(res).toEqual({
+      venueId: 'venue-789',
+      tournamentId: null,
+      slug: null,
+      source: 'query_venue',
+    });
+  });
+
+  it('falls back to cookie venue when query params are absent', () => {
+    const res = resolveStationBinding({
+      cookieVenue: 'cookie-venue-abc',
+      userVenueId: 'user-venue',
+    });
+    expect(res).toEqual({
+      venueId: 'cookie-venue-abc',
+      tournamentId: null,
+      slug: null,
+      source: 'cookie',
+    });
+  });
+
+  it('falls back to user venue when no cookie or query param exists', () => {
+    const res = resolveStationBinding({
+      userVenueId: 'user-venue-xyz',
+    });
+    expect(res).toEqual({
+      venueId: 'user-venue-xyz',
+      tournamentId: null,
+      slug: null,
+      source: 'user',
+    });
+  });
+
+  it('returns source none when no context is provided (zero-guessing policy)', () => {
+    const res = resolveStationBinding({});
+    expect(res).toEqual({
+      venueId: null,
+      tournamentId: null,
+      slug: null,
+      source: 'none',
+    });
   });
 });

@@ -382,6 +382,7 @@ export default async function DashboardPage() {
               initialWebsite={profile?.website}
               initialBoardsCount={defaultBoardsCount}
               email={user.email}
+              organizerId={user.id}
             />
           </TabsContent>
         </Tabs>

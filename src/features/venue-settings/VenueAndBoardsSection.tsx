@@ -32,6 +32,7 @@ interface VenueAndBoardsSectionProps {
   initialWebsite?: string | null;
   initialBoardsCount?: number;
   email?: string | null;
+  organizerId?: string | null;
 }
 
 const BOARD_PRESETS = [2, 4, 6, 8, 12, 16];
@@ -45,6 +46,7 @@ export function VenueAndBoardsSection({
   initialWebsite = '',
   initialBoardsCount = 4,
   email = '',
+  organizerId = '',
 }: VenueAndBoardsSectionProps) {
   const t = useTranslations('Dashboard');
 
@@ -305,7 +307,7 @@ export function VenueAndBoardsSection({
                 <div className="flex items-center justify-between text-[10px] text-muted-foreground mt-auto">
                   <span>{t('boardStationReady')}</span>
                   <Link
-                    href={`/scorer?board=${boardNum}`}
+                    href={organizerId ? `/scorer?board=${boardNum}&venue=${encodeURIComponent(organizerId)}` : `/scorer?board=${boardNum}`}
                     target="_blank"
                     className="hover:text-primary transition-colors flex items-center gap-0.5"
                     title={t('boardStationOpen')}

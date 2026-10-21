@@ -1,4 +1,5 @@
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { ActiveVenueOption } from '@/domain/board/station';
 import type { Db } from '../match-mappers';
 import { loadBoardStationView, type BoardStationViewResult } from './match-views';
 
@@ -31,25 +32,37 @@ export async function loadStationByBoardNumber(
     const { data } = await db.from('tournaments').select('*').eq('public_slug', options.slug).maybeSingle();
     tournament = data ?? null;
   } else if (options?.venueId) {
-    const { data } = await db
+    const { data: venueTournaments } = await db
       .from('tournaments')
       .select('*')
       .eq('organizer_id', options.venueId)
       .in('status', ['in_progress', 'open'])
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    tournament = data ?? null;
+      .order('created_at', { ascending: false });
+
+    if (venueTournaments && venueTournaments.length > 0) {
+      if (venueTournaments.length === 1) {
+        tournament = venueTournaments[0];
+      } else {
+        // Find the specific tournament or division that configures this board number
+        const tournIds = venueTournaments.map((t) => t.id);
+        const { data: matchedBoard } = await db
+          .from('boards')
+          .select('tournament_id')
+          .in('tournament_id', tournIds)
+          .eq('board_number', boardNumber)
+          .maybeSingle();
+
+        if (matchedBoard) {
+          tournament = venueTournaments.find((t) => t.id === matchedBoard.tournament_id) ?? venueTournaments[0];
+        } else {
+          tournament = venueTournaments[0];
+        }
+      }
+    }
   } else {
-    // Look up most recent in-progress tournament as active fallback
-    const { data } = await db
-      .from('tournaments')
-      .select('*')
-      .eq('status', 'in_progress')
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    tournament = data ?? null;
+    // Zero-guessing security policy:
+    // Without explicit tournament, slug, or venue context, never guess a global tournament.
+    tournament = null;
   }
 
   const organizerId = tournament?.organizer_id || options?.venueId || null;
@@ -209,3 +222,75 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
     isOrganizer,
   };
 }
+
+export type { ActiveVenueOption };
+
+/**
+ * Loads basic venue profile info (club or full name) for a user ID.
+ */
+export async function loadVenueProfile(
+  db: Db,
+  userId: string
+): Promise<{ id: string; name: string } | null> {
+  const { data: profile } = await db
+    .from('profiles')
+    .select('id, club, full_name')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (!profile) return null;
+  const name = profile.club || profile.full_name;
+  if (!name) return null;
+
+  return {
+    id: profile.id,
+    name,
+  };
+}
+
+/**
+ * Lists venues with active public tournaments for station linking and board selection.
+ * Excludes private tournaments from public venue discovery.
+ */
+export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
+  const { data: tournaments } = await db
+    .from('tournaments')
+    .select('id, name, public_slug, organizer_id, status, is_private')
+    .in('status', ['in_progress', 'open'])
+    .eq('is_private', false)
+    .order('created_at', { ascending: false });
+
+  if (!tournaments || tournaments.length === 0) {
+    return [];
+  }
+
+  const organizerIds = Array.from(new Set(tournaments.map((t) => t.organizer_id).filter(Boolean)));
+  if (organizerIds.length === 0) return [];
+
+  const { data: profiles } = await db
+    .from('profiles')
+    .select('id, club, full_name, address')
+    .in('id', organizerIds);
+
+  const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const venueMap = new Map<string, ActiveVenueOption>();
+
+  for (const t of tournaments) {
+    if (!venueMap.has(t.organizer_id)) {
+      const p = profileMap.get(t.organizer_id);
+      const name = p?.club || p?.full_name;
+      if (name) {
+        venueMap.set(t.organizer_id, {
+          id: t.organizer_id,
+          name,
+          address: p?.address || null,
+          activeTournamentName: t.name,
+          activeTournamentSlug: t.public_slug,
+        });
+      }
+    }
+  }
+
+  return Array.from(venueMap.values());
+}
+

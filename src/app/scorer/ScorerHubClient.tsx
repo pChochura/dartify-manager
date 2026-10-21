@@ -1,18 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import {
   ArrowRight,
+  Building2,
+  Loader2,
   Search,
   Smartphone,
   Target,
+  X,
 } from '@/components/icons';
-import { validateBoardNumber } from '@/domain/board/station';
+import { validateBoardNumber, type ActiveVenueOption } from '@/domain/board/station';
+import { unbindStationVenueAction } from './actions';
+import { forgetStationVenue } from '@/lib/browser/station-storage';
 import type {
   RefereeAssignedMatch,
   OrganizerActiveTournamentInfo,
@@ -22,23 +28,40 @@ interface ScorerHubClientProps {
   refereeMatches: RefereeAssignedMatch[];
   organizerTournament: OrganizerActiveTournamentInfo | null;
   isOrganizer: boolean;
+  savedVenue?: { id: string; name: string } | null;
+  activeVenues?: ActiveVenueOption[];
 }
 
 export function ScorerHubClient({
   refereeMatches,
   organizerTournament,
+  savedVenue,
 }: ScorerHubClientProps) {
   const router = useRouter();
   const t = useTranslations('ScorerHub');
 
+  const [currentVenue, setCurrentVenue] = useState<{ id: string; name: string } | null>(
+    savedVenue ?? null
+  );
   const [customBoard, setCustomBoard] = useState('');
   const [slugQuery, setSlugQuery] = useState('');
+  const [isDisconnecting, startTransition] = useTransition();
+
+  const handleClearVenue = () => {
+    startTransition(async () => {
+      forgetStationVenue();
+      await unbindStationVenueAction();
+      setCurrentVenue(null);
+      router.refresh();
+    });
+  };
 
   const handleLaunchCustomBoard = (e: React.FormEvent) => {
     e.preventDefault();
     const validated = validateBoardNumber(customBoard);
     if (validated) {
-      router.push(`/scorer?board=${validated}`);
+      const venueParam = currentVenue ? `&venue=${encodeURIComponent(currentVenue.id)}` : '';
+      router.push(`/scorer?board=${validated}${venueParam}`);
     }
   };
 
@@ -197,34 +220,65 @@ export function ScorerHubClient({
 
       {/* 3. Mode A: Launch as Venue Board Station */}
       <section className="flex flex-col gap-3.5 rounded-2xl border border-border/60 bg-card/30 p-5 sm:p-6">
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-2">
-            <Smartphone className="size-4 text-primary" />
-            <h3 className="text-base font-bold text-foreground">
-              {t('launchStationTitle')}
-            </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <Smartphone className="size-4 text-primary" />
+              <h3 className="text-base font-bold text-foreground">
+                {t('launchStationTitle')}
+              </h3>
+            </div>
+            <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
+              {t('launchStationDesc')}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground max-w-2xl leading-relaxed">
-            {t('launchStationDesc')}
-          </p>
+
+          {currentVenue && (
+            <div className="flex items-center gap-2 shrink-0">
+              <Badge
+                variant="outline"
+                className="text-[11px] font-semibold bg-primary/10 border-primary/30 text-primary gap-1.5 py-1 px-2.5"
+              >
+                <Building2 className="size-3" />
+                <span className="truncate max-w-[160px]">{currentVenue.name}</span>
+              </Badge>
+
+              <button
+                type="button"
+                disabled={isDisconnecting}
+                onClick={handleClearVenue}
+                className="text-xs text-muted-foreground hover:text-destructive underline cursor-pointer inline-flex items-center gap-1"
+                title={t('disconnectVenue')}
+              >
+                {isDisconnecting ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3" />}
+                <span>{t('changeVenue')}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Board Number Buttons & Custom Input */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
           <div className="grid grid-cols-4 sm:flex sm:items-center gap-2">
-            {presetBoards.map((num) => (
-              <Button
-                key={num}
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 px-3 rounded-xl border-border/60 hover:border-primary/50 hover:bg-primary/5 text-xs font-mono font-bold transition-all flex items-center justify-center text-center"
-              >
-                <Link href={`/scorer?board=${num}`}>
-                  {t('launchBoardBtn', { number: num })}
-                </Link>
-              </Button>
-            ))}
+            {presetBoards.map((num) => {
+              const href = currentVenue
+                ? `/scorer?board=${num}&venue=${encodeURIComponent(currentVenue.id)}`
+                : `/scorer?board=${num}`;
+
+              return (
+                <Button
+                  key={num}
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-9 px-3 rounded-xl border-border/60 hover:border-primary/50 hover:bg-primary/5 text-xs font-mono font-bold transition-all flex items-center justify-center text-center"
+                >
+                  <Link href={href}>
+                    {t('launchBoardBtn', { number: num })}
+                  </Link>
+                </Button>
+              );
+            })}
           </div>
 
           {/* Custom Board Form */}
