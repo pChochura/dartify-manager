@@ -34,7 +34,7 @@ import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
 import type { RosterPlayer } from '@/features/roster-manager/model';
-import { StartTournamentDraftCanvas } from './StartTournamentDraftCanvas';
+import { useTournamentDraftSafe } from './TournamentDraftContext';
 import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
 import { parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
@@ -47,6 +47,7 @@ interface TournamentStatusControlsProps {
   tournamentId: string;
   tournamentName: string;
   status: string;
+  startsAt?: string | null;
   playerCount: number;
   players?: RosterPlayer[];
   bracketType?: string;
@@ -62,6 +63,7 @@ export function TournamentStatusControls({
   tournamentId,
   tournamentName,
   status,
+  startsAt,
   playerCount,
   players,
   bracketType,
@@ -84,9 +86,11 @@ export function TournamentStatusControls({
   const handleReset = lifecycle.reset;
   const handleDelete = lifecycle.remove;
 
+  const draftContext = useTournamentDraftSafe();
+
   const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(players || []);
   const localPlayersRef = useRef(localPlayers);
-  const [isConfirmingAll, setIsConfirmingAll] = useState(false);
+  const [localIsConfirmingAll, setLocalIsConfirmingAll] = useState(false);
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
@@ -100,7 +104,7 @@ export function TournamentStatusControls({
   }, [localPlayers]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || draftContext) return;
     return subscribeToPlayers<RosterPlayer>(
       tournamentId,
       (id) => localPlayersRef.current.some((p) => p.id === id),
@@ -108,20 +112,67 @@ export function TournamentStatusControls({
         setLocalPlayers((prev) => applyChange(prev, event, () => 0));
       }
     );
-  }, [tournamentId, isOpen]);
+  }, [tournamentId, isOpen, draftContext]);
 
   const confirmedPlayers = useMemo(
-    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed'),
-    [localPlayers]
+    () => (draftContext ? draftContext.confirmedPlayers : localPlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed')),
+    [draftContext, localPlayers]
   );
   const unconfirmedPlayers = useMemo(
-    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'registered'),
-    [localPlayers]
+    () => (draftContext ? draftContext.unconfirmedPlayers : localPlayers.filter((p) => resolveCheckInStatus(p) === 'registered')),
+    [draftContext, localPlayers]
   );
 
-  const confirmedCount = players ? confirmedPlayers.length : playerCount;
-  const unconfirmedCount = players ? unconfirmedPlayers.length : 0;
-  const canStart = confirmedCount >= 2;
+  const confirmedCount = draftContext ? draftContext.confirmedCount : (players ? confirmedPlayers.length : playerCount);
+  const unconfirmedCount = draftContext ? draftContext.unconfirmedCount : (players ? unconfirmedPlayers.length : 0);
+  const canStart = draftContext ? draftContext.canStart : confirmedCount >= 2;
+
+  const isConfirmingAll = draftContext ? draftContext.isConfirmingAll : localIsConfirmingAll;
+
+  const handleConfirmAll = async () => {
+    if (draftContext) {
+      await draftContext.handleConfirmAll();
+      return;
+    }
+    setLocalIsConfirmingAll(true);
+    try {
+      await confirmAllPlayersAction(tournamentId);
+      setLocalPlayers((prev) =>
+        prev.map((p) => ({
+          ...p,
+          check_in_status: 'confirmed',
+          checked_in: true,
+        }))
+      );
+    } finally {
+      setLocalIsConfirmingAll(false);
+    }
+  };
+
+  const startTimingWarning = useMemo(() => {
+    if (!startsAt) return null;
+    const scheduled = new Date(startsAt);
+    if (isNaN(scheduled.getTime())) return null;
+    const now = new Date();
+    const diffMinutes = Math.round((scheduled.getTime() - now.getTime()) / 60000);
+    const timeStr = scheduled.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    if (diffMinutes >= 2) {
+      return {
+        type: 'early' as const,
+        title: t('startDialog.earlyStartTitle'),
+        desc: t('startDialog.earlyStartDesc', { time: timeStr, diff: diffMinutes }),
+      };
+    }
+    if (diffMinutes <= -10) {
+      return {
+        type: 'late' as const,
+        title: t('startDialog.lateStartTitle'),
+        desc: t('startDialog.lateStartDesc', { time: timeStr, diff: Math.abs(diffMinutes) }),
+      };
+    }
+    return null;
+  }, [startsAt, t]);
 
   const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
 
@@ -166,7 +217,7 @@ export function TournamentStatusControls({
     ? formatEstimatedTimeDisplay(structurePreview.pacing.estimatedMinutes)
     : '—';
 
-  const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
+  const [draftMode] = useState<DraftGenerationMode>('seeded');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>([]);
   const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
 
@@ -187,29 +238,16 @@ export function TournamentStatusControls({
   }, [confirmedPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
   const handleStartWithDraft = async () => {
-    if (isGroupStage && customGroups.length > 0) {
-      const orderedPlayerIds = customGroups.flatMap((g) => g.players.map((p) => p.id));
-      const customGroupIds = customGroups.map((g) => g.players.map((p) => p.id));
+    const effectiveOrdered = draftContext ? draftContext.orderedPlayers : orderedPlayers;
+    const effectiveGroups = draftContext ? draftContext.customGroups : customGroups;
+
+    if (isGroupStage && effectiveGroups.length > 0) {
+      const orderedPlayerIds = effectiveGroups.flatMap((g) => g.players.map((p) => p.id));
+      const customGroupIds = effectiveGroups.map((g) => g.players.map((p) => p.id));
       await handleStart({ orderedPlayerIds, customGroups: customGroupIds });
     } else {
-      const orderedPlayerIds = orderedPlayers.map((p) => p.id);
+      const orderedPlayerIds = effectiveOrdered.map((p) => p.id);
       await handleStart({ orderedPlayerIds });
-    }
-  };
-
-  const handleConfirmAll = async () => {
-    setIsConfirmingAll(true);
-    try {
-      await confirmAllPlayersAction(tournamentId);
-      setLocalPlayers((prev) =>
-        prev.map((p) => ({
-          ...p,
-          check_in_status: 'confirmed',
-          checked_in: true,
-        }))
-      );
-    } finally {
-      setIsConfirmingAll(false);
     }
   };
 
@@ -427,6 +465,19 @@ export function TournamentStatusControls({
               </div>
             </div>
 
+            {/* Start Timing Warning Banner (Early or Late Start) */}
+            {startTimingWarning && (
+              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex items-start gap-2.5">
+                <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-0.5">
+                  <span className="font-semibold text-amber-300">{startTimingWarning.title}</span>
+                  <span className="text-[11px] text-muted-foreground leading-relaxed">
+                    {startTimingWarning.desc}
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* Unconfirmed warning banner and 1-click confirm */}
             {unconfirmedCount > 0 && (
               <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-2.5">
@@ -449,7 +500,7 @@ export function TournamentStatusControls({
                   size="sm"
                   disabled={isStarting || isConfirmingAll}
                   onClick={handleConfirmAll}
-                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer"
+                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer rounded-xl"
                 >
                   {isConfirmingAll ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -470,23 +521,6 @@ export function TournamentStatusControls({
                 <span>
                   {t('startDialog.minConfirmedNotice')}
                 </span>
-              </div>
-            )}
-
-            {/* Draft Canvas when canStart */}
-            {canStart && (
-              <div className="pt-1">
-                <StartTournamentDraftCanvas
-                  confirmedPlayers={confirmedPlayers as PlayerRow[]}
-                  orderedPlayers={orderedPlayers}
-                  onOrderedPlayersChange={setOrderedPlayers}
-                  draftMode={draftMode}
-                  onDraftModeChange={setDraftMode}
-                  bracketType={bracketType}
-                  phases={phases}
-                  groups={customGroups}
-                  onGroupsChange={setCustomGroups}
-                />
               </div>
             )}
 

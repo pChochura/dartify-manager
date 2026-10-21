@@ -8,6 +8,32 @@ import {
   type BracketRoundColumn,
 } from './bracketConnectors';
 
+export interface BracketConnectorSvgProps {
+  lines: BracketConnectorLine[];
+  markerPrefix?: string;
+  className?: string;
+}
+
+function areConnectorLinesEqual(a: BracketConnectorLine[], b: BracketConnectorLine[]): boolean {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    const lineA = a[i];
+    const lineB = b[i];
+    if (
+      lineA.id !== lineB.id ||
+      lineA.path !== lineB.path ||
+      lineA.status !== lineB.status ||
+      lineA.hasArrow !== lineB.hasArrow ||
+      lineA.isActive !== lineB.isActive ||
+      lineA.isChampion !== lineB.isChampion
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function useBracketConnectorLines({
   containerRef,
   columns,
@@ -23,18 +49,40 @@ export function useBracketConnectorLines({
 }) {
   const [lines, setLines] = useState<BracketConnectorLine[]>([]);
 
+  const columnsRef = React.useRef(columns);
+  columnsRef.current = columns;
+
+  const championIdRef = React.useRef(championId);
+  championIdRef.current = championId;
+
+  const hasChampionPodiumRef = React.useRef(hasChampionPodium);
+  hasChampionPodiumRef.current = hasChampionPodium;
+
+  const isVisibleRef = React.useRef(isVisible);
+  isVisibleRef.current = isVisible;
+
   const updateLines = useCallback(() => {
     const container = containerRef.current;
-    if (!container || !isVisible) return;
+    if (!container || !isVisibleRef.current) return;
     const computed = calculateBracketConnectorLines(
       container,
-      columns,
-      championId,
-      hasChampionPodium
+      columnsRef.current,
+      championIdRef.current,
+      hasChampionPodiumRef.current
     );
-    setLines(computed);
-  }, [containerRef, columns, championId, hasChampionPodium, isVisible]);
+    setLines((prev) => (areConnectorLinesEqual(prev, computed) ? prev : computed));
+  }, [containerRef]);
 
+  // Recalculate when columns, champion, or visibility changes
+  useEffect(() => {
+    if (!isVisible) return;
+    const raf = requestAnimationFrame(() => {
+      updateLines();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [columns, championId, hasChampionPodium, isVisible, updateLines]);
+
+  // Recalculate on container and window resize
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !isVisible) return;
@@ -50,31 +98,11 @@ export function useBracketConnectorLines({
     const onResize = () => updateLines();
     window.addEventListener('resize', onResize);
 
-    let mutationObserver: MutationObserver | null = null;
-    if (typeof MutationObserver !== 'undefined') {
-      mutationObserver = new MutationObserver(() => {
-        updateLines();
-      });
-      mutationObserver.observe(container, { attributes: true, attributeFilter: ['style', 'class'] });
-      if (container.parentElement) {
-        mutationObserver.observe(container.parentElement, { attributes: true, attributeFilter: ['style', 'class'] });
-      }
-    }
-
-    const raf1 = requestAnimationFrame(() => {
-      updateLines();
-      requestAnimationFrame(() => {
-        updateLines();
-      });
-    });
-
     return () => {
       if (resizeObserver) resizeObserver.disconnect();
-      if (mutationObserver) mutationObserver.disconnect();
       window.removeEventListener('resize', onResize);
-      cancelAnimationFrame(raf1);
     };
-  }, [updateLines, isVisible, containerRef]);
+  }, [isVisible, containerRef, updateLines]);
 
   return { lines, updateLines };
 }

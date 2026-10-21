@@ -148,11 +148,22 @@ export function TournamentBracket({
         />
       ))}
 
+      {standings.length === 0 && columns.length === 0 && (
+        <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/5 gap-3">
+          <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
+            <Swords className="size-6" />
+          </div>
+          <div className="flex flex-col gap-1 max-w-sm">
+            <span className="text-sm font-semibold text-foreground">{tBracket('subtitle')}</span>
+          </div>
+        </div>
+      )}
+
       {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 px-4 sm:px-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth">
+      <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth touch-pan-x overscroll-x-contain">
         <div
           ref={containerRef}
-          className="relative flex items-stretch gap-8 sm:gap-11 min-w-max"
+          className="relative flex items-stretch gap-6 sm:gap-11 min-w-max select-none"
         >
           {/* SVG Connector Layer */}
           <BracketConnectorSvg lines={lines} markerPrefix="bracket" />

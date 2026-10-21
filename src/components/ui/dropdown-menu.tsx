@@ -97,6 +97,10 @@ function DropdownMenuTrigger({
       }}
       onPointerUp={(event) => {
         onPointerUp?.(event);
+        if (isTouchOrPenRef.current && control) {
+          isTouchOrPenRef.current = false;
+          control.setOpen((prev) => !prev);
+        }
         touchStartPosRef.current = null;
       }}
       onPointerCancel={(event) => {

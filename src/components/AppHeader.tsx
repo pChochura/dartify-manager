@@ -184,7 +184,7 @@ export function AppHeader({
     <>
       <header
         className={cn(
-          'sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl pt-safe',
+          'sticky top-0 z-40 isolate transform-gpu border-b border-border/50 bg-background/80 backdrop-blur-xl pt-safe',
           className
         )}
       >
@@ -266,10 +266,10 @@ export function AppHeader({
 
       {/* Navigation Overlay Menu (All Screen Sizes) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed inset-0 z-50 isolate">
           {/* Backdrop Blur */}
           <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
+            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150 transform-gpu"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -279,7 +279,7 @@ export function AppHeader({
             role="dialog"
             aria-modal="true"
             aria-label={tNav('navigation')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[400px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[400px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 transform-gpu"
           >
             {/* Header: Logo, Context & Close Button */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
