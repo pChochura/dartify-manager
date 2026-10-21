@@ -470,10 +470,10 @@ export function TournamentDivisionsSection({
             onClick={() =>
               handleAddDivision(t('divisionWomen'), '501', 'single_elimination')
             }
-            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
           >
-            <Plus className="size-3.5 text-primary" />
-            <span>{t('divisionWomen')}</span>
+            <Plus className="size-3.5 text-primary shrink-0" />
+            <span className="line-clamp-2">{t('divisionWomen')}</span>
           </button>
 
           <button
@@ -481,19 +481,19 @@ export function TournamentDivisionsSection({
             onClick={() =>
               handleAddDivision(t('divisionJuniors'), '301', 'single_elimination')
             }
-            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
           >
-            <Plus className="size-3.5 text-primary" />
-            <span>{t('divisionJuniors')}</span>
+            <Plus className="size-3.5 text-primary shrink-0" />
+            <span className="line-clamp-2">{t('divisionJuniors')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleAddDivision('', '501', 'groups')}
-            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
           >
-            <Plus className="size-3.5 text-primary" />
-            <span>{t('customPreset')}</span>
+            <Plus className="size-3.5 text-primary shrink-0" />
+            <span className="line-clamp-2">{t('customPreset')}</span>
           </button>
         </div>
       </div>

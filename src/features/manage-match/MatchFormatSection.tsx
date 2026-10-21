@@ -79,7 +79,7 @@ export function MatchFormatSection({
           </div>
 
           {/* Quick presets */}
-          <div className="flex items-center gap-1">
+          <div className="grid grid-cols-5 sm:flex items-center gap-1 flex-1 sm:flex-initial">
             {PRESET_LEGS.map((preset) => (
               <button
                 key={preset}
@@ -87,10 +87,10 @@ export function MatchFormatSection({
                 disabled={isSaving}
                 onClick={() => onSetLegsToWin(preset)}
                 className={cn(
-                  'h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer',
+                  'h-8 px-2.5 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center w-full sm:w-auto cursor-pointer',
                   legsToWin === preset
-                    ? 'bg-card text-foreground border-border/60 shadow-xs'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    ? 'bg-card text-foreground font-bold border-border/60 shadow-xs'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                 )}
               >
                 {preset}

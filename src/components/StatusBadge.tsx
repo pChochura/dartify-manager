@@ -31,7 +31,11 @@ export function StatusBadge({
   return (
     <Badge
       variant="outline"
-      className={cn("gap-1.5 whitespace-normal text-left font-medium", tones[tone], className)}
+      className={cn(
+        "gap-1.5 whitespace-normal justify-center text-center leading-tight line-clamp-2 px-2.5 py-1 font-medium",
+        tones[tone],
+        className
+      )}
     >
       {live ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" /> : null}
       {children}

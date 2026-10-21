@@ -377,10 +377,10 @@ export function TournamentPhasesEditor({
                 key={format}
                 type="button"
                 onClick={() => addPhase(format)}
-                className="h-8 px-3 rounded-xl text-xs font-semibold flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+                className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
               >
                 <Plus className="size-3.5 text-primary shrink-0" />
-                <span>{t(`brackets.${format}`)}</span>
+                <span className="line-clamp-2">{t(`brackets.${format}`)}</span>
               </button>
             ))}
           </div>

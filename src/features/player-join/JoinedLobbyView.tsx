@@ -100,7 +100,7 @@ export function JoinedLobbyView({
                 {isConfirmed ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
+                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
                     <Check className="size-3.5 text-primary shrink-0" />
                     <span>{t('checkInStatusConfirmed')}</span>
@@ -108,7 +108,7 @@ export function JoinedLobbyView({
                 ) : isAbsent ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
+                    className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
                     <Trash className="size-3.5 shrink-0" />
                     <span>{t('checkInStatusAbsent')}</span>
@@ -116,7 +116,7 @@ export function JoinedLobbyView({
                 ) : (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
+                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
                     <Clock className="size-3.5 text-muted-foreground shrink-0" />
                     <span>{t('checkInStatusWaiting')}</span>
@@ -126,7 +126,7 @@ export function JoinedLobbyView({
                 {storedPlayer.fee_paid ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
+                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
                     <Banknote className="size-3.5 text-primary shrink-0" />
                     <span>{t('feeStatusPaid')}</span>
@@ -134,7 +134,7 @@ export function JoinedLobbyView({
                 ) : (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
+                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
                     <Banknote className="size-3.5 text-muted-foreground/60 shrink-0" />
                     <span>{t('feeStatusUnpaid')}</span>
@@ -143,9 +143,9 @@ export function JoinedLobbyView({
                 {storedPlayer.registration_data?._is_late && (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-amber-500/40 text-amber-500 dark:text-amber-400 bg-amber-500/10 rounded-lg gap-1.5 py-1 px-3"
+                    className="col-span-2 sm:col-span-1 font-semibold text-xs border-amber-500/40 text-amber-500 dark:text-amber-400 bg-amber-500/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center leading-tight line-clamp-2 w-full sm:w-auto"
                   >
-                    <Clock className="size-3.5" />
+                    <Clock className="size-3.5 shrink-0" />
                     <span>{t('lateRegistrationBadge')}</span>
                   </Badge>
                 )}

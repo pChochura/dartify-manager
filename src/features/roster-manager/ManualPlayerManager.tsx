@@ -76,11 +76,11 @@ export function ManualPlayerManager({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
             {/* Total Capacity counter */}
             <Badge
               variant="outline"
-              className={`font-mono text-xs h-8 px-2.5 rounded-lg border ${
+              className={`font-mono text-xs h-8 px-2.5 rounded-lg border flex items-center justify-center text-center w-full sm:w-auto ${
                 roster.isFull
                   ? 'border-amber-500/30 text-amber-400 bg-amber-500/10'
                   : 'border-border/60 bg-muted/20 text-muted-foreground'
@@ -92,14 +92,14 @@ export function ManualPlayerManager({
             {/* Confirmed players counter */}
             <Badge
               variant="outline"
-              className={`font-mono text-xs h-8 px-2.5 rounded-lg border gap-1.5 ${
+              className={`font-mono text-xs h-8 px-2.5 rounded-lg border gap-1.5 flex items-center justify-center text-center w-full sm:w-auto ${
                 roster.rosterStats.canStart
                   ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
                   : 'border-amber-500/30 text-amber-400 bg-amber-500/10'
               }`}
             >
-              <UserCheck className="size-3.5" />
-              <span>
+              <UserCheck className="size-3.5 shrink-0" />
+              <span className="truncate">
                 {roster.rosterStats.confirmed} {t('rosterStats.confirmedBadge') || 'potwierdzonych'}
               </span>
             </Badge>
@@ -112,13 +112,15 @@ export function ManualPlayerManager({
                 size="sm"
                 disabled={roster.isConfirmingAll}
                 onClick={roster.confirmAll}
-                className="h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96]"
+                className={`h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] flex items-center justify-center text-center w-full sm:w-auto ${
+                  !hasUnpaid ? 'col-span-2 sm:col-span-1' : ''
+                }`}
                 title={t('checkIn.confirmAll') || 'Potwierdź obecność wszystkich oczekujących graczy'}
               >
                 {roster.isConfirmingAll ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin shrink-0" />
                 ) : (
-                  <CheckCircle2 className="size-3.5" />
+                  <CheckCircle2 className="size-3.5 shrink-0" />
                 )}
                 <span>
                   {t('checkIn.confirmAllBtn', { count: roster.rosterStats.registered }) ||
@@ -135,13 +137,15 @@ export function ManualPlayerManager({
                 size="sm"
                 disabled={roster.isMarkingAllFeePaid}
                 onClick={roster.markAllFeePaid}
-                className="h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] cursor-pointer"
+                className={`h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] cursor-pointer flex items-center justify-center text-center w-full sm:w-auto ${
+                  !hasUnconfirmed ? 'col-span-2 sm:col-span-1' : ''
+                }`}
                 title={t('markAllFeePaid') || 'Oznacz wpisowe wszystkich graczy jako opłacone'}
               >
                 {roster.isMarkingAllFeePaid ? (
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin shrink-0" />
                 ) : (
-                  <Banknote className="size-3.5" />
+                  <Banknote className="size-3.5 shrink-0" />
                 )}
                 <span>
                   {t('markAllFeePaidBtn', { count: unpaidCount }) ||

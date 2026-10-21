@@ -209,17 +209,17 @@ export function SettingsClient() {
               <span className="text-[11px] text-muted-foreground">{t('volumeDesc')}</span>
             </div>
 
-            <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+            <div className="grid grid-cols-4 sm:flex items-center gap-1.5 w-full sm:w-auto">
               {volumes.map((v) => (
                 <button
                   key={v.value}
                   type="button"
                   onClick={() => updateSettings({ soundVolume: v.value })}
                   className={cn(
-                    'h-8 px-3 rounded-xl text-xs font-mono font-semibold transition-all',
+                    'h-8 px-3 rounded-xl text-xs font-mono font-semibold transition-all flex items-center justify-center text-center w-full sm:w-auto cursor-pointer',
                     settings.soundVolume === v.value
                       ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                      : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   )}
                 >
                   {v.label}

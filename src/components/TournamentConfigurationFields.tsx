@@ -200,7 +200,7 @@ export function TournamentConfigurationFields({
               <span>{t('gameModeLabel')}</span>
             </Label>
             
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 w-full">
               {STANDARD_MODES.map((modeKey) => {
                 const isSelected = !isCustomMode && gameMode === modeKey;
                 return (
@@ -210,7 +210,7 @@ export function TournamentConfigurationFields({
                     disabled={disabledFields.gameMode}
                     onClick={() => setGameMode?.(modeKey)}
                     className={cn(
-                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border flex items-center justify-center text-center w-full",
+                      "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2",
                       disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-bold shadow-xs border-border/50"
@@ -233,7 +233,7 @@ export function TournamentConfigurationFields({
                   }
                 }}
                 className={cn(
-                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border flex items-center justify-center text-center w-full",
+                  "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2",
                   disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   isCustomMode
                     ? "bg-card text-foreground font-bold shadow-xs border-border/50"
@@ -267,7 +267,7 @@ export function TournamentConfigurationFields({
                 </div>
                 <div className="flex flex-col gap-1.5 pt-1">
                   <span className="text-[11px] font-semibold text-muted-foreground">{t('quickSelect')}</span>
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
+                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2 w-full">
                     {CUSTOM_PRESETS.map((preset) => (
                       <button
                         key={preset}
@@ -299,7 +299,7 @@ export function TournamentConfigurationFields({
               <span>{t('bracketTypeLabel')}</span>
             </Label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 w-full">
               {BRACKET_OPTIONS.map(({ value, icon: Icon }) => {
                 const isSelected = bracketType === value;
                 return (
@@ -309,7 +309,7 @@ export function TournamentConfigurationFields({
                     disabled={disabledFields.bracketType}
                     onClick={() => setBracketType?.(value)}
                     className={cn(
-                      "flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition-all group",
+                      "flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 px-3 py-2.5 rounded-xl border text-center sm:text-left transition-all group w-full",
                       disabledFields.bracketType ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
@@ -325,7 +325,7 @@ export function TournamentConfigurationFields({
                     >
                       <Icon className="size-4" />
                     </div>
-                    <span className="text-xs sm:text-sm font-medium leading-tight">
+                    <span className="text-xs sm:text-sm font-medium leading-tight line-clamp-2">
                       {t(`bracketsShort.${value}`)}
                     </span>
                   </button>
@@ -526,7 +526,7 @@ export function TournamentConfigurationFields({
                       type="button"
                       onClick={() => setLegsToWin?.(preset)}
                       className={cn(
-                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial",
+                        "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial w-full sm:w-auto line-clamp-2",
                         isSelected
                           ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
                           : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
@@ -686,7 +686,7 @@ export function TournamentConfigurationFields({
                           disabled={disabledFields.schedule || !startsAt}
                           onClick={() => handleApplyDeadlineOffset(offset)}
                           className={cn(
-                            "h-9 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center text-center cursor-pointer",
+                            "min-h-9 py-1.5 px-2.5 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer",
                             disabledFields.schedule || !startsAt
                               ? "opacity-50 cursor-not-allowed border-transparent text-muted-foreground"
                               : isSelected
@@ -709,36 +709,36 @@ export function TournamentConfigurationFields({
                   <span>{t('latePolicyLabel')}</span>
                 </Label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 w-full">
                   <button
                     type="button"
                     disabled={disabledFields.schedule}
                     onClick={() => setAllowLateRegistration?.(false)}
                     className={cn(
-                      "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all",
+                      "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all w-full",
                       disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       !allowLateRegistration
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                         : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                   >
-                    <Ban className="size-4" />
-                    <span>{t('latePolicyBlock')}</span>
+                    <Ban className="size-4 shrink-0" />
+                    <span className="line-clamp-2">{t('latePolicyBlock')}</span>
                   </button>
                   <button
                     type="button"
                     disabled={disabledFields.schedule}
                     onClick={() => setAllowLateRegistration?.(true)}
                     className={cn(
-                      "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all",
+                      "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all w-full",
                       disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       allowLateRegistration
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                         : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                   >
-                    <Users className="size-4" />
-                    <span>{t('latePolicyAllowWaiting')}</span>
+                    <Users className="size-4 shrink-0" />
+                    <span className="line-clamp-2">{t('latePolicyAllowWaiting')}</span>
                   </button>
                 </div>
 
@@ -853,7 +853,7 @@ export function TournamentConfigurationFields({
               </div>
 
               {/* Quick Presets */}
-              <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 flex-1 w-full">
                 {PLAYER_PRESETS.map((preset) => {
                   const isSelected = maxPlayers === preset;
                   return (
@@ -863,7 +863,7 @@ export function TournamentConfigurationFields({
                       disabled={disabledFields.maxPlayers}
                       onClick={() => setMaxPlayers?.(preset)}
                       className={cn(
-                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial",
+                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
                         isSelected
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                           : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
@@ -969,30 +969,30 @@ export function TournamentConfigurationFields({
                 </span>
               </Label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 w-full">
                 <button
                   type="button"
                   onClick={() => setHasGroupReferees(true)}
                   className={cn(
-                    "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
                     hasGroupReferees
                       ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                       : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                   )}
                 >
-                  <span>{t('groupRefereesEnabled')}</span>
+                  <span className="line-clamp-2">{t('groupRefereesEnabled')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setHasGroupReferees(false)}
                   className={cn(
-                    "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
                     !hasGroupReferees
                       ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                       : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                   )}
                 >
-                  <span>{t('groupRefereesDisabled')}</span>
+                  <span className="line-clamp-2">{t('groupRefereesDisabled')}</span>
                 </button>
               </div>
 

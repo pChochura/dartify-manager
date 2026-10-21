@@ -69,7 +69,7 @@ export function ScoreSettlementSection({
         <div
           role="tablist"
           aria-label={tModal('scoreSection')}
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-muted/20 border border-border/40 shrink-0 self-start sm:self-auto"
+          className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 bg-transparent border-0 p-0 shrink-0 w-full sm:w-auto"
         >
           <button
             type="button"
@@ -78,7 +78,7 @@ export function ScoreSettlementSection({
             onClick={() => onSetMode('score')}
             disabled={isSubmitting}
             className={cn(
-              'flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-lg transition-all cursor-pointer',
+              'flex items-center justify-center text-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer w-full sm:w-auto',
               mode === 'score'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                 : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
@@ -95,7 +95,7 @@ export function ScoreSettlementSection({
             onClick={() => onSetMode('walkover')}
             disabled={isSubmitting}
             className={cn(
-              'flex items-center justify-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-lg transition-all cursor-pointer',
+              'flex items-center justify-center text-center gap-1.5 h-8 px-3 text-xs font-semibold rounded-xl transition-all cursor-pointer w-full sm:w-auto',
               mode === 'walkover'
                 ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                 : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'

@@ -140,10 +140,11 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
           <Sparkles className="size-3.5 text-muted-foreground" />
           <span>{tr('registrationFields.presetsTitle', 'Gotowe szablony (1-klik)', '1-Click Presets')}</span>
         </span>
-        <div className="flex flex-wrap gap-2">
-          {REGISTRATION_FIELD_PRESETS.map((preset) => {
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+          {REGISTRATION_FIELD_PRESETS.map((preset, idx) => {
             const isAlreadyAdded = fields.some((f) => f.id === preset.id);
             const label = isPl ? preset.defaultLabelPl : preset.defaultLabelEn;
+            const isLastOdd = idx === REGISTRATION_FIELD_PRESETS.length - 1;
 
             return (
               <Button
@@ -153,15 +154,17 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                 size="sm"
                 disabled={isAlreadyAdded}
                 onClick={() => addPreset(preset)}
-                className={`h-8 px-3 rounded-xl text-xs gap-1.5 transition-all font-medium ${
+                className={`min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs gap-1.5 transition-all font-medium flex items-center justify-center text-center leading-tight w-full whitespace-normal ${
+                  isLastOdd ? 'col-span-2' : ''
+                } ${
                   isAlreadyAdded
-                    ? 'opacity-40 border-border/40'
-                    : 'border-border/70 hover:border-primary/50 hover:bg-primary/5'
+                    ? 'opacity-40 border-border/40 bg-muted/20'
+                    : 'border-border/50 bg-card/40 hover:border-primary/50 hover:bg-primary/5'
                 }`}
               >
-                {TYPE_ICONS[preset.type]}
-                <span>{label}</span>
-                {!isAlreadyAdded && <Plus className="size-3.5 text-primary ml-0.5" />}
+                <span className="shrink-0 flex items-center">{TYPE_ICONS[preset.type]}</span>
+                <span className="line-clamp-2 text-center leading-tight">{label}</span>
+                {!isAlreadyAdded && <Plus className="size-3.5 text-primary ml-0.5 shrink-0" />}
               </Button>
             );
           })}
