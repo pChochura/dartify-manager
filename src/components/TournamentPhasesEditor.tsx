@@ -364,21 +364,26 @@ export function TournamentPhasesEditor({
 
       {/* Add Phase Pills (hidden when no phases can be added) */}
       {availableFormats.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
             {t('phases.addPhase')}:
           </span>
-          {availableFormats.map((format) => (
-            <button
-              key={format}
-              type="button"
-              onClick={() => addPhase(format)}
-              className="h-8 px-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors shrink-0"
-            >
-              <Plus className="size-3.5 text-primary" />
-              <span>{t(`brackets.${format}`)}</span>
-            </button>
-          ))}
+          <div className={cn(
+            'grid gap-2 w-full sm:w-auto sm:flex sm:items-center',
+            availableFormats.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+          )}>
+            {availableFormats.map((format) => (
+              <button
+                key={format}
+                type="button"
+                onClick={() => addPhase(format)}
+                className="h-8 px-3 rounded-xl text-xs font-semibold flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+              >
+                <Plus className="size-3.5 text-primary shrink-0" />
+                <span>{t(`brackets.${format}`)}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

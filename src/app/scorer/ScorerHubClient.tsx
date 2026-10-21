@@ -210,25 +210,27 @@ export function ScorerHubClient({
         </div>
 
         {/* Board Number Buttons & Custom Input */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          {presetBoards.map((num) => (
-            <Button
-              key={num}
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-9 px-3.5 rounded-xl border-border/60 hover:border-primary/50 hover:bg-primary/5 text-xs font-mono font-bold transition-all"
-            >
-              <Link href={`/scorer?board=${num}`}>
-                {t('launchBoardBtn', { number: num })}
-              </Link>
-            </Button>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1">
+          <div className="grid grid-cols-4 sm:flex sm:items-center gap-2">
+            {presetBoards.map((num) => (
+              <Button
+                key={num}
+                asChild
+                variant="outline"
+                size="sm"
+                className="h-9 px-3 rounded-xl border-border/60 hover:border-primary/50 hover:bg-primary/5 text-xs font-mono font-bold transition-all flex items-center justify-center text-center"
+              >
+                <Link href={`/scorer?board=${num}`}>
+                  {t('launchBoardBtn', { number: num })}
+                </Link>
+              </Button>
+            ))}
+          </div>
 
           {/* Custom Board Form */}
           <form
             onSubmit={handleLaunchCustomBoard}
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-2 sm:ml-auto"
           >
             <Input
               type="number"
@@ -237,14 +239,14 @@ export function ScorerHubClient({
               value={customBoard}
               onChange={(e) => setCustomBoard(e.target.value)}
               placeholder={t('customBoardPlaceholder')}
-              className="w-24 h-9 rounded-xl font-mono text-xs text-center border-border/60"
+              className="flex-1 sm:w-24 h-9 rounded-xl font-mono text-xs text-center border-border/60"
             />
             <Button
               type="submit"
               variant="secondary"
               size="sm"
               disabled={!validateBoardNumber(customBoard)}
-              className="h-9 px-3 rounded-xl text-xs font-semibold"
+              className="h-9 px-3.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
             >
               {t('launchCustomBtn')}
             </Button>

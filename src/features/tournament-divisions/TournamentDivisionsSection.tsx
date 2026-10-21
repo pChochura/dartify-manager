@@ -460,40 +460,42 @@ export function TournamentDivisionsSection({
       )}
 
       {/* Quick Add Division Presets Strip */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1 w-full">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
           {t('presetsTitle')}:
         </span>
-        <button
-          type="button"
-          onClick={() =>
-            handleAddDivision(t('divisionWomen'), '501', 'single_elimination')
-          }
-          className="h-8 px-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors shrink-0"
-        >
-          <Plus className="size-3.5 text-primary" />
-          <span>{t('divisionWomen')}</span>
-        </button>
+        <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:items-center sm:gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              handleAddDivision(t('divisionWomen'), '501', 'single_elimination')
+            }
+            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+          >
+            <Plus className="size-3.5 text-primary" />
+            <span>{t('divisionWomen')}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() =>
-            handleAddDivision(t('divisionJuniors'), '301', 'single_elimination')
-          }
-          className="h-8 px-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors shrink-0"
-        >
-          <Plus className="size-3.5 text-primary" />
-          <span>{t('divisionJuniors')}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() =>
+              handleAddDivision(t('divisionJuniors'), '301', 'single_elimination')
+            }
+            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+          >
+            <Plus className="size-3.5 text-primary" />
+            <span>{t('divisionJuniors')}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => handleAddDivision('', '501', 'groups')}
-          className="h-8 px-2.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors shrink-0"
-        >
-          <Plus className="size-3.5 text-primary" />
-          <span>{t('customPreset')}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => handleAddDivision('', '501', 'groups')}
+            className="h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+          >
+            <Plus className="size-3.5 text-primary" />
+            <span>{t('customPreset')}</span>
+          </button>
+        </div>
       </div>
       </div>
     </div>

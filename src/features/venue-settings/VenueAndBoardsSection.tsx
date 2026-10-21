@@ -272,16 +272,16 @@ export function VenueAndBoardsSection({
             </div>
 
             {/* Quick Presets */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 w-full sm:w-auto">
               {BOARD_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => setBoardsCount(preset)}
-                  className={`h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border ${
+                  className={`h-8 flex-1 sm:flex-initial px-2.5 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer ${
                     boardsCount === preset
                       ? 'bg-card text-foreground shadow-xs border-border/60'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   }`}
                 >
                   {preset}

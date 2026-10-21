@@ -200,7 +200,7 @@ export function TournamentConfigurationFields({
               <span>{t('gameModeLabel')}</span>
             </Label>
             
-            <div className="flex flex-wrap gap-1.5 p-0 bg-transparent border-0">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
               {STANDARD_MODES.map((modeKey) => {
                 const isSelected = !isCustomMode && gameMode === modeKey;
                 return (
@@ -210,7 +210,7 @@ export function TournamentConfigurationFields({
                     disabled={disabledFields.gameMode}
                     onClick={() => setGameMode?.(modeKey)}
                     className={cn(
-                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border",
+                      "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border flex items-center justify-center text-center w-full",
                       disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-bold shadow-xs border-border/50"
@@ -233,7 +233,7 @@ export function TournamentConfigurationFields({
                   }
                 }}
                 className={cn(
-                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border",
+                  "h-9 px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-all border flex items-center justify-center text-center w-full",
                   disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   isCustomMode
                     ? "bg-card text-foreground font-bold shadow-xs border-border/50"
@@ -265,25 +265,27 @@ export function TournamentConfigurationFields({
                   />
                   <span className="text-xs font-semibold text-muted-foreground uppercase">{t('pts')}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[11px] text-muted-foreground">{t('quickSelect')}</span>
-                  {CUSTOM_PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      disabled={disabledFields.gameMode}
-                      onClick={() => setGameMode?.(String(preset))}
-                      className={cn(
-                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border",
-                        disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                        gameMode === String(preset)
-                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
-                      )}
-                    >
-                      {preset}
-                    </button>
-                  ))}
+                <div className="flex flex-col gap-1.5 pt-1">
+                  <span className="text-[11px] font-semibold text-muted-foreground">{t('quickSelect')}</span>
+                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
+                    {CUSTOM_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        disabled={disabledFields.gameMode}
+                        onClick={() => setGameMode?.(String(preset))}
+                        className={cn(
+                          "h-8 px-2.5 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center w-full",
+                          disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                          gameMode === String(preset)
+                            ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                            : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                        )}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -488,9 +490,9 @@ export function TournamentConfigurationFields({
               <span>{t('legsToWinLabel')}</span>
             </Label>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
               {/* Stepper */}
-              <div className="flex items-center h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
+              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
                 <button
                   type="button"
                   disabled={legsToWin <= 1}
@@ -515,7 +517,7 @@ export function TournamentConfigurationFields({
               </div>
 
               {/* Quick Presets */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
                 {LEGS_PRESETS.map((preset) => {
                   const isSelected = legsToWin === preset;
                   return (
@@ -524,7 +526,7 @@ export function TournamentConfigurationFields({
                       type="button"
                       onClick={() => setLegsToWin?.(preset)}
                       className={cn(
-                        "h-8 px-2.5 rounded-xl text-xs font-medium transition-all border cursor-pointer",
+                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial",
                         isSelected
                           ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
                           : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
@@ -809,9 +811,9 @@ export function TournamentConfigurationFields({
               <span>{t('maxPlayersLabel')}</span>
             </Label>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
               {/* Stepper with direct editable number input */}
-              <div className="flex items-center h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
+              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
                 <button
                   type="button"
                   disabled={maxPlayers <= 2 || disabledFields.maxPlayers}
@@ -851,7 +853,7 @@ export function TournamentConfigurationFields({
               </div>
 
               {/* Quick Presets */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
                 {PLAYER_PRESETS.map((preset) => {
                   const isSelected = maxPlayers === preset;
                   return (
@@ -861,8 +863,7 @@ export function TournamentConfigurationFields({
                       disabled={disabledFields.maxPlayers}
                       onClick={() => setMaxPlayers?.(preset)}
                       className={cn(
-                        "rounded-lg px-2.5 py-1 text-xs font-mono transition-all border",
-                        disabledFields.maxPlayers ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial",
                         isSelected
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
                           : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"

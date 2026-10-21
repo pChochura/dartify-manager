@@ -272,14 +272,14 @@ export function DivisionSwitcherBar({
               <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {t('presetsTitle')}
               </span>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
                 <button
                   type="button"
                   onClick={() => applyPreset('women')}
                   className={cn(
-                    'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
+                    'h-8 px-3 rounded-xl text-xs font-medium border transition-colors flex items-center justify-center text-center w-full cursor-pointer',
                     divisionName === t('divisionWomen')
-                      ? 'bg-card text-foreground font-bold border-border/70'
+                      ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
@@ -289,9 +289,9 @@ export function DivisionSwitcherBar({
                   type="button"
                   onClick={() => applyPreset('juniors')}
                   className={cn(
-                    'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
+                    'h-8 px-3 rounded-xl text-xs font-medium border transition-colors flex items-center justify-center text-center w-full cursor-pointer',
                     divisionName === t('divisionJuniors')
-                      ? 'bg-card text-foreground font-bold border-border/70'
+                      ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
@@ -301,9 +301,9 @@ export function DivisionSwitcherBar({
                   type="button"
                   onClick={() => applyPreset('lucky_loser')}
                   className={cn(
-                    'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
+                    'h-8 px-3 rounded-xl text-xs font-medium border transition-colors flex items-center justify-center text-center w-full cursor-pointer',
                     isConsolation
-                      ? 'bg-card text-foreground font-bold border-border/70'
+                      ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
@@ -313,9 +313,9 @@ export function DivisionSwitcherBar({
                   type="button"
                   onClick={() => applyPreset('custom')}
                   className={cn(
-                    'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
+                    'h-8 px-3 rounded-xl text-xs font-medium border transition-colors flex items-center justify-center text-center w-full cursor-pointer',
                     !isConsolation && divisionName !== t('divisionWomen') && divisionName !== t('divisionJuniors')
-                      ? 'bg-card text-foreground font-bold border-border/70'
+                      ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >

@@ -96,29 +96,29 @@ export function JoinedLobbyView({
               <p className="text-xs text-muted-foreground">{t('lobbySubtitle')}</p>
 
               {/* Attendance & Fee Status Chips */}
-              <div className="flex items-center gap-2 flex-wrap pt-2">
+              <div className="grid grid-cols-2 gap-2 pt-2 sm:flex sm:items-center sm:gap-2.5 w-full sm:w-auto">
                 {isConfirmed ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-lg gap-1.5 py-1 px-3"
+                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
                   >
-                    <Check className="size-3.5 text-primary" />
+                    <Check className="size-3.5 text-primary shrink-0" />
                     <span>{t('checkInStatusConfirmed')}</span>
                   </Badge>
                 ) : isAbsent ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-lg gap-1.5 py-1 px-3"
+                    className="font-semibold text-xs border-destructive/40 text-destructive bg-destructive/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
                   >
-                    <Trash className="size-3.5" />
+                    <Trash className="size-3.5 shrink-0" />
                     <span>{t('checkInStatusAbsent')}</span>
                   </Badge>
                 ) : (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-lg gap-1.5 py-1 px-3"
+                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
                   >
-                    <Clock className="size-3.5 text-muted-foreground" />
+                    <Clock className="size-3.5 text-muted-foreground shrink-0" />
                     <span>{t('checkInStatusWaiting')}</span>
                   </Badge>
                 )}
@@ -126,17 +126,17 @@ export function JoinedLobbyView({
                 {storedPlayer.fee_paid ? (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-lg gap-1.5 py-1 px-3"
+                    className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
                   >
-                    <Banknote className="size-3.5 text-primary" />
+                    <Banknote className="size-3.5 text-primary shrink-0" />
                     <span>{t('feeStatusPaid')}</span>
                   </Badge>
                 ) : (
                   <Badge
                     variant="outline"
-                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-lg gap-1.5 py-1 px-3"
+                    className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 flex items-center justify-center text-center w-full sm:w-auto"
                   >
-                    <Banknote className="size-3.5 text-muted-foreground/60" />
+                    <Banknote className="size-3.5 text-muted-foreground/60 shrink-0" />
                     <span>{t('feeStatusUnpaid')}</span>
                   </Badge>
                 )}

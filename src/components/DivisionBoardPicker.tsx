@@ -58,13 +58,13 @@ export function DivisionBoardPicker({
   return (
     <div className="flex flex-col gap-3 w-full">
       {/* Mode Switcher: Shared Pool vs Specific Boards */}
-      <div className="flex flex-wrap items-center gap-1.5 p-0 bg-transparent">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
         <button
           type="button"
           disabled={disabled}
           onClick={() => onChange(null)}
           className={cn(
-            'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer',
             isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
               : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -84,7 +84,7 @@ export function DivisionBoardPicker({
             }
           }}
           className={cn(
-            'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer',
             !isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
               : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -132,7 +132,7 @@ export function DivisionBoardPicker({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-1.5 pt-0.5 w-full">
             {venueBoards.map((boardNum) => {
               const allocation = allocatedMap.get(boardNum);
               const isOccupied = Boolean(allocation);
@@ -154,12 +154,12 @@ export function DivisionBoardPicker({
                       : undefined
                   }
                   className={cn(
-                    'h-8 min-w-10 px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border',
+                    'h-8 w-full px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border cursor-pointer',
                     isOccupied
                       ? 'bg-muted/10 border-dashed border-border/40 opacity-60 cursor-not-allowed text-muted-foreground'
                       : isSelected
                       ? 'bg-card text-foreground font-bold shadow-xs border-2 border-primary ring-1 ring-primary/20 text-primary'
-                      : 'bg-card/40 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted/30'
+                      : 'bg-muted/20 text-muted-foreground border-border/40 hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   <div className="flex items-center gap-1">
