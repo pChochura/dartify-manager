@@ -204,7 +204,7 @@ export function DivisionSwitcherBar({
                   'h-8 px-3 rounded-xl text-xs inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0',
                   isActive
                     ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                    : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 {/* Status Dot */}
@@ -280,7 +280,7 @@ export function DivisionSwitcherBar({
                     'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
                     divisionName === t('divisionWomen')
                       ? 'bg-card text-foreground font-bold border-border/70'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('divisionWomen')}
@@ -292,7 +292,7 @@ export function DivisionSwitcherBar({
                     'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
                     divisionName === t('divisionJuniors')
                       ? 'bg-card text-foreground font-bold border-border/70'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('divisionJuniors')}
@@ -304,7 +304,7 @@ export function DivisionSwitcherBar({
                     'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
                     isConsolation
                       ? 'bg-card text-foreground font-bold border-border/70'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('divisionLuckyLoser')}
@@ -316,7 +316,7 @@ export function DivisionSwitcherBar({
                     'h-7 px-2.5 rounded-lg text-xs font-medium border transition-colors',
                     !isConsolation && divisionName !== t('divisionWomen') && divisionName !== t('divisionJuniors')
                       ? 'bg-card text-foreground font-bold border-border/70'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('customPreset')}

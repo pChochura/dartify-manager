@@ -18,6 +18,7 @@ import {
   Settings,
 } from '@/components/icons';
 import { signOutAction } from '@/app/auth/actions';
+import { subscribeToClientAuth } from '@/lib/supabase/realtime';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -108,8 +109,25 @@ export function AppHeader({
     };
   }, [mobileOpen]);
 
+  // Keep auth state reactive across all pages so Logout is always available when user is logged in
+  const [clientIsAuthenticated, setClientIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated || Boolean(user)) {
+      setClientIsAuthenticated(true);
+      return;
+    }
+    // Check if dartify_session_token cookie exists for immediate sync
+    if (typeof document !== 'undefined' && document.cookie.includes('dartify_session_token')) {
+      setClientIsAuthenticated(true);
+    }
+    return subscribeToClientAuth((isAuth) => {
+      setClientIsAuthenticated(isAuth);
+    });
+  }, [isAuthenticated, user]);
+
   const isPlayerSection = pathname.startsWith('/player');
-  const isLoggedIn = isAuthenticated || Boolean(user);
+  const isLoggedIn = isAuthenticated || Boolean(user) || clientIsAuthenticated;
 
   const overlayNavItems = [
     {

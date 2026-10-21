@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import {
   findTournamentById,
+  findTournamentDivisions,
   loadAllocatedBoardsForOrganizer,
   loadTournamentBoards,
 } from '@/infrastructure/supabase/read-models/tournament-views';
@@ -54,6 +55,9 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
   // Load allocated boards from OTHER active tournaments via read-model
   const allocatedBoards = await loadAllocatedBoardsForOrganizer(supabase, user.id, tournament.id);
 
+  // Load umbrella divisions via read-model
+  const divisions = await findTournamentDivisions(supabase, tournament);
+
   return (
     <AppFrame>
       <AppHeader
@@ -89,6 +93,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             initialBoardNumbers={currentBoardNumbers}
             venueBoardsCount={venueBoardsCount}
             allocatedBoards={allocatedBoards}
+            divisions={divisions}
             isLive={isLive}
           />
         )}

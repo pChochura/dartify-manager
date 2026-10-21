@@ -51,7 +51,13 @@ import {
   Users,
   AlertCircle,
   Calendar,
+  Layers,
 } from '@/components/icons';
+import {
+  TournamentDivisionsSection,
+  type ExtraDivisionDraft,
+} from '@/features/tournament-divisions/TournamentDivisionsSection';
+import type { TournamentDivisionSummary } from '@/infrastructure/supabase/read-models/tournament-views';
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
@@ -60,6 +66,7 @@ interface EditTournamentClientProps {
   initialBoardNumbers: number[];
   venueBoardsCount: number;
   allocatedBoards: AllocatedBoardInfo[];
+  divisions?: TournamentDivisionSummary[];
   isLive?: boolean;
 }
 
@@ -68,6 +75,7 @@ export function EditTournamentClient({
   initialBoardNumbers,
   venueBoardsCount,
   allocatedBoards,
+  divisions = [],
   isLive = false,
 }: EditTournamentClientProps) {
   const router = useRouter();
@@ -97,6 +105,37 @@ export function EditTournamentClient({
   const [allowLateRegistration, setAllowLateRegistration] = useState(
     () => tournament.allow_late_registration ?? false
   );
+
+  const consolationDivision = divisions.find((d) => d.is_consolation);
+  const [enableLuckyLoser, setEnableLuckyLoser] = useState(() => Boolean(consolationDivision));
+  const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(
+    () => consolationDivision?.assigned_boards ?? null
+  );
+
+  const siblingDivisions = divisions.filter(
+    (d) => d.id !== tournament.id && !d.is_consolation
+  );
+
+  const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>(() =>
+    siblingDivisions.map((div) => ({
+      id: div.id,
+      name: div.division_name || div.name,
+      gameMode: '501',
+      bracketType: 'single_elimination',
+      maxPlayers: div.max_players || 16,
+      legsToWin: 2,
+      assignedBoards: div.assigned_boards,
+      phases: createDefaultTournamentPhases('single_elimination', div.max_players || 16).map((phase) => ({
+        ...phase,
+        name: t(`brackets.${phase.format}`),
+      })),
+    }))
+  );
+
+  const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
+  const maxSelected = selectedBoardNumbers.reduce((max, b) => Math.max(max, b), 0);
+  const totalBoards = Math.max(venueBoardsCount, maxAllocated, maxSelected, 1);
+
   const [phases, setPhases] = useState(() => {
     const storedPhases = parseTournamentPhases(tournament.phases);
     return storedPhases.length
@@ -261,6 +300,18 @@ export function EditTournamentClient({
       formData.append('allow_late_registration', allowLateRegistration ? 'true' : 'false');
     }
 
+    if (extraDivisions.length > 0) {
+      formData.append('divisions', JSON.stringify(extraDivisions));
+    }
+    if (enableLuckyLoser) {
+      formData.append('enable_lucky_loser', 'true');
+      if (luckyLoserBoards && luckyLoserBoards.length > 0) {
+        formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
+      }
+    } else {
+      formData.append('enable_lucky_loser', 'false');
+    }
+
     try {
       const res = await updateTournamentAction(tournament.id, formData);
       if (res?.error) {
@@ -351,6 +402,8 @@ export function EditTournamentClient({
               setBracketType={updateBracketType}
               legsToWin={legsToWin}
               setLegsToWin={updateLegsToWin}
+              phases={phases}
+              setPhases={setPhases}
               disabledFields={isLive ? { gameMode: true, bracketType: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}
@@ -411,6 +464,29 @@ export function EditTournamentClient({
               disabledFields={isLive ? { boards: true, maxPlayers: true } : undefined}
               idPrefix="edit-tournament-capacity"
               t={t}
+            />
+          </div>
+
+          {/* Card 3: Tournament Divisions & Lucky Loser */}
+          <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+            <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
+              <Layers className="size-4 text-primary shrink-0" />
+              <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                {t('divisionsSectionTitle')}
+              </h2>
+            </div>
+
+            <TournamentDivisionsSection
+              totalVenueBoards={totalBoards}
+              enableLuckyLoser={enableLuckyLoser}
+              setEnableLuckyLoser={setEnableLuckyLoser}
+              luckyLoserBoards={luckyLoserBoards}
+              setLuckyLoserBoards={setLuckyLoserBoards}
+              extraDivisions={extraDivisions}
+              setExtraDivisions={setExtraDivisions}
+              mainAssignedBoards={selectedBoardNumbers}
+              allocatedBoards={allocatedBoards}
+              tTourn={t}
             />
           </div>
 

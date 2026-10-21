@@ -214,7 +214,7 @@ export function TournamentConfigurationFields({
                       disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                        : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                     )}
                     title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
                   >
@@ -237,7 +237,7 @@ export function TournamentConfigurationFields({
                   disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   isCustomMode
                     ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                 )}
                 title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
               >
@@ -278,7 +278,7 @@ export function TournamentConfigurationFields({
                         disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                         gameMode === String(preset)
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                       )}
                     >
                       {preset}
@@ -311,7 +311,7 @@ export function TournamentConfigurationFields({
                       disabledFields.bracketType ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       isSelected
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                     title={disabledFields.bracketType ? t('structuralSettingsLocked') : undefined}
                   >
@@ -402,7 +402,7 @@ export function TournamentConfigurationFields({
                               "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
                               phases[0].groupCount === preset
                                 ? "bg-card text-foreground font-bold shadow-xs border-border/60"
-                                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                                : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                             )}
                           >
                             {preset}
@@ -466,7 +466,7 @@ export function TournamentConfigurationFields({
                               "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
                               phases[0].qualifiersPerGroup === preset
                                 ? "bg-card text-foreground font-bold shadow-xs border-border/60"
-                                : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                                : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                             )}
                           >
                             {preset}
@@ -527,7 +527,7 @@ export function TournamentConfigurationFields({
                         "h-8 px-2.5 rounded-xl text-xs font-medium transition-all border cursor-pointer",
                         isSelected
                           ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
-                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                       )}
                     >
                       {t(`legsPresets.${preset}`)}
@@ -581,7 +581,7 @@ export function TournamentConfigurationFields({
                   disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   !isScheduled
                     ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                 )}
               >
                 <Zap className="size-4" />
@@ -608,7 +608,7 @@ export function TournamentConfigurationFields({
                   disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                   isScheduled
                     ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                 )}
               >
                 <Calendar className="size-4" />
@@ -666,7 +666,7 @@ export function TournamentConfigurationFields({
                   <span className="text-xs font-semibold text-muted-foreground">
                     {t('presetOffsetLabel')}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
                     {DEADLINE_OFFSETS.map((offset) => {
                       const isSelected = selectedOffset === offset;
                       const label =
@@ -684,12 +684,12 @@ export function TournamentConfigurationFields({
                           disabled={disabledFields.schedule || !startsAt}
                           onClick={() => handleApplyDeadlineOffset(offset)}
                           className={cn(
-                            "h-8 px-3.5 rounded-xl text-xs font-medium transition-all border cursor-pointer",
+                            "h-9 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center text-center cursor-pointer",
                             disabledFields.schedule || !startsAt
                               ? "opacity-50 cursor-not-allowed border-transparent text-muted-foreground"
                               : isSelected
-                              ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
-                              : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                              ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                              : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                           )}
                         >
                           {label}
@@ -717,7 +717,7 @@ export function TournamentConfigurationFields({
                       disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       !allowLateRegistration
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                   >
                     <Ban className="size-4" />
@@ -732,7 +732,7 @@ export function TournamentConfigurationFields({
                       disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                       allowLateRegistration
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                   >
                     <Users className="size-4" />
@@ -865,7 +865,7 @@ export function TournamentConfigurationFields({
                         disabledFields.maxPlayers ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                         isSelected
                           ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                       )}
                     >
                       {preset}
@@ -897,7 +897,7 @@ export function TournamentConfigurationFields({
                   "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
                   !isPrivate
                     ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                 )}
               >
                 <Globe className="size-4" />
@@ -910,7 +910,7 @@ export function TournamentConfigurationFields({
                   "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
                   isPrivate
                     ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                 )}
               >
                 <Lock className="size-4" />
@@ -976,7 +976,7 @@ export function TournamentConfigurationFields({
                     "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
                     hasGroupReferees
                       ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                   )}
                 >
                   <span>{t('groupRefereesEnabled')}</span>
@@ -988,7 +988,7 @@ export function TournamentConfigurationFields({
                     "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
                     !hasGroupReferees
                       ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                   )}
                 >
                   <span>{t('groupRefereesDisabled')}</span>

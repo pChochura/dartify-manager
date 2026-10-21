@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { SettingsClient } from '@/features/settings/SettingsClient';
+import { createClient } from '@/lib/supabase/server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Settings');
@@ -11,10 +12,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   return (
     <AppFrame>
-      <AppHeader />
+      <AppHeader isAuthenticated={Boolean(user)} user={user} />
       <PageContainer width="max-w-4xl" className="py-6 sm:py-10">
         <SettingsClient />
       </PageContainer>

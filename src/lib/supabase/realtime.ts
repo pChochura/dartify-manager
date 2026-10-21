@@ -357,3 +357,24 @@ export async function broadcastTVPairing(
     });
   });
 }
+
+/**
+ * Subscribes to Supabase client auth state changes.
+ * Used by UI components to check and observe auth status without importing client directly.
+ */
+export function subscribeToClientAuth(callback: (isAuthenticated: boolean) => void): () => void {
+  const supabase = createClient();
+  supabase.auth.getSession().then(({ data }) => {
+    callback(Boolean(data?.session));
+  });
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(Boolean(session));
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
+}

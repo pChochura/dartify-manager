@@ -67,7 +67,7 @@ export function DivisionBoardPicker({
             'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all',
             isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Layers className="size-3.5 text-primary" />
@@ -87,7 +87,7 @@ export function DivisionBoardPicker({
             'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all',
             !isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Target className="size-3.5 text-primary" />

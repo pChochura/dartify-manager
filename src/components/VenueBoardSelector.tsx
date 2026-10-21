@@ -188,16 +188,11 @@ export function VenueBoardSelector({
             >
               {/* Top row: Board number & custom round indicator */}
               <div className="flex items-center justify-between w-full mb-2">
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0 pr-2">
                   <Tv className={`size-3.5 shrink-0 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
                   <span className="font-mono font-bold text-xs text-foreground truncate">
                     {t('venueBoards.boardNumber', { number: boardNumber })}
                   </span>
-                  {isTemporary && (
-                    <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0 leading-tight">
-                      {t('venueBoards.temporaryBadge')}
-                    </span>
-                  )}
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -240,9 +235,9 @@ export function VenueBoardSelector({
               </div>
 
               {/* Bottom metadata / Status badge */}
-              <div className="mt-auto w-full">
+              <div className="mt-auto w-full flex items-center justify-between gap-1.5">
                 {isAllocated && allocation ? (
-                  <div className="flex flex-col gap-0.5">
+                  <div className="flex flex-col gap-0.5 min-w-0">
                     <span
                       className="text-[10px] uppercase font-bold text-amber-400 tracking-wider truncate block"
                       title={t('venueBoards.allocatedTo', { tournament: allocation.tournamentName })}
@@ -257,6 +252,12 @@ export function VenueBoardSelector({
                 ) : (
                   <span className="text-[11px] font-medium text-muted-foreground truncate block">
                     {t('venueBoards.available')}
+                  </span>
+                )}
+
+                {isTemporary && (
+                  <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0 leading-tight">
+                    {t('venueBoards.temporaryBadge')}
                   </span>
                 )}
               </div>

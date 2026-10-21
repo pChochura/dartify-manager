@@ -154,7 +154,7 @@ export function TournamentDivisionsSection({
               "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
               !enableLuckyLoser
                 ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
             )}
           >
             <div className="flex items-center gap-2.5">
@@ -187,7 +187,7 @@ export function TournamentDivisionsSection({
               "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
               enableLuckyLoser
                 ? "bg-amber-500/10 border-amber-500/40 text-foreground shadow-xs"
-                : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
+                : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
             )}
           >
             <div className="flex items-center gap-2.5">

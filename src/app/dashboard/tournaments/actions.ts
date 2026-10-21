@@ -377,6 +377,93 @@ export async function updateTournamentAction(
   const result = await updateTournament(deps, user.id, tournamentId, settings);
   if (!result.ok) return { error: result.error.message };
 
+  // Resolve umbrella root
+  const { data: currentTourn } = await supabase
+    .from('tournaments')
+    .select('id, parent_tournament_id')
+    .eq('id', tournamentId)
+    .maybeSingle();
+
+  const rootTournamentId = currentTourn?.parent_tournament_id || tournamentId;
+
+  // Process extra divisions if passed in formData
+  const divisionsJson = formData.get('divisions') as string | null;
+  if (divisionsJson) {
+    try {
+      const extraDivisions = JSON.parse(divisionsJson);
+      if (Array.isArray(extraDivisions)) {
+        const { data: existingSiblings } = await supabase
+          .from('tournaments')
+          .select('id, name, division_name')
+          .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`)
+          .is('deleted_at', null);
+
+        for (const div of extraDivisions) {
+          if (!div.name || typeof div.name !== 'string') continue;
+          const existing = existingSiblings?.find(
+            (s) =>
+              s.id === div.id ||
+              (s.division_name && s.division_name.toLowerCase() === div.name.trim().toLowerCase())
+          );
+          if (!existing) {
+            await addTournamentDivisionAction(rootTournamentId, {
+              divisionName: div.name.trim(),
+              gameMode: div.gameMode || validated.value.gameMode,
+              bracketType: div.bracketType || 'single_elimination',
+              legsToWin: div.legsToWin || validated.value.legsToWin,
+              maxPlayers: div.maxPlayers || validated.value.maxPlayers,
+              assignedBoards: Array.isArray(div.assignedBoards) ? div.assignedBoards : null,
+              phases: Array.isArray(div.phases) ? div.phases : undefined,
+            });
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Failed to parse extra divisions JSON in update:', e);
+    }
+  }
+
+  // Process Lucky Loser consolation bracket if toggled
+  const enableLuckyLoserRaw = formData.get('enable_lucky_loser');
+  if (enableLuckyLoserRaw !== null) {
+    const enableLuckyLoser = enableLuckyLoserRaw === 'true' || enableLuckyLoserRaw === 'on';
+    const { data: existingConsolation } = await supabase
+      .from('tournaments')
+      .select('id')
+      .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`)
+      .eq('is_consolation', true)
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (enableLuckyLoser) {
+      const luckyLoserBoardsJson = formData.get('lucky_loser_boards') as string | null;
+      let luckyLoserBoards: number[] | null = null;
+      if (luckyLoserBoardsJson) {
+        try {
+          const parsed = JSON.parse(luckyLoserBoardsJson);
+          if (Array.isArray(parsed) && parsed.length > 0) luckyLoserBoards = parsed;
+        } catch {}
+      }
+
+      if (!existingConsolation) {
+        await addTournamentDivisionAction(rootTournamentId, {
+          divisionName: 'Lucky Loser',
+          gameMode: '301',
+          bracketType: 'single_elimination',
+          legsToWin: Math.max(1, validated.value.legsToWin),
+          maxPlayers: validated.value.maxPlayers,
+          assignedBoards: luckyLoserBoards,
+          isConsolation: true,
+        });
+      }
+    } else if (existingConsolation) {
+      await supabase
+        .from('tournaments')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', existingConsolation.id);
+    }
+  }
+
   revalidateTournament(tournamentId, true);
   redirect(`/dashboard/tournaments/${tournamentId}`);
 }
