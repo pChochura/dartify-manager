@@ -201,7 +201,7 @@ export function DivisionSwitcherBar({
                 key={div.id}
                 href={`/dashboard/tournaments/${div.id}`}
                 className={cn(
-                  'h-8 px-3 rounded-xl text-xs inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0',
+                  'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-colors duration-150 whitespace-nowrap shrink-0',
                   isActive
                     ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'

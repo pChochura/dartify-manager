@@ -29,10 +29,14 @@ export function FocusModalityManager() {
     };
 
     window.addEventListener('pointerdown', handlePointerDown, { capture: true, passive: true });
+    window.addEventListener('mousedown', handlePointerDown, { capture: true, passive: true });
+    window.addEventListener('touchstart', handlePointerDown, { capture: true, passive: true });
     window.addEventListener('keydown', handleKeyDown, { capture: true, passive: true });
 
     return () => {
       window.removeEventListener('pointerdown', handlePointerDown, { capture: true });
+      window.removeEventListener('mousedown', handlePointerDown, { capture: true });
+      window.removeEventListener('touchstart', handlePointerDown, { capture: true });
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
     };
   }, []);

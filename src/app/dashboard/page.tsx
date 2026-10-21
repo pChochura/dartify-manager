@@ -250,7 +250,7 @@ export default async function DashboardPage() {
             <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar justify-start">
               <TabsTrigger
                 value="tournaments"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
               >
                 <Trophy className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                 <span>{t('tabs.tournaments')}</span>
@@ -260,7 +260,7 @@ export default async function DashboardPage() {
               </TabsTrigger>
               <TabsTrigger
                 value="venue"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
               >
                 <Building2 className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                 <span>{t('tabs.venueAndBoards')}</span>
@@ -294,7 +294,7 @@ export default async function DashboardPage() {
                   <TabsList className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end bg-transparent border-0 p-1 -m-1 sm:p-0 sm:m-0 gap-1.5 sm:gap-2">
                     <TabsTrigger
                       value="active"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
                     >
                       <Sparkles className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                       <span>{t('activeAndUpcoming')}</span>
@@ -304,7 +304,7 @@ export default async function DashboardPage() {
                     </TabsTrigger>
                     <TabsTrigger
                       value="history"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
                     >
                       <History className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                       <span>{t('history')}</span>
@@ -314,7 +314,7 @@ export default async function DashboardPage() {
                     </TabsTrigger>
                     <TabsTrigger
                       value="trash"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-medium h-9 px-3.5 gap-2 text-muted-foreground transition-all border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:shadow-xs data-[state=active]:border-border/50 enabled:active:scale-[0.97]"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
                     >
                       <Trash2 className="size-3.5 text-muted-foreground group-data-[state=active]:text-destructive transition-colors shrink-0" />
                       <span>{t('trash.tabTitle') || 'Kosz'}</span>

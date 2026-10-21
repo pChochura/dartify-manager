@@ -380,7 +380,7 @@ export function BoardMonitor({
               onClick={() => handleChangeDispatchMode('dynamic')}
               disabled={isUpdatingSettings}
               className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer',
                 boardDispatchMode === 'dynamic'
                   ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                   : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
@@ -397,7 +397,7 @@ export function BoardMonitor({
               onClick={() => handleChangeDispatchMode('group_pinned')}
               disabled={isUpdatingSettings}
               className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all cursor-pointer',
+                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer',
                 boardDispatchMode === 'group_pinned'
                   ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
                   : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'

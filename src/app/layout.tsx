@@ -67,7 +67,7 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning className={cn(geistSans.variable, geistMono.variable)}>
+    <html lang={locale} suppressHydrationWarning data-focus-method="pointer" className={cn(geistSans.variable, geistMono.variable)}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-primary/30 selection:text-white relative overflow-x-clip max-w-full">
         <ThemeProvider
           attribute="class"
