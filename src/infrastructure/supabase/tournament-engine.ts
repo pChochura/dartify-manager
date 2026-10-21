@@ -468,7 +468,13 @@ async function advanceTournamentPhaseIfComplete(
       .eq('tournament_id', tournamentId);
     if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
     const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
-    qualifiers = rankGroupPlayers(currentPhaseMatches, players, groupCount, priorPhase.qualifiersPerGroup);
+    qualifiers = rankGroupPlayers(
+      currentPhaseMatches,
+      players,
+      groupCount,
+      priorPhase.qualifiersPerGroup,
+      Boolean(priorPhase.extraQualifierForLargerGroups)
+    );
   } else {
     const winnerId = getEliminationPhaseWinnerId(currentPhaseMatches);
     if (winnerId) {

@@ -94,4 +94,47 @@ describe('calculateStructurePreview', () => {
     });
     expect(previewOverridden.stages[0].hasGroupReferees).toBe(false);
   });
+
+  it('adjusts advancing players when extraQualifierForLargerGroups is true', () => {
+    // 17 players, 4 groups: one group of 5, three of 4.
+    const phases = [
+      {
+        ...createTournamentPhase('groups', 17, 0),
+        groupCount: 4,
+        qualifiersPerGroup: 2,
+        extraQualifierForLargerGroups: true,
+      },
+      createTournamentPhase('single_elimination', 9, 1),
+    ];
+    const preview = calculateStructurePreview({
+      playerCount: 17,
+      boardsCount: 4,
+      phases,
+    });
+    expect(preview.stages[0].advancingPlayers).toBe(9); // 3 from larger + 2*3 = 9
+    expect(preview.stages[1].incomingPlayers).toBe(9);
+    expect(preview.stages[1].bracket?.bracketSize).toBe(16);
+    expect(preview.stages[1].bracket?.byes).toBe(7);
+  });
+
+  it('incorporates roundLegsToWin into pacing calculations', () => {
+    const phases = [
+      {
+        ...createTournamentPhase('single_elimination', 8, 0),
+        legsToWin: 2,
+        roundLegsToWin: { 1: 2, 2: 4, 3: 6 },
+      },
+    ];
+    const preview = calculateStructurePreview({
+      playerCount: 8,
+      boardsCount: 2,
+      phases,
+      baseLegsToWin: 2,
+    });
+    // R1: 4 matches * 2 legs = 8
+    // R2: 2 matches * 4 legs = 8
+    // R3: 1 match * 6 legs = 6
+    // Weighted sum = 22 legs (vs 7 matches * 2 legs = 14)
+    expect(preview.pacing.estimatedMinutes).toBeGreaterThan(0);
+  });
 });

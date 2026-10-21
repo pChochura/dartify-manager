@@ -10,7 +10,6 @@ import { Label } from '@/components/ui/label';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
-import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import {
@@ -29,10 +28,10 @@ import {
   ChevronUp,
   Sliders,
   Target,
-  Users,
   Layers,
   Calendar,
   FileText,
+  Flame,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -448,6 +447,8 @@ export function NewTournamentClient({
                 setGameMode={updateGameMode}
                 bracketType={bracketType}
                 setBracketType={updateBracketType}
+                maxPlayers={maxPlayers}
+                setMaxPlayers={updateMaxPlayers}
                 legsToWin={legsToWin}
                 setLegsToWin={updateLegsToWin}
                 phases={phases}
@@ -481,12 +482,12 @@ export function NewTournamentClient({
               />
             </div>
 
-            {/* Card 2: Capacity (Boards & Players) */}
+            {/* Card 2: Venue Boards */}
             <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
               <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
-                <Users className="size-4 text-primary shrink-0" />
+                <Flame className="size-4 text-primary shrink-0" />
                 <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                  {t('capacitySectionTitle')}
+                  {t('venueBoards.label')}
                 </h2>
               </div>
 
@@ -498,8 +499,6 @@ export function NewTournamentClient({
                 allocatedBoards={allocatedBoards}
                 selectedBoardNumbers={selectedBoardNumbers}
                 setSelectedBoardNumbers={setSelectedBoardNumbers}
-                maxPlayers={maxPlayers}
-                setMaxPlayers={updateMaxPlayers}
                 idPrefix="new-tournament-capacity"
                 t={t}
               />
@@ -573,16 +572,6 @@ export function NewTournamentClient({
                     registrationFields={registrationFields}
                     setRegistrationFields={setRegistrationFields}
                     idPrefix="new-tournament-adv"
-                    t={t}
-                  />
-
-                  {/* Phases Editor */}
-                  <TournamentPhasesEditor
-                    unboxed
-                    phases={phases}
-                    setPhases={setPhases}
-                    playerCount={maxPlayers}
-                    baseGameMode={gameMode}
                     t={t}
                   />
                 </div>

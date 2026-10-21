@@ -264,6 +264,17 @@ body,
   background: hsl(var(--primary) / 0.85);
 }
 
+/* Remove built-in browser arrows (spinners) on number inputs inside steppers */
+input[type="number"].no-spinners,
+input[type="number"].no-spinners::-webkit-outer-spin-button,
+input[type="number"].no-spinners::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"].no-spinners {
+  -moz-appearance: textfield;
+}
+
 /* Hide scrollbars (for modals, dialogs and explicitly hidden containers) */
 .no-scrollbar {
   -ms-overflow-style: none !important; /* IE and Edge */

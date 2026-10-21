@@ -513,7 +513,13 @@ export const ChevronRightIcon = ChevronRight;
 export const XIcon = X;
 
 export const AlertTriangle = AlertCircle;
-export const Info = AlertCircle;
+export const Info = createIcon("Info", (
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </>
+));
 
 export const Cast = Tv;
 export const Radio = Tv;

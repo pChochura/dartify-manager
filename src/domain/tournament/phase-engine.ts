@@ -21,14 +21,15 @@ function createMatch(
   groupNumber: number | null = null,
   refereeId: string | null = null
 ): MatchInsert {
-  const gameMode = phase.gameMode || tournament.game_mode;
+  const gameMode = phase.roundGameModes?.[round] || phase.gameMode || tournament.game_mode;
+  const legsToWin = phase.roundLegsToWin?.[round] || phase.legsToWin || tournament.legs_to_win;
   return {
     id: crypto.randomUUID(),
     tournament_id: tournament.id,
     phase_index: phaseIndex,
     group_number: groupNumber,
     game_mode: gameMode,
-    legs_to_win: phase.legsToWin || tournament.legs_to_win,
+    legs_to_win: legsToWin,
     round,
     match_order: matchOrder,
     player1_id: player1Id,
@@ -230,6 +231,7 @@ function buildDoubleElimination(
   const winnersRounds = Math.log2(size);
   const winners: MatchInsert[][] = [];
   const losers: MatchInsert[][] = [];
+  const loserPhase = { ...phase, roundLegsToWin: null, roundGameModes: null };
 
   for (let round = 1; round <= winnersRounds; round++) {
     winners[round] = Array.from({ length: size / (2 ** round) }, (_, index) =>
@@ -238,15 +240,15 @@ function buildDoubleElimination(
   }
 
   if (size === 2) {
-    losers[0] = [createMatch(tournament, phase, phaseIndex, 1, 2, null, null)];
+    losers[0] = [createMatch(tournament, loserPhase, phaseIndex, 1, 2, null, null)];
   } else {
     for (let round = 1; round < winnersRounds; round++) {
       const count = size / (2 ** (round + 1));
       losers.push(Array.from({ length: count }, (_, index) =>
-        createMatch(tournament, phase, phaseIndex, round, winners[round].length + index + 1, null, null)
+        createMatch(tournament, loserPhase, phaseIndex, round, winners[round].length + index + 1, null, null)
       ));
       losers.push(Array.from({ length: count }, (_, index) =>
-        createMatch(tournament, phase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
+        createMatch(tournament, loserPhase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
       ));
     }
   }
@@ -418,8 +420,18 @@ export function rankGroupPlayers(
     'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
   players: PlayerRow[],
   groupCount: number,
-  qualifiersPerGroup: number
+  qualifiersPerGroup: number,
+  extraQualifierForLargerGroups = false
 ): PlayerRow[] {
-  return getGroupStandings(matches, players, groupCount)
-    .flatMap((group) => group.slice(0, qualifiersPerGroup).map((standing) => standing.player));
+  const standings = getGroupStandings(matches, players, groupCount);
+  if (!extraQualifierForLargerGroups || standings.length <= 1) {
+    return standings.flatMap((group) => group.slice(0, qualifiersPerGroup).map((standing) => standing.player));
+  }
+
+  const minGroupSize = Math.min(...standings.map((g) => g.length));
+  return standings.flatMap((group) => {
+    const isLargerGroup = group.length > minGroupSize;
+    const limit = isLargerGroup ? qualifiersPerGroup + 1 : qualifiersPerGroup;
+    return group.slice(0, limit).map((standing) => standing.player);
+  });
 }

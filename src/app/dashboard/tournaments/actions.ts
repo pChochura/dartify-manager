@@ -41,7 +41,7 @@ import {
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { generateTournamentSlug } from '@/lib/slug';
-import { createDefaultTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { createDefaultTournamentPhases, serializeTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
@@ -1261,6 +1261,88 @@ export async function updateLiveTournamentSettingsAction(
 
   const result = await updateLiveTournament(deps, user.id, tournamentId, data);
   if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId, true);
+  return { success: true };
+}
+
+export async function updateLiveTournamentComprehensiveAction(
+  tournamentId: string,
+  data: {
+    name: string;
+    gameMode: string;
+    bracketType: string;
+    maxPlayers: number;
+    legsToWin: number;
+    isPrivate: boolean;
+    password?: string | null;
+    hasGroupReferees: boolean;
+    phases: TournamentPhase[];
+    resetActivePhaseMatches?: boolean;
+  }
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: tournament, error: tErr } = await supabase
+    .from('tournaments')
+    .select('*')
+    .eq('id', tournamentId)
+    .single();
+
+  if (tErr || !tournament) return { error: 'Tournament not found' };
+  if (tournament.organizer_id !== user.id) return { error: UNAUTHORIZED };
+
+  const now = new Date().toISOString();
+  const serializedPhases = serializeTournamentPhases(data.phases);
+
+  const { error: updateErr } = await supabase
+    .from('tournaments')
+    .update({
+      name: data.name.trim(),
+      game_mode: data.gameMode,
+      bracket_type: data.bracketType,
+      max_players: data.maxPlayers,
+      legs_to_win: data.legsToWin,
+      is_private: data.isPrivate,
+      password: data.isPrivate && data.password?.trim() ? data.password.trim() : null,
+      has_group_referees: data.hasGroupReferees,
+      phases: serializedPhases,
+      updated_at: now,
+    })
+    .eq('id', tournamentId);
+
+  if (updateErr) return { error: updateErr.message };
+
+  if (data.resetActivePhaseMatches) {
+    const startResult = await startTournamentWithEngine(supabase, tournamentId, user.id);
+    if (startResult.error) return { error: startResult.error };
+  } else {
+    // Update pending matches with any new round legs/modes or phase legs/modes
+    const { data: pendingMatches } = await supabase
+      .from('matches')
+      .select('id, phase_index, round')
+      .eq('tournament_id', tournamentId)
+      .eq('status', 'pending');
+
+    if (pendingMatches && pendingMatches.length > 0) {
+      for (const m of pendingMatches) {
+        const pIndex = m.phase_index ?? 0;
+        const phase = data.phases[pIndex] || data.phases[0];
+        const mMode = phase?.roundGameModes?.[m.round] || phase?.gameMode || data.gameMode;
+        const mLegs = phase?.roundLegsToWin?.[m.round] || phase?.legsToWin || data.legsToWin;
+
+        await supabase
+          .from('matches')
+          .update({
+            game_mode: mMode,
+            legs_to_win: mLegs,
+            updated_at: now,
+          })
+          .eq('id', m.id);
+      }
+    }
+  }
 
   revalidateTournament(tournamentId, true);
   return { success: true };

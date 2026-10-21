@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTournamentPhaseMatches } from './phase-engine';
+import { buildTournamentPhaseMatches, rankGroupPlayers } from './phase-engine';
 import { createTournamentPhase } from './phases';
 import { playerRow } from './test-fixtures';
 import type { TournamentRow } from '@/types/rows';
@@ -73,5 +73,57 @@ describe('buildTournamentPhaseMatches', () => {
       players(6)
     );
     expect(matches.every((m) => m.referee_id === null)).toBe(true);
+  });
+
+  it('assigns granular per-round legs and game modes in single elimination', () => {
+    const phase = {
+      ...createTournamentPhase('single_elimination', 8, 0),
+      legsToWin: 2,
+      roundLegsToWin: { 1: 2, 2: 3, 3: 5 },
+      roundGameModes: { 3: '701' },
+    };
+    const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(8));
+    // 8 players => Round 1 (QF, 4 matches), Round 2 (SF, 2 matches), Round 3 (Final, 1 match)
+    const r1 = matches.filter((m) => m.round === 1);
+    const r2 = matches.filter((m) => m.round === 2);
+    const r3 = matches.filter((m) => m.round === 3);
+
+    expect(r1.every((m) => m.legs_to_win === 2 && m.game_mode === '501')).toBe(true);
+    expect(r2.every((m) => m.legs_to_win === 3 && m.game_mode === '501')).toBe(true);
+    expect(r3.every((m) => m.legs_to_win === 5 && m.game_mode === '701')).toBe(true);
+  });
+
+  it('applies per-round legs only to winners bracket and final in double elimination', () => {
+    const phase = {
+      ...createTournamentPhase('double_elimination', 4, 0),
+      legsToWin: 2,
+      roundLegsToWin: { 1: 3, 2: 4, 3: 6 },
+    };
+    const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(4));
+    const finalMatch = matches.find((m) => m.round === 3);
+    expect(finalMatch?.legs_to_win).toBe(6);
+  });
+});
+
+describe('rankGroupPlayers with extraQualifierForLargerGroups', () => {
+  it('advances extra player from larger groups when enabled', () => {
+    // 5 players in 2 groups: Group 1 has 3 players (p1, p2, p3), Group 2 has 2 players (p4, p5)
+    const pl = players(5);
+    const matches = [
+      // Group 1 matches
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // Group 2 matches
+      { group_number: 2, player1_id: 'p4', player2_id: 'p5', winner_id: 'p4', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+    ];
+
+    // Without extraQualifier: base qualifiers = 1 per group => 2 qualifiers total (p1, p4)
+    const normal = rankGroupPlayers(matches, pl, 2, 1, false);
+    expect(normal.map((p) => p.id)).toEqual(['p1', 'p4']);
+
+    // With extraQualifier: Group 1 has size 3 (> 2), so it gets 1+1 = 2 qualifiers (p1, p2). Group 2 gets 1 qualifier (p4).
+    const withExtra = rankGroupPlayers(matches, pl, 2, 1, true);
+    expect(withExtra.map((p) => p.id)).toEqual(['p1', 'p2', 'p4']);
   });
 });

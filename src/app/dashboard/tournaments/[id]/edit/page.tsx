@@ -4,6 +4,7 @@ import {
   findTournamentDivisions,
   loadAllocatedBoardsForOrganizer,
   loadTournamentBoards,
+  loadTournamentMatchesStatusSummary,
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -43,6 +44,14 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
 
   const isLive = tournament.status === 'in_progress';
   const isEditable = tournament.status === 'open' || isLive;
+
+  let hasPlayedMatches = false;
+  let currentPhaseIndex = 0;
+  if (isLive) {
+    const summary = await loadTournamentMatchesStatusSummary(supabase, tournament.id);
+    hasPlayedMatches = summary.hasPlayedMatches;
+    currentPhaseIndex = summary.currentPhaseIndex;
+  }
 
   // Load existing boards of this tournament via read-model
   const currentBoards = await loadTournamentBoards(supabase, tournament.id);
@@ -95,6 +104,8 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             allocatedBoards={allocatedBoards}
             divisions={divisions}
             isLive={isLive}
+            hasPlayedMatches={hasPlayedMatches}
+            currentPhaseIndex={currentPhaseIndex}
           />
         )}
       </PageContainer>

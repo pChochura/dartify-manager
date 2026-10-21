@@ -127,6 +127,7 @@ export interface ResolveMatchLegsToWinParams {
   match?: {
     legs_to_win?: number | null;
     phase_index?: number | null;
+    round?: number | null;
   } | null;
   tournament?: {
     legs_to_win?: number | null;
@@ -145,8 +146,13 @@ export function resolveMatchLegsToWin(params: ResolveMatchLegsToWinParams): numb
   if (params.tournament?.phases && typeof params.match?.phase_index === 'number') {
     const phases = parseTournamentPhases(params.tournament.phases as Parameters<typeof parseTournamentPhases>[0]);
     const phase = phases[params.match.phase_index];
-    if (phase?.legsToWin && phase.legsToWin > 0) {
-      return phase.legsToWin;
+    if (phase) {
+      if (typeof params.match?.round === 'number' && phase.roundLegsToWin?.[params.match.round]) {
+        return phase.roundLegsToWin[params.match.round];
+      }
+      if (phase.legsToWin && phase.legsToWin > 0) {
+        return phase.legsToWin;
+      }
     }
   }
   if (params.tournament?.legs_to_win && params.tournament.legs_to_win > 0) {

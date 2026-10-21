@@ -188,6 +188,33 @@ export interface TournamentDivisionSummary {
   parent_tournament_id: string | null;
 }
 
+export interface TournamentMatchesStatusSummary {
+  hasPlayedMatches: boolean;
+  currentPhaseIndex: number;
+}
+
+/** Summarizes played matches and active phase for safe tournament editing. */
+export async function loadTournamentMatchesStatusSummary(
+  db: Db,
+  tournamentId: string
+): Promise<TournamentMatchesStatusSummary> {
+  const { data: matches } = await db
+    .from('matches')
+    .select('id, phase_index, status')
+    .eq('tournament_id', tournamentId);
+
+  if (!matches || matches.length === 0) {
+    return { hasPlayedMatches: false, currentPhaseIndex: 0 };
+  }
+
+  const hasPlayedMatches = matches.some(
+    (m) => m.status === 'completed' || m.status === 'in_progress' || m.status === 'walkover'
+  );
+  const currentPhaseIndex = Math.max(...matches.map((m) => m.phase_index ?? 0));
+
+  return { hasPlayedMatches, currentPhaseIndex };
+}
+
 /** Resolves all divisions in the umbrella (root tournament and its children). */
 export async function findTournamentDivisions(
   db: Db,

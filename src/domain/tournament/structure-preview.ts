@@ -133,7 +133,11 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
 
       for (let g = 0; g < groupCount; g++) {
         const size = baseGroupSize + (g < remainder ? 1 : 0);
-        const qualifiers = Math.min(size, qualifiersPerGroup);
+        const isLarger = remainder > 0 && size > baseGroupSize;
+        const qCount = isLarger && phase.extraQualifierForLargerGroups
+          ? qualifiersPerGroup + 1
+          : qualifiersPerGroup;
+        const qualifiers = Math.min(size, qCount);
         const groupMatches = size >= 2 ? (size * (size - 1)) / 2 : 0;
         phaseMatches += groupMatches;
         totalQualifiers += qualifiers;
@@ -190,33 +194,43 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
 
       if (format === 'single_elimination') {
         for (let r = 0; r < dimensions.totalRounds; r++) {
+          const roundNumber = r + 1;
           const rMatches = Math.max(1, roundMatches);
           const roundInfo = getEliminationRoundInfo(r, dimensions.totalRounds);
+          const rLegs = phase.roundLegsToWin?.[roundNumber] ?? legsToWin;
           rounds.push({
-            roundNumber: r + 1,
+            roundNumber,
             roundName: roundInfo.roundName,
             roundTitleKey: roundInfo.roundTitleKey,
             matchesCount: rMatches,
           });
           phaseMatches += rMatches;
+          weightedLegsSum += rMatches * rLegs;
           roundMatches = Math.floor(roundMatches / 2);
         }
+        grandTotalMatches += phaseMatches;
       } else {
         // Double elimination: ~2 * bracketSize - 1 matches
         phaseMatches = Math.max(3, dimensions.bracketSize * 2 - 1);
+        let winnerMatchesTotal = 0;
         for (let r = 0; r < dimensions.totalRounds; r++) {
+          const roundNumber = r + 1;
           const roundInfo = getEliminationRoundInfo(r, dimensions.totalRounds);
+          const rLegs = phase.roundLegsToWin?.[roundNumber] ?? legsToWin;
+          const wMatches = Math.max(1, Math.floor(dimensions.bracketSize / Math.pow(2, r + 1)));
           rounds.push({
-            roundNumber: r + 1,
+            roundNumber,
             roundName: roundInfo.roundName,
             roundTitleKey: roundInfo.roundTitleKey,
-            matchesCount: Math.max(1, Math.floor(dimensions.bracketSize / Math.pow(2, r + 1))),
+            matchesCount: wMatches,
           });
+          weightedLegsSum += wMatches * rLegs;
+          winnerMatchesTotal += wMatches;
         }
+        const loserMatches = Math.max(0, phaseMatches - winnerMatchesTotal);
+        weightedLegsSum += loserMatches * legsToWin;
+        grandTotalMatches += phaseMatches;
       }
-
-      grandTotalMatches += phaseMatches;
-      weightedLegsSum += phaseMatches * legsToWin;
 
       stages.push({
         phaseIndex,

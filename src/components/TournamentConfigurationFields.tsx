@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
+import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import { generateTournamentPassword } from '@/domain/tournament/password';
@@ -192,6 +193,81 @@ export function TournamentConfigurationFields({
       {/* 1. Format Configuration Section */}
       {showFormat && (
         <div className="flex flex-col gap-5">
+          {/* Max Players (Player Capacity) */}
+          <div className="flex flex-col gap-2.5">
+            <input type="hidden" name="max_players" value={maxPlayers} />
+            <Label htmlFor={`${idPrefix}-max-players`} className={labelClassName}>
+              <Users className="size-3.5 text-muted-foreground" />
+              <span>{t('maxPlayersLabel')}</span>
+            </Label>
+
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+              {/* Stepper with direct editable number input */}
+              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={maxPlayers <= 2 || disabledFields.maxPlayers}
+                  onClick={() => setMaxPlayers?.(Math.max(2, maxPlayers - 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Decrease max players"
+                >
+                  <Minus className="size-4" />
+                </button>
+                <input
+                  id={`${idPrefix}-max-players`}
+                  type="number"
+                  min="2"
+                  max="128"
+                  value={maxPlayers}
+                  disabled={disabledFields.maxPlayers}
+                  onChange={(e) => {
+                    const parsed = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(parsed)) {
+                      setMaxPlayers?.(Math.max(2, Math.min(128, parsed)));
+                    }
+                  }}
+                  className={cn(
+                    "no-spinners w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                    disabledFields.maxPlayers && "opacity-60 cursor-not-allowed"
+                  )}
+                />
+                <button
+                  type="button"
+                  disabled={maxPlayers >= 128 || disabledFields.maxPlayers}
+                  onClick={() => setMaxPlayers?.(Math.min(128, maxPlayers + 1))}
+                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  aria-label="Increase max players"
+                >
+                  <Plus className="size-4" />
+                </button>
+              </div>
+
+              {/* Quick Presets */}
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 flex-1 w-full">
+                {PLAYER_PRESETS.map((preset) => {
+                  const isSelected = maxPlayers === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      disabled={disabledFields.maxPlayers}
+                      onClick={() => setMaxPlayers?.(preset)}
+                      className={cn(
+                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
+                        isSelected
+                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                      )}
+                      title={disabledFields.maxPlayers ? t('structuralSettingsLocked') : undefined}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           {/* Game Mode Selector */}
           <div className="flex flex-col gap-2.5">
             <input type="hidden" name="game_mode" value={gameMode} />
@@ -333,211 +409,81 @@ export function TournamentConfigurationFields({
               })}
             </div>
 
-            {/* Quick Group Customization Card */}
-            {(bracketType === 'groups' || bracketType === 'round_robin') && phases && phases.length > 0 && (
-              <div className="flex flex-col gap-3.5 p-4 rounded-xl border border-border/50 bg-card/40 shadow-xs mt-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Users className="size-3.5 text-primary" />
-                    <span>{t('phases.title')}</span>
-                  </span>
-                  <span className="text-[11px] font-mono text-muted-foreground">
-                    {t('phases.groupsSummary', {
-                      groups: phases[0].groupCount,
-                      qualifiers: phases[0].qualifiersPerGroup,
-                    })}
-                  </span>
-                </div>
+            {/* Phases Configuration (or fallback Legs to Win if phases not provided) */}
+            {phases && setPhases && phases.length > 0 ? (
+              <div className="pt-1">
+                <input type="hidden" name="legs_to_win" value={phases[0]?.legsToWin ?? legsToWin} />
+                <TournamentPhasesEditor
+                  unboxed
+                  phases={phases}
+                  setPhases={setPhases}
+                  playerCount={maxPlayers}
+                  baseGameMode={gameMode}
+                  baseLegsToWin={legsToWin}
+                  onUpdateBaseLegs={setLegsToWin}
+                  t={t}
+                  disabled={disabledFields.bracketType}
+                />
+              </div>
+            ) : (
+              /* Legs to Win Fallback */
+              <div className="flex flex-col gap-2.5 pt-1">
+                <input type="hidden" name="legs_to_win" value={legsToWin} />
+                <Label className={labelClassName}>
+                  <Target className="size-3.5 text-muted-foreground" />
+                  <span>{t('legsToWinLabel')}</span>
+                </Label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Group Count */}
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-semibold text-foreground">
-                      {t('phases.groupCount')}
-                    </Label>
-                    <div className="flex items-center gap-2">
-                      {/* Stepper */}
-                      <div className="flex items-center h-9 rounded-xl bg-background/50 border border-border/70 p-0.5">
-                        <button
-                          type="button"
-                          disabled={phases[0].groupCount <= 1}
-                          onClick={() => {
-                            const nextCount = Math.max(1, phases[0].groupCount - 1);
-                            setPhases?.((prev) =>
-                              prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: nextCount } : p))
-                            );
-                          }}
-                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          <Minus className="size-3.5" />
-                        </button>
-                        <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                          {phases[0].groupCount}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={phases[0].groupCount >= 16}
-                          onClick={() => {
-                            const nextCount = Math.min(16, phases[0].groupCount + 1);
-                            setPhases?.((prev) =>
-                              prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: nextCount } : p))
-                            );
-                          }}
-                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          <Plus className="size-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Quick preset chips */}
-                      <div className="flex items-center gap-1">
-                        {[2, 4, 8].map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => {
-                              setPhases?.((prev) =>
-                                prev.map((p, idx) => (idx === 0 ? { ...p, groupCount: preset } : p))
-                              );
-                            }}
-                            className={cn(
-                              "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
-                              phases[0].groupCount === preset
-                                ? "bg-card text-foreground font-bold shadow-xs border-border/60"
-                                : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
-                            )}
-                          >
-                            {preset}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                  {/* Stepper */}
+                  <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={legsToWin <= 1}
+                      onClick={() => setLegsToWin?.(Math.max(1, legsToWin - 1))}
+                      className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      aria-label="Decrease legs to win"
+                    >
+                      <Minus className="size-4" />
+                    </button>
+                    <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
+                      {legsToWin}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={legsToWin >= 15}
+                      onClick={() => setLegsToWin?.(Math.min(15, legsToWin + 1))}
+                      className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                      aria-label="Increase legs to win"
+                    >
+                      <Plus className="size-4" />
+                    </button>
                   </div>
 
-                  {/* Qualifiers Per Group */}
-                  <div className="flex flex-col gap-1.5">
-                    <Label className="text-xs font-semibold text-foreground">
-                      {t('phases.qualifiers')}
-                    </Label>
-                    <div className="flex items-center gap-2">
-                      {/* Stepper */}
-                      <div className="flex items-center h-9 rounded-xl bg-background/50 border border-border/70 p-0.5">
+                  {/* Quick Presets */}
+                  <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                    {LEGS_PRESETS.map((preset) => {
+                      const isSelected = legsToWin === preset;
+                      return (
                         <button
+                          key={preset}
                           type="button"
-                          disabled={phases[0].qualifiersPerGroup <= 1}
-                          onClick={() => {
-                            const nextQual = Math.max(1, phases[0].qualifiersPerGroup - 1);
-                            setPhases?.((prev) =>
-                              prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: nextQual } : p))
-                            );
-                          }}
-                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                          onClick={() => setLegsToWin?.(preset)}
+                          className={cn(
+                            "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial w-full sm:w-auto line-clamp-2",
+                            isSelected
+                              ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
+                              : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                          )}
                         >
-                          <Minus className="size-3.5" />
+                          {t(`legsPresets.${preset}`)}
                         </button>
-                        <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                          {phases[0].qualifiersPerGroup}
-                        </span>
-                        <button
-                          type="button"
-                          disabled={phases[0].qualifiersPerGroup >= 8}
-                          onClick={() => {
-                            const nextQual = Math.min(8, phases[0].qualifiersPerGroup + 1);
-                            setPhases?.((prev) =>
-                              prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: nextQual } : p))
-                            );
-                          }}
-                          className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                        >
-                          <Plus className="size-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Quick preset chips */}
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4].map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            onClick={() => {
-                              setPhases?.((prev) =>
-                                prev.map((p, idx) => (idx === 0 ? { ...p, qualifiersPerGroup: preset } : p))
-                              );
-                            }}
-                            className={cn(
-                              "h-8 px-2.5 rounded-lg text-xs font-mono font-semibold transition-all border cursor-pointer",
-                              phases[0].qualifiersPerGroup === preset
-                                ? "bg-card text-foreground font-bold shadow-xs border-border/60"
-                                : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
-                            )}
-                          >
-                            {preset}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Legs to Win */}
-          <div className="flex flex-col gap-2.5">
-            <input type="hidden" name="legs_to_win" value={legsToWin} />
-            <Label className={labelClassName}>
-              <Target className="size-3.5 text-muted-foreground" />
-              <span>{t('legsToWinLabel')}</span>
-            </Label>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-              {/* Stepper */}
-              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={legsToWin <= 1}
-                  onClick={() => setLegsToWin?.(Math.max(1, legsToWin - 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Decrease legs to win"
-                >
-                  <Minus className="size-4" />
-                </button>
-                <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
-                  {legsToWin}
-                </span>
-                <button
-                  type="button"
-                  disabled={legsToWin >= 15}
-                  onClick={() => setLegsToWin?.(Math.min(15, legsToWin + 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Increase legs to win"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </div>
-
-              {/* Quick Presets */}
-              <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
-                {LEGS_PRESETS.map((preset) => {
-                  const isSelected = legsToWin === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setLegsToWin?.(preset)}
-                      className={cn(
-                        "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial w-full sm:w-auto line-clamp-2",
-                        isSelected
-                          ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
-                      )}
-                    >
-                      {t(`legsPresets.${preset}`)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -802,80 +748,6 @@ export function TournamentConfigurationFields({
               </div>
             </div>
           )}
-
-          {/* Max Players */}
-          <div className="flex flex-col gap-2.5">
-            <input type="hidden" name="max_players" value={maxPlayers} />
-            <Label htmlFor={`${idPrefix}-max-players`} className={labelClassName}>
-              <Users className="size-3.5 text-muted-foreground" />
-              <span>{t('maxPlayersLabel')}</span>
-            </Label>
-
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-              {/* Stepper with direct editable number input */}
-              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={maxPlayers <= 2 || disabledFields.maxPlayers}
-                  onClick={() => setMaxPlayers?.(Math.max(2, maxPlayers - 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Decrease max players"
-                >
-                  <Minus className="size-4" />
-                </button>
-                <input
-                  id={`${idPrefix}-max-players`}
-                  type="number"
-                  min="2"
-                  max="128"
-                  value={maxPlayers}
-                  disabled={disabledFields.maxPlayers}
-                  onChange={(e) => {
-                    const parsed = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(parsed)) {
-                      setMaxPlayers?.(Math.max(2, Math.min(128, parsed)));
-                    }
-                  }}
-                  className={cn(
-                    "w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none",
-                    disabledFields.maxPlayers && "opacity-60 cursor-not-allowed"
-                  )}
-                />
-                <button
-                  type="button"
-                  disabled={maxPlayers >= 128 || disabledFields.maxPlayers}
-                  onClick={() => setMaxPlayers?.(Math.min(128, maxPlayers + 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Increase max players"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </div>
-
-              {/* Quick Presets */}
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 flex-1 w-full">
-                {PLAYER_PRESETS.map((preset) => {
-                  const isSelected = maxPlayers === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      disabled={disabledFields.maxPlayers}
-                      onClick={() => setMaxPlayers?.(preset)}
-                      className={cn(
-                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
-                        isSelected
-                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
-                      )}
-                    >
-                      {preset}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 

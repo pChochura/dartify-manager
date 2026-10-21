@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDefaultTournamentPhases,
+  getEliminationRounds,
+  getGroupDistribution,
   isDefaultPhaseName,
   parseTournamentPhases,
   recommendGroupCount,
@@ -118,5 +120,79 @@ describe('isDefaultPhaseName & resolvePhaseSemanticName', () => {
       kind: 'custom',
       name: 'Championship Playoff',
     });
+  });
+});
+
+describe('getGroupDistribution', () => {
+  it('divides evenly when player count is a multiple of group count', () => {
+    const dist = getGroupDistribution(16, 4, 2, false);
+    expect(dist.groupSizes).toEqual([4, 4, 4, 4]);
+    expect(dist.largerGroupsCount).toBe(0);
+    expect(dist.totalQualifiers).toBe(8);
+  });
+
+  it('allocates larger groups when uneven and honors extraQualifierForLargerGroups', () => {
+    // 17 players, 4 groups: one group of 5, three groups of 4
+    const normal = getGroupDistribution(17, 4, 2, false);
+    expect(normal.groupSizes).toEqual([5, 4, 4, 4]);
+    expect(normal.largerGroupsCount).toBe(1);
+    expect(normal.largerSize).toBe(5);
+    expect(normal.smallerSize).toBe(4);
+    expect(normal.totalQualifiers).toBe(8);
+
+    const withExtra = getGroupDistribution(17, 4, 2, true);
+    expect(withExtra.totalQualifiers).toBe(9); // 3 from the 5-player group + 2*3 = 9
+  });
+
+  it('handles multiple larger groups correctly', () => {
+    // 14 players, 4 groups: 4, 4, 3, 3 -> two groups of 4, two groups of 3
+    const withExtra = getGroupDistribution(14, 4, 2, true);
+    expect(withExtra.groupSizes).toEqual([4, 4, 3, 3]);
+    expect(withExtra.largerGroupsCount).toBe(2);
+    // groups of 4 get 2 + 1 = 3 qualifiers; groups of 3 get 2 qualifiers
+    // Total = 3 + 3 + 2 + 2 = 10 qualifiers
+    expect(withExtra.totalQualifiers).toBe(10);
+  });
+});
+
+describe('getEliminationRounds', () => {
+  it('generates rounds for 8 players: QF, SF, Final', () => {
+    const rounds = getEliminationRounds(8);
+    expect(rounds).toHaveLength(3);
+    expect(rounds[0].roundTitleKey).toBe('quarterfinals');
+    expect(rounds[1].roundTitleKey).toBe('semifinals');
+    expect(rounds[2].roundTitleKey).toBe('final');
+  });
+
+  it('generates rounds for 16 players: R1, QF, SF, Final', () => {
+    const rounds = getEliminationRounds(16);
+    expect(rounds).toHaveLength(4);
+    expect(rounds[0].roundTitleKey).toBe('round1');
+    expect(rounds[1].roundTitleKey).toBe('quarterfinals');
+    expect(rounds[2].roundTitleKey).toBe('semifinals');
+    expect(rounds[3].roundTitleKey).toBe('final');
+  });
+});
+
+describe('advanced phase fields serialization and validation', () => {
+  it('round-trips extraQualifierForLargerGroups, roundLegsToWin and roundGameModes', () => {
+    const phases = [
+      {
+        ...createDefaultTournamentPhases('groups', 17)[0],
+        extraQualifierForLargerGroups: true,
+      },
+      {
+        ...createDefaultTournamentPhases('groups', 17)[1],
+        legsToWin: 3,
+        roundLegsToWin: { 1: 3, 2: 4, 3: 5 },
+        roundGameModes: { 3: '701' },
+      },
+    ];
+
+    const serialized = serializeTournamentPhases(phases);
+    const parsed = parseTournamentPhases(serialized);
+    expect(parsed[0].extraQualifierForLargerGroups).toBe(true);
+    expect(parsed[1].roundLegsToWin).toEqual({ 1: 3, 2: 4, 3: 5 });
+    expect(parsed[1].roundGameModes).toEqual({ 3: '701' });
   });
 });

@@ -13,6 +13,9 @@ export interface TournamentPhase {
   legsToWin: number | null;
   groupCount: number;
   qualifiersPerGroup: number;
+  extraQualifierForLargerGroups?: boolean;
+  roundLegsToWin?: Record<number, number> | null;
+  roundGameModes?: Record<number, string> | null;
   hasGroupReferees?: boolean | null;
 }
 
@@ -57,8 +60,108 @@ export function createTournamentPhase(
     legsToWin: null,
     groupCount: recommendGroupCount(playerCount),
     qualifiersPerGroup: Math.min(2, Math.max(1, Math.floor(playerCount / recommendGroupCount(playerCount)))),
+    extraQualifierForLargerGroups: false,
+    roundLegsToWin: null,
+    roundGameModes: null,
     hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
   };
+}
+
+export interface GroupDistribution {
+  groupSizes: number[];
+  largerGroupsCount: number;
+  smallerGroupsCount: number;
+  largerSize: number;
+  smallerSize: number;
+  totalQualifiers: number;
+}
+
+export function getGroupDistribution(
+  playerCount: number,
+  groupCount: number,
+  qualifiersPerGroup: number,
+  extraQualifierForLargerGroups = false
+): GroupDistribution {
+  const safeCount = Math.max(1, groupCount);
+  const safePlayers = Math.max(0, playerCount);
+  const baseSize = Math.floor(safePlayers / safeCount);
+  const remainder = safePlayers % safeCount;
+
+  const groupSizes: number[] = [];
+  for (let i = 0; i < safeCount; i++) {
+    groupSizes.push(baseSize + (i < remainder ? 1 : 0));
+  }
+
+  const largerGroupsCount = remainder;
+  const smallerGroupsCount = safeCount - remainder;
+  const largerSize = baseSize + 1;
+  const smallerSize = baseSize;
+
+  let totalQualifiers = 0;
+  for (const size of groupSizes) {
+    if (size === 0) continue;
+    const isLarger = remainder > 0 && size > smallerSize;
+    const q = isLarger && extraQualifierForLargerGroups
+      ? Math.min(size, qualifiersPerGroup + 1)
+      : Math.min(size, qualifiersPerGroup);
+    totalQualifiers += q;
+  }
+
+  return {
+    groupSizes,
+    largerGroupsCount,
+    smallerGroupsCount,
+    largerSize,
+    smallerSize,
+    totalQualifiers: Math.max(2, totalQualifiers),
+  };
+}
+
+export type EliminationRoundKey = 'final' | 'semifinals' | 'quarterfinals' | 'round1' | 'round';
+
+export interface EliminationRoundInfo {
+  roundNumber: number;
+  roundTitleKey: EliminationRoundKey;
+  roundNameFallback: string;
+  roundIndexFromEnd: number;
+  matchesCount: number;
+}
+
+export function getEliminationRounds(advancingPlayers: number): EliminationRoundInfo[] {
+  const count = Math.max(2, advancingPlayers);
+  const bracketSize = Math.pow(2, Math.ceil(Math.log2(count)));
+  const totalRounds = Math.max(1, Math.round(Math.log2(bracketSize)));
+
+  const rounds: EliminationRoundInfo[] = [];
+  for (let roundNumber = 1; roundNumber <= totalRounds; roundNumber++) {
+    const fromEnd = totalRounds - roundNumber + 1;
+    let roundTitleKey: EliminationRoundKey = 'round';
+    let roundNameFallback = `Round ${roundNumber}`;
+
+    if (fromEnd === 1) {
+      roundTitleKey = 'final';
+      roundNameFallback = 'Final';
+    } else if (fromEnd === 2) {
+      roundTitleKey = 'semifinals';
+      roundNameFallback = 'Semifinals';
+    } else if (fromEnd === 3) {
+      roundTitleKey = 'quarterfinals';
+      roundNameFallback = 'Quarterfinals';
+    } else if (roundNumber === 1) {
+      roundTitleKey = 'round1';
+      roundNameFallback = 'Round 1';
+    }
+
+    const matchesCount = bracketSize / Math.pow(2, roundNumber);
+    rounds.push({
+      roundNumber,
+      roundTitleKey,
+      roundNameFallback,
+      roundIndexFromEnd: fromEnd,
+      matchesCount,
+    });
+  }
+  return rounds;
 }
 
 export function createDefaultTournamentPhases(
@@ -184,7 +287,7 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     if (isValidGameMode(item.gameMode)) {
       phase.gameMode = (item.gameMode as string).trim();
     }
-    if (typeof item.legsToWin === 'number' && Number.isInteger(item.legsToWin) && item.legsToWin >= 1 && item.legsToWin <= 10) {
+    if (typeof item.legsToWin === 'number' && Number.isInteger(item.legsToWin) && item.legsToWin >= 1 && item.legsToWin <= 21) {
       phase.legsToWin = item.legsToWin;
     }
     if (typeof item.groupCount === 'number' && Number.isInteger(item.groupCount) && item.groupCount >= 1 && item.groupCount <= 32) {
@@ -192,6 +295,34 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     }
     if (typeof item.qualifiersPerGroup === 'number' && Number.isInteger(item.qualifiersPerGroup) && item.qualifiersPerGroup >= 1 && item.qualifiersPerGroup <= 32) {
       phase.qualifiersPerGroup = item.qualifiersPerGroup;
+    }
+    if (typeof item.extraQualifierForLargerGroups === 'boolean') {
+      phase.extraQualifierForLargerGroups = item.extraQualifierForLargerGroups;
+    }
+    if (item.roundLegsToWin && typeof item.roundLegsToWin === 'object' && !Array.isArray(item.roundLegsToWin)) {
+      const parsedRounds: Record<number, number> = {};
+      for (const [key, val] of Object.entries(item.roundLegsToWin as Record<string, unknown>)) {
+        const roundNum = Number(key);
+        const legsNum = Number(val);
+        if (Number.isInteger(roundNum) && roundNum >= 1 && Number.isInteger(legsNum) && legsNum >= 1 && legsNum <= 21) {
+          parsedRounds[roundNum] = legsNum;
+        }
+      }
+      if (Object.keys(parsedRounds).length > 0) {
+        phase.roundLegsToWin = parsedRounds;
+      }
+    }
+    if (item.roundGameModes && typeof item.roundGameModes === 'object' && !Array.isArray(item.roundGameModes)) {
+      const parsedModes: Record<number, string> = {};
+      for (const [key, val] of Object.entries(item.roundGameModes as Record<string, unknown>)) {
+        const roundNum = Number(key);
+        if (Number.isInteger(roundNum) && roundNum >= 1 && isValidGameMode(val)) {
+          parsedModes[roundNum] = String(val).trim();
+        }
+      }
+      if (Object.keys(parsedModes).length > 0) {
+        phase.roundGameModes = parsedModes;
+      }
     }
     if (typeof item.hasGroupReferees === 'boolean') {
       phase.hasGroupReferees = item.hasGroupReferees;
@@ -209,6 +340,9 @@ export function serializeTournamentPhases(phases: TournamentPhase[]): Json {
     legsToWin: phase.legsToWin,
     groupCount: phase.groupCount,
     qualifiersPerGroup: phase.qualifiersPerGroup,
+    extraQualifierForLargerGroups: Boolean(phase.extraQualifierForLargerGroups),
+    roundLegsToWin: phase.roundLegsToWin ?? null,
+    roundGameModes: phase.roundGameModes ?? null,
     hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
   }));
 }
@@ -240,7 +374,7 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
     if (
       phase.legsToWin !== null &&
       phase.legsToWin !== undefined &&
-      (!Number.isInteger(phase.legsToWin) || Number(phase.legsToWin) < 1 || Number(phase.legsToWin) > 10)
+      (!Number.isInteger(phase.legsToWin) || Number(phase.legsToWin) < 1 || Number(phase.legsToWin) > 21)
     ) {
       return null;
     }
@@ -253,6 +387,29 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
       Number(phase.qualifiersPerGroup) > 32
     ) {
       return null;
+    }
+    let validatedRoundLegs: Record<number, number> | null = null;
+    if (phase.roundLegsToWin && typeof phase.roundLegsToWin === 'object' && !Array.isArray(phase.roundLegsToWin)) {
+      validatedRoundLegs = {};
+      for (const [key, val] of Object.entries(phase.roundLegsToWin as Record<string, unknown>)) {
+        const roundNum = Number(key);
+        const legsNum = Number(val);
+        if (Number.isInteger(roundNum) && roundNum >= 1 && Number.isInteger(legsNum) && legsNum >= 1 && legsNum <= 21) {
+          validatedRoundLegs[roundNum] = legsNum;
+        }
+      }
+      if (Object.keys(validatedRoundLegs).length === 0) validatedRoundLegs = null;
+    }
+    let validatedRoundModes: Record<number, string> | null = null;
+    if (phase.roundGameModes && typeof phase.roundGameModes === 'object' && !Array.isArray(phase.roundGameModes)) {
+      validatedRoundModes = {};
+      for (const [key, val] of Object.entries(phase.roundGameModes as Record<string, unknown>)) {
+        const roundNum = Number(key);
+        if (Number.isInteger(roundNum) && roundNum >= 1 && isValidGameMode(val)) {
+          validatedRoundModes[roundNum] = String(val).trim();
+        }
+      }
+      if (Object.keys(validatedRoundModes).length === 0) validatedRoundModes = null;
     }
     if (
       phase.hasGroupReferees !== null &&
@@ -268,6 +425,9 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
       legsToWin: (phase.legsToWin as number | null | undefined) ?? null,
       groupCount: Number(phase.groupCount),
       qualifiersPerGroup: Number(phase.qualifiersPerGroup),
+      extraQualifierForLargerGroups: Boolean(phase.extraQualifierForLargerGroups),
+      roundLegsToWin: validatedRoundLegs,
+      roundGameModes: validatedRoundModes,
       hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
     });
   }

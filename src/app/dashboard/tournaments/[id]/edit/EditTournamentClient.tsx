@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   updateTournamentAction,
   deleteTournamentAction,
-  updateLiveTournamentSettingsAction,
+  updateLiveTournamentComprehensiveAction,
 } from '../../actions';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,6 @@ import {
 } from '@/components/ui/dialog';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
-import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { InlineNotice } from '@/components/InlineNotice';
 import {
   createDefaultTournamentPhases,
@@ -48,10 +47,10 @@ import {
   ChevronUp,
   Sliders,
   Target,
-  Users,
   AlertCircle,
   Calendar,
   Layers,
+  Flame,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -68,6 +67,8 @@ interface EditTournamentClientProps {
   allocatedBoards: AllocatedBoardInfo[];
   divisions?: TournamentDivisionSummary[];
   isLive?: boolean;
+  hasPlayedMatches?: boolean;
+  currentPhaseIndex?: number;
 }
 
 export function EditTournamentClient({
@@ -77,6 +78,8 @@ export function EditTournamentClient({
   allocatedBoards,
   divisions = [],
   isLive = false,
+  hasPlayedMatches = false,
+  currentPhaseIndex = 0,
 }: EditTournamentClientProps) {
   const router = useRouter();
   const t = useTranslations('Tournament');
@@ -151,6 +154,7 @@ export function EditTournamentClient({
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showResetWarningDialog, setShowResetWarningDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const bottomErrorRef = useRef<HTMLDivElement>(null);
 
@@ -231,6 +235,38 @@ export function EditTournamentClient({
     }
   };
 
+  const executeLiveSave = async (resetActivePhaseMatches: boolean) => {
+    setSubmitting(true);
+    setServerError('');
+    try {
+      const res = await updateLiveTournamentComprehensiveAction(tournament.id, {
+        name: name.trim(),
+        gameMode,
+        bracketType,
+        maxPlayers,
+        legsToWin,
+        isPrivate,
+        password: isPrivate ? (password.trim() || null) : null,
+        hasGroupReferees,
+        phases,
+        resetActivePhaseMatches,
+      });
+      if (res?.error) {
+        showError(res.error);
+      } else {
+        router.push(`/dashboard/tournaments/${tournament.id}`);
+      }
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
+        return;
+      }
+      showError('An unexpected error occurred. Please try again.');
+    } finally {
+      setSubmitting(false);
+      setShowResetWarningDialog(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setServerError('');
@@ -241,26 +277,26 @@ export function EditTournamentClient({
     }
 
     if (isLive) {
-      setSubmitting(true);
-      try {
-        const res = await updateLiveTournamentSettingsAction(tournament.id, {
-          name: name.trim(),
-          legsToWin,
-          password: isPrivate ? (password.trim() || null) : null,
-        });
-        if (res?.error) {
-          showError(res.error);
-        } else {
-          router.push(`/dashboard/tournaments/${tournament.id}`);
-        }
-      } catch (err: unknown) {
-        if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
-          return;
-        }
-        showError('An unexpected error occurred. Please try again.');
-      } finally {
-        setSubmitting(false);
+      const originalPhases = parseTournamentPhases(tournament.phases);
+      const activeOrig = originalPhases[currentPhaseIndex] || originalPhases[0];
+      const activeCurr = phases[currentPhaseIndex] || phases[0];
+
+      const structuralChanged =
+        bracketType !== tournament.bracket_type ||
+        maxPlayers !== tournament.max_players ||
+        (activeOrig && (
+          activeCurr.format !== activeOrig.format ||
+          activeCurr.groupCount !== activeOrig.groupCount ||
+          activeCurr.qualifiersPerGroup !== activeOrig.qualifiersPerGroup ||
+          Boolean(activeCurr.extraQualifierForLargerGroups) !== Boolean(activeOrig.extraQualifierForLargerGroups)
+        ));
+
+      if (hasPlayedMatches && structuralChanged) {
+        setShowResetWarningDialog(true);
+        return;
       }
+
+      await executeLiveSave(false);
       return;
     }
 
@@ -361,6 +397,7 @@ export function EditTournamentClient({
           <div className="flex flex-col gap-1">
             <span className="font-bold text-sm text-foreground">{t('liveEditNoticeTitle')}</span>
             <span className="text-muted-foreground leading-relaxed">{t('liveEditNoticeDesc')}</span>
+            <span className="text-muted-foreground leading-relaxed font-semibold mt-0.5">{t('livePhaseEditNotice')}</span>
           </div>
         </div>
       )}
@@ -400,11 +437,13 @@ export function EditTournamentClient({
               setGameMode={updateGameMode}
               bracketType={bracketType}
               setBracketType={updateBracketType}
+              maxPlayers={maxPlayers}
+              setMaxPlayers={updateMaxPlayers}
               legsToWin={legsToWin}
               setLegsToWin={updateLegsToWin}
               phases={phases}
               setPhases={setPhases}
-              disabledFields={isLive ? { gameMode: true, bracketType: true } : undefined}
+              disabledFields={isLive ? { bracketType: true, maxPlayers: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}
             />
@@ -435,12 +474,12 @@ export function EditTournamentClient({
             />
           </div>
 
-          {/* Card 2: Capacity (Boards & Players) */}
+          {/* Card 2: Venue Boards */}
           <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
             <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">
-              <Users className="size-4 text-primary shrink-0" />
+              <Flame className="size-4 text-primary shrink-0" />
               <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-                {t('capacitySectionTitle')}
+                {t('venueBoards.label')}
               </h2>
             </div>
 
@@ -459,9 +498,7 @@ export function EditTournamentClient({
               allocatedBoards={allocatedBoards}
               selectedBoardNumbers={selectedBoardNumbers}
               setSelectedBoardNumbers={setSelectedBoardNumbers}
-              maxPlayers={maxPlayers}
-              setMaxPlayers={updateMaxPlayers}
-              disabledFields={isLive ? { boards: true, maxPlayers: true } : undefined}
+              disabledFields={isLive ? { boards: true } : undefined}
               idPrefix="edit-tournament-capacity"
               t={t}
             />
@@ -537,23 +574,6 @@ export function EditTournamentClient({
                   idPrefix="edit-tournament-adv"
                   t={t}
                 />
-
-                {/* Phases Editor */}
-                {isLive ? (
-                  <div className="rounded-xl border border-border/40 bg-muted/10 p-3.5 text-xs text-muted-foreground leading-relaxed flex items-center gap-2.5">
-                    <AlertCircle className="size-4 text-muted-foreground shrink-0" />
-                    <span>{t('structuralSettingsLocked')}</span>
-                  </div>
-                ) : (
-                  <TournamentPhasesEditor
-                    unboxed
-                    phases={phases}
-                    setPhases={setPhases}
-                    playerCount={maxPlayers}
-                    baseGameMode={gameMode}
-                    t={t}
-                  />
-                )}
               </div>
             )}
           </div>
@@ -613,6 +633,57 @@ export function EditTournamentClient({
           </div>
         </div>
       </div>
+
+      {/* Confirmation Dialog: Live Structural Changes Warning */}
+      <Dialog open={showResetWarningDialog} onOpenChange={setShowResetWarningDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowResetWarningDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-amber-500">
+              <AlertCircle className="size-5 shrink-0" />
+              <span>{t('liveStructuralChangeTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('liveStructuralChangeDesc')}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={submitting}
+              onClick={() => setShowResetWarningDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={submitting}
+              onClick={() => executeLiveSave(true)}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('saving')}</span>
+                </>
+              ) : (
+                <>
+                  <AlertCircle className="size-4" />
+                  <span>{t('liveStructuralChangeConfirm')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
