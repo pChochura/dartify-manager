@@ -11,7 +11,7 @@ import { TournamentStatusControls } from '@/features/tournament-lifecycle/Tourna
 import { TournamentPerspectiveView } from '@/features/tournament-view/TournamentPerspectiveView';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
-import { findTournamentById, findTournamentDivisions, loadTournamentLiveData, loadArchivedPlayers } from '@/infrastructure/supabase/read-models/tournament-views';
+import { findTournamentById, findTournamentDivisions, loadTournamentLiveData, loadArchivedPlayers, loadAllocatedBoardsForOrganizer } from '@/infrastructure/supabase/read-models/tournament-views';
 import { createDefaultTournamentPhases, parseTournamentPhases, resolvePhaseSemanticName, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
@@ -60,6 +60,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   );
 
   const archivedPlayersList = await loadArchivedPlayers(supabase, tournament.id);
+  const allocatedBoards = await loadAllocatedBoardsForOrganizer(supabase, user.id, tournament.id);
 
   const rootTournamentId = tournament.parent_tournament_id || tournament.id;
   const divisionsList = await findTournamentDivisions(supabase, tournament);
@@ -142,6 +143,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           rootTournamentId={rootTournamentId}
           divisions={divisionsList}
           totalVenueBoards={totalVenueBoards}
+          allocatedBoards={allocatedBoards}
         />
 
         {/* Header Command Bar */}

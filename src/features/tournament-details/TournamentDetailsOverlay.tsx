@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   Trophy,
   Calendar,
-  UserCheck,
   QrCode,
   ExternalLink,
   Lock,
@@ -186,7 +185,6 @@ export function TournamentDetailsOverlay({
               {/* Referee Rules */}
               <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
-                  <UserCheck className="size-4 shrink-0 text-muted-foreground" />
                   <span className="font-medium text-foreground truncate">{tTourn('groupRefereesLabel')}</span>
                 </div>
                 <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">

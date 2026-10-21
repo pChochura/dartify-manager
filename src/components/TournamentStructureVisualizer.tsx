@@ -6,7 +6,6 @@ import {
   ArrowRight,
   Clock,
   Layers,
-  Scale,
   Target,
   Trophy,
   Users,
@@ -226,7 +225,6 @@ export function TournamentStructureVisualizer({
                     <>
                       <span>•</span>
                       <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                        <Scale className="size-3" />
                         <span>
                           {stage.format === 'groups' || stage.format === 'round_robin'
                             ? translate('visualizer.groupReferees', 'Group stage refereeing')

@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import {
   Target,
   Tv,
-  Scale,
   ArrowRight,
   BarChart2,
   Trophy,
@@ -163,7 +162,6 @@ export function PlayerInPlayView({
 
             {activeMatch.referee && (
               <div className="flex items-center gap-1.5 text-muted-foreground">
-                <Scale className="size-3.5 text-muted-foreground" />
                 <span>{tPlay('referee', { name: activeMatch.referee.nickname })}</span>
               </div>
             )}
@@ -186,7 +184,6 @@ export function PlayerInPlayView({
         <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card/30 to-card/20 backdrop-blur-md p-4 sm:p-6 shadow-lg flex flex-col gap-4 sm:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
-              <Scale className="size-4 text-muted-foreground" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
                 {tPlay('refereeDutyActive')}
               </span>
@@ -240,7 +237,6 @@ export function PlayerInPlayView({
             className="w-full h-11 sm:h-12 rounded-xl text-sm font-extrabold gap-2 shadow-md bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Link href={`/match/${activeRefereeDuty.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}>
-              <Scale className="size-4" />
               <span>{tPlay('refereeScorerBtn')}</span>
               <ArrowRight className="size-4 ml-auto rtl:-scale-x-100" />
             </Link>
@@ -295,7 +291,6 @@ export function PlayerInPlayView({
       ) : upcomingRefereeDuty ? (
         <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 shadow-xs flex flex-col gap-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            <Scale className="size-4 text-muted-foreground" />
             <span>{tPlay('upcomingRefereeDuty')}</span>
           </div>
           <p className="text-sm text-foreground">

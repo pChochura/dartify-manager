@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Trophy, Target, ChevronRight, Scale } from '@/components/icons';
+import { Trophy, Target, ChevronRight } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 import { cn } from '@/lib/utils';
@@ -205,7 +205,6 @@ export function BracketMatchCard({
       {referee && (
         <div className="px-3.5 py-1.5 bg-muted/5 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
           <span className="flex items-center gap-1.5 truncate font-medium">
-            <Scale className="size-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
             <Link
               href={`/player/${referee.user_id || referee.id}`}

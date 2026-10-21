@@ -281,6 +281,8 @@
       "autoMovedToast": "Eliminated player moved to Lucky Loser division",
       "selectAll": "All",
       "clearAll": "Clear",
+      "occupied": "Occupied",
+      "boardOccupied": "Board #{number} is occupied by {tournament}",
       "sharedShort": "Shared",
       "presetsTitle": "Presets",
       "customPreset": "Custom",
@@ -400,6 +402,7 @@
       "selectAll": "Select free",
       "deselectAll": "Clear",
       "addTemporaryBoard": "Add board",
+      "removeTemporary": "Remove temporary board",
       "temporaryBadge": "Temporary",
       "noFreeBoards": "All venue boards are currently in use by active tournaments. Finish an active tournament or add more boards in Venue Settings to create another tournament.",
       "minBoardsRequired": "Please select at least 1 board to create the tournament."

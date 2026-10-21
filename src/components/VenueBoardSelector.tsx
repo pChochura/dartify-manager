@@ -134,22 +134,8 @@ export function VenueBoardSelector({
           </span>
         </div>
 
-        {/* Right: Quick select/clear & add temporary board buttons */}
+        {/* Right: Quick select/clear buttons */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
-          {allowTemporaryBoards && (
-            <>
-              <button
-                type="button"
-                onClick={handleAddTemporaryBoard}
-                disabled={disabled}
-                className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-primary/30 text-primary hover:bg-primary/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Plus className="size-3.5" />
-                <span>{t('venueBoards.addTemporaryBoard')}</span>
-              </button>
-              <span className="text-border/60 text-xs select-none">•</span>
-            </>
-          )}
           <button
             type="button"
             onClick={handleSelectAllFree}
@@ -226,8 +212,9 @@ export function VenueBoardSelector({
                           handleRemoveTemporaryBoard(e as unknown as React.MouseEvent, boardNumber);
                         }
                       }}
-                      title="Remove temporary board"
-                      className="size-5 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer"
+                      title={t('venueBoards.removeTemporary')}
+                      aria-label={t('venueBoards.removeTemporary')}
+                      className="size-5 rounded-full flex items-center justify-center text-muted-foreground/80 hover:text-destructive bg-muted/40 hover:bg-destructive/15 transition-colors cursor-pointer shrink-0"
                     >
                       <X className="size-3" />
                     </span>
@@ -276,6 +263,33 @@ export function VenueBoardSelector({
             </button>
           );
         })}
+
+        {/* Add board button formatted as a matching card */}
+        {allowTemporaryBoards && (
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={handleAddTemporaryBoard}
+            className="group relative flex flex-col justify-between p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/60 bg-muted/10 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all cursor-pointer text-left min-h-[76px]"
+          >
+            <div className="flex items-center justify-between w-full mb-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="size-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                  <Plus className="size-3 stroke-[2.5]" />
+                </div>
+                <span className="font-semibold text-xs text-foreground group-hover:text-primary transition-colors truncate">
+                  {t('venueBoards.addTemporaryBoard')}
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-auto w-full">
+              <span className="text-[11px] font-medium text-muted-foreground group-hover:text-muted-foreground/80 truncate block">
+                {t('venueBoards.temporaryBadge')}
+              </span>
+            </div>
+          </button>
+        )}
       </div>
     </div>
   );

@@ -28,6 +28,8 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 
+import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
+
 export interface DivisionItem {
   id: string;
   name: string;
@@ -44,6 +46,7 @@ interface DivisionSwitcherBarProps {
   rootTournamentId: string;
   divisions: DivisionItem[];
   totalVenueBoards: number;
+  allocatedBoards?: AllocatedBoardInfo[];
 }
 
 export function DivisionSwitcherBar({
@@ -51,6 +54,7 @@ export function DivisionSwitcherBar({
   rootTournamentId,
   divisions,
   totalVenueBoards,
+  allocatedBoards = [],
 }: DivisionSwitcherBarProps) {
   const t = useTranslations('Tournament.divisions');
   const tTourn = useTranslations('Tournament');
@@ -468,6 +472,7 @@ export function DivisionSwitcherBar({
                 totalVenueBoards={totalVenueBoards}
                 selectedBoards={assignedBoards}
                 onChange={setAssignedBoards}
+                allocatedBoards={allocatedBoards}
                 otherDivisionsAllocations={otherAllocations}
               />
             </div>

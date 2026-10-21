@@ -1,15 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { Check, Target, Layers } from '@/components/icons';
+import { Check, Target, Layers, Lock } from '@/components/icons';
+import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
 export interface DivisionBoardPickerProps {
   totalVenueBoards: number;
   selectedBoards: number[] | null; // null means Shared Pool (all venue boards)
   onChange: (boards: number[] | null) => void;
   otherDivisionsAllocations?: Array<{ divisionName: string; boards: number[] | null }>;
+  allocatedBoards?: AllocatedBoardInfo[];
   disabled?: boolean;
 }
 
@@ -18,15 +20,32 @@ export function DivisionBoardPicker({
   selectedBoards,
   onChange,
   otherDivisionsAllocations = [],
+  allocatedBoards = [],
   disabled = false,
 }: DivisionBoardPickerProps) {
   const t = useTranslations('Tournament.divisions');
 
+  const allocatedMap = useMemo(() => {
+    const map = new Map<number, AllocatedBoardInfo>();
+    allocatedBoards.forEach((b) => map.set(b.boardNumber, b));
+    return map;
+  }, [allocatedBoards]);
+
+  const maxAllocated = useMemo(() => {
+    return allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
+  }, [allocatedBoards]);
+
+  const maxSelected = useMemo(() => {
+    return (selectedBoards || []).reduce((max, b) => Math.max(max, b), 0);
+  }, [selectedBoards]);
+
   const isShared = selectedBoards === null || selectedBoards === undefined;
-  const venueBoards = Array.from({ length: Math.max(totalVenueBoards, 1) }, (_, i) => i + 1);
+  const totalBoardsCount = Math.max(totalVenueBoards, maxAllocated, maxSelected, 1);
+  const venueBoards = Array.from({ length: totalBoardsCount }, (_, i) => i + 1);
+  const availableVenueBoards = venueBoards.filter((b) => !allocatedMap.has(b));
 
   const handleToggleBoard = (boardNumber: number) => {
-    if (disabled) return;
+    if (disabled || allocatedMap.has(boardNumber)) return;
     const current = selectedBoards ?? [];
     if (current.includes(boardNumber)) {
       const next = current.filter((b) => b !== boardNumber);
@@ -57,10 +76,11 @@ export function DivisionBoardPicker({
 
         <button
           type="button"
-          disabled={disabled}
+          disabled={disabled || availableVenueBoards.length === 0}
           onClick={() => {
             if (isShared) {
-              onChange([1]); // start with board 1 as default specific selection
+              const firstFree = availableVenueBoards[0] ?? 1;
+              onChange([firstFree]);
             }
           }}
           className={cn(
@@ -94,9 +114,9 @@ export function DivisionBoardPicker({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={disabled}
-                onClick={() => onChange(venueBoards)}
-                className="text-[11px] text-primary hover:text-primary/80 font-semibold transition-colors"
+                disabled={disabled || availableVenueBoards.length === 0}
+                onClick={() => onChange(availableVenueBoards)}
+                className="text-[11px] text-primary hover:text-primary/80 font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t('selectAll')}
               </button>
@@ -105,7 +125,7 @@ export function DivisionBoardPicker({
                 type="button"
                 disabled={disabled}
                 onClick={() => onChange([])}
-                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t('clearAll')}
               </button>
@@ -114,7 +134,9 @@ export function DivisionBoardPicker({
 
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
             {venueBoards.map((boardNum) => {
-              const isSelected = selectedBoards?.includes(boardNum);
+              const allocation = allocatedMap.get(boardNum);
+              const isOccupied = Boolean(allocation);
+              const isSelected = selectedBoards?.includes(boardNum) && !isOccupied;
               // Find other divisions claiming this board
               const claimingDivisions = otherDivisionsAllocations.filter(
                 (d) => d.boards && d.boards.includes(boardNum)
@@ -124,24 +146,42 @@ export function DivisionBoardPicker({
                 <button
                   key={boardNum}
                   type="button"
-                  disabled={disabled}
+                  disabled={disabled || isOccupied}
                   onClick={() => handleToggleBoard(boardNum)}
+                  title={
+                    isOccupied && allocation
+                      ? t('boardOccupied', { number: boardNum, tournament: allocation.tournamentName })
+                      : undefined
+                  }
                   className={cn(
                     'h-8 min-w-10 px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border',
-                    isSelected
+                    isOccupied
+                      ? 'bg-muted/10 border-dashed border-border/40 opacity-60 cursor-not-allowed text-muted-foreground'
+                      : isSelected
                       ? 'bg-card text-foreground font-bold shadow-xs border-2 border-primary ring-1 ring-primary/20 text-primary'
                       : 'bg-card/40 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted/30'
                   )}
                 >
                   <div className="flex items-center gap-1">
                     <span>#{boardNum}</span>
-                    {isSelected && <Check className="size-3 text-primary stroke-[2.5]" />}
+                    {isOccupied ? (
+                      <Lock className="size-2.5 text-amber-400 shrink-0" />
+                    ) : isSelected ? (
+                      <Check className="size-3 text-primary stroke-[2.5]" />
+                    ) : null}
                   </div>
-                  {claimingDivisions.length > 0 && !isSelected && (
+                  {isOccupied && allocation ? (
+                    <span
+                      className="text-[8px] font-sans font-medium text-amber-400/90 truncate max-w-[50px] leading-tight"
+                      title={allocation.tournamentName}
+                    >
+                      {allocation.tournamentName}
+                    </span>
+                  ) : claimingDivisions.length > 0 && !isSelected ? (
                     <span className="text-[9px] font-sans font-normal text-muted-foreground/70 truncate max-w-[40px]">
                       {claimingDivisions[0].divisionName}
                     </span>
-                  )}
+                  ) : null}
                 </button>
               );
             })}

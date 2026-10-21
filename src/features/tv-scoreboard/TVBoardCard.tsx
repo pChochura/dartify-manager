@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Scale, Target } from '@/components/icons';
+import { Target } from '@/components/icons';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 /** High-legibility broadcast card showing one board and its live match. */
@@ -145,7 +145,6 @@ export function TVBoardCard({
           {referee && (
             <div className="flex items-center justify-between px-3.5 py-1.5 bg-muted/5 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5 font-medium truncate">
-                <Scale className="size-3.5 text-muted-foreground shrink-0" />
                 <span className="text-muted-foreground/60 font-semibold">{t('refereeShort')}:</span>
                 <span className="text-foreground/80 font-bold truncate">{referee.nickname}</span>
               </span>

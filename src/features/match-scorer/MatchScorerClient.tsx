@@ -38,7 +38,6 @@ import {
   History,
   ChevronRight,
   Loader2,
-  Scale,
   Target,
   X,
   BarChart2,
@@ -281,7 +280,6 @@ export function MatchScorerClient({
                 className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 px-2.5 py-0.5 rounded-lg border border-primary/20 shrink-0 hover:underline transition-all"
                 title={referee.nickname}
               >
-                <Scale className="size-3.5" />
                 <span>{t('referee', { name: referee.nickname })}</span>
               </Link>
             </>
@@ -390,7 +388,6 @@ export function MatchScorerClient({
             {referee && (
               <div className="flex items-center justify-between p-3 rounded-2xl bg-card/40 border border-border/50">
                 <div className="flex items-center gap-2">
-                  <Scale className="size-4 text-primary" />
                   <span className="text-xs font-semibold text-foreground">
                     {t('referee', { name: referee.nickname })}
                   </span>

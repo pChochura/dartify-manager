@@ -523,6 +523,7 @@ export function NewTournamentClient({
                 extraDivisions={extraDivisions}
                 setExtraDivisions={setExtraDivisions}
                 mainAssignedBoards={selectedBoardNumbers}
+                allocatedBoards={allocatedBoards}
                 tTourn={t}
               />
             </div>

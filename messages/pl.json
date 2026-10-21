@@ -281,6 +281,8 @@
       "autoMovedToast": "Wyeliminowany gracz został przeniesiony do sekcji Lucky Loser",
       "selectAll": "Wszystkie",
       "clearAll": "Wyczyść",
+      "occupied": "Zajęta",
+      "boardOccupied": "Tarcza #{number} jest zajęta przez {tournament}",
       "sharedShort": "Wspólna",
       "presetsTitle": "Szablony",
       "customPreset": "Własna",
@@ -400,6 +402,7 @@
       "selectAll": "Zaznacz wolne",
       "deselectAll": "Odznacz",
       "addTemporaryBoard": "Dodaj tarczę",
+      "removeTemporary": "Usuń tymczasową tarczę",
       "temporaryBadge": "Tymczasowa",
       "noFreeBoards": "Wszystkie tarcze w lokalu są obecnie zajęte przez aktywne turnieje. Zakończ aktywny turniej lub dodaj więcej tarcz w ustawieniach lokalu, aby utworzyć kolejny turniej.",
       "minBoardsRequired": "Wybierz co najmniej 1 tarczę, aby utworzyć turniej."

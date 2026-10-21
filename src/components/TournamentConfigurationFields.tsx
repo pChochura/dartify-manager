@@ -13,7 +13,6 @@ import {
   Minus, 
   Plus, 
   RotateCcw, 
-  Scale, 
   ShieldAlert,
   Target, 
   Trophy, 
@@ -962,7 +961,6 @@ export function TournamentConfigurationFields({
             <div className="flex flex-col gap-2">
               <input type="hidden" name="has_group_referees" value={hasGroupReferees ? 'true' : 'false'} />
               <Label className={labelClassName}>
-                <Scale className="size-3.5 text-muted-foreground" />
                 <span>
                   {bracketType === 'groups' || bracketType === 'round_robin'
                     ? t('groupRefereesLabel')
@@ -981,7 +979,6 @@ export function TournamentConfigurationFields({
                       : "border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground"
                   )}
                 >
-                  <Scale className="size-4" />
                   <span>{t('groupRefereesEnabled')}</span>
                 </button>
                 <button

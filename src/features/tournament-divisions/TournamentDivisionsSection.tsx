@@ -15,6 +15,7 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
 export interface ExtraDivisionDraft {
   id: string;
@@ -37,6 +38,7 @@ interface TournamentDivisionsSectionProps {
   extraDivisions: ExtraDivisionDraft[];
   setExtraDivisions: React.Dispatch<React.SetStateAction<ExtraDivisionDraft[]>>;
   mainAssignedBoards?: number[] | null;
+  allocatedBoards?: AllocatedBoardInfo[];
   tTourn: (key: string, values?: Record<string, string | number>) => string;
 }
 
@@ -49,6 +51,7 @@ export function TournamentDivisionsSection({
   extraDivisions,
   setExtraDivisions,
   mainAssignedBoards = null,
+  allocatedBoards = [],
   tTourn,
 }: TournamentDivisionsSectionProps) {
   const t = useTranslations('Tournament.divisions');
@@ -127,9 +130,6 @@ export function TournamentDivisionsSection({
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('luckyLoserTitle')}
             </h3>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              {t('consolationBadge')}
-            </span>
           </div>
 
           <span
@@ -223,6 +223,7 @@ export function TournamentDivisionsSection({
               totalVenueBoards={totalVenueBoards}
               selectedBoards={luckyLoserBoards}
               onChange={setLuckyLoserBoards}
+              allocatedBoards={allocatedBoards}
               otherDivisionsAllocations={otherAllocations.filter(
                 (a) => a.divisionName !== t('divisionLuckyLoser')
               )}
@@ -446,6 +447,7 @@ export function TournamentDivisionsSection({
                     onChange={(boards) =>
                       handleUpdateDivision(division.id, { assignedBoards: boards })
                     }
+                    allocatedBoards={allocatedBoards}
                     otherDivisionsAllocations={otherAllocations.filter(
                       (a) => a.divisionName !== division.name
                     )}

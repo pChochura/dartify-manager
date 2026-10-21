@@ -8,7 +8,6 @@ import {
   X,
   Target,
   Tv,
-  Scale,
   Trophy,
   Clock,
   ArrowRight,
@@ -53,7 +52,7 @@ function getNotificationIcon(type: TournamentNotification['type']) {
     case 'match_call':
       return <Target className="size-4 text-primary shrink-0" />;
     case 'referee_duty':
-      return <Scale className="size-4 text-amber-400 shrink-0" />;
+      return <Bell className="size-4 text-amber-400 shrink-0" />;
     case 'advancement':
       return <Trophy className="size-4 text-emerald-400 shrink-0" />;
     case 'board_change':

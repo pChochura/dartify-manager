@@ -13,7 +13,6 @@ import {
   Flame,
   Tv,
   Users,
-  Scale,
   Trophy,
   Plus,
   Calendar,
@@ -180,7 +179,6 @@ export function RegistrationView({
             {/* Group Refereeing (if enabled) */}
             {tournament.has_group_referees && (
               <div className="py-3.5 flex items-center gap-3.5">
-                <Scale className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     {t('groupRefereeing')}
