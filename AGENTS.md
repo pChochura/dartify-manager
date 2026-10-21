@@ -22,6 +22,8 @@ Dartify strictly follows an inward-pointing layered architecture:
   - Feature UI encapsulates workflow screens and components.
   - Interacts with data strictly via server actions, use cases, or custom hooks.
   - Dependencies must point inward only.
+- **Creation vs. Edit Flow Parity**:
+  - The tournament edit flow must share the exact same UI layout, section hierarchy, and capabilities (including temporary boards, division config, and structure preview) as the creation flow with prefilled data. Never create separate or degraded forms for editing.
 
 ---
 
@@ -42,6 +44,13 @@ Dartify strictly follows an inward-pointing layered architecture:
 - **Unboxed Tabs & Filters**: Tab bars, filter pills, and mode switchers must not sit inside heavy outlined boxes. Use borderless containers (`bg-transparent border-0 p-0 gap-1.5`). Inactive options must be flat/borderless with subtle hover feedback (`border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30`).
 - **Unified Selection Highlighting**: Selected tabs, view switchers, and filter pills must use the elevated card style (`bg-card text-foreground font-semibold shadow-xs border border-border/50 rounded-xl`). Never use solid `bg-primary text-primary-foreground` for selection tabs or filters; reserve solid primary exclusively for primary call-to-action buttons.
 - **Standardized Control Heights**: Top bar interactive controls must share a uniform `h-9` (36px) height (buttons, view switchers, clock badges, fullscreen toggles, language selectors). Secondary form pills and table filters should be `h-8` (32px).
+- **Pill, Badge & Filter Strip Formatting**:
+  - All pill, badge, and chip containers must render on 1 line on desktop and a maximum of 2 balanced lines on mobile/narrow viewports.
+  - Avoid unconstrained `flex flex-wrap` for structured controls; use responsive column grids (`grid-cols-2`, `grid-cols-3`, `grid-cols-4`, etc., with `sm:flex` or `sm:grid-cols-N`) to prevent orphaned buttons and dead whitespace.
+  - When wrapping across 2 lines: buttons must expand to full column width, center their content (`justify-center text-center`), and use standard heights (`h-8` or `h-9 px-3`).
+  - Inactive selectable options must provide clear affordance with subtle border and muted fill (`border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60`).
+- **Interactive Action Clearance**:
+  - Action buttons on cards or badges (such as delete, edit, or close icons) must have dedicated flex clearance (`flex items-center gap-1.5 shrink-0`) and must never overlap status badges or title labels.
 - **Linear Strips vs. divide-x Wrapping Artifacts**: Never use Tailwind `divide-x` on wrapping grids or flex-wrap containers, as wrapped items will receive an orphaned left border line (`|`). Render linear progressions (such as tournament bracket rounds) as a single continuous horizontal flex strip (`flex items-stretch divide-x ... overflow-x-auto stylized-scrollbar`).
 - **Metric Stacking in Columns**: In stat tiles and pacing strips, avoid horizontal `items-baseline` placements for secondary metadata. Stack secondary labels vertically beneath the centered bold number (`text-[10px] whitespace-nowrap leading-tight`). Use nominative category nouns for stat headers ("Mecze", "Gracze", "Tarcze", "Czas").
 - **Custom Round Checkboxes**: All checkboxes must use the rounded circular style (`rounded-full`) matching the design system, rather than standard square browser checkboxes.
@@ -52,9 +61,18 @@ Dartify strictly follows an inward-pointing layered architecture:
 
 ---
 
-## 4. Realtime Channels & Page Lifecycle
+## 4. Domain Integrity, Lifecycle & Realtime Channels
 
-- When performing major lifecycle transitions (e.g. starting a tournament, reopening a completed tournament), ensure WebSocket/Realtime subscriptions are cleanly torn down and re-initialized (e.g., via `window.location.reload()`) to prevent stale channel collisions and dangling memory listeners.
+- **Board Allocation Invariants**:
+  - Physical board availability queries must always exclude soft-deleted/trashed tournaments (`status !== 'trashed'`).
+  - Boards assigned to a tournament may be shared across its divisions; validation must prevent collisions only against other active external tournaments.
+  - Temporary boards must be treated as first-class boards in all allocation, match scheduling, and creation/edit flows.
+- **Attendee Check-in vs. Tournament Start Separation**:
+  - Confirming attendance (`confirmAll` or individual presence) must strictly register presence; it must NEVER trigger tournament start. Starting a tournament is an explicit, separate action.
+  - Provide distinct bulk operations for attendance confirmation vs. fee-paid status.
+  - Preset pickers in creation/edit forms must only modify their targeted properties and must never reset customized tournament fields.
+- **Realtime Channel Lifecycle**:
+  - When performing major lifecycle transitions (e.g. starting a tournament, reopening a completed tournament), ensure WebSocket/Realtime subscriptions are cleanly torn down and re-initialized (e.g., via `window.location.reload()`) to prevent stale channel collisions and dangling memory listeners.
 
 ---
 
