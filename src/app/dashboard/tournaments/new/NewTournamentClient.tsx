@@ -515,7 +515,7 @@ export function NewTournamentClient({
               </div>
 
               <TournamentDivisionsSection
-                totalVenueBoards={totalBoards}
+                totalVenueBoards={Math.max(totalBoards, ...selectedBoardNumbers)}
                 enableLuckyLoser={enableLuckyLoser}
                 setEnableLuckyLoser={setEnableLuckyLoser}
                 luckyLoserBoards={luckyLoserBoards}

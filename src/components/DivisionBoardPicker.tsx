@@ -39,8 +39,15 @@ export function DivisionBoardPicker({
     return (selectedBoards || []).reduce((max, b) => Math.max(max, b), 0);
   }, [selectedBoards]);
 
+  const maxOther = useMemo(() => {
+    return otherDivisionsAllocations.reduce((max, d) => {
+      const dMax = (d.boards || []).reduce((m, b) => Math.max(m, b), 0);
+      return Math.max(max, dMax);
+    }, 0);
+  }, [otherDivisionsAllocations]);
+
   const isShared = selectedBoards === null || selectedBoards === undefined;
-  const totalBoardsCount = Math.max(totalVenueBoards, maxAllocated, maxSelected, 1);
+  const totalBoardsCount = Math.max(totalVenueBoards, maxAllocated, maxSelected, maxOther, 1);
   const venueBoards = Array.from({ length: totalBoardsCount }, (_, i) => i + 1);
   const availableVenueBoards = venueBoards.filter((b) => !allocatedMap.has(b));
 
@@ -49,7 +56,7 @@ export function DivisionBoardPicker({
     const current = selectedBoards ?? [];
     if (current.includes(boardNumber)) {
       const next = current.filter((b) => b !== boardNumber);
-      onChange(next.length === 0 ? null : next);
+      onChange(next);
     } else {
       onChange([...current, boardNumber].sort((a, b) => a - b));
     }
@@ -64,7 +71,7 @@ export function DivisionBoardPicker({
           disabled={disabled}
           onClick={() => onChange(null)}
           className={cn(
-            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
             isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
               : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -76,15 +83,15 @@ export function DivisionBoardPicker({
 
         <button
           type="button"
-          disabled={disabled || availableVenueBoards.length === 0}
+          disabled={disabled}
           onClick={() => {
-            if (isShared) {
-              const firstFree = availableVenueBoards[0] ?? 1;
+            if (isShared || !selectedBoards || selectedBoards.length === 0) {
+              const firstFree = availableVenueBoards[0] ?? venueBoards[0] ?? 1;
               onChange([firstFree]);
             }
           }}
           className={cn(
-            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
             !isShared
               ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
               : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -92,7 +99,7 @@ export function DivisionBoardPicker({
         >
           <Target className="size-3.5 text-primary" />
           <span>{t('specificBoards')}</span>
-          {!isShared && selectedBoards && (
+          {!isShared && selectedBoards && selectedBoards.length > 0 && (
             <span className="text-[11px] font-mono text-primary font-bold">
               ({selectedBoards.length})
             </span>
@@ -114,8 +121,8 @@ export function DivisionBoardPicker({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={disabled || availableVenueBoards.length === 0}
-                onClick={() => onChange(availableVenueBoards)}
+                disabled={disabled || (availableVenueBoards.length === 0 && venueBoards.length === 0)}
+                onClick={() => onChange(availableVenueBoards.length > 0 ? availableVenueBoards : venueBoards)}
                 className="text-[11px] text-primary hover:text-primary/80 font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {t('selectAll')}
@@ -123,7 +130,7 @@ export function DivisionBoardPicker({
               <span className="text-muted-foreground/40 text-[10px]">|</span>
               <button
                 type="button"
-                disabled={disabled}
+                disabled={disabled || !selectedBoards || selectedBoards.length === 0}
                 onClick={() => onChange([])}
                 className="text-[11px] text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >

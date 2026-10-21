@@ -268,7 +268,7 @@ export default async function DashboardPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="tournaments" className="mt-0 flex flex-col gap-8 outline-none">
+          <TabsContent value="tournaments" className="mt-0 outline-none">
             {/* Tournaments List Section */}
             {allTournaments.length === 0 && archivedTournaments.length === 0 ? (
               <EmptyState

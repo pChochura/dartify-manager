@@ -90,19 +90,17 @@ export function VenueAndBoardsSection({
   };
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-5">
-        <div className="flex items-start gap-3">
-          <Building2 className="size-5 text-muted-foreground shrink-0 mt-0.5" />
-          <div className="flex flex-col gap-0.5">
-            <h2 className="text-xl font-bold tracking-tight text-foreground">
-              {t('venueSettings')}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {t('venueSettingsDesc')}
-            </p>
-          </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:min-h-9">
+        <div className="flex items-center gap-2 shrink-0">
+          <Building2 className="size-5 text-muted-foreground" />
+          <h2 className="text-lg font-bold text-foreground">
+            {t('venueSettings')}
+          </h2>
         </div>
+        <p className="text-xs text-muted-foreground sm:text-right">
+          {t('venueSettingsDesc')}
+        </p>
       </div>
 
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
@@ -114,7 +112,8 @@ export function VenueAndBoardsSection({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-8">
+      <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
         {/* Section 1: Venue Branding & Contact */}
         <div className="flex flex-col gap-4">
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -342,5 +341,6 @@ export function VenueAndBoardsSection({
         </div>
       </form>
     </div>
+  </div>
   );
 }
