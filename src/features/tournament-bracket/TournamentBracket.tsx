@@ -160,7 +160,7 @@ export function TournamentBracket({
       )}
 
       {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth touch-pan-x overscroll-x-contain">
+      <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar">
         <div
           ref={containerRef}
           className="relative flex items-stretch gap-6 sm:gap-11 min-w-max select-none"

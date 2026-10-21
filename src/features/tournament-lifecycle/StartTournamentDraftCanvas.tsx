@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { PlayerRow, MatchRow, TournamentRow } from '@/types/rows';
@@ -12,7 +12,8 @@ import {
   Dices, 
   Layers, 
   Trophy, 
-  Users 
+  Users,
+  X,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -73,10 +74,13 @@ export function StartTournamentDraftCanvas({
   const canvasRef = useRef<HTMLDivElement>(null);
   const bracketContainerRef = useRef<HTMLDivElement>(null);
   const draggedPlayerIdRef = useRef<string | null>(null);
+  const dragRafRef = useRef<number | null>(null);
 
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
   const [dragOverGroupId, setDragOverGroupId] = useState<number | null>(null);
+  const [isTouchMode, setIsTouchMode] = useState<boolean>(false);
+  const [hoveredSwapBtnId, setHoveredSwapBtnId] = useState<string | null>(null);
   const [swapOverlay, setSwapOverlay] = useState<{
     playerId: string;
     rect: { top: number; bottom: number; left: number; right: number };
@@ -84,31 +88,81 @@ export function StartTournamentDraftCanvas({
   const popupRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
+  const resetDragState = useCallback(() => {
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+      dragRafRef.current = null;
+    }
+    draggedPlayerIdRef.current = null;
+    setDraggedPlayerId(null);
+    setDragOverPlayerId(null);
+    setDragOverGroupId(null);
   }, []);
 
   useEffect(() => {
-    if (!swapOverlay) return;
-    const handleClose = (e: Event) => {
-      // Ignore scroll events originating from inside the popup list itself!
-      if (popupRef.current && popupRef.current.contains(e.target as Node)) {
+    setMounted(true);
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      setIsTouchMode(window.matchMedia('(pointer: coarse)').matches);
+    }
+  }, []);
+
+  // Global drag cleanup listeners so the dragged element state always resets when dropped anywhere
+  useEffect(() => {
+    const handleGlobalDragCleanup = () => {
+      resetDragState();
+    };
+    window.addEventListener('dragend', handleGlobalDragCleanup, true);
+    window.addEventListener('drop', handleGlobalDragCleanup);
+    window.addEventListener('blur', handleGlobalDragCleanup);
+    return () => {
+      window.removeEventListener('dragend', handleGlobalDragCleanup, true);
+      window.removeEventListener('drop', handleGlobalDragCleanup);
+      window.removeEventListener('blur', handleGlobalDragCleanup);
+    };
+  }, [resetDragState]);
+
+  const swapOverlayPlayerId = swapOverlay?.playerId ?? null;
+
+  useEffect(() => {
+    if (!swapOverlayPlayerId) return;
+
+    const updatePosition = (e: Event) => {
+      if (popupRef.current && e.target && popupRef.current.contains(e.target as Node)) {
         return;
       }
-      setSwapOverlay(null);
+      const triggerEl = document.querySelector<HTMLElement>(
+        `[data-swap-trigger="${swapOverlayPlayerId}"]`
+      );
+      if (!triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      setSwapOverlay((prev) =>
+        prev && prev.playerId === swapOverlayPlayerId
+          ? {
+              ...prev,
+              rect: {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+              },
+            }
+          : prev
+      );
     };
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSwapOverlay(null);
     };
-    window.addEventListener('scroll', handleClose, true);
-    window.addEventListener('resize', handleClose);
+
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      window.removeEventListener('scroll', handleClose, true);
-      window.removeEventListener('resize', handleClose);
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [swapOverlay]);
+  }, [swapOverlayPlayerId]);
 
   const effectivePlayers = players || confirmedPlayers || [];
 
@@ -228,22 +282,53 @@ export function StartTournamentDraftCanvas({
     );
   };
 
+  const handleToggleSwapOverlay = (e: React.MouseEvent<HTMLButtonElement>, playerId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    resetDragState();
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSwapOverlay((prev) =>
+      prev?.playerId === playerId
+        ? null
+        : {
+            playerId,
+            rect: {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+            },
+          }
+    );
+  };
+
   const handleDragStart = (e: React.DragEvent, playerId: string) => {
+    if (isTouchMode || hoveredSwapBtnId === playerId) {
+      e.preventDefault();
+      return;
+    }
     const target = e.target as HTMLElement | null;
     if (target?.closest('button') || target?.closest('[data-prevent-drag]')) {
       e.preventDefault();
       return;
     }
 
+    setSwapOverlay(null);
     e.dataTransfer.setData('text/plain', playerId);
     e.dataTransfer.setData('application/x-dartify-player', playerId);
     e.dataTransfer.effectAllowed = 'move';
     draggedPlayerIdRef.current = playerId;
 
+    if (dragRafRef.current !== null) {
+      cancelAnimationFrame(dragRafRef.current);
+    }
     // Use requestAnimationFrame so the browser captures the clean, full-opacity
     // drag ghost image FIRST before the in-flight opacity style is applied!
-    requestAnimationFrame(() => {
-      setDraggedPlayerId(playerId);
+    dragRafRef.current = requestAnimationFrame(() => {
+      dragRafRef.current = null;
+      if (draggedPlayerIdRef.current === playerId) {
+        setDraggedPlayerId(playerId);
+      }
     });
   };
 
@@ -251,77 +336,55 @@ export function StartTournamentDraftCanvas({
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
-    if (dragOverPlayerId !== playerId) {
-      setDragOverPlayerId(playerId);
-    }
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = e.clientX;
-    const y = e.clientY;
-    if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+    const activeSourceId = draggedPlayerIdRef.current || draggedPlayerId;
+    if (activeSourceId && activeSourceId !== playerId) {
+      if (dragOverPlayerId !== playerId) {
+        setDragOverPlayerId(playerId);
+      }
+    } else if (dragOverPlayerId !== null) {
       setDragOverPlayerId(null);
     }
   };
 
+  const handleDragLeave = (e: React.DragEvent, playerId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const related = e.relatedTarget as Node | null;
+    if (!related || !e.currentTarget.contains(related)) {
+      setDragOverPlayerId((prev) => (prev === playerId ? null : prev));
+    }
+  };
+
   const handleDragEnd = () => {
-    draggedPlayerIdRef.current = null;
-    setDraggedPlayerId(null);
-    setDragOverPlayerId(null);
-    setDragOverGroupId(null);
+    resetDragState();
   };
 
   const handleDrop = (e: React.DragEvent, targetPlayerId: string) => {
     e.preventDefault();
     e.stopPropagation();
     const sourcePlayerId =
-      e.dataTransfer.getData('text/plain') ||
-      e.dataTransfer.getData('application/x-dartify-player') ||
       draggedPlayerIdRef.current ||
-      draggedPlayerId;
-    handleDragEnd();
+      draggedPlayerId ||
+      e.dataTransfer.getData('application/x-dartify-player') ||
+      e.dataTransfer.getData('text/plain');
+    resetDragState();
 
     if (!sourcePlayerId || sourcePlayerId === targetPlayerId) {
       return;
     }
 
-    if (isGroupStage && currentGroups.length > 0) {
-      let srcGroupIdx = -1;
-      let tgtGroupIdx = -1;
-      currentGroups.forEach((g) => {
-        if (g.players.some((p) => p.id === sourcePlayerId)) srcGroupIdx = g.groupIndex;
-        if (g.players.some((p) => p.id === targetPlayerId)) tgtGroupIdx = g.groupIndex;
-      });
-
-      if (srcGroupIdx !== -1 && tgtGroupIdx !== -1) {
-        const nextGroups = currentGroups.map((g) => ({
-          ...g,
-          players: g.players.map((p) => {
-            if (p.id === sourcePlayerId) {
-              return currentGroups[tgtGroupIdx].players.find((tp) => tp.id === targetPlayerId) || p;
-            }
-            if (p.id === targetPlayerId) {
-              return currentGroups[srcGroupIdx].players.find((sp) => sp.id === sourcePlayerId) || p;
-            }
-            return p;
-          }),
-        }));
-        handleUpdateGroups(nextGroups);
-        return;
-      }
-    }
-
-    onOrderedPlayersChange(swapDraftPlayers(orderedPlayers, sourcePlayerId, targetPlayerId));
+    handleSwap(sourcePlayerId, targetPlayerId);
   };
 
   const handleDropIntoGroup = (e: React.DragEvent, targetGroupIndex: number) => {
     e.preventDefault();
     e.stopPropagation();
-    const sourcePlayerId = e.dataTransfer.getData('text/plain') || draggedPlayerIdRef.current || draggedPlayerId;
-    handleDragEnd();
+    const sourcePlayerId =
+      draggedPlayerIdRef.current ||
+      draggedPlayerId ||
+      e.dataTransfer.getData('application/x-dartify-player') ||
+      e.dataTransfer.getData('text/plain');
+    resetDragState();
 
     if (sourcePlayerId) {
       handleMovePlayer(sourcePlayerId, targetGroupIndex);
@@ -409,28 +472,39 @@ export function StartTournamentDraftCanvas({
 
   const renderDraftSlot = (
     player: PlayerRow | null | undefined,
-    isByeSlot: boolean
+    isByeSlot: boolean,
+    slotKey?: string
   ) => {
     if (player) {
       const isDragOver = dragOverPlayerId === player.id;
+      const isBeingDragged = draggedPlayerId === player.id;
       const seedNumber =
         player.seed_number ?? orderedPlayers.findIndex((p) => p.id === player.id) + 1;
       const isOpen = swapOverlay?.playerId === player.id;
+      const canDrag = !isTouchMode && hoveredSwapBtnId !== player.id;
 
       return (
         <div
-          draggable
+          key={slotKey || player.id}
+          draggable={canDrag}
+          onPointerDown={(e) => {
+            const touch = e.pointerType === 'touch';
+            if (touch !== isTouchMode) {
+              setIsTouchMode(touch);
+            }
+          }}
           onDragStart={(e) => handleDragStart(e, player.id)}
           onDragEnd={handleDragEnd}
           onDragOver={(e) => handleDragOver(e, player.id)}
-          onDragLeave={handleDragLeave}
+          onDragLeave={(e) => handleDragLeave(e, player.id)}
           onDrop={(e) => handleDrop(e, player.id)}
           className={cn(
-            'flex items-center justify-between gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 text-xs transition-colors cursor-grab active:cursor-grabbing select-none group',
+            'flex items-center justify-between gap-1.5 px-3 py-2 sm:px-3.5 sm:py-2 text-xs transition-colors select-none group',
+            !isTouchMode && 'cursor-grab active:cursor-grabbing',
             isDragOver
               ? 'border-primary bg-primary/20 text-primary'
               : 'text-foreground hover:bg-card/40',
-            draggedPlayerId === player.id && 'opacity-40'
+            isBeingDragged && 'opacity-40'
           )}
         >
           <div className={cn("flex items-center gap-1.5 min-w-0 flex-1 mr-1", draggedPlayerId && "pointer-events-none")}>
@@ -444,52 +518,37 @@ export function StartTournamentDraftCanvas({
           </div>
 
           <div
-            className="flex items-center gap-1 shrink-0 relative z-10"
-            onPointerDown={(e) => e.stopPropagation()}
+            data-prevent-drag="true"
+            className="flex items-center gap-1 shrink-0 relative z-20"
+            onMouseEnter={() => setHoveredSwapBtnId(player.id)}
+            onMouseLeave={() => setHoveredSwapBtnId((prev) => (prev === player.id ? null : prev))}
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              setHoveredSwapBtnId(player.id);
+            }}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               draggable={false}
               data-prevent-drag="true"
+              data-swap-trigger={player.id}
               onDragStart={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
               }}
-              onPointerDown={(e) => {
-                e.stopPropagation();
-              }}
-              onMouseDown={(e) => {
-                e.stopPropagation();
-              }}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                const rect = e.currentTarget.getBoundingClientRect();
-                setSwapOverlay((prev) =>
-                  prev?.playerId === player.id
-                    ? null
-                    : {
-                        playerId: player.id,
-                        rect: {
-                          top: rect.top,
-                          bottom: rect.bottom,
-                          left: rect.left,
-                          right: rect.right,
-                        },
-                      }
-                );
-              }}
+              onClick={(e) => handleToggleSwapOverlay(e, player.id)}
+              onBlur={() => setHoveredSwapBtnId((prev) => (prev === player.id ? null : prev))}
               className={cn(
-                'size-6 rounded flex items-center justify-center transition-all shrink-0 cursor-pointer',
+                'size-7 sm:size-6 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer',
                 isOpen
                   ? 'bg-primary text-primary-foreground shadow-xs ring-1 ring-primary'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border hover:border-border/60'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent hover:border-border/60'
               )}
               title={t('startDialog.swapAction')}
               aria-label={t('startDialog.swapAction')}
             >
-              <ArrowLeftRight className="size-3 pointer-events-none" />
+              <ArrowLeftRight className="size-3.5 sm:size-3 pointer-events-none" />
             </button>
           </div>
         </div>
@@ -498,7 +557,10 @@ export function StartTournamentDraftCanvas({
 
     if (isByeSlot) {
       return (
-        <div className="flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs text-muted-foreground bg-muted/5 opacity-70 select-none">
+        <div
+          key={slotKey}
+          className="flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs text-muted-foreground bg-muted/5 opacity-70 select-none"
+        >
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-[10px] font-mono text-muted-foreground/40 shrink-0 px-1.5 py-0.5 rounded-md border border-border/20">
               —
@@ -511,7 +573,10 @@ export function StartTournamentDraftCanvas({
 
     // Awaiting previous round winner
     return (
-      <div className="flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs text-muted-foreground/60 bg-muted/5 select-none">
+      <div
+        key={slotKey}
+        className="flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs text-muted-foreground/60 bg-muted/5 select-none"
+      >
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-[10px] font-mono text-muted-foreground/40 shrink-0 px-1.5 py-0.5 rounded-md border border-border/20">
             —
@@ -526,7 +591,20 @@ export function StartTournamentDraftCanvas({
   };
 
   return (
-    <div ref={canvasRef} className="flex flex-col gap-4 w-full max-w-full min-w-0">
+    <div
+      ref={canvasRef}
+      className="flex flex-col gap-4 w-full max-w-full min-w-0"
+      onDragOver={(e) => {
+        if (draggedPlayerIdRef.current || draggedPlayerId) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        resetDragState();
+      }}
+    >
       {/* 1. Generation Mode Selector */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
@@ -665,7 +743,7 @@ export function StartTournamentDraftCanvas({
             </div>
           </div>
         ) : (
-          <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar scroll-smooth touch-pan-x overscroll-x-contain">
+          <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar">
             <div
               ref={bracketContainerRef}
               className="relative flex items-stretch gap-6 sm:gap-11 min-w-max select-none"
@@ -732,8 +810,8 @@ export function StartTournamentDraftCanvas({
 
                           {/* Player Slots Stack */}
                           <div className="divide-y divide-border/40">
-                            {renderDraftSlot(p1, isBye && !p1)}
-                            {renderDraftSlot(p2, isBye && !p2)}
+                            {renderDraftSlot(p1, isBye && !p1, `${match.id}-slot-1-${p1?.id || 'empty'}`)}
+                            {renderDraftSlot(p2, isBye && !p2, `${match.id}-slot-2-${p2?.id || 'empty'}`)}
                           </div>
                         </div>
                       );
@@ -785,25 +863,36 @@ export function StartTournamentDraftCanvas({
               <div className="flex flex-col gap-1.5 min-h-[140px]">
                 {group.players.map((player, pIdx) => {
                   const isDragOver = dragOverPlayerId === player.id;
+                  const isDraggingThis = draggedPlayerId === player.id;
                   const isOpen = swapOverlay?.playerId === player.id;
+                  const canDrag = !isTouchMode && hoveredSwapBtnId !== player.id;
+
                   return (
                     <div
                       key={player.id}
-                      draggable
+                      draggable={canDrag}
+                      onPointerDown={(e) => {
+                        if (e.pointerType === 'touch') {
+                          setIsTouchMode(true);
+                        } else if (e.pointerType === 'mouse') {
+                          setIsTouchMode(false);
+                        }
+                      }}
                       onDragStart={(e) => handleDragStart(e, player.id)}
                       onDragEnd={handleDragEnd}
                       onDragOver={(e) => handleDragOver(e, player.id)}
-                      onDragLeave={handleDragLeave}
+                      onDragLeave={(e) => handleDragLeave(e, player.id)}
                       onDrop={(e) => handleDrop(e, player.id)}
                       className={cn(
-                        'flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-colors cursor-grab active:cursor-grabbing select-none group',
+                        'flex items-center justify-between gap-2 p-2 rounded-xl border text-xs transition-colors select-none group',
+                        canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-default',
                         isDragOver
                           ? 'border-primary bg-primary/20'
                           : 'border-border/50 bg-card/70 text-foreground hover:border-border',
-                        draggedPlayerId === player.id && 'opacity-40'
+                        isDraggingThis && 'opacity-40'
                       )}
                     >
-                      <div className={cn("flex items-center gap-2 min-w-0", draggedPlayerId && "pointer-events-none")}>
+                      <div className={cn('flex items-center gap-2 min-w-0', draggedPlayerId && 'pointer-events-none')}>
                         <span
                           className="text-[10px] font-mono font-bold shrink-0 px-1.5 py-0.5 rounded-md border transition-colors text-muted-foreground bg-muted/30 border-border/40"
                         >
@@ -814,52 +903,40 @@ export function StartTournamentDraftCanvas({
                       </div>
 
                       <div
-                        className="flex items-center gap-1.5 shrink-0 relative z-10"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onMouseDown={(e) => e.stopPropagation()}
+                        className="flex items-center gap-1.5 shrink-0 relative z-20"
+                        onPointerEnter={() => setHoveredSwapBtnId(player.id)}
+                        onPointerLeave={() =>
+                          setHoveredSwapBtnId((prev) => (prev === player.id ? null : prev))
+                        }
+                        onPointerDown={(e) => {
+                          setHoveredSwapBtnId(player.id);
+                          e.stopPropagation();
+                        }}
+                        onMouseDown={(e) => {
+                          setHoveredSwapBtnId(player.id);
+                          e.stopPropagation();
+                        }}
                       >
                         <button
                           type="button"
                           draggable={false}
                           data-prevent-drag="true"
+                          data-swap-trigger={player.id}
                           onDragStart={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
                           }}
-                          onPointerDown={(e) => {
-                            e.stopPropagation();
-                          }}
-                          onMouseDown={(e) => {
-                            e.stopPropagation();
-                          }}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            setSwapOverlay((prev) =>
-                              prev?.playerId === player.id
-                                ? null
-                                : {
-                                    playerId: player.id,
-                                    rect: {
-                                      top: rect.top,
-                                      bottom: rect.bottom,
-                                      left: rect.left,
-                                      right: rect.right,
-                                    },
-                                  }
-                            );
-                          }}
+                          onClick={(e) => handleToggleSwapOverlay(e, player.id)}
                           className={cn(
-                            'size-6 rounded flex items-center justify-center transition-all shrink-0 cursor-pointer',
+                            'size-7 sm:size-6 rounded-md flex items-center justify-center transition-all shrink-0 cursor-pointer touch-manipulation',
                             isOpen
                               ? 'bg-primary text-primary-foreground shadow-xs ring-1 ring-primary'
-                              : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border hover:border-border/60'
+                              : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent hover:border-border/60'
                           )}
                           title={t('startDialog.swapAction')}
                           aria-label={t('startDialog.swapAction')}
                         >
-                          <ArrowLeftRight className="size-3 pointer-events-none" />
+                          <ArrowLeftRight className="size-3.5 sm:size-3 pointer-events-none" />
                         </button>
                       </div>
                     </div>
@@ -879,6 +956,8 @@ export function StartTournamentDraftCanvas({
                     }}
                     onDragLeave={(e) => {
                       e.stopPropagation();
+                      const related = e.relatedTarget as Node | null;
+                      if (related && e.currentTarget.contains(related)) return;
                       if (dragOverGroupId === group.groupIndex) {
                         setDragOverGroupId(null);
                       }
@@ -925,12 +1004,18 @@ export function StartTournamentDraftCanvas({
         }
 
         let top = swapOverlay.rect.bottom + 6;
-        if (
-          typeof window !== 'undefined' &&
-          top + popoverMaxHeight > window.innerHeight - padding &&
-          swapOverlay.rect.top > popoverMaxHeight + padding
-        ) {
-          top = Math.max(padding, swapOverlay.rect.top - popoverMaxHeight - 6);
+        if (typeof window !== 'undefined') {
+          if (
+            top + popoverMaxHeight > window.innerHeight - padding &&
+            swapOverlay.rect.top > popoverMaxHeight + padding
+          ) {
+            top = Math.max(padding, swapOverlay.rect.top - popoverMaxHeight - 6);
+          } else {
+            top = Math.max(
+              padding,
+              Math.min(top, Math.max(padding, window.innerHeight - popoverMaxHeight - padding))
+            );
+          }
         }
 
         return createPortal(
@@ -948,6 +1033,7 @@ export function StartTournamentDraftCanvas({
             {/* Floating Popover Panel */}
             <div
               ref={popupRef}
+              data-swap-overlay-popup="true"
               style={{
                 position: 'fixed',
                 top: `${top}px`,
@@ -957,11 +1043,21 @@ export function StartTournamentDraftCanvas({
               onClick={(e) => e.stopPropagation()}
               className="z-50 max-h-72 overflow-y-auto stylized-scrollbar rounded-2xl border border-border/70 bg-card/95 backdrop-blur-xl shadow-2xl p-1.5 flex flex-col gap-1 animate-in fade-in-0 zoom-in-95 duration-150 text-foreground text-xs transform-gpu"
             >
-              <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40 flex items-center justify-between">
+              <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40 flex items-center justify-between gap-1.5">
                 <span className="truncate">{t('startDialog.swapWithTitle', { player: targetPlayer.nickname })}</span>
-                <span className="font-mono text-muted-foreground/70 shrink-0 ml-1">
-                  {getPlayerLocationLabel(targetPlayer.id)}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="font-mono text-muted-foreground/70">
+                    {getPlayerLocationLabel(targetPlayer.id)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSwapOverlay(null)}
+                    className="size-4 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                    aria-label={t('close')}
+                  >
+                    <X className="size-3" />
+                  </button>
+                </div>
               </div>
 
               {/* Group Movement Options */}
