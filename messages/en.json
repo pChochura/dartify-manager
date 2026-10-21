@@ -1511,6 +1511,10 @@
       "viewMatch": "Details"
     },
     "stats": {
+      "highlightsTitle": "Career Highlights",
+      "metricHeader": "Statistic",
+      "valueHeader": "Value",
+      "detailsHeader": "Details",
       "winRate": "Win Rate",
       "matches": "matches",
       "overallAvg": "3-Dart Overall Avg",

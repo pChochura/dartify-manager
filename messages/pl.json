@@ -1511,6 +1511,10 @@
       "viewMatch": "Szczegóły"
     },
     "stats": {
+      "highlightsTitle": "Najważniejsze statystyki",
+      "metricHeader": "Statystyka",
+      "valueHeader": "Wartość",
+      "detailsHeader": "Szczegóły",
       "winRate": "Skuteczność meczów",
       "matches": "meczów",
       "overallAvg": "Średnia 3 rzutów",

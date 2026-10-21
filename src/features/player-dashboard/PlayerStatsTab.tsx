@@ -92,28 +92,61 @@ export function PlayerStatsTab({ stats }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Core Match & Tournament Ratios - Unified Divided Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/40 rounded-xl border border-border/40 overflow-hidden">
-        {ratioItems.map((item) => (
-          <div
-            key={item.label}
-            className="flex flex-col justify-between p-4 sm:p-5 bg-card/25"
-          >
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-              <item.icon className={cn('size-3.5', item.iconColor)} />
-              <span>{item.label}</span>
-            </span>
-            <div className="mt-3 flex flex-col">
-              <span className={cn('font-mono tabular-nums text-2xl sm:text-3xl font-black', item.valueColor)}>
-                {item.value}
-              </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5">
-                {item.subtext}
-              </span>
-            </div>
+      {/* 1. Career Highlights Table */}
+      <section className="flex flex-col gap-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+          <Target className="size-4 text-primary" />
+          <span>{t('stats.highlightsTitle')}</span>
+        </h3>
+
+        <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden">
+          <div className="overflow-x-auto stylized-scrollbar">
+            <table className="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                  <th className="py-3 px-4 sm:px-6">{t('stats.metricHeader')}</th>
+                  <th className="py-3 px-4 sm:px-6 text-right sm:text-left">{t('stats.valueHeader')}</th>
+                  <th className="py-3 px-4 sm:px-6 hidden sm:table-cell">{t('stats.detailsHeader')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/30">
+                {ratioItems.map((item) => (
+                  <tr
+                    key={item.label}
+                    className="hover:bg-muted/10 transition-colors"
+                  >
+                    {/* Metric Name + Icon */}
+                    <td className="py-3.5 px-4 sm:px-6">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <item.icon className={cn('size-4 shrink-0', item.iconColor)} />
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-semibold text-foreground text-xs sm:text-sm truncate">
+                            {item.label}
+                          </span>
+                          {/* Mobile-only subtext shown beneath label */}
+                          <span className="text-[11px] text-muted-foreground sm:hidden mt-0.5 truncate">
+                            {item.subtext}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Value */}
+                    <td className="py-3.5 px-4 sm:px-6 text-right sm:text-left font-mono font-bold text-sm sm:text-base tabular-nums text-foreground whitespace-nowrap">
+                      {item.value}
+                    </td>
+
+                    {/* Desktop Breakdown / Details */}
+                    <td className="py-3.5 px-4 sm:px-6 hidden sm:table-cell text-xs text-muted-foreground">
+                      {item.subtext}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
-      </div>
+        </div>
+      </section>
 
       {/* 2. Scoring Milestones Section */}
       <section className="flex flex-col gap-3">
@@ -122,31 +155,28 @@ export function PlayerStatsTab({ stats }: Props) {
           <span>{t('stats.scoringMilestones')}</span>
         </h3>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
-          {milestoneItems.map((item, idx) => (
-            <div
-              key={item.label}
-              className={cn(
-                'flex flex-col items-center justify-center p-4 sm:p-5 text-center',
-                // When space is shrunk (2 cols): horizontal divider between row 1 and row 2
-                idx >= 2 ? 'border-t border-border/40 sm:border-t-0' : 'border-t-0',
-                // When space is shrunk (2 cols): vertical divider between col 0 and col 1
-                idx % 2 === 0 ? 'border-r border-border/40' : 'border-r-0',
-                // When desktop / wide (4 cols): vertical divider between columns
-                idx < 3 ? 'sm:border-r sm:border-border/40' : 'sm:border-r-0'
-              )}
-            >
-              <span className={cn('text-xs font-bold uppercase tracking-widest', item.color)}>
-                {item.label}
-              </span>
-              <span className={cn('font-mono tabular-nums text-2xl sm:text-3xl font-black mt-1', item.color)}>
-                {item.value}
-              </span>
-              <span className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
-                {item.desc}
-              </span>
-            </div>
-          ))}
+        <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/30">
+            {milestoneItems.map((item, idx) => (
+              <div
+                key={item.label}
+                className={cn(
+                  'flex flex-col items-center justify-center p-4 sm:p-5 text-center',
+                  idx % 2 === 0 ? 'border-r border-border/30 sm:border-r-0' : ''
+                )}
+              >
+                <span className={cn('text-xs font-bold uppercase tracking-widest', item.color)}>
+                  {item.label}
+                </span>
+                <span className={cn('font-mono tabular-nums text-2xl sm:text-3xl font-black mt-1', item.color)}>
+                  {item.value}
+                </span>
+                <span className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
+                  {item.desc}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>
