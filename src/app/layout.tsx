@@ -8,6 +8,7 @@ import { AppBackgroundAtmosphere } from "@/components/AppBackgroundAtmosphere";
 import { Suspense } from "react";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { FocusModalityManager } from "@/components/FocusModalityManager";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -76,6 +77,7 @@ export default async function RootLayout({
         >
           {/* Full-app architectural background atmosphere & precision floating elements */}
           <AppBackgroundAtmosphere />
+          <FocusModalityManager />
           <ServiceWorkerRegister />
           <Suspense fallback={null}>
             <NavigationProgressBar />
