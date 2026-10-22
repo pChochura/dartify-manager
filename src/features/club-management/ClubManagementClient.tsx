@@ -2,19 +2,26 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Users,
   Clock,
   Settings,
-  Edit3,
   ExternalLink,
   Trash2,
   AlertCircle,
+  Building2,
+  MapPin,
+  Globe,
+  ImageIcon,
+  Shield,
+  CheckCircle2,
   UserX,
   Loader2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -27,7 +34,11 @@ import {
 import { PendingRequestsTab } from './PendingRequestsTab';
 import type { Club, ClubMemberView } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
-import { removeClubMemberAction, deleteClubAction } from '@/app/clubs/actions';
+import {
+  removeClubMemberAction,
+  deleteClubAction,
+  updateClubAction,
+} from '@/app/clubs/actions';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface ClubManagementClientProps {
@@ -45,12 +56,28 @@ export function ClubManagementClient({
   const tCommon = useTranslations('Common');
   const locale = useLocale();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'settings'>('members');
+  const initialTab =
+    (searchParams?.get('tab') as 'members' | 'requests' | 'settings') || 'members';
+  const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'settings'>(initialTab);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Settings tab form states
+  const [name, setName] = useState(club.name);
+  const [slug, setSlug] = useState(club.slug);
+  const [description, setDescription] = useState(club.description ?? '');
+  const [city, setCity] = useState(club.city ?? '');
+  const [address, setAddress] = useState(club.address ?? '');
+  const [website, setWebsite] = useState(club.website ?? '');
+  const [logoUrl, setLogoUrl] = useState(club.logoUrl ?? '');
+  const [requiresApproval, setRequiresApproval] = useState(club.requiresApproval);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSuccess, setSettingsSuccess] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
@@ -71,6 +98,38 @@ export function ClubManagementClient({
       setError('unexpectedError');
     } finally {
       setRemovingId(null);
+    }
+  };
+
+  const handleUpdateClub = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsError(null);
+    setSettingsSuccess(false);
+
+    const formData = new FormData();
+    formData.append('name', name);
+    if (slug) formData.append('slug', slug);
+    if (description) formData.append('description', description);
+    if (city) formData.append('city', city);
+    if (address) formData.append('address', address);
+    if (website) formData.append('website', website);
+    if (logoUrl) formData.append('logoUrl', logoUrl);
+    formData.append('requiresApproval', String(requiresApproval));
+
+    try {
+      const res = await updateClubAction(club.id, formData);
+      if (res?.error) {
+        setSettingsError(res.error);
+      } else {
+        setSettingsSuccess(true);
+        setTimeout(() => setSettingsSuccess(false), 3500);
+        router.refresh();
+      }
+    } catch {
+      setSettingsError('unexpectedError');
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -129,11 +188,14 @@ export function ClubManagementClient({
             </Link>
           </Button>
 
-          <Button asChild className="h-9 rounded-xl text-xs font-bold gap-1.5 shadow-xs">
-            <Link href={`/dashboard/clubs/${club.id}/edit`}>
-              <Edit3 className="size-3.5" />
-              <span>{t('editClub')}</span>
-            </Link>
+          <Button
+            type="button"
+            variant={activeTab === 'settings' ? 'secondary' : 'default'}
+            onClick={() => setActiveTab('settings')}
+            className="h-9 rounded-xl text-xs font-bold gap-1.5 shadow-xs"
+          >
+            <Settings className="size-3.5" />
+            <span>{t('tabs.settings')}</span>
           </Button>
         </div>
       </div>
@@ -151,39 +213,41 @@ export function ClubManagementClient({
         onValueChange={(v) => setActiveTab(v as 'members' | 'requests' | 'settings')}
         className="flex flex-col gap-6 w-full"
       >
-        <TabsList className="bg-transparent border-0 p-0 gap-2 mb-6 flex-wrap h-auto">
-          <TabsTrigger
-            value="members"
-            className="h-9 px-4 rounded-xl text-xs font-semibold transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border data-[state=active]:border-border/50 text-muted-foreground hover:text-foreground"
-          >
-            <Users className="size-3.5 mr-1.5" />
-            <span>{t('tabs.members')}</span>
-            <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-muted/40 font-mono text-[10px]">
-              {members.length}
-            </span>
-          </TabsTrigger>
-
-          <TabsTrigger
-            value="requests"
-            className="h-9 px-4 rounded-xl text-xs font-semibold transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border data-[state=active]:border-border/50 text-muted-foreground hover:text-foreground"
-          >
-            <Clock className="size-3.5 mr-1.5" />
-            <span>{t('tabs.requests')}</span>
-            {pendingRequests.length > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold">
-                {pendingRequests.length}
+        <div className="flex items-center justify-between border-b border-border/40 pb-4 min-w-0">
+          <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar justify-start">
+            <TabsTrigger
+              value="members"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+            >
+              <Users className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
+              <span>{t('tabs.members')}</span>
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
+                {members.length}
               </span>
-            )}
-          </TabsTrigger>
+            </TabsTrigger>
 
-          <TabsTrigger
-            value="settings"
-            className="h-9 px-4 rounded-xl text-xs font-semibold transition-all data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border data-[state=active]:border-border/50 text-muted-foreground hover:text-foreground"
-          >
-            <Settings className="size-3.5 mr-1.5" />
-            <span>{t('tabs.settings')}</span>
-          </TabsTrigger>
-        </TabsList>
+            <TabsTrigger
+              value="requests"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+            >
+              <Clock className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
+              <span>{t('tabs.requests')}</span>
+              {pendingRequests.length > 0 && (
+                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold transition-colors shrink-0">
+                  {pendingRequests.length}
+                </span>
+              )}
+            </TabsTrigger>
+
+            <TabsTrigger
+              value="settings"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+            >
+              <Settings className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
+              <span>{t('tabs.settings')}</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Members Tab */}
         <TabsContent value="members" className="outline-none mt-0">
@@ -277,24 +341,220 @@ export function ClubManagementClient({
 
         {/* Settings Tab */}
         <TabsContent value="settings" className="outline-none mt-0">
-          <div className="flex flex-col gap-6 p-6 rounded-3xl bg-card border border-border/40 shadow-xs max-w-xl">
-            <div className="flex flex-col gap-1">
-              <h3 className="font-bold text-base text-foreground">{t('deleteClub')}</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('deleteClubConfirmDesc', { name: club.name })}
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:min-h-9">
+              <div className="flex items-center gap-2 shrink-0">
+                <Settings className="size-5 text-muted-foreground" />
+                <h2 className="text-lg font-bold text-foreground">
+                  {t('tabs.settings')}
+                </h2>
+              </div>
+              <p className="text-xs text-muted-foreground sm:text-right">
+                {t('subtitle')}
               </p>
             </div>
 
-            <div>
-              <Button
-                variant="outline"
-                disabled={deleting}
-                onClick={() => setShowDeleteDialog(true)}
-                className="h-9 rounded-xl font-bold text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
-              >
-                <Trash2 className="size-3.5 mr-1.5" />
-                <span>{t('deleteClubConfirmAction')}</span>
-              </Button>
+            {settingsError && (
+              <div className="flex items-center gap-2 p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-semibold">
+                <AlertCircle className="size-4 shrink-0" />
+                <span>{isKnownClubError(settingsError) ? t(`errors.${settingsError}`) : settingsError}</span>
+              </div>
+            )}
+
+            {settingsSuccess && (
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400 font-semibold">
+                <CheckCircle2 className="size-4 shrink-0" />
+                <span>{t('form.updateSuccess')}</span>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
+              <form onSubmit={handleUpdateClub} className="flex flex-col gap-8">
+                {/* Section 1: Overview */}
+                <div className="flex flex-col gap-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('form.nameLabel')} &amp; {t('tabs.settings')}
+                  </span>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Club Name */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-name" className="text-xs font-semibold text-foreground">
+                        {t('form.nameLabel')} <span className="text-destructive">*</span>
+                      </Label>
+                      <div className="relative">
+                        <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Input
+                          id="club-name"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder={t('form.namePlaceholder')}
+                          required
+                          className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Slug */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-slug" className="text-xs font-semibold text-foreground">
+                        {t('form.slugLabel')}
+                      </Label>
+                      <Input
+                        id="club-slug"
+                        value={slug}
+                        onChange={(e) => setSlug(e.target.value.toLowerCase())}
+                        placeholder={t('form.slugPlaceholder')}
+                        className="h-11 rounded-xl bg-background/35 border-border/70 text-sm font-mono"
+                      />
+                    </div>
+
+                    {/* City */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-city" className="text-xs font-semibold text-foreground">
+                        {t('form.cityLabel')}
+                      </Label>
+                      <div className="relative">
+                        <MapPin className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Input
+                          id="club-city"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          placeholder={t('form.cityPlaceholder')}
+                          className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Address */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-address" className="text-xs font-semibold text-foreground">
+                        {t('form.addressLabel')}
+                      </Label>
+                      <Input
+                        id="club-address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        placeholder={t('form.addressPlaceholder')}
+                        className="h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                      />
+                    </div>
+
+                    {/* Website */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-website" className="text-xs font-semibold text-foreground">
+                        {t('form.websiteLabel')}
+                      </Label>
+                      <div className="relative">
+                        <Globe className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Input
+                          id="club-website"
+                          type="url"
+                          value={website}
+                          onChange={(e) => setWebsite(e.target.value)}
+                          placeholder={t('form.websitePlaceholder')}
+                          className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Logo URL */}
+                    <div className="flex flex-col gap-1.5">
+                      <Label htmlFor="club-logo" className="text-xs font-semibold text-foreground">
+                        {t('form.logoUrlLabel')}
+                      </Label>
+                      <div className="relative">
+                        <ImageIcon className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Input
+                          id="club-logo"
+                          type="url"
+                          value={logoUrl}
+                          onChange={(e) => setLogoUrl(e.target.value)}
+                          placeholder={t('form.logoUrlPlaceholder')}
+                          className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="club-desc" className="text-xs font-semibold text-foreground">
+                      {t('form.descriptionLabel')}
+                    </Label>
+                    <textarea
+                      id="club-desc"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder={t('form.descriptionPlaceholder')}
+                      rows={3}
+                      className="w-full p-3 rounded-xl bg-background/35 border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+                    />
+                  </div>
+
+                  {/* Requires Approval toggle pill */}
+                  <div className="flex items-center justify-between p-4 rounded-xl border border-border/40 bg-background/20 gap-4">
+                    <div className="flex items-center gap-3">
+                      <Shield className="size-5 text-primary shrink-0" />
+                      <div className="flex flex-col">
+                        <span className="text-xs font-semibold text-foreground">
+                          {t('form.requiresApprovalLabel')}
+                        </span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {t('form.requiresApprovalDesc')}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={requiresApproval}
+                      onClick={() => setRequiresApproval(!requiresApproval)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        requiresApproval ? 'bg-primary' : 'bg-muted'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block size-5 transform rounded-full bg-background shadow-lg ring-0 transition duration-200 ease-in-out ${
+                          requiresApproval ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end">
+                  <Button
+                    type="submit"
+                    disabled={savingSettings || !name.trim()}
+                    className="h-10 rounded-xl px-6 text-sm font-bold shadow-xs enabled:active:scale-[0.96]"
+                  >
+                    {savingSettings ? t('form.savingBtn') : t('form.saveBtn')}
+                  </Button>
+                </div>
+              </form>
+
+              {/* Danger Zone: Delete Club */}
+              <div className="flex flex-col gap-4 border-t border-border/40 pt-6">
+                <span className="text-xs font-bold uppercase tracking-wider text-destructive">
+                  {t('deleteClub')}
+                </span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <p className="text-xs text-muted-foreground max-w-md leading-relaxed">
+                    {t('deleteClubConfirmDesc', { name: club.name })}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={deleting}
+                    onClick={() => setShowDeleteDialog(true)}
+                    className="h-9 rounded-xl font-bold text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30 shrink-0"
+                  >
+                    <Trash2 className="size-3.5 mr-1.5" />
+                    <span>{t('deleteClubConfirmAction')}</span>
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </TabsContent>

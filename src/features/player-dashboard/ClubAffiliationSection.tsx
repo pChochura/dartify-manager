@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Shield, CheckCircle2, Clock, LogOut, ArrowRight, X, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -47,34 +48,27 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
   };
 
   return (
-    <div className="flex flex-col gap-2 p-4 rounded-2xl bg-muted/20 border border-border/40">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="text-xs font-semibold text-foreground">
-            {t('settings.clubAffiliationLabel')}
-          </span>
-          <span className="text-[11px] text-muted-foreground">
-            {t('settings.clubAffiliationDesc')}
-          </span>
-        </div>
-
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-semibold text-foreground">
+          {t('settings.clubAffiliationLabel')}
+        </Label>
         {affiliation && affiliation.status === 'approved' && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
-            <CheckCircle2 className="size-3.5" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+            <CheckCircle2 className="size-3" />
             <span>{tClubs('status.approved')}</span>
           </span>
         )}
-
         {affiliation && affiliation.status === 'pending' && (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
-            <Clock className="size-3.5" />
-            <span>{tClubs('status.pending')}</span>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
+            <Clock className="size-3" />
+            <span>{tClubs('status.pendingBadge')}</span>
           </span>
         )}
       </div>
 
       {affiliation && (affiliation.status === 'approved' || affiliation.status === 'pending') ? (
-        <div className="flex items-center justify-between pt-2 mt-2 border-t border-border/40 gap-3">
+        <div className="h-11 rounded-xl border border-border/70 bg-background/50 px-3.5 flex items-center justify-between gap-3">
           <Link
             href={`/clubs/${affiliation.clubSlug}`}
             className="flex items-center gap-2 font-bold text-sm text-foreground hover:text-primary transition-colors truncate"
@@ -89,7 +83,7 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
             size="sm"
             disabled={loading}
             onClick={() => setShowConfirmDialog(true)}
-            className="h-8 rounded-xl text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
+            className="h-8 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
           >
             <LogOut className="size-3.5 mr-1" />
             <span>
@@ -100,12 +94,12 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
           </Button>
         </div>
       ) : affiliation && affiliation.status === 'rejected' ? (
-        <div className="flex items-center justify-between pt-2 mt-2 border-t border-border/40 gap-3">
+        <div className="h-11 rounded-xl border border-border/70 bg-background/50 px-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
             <X className="size-4 shrink-0" />
             <span>{tClubs('membership.requestRejected')} ({affiliation.clubName})</span>
           </div>
-          <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs">
+          <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold">
             <Link href="/clubs">
               <span>{t('settings.findClub')}</span>
               <ArrowRight className="size-3 ml-1" />
@@ -113,7 +107,7 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
           </Button>
         </div>
       ) : (
-        <div className="flex items-center justify-between pt-2 mt-2 border-t border-border/40 gap-3">
+        <div className="h-11 rounded-xl border border-dashed border-border/70 bg-background/30 px-3.5 flex items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground">
             {t('settings.noClubAffiliation')}
           </span>
@@ -126,8 +120,12 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
         </div>
       )}
 
+      <p className="text-[11px] text-muted-foreground">
+        {t('settings.clubAffiliationDesc')}
+      </p>
+
       {error && (
-        <span className="text-xs text-destructive font-medium mt-1">
+        <span className="text-xs text-destructive font-medium mt-0.5">
           {error}
         </span>
       )}

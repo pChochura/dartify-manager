@@ -25,6 +25,7 @@ interface ClubFormProps {
 
 export function ClubForm({ initialData }: ClubFormProps) {
   const t = useTranslations('Clubs');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
 
   const isEdit = Boolean(initialData);
@@ -266,7 +267,7 @@ export function ClubForm({ initialData }: ClubFormProps) {
           onClick={() => router.back()}
           className="h-10 rounded-xl px-5 text-sm font-semibold"
         >
-          {t('backToClubs')}
+          {tCommon('cancel')}
         </Button>
         <Button
           type="submit"
