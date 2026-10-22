@@ -8,7 +8,7 @@ export default function ClubsLoading() {
         </div>
       </div>
 
-      <div className="w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+      <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
         <div className="flex flex-col gap-2 animate-pulse">
           <div className="h-8 w-44 bg-muted/30 rounded-xl" />
           <div className="h-4 w-72 bg-muted/15 rounded-md" />

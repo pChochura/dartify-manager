@@ -14,7 +14,7 @@ export default function TournamentLoading() {
         </div>
       </div>
 
-      <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-8">
+      <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-8">
         {/* Perspective Switcher Strip Skeleton */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/40 pb-4">
           <div className="flex flex-col gap-1.5">

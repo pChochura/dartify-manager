@@ -44,7 +44,7 @@ export function PlayerProfileTab({ profile }: Props) {
   };
 
   return (
-    <div className="max-w-xl mx-auto rounded-xl border border-border/40 bg-card/10 p-6 sm:p-7">
+    <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 p-6 sm:p-8">
       <div className="flex flex-col gap-1 pb-5 border-b border-border/40">
         <h3 className="text-base font-bold text-foreground">
           {t('settings.title')}
@@ -54,7 +54,7 @@ export function PlayerProfileTab({ profile }: Props) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 pt-5">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6 pt-5">
         {errorMessage && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
             {errorMessage}
@@ -68,74 +68,76 @@ export function PlayerProfileTab({ profile }: Props) {
           </div>
         )}
 
-        {/* Nickname field */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-            {t('settings.nicknameLabel')} <span className="text-primary">*</span>
-          </Label>
-          <Input
-            id="nickname"
-            name="nickname"
-            defaultValue={profile.nickname || ''}
-            required
-            className="rounded-xl font-medium text-base sm:text-sm"
-            placeholder={t('settings.nicknamePlaceholder')}
-          />
-          <p className="text-[11px] text-muted-foreground">
-            {t('settings.nicknameDesc')}
-          </p>
-        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {/* Nickname field */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="nickname" className="text-xs font-semibold text-foreground">
+              {t('settings.nicknameLabel')} <span className="text-primary">*</span>
+            </Label>
+            <Input
+              id="nickname"
+              name="nickname"
+              defaultValue={profile.nickname || ''}
+              required
+              className="rounded-xl font-medium text-base sm:text-sm h-11"
+              placeholder={t('settings.nicknamePlaceholder')}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {t('settings.nicknameDesc')}
+            </p>
+          </div>
 
-        {/* Full Name field */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
-            {t('settings.fullNameLabel')}
-          </Label>
-          <Input
-            id="fullName"
-            name="fullName"
-            defaultValue={profile.fullName || ''}
-            className="rounded-xl text-base sm:text-sm"
-            placeholder={t('settings.fullNamePlaceholder')}
-          />
-        </div>
+          {/* Full Name field */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
+              {t('settings.fullNameLabel')}
+            </Label>
+            <Input
+              id="fullName"
+              name="fullName"
+              defaultValue={profile.fullName || ''}
+              className="rounded-xl text-base sm:text-sm h-11"
+              placeholder={t('settings.fullNamePlaceholder')}
+            />
+          </div>
 
-        {/* Phone field */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
-            {t('settings.phoneLabel')}
-          </Label>
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            defaultValue={profile.phone || ''}
-            className="rounded-xl font-mono text-base sm:text-sm"
-            placeholder={t('settings.phonePlaceholder')}
-          />
+          {/* Phone field */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
+              {t('settings.phoneLabel')}
+            </Label>
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              defaultValue={profile.phone || ''}
+              className="rounded-xl font-mono text-base sm:text-sm h-11"
+              placeholder={t('settings.phonePlaceholder')}
+            />
+          </div>
+
+          {/* Email read-only */}
+          <div className="flex flex-col gap-1.5 opacity-70">
+            <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
+              {t('settings.emailLabel')}
+            </Label>
+            <Input
+              id="email"
+              value={profile.email}
+              disabled
+              className="rounded-xl bg-muted/20 font-mono text-base sm:text-sm h-11 cursor-not-allowed"
+            />
+          </div>
         </div>
 
         {/* Club Affiliation */}
         <ClubAffiliationSection affiliation={profile.clubAffiliation} />
 
-        {/* Email read-only */}
-        <div className="flex flex-col gap-1.5 opacity-70">
-          <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
-            {t('settings.emailLabel')}
-          </Label>
-          <Input
-            id="email"
-            value={profile.email}
-            disabled
-            className="rounded-xl bg-muted/20 font-mono text-base sm:text-sm cursor-not-allowed"
-          />
-        </div>
-
-        <div className="pt-2">
+        <div className="pt-2 flex justify-start sm:justify-end">
           <Button
             type="submit"
             disabled={isSaving}
-            className="w-full h-11 rounded-xl font-bold gap-2 text-sm shadow-md shadow-primary/20 enabled:active:scale-[0.96]"
+            className="w-full sm:w-auto min-w-[200px] h-11 rounded-xl font-bold gap-2 text-sm shadow-md shadow-primary/20 enabled:active:scale-[0.96]"
           >
             {isSaving ? (
               <Loader2 className="size-4 motion-safe:animate-spin" />

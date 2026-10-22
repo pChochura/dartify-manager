@@ -107,7 +107,7 @@ export default async function Home() {
         </section>
 
         {/* The 4 Core Operational Surfaces */}
-        <section className="flex flex-col gap-6 max-w-5xl mx-auto w-full">
+        <section className="flex flex-col gap-6 w-full">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {modules.map((module) => {
               const Icon = module.icon;
@@ -148,7 +148,7 @@ export default async function Home() {
         </section>
 
         {/* Engineered for Real Pub Conditions */}
-        <section className="flex flex-col gap-6 max-w-5xl mx-auto w-full">
+        <section className="flex flex-col gap-6 w-full">
           <div className="flex flex-col gap-1 text-left sm:text-center sm:items-center">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
               {t("features.tagline")}
@@ -198,7 +198,7 @@ export default async function Home() {
         </section>
 
         {/* Clear, Confident Closing Action Banner */}
-        <section className="rounded-2xl border border-border/50 py-12 sm:py-16 px-6 sm:px-12 bg-card/30 text-center flex flex-col items-center gap-6 max-w-5xl mx-auto w-full">
+        <section className="rounded-2xl border border-border/50 py-12 sm:py-16 px-6 sm:px-12 bg-card/30 text-center flex flex-col items-center gap-6 w-full">
           <div className="flex flex-col gap-2.5 max-w-xl">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
               {t("cta.heading")}
@@ -236,7 +236,7 @@ export default async function Home() {
 
       {/* Clean Minimalist Footer */}
       <footer className="border-t border-border/40 py-8 mt-auto bg-card/10">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-muted-foreground">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">{tCommon("appName")}</span>
           <span>© {new Date().getFullYear()}</span>
         </div>

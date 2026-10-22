@@ -133,7 +133,7 @@ export function TVConnectClient({
   const pairUrl = `${originUrl}/tv/pair?code=${encodeURIComponent(pairingCode)}`;
 
   return (
-    <div className="min-h-[82vh] flex flex-col justify-between max-w-5xl mx-auto w-full gap-8 py-2">
+    <div className="min-h-[82vh] flex flex-col justify-between w-full gap-8 py-2">
       {/* Top Standby Bar */}
       <div className="flex items-center justify-between gap-4 pb-2 border-b border-border/40 shrink-0">
         <div className="flex items-center gap-3">
