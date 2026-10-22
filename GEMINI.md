@@ -56,6 +56,17 @@ Dartify strictly follows an inward-pointing layered architecture:
 - **Linear Strips vs. divide-x Wrapping Artifacts**: Never use Tailwind `divide-x` on wrapping grids or flex-wrap containers, as wrapped items will receive an orphaned left border line (`|`). Render linear progressions (such as tournament bracket rounds) as a single continuous horizontal flex strip (`flex items-stretch divide-x ... overflow-x-auto stylized-scrollbar`).
 - **Metric Stacking in Columns**: In stat tiles and pacing strips, avoid horizontal `items-baseline` placements for secondary metadata. Stack secondary labels vertically beneath the centered bold number (`text-[10px] whitespace-nowrap leading-tight`). Use nominative category nouns for stat headers ("Mecze", "Gracze", "Tarcze", "Czas").
 - **Custom Round Checkboxes**: All checkboxes must use the rounded circular style (`rounded-full`) matching the design system, rather than standard square browser checkboxes.
+- **Entity Presentation & Cross-View Consistency Parity**:
+  - Elements, cards, and list rows representing the same entity (such as tournaments, clubs, players, or matches) across different views (e.g. `/join` lobbies, `/dashboard`, `/player` profile tabs, and `/tournaments/{id}` detail headers) must convey the exact same core set of data points using a consistent visual hierarchy and typography.
+  - The standard entity metadata stack must remain uniform:
+    1. Status indicator at top (single `StatusBadge` only; avoid competing date badges, slug pills, or redundant registration state tags).
+    2. Primary entity title.
+    3. Location/venue info (`Building2` + `MapPin`).
+    4. Scheduled date & time (`Calendar`).
+    5. Capacity & participant metrics (`Users`).
+    6. Right-aligned action CTA button (`h-8` or `h-9`) or stat summary column.
+  - The whole card or list entry must be interactive and clickable where navigation exists (`href` on root card, avoiding nested links).
+  - Data layer read models and repositories backing these views must provide parity in the underlying fields (e.g. resolving venue profile details and active participant counts) so no screen renders a degraded or mismatched variant of the entity.
 - **Responsive Layout & Spacing**:
   - Design mobile-first for player join and scoring views.
   - Ensure dialogs, inputs, and cards have proper gutters and padding without horizontal clipping.
