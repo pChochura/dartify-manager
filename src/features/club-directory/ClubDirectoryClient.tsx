@@ -42,20 +42,23 @@ export function ClubDirectoryClient({
         <div className="relative flex-1 max-w-md">
           <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <Input
+            type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('searchPlaceholder')}
-            className="pl-9 pr-9 h-10 rounded-xl bg-card border-border/50 text-sm"
+            aria-label={t('searchPlaceholder')}
+            className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs"
           />
-          {search && (
+          {search ? (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground rounded-full"
+              aria-label={t('emptySearchTitle')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
             >
-              <X className="size-3.5" />
+              <X className="size-4" />
             </button>
-          )}
+          ) : null}
         </div>
 
         {isAuthenticated && userClubs.length > 0 && (

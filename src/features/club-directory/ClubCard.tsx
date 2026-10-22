@@ -35,23 +35,17 @@ export function ClubCard({ item }: ClubCardProps) {
           <span className="truncate">{club.name}</span>
         </div>
       }
-      slug={`/clubs/${club.slug}`}
       venueName={club.city || undefined}
       venueAddress={club.address || undefined}
       metadata={
-        <span className="inline-flex items-center gap-1.5">
-          <Users className="size-3.5 text-muted-foreground" />
-          {t('membersCount', { count: memberCount })}
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+          <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+          <span>{t('membersCount', { count: memberCount })}</span>
         </span>
       }
       actions={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-muted-foreground">
-            <Users className="size-3.5 text-muted-foreground" />
-            <span>{t('membersCount', { count: memberCount })}</span>
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover/card:text-primary transition-colors">
+        <div className="flex items-center justify-end w-full">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover/card:text-primary transition-colors h-9">
             <span>{t('viewClub')}</span>
             <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover/card:translate-x-0.5 transition-transform" />
           </span>

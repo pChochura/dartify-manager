@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -11,14 +11,12 @@ import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { TournamentCard } from '@/components/TournamentCard';
 import {
   ArrowRight,
-  Building2,
-  Layers,
+  Calendar,
   QrCode,
   Search,
   Target,
   Users,
   X,
-  Calendar,
 } from '@/components/icons';
 import {
   filterTournaments,
@@ -36,6 +34,11 @@ interface JoinHubClientProps {
 export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
   const t = useTranslations('PlayerJoin');
   const tTourn = useTranslations('Tournament');
+  const locale = useLocale();
+  const dateFormatter = useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }),
+    [locale]
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<TournamentStatusFilter>('active');
@@ -239,6 +242,9 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
               const isOpen = tourn.status === 'open';
               const bracketUrl = `/tournaments/${tourn.public_slug || tourn.id}`;
               const joinUrl = `/join/${tourn.public_slug || tourn.id}`;
+              const formattedDate = tourn.starts_at
+                ? dateFormatter.format(new Date(tourn.starts_at))
+                : null;
 
               return (
                 <TournamentCard
@@ -260,69 +266,53 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                         : tTourn('status.completed')}
                     </StatusBadge>
                   }
-                  identifier={
-                    <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                      {tourn.starts_at ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/30 font-mono">
-                          <Calendar className="size-3 shrink-0" />
-                          <span>{tTourn('scheduledShortBadge', { date: new Date(tourn.starts_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) })}</span>
+                  metadata={
+                    <div className="flex flex-col gap-2 w-full">
+                      {formattedDate ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                          <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                          <span>
+                            {isOpen
+                              ? tTourn('scheduledShortBadge', { date: formattedDate })
+                              : formattedDate}
+                          </span>
                         </span>
                       ) : null}
-                      <span className="font-mono text-xs text-muted-foreground truncate">/{tourn.public_slug}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                        <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>
+                          {t('livePlayersCount', {
+                            count: playerCount,
+                            max: tourn.max_players,
+                          })}
+                        </span>
+                      </span>
                     </div>
                   }
-                  metadata={
-                    <>
-                      {tourn.venue_name ? (
-                        <span className="inline-flex items-center gap-1.5 text-foreground/90 font-medium">
-                          <Building2 className="size-3.5 text-primary shrink-0" />
-                          <span className="truncate">{tourn.venue_name}</span>
-                        </span>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="size-3.5 shrink-0" />
-                        {t('livePlayersCount', {
-                          count: playerCount,
-                          max: tourn.max_players,
-                        })}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="size-3.5 shrink-0" />
-                        {t('boards', { count: tourn.boards_count })}
-                      </span>
-                      <span>{t('formatDoubleOut', { mode: tourn.game_mode })}</span>
-                    </>
-                  }
                   actions={
-                    <>
-                      <span className="text-xs text-muted-foreground font-mono">
-                        {tTourn('firstToLegs', { count: tourn.legs_to_win })}
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        {isOpen ? (
-                          <Button
-                            asChild
-                            size="sm"
-                            className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm"
-                            data-prevent-card-click="true"
+                    <div className="flex items-center justify-end w-full">
+                      {isOpen ? (
+                        <Button
+                          asChild
+                          size="sm"
+                          className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm"
+                          data-prevent-card-click="true"
+                        >
+                          <Link
+                            href={joinUrl}
+                            onClick={(e) => e.stopPropagation()}
                           >
-                            <Link
-                              href={joinUrl}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <span>{t('joinBtn')}</span>
-                              <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                            </Link>
-                          </Button>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover/card:text-primary transition-colors">
-                            <span>{t('openBracketHint')}</span>
-                            <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover/card:translate-x-0.5 transition-transform" />
-                          </span>
-                        )}
-                      </div>
-                    </>
+                            <span>{t('joinBtn')}</span>
+                            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                          </Link>
+                        </Button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground group-hover/card:text-primary transition-colors h-9">
+                          <span>{t('openBracketHint')}</span>
+                          <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover/card:translate-x-0.5 transition-transform" />
+                        </span>
+                      )}
+                    </div>
                   }
                 />
               );

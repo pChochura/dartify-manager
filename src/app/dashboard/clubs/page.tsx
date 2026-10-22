@@ -65,7 +65,6 @@ export default async function DashboardClubsPage() {
                   </span>
                 ) : undefined
               }
-              slug={`/clubs/${club.slug}`}
               metadata={
                 <span className="inline-flex items-center gap-1.5">
                   <Users className="size-3.5 text-muted-foreground" />

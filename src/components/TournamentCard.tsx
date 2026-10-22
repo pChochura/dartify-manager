@@ -94,7 +94,7 @@ export function TournamentCard({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3">
+      <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3.5">
         {status || identifier || slug ? (
           <div className="flex flex-col gap-1.5">
             {status || identifier ? (
@@ -115,34 +115,36 @@ export function TournamentCard({
           </div>
         ) : null}
 
-        <h3 className="min-w-0 break-words text-base font-bold tracking-tight text-foreground leading-snug">
-          {title}
-        </h3>
+        <div className="flex flex-col gap-2 min-w-0">
+          <h3 className="min-w-0 break-words text-base font-bold tracking-tight text-foreground leading-snug">
+            {title}
+          </h3>
 
-        {/* Venue Information (Name and Address) */}
-        {(venueName || venueAddress) && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-            {venueName && (
-              <span className="flex items-center gap-1 font-medium text-foreground/90 truncate shrink-0">
-                <Building2 className="size-3.5 text-primary shrink-0" />
-                <span className="truncate">{venueName}</span>
-              </span>
-            )}
-            {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-            {venueAddress && (
-              <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                <MapPin className="size-3 text-muted-foreground shrink-0" />
-                <span className="truncate">{venueAddress}</span>
-              </span>
-            )}
-          </div>
-        )}
+          {/* Venue Information (Name and Address) */}
+          {(venueName || venueAddress) && (
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+              {venueName && (
+                <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                  <Building2 className="size-3.5 text-primary shrink-0" />
+                  <span className="truncate">{venueName}</span>
+                </span>
+              )}
+              {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
+              {venueAddress && (
+                <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                  <MapPin className="size-3 text-muted-foreground shrink-0" />
+                  <span className="truncate">{venueAddress}</span>
+                </span>
+              )}
+            </div>
+          )}
 
-        {metadata ? (
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground font-mono font-medium">
-            {metadata}
-          </div>
-        ) : null}
+          {metadata ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-mono font-medium">
+              {metadata}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {children ? (
@@ -152,7 +154,7 @@ export function TournamentCard({
       ) : null}
 
       {actions ? (
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-border/40 px-4 py-3 sm:px-5 sm:py-3.5 bg-muted/15 dark:bg-muted/5 rounded-b-xl">
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/40 px-4 sm:px-5 min-h-14 py-2 bg-muted/15 dark:bg-muted/5 rounded-b-xl">
           {actions}
         </div>
       ) : null}

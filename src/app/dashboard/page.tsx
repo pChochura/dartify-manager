@@ -127,8 +127,8 @@ export default async function DashboardPage() {
         identifier={
           <div className="flex items-center gap-1.5 flex-wrap justify-end">
             {tournament.starts_at ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/30 font-mono">
-                <Calendar className="size-3 shrink-0" />
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
+                <Calendar className="size-3 shrink-0 text-muted-foreground/70" />
                 <span>{tTourn('scheduledShortBadge', { date: dateFormatter.format(new Date(tournament.starts_at)) })}</span>
               </span>
             ) : null}
@@ -394,7 +394,6 @@ export default async function DashboardPage() {
                         </span>
                       ) : undefined
                     }
-                    slug={`/clubs/${club.slug}`}
                     metadata={
                       <span className="inline-flex items-center gap-1.5">
                         <Users className="size-3.5 text-muted-foreground" />
