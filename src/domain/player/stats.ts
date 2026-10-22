@@ -84,18 +84,26 @@ export interface PlayerTournamentSummary {
   legsLost: number;
 }
 
+export interface PlayerClubAffiliation {
+  clubId: string;
+  clubName: string;
+  clubSlug: string;
+  status: 'pending' | 'approved' | 'rejected';
+}
+
 export interface PlayerProfile {
   id: string;
   email: string;
   fullName: string | null;
   nickname: string | null;
   avatarUrl: string | null;
-  club: string | null;
   phone: string | null;
+  venueName?: string | null;
   address?: string | null;
   venueImageUrl?: string | null;
   venueDescription?: string | null;
   website?: string | null;
+  clubAffiliation?: PlayerClubAffiliation | null;
   createdAt: string | null;
 }
 
@@ -108,6 +116,7 @@ export function sanitizePublicProfile(profile: PlayerProfile): PlayerProfile {
     ...profile,
     email: '',
     phone: null,
+    clubAffiliation: profile.clubAffiliation?.status === 'approved' ? profile.clubAffiliation : null,
   };
 }
 

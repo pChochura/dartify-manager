@@ -22,7 +22,7 @@ export async function updateVenueSettingsAction(
     return { error: 'Authentication required.' };
   }
 
-  const club = (formData.get('club') as string)?.trim();
+  const venueName = ((formData.get('venueName') || formData.get('club')) as string)?.trim();
   const fullName = (formData.get('fullName') as string)?.trim();
   const phone = (formData.get('phone') as string)?.trim();
   const address = (formData.get('address') as string)?.trim();
@@ -34,7 +34,7 @@ export async function updateVenueSettingsAction(
 
   const repo = createPlayerDashboardRepository(supabase);
   const result = await updatePlayerProfile(repo, user.id, {
-    club: club || undefined,
+    venueName: venueName || undefined,
     fullName: fullName || undefined,
     phone: phone || undefined,
     address: address !== undefined ? address : undefined,

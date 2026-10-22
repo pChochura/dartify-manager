@@ -99,6 +99,104 @@ export type Database = {
           },
         ]
       }
+      clubs: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          description: string | null
+          id: string
+          logo_url: string | null
+          name: string
+          owner_id: string
+          requires_approval: boolean
+          slug: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          name: string
+          owner_id: string
+          requires_approval?: boolean
+          slug: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          logo_url?: string | null
+          name?: string
+          owner_id?: string
+          requires_approval?: boolean
+          slug?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clubs_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      club_memberships: {
+        Row: {
+          club_id: string
+          decided_at: string | null
+          decided_by: string | null
+          id: string
+          requested_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          club_id: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          requested_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          club_id?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          id?: string
+          requested_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "club_memberships_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "club_memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           board_id: string | null
@@ -303,7 +401,6 @@ export type Database = {
         Row: {
           address: string | null
           avatar_url: string | null
-          club: string | null
           created_at: string | null
           email: string
           full_name: string | null
@@ -313,12 +410,12 @@ export type Database = {
           updated_at: string | null
           venue_description: string | null
           venue_image_url: string | null
+          venue_name: string | null
           website: string | null
         }
         Insert: {
           address?: string | null
           avatar_url?: string | null
-          club?: string | null
           created_at?: string | null
           email: string
           full_name?: string | null
@@ -328,12 +425,12 @@ export type Database = {
           updated_at?: string | null
           venue_description?: string | null
           venue_image_url?: string | null
+          venue_name?: string | null
           website?: string | null
         }
         Update: {
           address?: string | null
           avatar_url?: string | null
-          club?: string | null
           created_at?: string | null
           email?: string
           full_name?: string | null
@@ -343,6 +440,7 @@ export type Database = {
           updated_at?: string | null
           venue_description?: string | null
           venue_image_url?: string | null
+          venue_name?: string | null
           website?: string | null
         }
         Relationships: []
@@ -555,6 +653,31 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      request_club_membership: {
+        Args: {
+          p_club_id: string
+        }
+        Returns: Database['public']['Tables']['club_memberships']['Row']
+      }
+      decide_club_membership: {
+        Args: {
+          p_membership_id: string
+          p_approve: boolean
+        }
+        Returns: Database['public']['Tables']['club_memberships']['Row']
+      }
+      leave_club: {
+        Args: {
+          p_club_id: string
+        }
+        Returns: boolean
+      }
+      remove_club_member: {
+        Args: {
+          p_membership_id: string
+        }
+        Returns: boolean
       }
     }
     Enums: {

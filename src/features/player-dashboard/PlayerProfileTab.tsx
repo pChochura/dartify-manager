@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Check, Loader2, Save } from '@/components/icons';
 import type { PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
+import { ClubAffiliationSection } from './ClubAffiliationSection';
 import { useTranslations } from 'next-intl';
 
 interface Props {
@@ -99,20 +100,6 @@ export function PlayerProfileTab({ profile }: Props) {
           />
         </div>
 
-        {/* Club field */}
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="club" className="text-xs font-semibold text-foreground">
-            {t('settings.clubLabel')}
-          </Label>
-          <Input
-            id="club"
-            name="club"
-            defaultValue={profile.club || ''}
-            className="rounded-xl text-base sm:text-sm"
-            placeholder={t('settings.clubPlaceholder')}
-          />
-        </div>
-
         {/* Phone field */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
@@ -127,6 +114,9 @@ export function PlayerProfileTab({ profile }: Props) {
             placeholder={t('settings.phonePlaceholder')}
           />
         </div>
+
+        {/* Club Affiliation */}
+        <ClubAffiliationSection affiliation={profile.clubAffiliation} />
 
         {/* Email read-only */}
         <div className="flex flex-col gap-1.5 opacity-70">

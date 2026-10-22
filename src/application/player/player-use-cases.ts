@@ -80,7 +80,7 @@ export async function updatePlayerProfile(
     ...data,
     nickname: data.nickname?.trim(),
     fullName: data.fullName?.trim(),
-    club: data.club?.trim(),
+    venueName: data.venueName?.trim(),
     phone: data.phone?.trim(),
     address: data.address !== undefined ? data.address.trim() : undefined,
     venueImageUrl: data.venueImageUrl !== undefined ? data.venueImageUrl.trim() : undefined,

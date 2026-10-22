@@ -15,7 +15,7 @@ describe('Player Use Cases', () => {
     fullName: 'Dominik Gaweł',
     nickname: 'Dominik',
     avatarUrl: null,
-    club: 'Dart Club Kraków',
+    venueName: 'Dart Club Kraków',
     phone: null,
     createdAt: '2026-01-01',
   };
@@ -120,13 +120,13 @@ describe('Player Use Cases', () => {
 
       const res = await updatePlayerProfile(repo, 'user-1', {
         nickname: ' Domi ',
-        club: ' Steel Club ',
+        venueName: ' Steel Club ',
       });
 
       expect(res.ok).toBe(true);
       expect(updateFn).toHaveBeenCalledWith('user-1', {
         nickname: 'Domi',
-        club: 'Steel Club',
+        venueName: 'Steel Club',
         fullName: undefined,
         phone: undefined,
         avatarUrl: undefined,
@@ -163,7 +163,6 @@ describe('Player Use Cases', () => {
           fullName: 'Owner Player',
           nickname: 'Owner',
           avatarUrl: null,
-          club: 'Steel Club',
           phone: '+48 111 222 333',
           createdAt: null,
         }),
@@ -186,9 +185,14 @@ describe('Player Use Cases', () => {
           fullName: 'Target Player',
           nickname: 'Target',
           avatarUrl: null,
-          club: 'Target Club',
           phone: '+48 999 888 777',
           createdAt: null,
+          clubAffiliation: {
+            clubId: 'c-1',
+            clubName: 'Target Club',
+            clubSlug: 'target-club',
+            status: 'approved',
+          },
         }),
       });
 
@@ -199,7 +203,7 @@ describe('Player Use Cases', () => {
         expect(res.value.data.profile.email).toBe('');
         expect(res.value.data.profile.phone).toBeNull();
         expect(res.value.data.profile.nickname).toBe('Target');
-        expect(res.value.data.profile.club).toBe('Target Club');
+        expect(res.value.data.profile.clubAffiliation?.clubName).toBe('Target Club');
       }
     });
   });

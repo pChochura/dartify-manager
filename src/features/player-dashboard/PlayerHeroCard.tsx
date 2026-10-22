@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Trophy, Target, Flame, Shield, Share2, Check, Globe } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerCareerStats, PlayerProfile } from '@/domain/player/stats';
@@ -58,11 +59,14 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
                   <span>{t('publicProfile')}</span>
                 </span>
               )}
-              {profile.club && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted/30 border border-border/40 px-2.5 py-0.5 text-xs font-medium text-muted-foreground shrink-0">
+              {profile.clubAffiliation && profile.clubAffiliation.status === 'approved' && (
+                <Link
+                  href={`/clubs/${profile.clubAffiliation.clubSlug}`}
+                  className="inline-flex items-center gap-1 rounded-full bg-muted/30 border border-border/40 px-2.5 py-0.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors shrink-0"
+                >
                   <Shield className="size-3 text-muted-foreground" />
-                  <span className="truncate">{profile.club}</span>
-                </span>
+                  <span className="truncate">{profile.clubAffiliation.clubName}</span>
+                </Link>
               )}
             </div>
 

@@ -9,7 +9,7 @@ import type {
 export interface UpdatePlayerProfileInput {
   nickname?: string;
   fullName?: string;
-  club?: string;
+  venueName?: string;
   phone?: string;
   avatarUrl?: string;
   address?: string;

@@ -9,3 +9,5 @@ export type TournamentRow = Tables['tournaments']['Row'];
 export type AdRow = Tables['ads']['Row'];
 export type ThrowRow = Tables['throws']['Row'];
 export type ProfileRow = Tables['profiles']['Row'];
+export type ClubRow = Tables['clubs']['Row'];
+export type ClubMembershipRow = Tables['club_memberships']['Row'];

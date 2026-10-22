@@ -31,7 +31,7 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
   const { data: profiles } = organizerIds.length > 0
     ? await db
         .from('profiles')
-        .select('id, club, full_name, nickname, address, venue_image_url, avatar_url, website')
+        .select('id, venue_name, full_name, nickname, address, venue_image_url, avatar_url, website')
         .in('id', organizerIds)
     : { data: [] };
 
@@ -41,7 +41,7 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
     const prof = profileMap.get(t.organizer_id);
     return {
       ...t,
-      venue_name: prof?.club || prof?.full_name || null,
+      venue_name: prof?.venue_name || prof?.full_name || null,
       venue_address: prof?.address || null,
       venue_image_url: prof?.venue_image_url || prof?.avatar_url || null,
       venue_website: prof?.website || null,

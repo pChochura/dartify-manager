@@ -24,14 +24,12 @@ export async function updatePlayerProfileAction(
 
   const nickname = (formData.get('nickname') as string)?.trim();
   const fullName = (formData.get('fullName') as string)?.trim();
-  const club = (formData.get('club') as string)?.trim();
   const phone = (formData.get('phone') as string)?.trim();
 
   const repo = createPlayerDashboardRepository(supabase);
   const result = await updatePlayerProfile(repo, user.id, {
     nickname: nickname || undefined,
     fullName: fullName || undefined,
-    club: club || undefined,
     phone: phone || undefined,
   });
 

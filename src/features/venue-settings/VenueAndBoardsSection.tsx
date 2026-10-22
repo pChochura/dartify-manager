@@ -24,7 +24,7 @@ import { InlineNotice } from '@/components/InlineNotice';
 import { updateVenueSettingsAction } from '@/app/dashboard/actions';
 
 interface VenueAndBoardsSectionProps {
-  initialClub?: string | null;
+  initialVenueName?: string | null;
   initialFullName?: string | null;
   initialPhone?: string | null;
   initialAddress?: string | null;
@@ -38,7 +38,7 @@ interface VenueAndBoardsSectionProps {
 const BOARD_PRESETS = [2, 4, 6, 8, 12, 16];
 
 export function VenueAndBoardsSection({
-  initialClub = '',
+  initialVenueName = '',
   initialFullName = '',
   initialPhone = '',
   initialAddress = '',
@@ -50,7 +50,7 @@ export function VenueAndBoardsSection({
 }: VenueAndBoardsSectionProps) {
   const t = useTranslations('Dashboard');
 
-  const [club, setClub] = useState(initialClub ?? '');
+  const [venueName, setVenueName] = useState(initialVenueName ?? '');
   const [fullName, setFullName] = useState(initialFullName ?? '');
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [address, setAddress] = useState(initialAddress ?? '');
@@ -68,7 +68,7 @@ export function VenueAndBoardsSection({
     setSuccess(false);
 
     const formData = new FormData();
-    formData.append('club', club);
+    formData.append('venueName', venueName);
     formData.append('fullName', fullName);
     formData.append('phone', phone);
     formData.append('address', address);
@@ -125,15 +125,15 @@ export function VenueAndBoardsSection({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Venue Name */}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="venue-club" className="text-xs font-semibold text-foreground">
+              <Label htmlFor="venue-name" className="text-xs font-semibold text-foreground">
                 {t('venueName')}
               </Label>
               <div className="relative">
                 <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <Input
-                  id="venue-club"
-                  value={club}
-                  onChange={(e) => setClub(e.target.value)}
+                  id="venue-name"
+                  value={venueName}
+                  onChange={(e) => setVenueName(e.target.value)}
                   placeholder={t('venueNamePlaceholder')}
                   className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
                 />

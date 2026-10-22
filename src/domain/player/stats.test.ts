@@ -193,15 +193,20 @@ describe('Player Domain Stats', () => {
         fullName: 'Jane Doe',
         nickname: 'JDart',
         avatarUrl: 'https://example.com/avatar.jpg',
-        club: 'The Red Lion',
         phone: '+44 7123 456789',
         createdAt: '2026-01-01T00:00:00Z',
+        clubAffiliation: {
+          clubId: 'c-1',
+          clubName: 'The Red Lion',
+          clubSlug: 'the-red-lion',
+          status: 'approved',
+        },
       });
 
       expect(sanitized.email).toBe('');
       expect(sanitized.phone).toBeNull();
       expect(sanitized.nickname).toBe('JDart');
-      expect(sanitized.club).toBe('The Red Lion');
+      expect(sanitized.clubAffiliation?.clubName).toBe('The Red Lion');
       expect(sanitized.id).toBe('u-123');
     });
 

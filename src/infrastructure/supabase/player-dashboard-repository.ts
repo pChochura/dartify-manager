@@ -53,7 +53,6 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
             fullName: null,
             nickname: playerRow.nickname,
             avatarUrl: null,
-            club: null,
             phone: null,
             createdAt: playerRow.created_at,
           };
@@ -62,18 +61,40 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         return null;
       }
 
+      // Fetch active club membership (pending or approved or recent rejected)
+      const { data: membershipData } = await db
+        .from('club_memberships')
+        .select('club_id, status, clubs(id, name, slug)')
+        .eq('user_id', data.id)
+        .in('status', ['pending', 'approved', 'rejected'])
+        .order('requested_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      let clubAffiliation = null;
+      if (membershipData && membershipData.clubs) {
+        const clubObj = membershipData.clubs as unknown as { id: string; name: string; slug: string };
+        clubAffiliation = {
+          clubId: clubObj.id,
+          clubName: clubObj.name,
+          clubSlug: clubObj.slug,
+          status: membershipData.status as 'pending' | 'approved' | 'rejected',
+        };
+      }
+
       return {
         id: data.id,
         email: data.email,
         fullName: data.full_name,
         nickname: data.nickname,
         avatarUrl: data.avatar_url,
-        club: data.club,
+        venueName: data.venue_name,
         phone: data.phone,
         address: data.address,
         venueImageUrl: data.venue_image_url,
         venueDescription: data.venue_description,
         website: data.website,
+        clubAffiliation,
         createdAt: data.created_at,
       };
     },
@@ -308,7 +329,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       const updatePayload: ProfileUpdate = {};
       if (updateData.nickname !== undefined) updatePayload.nickname = updateData.nickname;
       if (updateData.fullName !== undefined) updatePayload.full_name = updateData.fullName;
-      if (updateData.club !== undefined) updatePayload.club = updateData.club;
+      if (updateData.venueName !== undefined) updatePayload.venue_name = updateData.venueName;
       if (updateData.phone !== undefined) updatePayload.phone = updateData.phone;
       if (updateData.avatarUrl !== undefined) updatePayload.avatar_url = updateData.avatarUrl;
       if (updateData.address !== undefined) updatePayload.address = updateData.address;
@@ -334,7 +355,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         fullName: data.full_name,
         nickname: data.nickname,
         avatarUrl: data.avatar_url,
-        club: data.club,
+        venueName: data.venue_name,
         phone: data.phone,
         address: data.address,
         venueImageUrl: data.venue_image_url,

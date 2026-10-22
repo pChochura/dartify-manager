@@ -16,6 +16,7 @@ import {
   ChevronRight,
   LogOut,
   Settings,
+  Shield,
 } from '@/components/icons';
 import { signOutAction } from '@/app/auth/actions';
 import { subscribeToClientAuth } from '@/lib/supabase/realtime';
@@ -161,6 +162,14 @@ export function AppHeader({
       desc: tNav('joinTournamentDesc'),
       icon: QrCode,
       isActive: pathname === '/join' || pathname.startsWith('/join/'),
+    },
+    {
+      href: '/clubs',
+      label: tNav('clubs'),
+      fullLabel: tNav('clubs'),
+      desc: tNav('clubsDesc'),
+      icon: Shield,
+      isActive: pathname === '/clubs' || pathname.startsWith('/clubs/'),
     },
     {
       href: '/scorer',

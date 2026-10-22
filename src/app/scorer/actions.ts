@@ -75,10 +75,10 @@ export async function lookupTournamentBySlugAction(
   if (tournament.organizer_id) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('club, full_name')
+      .select('venue_name, full_name')
       .eq('id', tournament.organizer_id)
       .maybeSingle();
-    venueName = profile?.club || profile?.full_name || null;
+    venueName = profile?.venue_name || profile?.full_name || null;
   }
 
   return {

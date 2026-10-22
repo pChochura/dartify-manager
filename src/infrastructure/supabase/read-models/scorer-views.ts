@@ -69,8 +69,8 @@ export async function loadStationByBoardNumber(
   let venueName: string | null = null;
 
   if (organizerId) {
-    const { data: profile } = await db.from('profiles').select('club, full_name').eq('id', organizerId).maybeSingle();
-    venueName = profile?.club || profile?.full_name || null;
+    const { data: profile } = await db.from('profiles').select('venue_name, full_name').eq('id', organizerId).maybeSingle();
+    venueName = profile?.venue_name || profile?.full_name || null;
   }
 
   if (!tournament) {
@@ -159,7 +159,7 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
         db.from('boards').select('*').eq('tournament_id', orgTourn.id).order('board_number', { ascending: true }),
         db.from('matches').select('*').eq('tournament_id', orgTourn.id).in('status', ['calling', 'in_progress']),
         db.from('players').select('*').eq('tournament_id', orgTourn.id),
-        db.from('profiles').select('club, full_name').eq('id', userId).maybeSingle(),
+        db.from('profiles').select('venue_name, full_name').eq('id', userId).maybeSingle(),
       ]);
 
       organizerTournament = {
@@ -167,7 +167,7 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
         boards: boards ?? [],
         activeMatches: matches ?? [],
         playerMap: Object.fromEntries((players ?? []).map((p) => [p.id, p])),
-        venueName: profile?.club || profile?.full_name || null,
+        venueName: profile?.venue_name || profile?.full_name || null,
       };
     }
 
@@ -226,7 +226,7 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
 export type { ActiveVenueOption };
 
 /**
- * Loads basic venue profile info (club or full name) for a user ID.
+ * Loads basic venue profile info (venue_name or full name) for a user ID.
  */
 export async function loadVenueProfile(
   db: Db,
@@ -234,12 +234,12 @@ export async function loadVenueProfile(
 ): Promise<{ id: string; name: string } | null> {
   const { data: profile } = await db
     .from('profiles')
-    .select('id, club, full_name')
+    .select('id, venue_name, full_name')
     .eq('id', userId)
     .maybeSingle();
 
   if (!profile) return null;
-  const name = profile.club || profile.full_name;
+  const name = profile.venue_name || profile.full_name;
   if (!name) return null;
 
   return {
@@ -269,7 +269,7 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
 
   const { data: profiles } = await db
     .from('profiles')
-    .select('id, club, full_name, address')
+    .select('id, venue_name, full_name, address')
     .in('id', organizerIds);
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
@@ -278,7 +278,7 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
   for (const t of tournaments) {
     if (!venueMap.has(t.organizer_id)) {
       const p = profileMap.get(t.organizer_id);
-      const name = p?.club || p?.full_name;
+      const name = p?.venue_name || p?.full_name;
       if (name) {
         venueMap.set(t.organizer_id, {
           id: t.organizer_id,

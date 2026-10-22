@@ -19,14 +19,14 @@ import { InlineNotice } from '@/components/InlineNotice';
 import { updateVenueSettingsAction } from '@/app/dashboard/actions';
 
 interface VenueSettingsDialogProps {
-  initialClub?: string | null;
+  initialVenueName?: string | null;
   initialFullName?: string | null;
   initialPhone?: string | null;
   trigger?: React.ReactNode;
 }
 
 export function VenueSettingsDialog({
-  initialClub = '',
+  initialVenueName = '',
   initialFullName = '',
   initialPhone = '',
   trigger,
@@ -35,7 +35,7 @@ export function VenueSettingsDialog({
   const tCommon = useTranslations('Common');
 
   const [open, setOpen] = useState(false);
-  const [club, setClub] = useState(initialClub ?? '');
+  const [venueName, setVenueName] = useState(initialVenueName ?? '');
   const [fullName, setFullName] = useState(initialFullName ?? '');
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [saving, setSaving] = useState(false);
@@ -44,7 +44,7 @@ export function VenueSettingsDialog({
 
   const handleOpen = (nextOpen: boolean) => {
     if (nextOpen) {
-      setClub(initialClub ?? '');
+      setVenueName(initialVenueName ?? '');
       setFullName(initialFullName ?? '');
       setPhone(initialPhone ?? '');
       setError(null);
@@ -60,7 +60,7 @@ export function VenueSettingsDialog({
     setSuccess(false);
 
     const formData = new FormData();
-    formData.append('club', club);
+    formData.append('venueName', venueName);
     formData.append('fullName', fullName);
     formData.append('phone', phone);
 
@@ -127,15 +127,15 @@ export function VenueSettingsDialog({
 
               {/* Venue / Club Name */}
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="venue-club" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="venue-name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('venueName')}
                 </Label>
                 <div className="relative">
                   <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
-                    id="venue-club"
-                    value={club}
-                    onChange={(e) => setClub(e.target.value)}
+                    id="venue-name"
+                    value={venueName}
+                    onChange={(e) => setVenueName(e.target.value)}
                     placeholder={t('venueNamePlaceholder')}
                     className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
                   />
