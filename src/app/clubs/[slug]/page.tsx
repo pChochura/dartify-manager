@@ -16,10 +16,13 @@ interface ClubPageProps {
   };
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function generateMetadata({ params }: ClubPageProps): Promise<Metadata> {
   const supabase = createClient();
   const repo = createSupabaseClubRepository(supabase);
-  const club = await repo.getBySlug(params.slug);
+  const isUuid = UUID_REGEX.test(params.slug);
+  const club = (await repo.getBySlug(params.slug)) || (isUuid ? await repo.getById(params.slug) : null);
 
   if (!club) {
     return { title: 'Club Not Found | Dartify' };
@@ -37,7 +40,8 @@ export default async function ClubPublicPage({ params }: ClubPageProps) {
   const clubRepo = createSupabaseClubRepository(supabase);
   const membershipRepo = createSupabaseClubMembershipRepository(supabase);
 
-  const club = await clubRepo.getBySlug(params.slug);
+  const isUuid = UUID_REGEX.test(params.slug);
+  const club = (await clubRepo.getBySlug(params.slug)) || (isUuid ? await clubRepo.getById(params.slug) : null);
   if (!club) {
     notFound();
   }

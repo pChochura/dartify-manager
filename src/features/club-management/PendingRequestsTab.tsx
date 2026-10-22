@@ -35,8 +35,6 @@ export function PendingRequestsTab({
     year: 'numeric',
     month: 'short',
     day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
   });
 
   const handleDecision = async (membershipId: string, approve: boolean) => {
@@ -93,7 +91,7 @@ export function PendingRequestsTab({
           return (
             <div
               key={r.membershipId}
-              className="flex flex-col sm:flex-row sm:items-center justify-between p-4 gap-4 hover:bg-muted/10 transition-colors"
+              className="flex items-center justify-between p-3.5 sm:p-4 gap-3 sm:gap-4 hover:bg-muted/10 transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {r.avatarUrl ? (
@@ -101,10 +99,10 @@ export function PendingRequestsTab({
                   <img
                     src={r.avatarUrl}
                     alt={name}
-                    className="size-11 rounded-full object-cover border border-border/40 shrink-0"
+                    className="size-10 rounded-full object-cover border border-border/40 shrink-0"
                   />
                 ) : (
-                  <div className="size-11 rounded-full bg-muted/40 border border-border/40 flex items-center justify-center text-sm font-bold text-foreground shrink-0">
+                  <div className="size-10 rounded-full bg-muted/40 border border-border/40 flex items-center justify-center text-sm font-bold text-foreground shrink-0">
                     {initial}
                   </div>
                 )}
@@ -129,13 +127,13 @@ export function PendingRequestsTab({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={isLoading}
                   onClick={() => handleDecision(r.membershipId, false)}
-                  className="h-8 rounded-xl px-3 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-border/50"
+                  className="h-8 rounded-xl px-2.5 sm:px-3 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 border-border/50"
                 >
                   <X className="size-3.5 mr-1" />
                   <span>{t('membership.rejectBtn')}</span>
@@ -144,9 +142,9 @@ export function PendingRequestsTab({
                   size="sm"
                   disabled={isLoading}
                   onClick={() => handleDecision(r.membershipId, true)}
-                  className="h-8 rounded-xl px-3 text-xs font-bold shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="h-8 rounded-xl px-2.5 sm:px-3 text-xs font-semibold gap-1 shadow-xs"
                 >
-                  <CheckCircle2 className="size-3.5 mr-1" />
+                  <CheckCircle2 className="size-3.5" />
                   <span>{t('membership.approveBtn')}</span>
                 </Button>
               </div>

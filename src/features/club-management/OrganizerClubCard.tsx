@@ -11,7 +11,6 @@ import {
   Users,
   Clock,
   ExternalLink,
-  Edit3,
   ArrowRight,
 } from '@/components/icons';
 import type { Club } from '@/domain/club/types';
@@ -69,34 +68,19 @@ export function OrganizerClubCard({
       }
       actions={
         <>
-          <div className="flex items-center gap-1.5">
-            <TooltipGuide content={t('viewClub')}>
-              <Button
-                asChild
-                size="icon"
-                variant="outline"
-                className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                aria-label={t('viewClub')}
-              >
-                <Link href={`/clubs/${club.slug}`} target="_blank">
-                  <ExternalLink className="size-3.5" />
-                </Link>
-              </Button>
-            </TooltipGuide>
-            <TooltipGuide content={t('editClub')}>
-              <Button
-                asChild
-                size="icon"
-                variant="outline"
-                className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                aria-label={t('editClub')}
-              >
-                <Link href={`/dashboard/clubs/${club.id}?tab=settings`}>
-                  <Edit3 className="size-3.5" />
-                </Link>
-              </Button>
-            </TooltipGuide>
-          </div>
+          <TooltipGuide content={t('viewClub')}>
+            <Button
+              asChild
+              size="icon"
+              variant="outline"
+              className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+              aria-label={t('viewClub')}
+            >
+              <Link href={`/clubs/${club.slug}`} target="_blank">
+                <ExternalLink className="size-3.5" />
+              </Link>
+            </Button>
+          </TooltipGuide>
 
           <Button
             asChild

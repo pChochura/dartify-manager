@@ -7,6 +7,7 @@ import {
   Globe,
   Shield,
   CheckCircle2,
+  Clock,
   LogOut,
   Settings,
   AlertCircle,
@@ -14,6 +15,7 @@ import {
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/StatusBadge';
 import {
   Dialog,
   DialogContent,
@@ -97,7 +99,7 @@ export function ClubPublicClient({
   return (
     <div className="flex flex-col gap-8 w-full">
       {/* Hero Header Card */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border/40 shadow-xs flex flex-col gap-6">
+      <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 shadow-xs flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
           <div className="flex items-start gap-4 min-w-0">
             {club.logoUrl ? (
@@ -143,37 +145,52 @@ export function ClubPublicClient({
 
           {/* Action buttons */}
           <div className="flex items-center gap-2 shrink-0">
-            {isOwner && (
-              <Button asChild variant="outline" className="h-9 rounded-xl font-bold gap-1.5">
+            {isOwner ? (
+              <Button asChild variant="outline" className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 shadow-xs">
                 <Link href={`/dashboard/clubs/${club.id}`}>
-                  <Settings className="size-4" />
+                  <Settings className="size-4 text-primary" />
                   <span>{t('manageClub')}</span>
                 </Link>
               </Button>
-            )}
-
-            {!currentUserId ? (
-              <Button asChild className="h-9 rounded-xl font-bold gap-1.5 shadow-xs">
+            ) : !currentUserId ? (
+              <Button asChild className="h-9 px-4 rounded-xl font-semibold gap-1.5 shadow-xs">
                 <Link href={`/auth/login?next=/clubs/${club.slug}`}>
                   <span>{t('membership.loginToJoin')}</span>
                 </Link>
               </Button>
             ) : isCurrentClubActive ? (
-              userActiveMembership.status === 'approved' ? (
+              userActiveMembership?.status === 'approved' ? (
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
-                    <CheckCircle2 className="size-4" />
-                    <span>{t('membership.alreadyMember')}</span>
-                  </span>
+                  <StatusBadge tone="positive" className="h-9 px-3 gap-1.5">
+                    <CheckCircle2 className="size-3.5" />
+                    <span>{t('status.approved')}</span>
+                  </StatusBadge>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={() => setShowLeaveDialog(true)}
                     disabled={loading}
-                    className="h-8 rounded-xl text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 gap-1.5"
                   >
-                    <LogOut className="size-3.5 mr-1" />
+                    <LogOut className="size-3.5" />
                     <span>{t('membership.leaveClub')}</span>
+                  </Button>
+                </div>
+              ) : userActiveMembership?.status === 'pending' ? (
+                <div className="flex items-center gap-2">
+                  <StatusBadge tone="attention" className="h-9 px-3 gap-1.5">
+                    <Clock className="size-3.5" />
+                    <span>{t('status.pendingBadge')}</span>
+                  </StatusBadge>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowCancelDialog(true)}
+                    disabled={loading}
+                    className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 gap-1.5"
+                  >
+                    <X className="size-3.5" />
+                    <span>{t('membership.cancelRequest')}</span>
                   </Button>
                 </div>
               ) : null
@@ -190,7 +207,7 @@ export function ClubPublicClient({
               <Button
                 onClick={handleRequestMembership}
                 disabled={loading}
-                className="h-9 rounded-xl font-bold gap-1.5 shadow-xs"
+                className="h-9 px-4 rounded-xl font-semibold gap-1.5 shadow-xs"
               >
                 {club.requiresApproval ? (
                   <Shield className="size-4" />
