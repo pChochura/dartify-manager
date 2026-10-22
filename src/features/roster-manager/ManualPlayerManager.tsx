@@ -81,7 +81,7 @@ export function ManualPlayerManager({
             {/* Total Capacity counter */}
             <Badge
               variant="outline"
-              className={`font-mono text-xs h-8 px-2.5 rounded-lg border flex items-center justify-center text-center w-full sm:w-auto ${
+              className={`font-mono text-xs font-semibold h-8 min-h-8 px-2.5 rounded-lg border flex items-center justify-center text-center w-full sm:w-auto ${
                 roster.isFull
                   ? 'border-amber-500/30 text-amber-400 bg-amber-500/10'
                   : 'border-border/60 bg-muted/20 text-muted-foreground'
@@ -93,7 +93,7 @@ export function ManualPlayerManager({
             {/* Confirmed players counter */}
             <Badge
               variant="outline"
-              className={`font-mono text-xs h-8 px-2.5 rounded-lg border gap-1.5 flex items-center justify-center text-center w-full sm:w-auto ${
+              className={`font-mono text-xs font-semibold h-8 min-h-8 px-2.5 rounded-lg border gap-1.5 flex items-center justify-center text-center w-full sm:w-auto ${
                 roster.rosterStats.canStart
                   ? 'border-emerald-500/30 text-emerald-400 bg-emerald-500/10'
                   : 'border-amber-500/30 text-amber-400 bg-amber-500/10'
@@ -110,10 +110,10 @@ export function ManualPlayerManager({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="xs"
                 disabled={roster.isConfirmingAll}
                 onClick={roster.confirmAll}
-                className={`h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] flex items-center justify-center text-center w-full sm:w-auto ${
+                className={`h-8 min-h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] flex items-center justify-center text-center w-full sm:w-auto ${
                   !hasUnpaid ? 'col-span-2 sm:col-span-1' : ''
                 }`}
                 title={t('checkIn.confirmAll') || 'Potwierdź obecność wszystkich oczekujących graczy'}
@@ -135,10 +135,10 @@ export function ManualPlayerManager({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="xs"
                 disabled={roster.isMarkingAllFeePaid}
                 onClick={roster.markAllFeePaid}
-                className={`h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] cursor-pointer flex items-center justify-center text-center w-full sm:w-auto ${
+                className={`h-8 min-h-8 px-3 rounded-lg border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-semibold text-xs gap-1.5 transition-colors enabled:active:scale-[0.96] cursor-pointer flex items-center justify-center text-center w-full sm:w-auto ${
                   !hasUnconfirmed ? 'col-span-2 sm:col-span-1' : ''
                 }`}
                 title={t('markAllFeePaid') || 'Oznacz wpisowe wszystkich graczy jako opłacone'}

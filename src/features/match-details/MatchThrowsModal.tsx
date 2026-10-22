@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 
@@ -344,7 +345,7 @@ export function MatchThrowsModal({
               <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
                 <span className="text-xs sm:text-sm font-bold text-foreground truncate max-w-[160px] sm:max-w-none">
                   {currentMatch.group_number
-                    ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
+                    ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
                     : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
                 </span>
                 {board && (

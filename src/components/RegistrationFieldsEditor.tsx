@@ -252,18 +252,35 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
               {/* Supporting Options row (Required toggle, Placeholder) */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 {/* Required toggle */}
-                <label className="flex items-center gap-2.5 cursor-pointer select-none py-1">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    updateField(index, { required: !field.required });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      updateField(index, { required: !field.required });
+                    }
+                  }}
+                  className="flex items-center gap-2.5 cursor-pointer select-none py-1 outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded-lg"
+                >
                   <Checkbox
                     id={`field-required-${field.id}`}
                     checked={field.required}
                     onCheckedChange={(checked) =>
                       updateField(index, { required: Boolean(checked) })
                     }
+                    onClick={(e) => e.stopPropagation()}
+                    tabIndex={-1}
                   />
                   <span className={field.required ? 'font-semibold text-primary' : 'text-muted-foreground'}>
                     {tr('registrationFields.requiredToggle', 'Wymagane przy zapisie', 'Required on registration')}
                   </span>
-                </label>
+                </div>
 
                 {/* Placeholder input (for text/number/tel/email/date) */}
                 {field.type !== 'checkbox' && (

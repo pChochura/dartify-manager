@@ -322,18 +322,6 @@ export function ClubManagementClient({
         {/* Settings Tab */}
         <TabsContent value="settings" className="outline-none mt-0">
           <div className="flex flex-col gap-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:min-h-9">
-              <div className="flex items-center gap-2 shrink-0">
-                <Settings className="size-5 text-muted-foreground" />
-                <h2 className="text-lg font-bold text-foreground">
-                  {t('tabs.settings')}
-                </h2>
-              </div>
-              <p className="text-xs text-muted-foreground sm:text-right">
-                {t('subtitle')}
-              </p>
-            </div>
-
             {settingsError && (
               <div className="flex items-center gap-2 p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-semibold">
                 <AlertCircle className="size-4 shrink-0" />

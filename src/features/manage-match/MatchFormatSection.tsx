@@ -126,14 +126,31 @@ export function MatchFormatSection({
 
       {/* Apply to all pending matches checkbox */}
       {isMatchPending && (
-        <label className="flex items-center gap-2 cursor-pointer select-none pt-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!isSaving) onSetApplyToAllPending(!applyToAllPending);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!isSaving) onSetApplyToAllPending(!applyToAllPending);
+            }
+          }}
+          className="flex items-center gap-2 cursor-pointer select-none pt-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 rounded-lg"
+        >
           <Checkbox
             checked={applyToAllPending}
             onCheckedChange={(checked) => onSetApplyToAllPending(Boolean(checked))}
+            onClick={(e) => e.stopPropagation()}
             disabled={isSaving}
+            tabIndex={-1}
           />
           <span>{tModal('applyToAllPendingLabel')}</span>
-        </label>
+        </div>
       )}
     </div>
   );

@@ -80,6 +80,7 @@ export interface PlayerRepository {
       seedNumber?: number | null;
     }
   ): Promise<Result<true>>;
+  updateSeedingOrder?(tournamentId: string, orderedPlayerIds: string[]): Promise<Result<true>>;
 }
 
 export interface MatchSnapshot {

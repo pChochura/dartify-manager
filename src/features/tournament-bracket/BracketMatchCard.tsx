@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Trophy, Target, ChevronRight } from '@/components/icons';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 import { cn } from '@/lib/utils';
@@ -72,7 +73,7 @@ export function BracketMatchCard({
           </span>
           {match.group_number ? (
             <span className="text-[10px] text-muted-foreground/80 font-mono truncate">
-              • {tBracket('groupNumber', { number: match.group_number })}
+              • {tBracket('groupLetter', { letter: formatGroupLetter(match.group_number) })}
             </span>
           ) : null}
         </div>

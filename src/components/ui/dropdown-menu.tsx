@@ -15,6 +15,7 @@ const DropdownMenuControlContext = React.createContext<DropdownMenuControlContex
 function DropdownMenu({
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
+  modal = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
@@ -40,6 +41,7 @@ function DropdownMenu({
         data-slot="dropdown-menu"
         open={open}
         onOpenChange={setOpen}
+        modal={modal}
         {...props}
       />
     </DropdownMenuControlContext.Provider>

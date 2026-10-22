@@ -277,110 +277,100 @@ export function OrganizerDashboardTabs({
       </TabsList>
 
       <TabsContent value="tournaments" className="mt-0 outline-none">
-        {/* Tournaments List Section */}
-        {allTournaments.length === 0 && archivedTournaments.length === 0 ? (
-          <EmptyState
-            icon={<Trophy className="size-6" />}
-            title={t('noTournamentsTitle')}
-            description={t('noTournamentsDesc')}
-            action={
-              <Button asChild className="rounded-xl font-bold shadow-xs">
-                <Link href="/dashboard/tournaments/new">
-                  <Plus className="size-4" />
-                  <span>{t('createFirst')}</span>
-                </Link>
-              </Button>
-            }
-          />
-        ) : (
-          <Tabs
-            value={subTab}
-            onValueChange={handleSubTabChange}
-            className="w-full flex flex-col gap-6"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
-              <div className="flex items-center gap-2 shrink-0">
-                <Trophy className="size-5 text-muted-foreground" />
-                <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
-              </div>
-              {/* Tier 2 Filter Tabs */}
-              <TabsList
-                size="sm"
-                className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end"
-              >
-                <TabsTrigger value="active">
-                  <Sparkles className="size-3.5" />
-                  <span>{t('activeAndUpcoming')}</span>
-                  <TabsCount>{activeTournaments.length}</TabsCount>
-                </TabsTrigger>
-                <TabsTrigger value="history">
-                  <History className="size-3.5" />
-                  <span>{t('history')}</span>
-                  <TabsCount>{historicalTournaments.length}</TabsCount>
-                </TabsTrigger>
-                <TabsTrigger value="trash">
-                  <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
-                  <span>{t('trash.tabTitle') || 'Kosz'}</span>
-                  {archivedTournaments.length > 0 && (
-                    <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
-                      {archivedTournaments.length}
-                    </TabsCount>
-                  )}
-                </TabsTrigger>
-              </TabsList>
+        <Tabs
+          value={subTab}
+          onValueChange={handleSubTabChange}
+          className="w-full flex flex-col gap-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:h-9">
+            <div className="flex items-center gap-2 shrink-0">
+              <Trophy className="size-5 text-muted-foreground" />
+              <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
+              <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
+                {allTournaments.length}
+              </span>
             </div>
+            {/* Tier 2 Filter Tabs */}
+            <TabsList
+              size="sm"
+              className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end"
+            >
+              <TabsTrigger value="active">
+                <Sparkles className="size-3.5" />
+                <span>{t('activeAndUpcoming')}</span>
+                <TabsCount>{activeTournaments.length}</TabsCount>
+              </TabsTrigger>
+              <TabsTrigger value="history">
+                <History className="size-3.5" />
+                <span>{t('history')}</span>
+                <TabsCount>{historicalTournaments.length}</TabsCount>
+              </TabsTrigger>
+              <TabsTrigger value="trash">
+                <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
+                <span>{t('trash.tabTitle') || 'Kosz'}</span>
+                {archivedTournaments.length > 0 && (
+                  <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
+                    {archivedTournaments.length}
+                  </TabsCount>
+                )}
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-            <TabsContent value="active" className="mt-0 outline-none">
-              {activeTournaments.length === 0 ? (
-                <EmptyState
-                  icon={<Trophy className="size-6" />}
-                  title={t('noActiveTournamentsTitle')}
-                  description={t('noActiveTournamentsDesc')}
-                  action={
-                    <Button asChild>
-                      <Link href="/dashboard/tournaments/new">
-                        <Plus className="size-4" />
-                        <span>{t('createTournament')}</span>
-                      </Link>
-                    </Button>
-                  }
-                />
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {activeTournaments.map(renderTournamentCard)}
+          <TabsContent value="active" className="mt-0 outline-none">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {activeTournaments.map(renderTournamentCard)}
+
+              {/* Ghost Card to create a new tournament */}
+              <Link
+                href="/dashboard/tournaments/new"
+                className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-xl border-2 border-dashed border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/50 transition-all p-6 text-center group cursor-pointer"
+              >
+                <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 group-hover:border-primary/40 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+                  <Plus className="size-6 text-muted-foreground group-hover:text-primary transition-colors" />
                 </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="history" className="mt-0 outline-none">
-              {historicalTournaments.length === 0 ? (
-                <EmptyState
-                  icon={<History className="size-6" />}
-                  title={t('historyEmptyTitle')}
-                  description={t('historyEmptyDesc')}
-                />
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {historicalTournaments.map(renderTournamentCard)}
+                <div className="flex flex-col gap-1">
+                  <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                    {t('createTournament')}
+                  </span>
+                  <span className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                    {t('noTournamentsDesc')}
+                  </span>
                 </div>
-              )}
-            </TabsContent>
+              </Link>
+            </div>
+          </TabsContent>
 
-            <TabsContent value="trash" className="mt-0 outline-none">
-              <ArchivedTournamentsSection archivedTournaments={archivedTournaments} />
-            </TabsContent>
-          </Tabs>
-        )}
+          <TabsContent value="history" className="mt-0 outline-none">
+            {historicalTournaments.length === 0 ? (
+              <EmptyState
+                icon={<History className="size-6" />}
+                title={t('historyEmptyTitle')}
+                description={t('historyEmptyDesc')}
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {historicalTournaments.map(renderTournamentCard)}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="trash" className="mt-0 outline-none">
+            <ArchivedTournamentsSection archivedTournaments={archivedTournaments} />
+          </TabsContent>
+        </Tabs>
       </TabsContent>
 
       <TabsContent value="clubs" className="mt-0 outline-none">
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-2">
-            <Shield className="size-5 text-muted-foreground" />
-            <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
-            <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
-              {myClubs.length}
-            </span>
+          <div className="flex items-center justify-between gap-4 min-w-0 sm:h-9">
+            <div className="flex items-center gap-2 shrink-0">
+              <Shield className="size-5 text-muted-foreground" />
+              <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
+              <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
+                {myClubs.length}
+              </span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Trophy, Tv } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/group-matrix';
 import type { GroupStanding } from '@/domain/tournament/phase-engine';
 import type { BoardRow, MatchRow } from '@/types/rows';
@@ -53,7 +54,7 @@ export function GroupMatrixTable({
         <div className="flex items-center gap-2 min-w-0">
           <Trophy className="size-4 text-muted-foreground shrink-0" />
           <h3 className="text-xs sm:text-sm font-bold text-foreground truncate">
-            {t('groupTitle', { number: matrix.groupNumber })} {t('matrixHeading')}
+            {t('groupTitle', { letter: formatGroupLetter(matrix.groupNumber) })} {t('matrixHeading')}
           </h3>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-muted-foreground font-medium shrink-0">

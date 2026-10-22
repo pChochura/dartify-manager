@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Users } from '@/components/icons';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { GroupMatrixTable } from './GroupMatrixTable';
 import type { GroupOverview } from '@/domain/tournament/player-in-play';
 import type { MatchRow, PlayerRow, BoardRow } from '@/types/rows';
@@ -80,7 +81,7 @@ export function GroupStandingsView({
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >
-                <span>{t('groupTitle', { number: group.groupNumber })}</span>
+                <span>{t('groupTitle', { letter: formatGroupLetter(group.groupNumber) })}</span>
                 {hasHighlightedPlayer && (
                   <span className="size-1.5 rounded-full bg-primary" />
                 )}

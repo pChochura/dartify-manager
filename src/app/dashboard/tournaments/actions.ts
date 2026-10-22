@@ -25,6 +25,7 @@ import {
   updatePlayerDetails,
   updatePlayerFeePaid,
   updateTournament,
+  updateTournamentSeeding,
 } from '@/application/tournament/tournament-use-cases';
 import type { TournamentResetSnapshot } from '@/application/tournament/ports';
 import { generatePin } from '@/domain/board/pin';
@@ -797,6 +798,19 @@ export async function updatePlayerDetailsAction(
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function updateTournamentSeedingAction(
+  tournamentId: string,
+  orderedPlayerIds: string[]
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await updateTournamentSeeding(deps, user.id, tournamentId, orderedPlayerIds);
+  if (!result.ok) return { error: result.error.message };
+
   return { success: true };
 }
 

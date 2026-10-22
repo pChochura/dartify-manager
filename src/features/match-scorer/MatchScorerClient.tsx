@@ -28,6 +28,7 @@ import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import {
   Trophy,
   ArrowLeft,
@@ -417,7 +418,7 @@ export function MatchScorerClient({
                 >
                   <div className="flex items-center gap-2.5">
                     <Trophy className="size-4 text-primary" />
-                    <span>{tGroup('groupTitle', { number: match.group_number })}</span>
+                    <span>{tGroup('groupTitle', { letter: formatGroupLetter(match.group_number) })}</span>
                   </div>
                   <span className="text-[10px] font-mono text-muted-foreground">
                     {tGroup('viewStandingsBtn')}

@@ -16,6 +16,7 @@ export interface PlanBoardAllocationsOptions {
   totalBoardsCount?: number;
   streamBoardNumber?: number;
   now?: Date;
+  customGroupAssignments?: Record<number, number>;
 }
 
 export interface QueueItem {
@@ -52,8 +53,13 @@ export function isBoardAssignedToGroup(
   boardNumber: number,
   groupNumber: number,
   totalBoards: number,
-  totalGroups: number
+  totalGroups: number,
+  customGroupAssignments?: Record<number, number>
 ): boolean {
+  if (customGroupAssignments && customGroupAssignments[boardNumber] !== undefined) {
+    return customGroupAssignments[boardNumber] === groupNumber;
+  }
+
   if (totalBoards <= 0 || totalGroups <= 0 || groupNumber <= 0 || boardNumber <= 0) {
     return true;
   }
@@ -77,14 +83,18 @@ function hasDedicatedMatchesWaitingForBoard(
   boardRank: number,
   candidates: AllocatorCandidate[],
   totalBoards: number,
-  totalGroups: number
+  totalGroups: number,
+  actualBoardNumber?: number,
+  customGroupAssignments?: Record<number, number>
 ): boolean {
   return candidates.some(
     (c) =>
       c.isEligible &&
       c.match.group_number !== null &&
       c.match.group_number !== undefined &&
-      isBoardAssignedToGroup(boardRank, c.match.group_number, totalBoards, totalGroups)
+      (isBoardAssignedToGroup(boardRank, c.match.group_number, totalBoards, totalGroups, customGroupAssignments) ||
+        (actualBoardNumber !== undefined &&
+          isBoardAssignedToGroup(actualBoardNumber, c.match.group_number, totalBoards, totalGroups, customGroupAssignments)))
   );
 }
 
@@ -205,10 +215,15 @@ export function planBoardAllocations(
         boardRank,
         candidates,
         totalBoards,
-        totalGroups
+        totalGroups,
+        board.board_number,
+        optionsObj.customGroupAssignments
       );
       if (hasDedicatedMatchesWaiting) {
-        return isBoardAssignedToGroup(boardRank, match.group_number, totalBoards, totalGroups);
+        return (
+          isBoardAssignedToGroup(boardRank, match.group_number, totalBoards, totalGroups, optionsObj.customGroupAssignments) ||
+          isBoardAssignedToGroup(board.board_number, match.group_number, totalBoards, totalGroups, optionsObj.customGroupAssignments)
+        );
       }
       // Spillover: If this board has no dedicated eligible matches ready, it can accept any ready group match
       return true;
@@ -295,7 +310,10 @@ export function previewNextQueue(
         if (idleBoards.length > 0) {
           for (const b of idleBoards) {
             const rank = getBoardRank(b.board_number);
-            if (isBoardAssignedToGroup(rank, m.group_number, totalBoards, totalGroups)) {
+            if (
+              isBoardAssignedToGroup(rank, m.group_number, totalBoards, totalGroups, options.customGroupAssignments) ||
+              isBoardAssignedToGroup(b.board_number, m.group_number, totalBoards, totalGroups, options.customGroupAssignments)
+            ) {
               suggestedBoardNumber = b.board_number;
               break;
             }
@@ -303,7 +321,7 @@ export function previewNextQueue(
         }
         if (!suggestedBoardNumber) {
           for (let b = 1; b <= totalBoards; b++) {
-            if (isBoardAssignedToGroup(b, m.group_number, totalBoards, totalGroups)) {
+            if (isBoardAssignedToGroup(b, m.group_number, totalBoards, totalGroups, options.customGroupAssignments)) {
               suggestedBoardNumber = b;
               break;
             }

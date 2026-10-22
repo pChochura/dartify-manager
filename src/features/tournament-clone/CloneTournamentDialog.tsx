@@ -99,7 +99,17 @@ export function CloneTournamentDialog({
       )}
 
       <Dialog open={open} onOpenChange={handleOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent
+          className="max-w-md"
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+            setOpen(false);
+          }}
+          onInteractOutside={(e) => {
+            e.preventDefault();
+            setOpen(false);
+          }}
+        >
           <DialogHeader onClose={() => setOpen(false)}>
             <DialogTitle className="flex items-center gap-2.5">
               <Copy className="size-5 text-muted-foreground shrink-0" />

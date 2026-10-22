@@ -63,7 +63,9 @@ export async function cloneTournament(
   return createTournament(deps, ownerId, {
     name: cloneName,
     gameMode: source.gameMode,
-    boardsCount: source.boardsCount,
+    boardsCount: source.boardNumbers?.length || source.boardsCount,
+    boardNumbers: source.boardNumbers,
+    assignedBoards: source.assignedBoards ?? source.boardNumbers,
     maxPlayers: source.maxPlayers,
     legsToWin: source.legsToWin,
     phasesJson: JSON.stringify(serializeTournamentPhases(phases)),
@@ -351,6 +353,23 @@ export async function updatePlayerDetails(
   const tournament = await requireOwned(deps, tournamentId, ownerId);
   if (!tournament.ok) return tournament;
   return deps.players.updatePlayerData(tournamentId, playerId, data);
+}
+
+export async function updateTournamentSeeding(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  orderedPlayerIds: string[]
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+  if (tournament.value.status !== 'open') {
+    return err('invalid_state', 'Cannot reorder seeding for an ongoing or completed tournament.');
+  }
+  if (deps.players.updateSeedingOrder) {
+    return deps.players.updateSeedingOrder(tournamentId, orderedPlayerIds);
+  }
+  return ok(true);
 }
 
 export async function reassignMatchBoard(

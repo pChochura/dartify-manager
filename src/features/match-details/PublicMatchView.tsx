@@ -17,6 +17,7 @@ import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
@@ -164,7 +165,7 @@ export function PublicMatchView({
   const effectiveBackUrl = backHref || defaultBackUrl;
 
   const roundOrGroupTitle = match.group_number
-    ? `${tBracket('groupNumber', { number: match.group_number })} • ${tBracket('match', { order: match.match_order })}`
+    ? `${tBracket('groupLetter', { letter: formatGroupLetter(match.group_number) })} • ${tBracket('match', { order: match.match_order })}`
     : `${tBracket('round', { round: match.round })} • ${tBracket('match', { order: match.match_order })}`;
 
   return (

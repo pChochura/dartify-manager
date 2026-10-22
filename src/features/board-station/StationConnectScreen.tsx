@@ -18,6 +18,7 @@ import {
   Loader2,
   Search,
   Target,
+  X,
 } from '@/components/icons';
 import { bindStationVenueAction, lookupTournamentBySlugAction } from '@/app/scorer/actions';
 import { rememberStationVenue } from '@/lib/browser/station-storage';
@@ -203,7 +204,7 @@ export function StationConnectScreen({
 
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+              <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
                 id="station-slug-input"
                 type="text"
@@ -211,16 +212,26 @@ export function StationConnectScreen({
                 onChange={(e) => setSlugInput(e.target.value)}
                 placeholder={t('tournamentSlugPlaceholder')}
                 disabled={isPending}
-                className="pl-8 h-9 rounded-xl font-mono text-xs border-border/60 bg-background/50"
+                className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs font-mono"
               />
+              {slugInput ? (
+                <button
+                  type="button"
+                  onClick={() => setSlugInput('')}
+                  aria-label="Clear"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
+                >
+                  <X className="size-4" />
+                </button>
+              ) : null}
             </div>
 
             <Button
               type="submit"
               disabled={!slugInput.trim() || isPending}
-              className="h-9 px-3.5 rounded-xl text-xs font-semibold shrink-0 gap-1.5 bg-primary text-primary-foreground"
+              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.97]"
             >
-              {isPending ? <Loader2 className="size-3 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
+              {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
               <span>{t('connectSlugBtn')}</span>
             </Button>
           </div>

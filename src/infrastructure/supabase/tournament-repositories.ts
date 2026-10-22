@@ -86,6 +86,18 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         .eq('organizer_id', ownerId)
         .single();
       if (!data) return null;
+
+      const { data: boardRows } = await db
+        .from('boards')
+        .select('board_number')
+        .eq('tournament_id', tournamentId)
+        .order('board_number', { ascending: true });
+
+      const boardNumbers =
+        boardRows && boardRows.length > 0
+          ? boardRows.map((b) => b.board_number)
+          : (data.assigned_boards ?? undefined);
+
       const parsedPhases = parseTournamentPhases(data.phases);
       const phases = parsedPhases.length > 0
         ? parsedPhases
@@ -96,7 +108,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       return {
         name: data.name,
         gameMode: data.game_mode,
-        boardsCount: data.boards_count,
+        boardsCount: boardNumbers?.length || data.boards_count,
+        boardNumbers: boardNumbers || undefined,
+        assignedBoards: data.assigned_boards ?? (boardNumbers || null),
         maxPlayers: data.max_players,
         legsToWin: data.legs_to_win,
         phases,
@@ -449,6 +463,23 @@ export function createPlayerRepository(db: Db): PlayerRepository {
         .eq('id', playerId)
         .eq('tournament_id', tournamentId);
       return error ? err('unexpected', error.message) : ok(true as const);
+    },
+
+    async updateSeedingOrder(tournamentId, orderedPlayerIds) {
+      if (orderedPlayerIds.length === 0) return ok(true as const);
+      const updates = orderedPlayerIds.map((playerId, index) =>
+        db
+          .from('players')
+          .update({ seed_number: index + 1 })
+          .eq('id', playerId)
+          .eq('tournament_id', tournamentId)
+      );
+      const results = await Promise.all(updates);
+      const failed = results.find((r) => r.error);
+      if (failed?.error) {
+        return err('unexpected', failed.error.message);
+      }
+      return ok(true as const);
     },
   };
 }

@@ -20,6 +20,7 @@ import {
   User,
 } from '@/components/icons';
 import type { QueueItem } from '@/domain/tournament/board-allocation';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { BoardRow, PlayerRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
 
@@ -41,6 +42,7 @@ export function AssignMatchToBoardModal({
   onAssignMatch,
 }: AssignMatchToBoardModalProps) {
   const t = useTranslations('Tournament.boardMonitor');
+  const tBracket = useTranslations('Tournament.bracket');
   const [assigningMatchId, setAssigningMatchId] = useState<string | null>(null);
 
   if (!board) return null;
@@ -125,8 +127,8 @@ export function AssignMatchToBoardModal({
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded-md bg-muted/30 border border-border/40 text-muted-foreground">
                       {item.groupNumber !== null
-                        ? `Grupa ${item.groupNumber} • Mecz #${item.matchOrder}`
-                        : `Runda ${item.round} • Mecz #${item.matchOrder}`}
+                        ? `${tBracket('groupLetter', { letter: formatGroupLetter(item.groupNumber) })} • ${tBracket('match', { order: item.matchOrder })}`
+                        : `${tBracket('round', { round: item.round })} • ${tBracket('match', { order: item.matchOrder })}`}
                     </span>
 
                     {isReady && (

@@ -93,16 +93,13 @@ export function VenueAndBoardsSection({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:min-h-9">
+      <div className="flex items-center justify-between gap-4 min-w-0 sm:h-9">
         <div className="flex items-center gap-2 shrink-0">
           <Building2 className="size-5 text-muted-foreground" />
           <h2 className="text-lg font-bold text-foreground">
             {t('venueSettings')}
           </h2>
         </div>
-        <p className="text-xs text-muted-foreground sm:text-right">
-          {t('venueSettingsDesc')}
-        </p>
       </div>
 
       {error && <InlineNotice tone="error">{error}</InlineNotice>}
@@ -118,9 +115,14 @@ export function VenueAndBoardsSection({
         <form onSubmit={handleSubmit} className="flex flex-col gap-8">
         {/* Section 1: Venue Branding & Contact */}
         <div className="flex flex-col gap-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {t('venueOverview')}
-          </span>
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {t('venueOverview')}
+            </span>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('venueSettingsDesc')}
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Venue Name */}

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Clock, Play } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { QueueItem } from '@/domain/tournament/board-allocation';
 import type { PlayerRow } from '@/types/rows';
 
@@ -69,12 +70,12 @@ export function MatchQueueStrip({
               }`}
             >
               {/* Header / Match Order & Status */}
-              <div className="flex items-center justify-between gap-1.5 text-[10px]">
-                <span className="font-mono font-bold text-muted-foreground px-1.5 py-0.5 rounded bg-muted/20 border border-border/30 shrink-0">
-                  {item.groupNumber !== null
-                    ? `G${item.groupNumber}`
-                    : `R${item.round} • M${item.matchOrder}`}
-                </span>
+              <div className={`flex items-center gap-1.5 text-[10px] ${item.groupNumber !== null ? 'justify-between' : 'justify-end'}`}>
+                {item.groupNumber !== null && (
+                  <span className="font-mono font-bold text-muted-foreground px-1.5 py-0.5 rounded bg-muted/20 border border-border/30 shrink-0">
+                    {`Gr. ${formatGroupLetter(item.groupNumber)}`}
+                  </span>
+                )}
 
                 {item.status === 'ready' && (
                   <span className="font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">

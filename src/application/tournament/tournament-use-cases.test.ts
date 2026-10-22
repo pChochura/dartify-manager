@@ -18,6 +18,7 @@ import {
   updatePlayerFeePaid,
   updateTournament,
   updateLiveTournament,
+  updateTournamentSeeding,
 } from './tournament-use-cases';
 
 const phasesJson = JSON.stringify(serializeTournamentPhases([createTournamentPhase('single_elimination', 16, 0)]));
@@ -82,6 +83,7 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       confirmAll: async () => (log('confirmAll'), ok({ count: players.length })),
       markAllFeePaid: async () => (log('markAllFeePaid'), ok({ count: players.length })),
       updatePlayerData: async (_t, id, data) => (log(`playerData:${id}:${JSON.stringify(data)}`), ok(true as const)),
+      updateSeedingOrder: async (_t, ids) => (log(`seedingOrder:${ids.join(',')}`), ok(true as const)),
     },
     matches: {
       findInTournament: async (_t, id) => (id === 'm1' ? { id: 'm1', boardId: 'old', startedAt: null } : null),
@@ -277,6 +279,35 @@ describe('tournament use-cases', () => {
     expect(calls[1]).toBe('boards.create:1,2,3');
   });
 
+  it('clones an existing tournament with custom and temporary boards', async () => {
+    const { deps, calls, createdTournaments } = createFakes();
+    deps.tournaments.findSettings = async () => ({
+      name: 'Championship',
+      gameMode: '501',
+      boardsCount: 4,
+      boardNumbers: [1, 2, 7, 8],
+      assignedBoards: [1, 2, 7, 8],
+      maxPlayers: 16,
+      legsToWin: 3,
+      phases: [createTournamentPhase('single_elimination', 16, 0)],
+      isPrivate: false,
+      password: null,
+      hasGroupReferees: true,
+      registrationFields: [],
+      startsAt: null,
+      checkInDeadline: null,
+      allowLateRegistration: false,
+    });
+
+    const result = await cloneTournament(deps, 'u1', 't1', 'Championship Cloned');
+    expect(result.ok).toBe(true);
+    expect(createdTournaments[0].name).toBe('Championship Cloned');
+    expect(createdTournaments[0].boardsCount).toBe(4);
+    expect(createdTournaments[0].boardNumbers).toEqual([1, 2, 7, 8]);
+    expect(createdTournaments[0].assignedBoards).toEqual([1, 2, 7, 8]);
+    expect(calls[1]).toBe('boards.create:1,2,7,8');
+  });
+
   it('clones an existing tournament with a custom name', async () => {
     const { deps, calls, createdTournaments } = createFakes();
     const result = await cloneTournament(deps, 'u1', 't1', 'Saturday Rematch');
@@ -378,6 +409,26 @@ describe('tournament use-cases', () => {
     expect(completedRes.ok).toBe(false);
     if (!completedRes.ok) {
       expect(completedRes.error.code).toBe('invalid_state');
+    }
+  });
+
+  it('updates tournament seeding when tournament is open and owned', async () => {
+    const { deps, calls } = createFakes({ status: 'open' });
+    const res = await updateTournamentSeeding(deps, 'u1', 't1', ['p2', 'p1', 'p3']);
+    expect(res.ok).toBe(true);
+    expect(calls).toContain('seedingOrder:p2,p1,p3');
+
+    // Fails when not owned
+    const { deps: unownedDeps } = createFakes({ owned: false });
+    const unownedRes = await updateTournamentSeeding(unownedDeps, 'u1', 't1', ['p1']);
+    expect(unownedRes.ok).toBe(false);
+
+    // Fails when not in open status
+    const { deps: inProgressDeps } = createFakes({ status: 'in_progress' });
+    const inProgRes = await updateTournamentSeeding(inProgressDeps, 'u1', 't1', ['p1']);
+    expect(inProgRes.ok).toBe(false);
+    if (!inProgRes.ok) {
+      expect(inProgRes.error.code).toBe('invalid_state');
     }
   });
 });

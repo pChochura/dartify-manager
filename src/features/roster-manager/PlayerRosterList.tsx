@@ -257,7 +257,7 @@ export function PlayerRosterList({
               ) : null}
 
               {/* Action Dropdown Menu */}
-              <DropdownMenu>
+              <DropdownMenu modal={false}>
                 <TooltipGuide content={tCommon('moreActions')}>
                   <DropdownMenuTrigger asChild>
                     <Button

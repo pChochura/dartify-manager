@@ -4,6 +4,8 @@ import {
   buildBracketDraftMatches,
   buildBracketDraftView,
   buildGroupDraft,
+  formatGroupLetter,
+  groupDraftToSnakeOrderedPlayers,
   movePlayerToGroup,
   swapDraftPlayers,
 } from './seeding';
@@ -146,6 +148,59 @@ describe('seeding and draft domain', () => {
       const list = [p1, p2];
       expect(swapDraftPlayers(list, 'p1', 'p1')).toBe(list);
       expect(swapDraftPlayers(list, 'p1', 'unknown')).toBe(list);
+    });
+  });
+
+  describe('groupDraftToSnakeOrderedPlayers', () => {
+    it('round-trips perfectly through buildGroupDraft', () => {
+      const players = [
+        playerRow('p1'),
+        playerRow('p2'),
+        playerRow('p3'),
+        playerRow('p4'),
+        playerRow('p5'),
+        playerRow('p6'),
+      ];
+
+      const initialGroups = buildGroupDraft(2, players);
+      const snakeOrdered = groupDraftToSnakeOrderedPlayers(initialGroups);
+      expect(snakeOrdered.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p6']);
+
+      const reconstructed = buildGroupDraft(2, snakeOrdered);
+      expect(reconstructed[0].players.map((p) => p.id)).toEqual(initialGroups[0].players.map((p) => p.id));
+      expect(reconstructed[1].players.map((p) => p.id)).toEqual(initialGroups[1].players.map((p) => p.id));
+    });
+
+    it('preserves customized groups with unequal lengths', () => {
+      const customGroups = [
+        {
+          groupIndex: 0,
+          groupLetter: 'A',
+          players: [playerRow('p1'), playerRow('p4'), playerRow('p5')],
+        },
+        {
+          groupIndex: 1,
+          groupLetter: 'B',
+          players: [playerRow('p2'), playerRow('p3')],
+        },
+      ];
+
+      const snakeOrdered = groupDraftToSnakeOrderedPlayers(customGroups);
+      const reconstructed = buildGroupDraft(2, snakeOrdered);
+
+      expect(reconstructed[0].players.map((p) => p.id)).toEqual(['p1', 'p4', 'p5']);
+      expect(reconstructed[1].players.map((p) => p.id)).toEqual(['p2', 'p3']);
+    });
+  });
+
+  describe('formatGroupLetter', () => {
+    it('converts 1-indexed group numbers to alphabet letters', () => {
+      expect(formatGroupLetter(1)).toBe('A');
+      expect(formatGroupLetter(2)).toBe('B');
+      expect(formatGroupLetter(3)).toBe('C');
+      expect(formatGroupLetter(26)).toBe('Z');
+      expect(formatGroupLetter(27)).toBe('A1');
+      expect(formatGroupLetter(0)).toBe('');
     });
   });
 });

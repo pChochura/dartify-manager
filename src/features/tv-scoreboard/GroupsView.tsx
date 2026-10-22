@@ -6,6 +6,7 @@ import { Users, Trophy } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { AutoFitContainer } from './AutoFitContainer';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
 import type { TvViewModel } from './model';
 
@@ -71,7 +72,7 @@ export function GroupsView({ model }: GroupsViewProps) {
                   <Trophy className="size-5 text-muted-foreground shrink-0" />
                   <div>
                     <h3 className="text-base font-extrabold text-foreground">
-                      {t('groupTitle', { number: groupNumber })}
+                      {t('groupTitle', { letter: formatGroupLetter(groupNumber) })}
                     </h3>
                     <span className="text-[11px] text-muted-foreground">
                       {t('advancementCutoff', { count: qualifiersPerGroup })}

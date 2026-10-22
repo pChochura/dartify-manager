@@ -139,9 +139,22 @@ export function EditRegistrationDialog({
 
                   if (field.type === 'checkbox') {
                     return (
-                      <label
+                      <div
                         key={field.id}
-                        className="flex items-center gap-3 p-3 rounded-xl border border-border/60 bg-muted/15 hover:bg-muted/25 cursor-pointer transition-colors"
+                        role="button"
+                        tabIndex={0}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isSaving) handleFieldChange(field.id, !value);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === ' ' || e.key === 'Enter') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!isSaving) handleFieldChange(field.id, !value);
+                          }
+                        }}
+                        className="flex items-center gap-3 p-3 rounded-xl border border-border/60 bg-muted/15 hover:bg-muted/25 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
                       >
                         <Checkbox
                           id={`edit-field-${field.id}`}
@@ -149,8 +162,10 @@ export function EditRegistrationDialog({
                           onCheckedChange={(checked) =>
                             handleFieldChange(field.id, Boolean(checked))
                           }
+                          onClick={(e) => e.stopPropagation()}
                           disabled={isSaving}
                           className="rounded-full shrink-0"
+                          tabIndex={-1}
                         />
                         <div className="flex flex-col select-none min-w-0">
                           <span className="text-xs font-semibold text-foreground leading-snug">
@@ -169,7 +184,7 @@ export function EditRegistrationDialog({
                             </span>
                           )}
                         </div>
-                      </label>
+                      </div>
                     );
                   }
 

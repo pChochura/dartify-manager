@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -13,11 +13,9 @@ import {
   QrCode, 
   RotateCcw, 
   Play, 
-  Zap,
   AlertCircle,
   Loader2,
   Plus,
-  Pause,
   Trash2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -37,10 +35,12 @@ import { TournamentPasswordInfoBox } from '@/features/tournament-details/Tournam
 import { MatchQueueStrip } from './MatchQueueStrip';
 import { TournamentPacingStrip } from './TournamentPacingStrip';
 import { calculateTournamentRemainingTime } from '@/domain/tournament/remaining-time';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import {
   previewNextQueue,
   getCallingMatchStatus,
+  isBoardAssignedToGroup,
   type BoardDispatchMode,
 } from '@/domain/tournament/board-allocation';
 import {
@@ -49,8 +49,6 @@ import {
   recallCallingMatchAction,
   callMatchToBoardAction,
   addLiveBoardAction,
-  pauseLiveBoardAction,
-  resumeLiveBoardAction,
   removeLiveBoardAction,
 } from '@/app/dashboard/tournaments/actions';
 import { startMatchAction } from '@/app/match/actions';
@@ -84,7 +82,7 @@ export function BoardMonitor({
   players,
   legsToWin,
   initialAutoAssignBoards = true,
-  initialBoardDispatchMode = 'dynamic',
+  initialBoardDispatchMode = 'group_pinned',
 }: BoardMonitorProps) {
   const router = useRouter();
   const t = useTranslations('Tournament');
@@ -97,9 +95,42 @@ export function BoardMonitor({
     matches
   );
 
+  // Groups and Custom Station Assignments
+  const distinctGroups = useMemo<number[]>(() => {
+    const set = new Set<number>();
+    for (const m of localMatches) {
+      if (m.group_number !== null && m.group_number !== undefined) {
+        set.add(m.group_number);
+      }
+    }
+    return Array.from(set).sort((a, b) => a - b);
+  }, [localMatches]);
+  const totalGroups = distinctGroups.length;
+
+  const [customGroupAssignments, setCustomGroupAssignments] = useState<Record<number, number>>({});
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`dartify_board_groups_${tournamentId}`);
+      if (saved) setCustomGroupAssignments(JSON.parse(saved));
+    } catch {}
+  }, [tournamentId]);
+
+  const handleAssignStationToGroup = (boardNumber: number, groupNumber: number) => {
+    setCustomGroupAssignments((prev) => {
+      const next = { ...prev, [boardNumber]: groupNumber };
+      try {
+        localStorage.setItem(`dartify_board_groups_${tournamentId}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   // Dispatch Settings State
   const [autoAssignBoards, setAutoAssignBoards] = useState(initialAutoAssignBoards);
-  const [boardDispatchMode, setBoardDispatchMode] = useState<BoardDispatchMode>(initialBoardDispatchMode);
+  const [boardDispatchMode] = useState<BoardDispatchMode>(
+    initialBoardDispatchMode === 'dynamic' ? 'group_pinned' : initialBoardDispatchMode
+  );
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
   const [isDispatching, setIsDispatching] = useState(false);
   const [recallingBoardId, setRecallingBoardId] = useState<string | null>(null);
@@ -129,6 +160,7 @@ export function BoardMonitor({
     dispatchMode: boardDispatchMode,
     now: currentTime,
     totalBoardsCount: localBoards.length,
+    customGroupAssignments,
   });
   const readyMatchesCount = queue.filter((q) => q.status === 'ready').length;
 
@@ -142,22 +174,6 @@ export function BoardMonitor({
       await updateBoardDispatchSettingsAction(tournamentId, {
         autoAssignBoards: nextVal,
         boardDispatchMode,
-      });
-      router.refresh();
-    } finally {
-      setIsUpdatingSettings(false);
-    }
-  };
-
-  // Change dispatch mode
-  const handleChangeDispatchMode = async (mode: BoardDispatchMode) => {
-    if (mode === boardDispatchMode || isUpdatingSettings) return;
-    setBoardDispatchMode(mode);
-    setIsUpdatingSettings(true);
-    try {
-      await updateBoardDispatchSettingsAction(tournamentId, {
-        autoAssignBoards,
-        boardDispatchMode: mode,
       });
       router.refresh();
     } finally {
@@ -281,46 +297,6 @@ export function BoardMonitor({
     }
   };
 
-  // Pause an idle board
-  const handlePauseBoard = async (boardId: string) => {
-    if (busyBoardId) return;
-    setBusyBoardId(boardId);
-    setBoardActionError(null);
-    try {
-      const res = await pauseLiveBoardAction(tournamentId, boardId);
-      if (res?.error) {
-        setBoardActionError(res.error);
-      } else {
-        updateBoard(boardId, (b) => ({ ...b, status: 'paused' }));
-        router.refresh();
-      }
-    } catch {
-      setBoardActionError('Failed to pause board.');
-    } finally {
-      setBusyBoardId(null);
-    }
-  };
-
-  // Resume a paused board
-  const handleResumeBoard = async (boardId: string) => {
-    if (busyBoardId) return;
-    setBusyBoardId(boardId);
-    setBoardActionError(null);
-    try {
-      const res = await resumeLiveBoardAction(tournamentId, boardId);
-      if (res?.error) {
-        setBoardActionError(res.error);
-      } else {
-        updateBoard(boardId, (b) => ({ ...b, status: 'idle' }));
-        router.refresh();
-      }
-    } catch {
-      setBoardActionError('Failed to resume board.');
-    } finally {
-      setBusyBoardId(null);
-    }
-  };
-
   // Confirm and delete board
   const handleConfirmRemoveBoard = async () => {
     if (!boardToRemove || busyBoardId) return;
@@ -367,45 +343,19 @@ export function BoardMonitor({
       {/* Dedicated Dispatch Options & Controls Row */}
       <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3.5 backdrop-blur-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-          {/* Left: Mode Selection Tab List */}
-          <div
-            className="flex items-center gap-1.5 bg-transparent border-0 p-0 shrink-0"
-            role="tablist"
-            aria-label={tMonitor('dispatchMode')}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={boardDispatchMode === 'dynamic'}
-              onClick={() => handleChangeDispatchMode('dynamic')}
-              disabled={isUpdatingSettings}
-              className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer',
-                boardDispatchMode === 'dynamic'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-              )}
-            >
-              <Zap className="size-3.5 text-amber-500" />
-              <span>{tMonitor('dispatchModeDynamic')}</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={boardDispatchMode === 'group_pinned'}
-              onClick={() => handleChangeDispatchMode('group_pinned')}
-              disabled={isUpdatingSettings}
-              className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer',
-                boardDispatchMode === 'group_pinned'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-              )}
-            >
-              <Target className="size-3.5 text-primary" />
-              <span>{tMonitor('dispatchModeGroupPinned')}</span>
-            </button>
+          {/* Left: Station Dispatch Mode Header */}
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+              <Target className="size-4 text-primary" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold text-foreground">
+                {totalGroups > 0 ? tMonitor('dispatchModeGroupPinned') : tMonitor('boardsSectionTitle')}
+              </span>
+              <span className="text-[11px] text-muted-foreground truncate">
+                {totalGroups > 0 ? tMonitor('dispatchModeGroupPinnedDesc') : tMonitor('boardsSectionDesc')}
+              </span>
+            </div>
           </div>
 
           {/* Right: Auto-Assign Toggle & Call Ready Button */}
@@ -461,20 +411,6 @@ export function BoardMonitor({
             <span className="leading-snug">{tMonitor('autoAssignPausedNotice')}</span>
           </div>
         )}
-
-        {/* Option Explanations */}
-        <div className="pt-2.5 border-t border-border/30 text-xs text-muted-foreground leading-relaxed">
-          <span className="font-semibold text-foreground mr-1.5">
-            {boardDispatchMode === 'dynamic'
-              ? tMonitor('dispatchModeDynamic')
-              : tMonitor('dispatchModeGroupPinned')}:
-          </span>
-          <span>
-            {boardDispatchMode === 'dynamic'
-              ? tMonitor('dispatchModeDynamicDesc')
-              : tMonitor('dispatchModeGroupPinnedDesc')}
-          </span>
-        </div>
       </div>
 
       {/* On Deck Queue Strip */}
@@ -513,7 +449,7 @@ export function BoardMonitor({
             </Button>
             <Badge
               variant="outline"
-              className="font-mono text-[11px] font-semibold px-2 py-0.5 text-muted-foreground border-border/40 shrink-0"
+              className="h-8 inline-flex items-center font-mono text-xs font-semibold px-3 text-muted-foreground border-border/40 rounded-xl shrink-0"
             >
               {tMonitor('boardsSectionCount', {
                 active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
@@ -555,15 +491,22 @@ export function BoardMonitor({
           const isCalling = (board.status === 'calling' || currentMatch?.status === 'calling') && Boolean(currentMatch);
           const isInProgress = (board.status === 'active' || currentMatch?.status === 'in_progress') && Boolean(currentMatch);
           const isActive = isCalling || isInProgress;
-          const isPaused = board.status === 'paused';
 
           const callingStatus = currentMatch ? getCallingMatchStatus(currentMatch, 180, currentTime) : null;
+
+          // Assigned group for this board
+          const distinctBoardNumbers = Array.from(new Set(localBoards.map((b) => b.board_number))).sort((a, b) => a - b);
+          const rank = distinctBoardNumbers.indexOf(board.board_number) + 1;
+          const assignedGroupNumber =
+            customGroupAssignments[board.board_number] ??
+            distinctGroups.find((g) => isBoardAssignedToGroup(rank > 0 ? rank : board.board_number, g, localBoards.length, distinctGroups.length)) ??
+            (distinctGroups.length > 0 ? distinctGroups[0] : null);
 
           return (
             <div
               key={board.id}
               onClick={() => {
-                if (!isActive && !isPaused) {
+                if (!isActive) {
                   setAssignModalBoard(board);
                 }
               }}
@@ -575,8 +518,6 @@ export function BoardMonitor({
                     : 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5'
                   : isActive
                   ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-emerald-500/5'
-                  : isPaused
-                  ? 'border-border/30 bg-muted/10 opacity-75'
                   : 'border-border/40 bg-card/10 hover:border-border/70 hover:bg-card/20 transition-all cursor-pointer group'
               )}
             >
@@ -593,8 +534,6 @@ export function BoardMonitor({
                             : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
                           : isActive
                           ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                          : isPaused
-                          ? 'bg-muted/30 text-muted-foreground border-border/40'
                           : 'bg-card/60 text-foreground border-border/50 shadow-2xs'
                       )}
                     >
@@ -603,48 +542,30 @@ export function BoardMonitor({
                     <span className="font-bold text-xs sm:text-sm tracking-tight text-foreground truncate">
                       {tMonitor('board', { number: board.board_number })}
                     </span>
+
+                    {totalGroups > 0 && assignedGroupNumber !== null && (
+                      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <select
+                          value={assignedGroupNumber}
+                          onChange={(e) => handleAssignStationToGroup(board.board_number, Number(e.target.value))}
+                          className="h-6 text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:border-border/60 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer transition-colors"
+                          title="Assign station to group"
+                        >
+                          {distinctGroups.map((gNum) => {
+                            const letter = formatGroupLetter(gNum);
+                            return (
+                              <option key={gNum} value={gNum} className="bg-popover text-popover-foreground">
+                                {tBracket('groupLetter', { letter })}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
-                    {!isActive && !isPaused && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          disabled={busyBoardId === board.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePauseBoard(board.id);
-                          }}
-                          className="size-7 p-0 rounded-lg text-muted-foreground hover:text-amber-400 hover:bg-amber-500/10 shrink-0 cursor-pointer"
-                          title={tMonitor('pauseBoardBtn')}
-                          aria-label={tMonitor('pauseBoardBtn')}
-                        >
-                          {busyBoardId === board.id ? <Loader2 className="size-3.5 animate-spin" /> : <Pause className="size-3.5" />}
-                        </Button>
-
-                        {localBoards.length > 1 && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            disabled={busyBoardId === board.id}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setBoardToRemove(board);
-                            }}
-                            className="size-7 p-0 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 cursor-pointer"
-                            title={tMonitor('removeBoardBtn')}
-                            aria-label={tMonitor('removeBoardBtn')}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </Button>
-                        )}
-                      </>
-                    )}
-
-                    {isPaused && localBoards.length > 1 && (
+                    {!isActive && localBoards.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"
@@ -688,7 +609,7 @@ export function BoardMonitor({
                         <Clock className="size-3.5 text-muted-foreground shrink-0" />
                         <span className="truncate">
                           {currentMatch.group_number !== null
-                            ? `${tBracket('groupNumber', { number: currentMatch.group_number })} • ${tBracket('match', { order: currentMatch.match_order })}`
+                            ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
                             : tMonitor('roundMatch', {
                                 round: currentMatch.round,
                                 order: currentMatch.match_order,
@@ -763,36 +684,6 @@ export function BoardMonitor({
                       </div>
                     </div>
                   </div>
-                ) : isPaused ? (
-                  <div className="flex flex-col flex-1">
-                    {/* Paused Status Bar */}
-                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Pause className="size-3.5 text-amber-500 shrink-0" />
-                        <span className="truncate">{tMonitor('pausedDesc')}</span>
-                      </div>
-                      <div className="shrink-0">
-                        <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-400 border-amber-500/30 flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          {tMonitor('statusPaused')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
-                      <div className="size-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500/80">
-                        <Pause className="size-5" />
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <span className="text-xs font-semibold text-foreground">
-                          {tMonitor('boardPausedTitle')}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
-                          {tMonitor('boardPausedDesc')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
                 ) : (
                   <div className="flex flex-col flex-1">
                     {/* Idle Status Bar (Second Row) */}
@@ -853,11 +744,11 @@ export function BoardMonitor({
                           asChild
                           size="sm"
                           variant="outline"
-                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96] whitespace-nowrap"
                         >
                           <Link href={`/match/${currentMatch.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
-                            <Smartphone className="size-3.5" />
-                            <span>{tMonitor('openScorer')}</span>
+                            <Smartphone className="size-3.5 shrink-0" />
+                            <span className="truncate">{tMonitor('scorer')}</span>
                           </Link>
                         </Button>
 
@@ -886,7 +777,7 @@ export function BoardMonitor({
                       >
                         <Link href={`/board/${board.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
                           <Smartphone className="size-4" />
-                          <span>{tMonitor('openScorer')}</span>
+                          <span>{tMonitor('scorer')}</span>
                         </Link>
                       </Button>
 
@@ -905,27 +796,6 @@ export function BoardMonitor({
                       </Button>
                     </>
                   )}
-                </div>
-              ) : isPaused ? (
-                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busyBoardId === board.id}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleResumeBoard(board.id);
-                    }}
-                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-emerald-500/30 hover:bg-emerald-500/10 text-emerald-400 hover:text-emerald-300 transition-all cursor-pointer"
-                  >
-                    {busyBoardId === board.id ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Play className="size-3.5 fill-current" />
-                    )}
-                    <span>{busyBoardId === board.id ? tMonitor('resumingBoard') : tMonitor('resumeBoardBtn')}</span>
-                  </Button>
                 </div>
               ) : (
                 <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col">

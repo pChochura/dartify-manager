@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { Crown, Trophy } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { TvViewModel } from './model';
 import { useBracketConnectorLines, BracketConnectorSvg } from '@/components/bracket/BracketConnectorSvg';
 import { cn } from '@/lib/utils';
@@ -167,7 +168,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                           >
                             <span className="truncate text-muted-foreground">
                               {t('match', { order: match.match_order })}
-                              {match.group_number ? ` · ${tBracket('groupNumber', { number: match.group_number })}` : ''}
+                              {match.group_number ? ` · ${tBracket('groupLetter', { letter: formatGroupLetter(match.group_number) })}` : ''}
                             </span>
                             <div className="flex shrink-0 items-center gap-1.5 text-[9px]">
                               {board ? (

@@ -91,13 +91,29 @@ export function TournamentDetailsOverlay({
   return (
     <>
       {trigger && (
-        <span onClick={() => setOpen(true)} className="inline-flex cursor-pointer">
+        <span
+          onClick={(e) => {
+            e.stopPropagation();
+            setOpen(true);
+          }}
+          className="inline-flex cursor-pointer"
+        >
           {trigger}
         </span>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent
+          className="max-w-lg"
+          onPointerDownOutside={(e) => {
+            e.preventDefault();
+            setOpen(false);
+          }}
+          onInteractOutside={(e) => {
+            e.preventDefault();
+            setOpen(false);
+          }}
+        >
           {/* Header */}
           <DialogHeader onClose={() => setOpen(false)}>
             <div className="flex items-center gap-2">

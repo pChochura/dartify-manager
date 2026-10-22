@@ -39,6 +39,7 @@ export function SubstitutePlayerDialog({
   error: externalError = null,
 }: SubstitutePlayerDialogProps) {
   const t = useTranslations('Tournament');
+  const tCommon = useTranslations('Common');
   const [newNickname, setNewNickname] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -152,7 +153,7 @@ export function SubstitutePlayerDialog({
             )}
           </DialogBody>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -161,7 +162,7 @@ export function SubstitutePlayerDialog({
               onClick={() => onOpenChange(false)}
               className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
-              {t('playersManagement.cancel') || 'Cancel'}
+              {tCommon('cancel')}
             </Button>
             <Button
               type="submit"

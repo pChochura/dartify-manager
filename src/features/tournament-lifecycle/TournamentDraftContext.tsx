@@ -14,7 +14,7 @@ import { parseTournamentPhases, recommendGroupCount } from '@/domain/tournament/
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import { applyChange } from '@/domain/tournament/live-state';
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
-import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
+import { confirmAllPlayersAction, updateTournamentSeedingAction } from '@/app/dashboard/tournaments/actions';
 
 export interface TournamentDraftContextValue {
   tournamentId: string;
@@ -35,6 +35,7 @@ export interface TournamentDraftContextValue {
   isConfirmingAll: boolean;
   handleConfirmAll: () => Promise<void>;
   isGroupStage: boolean;
+  isSavingSeeding: boolean;
 }
 
 const TournamentDraftContext = createContext<TournamentDraftContextValue | null>(null);
@@ -57,6 +58,13 @@ export function TournamentDraftProvider({
   const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(initialPlayers);
   const localPlayersRef = useRef(localPlayers);
   const [isConfirmingAll, setIsConfirmingAll] = useState(false);
+  const [isSavingSeeding, setIsSavingSeeding] = useState(false);
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSavedIdsRef = useRef<string[]>(
+    initialPlayers && initialPlayers.length > 0
+      ? generateOrderedPlayers(initialPlayers as PlayerRow[], 'seeded').map((p) => p.id)
+      : []
+  );
   const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>(() =>
     initialPlayers && initialPlayers.length > 0
@@ -183,6 +191,102 @@ export function TournamentDraftProvider({
     }
   }, [localPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
+  // Auto-save seeding when orderedPlayers array changes
+  useEffect(() => {
+    if (!isOpen || orderedPlayers.length === 0) return;
+
+    const currentIds = orderedPlayers.map((p) => p.id);
+    const lastSavedIds = lastSavedIdsRef.current;
+
+    const hasChanged =
+      currentIds.length !== lastSavedIds.length ||
+      currentIds.some((id, idx) => id !== lastSavedIds[idx]);
+
+    if (!hasChanged) return;
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+    }
+
+    setIsSavingSeeding(true);
+    saveTimeoutRef.current = setTimeout(async () => {
+      try {
+        const result = await updateTournamentSeedingAction(tournamentId, currentIds);
+        if (result.success) {
+          lastSavedIdsRef.current = currentIds;
+        }
+      } catch (err) {
+        console.error('Failed to auto-save tournament seeding:', err);
+      } finally {
+        setIsSavingSeeding(false);
+      }
+    }, 300);
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+    };
+  }, [tournamentId, isOpen, orderedPlayers]);
+
+  // Mirror custom groups and draftMode to localStorage for fast hydration
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+    try {
+      const key = `dartify_draft_${tournamentId}`;
+      const payload = {
+        draftMode,
+        customGroupIds: customGroups.map((g) => g.players.map((p) => p.id)),
+      };
+      localStorage.setItem(key, JSON.stringify(payload));
+    } catch {
+      // ignore
+    }
+  }, [tournamentId, isOpen, draftMode, customGroups]);
+
+  // Clear draft cache once tournament leaves open state
+  useEffect(() => {
+    if (isOpen || typeof window === 'undefined') return;
+    try {
+      localStorage.removeItem(`dartify_draft_${tournamentId}`);
+    } catch {
+      // ignore
+    }
+  }, [tournamentId, isOpen]);
+
+  // Hydrate custom groups from localStorage on mount if available
+  const hasHydratedStorageRef = useRef(false);
+  useEffect(() => {
+    if (!isOpen || hasHydratedStorageRef.current || typeof window === 'undefined') return;
+    hasHydratedStorageRef.current = true;
+    try {
+      const key = `dartify_draft_${tournamentId}`;
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.draftMode && data.draftMode !== draftMode) {
+        setDraftMode(data.draftMode);
+      }
+      if (isGroupStage && Array.isArray(data.customGroupIds) && data.customGroupIds.length > 0) {
+        const playerMap = new Map(localPlayersRef.current.map((p) => [p.id, p]));
+        const allStoredIds: string[] = data.customGroupIds.flat();
+        const hasAllPlayers =
+          allStoredIds.length === localPlayersRef.current.length &&
+          allStoredIds.every((id: string) => playerMap.has(id));
+        if (hasAllPlayers) {
+          const restoredGroups: GroupDraft[] = data.customGroupIds.map((ids: string[], idx: number) => ({
+            groupIndex: idx,
+            groupLetter: String.fromCharCode(65 + idx),
+            players: ids.map((id) => playerMap.get(id) as PlayerRow),
+          }));
+          setCustomGroups(restoredGroups);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [isOpen, tournamentId, isGroupStage, draftMode]);
+
   const handleConfirmAll = async () => {
     setIsConfirmingAll(true);
     try {
@@ -218,6 +322,7 @@ export function TournamentDraftProvider({
     isConfirmingAll,
     handleConfirmAll,
     isGroupStage,
+    isSavingSeeding,
   };
 
   return (

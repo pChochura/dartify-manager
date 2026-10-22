@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
+import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -317,7 +318,7 @@ export function PlayerInPlayView({
               <Users className="size-5 text-muted-foreground shrink-0" />
               <div className="min-w-0">
                 <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
-                  {tGroup('groupTitle', { number: groupContext.groupNumber })}
+                  {tGroup('groupTitle', { letter: formatGroupLetter(groupContext.groupNumber) })}
                 </h3>
                 <p className="text-xs text-muted-foreground truncate">{groupContext.phaseName}</p>
               </div>

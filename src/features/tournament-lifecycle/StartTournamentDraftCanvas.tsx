@@ -5,24 +5,38 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import type { PlayerRow, MatchRow, TournamentRow } from '@/types/rows';
 import {
+  AlertTriangle,
   ArrowLeftRight,
   CheckCircle2,
   Clock,
   Crown,
   Dices,
   Layers,
+  Loader2,
   Trophy,
   Users,
   X,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import {
   buildGroupDraft,
+  groupDraftToSnakeOrderedPlayers,
   movePlayerToGroup,
   swapDraftPlayers,
   type DraftGenerationMode,
   type GroupDraft,
 } from '@/domain/tournament/seeding';
+import { useTournamentDraftSafe } from '@/features/tournament-lifecycle/TournamentDraftContext';
 import { buildBracketView, type RoundTitle } from '@/domain/tournament/bracket-view';
 import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
 import {
@@ -67,6 +81,9 @@ export function StartTournamentDraftCanvas({
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
   const tBracket = useTranslations('Tournament.bracket');
+  const tCommon = useTranslations('Common');
+  const draftContext = useTournamentDraftSafe();
+  const isSavingSeeding = draftContext?.isSavingSeeding ?? false;
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const bracketContainerRef = useRef<HTMLDivElement>(null);
@@ -76,6 +93,9 @@ export function StartTournamentDraftCanvas({
   const dragRafRef = useRef<number | null>(null);
   const swapOverlayOpenedAtRef = useRef<number>(0);
   const handledByPointerDownRef = useRef<boolean>(false);
+
+  const [hasManualCustomization, setHasManualCustomization] = useState(false);
+  const [pendingMode, setPendingMode] = useState<DraftGenerationMode | null>(null);
 
   const [draggedPlayerId, setDraggedPlayerId] = useState<string | null>(null);
   const [dragOverPlayerId, setDragOverPlayerId] = useState<string | null>(null);
@@ -87,6 +107,23 @@ export function StartTournamentDraftCanvas({
   } | null>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
+
+  const handleRequestDraftMode = (newMode: DraftGenerationMode) => {
+    if (newMode === draftMode) return;
+    if (hasManualCustomization) {
+      setPendingMode(newMode);
+    } else {
+      onDraftModeChange(newMode);
+    }
+  };
+
+  const handleConfirmResetAndChange = () => {
+    if (pendingMode) {
+      setHasManualCustomization(false);
+      onDraftModeChange(pendingMode);
+      setPendingMode(null);
+    }
+  };
 
   const updateDragOverPlayer = useCallback((id: string | null) => {
     dragOverPlayerIdRef.current = id;
@@ -397,8 +434,8 @@ export function StartTournamentDraftCanvas({
       if (onGroupsChange) {
         onGroupsChange(newGroups);
       }
-      const flattened = newGroups.flatMap((g) => g.players);
-      onOrderedPlayersChange(flattened);
+      const snakeOrdered = groupDraftToSnakeOrderedPlayers(newGroups);
+      onOrderedPlayersChange(snakeOrdered);
     },
     [onGroupsChange, onOrderedPlayersChange]
   );
@@ -424,6 +461,7 @@ export function StartTournamentDraftCanvas({
   const handleSwap = useCallback(
     (playerAId: string, playerBId: string) => {
       if (playerAId === playerBId) return;
+      setHasManualCustomization(true);
       if (isGroupStage && currentGroups.length > 0) {
         let srcGroupIdx = -1;
         let tgtGroupIdx = -1;
@@ -461,6 +499,7 @@ export function StartTournamentDraftCanvas({
       if (currentGroup && currentGroup.groupIndex === targetGroupIndex) {
         return;
       }
+      setHasManualCustomization(true);
       const updated = movePlayerToGroup(currentGroups, playerId, targetGroupIndex);
       handleUpdateGroups(updated);
     },
@@ -749,21 +788,18 @@ export function StartTournamentDraftCanvas({
           <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('startDialog.modeLabel')}
           </span>
-          <span className="text-[11px] text-muted-foreground italic hidden sm:inline">
-            {t('startDialog.clickToSwapHint')}
-          </span>
         </div>
 
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {/* Seeded Mode */}
           <button
             type="button"
-            onClick={() => onDraftModeChange('seeded')}
+            onClick={() => handleRequestDraftMode('seeded')}
             className={cn(
               'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
               draftMode === 'seeded'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                : 'border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
             <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
@@ -783,12 +819,12 @@ export function StartTournamentDraftCanvas({
           {/* Random Mode */}
           <button
             type="button"
-            onClick={() => onDraftModeChange('random')}
+            onClick={() => handleRequestDraftMode('random')}
             className={cn(
               'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
               draftMode === 'random'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                : 'border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
             <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
@@ -808,12 +844,12 @@ export function StartTournamentDraftCanvas({
           {/* Registration Order Mode */}
           <button
             type="button"
-            onClick={() => onDraftModeChange('registration')}
+            onClick={() => handleRequestDraftMode('registration')}
             className={cn(
               'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
               draftMode === 'registration'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                : 'border-transparent bg-muted/15 text-muted-foreground hover:bg-muted/25 hover:text-foreground'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
             <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
@@ -852,6 +888,13 @@ export function StartTournamentDraftCanvas({
             {isGroupStage ? t('startDialog.dragHintGroup') : t('startDialog.dragHintBracket')}
           </span>
         </div>
+
+        {isSavingSeeding && (
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground animate-in fade-in duration-150">
+            <Loader2 className="size-3.5 animate-spin text-primary" />
+            <span className="text-[11px] font-medium">{t('startDialog.savingSeeding')}</span>
+          </div>
+        )}
       </div>
 
       {/* 3. Interactive Content */}
@@ -1283,6 +1326,47 @@ export function StartTournamentDraftCanvas({
           document.body
         );
       })()}
+
+      <Dialog open={pendingMode !== null} onOpenChange={(open) => !open && setPendingMode(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setPendingMode(null)}>
+            <DialogTitle className="flex items-center gap-2.5">
+              <AlertTriangle className="size-5 text-amber-500 shrink-0" />
+              <span>{t('startDialog.resetCustomDraftTitle')}</span>
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              {t('startDialog.resetCustomDraftDesc')}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('startDialog.resetCustomDraftDesc')}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPendingMode(null)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={handleConfirmResetAndChange}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
+            >
+              {t('startDialog.resetConfirmBtn')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

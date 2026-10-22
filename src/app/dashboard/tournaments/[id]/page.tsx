@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { TournamentDraftProvider } from '@/features/tournament-lifecycle/TournamentDraftContext';
@@ -15,7 +15,6 @@ import {
   loadTournamentLiveData,
   loadArchivedPlayers,
   loadAllocatedBoardsForOrganizer,
-  loadOrganizerVenueProfile,
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import {
   createDefaultTournamentPhases,
@@ -23,7 +22,7 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
-import { Tv, Lock, Building2, Calendar, MapPin, Users } from '@/components/icons';
+import { Tv, Lock } from '@/components/icons';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
 
 interface TournamentDetailPageProps {
@@ -57,28 +56,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     archivedPlayersList,
     allocatedBoards,
     divisionsList,
-    organizerProfile,
   ] = await Promise.all([
     loadTournamentLiveData(supabase, tournament),
     loadArchivedPlayers(supabase, tournament.id),
     loadAllocatedBoardsForOrganizer(supabase, user.id, tournament.id),
     findTournamentDivisions(supabase, tournament),
-    loadOrganizerVenueProfile(supabase, tournament.organizer_id),
   ]);
-
-  const locale = await getLocale();
-  const tJoin = await getTranslations('PlayerJoin');
-  const dateFormatter = new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const startsFormatted = tournament.starts_at
-    ? dateFormatter.format(new Date(tournament.starts_at))
-    : null;
-  const venueName = organizerProfile?.venue_name || organizerProfile?.full_name || null;
-  const venueAddress = organizerProfile?.address || null;
 
   const rootTournamentId = tournament.parent_tournament_id || tournament.id;
   const maxBoard = (boardsList || []).reduce((max, b) => Math.max(max, b.board_number), 0);
@@ -181,48 +164,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
                 {tournament.name}
               </h1>
-
-              {/* Unified secondary metadata stack */}
-              <div className="flex flex-col gap-2 min-w-0">
-                {(venueName || venueAddress) && (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                    {venueName && (
-                      <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
-                        <Building2 className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">{venueName}</span>
-                      </span>
-                    )}
-                    {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-                    {venueAddress && (
-                      <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                        <MapPin className="size-3 text-muted-foreground shrink-0" />
-                        <span className="truncate">{venueAddress}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {startsFormatted ? (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
-                    <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
-                    <span>
-                      {tournament.status === 'open'
-                        ? t('scheduledShortBadge', { date: startsFormatted })
-                        : startsFormatted}
-                    </span>
-                  </span>
-                ) : null}
-
-                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-                  <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
-                  <span>
-                    {tJoin('livePlayersCount', {
-                      count: playersList.length,
-                      max: tournament.max_players,
-                    })}
-                  </span>
-                </span>
-              </div>
             </div>
           </TournamentStatusControls>
 

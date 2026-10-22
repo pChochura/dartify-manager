@@ -233,3 +233,42 @@ export function movePlayerToGroup(
     return group;
   });
 }
+
+/**
+ * Converts a GroupDraft[] back into an ordered list of players reflecting snake seeding order,
+ * so that running `buildGroupDraft(groupCount, orderedPlayers)` perfectly reconstructs the groups.
+ */
+export function groupDraftToSnakeOrderedPlayers(groups: GroupDraft[]): PlayerRow[] {
+  if (groups.length === 0) return [];
+  const maxPlayersInGroup = Math.max(...groups.map((g) => g.players.length), 0);
+  const result: PlayerRow[] = [];
+  const count = groups.length;
+
+  for (let pos = 0; pos < maxPlayersInGroup; pos++) {
+    const isEven = pos % 2 === 0;
+    if (isEven) {
+      for (let g = 0; g < count; g++) {
+        const player = groups[g].players[pos];
+        if (player) result.push(player);
+      }
+    } else {
+      for (let g = count - 1; g >= 0; g--) {
+        const player = groups[g].players[pos];
+        if (player) result.push(player);
+      }
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Formats a 1-indexed group number into an alphabet letter (1 -> 'A', 2 -> 'B', etc.).
+ */
+export function formatGroupLetter(groupNumber: number): string {
+  if (groupNumber <= 0) return '';
+  const zeroIndexed = groupNumber - 1;
+  const letter = String.fromCharCode(65 + (zeroIndexed % 26));
+  const suffix = zeroIndexed >= 26 ? Math.floor(zeroIndexed / 26).toString() : '';
+  return `${letter}${suffix}`;
+}

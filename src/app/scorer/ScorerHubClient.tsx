@@ -243,16 +243,18 @@ export function ScorerHubClient({
                 <span className="truncate max-w-[160px]">{currentVenue.name}</span>
               </Badge>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={isDisconnecting}
                 onClick={handleClearVenue}
-                className="text-xs text-muted-foreground hover:text-destructive underline cursor-pointer inline-flex items-center gap-1"
+                className="h-8 px-2.5 rounded-xl border-border/60 bg-muted/20 hover:bg-muted/35 text-xs font-semibold gap-1.5 shrink-0"
                 title={t('disconnectVenue')}
               >
-                {isDisconnecting ? <Loader2 className="size-3 animate-spin" /> : <X className="size-3" />}
+                {isDisconnecting ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5 text-muted-foreground" />}
                 <span>{t('changeVenue')}</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -293,14 +295,14 @@ export function ScorerHubClient({
               value={customBoard}
               onChange={(e) => setCustomBoard(e.target.value)}
               placeholder={t('customBoardPlaceholder')}
-              className="flex-1 sm:w-24 h-9 rounded-xl font-mono text-xs text-center border-border/60"
+              className="flex-1 sm:w-24 h-9 rounded-xl font-mono text-xs text-center bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 transition-colors shadow-2xs"
             />
             <Button
               type="submit"
-              variant="secondary"
+              variant="outline"
               size="sm"
               disabled={!validateBoardNumber(customBoard)}
-              className="h-9 px-3.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer"
+              className="h-9 px-3.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer border-border/60 hover:bg-muted/30"
             >
               {t('launchCustomBtn')}
             </Button>
@@ -309,7 +311,7 @@ export function ScorerHubClient({
       </section>
 
       {/* 4. Direct Connect by Tournament Code / Slug */}
-      <section className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card/30 p-5 sm:p-6">
+      <section className="flex flex-col gap-3.5 rounded-2xl border border-border/60 bg-card/30 p-5 sm:p-6">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <Search className="size-4 text-primary" />
@@ -323,18 +325,32 @@ export function ScorerHubClient({
         </div>
 
         <form onSubmit={handleConnectSlug} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-md pt-1">
-          <Input
-            type="text"
-            value={slugQuery}
-            onChange={(e) => setSlugQuery(e.target.value)}
-            placeholder={t('slugPlaceholder')}
-            className="h-9 rounded-xl border-border/60 text-xs font-mono"
-          />
+          <div className="relative flex-1">
+            <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              type="text"
+              value={slugQuery}
+              onChange={(e) => setSlugQuery(e.target.value)}
+              placeholder={t('slugPlaceholder')}
+              aria-label={t('directConnectTitle')}
+              className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs font-mono"
+            />
+            {slugQuery ? (
+              <button
+                type="button"
+                onClick={() => setSlugQuery('')}
+                aria-label="Clear"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
+              >
+                <X className="size-4" />
+              </button>
+            ) : null}
+          </div>
           <Button
             type="submit"
             size="sm"
             disabled={!slugQuery.trim()}
-            className="h-9 px-4 rounded-xl text-xs font-semibold bg-primary text-white shrink-0"
+            className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.97]"
           >
             <span>{t('connectBtn')}</span>
             <ArrowRight className="size-3.5 rtl:-scale-x-100" />

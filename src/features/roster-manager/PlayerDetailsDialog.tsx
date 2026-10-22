@@ -274,7 +274,22 @@ export function PlayerDetailsDialog({
             </div>
 
             {/* Fee Paid Toggle */}
-            <label className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 cursor-pointer transition-colors">
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isArchived) setFeePaid(!feePaid);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === ' ' || e.key === 'Enter') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (!isArchived) setFeePaid(!feePaid);
+                }
+              }}
+              className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+            >
               <div className="flex items-center gap-2.5 select-none">
                 <Banknote className="size-3.5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col">
@@ -289,9 +304,11 @@ export function PlayerDetailsDialog({
               <Checkbox
                 checked={feePaid}
                 onCheckedChange={(checked) => setFeePaid(Boolean(checked))}
+                onClick={(e) => e.stopPropagation()}
                 className="rounded-full size-5"
+                tabIndex={-1}
               />
-            </label>
+            </div>
 
             {/* Dynamic Registration Fields */}
             {registrationFields.length > 0 && (
@@ -346,14 +363,31 @@ export function PlayerDetailsDialog({
                             ))}
                           </select>
                         ) : field.type === 'checkbox' ? (
-                          <label className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/60 bg-background/50 text-sm cursor-pointer hover:border-border transition-colors">
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isArchived) handleFieldChange(field.id, !val);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                if (!isArchived) handleFieldChange(field.id, !val);
+                              }
+                            }}
+                            className="flex items-center gap-2.5 h-10 px-3.5 rounded-xl border border-border/60 bg-background/50 text-sm cursor-pointer hover:border-border transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+                          >
                             <Checkbox
                               checked={Boolean(val)}
                               onCheckedChange={(checked) => handleFieldChange(field.id, Boolean(checked))}
+                              onClick={(e) => e.stopPropagation()}
                               className="rounded-full size-5"
+                              tabIndex={-1}
                             />
-                            <span className="text-xs text-foreground font-medium">{field.placeholder || field.label}</span>
-                          </label>
+                            <span className="text-xs text-foreground font-medium select-none">{field.placeholder || field.label}</span>
+                          </div>
                         ) : (
                           <Input
                             type={field.type}
@@ -415,7 +449,7 @@ export function PlayerDetailsDialog({
                       setShowSubstituteModal(true);
                     }
                   }}
-                  className="h-8 px-3 rounded-xl border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96]"
+                  className="h-8 px-3 rounded-xl border-border/60 hover:bg-card hover:border-border text-foreground text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96]"
                 >
                   <ArrowLeftRight className="size-3.5" />
                   <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>

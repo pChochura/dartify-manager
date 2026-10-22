@@ -151,11 +151,11 @@ export function ScoreSettlementSection({
                 {onReset && (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     disabled={isSubmitting || isReopening || isResetting}
                     onClick={onReset}
-                    className="h-8 px-2.5 rounded-xl text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 gap-1.5"
+                    className="h-8 px-3 rounded-xl text-xs font-semibold border-border/60 bg-muted/20 text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0 gap-1.5 transition-colors enabled:active:scale-[0.96]"
                     title={tModal('resetMatchDesc')}
                   >
                     {isResetting ? (
@@ -192,7 +192,7 @@ export function ScoreSettlementSection({
                   size="sm"
                   disabled={isSubmitting || isReopening || isResetting}
                   onClick={onReset}
-                  className="h-8 px-2.5 rounded-xl text-xs font-semibold border-destructive/40 text-destructive hover:bg-destructive/10 shrink-0 gap-1.5 enabled:active:scale-[0.96]"
+                  className="h-8 px-3 rounded-xl text-xs font-semibold border-border/60 bg-muted/20 text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 shrink-0 gap-1.5 transition-colors enabled:active:scale-[0.96]"
                   title={tModal('resetMatchDesc')}
                 >
                   {isResetting ? (
