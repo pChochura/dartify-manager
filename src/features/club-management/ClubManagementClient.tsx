@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   Users,
   Clock,
@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
 import {
   Dialog,
   DialogContent,
@@ -56,11 +57,11 @@ export function ClubManagementClient({
   const tCommon = useTranslations('Common');
   const locale = useLocale();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
-  const initialTab =
-    (searchParams?.get('tab') as 'members' | 'requests' | 'settings') || 'members';
-  const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'settings'>(initialTab);
+  const [activeTab, setActiveTab] = useTabQueryState<'members' | 'requests' | 'settings'>({
+    defaultValue: 'members',
+    validTabs: ['members', 'requests', 'settings'],
+  });
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<{ id: string; name: string } | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -254,7 +255,7 @@ export function ClubManagementClient({
                 return (
                   <div
                     key={m.membershipId}
-                    className="flex items-center justify-between p-4 gap-4 hover:bg-muted/10 transition-colors"
+                    className="flex items-center justify-between p-3.5 sm:p-4 gap-3 sm:gap-4 hover:bg-muted/10 transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {m.avatarUrl ? (
@@ -293,11 +294,11 @@ export function ClubManagementClient({
                     </div>
 
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       disabled={isRemoving}
                       onClick={() => setMemberToRemove({ id: m.membershipId, name })}
-                      className="h-8 rounded-xl px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0"
+                      className="h-8 rounded-xl px-2.5 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 border-border/50 shrink-0"
                     >
                       <UserX className="size-3.5 mr-1" />
                       <span>{t('membership.removeMemberBtn')}</span>

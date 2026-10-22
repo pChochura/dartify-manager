@@ -35,9 +35,12 @@ import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { generateOrderedPlayers, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { cn } from '@/lib/utils';
 
 export type PerspectiveMode = 'organizer' | 'viewer' | 'roster';
+
+const VALID_MODES: readonly PerspectiveMode[] = ['viewer', 'organizer', 'roster'] as const;
 
 interface TournamentPerspectiveViewProps {
   tournament: TournamentRow;
@@ -60,17 +63,33 @@ export function TournamentPerspectiveView({
   const searchParams = useSearchParams();
 
   const isOpen = tournament.status === 'open';
+  const defaultMode: PerspectiveMode = isOpen ? 'viewer' : 'organizer';
 
-  const viewParam = searchParams.get('view') as PerspectiveMode | null;
-  const initialMode: PerspectiveMode =
-    viewParam === 'viewer' || viewParam === 'roster' || viewParam === 'organizer'
-      ? viewParam
-      : isOpen
-      ? 'viewer'
-      : 'organizer';
+  const [mode, setMode] = useTabQueryState<PerspectiveMode>({
+    defaultValue: defaultMode,
+    validTabs: VALID_MODES,
+  });
 
-  const [mode, setMode] = useState<PerspectiveMode>(initialMode);
-  const [visitedModes, setVisitedModes] = useState<Set<PerspectiveMode>>(() => new Set([initialMode]));
+  const [visitedModes, setVisitedModes] = useState<Set<PerspectiveMode>>(() => new Set([mode]));
+
+  // Track visited modes whenever active mode changes
+  useEffect(() => {
+    setVisitedModes((prev) => {
+      if (prev.has(mode)) return prev;
+      const next = new Set(prev);
+      next.add(mode);
+      return next;
+    });
+  }, [mode]);
+
+  // Backward-compatibility: if legacy ?view= is present without ?tab=, honor ?view=
+  useEffect(() => {
+    const viewParam = searchParams?.get('view') as PerspectiveMode | null;
+    const tabParam = searchParams?.get('tab');
+    if (!tabParam && viewParam && (VALID_MODES as readonly string[]).includes(viewParam)) {
+      setMode(viewParam);
+    }
+  }, [searchParams, setMode]);
 
   // Draft Context integration
   const draftContext = useTournamentDraftSafe();
@@ -100,66 +119,7 @@ export function TournamentPerspectiveView({
   const handleSelectMode = (newMode: PerspectiveMode) => {
     if (newMode === mode) return;
     setMode(newMode);
-    setVisitedModes((prev) => {
-      if (prev.has(newMode)) return prev;
-      const next = new Set(prev);
-      next.add(newMode);
-      return next;
-    });
-
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      const defaultForStatus = isOpen ? 'viewer' : 'organizer';
-      if (newMode === defaultForStatus) {
-        url.searchParams.delete('view');
-      } else {
-        url.searchParams.set('view', newMode);
-      }
-      window.history.replaceState(null, '', url.toString());
-    }
   };
-
-  // Sync state if user navigates back/forward with browser history
-  useEffect(() => {
-    const handlePopState = () => {
-      if (typeof window === 'undefined') return;
-      const params = new URLSearchParams(window.location.search);
-      const view = params.get('view') as PerspectiveMode | null;
-      const defaultForStatus = isOpen ? 'viewer' : 'organizer';
-      const targetMode: PerspectiveMode =
-        view === 'viewer' || view === 'roster' || view === 'organizer' ? view : defaultForStatus;
-      setMode(targetMode);
-      setVisitedModes((prev) => {
-        if (prev.has(targetMode)) return prev;
-        const next = new Set(prev);
-        next.add(targetMode);
-        return next;
-      });
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [isOpen]);
-
-  // Sync state if external searchParams change
-  useEffect(() => {
-    const view = searchParams.get('view') as PerspectiveMode | null;
-    const defaultForStatus = isOpen ? 'viewer' : 'organizer';
-    const targetMode: PerspectiveMode =
-      view === 'viewer' || view === 'roster' || view === 'organizer' ? view : defaultForStatus;
-    setMode((currentMode) => {
-      if (currentMode !== targetMode) {
-        setVisitedModes((prev) => {
-          if (prev.has(targetMode)) return prev;
-          const next = new Set(prev);
-          next.add(targetMode);
-          return next;
-        });
-        return targetMode;
-      }
-      return currentMode;
-    });
-  }, [searchParams, isOpen]);
 
   // Helper formatting for setup view
   const formatDateTimeParts = (dateStr: string | null | undefined) => {

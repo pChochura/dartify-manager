@@ -105,7 +105,7 @@ export function NavigationProgressBar() {
     };
 
     const handlePopState = (e: PopStateEvent) => {
-      if (e.state?.dartifyOverlay) {
+      if (e.state?.dartifyOverlay || e.state?.dartifyTab) {
         return;
       }
       try {

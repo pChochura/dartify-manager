@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { Search, Shield, Globe, X } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger, TabsCount } from '@/components/ui/tabs';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { ClubCard } from './ClubCard';
 import type { ClubWithStats } from '@/domain/club/types';
 import { useTranslations } from 'next-intl';
@@ -21,7 +22,10 @@ export function ClubDirectoryClient({
 }: ClubDirectoryClientProps) {
   const t = useTranslations('Clubs');
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<'all' | 'mine'>('all');
+  const [tab, setTab] = useTabQueryState<'all' | 'mine'>({
+    defaultValue: 'all',
+    validTabs: ['all', 'mine'],
+  });
 
   const filteredClubs = useMemo(() => {
     const list = tab === 'mine' ? userClubs : initialClubs;

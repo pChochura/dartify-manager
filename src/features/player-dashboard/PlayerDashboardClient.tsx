@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition, useMemo } from 'react';
 import { Trophy, History, BarChart3, Settings } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
@@ -23,7 +24,17 @@ type TabKey = 'tournaments' | 'matches' | 'stats' | 'settings';
 
 export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
-  const [activeTab, setActiveTab] = useState<TabKey>('tournaments');
+  const validTabs = useMemo(
+    () =>
+      isOwner
+        ? (['tournaments', 'matches', 'stats', 'settings'] as const)
+        : (['tournaments', 'matches', 'stats'] as const),
+    [isOwner]
+  );
+  const [activeTab, setActiveTab] = useTabQueryState<TabKey>({
+    defaultValue: 'tournaments',
+    validTabs,
+  });
   const [isPending, startTransition] = useTransition();
 
   const handleSelectTab = (tab: TabKey) => {

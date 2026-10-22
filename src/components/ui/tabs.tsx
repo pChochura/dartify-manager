@@ -4,12 +4,30 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { Tabs as TabsPrimitive } from "radix-ui"
+import { useTabQueryState } from "@/hooks/useTabQueryState"
+
+export interface TabsProps extends React.ComponentProps<typeof TabsPrimitive.Root> {
+  syncWithUrl?: boolean;
+  paramName?: string;
+}
 
 function Tabs({
   className,
   orientation = "horizontal",
+  value: controlledValue,
+  defaultValue,
+  onValueChange,
+  syncWithUrl = false,
+  paramName = "tab",
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+}: TabsProps) {
+  const [urlTab, setUrlTab] = useTabQueryState<string>({
+    param: paramName,
+    defaultValue: (defaultValue as string) || "",
+  });
+
+  const isSync = Boolean(syncWithUrl && controlledValue === undefined);
+
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
@@ -18,6 +36,14 @@ function Tabs({
         "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
         className
       )}
+      value={isSync ? urlTab : controlledValue}
+      defaultValue={isSync ? undefined : defaultValue}
+      onValueChange={(val) => {
+        if (isSync) {
+          setUrlTab(val);
+        }
+        onValueChange?.(val);
+      }}
       {...props}
     />
   )

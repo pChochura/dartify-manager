@@ -1,0 +1,432 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  Trophy,
+  Shield,
+  Building2,
+  Sparkles,
+  History,
+  Trash2,
+  Plus,
+  Lock,
+  Calendar,
+  Users,
+  Copy,
+  Tv,
+  ArrowRight,
+  Info,
+} from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { TooltipGuide } from '@/components/ui/tooltip';
+import { Tabs, TabsContent, TabsList, TabsTrigger, TabsBadge, TabsCount } from '@/components/ui/tabs';
+import { EmptyState } from '@/components/EmptyState';
+import { TournamentCard } from '@/components/TournamentCard';
+import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
+import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
+import { TournamentDetailsOverlay } from '@/features/tournament-details/TournamentDetailsOverlay';
+import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard';
+import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
+import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
+import type { TournamentRow, ProfileRow } from '@/types/rows';
+import type { ClubWithStats } from '@/domain/club/types';
+
+export type DashboardTournamentItem = TournamentRow & {
+  players?: { count: number }[];
+};
+
+export const VALID_DASHBOARD_TABS = [
+  'tournaments',
+  'clubs',
+  'venue',
+  'active',
+  'history',
+  'trash',
+] as const;
+
+export type DashboardTab = (typeof VALID_DASHBOARD_TABS)[number];
+
+interface OrganizerDashboardTabsProps {
+  allTournaments: DashboardTournamentItem[];
+  activeTournaments: DashboardTournamentItem[];
+  historicalTournaments: DashboardTournamentItem[];
+  archivedTournaments: DashboardTournamentItem[];
+  myClubs: ClubWithStats[];
+  profile: ProfileRow | null;
+  user: {
+    id: string;
+    email?: string;
+  };
+  defaultBoardsCount: number;
+}
+
+export function OrganizerDashboardTabs({
+  allTournaments,
+  activeTournaments,
+  historicalTournaments,
+  archivedTournaments,
+  myClubs,
+  profile,
+  user,
+  defaultBoardsCount,
+}: OrganizerDashboardTabsProps) {
+  const t = useTranslations('Dashboard');
+  const tTourn = useTranslations('Tournament');
+  const tClubs = useTranslations('Clubs');
+  const tJoin = useTranslations('PlayerJoin');
+  const locale = useLocale();
+
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
+
+  const [currentTab, setCurrentTab] = useTabQueryState<DashboardTab>({
+    param: 'tab',
+    defaultValue: 'tournaments',
+    validTabs: VALID_DASHBOARD_TABS,
+  });
+
+  // Resolve top-level tab (Tier 1) and sub-view tab (Tier 2 under tournaments)
+  const topTab =
+    currentTab === 'clubs' ? 'clubs' : currentTab === 'venue' ? 'venue' : 'tournaments';
+
+  const subTab =
+    currentTab === 'history' ? 'history' : currentTab === 'trash' ? 'trash' : 'active';
+
+  const handleTopTabChange = (val: string) => {
+    if (val === 'tournaments') {
+      setCurrentTab(subTab === 'active' ? 'tournaments' : subTab);
+    } else {
+      setCurrentTab(val as DashboardTab);
+    }
+  };
+
+  const handleSubTabChange = (val: string) => {
+    setCurrentTab(val as DashboardTab);
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'open':
+        return tTourn('status.open');
+      case 'in_progress':
+        return tTourn('status.in_progress');
+      case 'completed':
+        return tTourn('status.completed');
+      default:
+        return status;
+    }
+  };
+
+  const renderTournamentCard = (tournament: DashboardTournamentItem) => {
+    const startsFormatted = tournament.starts_at
+      ? dateFormatter.format(new Date(tournament.starts_at))
+      : null;
+    const createdFormatted = tournament.created_at
+      ? dateFormatter.format(new Date(tournament.created_at))
+      : '';
+    const playerCount =
+      (tournament.players as unknown as { count: number }[])?.[0]?.count ?? 0;
+
+    return (
+      <TournamentCard
+        key={tournament.id}
+        href={`/dashboard/tournaments/${tournament.id}`}
+        image={profile?.venue_image_url || profile?.avatar_url}
+        venueName={profile?.venue_name || profile?.full_name}
+        venueAddress={profile?.address}
+        title={tournament.name}
+        status={
+          <StatusBadge
+            tone={getTournamentStatusTone(tournament.status)}
+            live={tournament.status === 'in_progress'}
+          >
+            {getStatusLabel(tournament.status)}
+          </StatusBadge>
+        }
+        identifier={
+          tournament.is_private ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
+              <Lock className="size-3 shrink-0" />
+              <span>{tTourn('visibilityPrivate')}</span>
+              {tournament.password ? (
+                <span className="font-mono text-[10px] opacity-75">***</span>
+              ) : null}
+            </span>
+          ) : null
+        }
+        metadata={
+          <div className="flex flex-col gap-2 w-full">
+            {startsFormatted ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                <span>
+                  {tournament.status === 'open'
+                    ? tTourn('scheduledShortBadge', { date: startsFormatted })
+                    : startsFormatted}
+                </span>
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+              <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+              <span>
+                {tJoin('livePlayersCount', {
+                  count: playerCount,
+                  max: tournament.max_players,
+                })}
+              </span>
+            </span>
+          </div>
+        }
+        actions={
+          <>
+            {/* Secondary actions on the LEFT */}
+            <div className="flex items-center gap-1.5">
+              <TournamentDetailsOverlay
+                tournament={tournament}
+                createdFormatted={createdFormatted}
+                showPassword={true}
+                trigger={
+                  <TooltipGuide content={t('viewDetails')}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                      aria-label={t('viewDetails')}
+                    >
+                      <Info className="size-3.5" />
+                    </Button>
+                  </TooltipGuide>
+                }
+              />
+              <CloneTournamentDialog
+                tournamentId={tournament.id}
+                tournamentName={tournament.name}
+                trigger={
+                  <TooltipGuide content={tTourn('cloneBtn')}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                      aria-label={tTourn('cloneBtn')}
+                    >
+                      <Copy className="size-3.5" />
+                    </Button>
+                  </TooltipGuide>
+                }
+              />
+              <TooltipGuide content={tTourn('tvView')}>
+                <Button
+                  asChild
+                  size="icon"
+                  variant="outline"
+                  className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                  aria-label={tTourn('tvView')}
+                >
+                  <Link href={`/tv/${tournament.id}`} target="_blank">
+                    <Tv className="size-3.5" />
+                  </Link>
+                </Button>
+              </TooltipGuide>
+            </div>
+
+            {/* Manage Bracket on the RIGHT */}
+            <Button
+              asChild
+              size="sm"
+              className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                <span>{t('manageBracket')}</span>
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+              </Link>
+            </Button>
+          </>
+        }
+      />
+    );
+  };
+
+  return (
+    <Tabs
+      value={topTab}
+      onValueChange={handleTopTabChange}
+      className="w-full flex flex-col gap-6"
+    >
+      <TabsList variant="line">
+        <TabsTrigger value="tournaments">
+          <Trophy className="size-4" />
+          <span>{t('tabs.tournaments')}</span>
+          <TabsBadge>{allTournaments.length}</TabsBadge>
+        </TabsTrigger>
+        <TabsTrigger value="clubs">
+          <Shield className="size-4" />
+          <span>{t('tabs.clubs')}</span>
+          {myClubs.length > 0 && <TabsBadge>{myClubs.length}</TabsBadge>}
+        </TabsTrigger>
+        <TabsTrigger value="venue">
+          <Building2 className="size-4" />
+          <span>{t('tabs.venueAndBoards')}</span>
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="tournaments" className="mt-0 outline-none">
+        {/* Tournaments List Section */}
+        {allTournaments.length === 0 && archivedTournaments.length === 0 ? (
+          <EmptyState
+            icon={<Trophy className="size-6" />}
+            title={t('noTournamentsTitle')}
+            description={t('noTournamentsDesc')}
+            action={
+              <Button asChild className="rounded-xl font-bold shadow-xs">
+                <Link href="/dashboard/tournaments/new">
+                  <Plus className="size-4" />
+                  <span>{t('createFirst')}</span>
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <Tabs
+            value={subTab}
+            onValueChange={handleSubTabChange}
+            className="w-full flex flex-col gap-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+              <div className="flex items-center gap-2 shrink-0">
+                <Trophy className="size-5 text-muted-foreground" />
+                <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
+              </div>
+              {/* Tier 2 Filter Tabs */}
+              <TabsList
+                size="sm"
+                className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end"
+              >
+                <TabsTrigger value="active">
+                  <Sparkles className="size-3.5" />
+                  <span>{t('activeAndUpcoming')}</span>
+                  <TabsCount>{activeTournaments.length}</TabsCount>
+                </TabsTrigger>
+                <TabsTrigger value="history">
+                  <History className="size-3.5" />
+                  <span>{t('history')}</span>
+                  <TabsCount>{historicalTournaments.length}</TabsCount>
+                </TabsTrigger>
+                <TabsTrigger value="trash">
+                  <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
+                  <span>{t('trash.tabTitle') || 'Kosz'}</span>
+                  {archivedTournaments.length > 0 && (
+                    <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
+                      {archivedTournaments.length}
+                    </TabsCount>
+                  )}
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            <TabsContent value="active" className="mt-0 outline-none">
+              {activeTournaments.length === 0 ? (
+                <EmptyState
+                  icon={<Trophy className="size-6" />}
+                  title={t('noActiveTournamentsTitle')}
+                  description={t('noActiveTournamentsDesc')}
+                  action={
+                    <Button asChild>
+                      <Link href="/dashboard/tournaments/new">
+                        <Plus className="size-4" />
+                        <span>{t('createTournament')}</span>
+                      </Link>
+                    </Button>
+                  }
+                />
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {activeTournaments.map(renderTournamentCard)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="history" className="mt-0 outline-none">
+              {historicalTournaments.length === 0 ? (
+                <EmptyState
+                  icon={<History className="size-6" />}
+                  title={t('historyEmptyTitle')}
+                  description={t('historyEmptyDesc')}
+                />
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {historicalTournaments.map(renderTournamentCard)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="trash" className="mt-0 outline-none">
+              <ArchivedTournamentsSection archivedTournaments={archivedTournaments} />
+            </TabsContent>
+          </Tabs>
+        )}
+      </TabsContent>
+
+      <TabsContent value="clubs" className="mt-0 outline-none">
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-2">
+            <Shield className="size-5 text-muted-foreground" />
+            <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
+            <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
+              {myClubs.length}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {myClubs.map(({ club, memberCount, pendingCount }) => (
+              <OrganizerClubCard
+                key={club.id}
+                club={club}
+                memberCount={memberCount}
+                pendingCount={Number(pendingCount)}
+              />
+            ))}
+
+            {/* Ghost Card to register a new club */}
+            <Link
+              href="/dashboard/clubs/new"
+              className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-xl border-2 border-dashed border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/50 transition-all p-6 text-center group cursor-pointer"
+            >
+              <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 group-hover:border-primary/40 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+                <Plus className="size-6 text-muted-foreground group-hover:text-primary transition-colors" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                  {tClubs('createClub')}
+                </span>
+                <span className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                  {tClubs('registerClubGhostDesc')}
+                </span>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="venue" className="mt-0 outline-none">
+        <VenueAndBoardsSection
+          initialVenueName={profile?.venue_name}
+          initialFullName={profile?.full_name}
+          initialPhone={profile?.phone}
+          initialAddress={profile?.address}
+          initialVenueImageUrl={profile?.venue_image_url}
+          initialWebsite={profile?.website}
+          initialBoardsCount={defaultBoardsCount}
+          email={user.email}
+          organizerId={user.id}
+        />
+      </TabsContent>
+    </Tabs>
+  );
+}
