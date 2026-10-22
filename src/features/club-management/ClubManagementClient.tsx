@@ -62,6 +62,7 @@ export function ClubManagementClient({
     (searchParams?.get('tab') as 'members' | 'requests' | 'settings') || 'members';
   const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'settings'>(initialTab);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<{ id: string; name: string } | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,14 +86,15 @@ export function ClubManagementClient({
     day: 'numeric',
   });
 
-  const handleRemoveMember = async (membershipId: string, memberName: string) => {
-    if (!confirm(`${t('membership.removeMemberBtn')} ${memberName}?`)) return;
+  const handleConfirmRemoveMember = async (membershipId: string) => {
     setRemovingId(membershipId);
     setError(null);
     try {
       const res = await removeClubMemberAction(club.id, membershipId, club.slug);
       if (res?.error) {
         setError(res.error);
+      } else {
+        setMemberToRemove(null);
       }
     } catch {
       setError('unexpectedError');
@@ -186,16 +188,6 @@ export function ClubManagementClient({
               <ExternalLink className="size-3.5" />
               <span>{t('viewClub')}</span>
             </Link>
-          </Button>
-
-          <Button
-            type="button"
-            variant={activeTab === 'settings' ? 'secondary' : 'default'}
-            onClick={() => setActiveTab('settings')}
-            className="h-9 rounded-xl text-xs font-bold gap-1.5 shadow-xs"
-          >
-            <Settings className="size-3.5" />
-            <span>{t('tabs.settings')}</span>
           </Button>
         </div>
       </div>
@@ -317,7 +309,7 @@ export function ClubManagementClient({
                       variant="ghost"
                       size="sm"
                       disabled={isRemoving}
-                      onClick={() => handleRemoveMember(m.membershipId, name)}
+                      onClick={() => setMemberToRemove({ id: m.membershipId, name })}
                       className="h-8 rounded-xl px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0"
                     >
                       <UserX className="size-3.5 mr-1" />
@@ -559,6 +551,62 @@ export function ClubManagementClient({
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Remove Member Confirmation Dialog */}
+      <Dialog open={Boolean(memberToRemove)} onOpenChange={(open) => !open && setMemberToRemove(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setMemberToRemove(null)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <UserX className="size-5 text-destructive shrink-0" />
+              <span>{t('membership.removeMemberConfirmTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {memberToRemove
+                ? t('membership.removeMemberConfirmDesc', {
+                    name: memberToRemove.name,
+                    club: club.name,
+                  })
+                : null}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={Boolean(removingId)}
+              onClick={() => setMemberToRemove(null)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={Boolean(removingId)}
+              onClick={() => memberToRemove && handleConfirmRemoveMember(memberToRemove.id)}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {removingId ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('membership.removeMemberBtn')}</span>
+                </>
+              ) : (
+                <>
+                  <UserX className="size-4" />
+                  <span>{t('membership.removeMemberConfirmAction')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Club Confirmation Dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
