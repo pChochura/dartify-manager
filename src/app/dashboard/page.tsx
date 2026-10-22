@@ -20,10 +20,7 @@ import {
   Sparkles,
   History,
   Lock,
-  Globe,
   Copy,
-  Target,
-  LayoutGrid,
   ArrowRight,
   Info,
   Building2,
@@ -43,11 +40,11 @@ export default async function DashboardPage() {
   const tNav = await getTranslations('Nav');
   const tTourn = await getTranslations('Tournament');
   const tClubs = await getTranslations('Clubs');
+  const tJoin = await getTranslations('PlayerJoin');
   const locale = await getLocale();
   const dateFormatter = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+    dateStyle: 'short',
+    timeStyle: 'short',
   });
 
   const supabase = createClient();
@@ -62,16 +59,6 @@ export default async function DashboardPage() {
     loadOrganizerDashboard(supabase, user.id),
     clubRepo.listByOwner(user.id),
   ]);
-
-  const getModeLabel = (mode: string) => {
-    switch (mode) {
-      case '501': return tTourn('modes.501');
-      case '301': return tTourn('modes.301');
-      case '701': return tTourn('modes.701');
-      case 'cricket': return tTourn('modes.cricket');
-      default: return mode;
-    }
-  };
 
   const getStatusLabel = (status: string) => {
     switch (status) {
@@ -96,26 +83,23 @@ export default async function DashboardPage() {
     4;
 
   const renderTournamentCard = (tournament: typeof allTournaments[number]) => {
+    const startsFormatted = tournament.starts_at
+      ? dateFormatter.format(new Date(tournament.starts_at))
+      : null;
     const createdFormatted = tournament.created_at
       ? dateFormatter.format(new Date(tournament.created_at))
-      : null;
+      : '';
+    const playerCount =
+      (tournament.players as unknown as { count: number }[])?.[0]?.count ?? 0;
 
     return (
       <TournamentCard
         key={tournament.id}
+        href={`/dashboard/tournaments/${tournament.id}`}
         image={profile?.venue_image_url || profile?.avatar_url}
         venueName={profile?.venue_name || profile?.full_name}
         venueAddress={profile?.address}
-        title={
-          <Link
-            href={`/dashboard/tournaments/${tournament.id}`}
-            className="group/title inline-flex items-baseline gap-1.5 hover:text-primary transition-colors"
-          >
-            <span className="font-bold text-base tracking-tight text-foreground group-hover/title:text-primary transition-colors">
-              {tournament.name}
-            </span>
-          </Link>
-        }
+        title={tournament.name}
         status={
           <StatusBadge
             tone={getTournamentStatusTone(tournament.status)}
@@ -125,44 +109,36 @@ export default async function DashboardPage() {
           </StatusBadge>
         }
         identifier={
-          <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            {tournament.starts_at ? (
-              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-mono">
-                <Calendar className="size-3 shrink-0 text-muted-foreground/70" />
-                <span>{tTourn('scheduledShortBadge', { date: dateFormatter.format(new Date(tournament.starts_at)) })}</span>
-              </span>
-            ) : null}
-            {tournament.is_private ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20">
-                <Lock className="size-3 shrink-0" />
-                <span>{tTourn('visibilityPrivate')}</span>
-                {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-600/30 dark:border-emerald-500/20">
-                <Globe className="size-3 shrink-0" />
-                <span>{tTourn('visibilityPublic')}</span>
-              </span>
-            )}
-          </div>
+          tournament.is_private ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
+              <Lock className="size-3 shrink-0" />
+              <span>{tTourn('visibilityPrivate')}</span>
+              {tournament.password ? <span className="font-mono text-[10px] opacity-75">***</span> : null}
+            </span>
+          ) : null
         }
         metadata={
-          <>
-            <span className="inline-flex items-center gap-1.5">
-              <Target className="size-3.5 text-muted-foreground" />
-              {getModeLabel(tournament.game_mode)}
+          <div className="flex flex-col gap-2 w-full">
+            {startsFormatted ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                <span>
+                  {tournament.status === 'open'
+                    ? tTourn('scheduledShortBadge', { date: startsFormatted })
+                    : startsFormatted}
+                </span>
+              </span>
+            ) : null}
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+              <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+              <span>
+                {tJoin('livePlayersCount', {
+                  count: playerCount,
+                  max: tournament.max_players,
+                })}
+              </span>
             </span>
-            <span>•</span>
-            <span className="inline-flex items-center gap-1.5">
-              <LayoutGrid className="size-3.5 text-muted-foreground" />
-              {tournament.boards_count} {t('boards')}
-            </span>
-            <span>•</span>
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="size-3.5 text-muted-foreground" />
-              {t('max')} {tournament.max_players}
-            </span>
-          </>
+          </div>
         }
         actions={
           <>

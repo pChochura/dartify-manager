@@ -231,3 +231,22 @@ export async function findTournamentDivisions(
   return data ?? [];
 }
 
+export interface OrganizerVenueProfile {
+  venue_name: string | null;
+  full_name: string | null;
+  address: string | null;
+}
+
+export async function loadOrganizerVenueProfile(
+  db: Db,
+  organizerId: string | null
+): Promise<OrganizerVenueProfile | null> {
+  if (!organizerId) return null;
+  const { data } = await db
+    .from('profiles')
+    .select('venue_name, full_name, address')
+    .eq('id', organizerId)
+    .maybeSingle();
+  return (data as OrganizerVenueProfile) ?? null;
+}
+

@@ -74,6 +74,11 @@ export interface PlayerTournamentSummary {
   tournamentStatus: string;
   isPrivate: boolean;
   gameMode: string;
+  venueName?: string | null;
+  venueAddress?: string | null;
+  playerCount?: number | null;
+  maxPlayers?: number | null;
+  startsAt?: string | null;
   joinedAt: string;
   checkInStatus: string;
   feePaid: boolean;

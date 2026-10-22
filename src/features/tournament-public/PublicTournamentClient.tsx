@@ -2,11 +2,15 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Share2,
   Check,
   UserCheck,
+  Building2,
+  Calendar,
+  MapPin,
+  Users,
 } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
@@ -22,6 +26,8 @@ interface PublicTournamentClientProps {
   initialBoards: BoardRow[];
   initialMatches: MatchRow[];
   initialAds?: AdRow[];
+  venueName?: string | null;
+  venueAddress?: string | null;
 }
 
 export function PublicTournamentClient({
@@ -29,10 +35,27 @@ export function PublicTournamentClient({
   initialPlayers,
   initialBoards,
   initialMatches,
+  venueName,
+  venueAddress,
 }: PublicTournamentClientProps) {
   const t = useTranslations('Tournament.publicView');
   const tTourn = useTranslations('Tournament');
+  const tJoin = useTranslations('PlayerJoin');
+  const locale = useLocale();
   const [copied, setCopied] = useState(false);
+
+  const dateFormatter = useMemo(() => {
+    return new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }, [locale]);
+
+  const formattedDate = tournament.starts_at
+    ? dateFormatter.format(new Date(tournament.starts_at))
+    : null;
 
   const { boards, matches } = useLiveBoardsAndMatches(
     tournament.id,
@@ -95,8 +118,8 @@ export function PublicTournamentClient({
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-8">
         {/* Tournament Hero Card */}
         <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-          <div className="flex flex-col gap-2 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-col gap-2.5 min-w-0">
+            <div className="flex items-center gap-2">
               <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
                 {isOpen
                   ? tTourn('status.open')
@@ -104,17 +127,52 @@ export function PublicTournamentClient({
                   ? tTourn('status.in_progress')
                   : tTourn('status.completed')}
               </StatusBadge>
-              {tournament.public_slug && (
-                <span className="font-mono text-xs text-muted-foreground">/{tournament.public_slug}</span>
-              )}
             </div>
 
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
               {tournament.name}
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              {t('subtitle')}
-            </p>
+
+            <div className="flex flex-col gap-2 min-w-0">
+              {(venueName || venueAddress) && (
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                  {venueName && (
+                    <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                      <Building2 className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{venueName}</span>
+                    </span>
+                  )}
+                  {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
+                  {venueAddress && (
+                    <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                      <MapPin className="size-3 text-muted-foreground shrink-0" />
+                      <span className="truncate">{venueAddress}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {formattedDate ? (
+                <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                  <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                  <span>
+                    {isOpen
+                      ? tTourn('scheduledShortBadge', { date: formattedDate })
+                      : formattedDate}
+                  </span>
+                </span>
+              ) : null}
+
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                <span>
+                  {tJoin('livePlayersCount', {
+                    count: initialPlayers.length,
+                    max: tournament.max_players,
+                  })}
+                </span>
+              </span>
+            </div>
           </div>
 
           {tournament.public_slug && isOpen && (

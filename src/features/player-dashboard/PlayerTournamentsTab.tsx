@@ -1,9 +1,17 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { Trophy, Medal, ArrowRight, Calendar, Target, Banknote, CheckCircle2 } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+  Trophy,
+  Medal,
+  ArrowRight,
+  Calendar,
+  Building2,
+  MapPin,
+  Users,
+} from '@/components/icons';
+import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import type { PlayerTournamentSummary } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -14,7 +22,18 @@ interface Props {
 
 export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
+  const tTourn = useTranslations('Tournament');
+  const tJoin = useTranslations('PlayerJoin');
   const locale = useLocale();
+
+  const dateFormatter = useMemo(() => {
+    return new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }, [locale]);
 
   const activeTournaments = tournaments.filter(
     (t) => t.tournamentStatus === 'open' || t.tournamentStatus === 'in_progress'
@@ -82,70 +101,98 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
           </div>
         ) : (
           <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
-            {activeTournaments.map((tourn) => (
-              <div
-                key={tourn.tournamentId}
-                className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-muted/15"
-              >
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap">
+            {activeTournaments.map((tourn) => {
+              const formattedDate = tourn.startsAt
+                ? dateFormatter.format(new Date(tourn.startsAt))
+                : tourn.joinedAt
+                ? dateFormatter.format(new Date(tourn.joinedAt))
+                : null;
+              const isOpen = tourn.tournamentStatus === 'open';
+
+              return (
+                <Link
+                  key={tourn.tournamentId}
+                  href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`}
+                  className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-muted/15 cursor-pointer select-none"
+                >
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <StatusBadge
+                        tone={getTournamentStatusTone(tourn.tournamentStatus)}
+                        live={tourn.tournamentStatus === 'in_progress'}
+                      >
+                        {isOpen
+                          ? tTourn('status.open')
+                          : tourn.tournamentStatus === 'in_progress'
+                          ? tTourn('status.in_progress')
+                          : tTourn('status.completed')}
+                      </StatusBadge>
+                    </div>
+
                     <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`} className="hover:underline">
-                        {tourn.tournamentName}
-                      </Link>
+                      {tourn.tournamentName}
                     </h4>
-                    <Badge
-                      variant="outline"
-                      className="shrink-0 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] uppercase font-bold"
-                    >
-                      {tourn.tournamentStatus === 'open'
-                        ? t('tournaments.statusOpen')
-                        : t('tournaments.statusInProgress')}
-                    </Badge>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Target className="size-3.5 text-muted-foreground" />
-                      <span>{tourn.gameMode}</span>
-                    </span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5" />
-                      <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
-                    </span>
-                    {tourn.checkInStatus === 'confirmed' && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-                        <CheckCircle2 className="size-3" />
-                        <span>{t('tournaments.confirmed')}</span>
-                      </span>
+                    {(tourn.venueName || tourn.venueAddress) && (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                        {tourn.venueName && (
+                          <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                            <Building2 className="size-3.5 text-primary shrink-0" />
+                            <span className="truncate">{tourn.venueName}</span>
+                          </span>
+                        )}
+                        {tourn.venueName && tourn.venueAddress && (
+                          <span className="text-border/60 select-none">•</span>
+                        )}
+                        {tourn.venueAddress && (
+                          <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                            <MapPin className="size-3 text-muted-foreground shrink-0" />
+                            <span className="truncate">{tourn.venueAddress}</span>
+                          </span>
+                        )}
+                      </div>
                     )}
-                    {tourn.feePaid && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted/40 border border-border/50 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                        <Banknote className="size-3" />
-                        <span>{t('tournaments.feePaid')}</span>
+
+                    {formattedDate ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                        <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>
+                          {isOpen
+                            ? tTourn('scheduledShortBadge', { date: formattedDate })
+                            : formattedDate}
+                        </span>
                       </span>
-                    )}
-                  </div>
-                </div>
+                    ) : null}
 
-                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
-                  <div className="flex items-center gap-2 text-xs">
-                    <span className="text-muted-foreground">{t('tournaments.matchesPlayed')}:</span>
-                    <span className="font-mono tabular-nums font-bold text-foreground">
-                      {tourn.matchesPlayed}
-                    </span>
+                    {tourn.playerCount != null && tourn.maxPlayers != null ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                        <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>
+                          {tJoin('livePlayersCount', {
+                            count: tourn.playerCount,
+                            max: tourn.maxPlayers,
+                          })}
+                        </span>
+                      </span>
+                    ) : null}
                   </div>
 
-                  <Button asChild size="sm" className="h-8 rounded-xl text-xs font-semibold gap-1.5 enabled:active:scale-[0.96]">
-                    <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`}>
+                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-muted-foreground">{t('tournaments.matchesPlayed')}:</span>
+                      <span className="font-mono tabular-nums font-bold text-foreground">
+                        {tourn.matchesPlayed}
+                      </span>
+                    </div>
+
+                    <span className="inline-flex items-center justify-center h-8 px-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs gap-1.5 shadow-xs group-hover:bg-primary/90 transition-colors shrink-0">
                       <span>{t('tournaments.viewTournament')}</span>
-                      <ArrowRight className="size-3.5" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-            ))}
+                      <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>
@@ -162,52 +209,93 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
           </div>
         ) : (
           <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
-            {completedTournaments.map((tourn) => (
-              <div
-                key={tourn.tournamentId}
-                className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5 transition-colors hover:bg-muted/15"
-              >
-                <div className="flex flex-col gap-1.5 min-w-0">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <h4 className="text-sm sm:text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
-                      <Link href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`} className="hover:underline">
-                        {tourn.tournamentName}
-                      </Link>
+            {completedTournaments.map((tourn) => {
+              const formattedDate = tourn.startsAt
+                ? dateFormatter.format(new Date(tourn.startsAt))
+                : tourn.joinedAt
+                ? dateFormatter.format(new Date(tourn.joinedAt))
+                : null;
+
+              return (
+                <Link
+                  key={tourn.tournamentId}
+                  href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`}
+                  className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5 transition-colors hover:bg-muted/15 cursor-pointer select-none"
+                >
+                  <div className="flex flex-col gap-2 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <StatusBadge tone="neutral">
+                        {tTourn('status.completed')}
+                      </StatusBadge>
+                      {getPlacementBadge(tourn.placementKey)}
+                    </div>
+
+                    <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                      {tourn.tournamentName}
                     </h4>
-                    {getPlacementBadge(tourn.placementKey)}
+
+                    {(tourn.venueName || tourn.venueAddress) && (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                        {tourn.venueName && (
+                          <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                            <Building2 className="size-3.5 text-primary shrink-0" />
+                            <span className="truncate">{tourn.venueName}</span>
+                          </span>
+                        )}
+                        {tourn.venueName && tourn.venueAddress && (
+                          <span className="text-border/60 select-none">•</span>
+                        )}
+                        {tourn.venueAddress && (
+                          <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                            <MapPin className="size-3 text-muted-foreground shrink-0" />
+                            <span className="truncate">{tourn.venueAddress}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {formattedDate ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                        <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>{formattedDate}</span>
+                      </span>
+                    ) : null}
+
+                    {tourn.playerCount != null && tourn.maxPlayers != null ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                        <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>
+                          {tJoin('livePlayersCount', {
+                            count: tourn.playerCount,
+                            max: tourn.maxPlayers,
+                          })}
+                        </span>
+                      </span>
+                    ) : null}
                   </div>
 
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="size-3.5" />
-                      <span>{new Intl.DateTimeFormat(locale).format(new Date(tourn.joinedAt))}</span>
-                    </span>
-                    <span>•</span>
-                    <span>{tourn.gameMode}</span>
-                  </div>
-                </div>
+                  <div className="flex items-center justify-between sm:justify-end gap-6 text-xs font-mono tabular-nums shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
+                    <div className="flex flex-col sm:items-end">
+                      <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
+                        {t('tournaments.matchesRecord')}
+                      </span>
+                      <span className="text-sm font-bold text-foreground">
+                        {tourn.matchesWon}W - {tourn.matchesPlayed - tourn.matchesWon}L
+                      </span>
+                    </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-6 text-xs font-mono tabular-nums shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/20">
-                  <div className="flex flex-col sm:items-end">
-                    <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
-                      {t('tournaments.matchesRecord')}
-                    </span>
-                    <span className="text-sm font-bold text-foreground">
-                      {tourn.matchesWon}W - {tourn.matchesPlayed - tourn.matchesWon}L
-                    </span>
+                    <div className="flex flex-col sm:items-end">
+                      <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
+                        {t('tournaments.legsRecord')}
+                      </span>
+                      <span className="text-sm font-bold text-muted-foreground">
+                        {tourn.legsWon} - {tourn.legsLost}
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="flex flex-col sm:items-end">
-                    <span className="text-[10px] font-sans text-muted-foreground uppercase font-bold">
-                      {t('tournaments.legsRecord')}
-                    </span>
-                    <span className="text-sm font-bold text-muted-foreground">
-                      {tourn.legsWon} - {tourn.legsLost}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
       </section>

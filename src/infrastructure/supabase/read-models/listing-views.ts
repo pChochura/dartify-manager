@@ -95,7 +95,7 @@ export async function loadOrganizerDashboard(db: Db, organizerId: string) {
   const { data: profile } = await db.from('profiles').select('*').eq('id', organizerId).single();
   const { data: allTournaments } = await db
     .from('tournaments')
-    .select('*')
+    .select('*, players(count)')
     .eq('organizer_id', organizerId)
     .order('created_at', { ascending: false });
 

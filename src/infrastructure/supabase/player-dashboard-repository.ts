@@ -103,13 +103,30 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       // 1. Get all players entries for this user (by user_id or player id)
       const { data: playerEntries } = await db
         .from('players')
-        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, tournaments(*)')
+        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, tournaments(*, players(count))')
         .or(`user_id.eq.${userId},id.eq.${userId}`)
         .order('created_at', { ascending: false });
 
       if (!playerEntries || playerEntries.length === 0) {
         return [];
       }
+
+      const organizerIds = Array.from(
+        new Set(
+          (playerEntries || [])
+            .map((e) => (e.tournaments as unknown as { organizer_id?: string } | null)?.organizer_id)
+            .filter(Boolean) as string[]
+        )
+      );
+
+      const { data: profiles } = organizerIds.length > 0
+        ? await db
+            .from('profiles')
+            .select('id, venue_name, full_name, address')
+            .in('id', organizerIds)
+        : { data: [] };
+
+      const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
 
       const tournamentSummaries: PlayerTournamentSummary[] = [];
 
@@ -121,9 +138,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           status: string;
           is_private: boolean;
           game_mode: string;
+          starts_at?: string | null;
+          organizer_id?: string;
+          max_players?: number;
+          players?: { count: number }[];
         } | null;
 
         if (!tournament) continue;
+
+        const prof = tournament.organizer_id ? profileMap.get(tournament.organizer_id) : null;
+        const playerCount = tournament.players?.[0]?.count ?? null;
 
         // Fetch tournament matches to determine placement and score records
         const { data: matches } = await db
@@ -179,6 +203,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           tournamentStatus: tournament.status,
           isPrivate: tournament.is_private,
           gameMode: tournament.game_mode,
+          venueName: prof?.venue_name || prof?.full_name || null,
+          venueAddress: prof?.address || null,
+          playerCount,
+          maxPlayers: tournament.max_players ?? null,
+          startsAt: tournament.starts_at || null,
           joinedAt: entry.created_at || new Date().toISOString(),
           checkInStatus: entry.check_in_status,
           feePaid: entry.fee_paid,
