@@ -8,6 +8,7 @@ export interface JoinableTournament {
   maxPlayers: number;
   isPrivate?: boolean;
   password?: string | null;
+  requirePasswordForRegistration?: boolean;
   registrationFields?: RegistrationFieldDefinition[];
   startsAt?: string | null;
   checkInDeadline?: string | null;

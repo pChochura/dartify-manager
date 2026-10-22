@@ -3,6 +3,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import { 
   Ban,
+  Banknote,
   Calendar,
   Clock,
   Flame, 
@@ -70,6 +71,10 @@ export interface TournamentConfigurationFieldsProps {
   setIsPrivate?: Dispatch<SetStateAction<boolean>>;
   password?: string;
   setPassword?: Dispatch<SetStateAction<string>>;
+  requirePasswordForRegistration?: boolean;
+  setRequirePasswordForRegistration?: Dispatch<SetStateAction<boolean>>;
+  requiresFee?: boolean;
+  setRequiresFee?: Dispatch<SetStateAction<boolean>>;
   hasGroupReferees?: boolean;
   setHasGroupReferees?: Dispatch<SetStateAction<boolean>>;
   registrationFields?: RegistrationFieldDefinition[];
@@ -117,6 +122,10 @@ export function TournamentConfigurationFields({
   setIsPrivate,
   password = '',
   setPassword,
+  requirePasswordForRegistration = false,
+  setRequirePasswordForRegistration,
+  requiresFee = true,
+  setRequiresFee,
   hasGroupReferees = true,
   setHasGroupReferees,
   registrationFields,
@@ -828,6 +837,105 @@ export function TournamentConfigurationFields({
             </div>
             <span className="text-xs leading-relaxed text-muted-foreground">{t('passwordHelp')}</span>
           </div>
+
+          {/* Require Password for Registration Segmented Switch */}
+          {setRequirePasswordForRegistration && (
+            <div className="flex flex-col gap-2">
+              <input
+                type="hidden"
+                name="require_password_for_registration"
+                value={requirePasswordForRegistration ? 'true' : 'false'}
+              />
+              <Label className={labelClassName}>
+                <KeyRound className="size-3.5 text-muted-foreground" />
+                <span>{t('requirePasswordForRegistrationLabel')}</span>
+              </Label>
+
+              <div className="grid grid-cols-2 gap-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => setRequirePasswordForRegistration(false)}
+                  className={cn(
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
+                    !requirePasswordForRegistration
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                  )}
+                >
+                  <span className="line-clamp-2">{t('requirePasswordForRegistrationOff')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequirePasswordForRegistration(true)}
+                  className={cn(
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
+                    requirePasswordForRegistration
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                  )}
+                >
+                  <Lock className="size-3.5 shrink-0" />
+                  <span className="line-clamp-2">{t('requirePasswordForRegistrationOn')}</span>
+                </button>
+              </div>
+
+              <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                {requirePasswordForRegistration
+                  ? t('requirePasswordForRegistrationOnDesc')
+                  : t('requirePasswordForRegistrationOffDesc')}
+              </span>
+            </div>
+          )}
+
+          {/* Entry Fee Requirement Segmented Switch */}
+          {setRequiresFee && (
+            <div className="flex flex-col gap-2">
+              <input
+                type="hidden"
+                name="requires_fee"
+                value={requiresFee ? 'true' : 'false'}
+              />
+              <Label className={labelClassName}>
+                <Banknote className="size-3.5 text-muted-foreground" />
+                <span>{t('requiresFeeLabel')}</span>
+              </Label>
+
+              <div className="grid grid-cols-2 gap-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => setRequiresFee(true)}
+                  className={cn(
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
+                    requiresFee
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                  )}
+                >
+                  <Banknote className="size-3.5 shrink-0" />
+                  <span className="line-clamp-2">{t('requiresFeeOn')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequiresFee(false)}
+                  className={cn(
+                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
+                    !requiresFee
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                  )}
+                >
+                  <Ban className="size-3.5 shrink-0" />
+                  <span className="line-clamp-2">{t('requiresFeeOff')}</span>
+                </button>
+              </div>
+
+              <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                {requiresFee
+                  ? t('requiresFeeOnDesc')
+                  : t('requiresFeeOffDesc')}
+              </span>
+            </div>
+          )}
 
           {/* Group Referees Segmented Switch */}
           {setHasGroupReferees && (

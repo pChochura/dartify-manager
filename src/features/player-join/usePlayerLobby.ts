@@ -148,7 +148,8 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     if (trimmed.length < 2) return setJoinError(translateError('tooShort'));
     if (trimmed.length > 30) return setJoinError(translateError('tooLong'));
     if (isCapacityFull) return setJoinError(translateError('full'));
-    if (tournament.password && !password.trim()) {
+    const requiresPassword = Boolean(tournament.password && tournament.require_password_for_registration);
+    if (requiresPassword && !password.trim()) {
       return setJoinError(translateError('passwordRequired'));
     }
 
@@ -256,7 +257,7 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     changePassword,
     registrationData,
     changeRegistrationField,
-    requiresPassword: !!tournament.password,
+    requiresPassword: Boolean(tournament.password && tournament.require_password_for_registration),
     isJoining,
     joinError,
     storedPlayer,

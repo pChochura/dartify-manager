@@ -38,6 +38,7 @@ interface Props {
   t: Translator;
   player: RosterPlayer | null;
   registrationFields: RegistrationFieldDefinition[];
+  requiresFee?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isSaving: boolean;
@@ -66,6 +67,7 @@ export function PlayerDetailsDialog({
   t,
   player,
   registrationFields,
+  requiresFee = true,
   open,
   onOpenChange,
   isSaving,
@@ -274,41 +276,43 @@ export function PlayerDetailsDialog({
             </div>
 
             {/* Fee Paid Toggle */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!isArchived) setFeePaid(!feePaid);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === ' ' || e.key === 'Enter') {
-                  e.preventDefault();
+            {requiresFee && (
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={(e) => {
                   e.stopPropagation();
                   if (!isArchived) setFeePaid(!feePaid);
-                }
-              }}
-              className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
-            >
-              <div className="flex items-center gap-2.5 select-none">
-                <Banknote className="size-3.5 text-muted-foreground shrink-0" />
-                <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
-                  <span className="text-[11px] text-muted-foreground">
-                    {feePaid
-                      ? t('feeStatusPaid') || 'Opłacone'
-                      : t('feeStatusUnpaid') || 'Brak wpłaty'}
-                  </span>
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!isArchived) setFeePaid(!feePaid);
+                  }
+                }}
+                className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-muted/10 hover:bg-muted/20 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+              >
+                <div className="flex items-center gap-2.5 select-none">
+                  <Banknote className="size-3.5 text-muted-foreground shrink-0" />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {feePaid
+                        ? t('feeStatusPaid') || 'Opłacone'
+                        : t('feeStatusUnpaid') || 'Brak wpłaty'}
+                    </span>
+                  </div>
                 </div>
+                <Checkbox
+                  checked={feePaid}
+                  onCheckedChange={(checked) => setFeePaid(Boolean(checked))}
+                  onClick={(e) => e.stopPropagation()}
+                  className="rounded-full size-5"
+                  tabIndex={-1}
+                />
               </div>
-              <Checkbox
-                checked={feePaid}
-                onCheckedChange={(checked) => setFeePaid(Boolean(checked))}
-                onClick={(e) => e.stopPropagation()}
-                className="rounded-full size-5"
-                tabIndex={-1}
-              />
-            </div>
+            )}
 
             {/* Dynamic Registration Fields */}
             {registrationFields.length > 0 && (

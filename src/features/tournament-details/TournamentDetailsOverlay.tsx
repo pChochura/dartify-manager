@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   Trophy,
   Calendar,
+  Banknote,
   QrCode,
   ExternalLink,
   Lock,
@@ -205,6 +206,31 @@ export function TournamentDetailsOverlay({
                 </div>
                 <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.has_group_referees ? tTourn('groupRefereesEnabled') : tTourn('groupRefereesDisabled')}
+                </span>
+              </div>
+
+              {/* Registration Password Gate */}
+              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                  <span className="font-medium text-foreground truncate">{tTourn('requirePasswordForRegistrationLabel')}</span>
+                </div>
+                <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
+                  {tournament.require_password_for_registration
+                    ? tTourn('requirePasswordForRegistrationOn')
+                    : tTourn('requirePasswordForRegistrationOff')}
+                </span>
+              </div>
+
+              {/* Entry Fee Requirement */}
+              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                  <Banknote className="size-4 shrink-0 text-muted-foreground/70" />
+                  <span className="font-medium text-foreground truncate">{tTourn('requiresFeeLabel')}</span>
+                </div>
+                <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
+                  {(tournament.requires_fee ?? true)
+                    ? tTourn('requiresFeeOn')
+                    : tTourn('requiresFeeOff')}
                 </span>
               </div>
 

@@ -529,6 +529,8 @@ export type Database = {
           starts_at: string | null
           check_in_deadline: string | null
           allow_late_registration: boolean
+          require_password_for_registration: boolean
+          requires_fee: boolean
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -559,6 +561,8 @@ export type Database = {
           starts_at?: string | null
           check_in_deadline?: string | null
           allow_late_registration?: boolean
+          require_password_for_registration?: boolean
+          requires_fee?: boolean
         }
         Update: {
           auto_assign_boards?: boolean
@@ -589,6 +593,8 @@ export type Database = {
           starts_at?: string | null
           check_in_deadline?: string | null
           allow_late_registration?: boolean
+          require_password_for_registration?: boolean
+          requires_fee?: boolean
         }
         Relationships: [
           {

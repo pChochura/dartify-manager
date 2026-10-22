@@ -17,8 +17,10 @@ export async function joinTournament(
   const tournament = await repo.findBySlug(slug);
   if (!tournament) return err('not_found', 'Tournament not found.');
 
-  const passCheck = verifyTournamentPassword(tournament.password, password);
-  if (!passCheck.ok) return passCheck;
+  if (tournament.requirePasswordForRegistration) {
+    const passCheck = verifyTournamentPassword(tournament.password, password);
+    if (!passCheck.ok) return passCheck;
+  }
 
   const plan = planJoin(tournament, await repo.countPlayers(tournament.id));
   if (!plan.ok) return plan;

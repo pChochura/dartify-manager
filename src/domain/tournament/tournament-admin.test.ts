@@ -24,6 +24,28 @@ describe('validateTournamentSettings', () => {
     });
   });
 
+  it('handles requirePasswordForRegistration setting', () => {
+    const defaultRes = validateTournamentSettings({ ...valid });
+    expect(defaultRes.ok && defaultRes.value.requirePasswordForRegistration).toBe(false);
+
+    const onRes = validateTournamentSettings({ ...valid, requirePasswordForRegistration: true });
+    expect(onRes.ok && onRes.value.requirePasswordForRegistration).toBe(true);
+
+    const stringOnRes = validateTournamentSettings({ ...valid, requirePasswordForRegistration: 'true' });
+    expect(stringOnRes.ok && stringOnRes.value.requirePasswordForRegistration).toBe(true);
+  });
+
+  it('handles requiresFee setting defaulting to true', () => {
+    const defaultRes = validateTournamentSettings({ ...valid });
+    expect(defaultRes.ok && defaultRes.value.requiresFee).toBe(true);
+
+    const offRes = validateTournamentSettings({ ...valid, requiresFee: false });
+    expect(offRes.ok && offRes.value.requiresFee).toBe(false);
+
+    const stringOffRes = validateTournamentSettings({ ...valid, requiresFee: 'false' });
+    expect(stringOffRes.ok && stringOffRes.value.requiresFee).toBe(false);
+  });
+
   it('accepts custom board numbers and derives boardsCount', () => {
     const result = validateTournamentSettings({ ...valid, boardNumbers: [5, 2, 5, 2] });
     expect(result).toMatchObject({

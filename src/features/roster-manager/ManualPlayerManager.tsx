@@ -38,6 +38,7 @@ interface ManualPlayerManagerProps {
   isOpen: boolean;
   tournamentStatus?: string;
   registrationFields?: RegistrationFieldDefinition[];
+  requiresFee?: boolean;
 }
 
 export function ManualPlayerManager({
@@ -48,6 +49,7 @@ export function ManualPlayerManager({
   isOpen,
   tournamentStatus,
   registrationFields = [],
+  requiresFee = true,
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common');
@@ -57,7 +59,7 @@ export function ManualPlayerManager({
 
   const hasUnconfirmed = roster.rosterStats.registered > 0;
   const unpaidCount = roster.players.filter((p) => !p.fee_paid).length;
-  const hasUnpaid = unpaidCount > 0;
+  const hasUnpaid = requiresFee && unpaidCount > 0;
   const showSearch = roster.players.length > 5 || roster.searchQuery.length > 0;
 
   return (
@@ -219,6 +221,7 @@ export function ManualPlayerManager({
           filteredPlayers={roster.filteredPlayers}
           isOpen={isOpen}
           tournamentStatus={tournamentStatus}
+          requiresFee={requiresFee}
           removingId={roster.removingId}
           updatingCheckInId={roster.updatingCheckInId}
           updatingFeeId={roster.updatingFeeId}
@@ -312,6 +315,7 @@ export function ManualPlayerManager({
         t={t}
         player={roster.editingPlayer}
         registrationFields={registrationFields}
+        requiresFee={requiresFee}
         open={Boolean(roster.editingPlayer)}
         onOpenChange={(open) => !open && roster.setEditingPlayer(null)}
         isSaving={roster.isSavingDetails}

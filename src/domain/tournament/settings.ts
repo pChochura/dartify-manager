@@ -27,6 +27,8 @@ export interface TournamentSettingsInput {
   startsAt?: string | null;
   checkInDeadline?: string | null;
   allowLateRegistration?: boolean | string | null;
+  requirePasswordForRegistration?: boolean | string | null;
+  requiresFee?: boolean | string | null;
 }
 
 export interface TournamentSettings {
@@ -49,6 +51,8 @@ export interface TournamentSettings {
   startsAt: string | null;
   checkInDeadline: string | null;
   allowLateRegistration: boolean;
+  requirePasswordForRegistration: boolean;
+  requiresFee: boolean;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -149,6 +153,18 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     input.allowLateRegistration === 'true' ||
     input.allowLateRegistration === 'on';
 
+  const requirePasswordForRegistration =
+    input.requirePasswordForRegistration === true ||
+    input.requirePasswordForRegistration === 'true' ||
+    input.requirePasswordForRegistration === 'on';
+
+  const requiresFee =
+    input.requiresFee === false ||
+    input.requiresFee === 'false' ||
+    input.requiresFee === 'off'
+      ? false
+      : true;
+
   const phases = parsePhasesJson(input.phasesJson, maxPlayers);
   if (!phases) {
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
@@ -177,6 +193,8 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     startsAt,
     checkInDeadline,
     allowLateRegistration,
+    requirePasswordForRegistration,
+    requiresFee,
   });
 }
 

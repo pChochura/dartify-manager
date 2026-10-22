@@ -31,6 +31,8 @@ const mockTournament: TournamentRow = {
   starts_at: null,
   check_in_deadline: null,
   allow_late_registration: false,
+  require_password_for_registration: false,
+  requires_fee: true,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

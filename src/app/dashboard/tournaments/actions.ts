@@ -89,6 +89,11 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const allowLateRegistrationRaw = formData.get('allow_late_registration');
   const allowLateRegistration =
     allowLateRegistrationRaw === 'true' || allowLateRegistrationRaw === 'on';
+  const requirePasswordForRegistrationRaw = formData.get('require_password_for_registration');
+  const requirePasswordForRegistration =
+    requirePasswordForRegistrationRaw === 'true' || requirePasswordForRegistrationRaw === 'on';
+  const requiresFeeRaw = formData.get('requires_fee');
+  const requiresFee = requiresFeeRaw === null ? true : requiresFeeRaw === 'true' || requiresFeeRaw === 'on';
 
   return {
     name: text('name'),
@@ -107,6 +112,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     startsAt,
     checkInDeadline,
     allowLateRegistration,
+    requirePasswordForRegistration,
+    requiresFee,
   };
 }
 
@@ -208,6 +215,8 @@ export async function addTournamentDivisionAction(
     startsAt: parent.starts_at ?? null,
     checkInDeadline: parent.check_in_deadline ?? null,
     allowLateRegistration: parent.allow_late_registration ?? false,
+    requirePasswordForRegistration: parent.require_password_for_registration ?? false,
+    requiresFee: parent.requires_fee ?? true,
   });
 
   if (!created.ok) return { error: created.error.message };
@@ -1292,6 +1301,8 @@ export async function updateLiveTournamentComprehensiveAction(
     password?: string | null;
     hasGroupReferees: boolean;
     phases: TournamentPhase[];
+    requirePasswordForRegistration?: boolean;
+    requiresFee?: boolean;
     resetActivePhaseMatches?: boolean;
   }
 ) {
@@ -1322,6 +1333,8 @@ export async function updateLiveTournamentComprehensiveAction(
       password: data.isPrivate && data.password?.trim() ? data.password.trim() : null,
       has_group_referees: data.hasGroupReferees,
       phases: serializedPhases,
+      require_password_for_registration: data.requirePasswordForRegistration ?? tournament.require_password_for_registration ?? false,
+      requires_fee: data.requiresFee ?? tournament.requires_fee ?? true,
       updated_at: now,
     })
     .eq('id', tournamentId);

@@ -69,6 +69,8 @@ export function NewTournamentClient({
   const [legsToWin, setLegsToWin] = useState(2);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState(() => generateTournamentPassword());
+  const [requirePasswordForRegistration, setRequirePasswordForRegistration] = useState(false);
+  const [requiresFee, setRequiresFee] = useState(true);
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
   const [isScheduled, setIsScheduled] = useState(false);
@@ -106,6 +108,12 @@ export function NewTournamentClient({
         if (draft.legsToWin) setLegsToWin(draft.legsToWin);
         if (typeof draft.isPrivate === 'boolean') setIsPrivate(draft.isPrivate);
         if (draft.password) setPassword(draft.password);
+        if (typeof draft.requirePasswordForRegistration === 'boolean') {
+          setRequirePasswordForRegistration(draft.requirePasswordForRegistration);
+        }
+        if (typeof draft.requiresFee === 'boolean') {
+          setRequiresFee(draft.requiresFee);
+        }
         if (typeof draft.hasGroupReferees === 'boolean') setHasGroupReferees(draft.hasGroupReferees);
         if (typeof draft.isScheduled === 'boolean') setIsScheduled(draft.isScheduled);
         if (draft.startsAt) setStartsAt(draft.startsAt);
@@ -140,6 +148,8 @@ export function NewTournamentClient({
           legsToWin,
           isPrivate,
           password,
+          requirePasswordForRegistration,
+          requiresFee,
           hasGroupReferees,
           isScheduled,
           startsAt,
@@ -168,6 +178,8 @@ export function NewTournamentClient({
     legsToWin,
     isPrivate,
     password,
+    requirePasswordForRegistration,
+    requiresFee,
     hasGroupReferees,
     isScheduled,
     startsAt,
@@ -316,6 +328,8 @@ export function NewTournamentClient({
     if (password.trim()) {
       formData.append('password', password.trim());
     }
+    formData.append('require_password_for_registration', requirePasswordForRegistration ? 'true' : 'false');
+    formData.append('requires_fee', requiresFee ? 'true' : 'false');
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
@@ -567,6 +581,10 @@ export function NewTournamentClient({
                     setIsPrivate={setIsPrivate}
                     password={password}
                     setPassword={setPassword}
+                    requirePasswordForRegistration={requirePasswordForRegistration}
+                    setRequirePasswordForRegistration={setRequirePasswordForRegistration}
+                    requiresFee={requiresFee}
+                    setRequiresFee={setRequiresFee}
                     hasGroupReferees={hasGroupReferees}
                     setHasGroupReferees={setHasGroupReferees}
                     registrationFields={registrationFields}

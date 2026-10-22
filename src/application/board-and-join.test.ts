@@ -130,9 +130,19 @@ describe('join rules', () => {
     expect((await joinTournament(repo(), 's', 'a')).ok).toBe(false);
   });
 
-  it('enforces tournament password gate', async () => {
+  it('allows joining without password when registration does not require password', async () => {
+    const openWithPasswordRepo = repo({
+      findBySlug: async () => ({ ...open, password: 'darts', requirePasswordForRegistration: false }),
+    });
+
+    const res = await joinTournament(openWithPasswordRepo, 's', 'Ann');
+    expect(res.ok).toBe(true);
+    expect(res).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann' } } });
+  });
+
+  it('enforces tournament password gate when registration requires password', async () => {
     const protectedRepo = repo({
-      findBySlug: async () => ({ ...open, password: 'darts' }),
+      findBySlug: async () => ({ ...open, password: 'darts', requirePasswordForRegistration: true }),
     });
 
     // Fails with no password or wrong password

@@ -383,6 +383,7 @@ export function TournamentPerspectiveView({
                 maxPlayers={tournament.max_players}
                 isOpen={isOpen}
                 tournamentStatus={tournament.status}
+                requiresFee={tournament.requires_fee ?? true}
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
               />
             </section>

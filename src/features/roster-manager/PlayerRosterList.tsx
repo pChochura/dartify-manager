@@ -36,6 +36,7 @@ interface Props {
   filteredPlayers: RosterPlayer[];
   isOpen: boolean;
   tournamentStatus?: string;
+  requiresFee?: boolean;
   removingId: string | null;
   updatingCheckInId?: string | null;
   updatingFeeId?: string | null;
@@ -53,6 +54,7 @@ export function PlayerRosterList({
   filteredPlayers,
   isOpen,
   tournamentStatus,
+  requiresFee = true,
   removingId,
   updatingCheckInId,
   updatingFeeId,
@@ -217,44 +219,46 @@ export function PlayerRosterList({
                 </Badge>
               )}
 
-              {/* Fee Interactive Pill */}
-              {isOpen && onToggleFee ? (
-                <TooltipGuide
-                  content={
-                    hasFeePaid
-                      ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
-                      : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
-                  }
-                >
-                  <button
-                    type="button"
-                    disabled={isUpdatingFee}
-                    onClick={() => onToggleFee(player.id)}
-                    className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+              {/* Fee Interactive Pill / Badge */}
+              {requiresFee && (
+                isOpen && onToggleFee ? (
+                  <TooltipGuide
+                    content={
                       hasFeePaid
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
-                        : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
-                    }`}
+                        ? t('feeStatusPaidToggle') || 'Opłacone (kliknij, aby cofnąć)'
+                        : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
+                    }
                   >
-                    {isUpdatingFee ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
-                    )}
-                    <span className="hidden sm:inline">
-                      {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
-                    </span>
-                  </button>
-                </TooltipGuide>
-              ) : hasFeePaid ? (
-                <Badge
-                  variant="outline"
-                  className="h-6 text-[10px] font-medium px-2 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1"
-                >
-                  <Banknote className="size-3" />
-                  <span className="hidden sm:inline">{t('feeStatusPaid') || 'Opłacone'}</span>
-                </Badge>
-              ) : null}
+                    <button
+                      type="button"
+                      disabled={isUpdatingFee}
+                      onClick={() => onToggleFee(player.id)}
+                      className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                        hasFeePaid
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
+                          : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
+                      }`}
+                    >
+                      {isUpdatingFee ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
+                      )}
+                      <span className="hidden sm:inline">
+                        {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
+                      </span>
+                    </button>
+                  </TooltipGuide>
+                ) : hasFeePaid ? (
+                  <Badge
+                    variant="outline"
+                    className="h-6 text-[10px] font-medium px-2 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1"
+                  >
+                    <Banknote className="size-3" />
+                    <span className="hidden sm:inline">{t('feeStatusPaid') || 'Opłacone'}</span>
+                  </Badge>
+                ) : null
+              )}
 
               {/* Action Dropdown Menu */}
               <DropdownMenu modal={false}>

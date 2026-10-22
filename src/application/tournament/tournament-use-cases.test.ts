@@ -56,6 +56,8 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
         startsAt: null,
         checkInDeadline: null,
         allowLateRegistration: false,
+        requirePasswordForRegistration: false,
+        requiresFee: true,
       }),
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
       updateLiveSettings: async (_t, _o, data) => (log(`updateLiveSettings:${data.name || ''}:${data.legsToWin || ''}`), ok(true as const)),
@@ -297,6 +299,8 @@ describe('tournament use-cases', () => {
       startsAt: null,
       checkInDeadline: null,
       allowLateRegistration: false,
+      requirePasswordForRegistration: false,
+      requiresFee: true,
     });
 
     const result = await cloneTournament(deps, 'u1', 't1', 'Championship Cloned');
@@ -344,6 +348,8 @@ describe('tournament use-cases', () => {
       startsAt: null,
       checkInDeadline: null,
       allowLateRegistration: false,
+      requirePasswordForRegistration: false,
+      requiresFee: true,
     });
 
     const result = await cloneTournament(deps, 'u1', 't1', 'Cloned Legacy');

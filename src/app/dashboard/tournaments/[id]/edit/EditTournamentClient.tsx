@@ -94,6 +94,10 @@ export function EditTournamentClient({
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
   const [isPrivate, setIsPrivate] = useState(tournament.is_private);
   const [password, setPassword] = useState(tournament.password || '');
+  const [requirePasswordForRegistration, setRequirePasswordForRegistration] = useState(
+    tournament.require_password_for_registration ?? false
+  );
+  const [requiresFee, setRequiresFee] = useState(tournament.requires_fee ?? true);
   const [hasGroupReferees, setHasGroupReferees] = useState(tournament.has_group_referees ?? true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>(() =>
     parseRegistrationFieldsJson(tournament.registration_fields)
@@ -247,6 +251,8 @@ export function EditTournamentClient({
         legsToWin,
         isPrivate,
         password: isPrivate ? (password.trim() || null) : null,
+        requirePasswordForRegistration,
+        requiresFee,
         hasGroupReferees,
         phases,
         resetActivePhaseMatches,
@@ -318,6 +324,8 @@ export function EditTournamentClient({
     if (password.trim()) {
       formData.append('password', password.trim());
     }
+    formData.append('require_password_for_registration', requirePasswordForRegistration ? 'true' : 'false');
+    formData.append('requires_fee', requiresFee ? 'true' : 'false');
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
@@ -567,6 +575,10 @@ export function EditTournamentClient({
                   setIsPrivate={setIsPrivate}
                   password={password}
                   setPassword={setPassword}
+                  requirePasswordForRegistration={requirePasswordForRegistration}
+                  setRequirePasswordForRegistration={setRequirePasswordForRegistration}
+                  requiresFee={requiresFee}
+                  setRequiresFee={setRequiresFee}
                   hasGroupReferees={hasGroupReferees}
                   setHasGroupReferees={setHasGroupReferees}
                   registrationFields={registrationFields}
