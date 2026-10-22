@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Trash2,
   AlertCircle,
-  ArrowLeft,
   UserX,
   Loader2,
 } from '@/components/icons';
@@ -94,18 +93,7 @@ export function ClubManagementClient({
   };
 
   return (
-    <div className="flex flex-col gap-6 max-w-5xl w-full mx-auto">
-      {/* Back button */}
-      <div>
-        <Link
-          href="/dashboard/clubs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-          <span>{t('backToClubs')}</span>
-        </Link>
-      </div>
-
+    <div className="flex flex-col gap-6 w-full">
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 rounded-3xl bg-card border border-border/40 shadow-xs gap-4">
         <div className="flex items-center gap-4 min-w-0">

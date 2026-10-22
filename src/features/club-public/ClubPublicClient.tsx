@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   LogOut,
   Settings,
-  ArrowLeft,
   AlertCircle,
   Loader2,
   X,
@@ -96,18 +95,7 @@ export function ClubPublicClient({
   };
 
   return (
-    <div className="flex flex-col gap-8 w-full max-w-5xl mx-auto">
-      {/* Back button */}
-      <div>
-        <Link
-          href="/clubs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-          <span>{t('backToClubs')}</span>
-        </Link>
-      </div>
-
+    <div className="flex flex-col gap-8 w-full">
       {/* Hero Header Card */}
       <div className="p-6 sm:p-8 rounded-3xl bg-card border border-border/40 shadow-xs flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
