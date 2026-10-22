@@ -32,13 +32,17 @@ export function StatusBadge({
     <Badge
       variant="outline"
       className={cn(
-        "gap-1.5 whitespace-normal justify-center text-center leading-tight line-clamp-2 px-2.5 py-1 font-medium",
+        "inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-semibold leading-tight text-center max-w-full shrink-0 select-none",
         tones[tone],
         className
       )}
     >
       {live ? <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" /> : null}
-      {children}
+      {typeof children === "string" || typeof children === "number" ? (
+        <span className="line-clamp-2 leading-tight">{children}</span>
+      ) : (
+        children
+      )}
     </Badge>
   );
 }

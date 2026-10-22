@@ -122,9 +122,9 @@ export function TournamentBracket({
         </div>
 
         {champion && (
-          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 gap-1.5 text-xs">
-            <Crown className="w-3.5 h-3.5" />
-            <span>
+          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 gap-1.5 text-xs inline-flex items-center shrink-0">
+            <Crown className="size-3.5 shrink-0" />
+            <span className="line-clamp-2">
               {tBracket('champion')}:{' '}
               <Link
                 href={`/player/${champion.user_id || champion.id}`}

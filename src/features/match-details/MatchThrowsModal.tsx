@@ -350,15 +350,15 @@ export function MatchThrowsModal({
                 {board && (
                   <Badge
                     variant="outline"
-                    className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0"
+                    className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0 inline-flex items-center whitespace-nowrap"
                   >
-                    <Target className="size-3 text-muted-foreground" />
+                    <Target className="size-3 text-muted-foreground shrink-0" />
                     <span>T{board.board_number}</span>
                   </Badge>
                 )}
                 {isInProgress ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0">
-                    <Radio className="size-2.5" />
+                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0 inline-flex items-center whitespace-nowrap">
+                    <Radio className="size-2.5 shrink-0" />
                     <span>{t('liveMatchBadge')}</span>
                   </Badge>
                 ) : isCalling ? (

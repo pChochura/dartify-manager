@@ -88,9 +88,9 @@ export function PlayerInPlayView({
             </div>
 
             {activeMatch.boardNumber ? (
-              <Badge className="bg-primary text-primary-foreground font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shadow-sm shrink-0">
-                <Tv className="size-3.5" />
-                <span>{tPlay('boardBadge', { number: activeMatch.boardNumber })}</span>
+              <Badge className="bg-primary text-primary-foreground font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shadow-sm shrink-0 inline-flex items-center whitespace-nowrap">
+                <Tv className="size-3.5 shrink-0" />
+                <span className="whitespace-nowrap">{tPlay('boardBadge', { number: activeMatch.boardNumber })}</span>
               </Badge>
             ) : (
               <Badge variant="outline" className="border-border/60 text-muted-foreground font-mono text-xs shrink-0">
@@ -190,9 +190,9 @@ export function PlayerInPlayView({
             </div>
 
             {activeRefereeDuty.boardNumber && (
-              <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shrink-0">
-                <Tv className="size-3.5" />
-                <span>{tPlay('boardBadge', { number: activeRefereeDuty.boardNumber })}</span>
+              <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shrink-0 inline-flex items-center whitespace-nowrap">
+                <Tv className="size-3.5 shrink-0" />
+                <span className="whitespace-nowrap">{tPlay('boardBadge', { number: activeRefereeDuty.boardNumber })}</span>
               </Badge>
             )}
           </div>

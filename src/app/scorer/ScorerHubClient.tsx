@@ -237,9 +237,9 @@ export function ScorerHubClient({
             <div className="flex items-center gap-2 shrink-0">
               <Badge
                 variant="outline"
-                className="text-[11px] font-semibold bg-primary/10 border-primary/30 text-primary gap-1.5 py-1 px-2.5"
+                className="text-[11px] font-semibold bg-primary/10 border-primary/30 text-primary gap-1.5 py-1 px-2.5 inline-flex items-center shrink-0"
               >
-                <Building2 className="size-3" />
+                <Building2 className="size-3 shrink-0" />
                 <span className="truncate max-w-[160px]">{currentVenue.name}</span>
               </Badge>
 

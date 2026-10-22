@@ -224,10 +224,10 @@ export function PublicMatchView({
             {board && (
               <Badge
                 variant="outline"
-                className="font-mono text-xs font-semibold px-2.5 py-1 rounded-xl border-border/50 bg-muted/20 gap-1.5 text-muted-foreground"
+                className="font-mono text-xs font-semibold px-2.5 py-1 rounded-xl border-border/50 bg-muted/20 gap-1.5 text-muted-foreground inline-flex items-center shrink-0 whitespace-nowrap"
               >
-                <Target className="size-3.5 text-muted-foreground" />
-                <span>{t('board', { number: board.board_number })}</span>
+                <Target className="size-3.5 text-muted-foreground shrink-0" />
+                <span className="whitespace-nowrap">{t('board', { number: board.board_number })}</span>
               </Badge>
             )}
             <Badge

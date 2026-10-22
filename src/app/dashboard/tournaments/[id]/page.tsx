@@ -171,9 +171,9 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                   </Badge>
                 )}
                 {tournament.is_private && (
-                  <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 rounded-lg font-mono">
-                    <Lock className="size-3" />
-                    <span>{t('visibilityPrivate')}</span>
+                  <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1.5 px-2.5 py-0.5 rounded-lg font-mono inline-flex items-center shrink-0">
+                    <Lock className="size-3 shrink-0" />
+                    <span className="whitespace-nowrap">{t('visibilityPrivate')}</span>
                   </Badge>
                 )}
               </div>

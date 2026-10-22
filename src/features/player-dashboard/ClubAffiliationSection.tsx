@@ -54,14 +54,14 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
           {t('settings.clubAffiliationLabel')}
         </Label>
         {affiliation && affiliation.status === 'approved' && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
-            <CheckCircle2 className="size-3" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0 whitespace-nowrap">
+            <CheckCircle2 className="size-3 shrink-0" />
             <span>{tClubs('status.approved')}</span>
           </span>
         )}
         {affiliation && affiliation.status === 'pending' && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0">
-            <Clock className="size-3" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 whitespace-nowrap">
+            <Clock className="size-3 shrink-0" />
             <span>{tClubs('status.pendingBadge')}</span>
           </span>
         )}

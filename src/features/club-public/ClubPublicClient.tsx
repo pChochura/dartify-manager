@@ -161,9 +161,9 @@ export function ClubPublicClient({
             ) : isCurrentClubActive ? (
               userActiveMembership?.status === 'approved' ? (
                 <div className="flex items-center gap-2">
-                  <StatusBadge tone="positive" className="h-9 px-3 gap-1.5">
-                    <CheckCircle2 className="size-3.5" />
-                    <span>{t('status.approved')}</span>
+                  <StatusBadge tone="positive" className="h-9 px-3.5 gap-1.5">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    <span className="whitespace-nowrap">{t('status.approved')}</span>
                   </StatusBadge>
                   <Button
                     variant="outline"
@@ -172,15 +172,15 @@ export function ClubPublicClient({
                     disabled={loading}
                     className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 gap-1.5"
                   >
-                    <LogOut className="size-3.5" />
+                    <LogOut className="size-3.5 shrink-0" />
                     <span>{t('membership.leaveClub')}</span>
                   </Button>
                 </div>
               ) : userActiveMembership?.status === 'pending' ? (
                 <div className="flex items-center gap-2">
-                  <StatusBadge tone="attention" className="h-9 px-3 gap-1.5">
-                    <Clock className="size-3.5" />
-                    <span>{t('status.pendingBadge')}</span>
+                  <StatusBadge tone="attention" className="h-9 px-3.5 gap-1.5">
+                    <Clock className="size-4 shrink-0" />
+                    <span className="whitespace-nowrap">{t('status.pendingBadge')}</span>
                   </StatusBadge>
                   <Button
                     variant="outline"
@@ -189,7 +189,7 @@ export function ClubPublicClient({
                     disabled={loading}
                     className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-destructive hover:border-destructive/40 hover:bg-destructive/10 gap-1.5"
                   >
-                    <X className="size-3.5" />
+                    <X className="size-3.5 shrink-0" />
                     <span>{t('membership.cancelRequest')}</span>
                   </Button>
                 </div>

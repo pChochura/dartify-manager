@@ -56,7 +56,7 @@ export function OrganizerClubCard({
         Number(pendingCount) > 0 ? (
           <StatusBadge tone="attention">
             <Clock className="size-3 shrink-0" />
-            <span>{t('pendingCount', { count: pendingCount })}</span>
+            <span className="whitespace-nowrap">{t('pendingCount', { count: pendingCount })}</span>
           </StatusBadge>
         ) : undefined
       }

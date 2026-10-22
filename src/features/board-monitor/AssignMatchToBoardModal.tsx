@@ -132,20 +132,20 @@ export function AssignMatchToBoardModal({
                     {isReady && (
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1 px-2 py-0.5"
+                        className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1 px-2 py-0.5 inline-flex items-center shrink-0 whitespace-nowrap"
                       >
-                        <span className="size-1.5 rounded-full bg-emerald-400" />
-                        <span>{t('statusReady')}</span>
+                        <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                        <span className="whitespace-nowrap">{t('statusReady')}</span>
                       </Badge>
                     )}
 
                     {isResting && (
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-semibold border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 px-2 py-0.5"
+                        className="text-[10px] font-semibold border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1 px-2 py-0.5 inline-flex items-center shrink-0 whitespace-nowrap"
                       >
-                        <Clock className="size-3" />
-                        <span>{t('statusResting', { time: restTimeFormatted })}</span>
+                        <Clock className="size-3 shrink-0" />
+                        <span className="whitespace-nowrap">{t('statusResting', { time: restTimeFormatted })}</span>
                       </Badge>
                     )}
 
