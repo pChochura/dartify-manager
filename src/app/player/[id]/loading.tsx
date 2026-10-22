@@ -12,7 +12,7 @@ export default function PlayerProfileLoading() {
         </div>
       </div>
 
-      <div className="w-full max-w-5xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+      <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
         {/* Player Hero Card Skeleton */}
         <div className="flex flex-col gap-6 animate-pulse">
           <div className="flex items-center gap-4">

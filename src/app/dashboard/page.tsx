@@ -257,32 +257,32 @@ export default async function DashboardPage() {
         {/* Top-Level Organizer Dashboard Tabs */}
         <Tabs defaultValue="tournaments" className="w-full flex flex-col gap-6">
           <div className="flex items-center justify-between border-b border-border/40 pb-4 min-w-0">
-            <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar justify-start">
+            <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 max-w-full overflow-x-auto no-scrollbar justify-start">
               <TabsTrigger
                 value="tournaments"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
               >
                 <Trophy className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                 <span>{t('tabs.tournaments')}</span>
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
-                  {allTournaments.length}
+                <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
+                  ({allTournaments.length})
                 </span>
               </TabsTrigger>
               <TabsTrigger
                 value="clubs"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
               >
                 <Shield className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                 <span>{t('tabs.clubs')}</span>
                 {myClubs.length > 0 && (
-                  <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
-                    {myClubs.length}
+                  <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
+                    ({myClubs.length})
                   </span>
                 )}
               </TabsTrigger>
               <TabsTrigger
                 value="venue"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
               >
                 <Building2 className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                 <span>{t('tabs.venueAndBoards')}</span>
@@ -313,36 +313,36 @@ export default async function DashboardPage() {
                     <Trophy className="size-5 text-muted-foreground" />
                     <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
                   </div>
-                  <TabsList className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end bg-transparent border-0 p-1 -m-1 sm:p-0 sm:m-0 gap-1.5 sm:gap-2">
+                  <TabsList className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end bg-transparent border-0 p-0 gap-1.5">
                     <TabsTrigger
                       value="active"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
                     >
                       <Sparkles className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                       <span>{t('activeAndUpcoming')}</span>
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
-                        {activeTournaments.length}
+                      <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
+                        ({activeTournaments.length})
                       </span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="history"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
                     >
                       <History className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
                       <span>{t('history')}</span>
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
-                        {historicalTournaments.length}
+                      <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
+                        ({historicalTournaments.length})
                       </span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="trash"
-                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+                      className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
                     >
                       <Trash2 className="size-3.5 text-muted-foreground group-data-[state=active]:text-destructive transition-colors shrink-0" />
                       <span>{t('trash.tabTitle') || 'Kosz'}</span>
                       {archivedTournaments.length > 0 && (
-                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-destructive/15 text-destructive font-semibold transition-colors shrink-0">
-                          {archivedTournaments.length}
+                        <span className="font-mono text-[11px] text-destructive/80 group-data-[state=active]:text-destructive group-data-[state=active]:font-bold">
+                          ({archivedTournaments.length})
                         </span>
                       )}
                     </TabsTrigger>

@@ -187,7 +187,7 @@ export function PublicMatchView({
         </Button>
       </AppHeader>
 
-      <PageContainer width="max-w-4xl" className="gap-6 sm:gap-8 py-6 sm:py-8">
+      <PageContainer className="gap-6 sm:gap-8 py-6 sm:py-8">
         {/* Unboxed Editorial Context Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex flex-col gap-1.5 min-w-0">
@@ -518,8 +518,8 @@ export function PublicMatchView({
                       onClick={() => setSelectedLeg(leg)}
                       className={`h-8 px-3 rounded-xl text-xs transition-all font-mono ${
                         isSelected
-                          ? 'bg-card text-foreground font-bold shadow-xs border border-border/50'
-                          : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                          ? 'bg-card text-foreground font-bold shadow-xs border border-border/60'
+                          : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                       }`}
                     >
                       {t('legTab', { number: leg })}

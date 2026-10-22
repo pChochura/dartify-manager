@@ -163,8 +163,8 @@ function RegisterForm() {
           className={cn(
             'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
             role === 'player'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Target className="size-3.5" />
@@ -178,8 +178,8 @@ function RegisterForm() {
           className={cn(
             'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
             role === 'organizer'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-              : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Trophy className="size-3.5" />

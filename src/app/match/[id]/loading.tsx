@@ -12,7 +12,7 @@ export default function MatchLoading() {
         </div>
       </div>
 
-      <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
+      <div className="w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col gap-6">
         {/* Scoreboard Hero Skeleton */}
         <div className="rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-8 grid grid-cols-7 items-center gap-3 animate-pulse">
           <div className="col-span-3 rounded-2xl border border-border/30 bg-card/30 p-4 flex flex-col gap-3">

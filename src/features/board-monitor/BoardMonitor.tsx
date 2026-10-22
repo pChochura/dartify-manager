@@ -380,10 +380,10 @@ export function BoardMonitor({
               onClick={() => handleChangeDispatchMode('dynamic')}
               disabled={isUpdatingSettings}
               className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer',
+                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer',
                 boardDispatchMode === 'dynamic'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                  : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
               )}
             >
               <Zap className="size-3.5 text-amber-500" />
@@ -397,10 +397,10 @@ export function BoardMonitor({
               onClick={() => handleChangeDispatchMode('group_pinned')}
               disabled={isUpdatingSettings}
               className={cn(
-                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-colors duration-150 cursor-pointer',
+                'flex items-center justify-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer',
                 boardDispatchMode === 'group_pinned'
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                  : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
               )}
             >
               <Target className="size-3.5 text-primary" />

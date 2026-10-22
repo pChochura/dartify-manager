@@ -27,15 +27,13 @@ export default async function NewClubPage() {
       <AppHeader context={tNav('organizerConsole')} />
 
       <PageContainer>
-        <div className="max-w-2xl w-full mx-auto flex flex-col gap-8">
-          <PageHeading
-            eyebrow={t('myClubs')}
-            title={t('createClub')}
-            description={t('subtitle')}
-          />
+        <PageHeading
+          eyebrow={t('myClubs')}
+          title={t('createClub')}
+          description={t('subtitle')}
+        />
 
-          <ClubForm />
-        </div>
+        <ClubForm />
       </PageContainer>
     </AppFrame>
   );

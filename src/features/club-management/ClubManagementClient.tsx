@@ -214,34 +214,34 @@ export function ClubManagementClient({
         className="flex flex-col gap-6 w-full"
       >
         <div className="flex items-center justify-between border-b border-border/40 pb-4 min-w-0">
-          <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 sm:gap-2 max-w-full overflow-x-auto no-scrollbar justify-start">
+          <TabsList className="bg-transparent border-0 p-0 h-auto gap-1.5 max-w-full overflow-x-auto no-scrollbar justify-start">
             <TabsTrigger
               value="members"
-              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
             >
               <Users className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
               <span>{t('tabs.members')}</span>
-              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-muted/40 text-muted-foreground group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary font-semibold transition-colors shrink-0">
-                {members.length}
+              <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
+                ({members.length})
               </span>
             </TabsTrigger>
 
             <TabsTrigger
               value="requests"
-              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
             >
               <Clock className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
               <span>{t('tabs.requests')}</span>
               {pendingRequests.length > 0 && (
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold transition-colors shrink-0">
-                  {pendingRequests.length}
+                <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300 font-bold">
+                  ({pendingRequests.length})
                 </span>
               )}
             </TabsTrigger>
 
             <TabsTrigger
               value="settings"
-              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-9 px-3.5 gap-2 text-muted-foreground transition-colors duration-150 border border-transparent hover:text-foreground hover:bg-muted/30 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/50"
+              className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
             >
               <Settings className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
               <span>{t('tabs.settings')}</span>

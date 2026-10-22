@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   return (
     <AppFrame>
       <AppHeader isAuthenticated={Boolean(user)} user={user} />
-      <PageContainer width="max-w-4xl" className="py-6 sm:py-10">
+      <PageContainer className="py-6 sm:py-10">
         <SettingsClient />
       </PageContainer>
     </AppFrame>

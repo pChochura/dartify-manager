@@ -77,7 +77,7 @@ export function PlayerJoinClient({
     <AppFrame>
       <AppHeader context={tournament.name} />
 
-      <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-10">
+      <PageContainer className="gap-6 py-6 sm:py-10">
         {divisions && divisions.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-1">
             {divisions.map((div) => {
@@ -103,8 +103,8 @@ export function PlayerJoinClient({
                   className={cn(
                     'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0',
                     isActive
-                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/50'
-                      : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   <span>{displayName}</span>

@@ -676,8 +676,8 @@ export function MatchThrowsModal({
                         onClick={() => setSelectedLeg(leg)}
                         className={`h-8 px-3 rounded-xl text-xs transition-all font-mono ${
                           isSelected
-                            ? 'bg-card text-foreground font-bold shadow-xs border border-border/50'
-                            : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                            ? 'bg-card text-foreground font-bold shadow-xs border border-border/60'
+                            : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                         }`}
                       >
                         {t('legTab', { number: leg })}

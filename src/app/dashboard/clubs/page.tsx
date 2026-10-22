@@ -96,7 +96,7 @@ export default async function DashboardClubsPage() {
                         className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
                         aria-label={t('editClub')}
                       >
-                        <Link href={`/dashboard/clubs/${club.id}/edit`}>
+                        <Link href={`/dashboard/clubs/${club.id}?tab=settings`}>
                           <Edit3 className="size-3.5" />
                         </Link>
                       </Button>

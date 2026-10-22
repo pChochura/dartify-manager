@@ -44,7 +44,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         backLabel={!isOwner ? t('backToMyDashboard') : undefined}
       />
 
-      <PageContainer width="max-w-5xl" className="gap-6 py-6 sm:py-8">
+      <PageContainer className="gap-6 py-6 sm:py-8">
         {/* Guest Claim Banner (only for owner if localStorage has unclaimed entries) */}
         {isOwner && <ClaimGuestBanner existingTournamentSlugs={existingTournamentSlugs} />}
 
