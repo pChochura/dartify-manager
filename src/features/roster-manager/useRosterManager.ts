@@ -120,12 +120,6 @@ export function useRosterManager({
     localPlayersRef.current = localPlayers;
   }, [localPlayers]);
 
-  const refresh = () => startTransition(() => router.refresh());
-  const refreshRef = useRef(refresh);
-  useEffect(() => {
-    refreshRef.current = refresh;
-  });
-
   useEffect(() => {
     return subscribeToPlayers<RosterPlayer>(
       tournamentId,
@@ -158,7 +152,6 @@ export function useRosterManager({
           setLocalPlayers((prev) => prev.filter((p) => p.id !== event.id));
           setArchivedList((prev) => prev.filter((p) => p.id !== event.id));
         }
-        refreshRef.current();
       }
     );
   }, [tournamentId, archivedList]);
@@ -205,7 +198,13 @@ export function useRosterManager({
         setSingleError(result.error);
       } else {
         setSingleNickname('');
-        refresh();
+        if (result.player) {
+          setLocalPlayers((prev) =>
+            [...prev.filter((p) => p.id !== result.player.id), result.player as RosterPlayer].sort(
+              compareRosterPlayers
+            )
+          );
+        }
       }
     } catch {
       setSingleError('Failed to add player. Please try again.');
@@ -231,7 +230,6 @@ export function useRosterManager({
       } else {
         setBulkTextState('');
         setIsBulkOpen(false);
-        refresh();
       }
     } catch {
       setBulkError('Failed to bulk add players. Please try again.');
@@ -271,8 +269,6 @@ export function useRosterManager({
           [...prev, playerToRemove].sort(compareRosterPlayers)
         );
         setArchivedList((prev) => prev.filter((p) => p.id !== playerId));
-      } else {
-        refresh();
       }
     } catch {
       setSingleError('Failed to remove player.');
@@ -310,8 +306,6 @@ export function useRosterManager({
         setSingleError(result.error);
         setLocalPlayers((prev) => prev.filter((p) => p.id !== playerId));
         setArchivedList((prev) => [playerToRestore, ...prev]);
-      } else {
-        refresh();
       }
     } catch {
       setSingleError('Failed to restore player.');
@@ -364,8 +358,6 @@ export function useRosterManager({
         setLocalPlayers((prev) =>
           prev.map((p) => (p.id === playerId ? { ...p, check_in_status: currentStatus } : p))
         );
-      } else {
-        refresh();
       }
     } catch {
       setSingleError('Failed to update check-in status.');
@@ -395,8 +387,6 @@ export function useRosterManager({
         setLocalPlayers((prev) =>
           prev.map((p) => (p.id === playerId ? { ...p, fee_paid: player.fee_paid } : p))
         );
-      } else {
-        refresh();
       }
     } catch {
       setSingleError('Failed to update fee status.');
@@ -424,9 +414,10 @@ export function useRosterManager({
       const result = await updatePlayerCheckInAction(tournamentId, playerId, 'absent');
       if (result.error) {
         setSingleError(result.error);
-        refresh();
-      } else {
-        refresh();
+        // revert
+        setLocalPlayers((prev) =>
+          prev.map((p) => (p.id === playerId ? { ...p, check_in_status: player.check_in_status } : p))
+        );
       }
     } catch {
       setSingleError('Failed to mark player absent.');
@@ -453,7 +444,6 @@ export function useRosterManager({
       if (result.error) {
         setSingleError(result.error);
       }
-      refresh();
     } catch {
       setSingleError('Failed to confirm all players.');
     } finally {
@@ -475,7 +465,6 @@ export function useRosterManager({
       if (result.error) {
         setSingleError(result.error);
       }
-      refresh();
     } catch {
       setSingleError('Failed to mark all players fee paid.');
     } finally {
@@ -518,7 +507,6 @@ export function useRosterManager({
       );
 
       setEditingPlayer(null);
-      refresh();
       return true;
     } catch {
       setDetailsError('Failed to update player details.');

@@ -175,7 +175,6 @@ export function BoardMonitor({
         autoAssignBoards: nextVal,
         boardDispatchMode,
       });
-      router.refresh();
     } finally {
       setIsUpdatingSettings(false);
     }
@@ -201,7 +200,6 @@ export function BoardMonitor({
           }));
         }
       }
-      router.refresh();
     } finally {
       setIsDispatching(false);
     }
@@ -215,7 +213,6 @@ export function BoardMonitor({
       updateBoard(boardId, (b) => ({ ...b, status: 'active' }));
       updateMatch(matchId, (m) => ({ ...m, status: 'in_progress' }));
       await startMatchAction(matchId);
-      router.refresh();
     } catch (err) {
       console.error('Failed to start match:', err);
     } finally {
@@ -231,7 +228,6 @@ export function BoardMonitor({
       await recallCallingMatchAction(tournamentId, matchId, boardId);
       updateBoard(boardId, (b) => ({ ...b, status: 'idle', current_match_id: null }));
       updateMatch(matchId, (m) => ({ ...m, board_id: null, status: 'pending' }));
-      router.refresh();
     } finally {
       setRecallingBoardId(null);
     }
@@ -252,7 +248,6 @@ export function BoardMonitor({
         updateBoard(targetBoard.id, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
         updateMatch(matchId, (m) => ({ ...m, board_id: targetBoard.id, status: 'calling' }));
       }
-      router.refresh();
     } finally {
       setCallingMatchId(null);
     }
@@ -266,7 +261,6 @@ export function BoardMonitor({
         updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
         updateMatch(matchId, (m) => ({ ...m, board_id: boardId, status: 'calling' }));
       }
-      router.refresh();
     } catch (err) {
       console.error('Failed to assign match to board:', err);
     }

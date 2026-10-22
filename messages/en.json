@@ -972,6 +972,10 @@
     },
     "boardPanel": {
       "boardTitle": "Board #{number}",
+      "nextMatch": "Next on this board",
+      "nextOnBoard": "Next on #{number}",
+      "noUpcomingMatches": "No more matches scheduled",
+      "onDeck": "On Deck",
       "pinRequired": "Tournament Access Required",
       "pinSubtitle": "Enter the tournament password to authorize this device for scorekeeping.",
       "pinPrompt": "Tournament Password:",

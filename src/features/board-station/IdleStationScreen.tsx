@@ -9,13 +9,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import type { Translator } from './model';
-import type { BoardRow, MatchRow, TournamentRow } from '@/types/rows';
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { StationNextMatchStrip } from './StationNextMatchStrip';
 
 interface Props {
   t: Translator;
   board: BoardRow;
   tournament: TournamentRow;
   currentMatch: MatchRow | null;
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
   onLock: () => void;
 }
 
@@ -25,6 +29,8 @@ export function IdleStationScreen({
   board,
   tournament,
   currentMatch,
+  tournamentMatches = [],
+  tournamentPlayers = [],
   onLock: handleLockStation,
 }: Props) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -100,6 +106,18 @@ export function IdleStationScreen({
           </Button>
         </div>
       </header>
+
+      {/* Top Persistent Station Next Match Strip */}
+      <div className="w-full max-w-xl mx-auto mt-2">
+        <StationNextMatchStrip
+          board={board}
+          currentMatchId={currentMatch?.id}
+          allMatches={tournamentMatches}
+          tournamentPlayers={tournamentPlayers}
+          dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+          className="rounded-xl border border-border/40 bg-card/30"
+        />
+      </div>
 
       {/* Station Menu Sheet (All screen sizes) */}
       {mobileMenuOpen && (
@@ -203,6 +221,20 @@ export function IdleStationScreen({
           <Clock className="size-3.5 text-muted-foreground" />
           <span>{t('waitingNextMatch')}</span>
         </div>
+
+        {/* Next Match on this Station */}
+        {tournamentMatches.length > 0 && (
+          <div className="w-full">
+            <StationNextMatchStrip
+              board={board}
+              currentMatchId={currentMatch?.id}
+              allMatches={tournamentMatches}
+              tournamentPlayers={tournamentPlayers}
+              dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+              className="rounded-xl border border-border/50 bg-card/40"
+            />
+          </div>
+        )}
 
         {/* Small venue instructions card */}
         <div className="w-full bg-background/30 border border-border/50 rounded-xl p-3.5 flex flex-col gap-1.5 text-left shadow-xs mt-2">

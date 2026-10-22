@@ -972,6 +972,10 @@
     },
     "boardPanel": {
       "boardTitle": "Tarcza #{number}",
+      "nextMatch": "Następny mecz na tej tarczy",
+      "nextOnBoard": "Następny na #{number}",
+      "noUpcomingMatches": "Brak kolejnych zaplanowanych meczów",
+      "onDeck": "W kolejce",
       "pinRequired": "Wymagane hasło turnieju",
       "pinSubtitle": "Wprowadź hasło turnieju, aby autoryzować to urządzenie do wprowadzania wyników.",
       "pinPrompt": "Hasło turnieju:",

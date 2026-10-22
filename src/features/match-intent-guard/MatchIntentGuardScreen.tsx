@@ -9,6 +9,10 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { parseTournamentPhases } from '@/domain/tournament/phases';
+import { PreMatchGroupStandings } from './PreMatchGroupStandings';
+import { StationNextMatchStrip } from '@/features/board-station/StationNextMatchStrip';
 
 interface MatchIntentGuardScreenProps {
   tournament: TournamentRow;
@@ -16,6 +20,9 @@ interface MatchIntentGuardScreenProps {
   player1: PlayerRow | null;
   player2: PlayerRow | null;
   board?: BoardRow | null;
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
   isStarting?: boolean;
   onConfirmAndEnter: () => void;
   onCancel?: () => void;
@@ -28,6 +35,9 @@ export function MatchIntentGuardScreen({
   player1,
   player2,
   board,
+  tournamentMatches,
+  tournamentPlayers,
+  tournamentBoards,
   isStarting = false,
   onConfirmAndEnter,
   onCancel,
@@ -39,6 +49,12 @@ export function MatchIntentGuardScreen({
   const p1Name = player1?.nickname || tBoard('playerFallback1');
   const p2Name = player2?.nickname || tBoard('playerFallback2');
   const isCalling = match.status === 'calling';
+
+  const qualifiersPerGroup = React.useMemo(() => {
+    const phases = parseTournamentPhases(tournament.phases);
+    const currentPhase = phases[match.phase_index ?? 0] || phases[0];
+    return currentPhase?.qualifiersPerGroup ?? 2;
+  }, [tournament.phases, match.phase_index]);
 
   return (
     <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10">
@@ -79,6 +95,21 @@ export function MatchIntentGuardScreen({
           <LanguageSwitcher />
         </div>
       </header>
+
+      {/* Station Upcoming Match Strip */}
+      {tournamentMatches && tournamentMatches.length > 0 && (
+        <div className="w-full max-w-xl mx-auto mt-2 mb-2">
+          <StationNextMatchStrip
+            board={board}
+            currentMatchId={match.id}
+            allMatches={tournamentMatches}
+            tournamentPlayers={tournamentPlayers}
+            dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+            totalBoardsCount={tournamentBoards?.length}
+            className="rounded-xl border border-border/40 bg-card/30"
+          />
+        </div>
+      )}
 
       {/* Center Intent Guard Modal / Card */}
       <div className="w-full max-w-xl mx-auto rounded-2xl sm:rounded-3xl border border-border/60 bg-card/40 backdrop-blur-[4px] p-5 sm:p-8 flex flex-col items-center gap-6 my-auto">
@@ -155,6 +186,18 @@ export function MatchIntentGuardScreen({
             </span>
           </div>
         </div>
+
+        {/* Group Standings Before Match Starts */}
+        {match.group_number != null && tournamentMatches && tournamentPlayers && (
+          <PreMatchGroupStandings
+            groupNumber={match.group_number}
+            matches={tournamentMatches}
+            players={tournamentPlayers}
+            player1Id={match.player1_id}
+            player2Id={match.player2_id}
+            qualifiersPerGroup={qualifiersPerGroup}
+          />
+        )}
 
         {/* Warning Banner with High-Contrast WCAG-Compliant Typography */}
         <div className="w-full p-4 rounded-xl sm:rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">

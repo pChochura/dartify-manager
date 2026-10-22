@@ -79,6 +79,9 @@ export function MatchScorerPageClient({
         player1={player1}
         player2={player2}
         board={board}
+        tournamentMatches={tournamentMatches}
+        tournamentPlayers={tournamentPlayers}
+        tournamentBoards={tournamentBoards}
         isStarting={guard.isStarting}
         onConfirmAndEnter={guard.confirmAndEnter}
         backHref={backHref}

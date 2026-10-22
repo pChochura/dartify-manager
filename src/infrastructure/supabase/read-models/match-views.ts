@@ -64,19 +64,14 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
     board = data ?? null;
   }
 
-  let tournamentMatches: MatchRow[] = [];
-  let tournamentPlayers: PlayerRow[] = [];
-  let tournamentBoards: BoardRow[] = [];
-  if (match.group_number != null) {
-    const [matchesRes, playersRes, boardsRes] = await Promise.all([
-      db.from('matches').select('*').eq('tournament_id', tournament.id).order('round', { ascending: true }).order('match_order', { ascending: true }),
-      db.from('players').select('*').eq('tournament_id', tournament.id),
-      db.from('boards').select('*').eq('tournament_id', tournament.id),
-    ]);
-    tournamentMatches = matchesRes.data ?? [];
-    tournamentPlayers = playersRes.data ?? [];
-    tournamentBoards = boardsRes.data ?? [];
-  }
+  const [matchesRes, playersRes, boardsRes] = await Promise.all([
+    db.from('matches').select('*').eq('tournament_id', tournament.id).order('round', { ascending: true }).order('match_order', { ascending: true }),
+    db.from('players').select('*').eq('tournament_id', tournament.id),
+    db.from('boards').select('*').eq('tournament_id', tournament.id),
+  ]);
+  const tournamentMatches: MatchRow[] = matchesRes.data ?? [];
+  const tournamentPlayers: PlayerRow[] = playersRes.data ?? [];
+  const tournamentBoards: BoardRow[] = boardsRes.data ?? [];
 
   return {
     status: 'ok',
@@ -107,6 +102,9 @@ export type BoardStationViewResult =
       player2: PlayerRow | null;
       referee?: PlayerRow | null;
       throws: ThrowRow[];
+      tournamentMatches?: MatchRow[];
+      tournamentPlayers?: PlayerRow[];
+      tournamentBoards?: BoardRow[];
     };
 
 /** Board, its tournament and the match currently assigned to it (falling back to an active one). */
@@ -116,6 +114,15 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
 
   const { data: tournament } = await db.from('tournaments').select('*').eq('id', board.tournament_id).single();
   if (!tournament) return { status: 'tournament_not_found' };
+
+  const [matchesRes, playersRes, boardsRes] = await Promise.all([
+    db.from('matches').select('*').eq('tournament_id', tournament.id).order('round', { ascending: true }).order('match_order', { ascending: true }),
+    db.from('players').select('*').eq('tournament_id', tournament.id),
+    db.from('boards').select('*').eq('tournament_id', tournament.id),
+  ]);
+  const tournamentMatches: MatchRow[] = matchesRes.data ?? [];
+  const tournamentPlayers: PlayerRow[] = playersRes.data ?? [];
+  const tournamentBoards: BoardRow[] = boardsRes.data ?? [];
 
   let match: MatchRow | null = null;
   if (board.current_match_id) {
@@ -134,8 +141,34 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
     match = data ?? null;
   }
 
-  if (!match) return { status: 'ok', board, tournament, match: null, player1: null, player2: null, referee: null, throws: [] };
+  if (!match) {
+    return {
+      status: 'ok',
+      board,
+      tournament,
+      match: null,
+      player1: null,
+      player2: null,
+      referee: null,
+      throws: [],
+      tournamentMatches,
+      tournamentPlayers,
+      tournamentBoards,
+    };
+  }
 
   const { player1, player2, referee } = await loadPlayersForMatch(db, match);
-  return { status: 'ok', board, tournament, match, player1, player2, referee, throws: await loadThrows(db, match.id) };
+  return {
+    status: 'ok',
+    board,
+    tournament,
+    match,
+    player1,
+    player2,
+    referee,
+    throws: await loadThrows(db, match.id),
+    tournamentMatches,
+    tournamentPlayers,
+    tournamentBoards,
+  };
 }

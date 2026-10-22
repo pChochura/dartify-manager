@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
 import { ActiveMatchScreen } from './ActiveMatchScreen';
@@ -22,6 +23,9 @@ interface BoardPanelClientProps {
   initialPlayer2: PlayerRow | null;
   initialReferee?: PlayerRow | null;
   initialThrows: ThrowRow[];
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
   isInitiallyAuthorized?: boolean;
   isOrganizer?: boolean;
 }
@@ -34,6 +38,9 @@ export function BoardPanelClient({
   initialPlayer2,
   initialReferee,
   initialThrows,
+  tournamentMatches,
+  tournamentPlayers,
+  tournamentBoards,
   isInitiallyAuthorized = false,
   isOrganizer = false,
 }: BoardPanelClientProps) {
@@ -49,6 +56,20 @@ export function BoardPanelClient({
   });
 
   const { currentMatch } = live;
+
+  const [isFinalizedInSession, setIsFinalizedInSession] = useState(false);
+  const lastMatchIdRef = useRef(currentMatch?.id);
+  if (currentMatch?.id !== lastMatchIdRef.current) {
+    lastMatchIdRef.current = currentMatch?.id;
+    if (isFinalizedInSession) {
+      setIsFinalizedInSession(false);
+    }
+  }
+
+  const handleMatchFinalized = useCallback(() => {
+    setIsFinalizedInSession(true);
+    live.finalizeMatch();
+  }, [live]);
 
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
@@ -71,8 +92,14 @@ export function BoardPanelClient({
     );
   }
 
-  if (currentMatch && (currentMatch.status === 'in_progress' || currentMatch.status === 'calling')) {
-    if (!guard.isMatchConfirmed) {
+  const isMatchActiveOrCelebrating =
+    Boolean(currentMatch) &&
+    (currentMatch!.status === 'in_progress' ||
+      currentMatch!.status === 'calling' ||
+      (currentMatch!.status === 'completed' && !isFinalizedInSession));
+
+  if (isMatchActiveOrCelebrating && currentMatch) {
+    if (!guard.isMatchConfirmed && currentMatch.status !== 'completed') {
       return (
         <MatchIntentGuardScreen
           tournament={tournament}
@@ -80,6 +107,9 @@ export function BoardPanelClient({
           player1={live.player1}
           player2={live.player2}
           board={live.board}
+          tournamentMatches={tournamentMatches}
+          tournamentPlayers={tournamentPlayers}
+          tournamentBoards={tournamentBoards}
           isStarting={guard.isStarting}
           onConfirmAndEnter={guard.confirmAndEnter}
         />
@@ -96,9 +126,12 @@ export function BoardPanelClient({
         player2={live.player2}
         referee={live.referee}
         throws={live.throws}
+        tournamentMatches={tournamentMatches}
+        tournamentPlayers={tournamentPlayers}
+        tournamentBoards={tournamentBoards}
         isStartingMatch={live.isStartingMatch}
         onStartMatch={live.startMatch}
-        onMatchFinalized={live.finalizeMatch}
+        onMatchFinalized={handleMatchFinalized}
       />
     );
   }
@@ -109,6 +142,8 @@ export function BoardPanelClient({
       board={live.board}
       tournament={tournament}
       currentMatch={currentMatch}
+      tournamentMatches={tournamentMatches}
+      tournamentPlayers={tournamentPlayers}
       onLock={guard.revokeAuthorization}
     />
   );

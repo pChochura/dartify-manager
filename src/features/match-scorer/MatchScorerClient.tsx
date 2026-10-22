@@ -26,7 +26,10 @@ import {
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
-import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
+import { StationNextMatchStrip } from '@/features/board-station/StationNextMatchStrip';
+import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
+import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import {
@@ -139,6 +142,27 @@ export function MatchScorerClient({
       phases
     );
   }, [player1, tournament, tournamentMatches, tournamentPlayers, tournamentBoards, phases]);
+
+  const allGroupOverviews = React.useMemo<GroupOverview[]>(() => {
+    if (playerInPlayState?.allGroups && playerInPlayState.allGroups.length > 0) {
+      return playerInPlayState.allGroups;
+    }
+    if (!tournamentMatches || tournamentMatches.length === 0) return [];
+    const groupMatches = tournamentMatches.filter((m) => m.group_number != null);
+    if (groupMatches.length === 0) return [];
+
+    const distinctGroups = Array.from(new Set(groupMatches.map((m) => m.group_number!))).sort((a, b) => a - b);
+    const maxGroup = Math.max(...distinctGroups, 1);
+    const standingsByGroup = getGroupStandings(groupMatches, tournamentPlayers || [], maxGroup);
+
+    return distinctGroups.map((gNum) => ({
+      groupNumber: gNum,
+      standings: standingsByGroup[gNum - 1] ?? [],
+      matches: groupMatches.filter((m) => m.group_number === gNum),
+    }));
+  }, [playerInPlayState, tournamentMatches, tournamentPlayers]);
+
+  const hasGroups = allGroupOverviews.length > 0 || initialMatch.group_number != null;
   const {
     match,
     throws,
@@ -288,6 +312,58 @@ export function MatchScorerClient({
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {/* Silent Offline / Background Sync Indicator */}
+          {(isOffline || offlineQueueCount > 0) && (
+            <TooltipGuide
+              content={
+                isSyncingQueue
+                  ? t('syncingThrows', { count: offlineQueueCount })
+                  : isOffline
+                  ? t('offlineBanner')
+                  : t('pendingSyncBanner', { count: offlineQueueCount })
+              }
+            >
+              <div
+                onClick={!isOffline && offlineQueueCount > 0 && !isSyncingQueue ? syncOfflineQueue : undefined}
+                className={`h-9 px-2.5 rounded-xl border flex items-center gap-1.5 text-xs font-semibold shrink-0 cursor-pointer transition-colors ${
+                  isOffline
+                    ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                }`}
+                role="status"
+              >
+                {isSyncingQueue ? (
+                  <Loader2 className="size-3.5 animate-spin text-amber-500" />
+                ) : isOffline ? (
+                  <WifiOff className="size-3.5 text-destructive" />
+                ) : (
+                  <RotateCcw className="size-3.5 text-amber-500" />
+                )}
+                <span className="font-mono text-[11px] font-bold">
+                  {offlineQueueCount > 0 ? offlineQueueCount : ''}
+                </span>
+              </div>
+            </TooltipGuide>
+          )}
+
+          {/* Calling State Start CTA */}
+          {match.status === 'calling' && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleStartMatch}
+              disabled={isStartingMatch}
+              className="h-9 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] transition-all shrink-0 cursor-pointer animate-pulse"
+            >
+              {isStartingMatch ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <Play className="size-3.5 fill-current" />
+              )}
+              <span>{t('startMatch')}</span>
+            </Button>
+          )}
+
           {/* Quick Option 1: Match Stats */}
           <TooltipGuide content={t('matchStats')}>
             <Button
@@ -302,8 +378,8 @@ export function MatchScorerClient({
             </Button>
           </TooltipGuide>
 
-          {/* Quick Option 2: Group Standings (if group match) or Throw History */}
-          {match.group_number != null && playerInPlayState ? (
+          {/* Quick Option 2: Group Standings Overlay Button (Always available if tournament has groups) */}
+          {hasGroups && (
             <TooltipGuide content={tGroup('viewStandingsBtn')}>
               <Button
                 type="button"
@@ -316,20 +392,21 @@ export function MatchScorerClient({
                 <Trophy className="size-4 text-primary" />
               </Button>
             </TooltipGuide>
-          ) : (
-            <TooltipGuide content={t('history')}>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => setShowHistory(true)}
-                aria-label={t('history')}
-                className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
-              >
-                <History className="size-4" />
-              </Button>
-            </TooltipGuide>
           )}
+
+          {/* Quick Option 3: Throw History */}
+          <TooltipGuide content={t('history')}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setShowHistory(true)}
+              aria-label={t('history')}
+              className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+            >
+              <History className="size-4" />
+            </Button>
+          </TooltipGuide>
 
           {/* Menu Button (All Screen Sizes) */}
           <Button
@@ -344,6 +421,20 @@ export function MatchScorerClient({
           </Button>
         </div>
       </header>
+
+      {/* 2. ALWAYS-VISIBLE STATION NEXT MATCH STRIP (RESERVED ZERO-SHIFT SLOT) */}
+      <StationNextMatchStrip
+        board={board}
+        currentMatchId={match.id}
+        allMatches={tournamentMatches}
+        tournamentPlayers={tournamentPlayers}
+        dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+        totalBoardsCount={tournamentBoards?.length}
+        isCalling={match.status === 'calling'}
+        isStartingMatch={isStartingMatch}
+        onStartMatch={handleStartMatch}
+        onOpenGroupStandings={hasGroups ? () => setShowGroupStandings(true) : undefined}
+      />
 
       {/* Scorer Menu Sheet (All Screen Sizes) */}
       {mobileMenuOpen && (
@@ -406,8 +497,8 @@ export function MatchScorerClient({
 
             {/* Match Actions List */}
             <div className="flex flex-col gap-2">
-              {/* Group Standings (if group match) */}
-              {match.group_number != null && playerInPlayState && (
+              {/* Group Standings (if group match or groups exist) */}
+              {hasGroups && (
                 <button
                   type="button"
                   onClick={() => {
@@ -418,7 +509,11 @@ export function MatchScorerClient({
                 >
                   <div className="flex items-center gap-2.5">
                     <Trophy className="size-4 text-primary" />
-                    <span>{tGroup('groupTitle', { letter: formatGroupLetter(match.group_number) })}</span>
+                    <span>
+                      {match.group_number != null
+                        ? tGroup('groupTitle', { letter: formatGroupLetter(match.group_number) })
+                        : tGroup('title')}
+                    </span>
                   </div>
                   <span className="text-[10px] font-mono text-muted-foreground">
                     {tGroup('viewStandingsBtn')}
@@ -526,80 +621,6 @@ export function MatchScorerClient({
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* OFFLINE STATUS NOTIFICATION BANNER */}
-      {(isOffline || offlineQueueCount > 0) && (
-        <div className="bg-amber-500/15 border-b border-amber-500/30 px-3 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs text-amber-300 flex-wrap">
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            {isSyncingQueue ? (
-              <Loader2 className="size-4 shrink-0 text-amber-400 animate-spin" />
-            ) : (
-              <WifiOff className="size-4 shrink-0 text-amber-400" />
-            )}
-            <span>
-              {isSyncingQueue
-                ? t('syncingThrows', { count: offlineQueueCount })
-                : isOffline
-                ? t('offlineBanner')
-                : t('pendingSyncBanner', { count: offlineQueueCount })}
-            </span>
-            {offlineQueueCount > 0 && (
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 font-bold">
-                {t('pendingThrowsCount', { count: offlineQueueCount })}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            {!isOffline && offlineQueueCount > 0 && !isSyncingQueue && (
-              <button
-                type="button"
-                onClick={syncOfflineQueue}
-                className="text-[11px] font-bold text-amber-400 hover:text-amber-200 underline cursor-pointer"
-              >
-                {t('syncNowBtn')}
-              </button>
-            )}
-            <span className="text-[11px] font-mono text-amber-400/80 hidden sm:inline">
-              {t('offlineBannerDesc')}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* CALLING STATUS TOP BANNER */}
-      {match.status === 'calling' && (
-        <div className="bg-amber-500/[0.08] border-b border-amber-500/30 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 backdrop-blur-xs">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="size-2 rounded-full bg-amber-400 shrink-0" />
-            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
-              <span className="font-bold text-xs sm:text-sm text-foreground truncate">
-                {t('callingBanner', {
-                  p1: player1?.nickname || 'Player 1',
-                  p2: player2?.nickname || 'Player 2',
-                })}
-              </span>
-              <span className="text-[11px] text-muted-foreground hidden md:inline">
-                • {t('callingHint')}
-              </span>
-            </div>
-          </div>
-
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleStartMatch}
-            disabled={isStartingMatch}
-            className="h-8 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-xs sm:text-sm gap-1.5 shadow-xs enabled:active:scale-[0.96] transition-all shrink-0 cursor-pointer"
-          >
-            {isStartingMatch ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Play className="size-3.5 fill-current" />
-            )}
-            <span>{t('startMatch')}</span>
-          </Button>
         </div>
       )}
 
@@ -1084,12 +1105,16 @@ export function MatchScorerClient({
       </Dialog>
 
       {/* 10. GROUP STANDINGS DIALOG */}
-      {playerInPlayState && (
+      {hasGroups && (
         <GroupStandingsDialog
           open={showGroupStandings}
           onOpenChange={setShowGroupStandings}
-          groups={playerInPlayState.allGroups}
-          qualifiersPerGroup={playerInPlayState.groupContext?.qualifiersPerGroup ?? 2}
+          groups={allGroupOverviews}
+          qualifiersPerGroup={
+            playerInPlayState?.groupContext?.qualifiersPerGroup ??
+            phases[match.phase_index ?? 0]?.qualifiersPerGroup ??
+            2
+          }
           highlightPlayerId={match.player1_id}
           defaultGroupNumber={match.group_number ?? 1}
           playerMap={new Map((tournamentPlayers || []).map((p) => [p.id, p]))}

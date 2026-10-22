@@ -89,6 +89,9 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
             initialPlayer2={stationResult.boardView.player2}
             initialReferee={stationResult.boardView.referee}
             initialThrows={stationResult.boardView.throws}
+            tournamentMatches={stationResult.boardView.tournamentMatches}
+            tournamentPlayers={stationResult.boardView.tournamentPlayers}
+            tournamentBoards={stationResult.boardView.tournamentBoards}
             isInitiallyAuthorized={isInitiallyAuthorized}
             isOrganizer={isOrganizer}
           />

@@ -61,11 +61,11 @@ export function useStationLiveData({
         setBoard(updated);
         const h = handlersRef.current;
         if (h.onBoardUpdated && h.onBoardUpdated(updated)) return;
-        if (updated.current_match_id !== h.currentMatchId) h.refresh();
+        // Refresh only when a new match is assigned to an idle station
+        if (!h.currentMatchId && updated.current_match_id) h.refresh();
       },
       onMatchUpdate: (updated) => {
         setCurrentMatch(updated);
-        if (updated.status === 'completed') handlersRef.current.refresh();
       },
     });
   }, [boardId, currentMatchId]);

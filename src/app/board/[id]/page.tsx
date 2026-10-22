@@ -77,6 +77,9 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
       initialPlayer2={player2}
       initialReferee={referee}
       initialThrows={initialThrows}
+      tournamentMatches={view.tournamentMatches}
+      tournamentPlayers={view.tournamentPlayers}
+      tournamentBoards={view.tournamentBoards}
       isInitiallyAuthorized={isInitiallyAuthorized}
       isOrganizer={isOrganizer}
     />

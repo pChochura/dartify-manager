@@ -81,7 +81,7 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';
 
-  if (isCompleted && !showScorerExplicitly) {
+  if (isCompleted && !showScorerExplicitly && !isInitiallyAuthorized) {
     return (
       <PublicMatchView
         match={match}
