@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Search, Shield, Globe, X } from '@/components/icons';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger, TabsCount } from '@/components/ui/tabs';
 import { ClubCard } from './ClubCard';
 import type { ClubWithStats } from '@/domain/club/types';
 import { useTranslations } from 'next-intl';
@@ -64,26 +64,16 @@ export function ClubDirectoryClient({
             onValueChange={(v) => setTab(v as 'all' | 'mine')}
             className="w-full sm:w-auto"
           >
-            <TabsList className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end bg-transparent border-0 p-0 gap-1.5">
-              <TabsTrigger
-                value="all"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
-              >
-                <Globe className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
+            <TabsList size="sm" className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end">
+              <TabsTrigger value="all">
+                <Globe className="size-3.5" />
                 <span>{t('allClubs')}</span>
-                <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
-                  ({initialClubs.length})
-                </span>
+                <TabsCount>{initialClubs.length}</TabsCount>
               </TabsTrigger>
-              <TabsTrigger
-                value="mine"
-                className="shrink-0 whitespace-nowrap group rounded-xl text-xs font-semibold h-8 px-3 gap-1.5 border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60 data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60"
-              >
-                <Shield className="size-3.5 text-muted-foreground group-data-[state=active]:text-primary transition-colors shrink-0" />
+              <TabsTrigger value="mine">
+                <Shield className="size-3.5" />
                 <span>{t('myClubs')}</span>
-                <span className="font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]:text-primary group-data-[state=active]:font-bold">
-                  ({userClubs.length})
-                </span>
+                <TabsCount>{userClubs.length}</TabsCount>
               </TabsTrigger>
             </TabsList>
           </Tabs>

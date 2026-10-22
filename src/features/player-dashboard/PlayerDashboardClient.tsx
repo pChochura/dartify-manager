@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Trophy, History, BarChart3, Settings } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
+import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
@@ -55,118 +56,38 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           isOwner={isOwner}
         />
 
-        {/* Standalone Tab Controls */}
-        <nav className="flex items-center gap-1 sm:gap-6 border-b border-border/40 overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleSelectTab('tournaments')}
-            className={cn(
-              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
-              activeTab === 'tournaments'
-                ? "text-foreground font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Trophy
-              className={cn(
-                "size-4 transition-colors",
-                activeTab === 'tournaments' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-              )}
-            />
-            <span>{isOwner ? t('tabs.tournaments') : t('tabs.publicTournaments')}</span>
-            <span
-              className={cn(
-                "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
-                activeTab === 'tournaments'
-                  ? "bg-primary/20 text-primary font-bold"
-                  : "bg-muted/40 text-muted-foreground"
-              )}
-            >
-              {tournaments.length}
-            </span>
-            {activeTab === 'tournaments' && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
-            )}
-          </button>
+        {/* Tier 1 Underline Navigation Tabs */}
+        <Tabs
+          value={activeTab}
+          onValueChange={(val) => handleSelectTab(val as TabKey)}
+          className="w-full"
+        >
+          <TabsList variant="line">
+            <TabsTrigger value="tournaments">
+              <Trophy className="size-4" />
+              <span>{isOwner ? t('tabs.tournaments') : t('tabs.publicTournaments')}</span>
+              <TabsBadge>{tournaments.length}</TabsBadge>
+            </TabsTrigger>
 
-          <button
-            type="button"
-            onClick={() => handleSelectTab('matches')}
-            className={cn(
-              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
-              activeTab === 'matches'
-                ? "text-foreground font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <History
-              className={cn(
-                "size-4 transition-colors",
-                activeTab === 'matches' ? "text-rose-500" : "text-muted-foreground group-hover:text-foreground"
-              )}
-            />
-            <span>{t('tabs.matches')}</span>
-            <span
-              className={cn(
-                "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
-                activeTab === 'matches'
-                  ? "bg-rose-500/20 text-rose-400 font-bold"
-                  : "bg-muted/40 text-muted-foreground"
-              )}
-            >
-              {matches.length}
-            </span>
-            {activeTab === 'matches' && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-rose-500 rounded-full" />
-            )}
-          </button>
+            <TabsTrigger value="matches">
+              <History className="size-4" />
+              <span>{t('tabs.matches')}</span>
+              <TabsBadge>{matches.length}</TabsBadge>
+            </TabsTrigger>
 
-          <button
-            type="button"
-            onClick={() => handleSelectTab('stats')}
-            className={cn(
-              "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
-              activeTab === 'stats'
-                ? "text-foreground font-bold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <BarChart3
-              className={cn(
-                "size-4 transition-colors",
-                activeTab === 'stats' ? "text-emerald-400" : "text-muted-foreground group-hover:text-foreground"
-              )}
-            />
-            <span>{t('tabs.stats')}</span>
-            {activeTab === 'stats' && (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 bg-emerald-500 rounded-full" />
-            )}
-          </button>
+            <TabsTrigger value="stats">
+              <BarChart3 className="size-4" />
+              <span>{t('tabs.stats')}</span>
+            </TabsTrigger>
 
-          {isOwner && (
-            <button
-              type="button"
-              onClick={() => handleSelectTab('settings')}
-              className={cn(
-                "group relative flex items-center gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-semibold transition-colors shrink-0",
-                activeTab === 'settings'
-                  ? "text-foreground font-bold"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Settings
-                className={cn(
-                  "size-4 transition-colors",
-                  activeTab === 'settings' ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                )}
-              />
-              <span>{t('tabs.settings')}</span>
-              {activeTab === 'settings' && (
-                <span className="absolute inset-x-0 -bottom-px h-0.5 bg-primary rounded-full" />
-              )}
-            </button>
-          )}
-        </nav>
+            {isOwner && (
+              <TabsTrigger value="settings">
+                <Settings className="size-4" />
+                <span>{t('tabs.settings')}</span>
+              </TabsTrigger>
+            )}
+          </TabsList>
+        </Tabs>
 
         {/* Tab Content Panes with transition feedback */}
         <div className="relative">

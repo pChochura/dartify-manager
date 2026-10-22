@@ -23,13 +23,21 @@ function Tabs({
   )
 }
 
+const TabsListContext = React.createContext<{
+  variant?: "default" | "line"
+  size?: "sm" | "default" | "md"
+}>({
+  variant: "default",
+  size: "default",
+})
+
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground group-data-[orientation=horizontal]/tabs:h-auto group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
+  "group/tabs-list inline-flex text-muted-foreground group-data-[orientation=horizontal]/tabs:h-auto group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
   {
     variants: {
       variant: {
-        default: "gap-1.5 bg-transparent border-0 p-0",
-        line: "gap-1 bg-transparent border-0 p-0",
+        default: "w-fit items-center justify-start bg-transparent border-0 p-0 gap-1.5",
+        line: "w-full items-center justify-start border-b border-border/40 bg-transparent p-0 gap-2 sm:gap-6 max-w-full overflow-x-auto no-scrollbar",
       },
     },
     defaultVariants: {
@@ -41,35 +49,119 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  size = "default",
+  children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.List> &
-  VariantProps<typeof tabsListVariants>) {
+  VariantProps<typeof tabsListVariants> & {
+    size?: "sm" | "default" | "md"
+  }) {
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
+    <TabsListContext.Provider value={{ variant: variant ?? "default", size }}>
+      <TabsPrimitive.List
+        data-slot="tabs-list"
+        data-variant={variant}
+        className={cn(tabsListVariants({ variant }), className)}
+        {...props}
+      >
+        {children}
+      </TabsPrimitive.List>
+    </TabsListContext.Provider>
+  )
+}
+
+const tabsTriggerVariants = cva(
+  "group/tabs-trigger relative inline-flex items-center justify-center whitespace-nowrap font-semibold transition-all duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
+  {
+    variants: {
+      variant: {
+        default: [
+          "rounded-xl border",
+          "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60",
+          "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60 data-[state=active]:font-semibold",
+          "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:text-muted-foreground group-hover/tabs-trigger:[&_svg]:text-foreground group-data-[state=active]/tabs-trigger:[&_svg]:text-primary [&_svg]:transition-colors",
+        ],
+        line: [
+          "-mb-px border-b-2 border-transparent text-muted-foreground hover:text-foreground",
+          "data-[state=active]:text-foreground data-[state=active]:font-bold",
+          "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary after:rounded-full after:opacity-0 data-[state=active]:after:opacity-100 after:transition-opacity",
+          "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground group-hover/tabs-trigger:[&_svg]:text-foreground group-data-[state=active]/tabs-trigger:[&_svg]:text-primary [&_svg]:transition-colors",
+        ],
+      },
+      size: {
+        sm: "h-8 px-3 text-xs gap-1.5",
+        default: "h-9 px-3.5 text-xs gap-2",
+        md: "h-9 px-3.5 text-xs gap-2",
+      },
+    },
+    compoundVariants: [
+      {
+        variant: "line",
+        className: "h-auto px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm gap-2 shrink-0",
+      },
+    ],
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function TabsTrigger({
+  className,
+  variant: variantProp,
+  size: sizeProp,
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> &
+  VariantProps<typeof tabsTriggerVariants>) {
+  const context = React.useContext(TabsListContext)
+  const variant = variantProp ?? context.variant ?? "default"
+  const size = sizeProp ?? context.size ?? "default"
+
+  return (
+    <TabsPrimitive.Trigger
+      data-slot="tabs-trigger"
       data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
+      className={cn(tabsTriggerVariants({ variant, size }), className)}
       {...props}
     />
   )
 }
 
-function TabsTrigger({
+function TabsBadge({
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: React.ComponentProps<"span">) {
   return (
-    <TabsPrimitive.Trigger
-      data-slot="tabs-trigger"
+    <span
       className={cn(
-        "relative inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-150 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 cursor-pointer select-none",
-        "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60",
-        "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60 data-[state=active]:font-semibold",
-        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
+        "bg-muted/40 text-muted-foreground group-data-[state=active]/tabs-trigger:bg-primary/20 group-data-[state=active]/tabs-trigger:text-primary group-data-[state=active]/tabs-trigger:font-bold",
         className
       )}
       {...props}
-    />
+    >
+      {children}
+    </span>
+  )
+}
+
+function TabsCount({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      className={cn(
+        "font-mono text-[11px] text-muted-foreground/70 group-data-[state=active]/tabs-trigger:text-primary group-data-[state=active]/tabs-trigger:font-bold transition-colors",
+        className
+      )}
+      {...props}
+    >
+      ({children})
+    </span>
   )
 }
 
@@ -89,4 +181,13 @@ function TabsContent({
   )
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }
+export {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsBadge,
+  TabsCount,
+  TabsContent,
+  tabsListVariants,
+  tabsTriggerVariants,
+}
