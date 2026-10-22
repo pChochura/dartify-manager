@@ -50,6 +50,7 @@ export function ManualPlayerManager({
   registrationFields = [],
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
+  const tCommon = useTranslations('Common');
   const roster = useRosterManager({ tournamentId, players, archivedPlayers, maxPlayers, isOpen, t });
   const [showArchived, setShowArchived] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
@@ -189,13 +190,23 @@ export function ManualPlayerManager({
         {/* Live Search - only shown when roster has 6+ players or query active */}
         {showSearch && (
           <div className="relative w-full">
-            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60" />
+            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 pointer-events-none" />
             <Input
               value={roster.searchQuery}
               onChange={(e) => roster.setSearchQuery(e.target.value)}
               placeholder={t('playersManagement.searchPlaceholder')}
-              className="pl-8 text-xs h-8 rounded-xl bg-background/40 border-border/40"
+              className="pl-8 pr-8 text-xs h-8 rounded-xl bg-background/40 border-border/40"
             />
+            {roster.searchQuery ? (
+              <button
+                type="button"
+                onClick={() => roster.setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded-md"
+                aria-label={tCommon('clear')}
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : null}
           </div>
         )}
       </div>

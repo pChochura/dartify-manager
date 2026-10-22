@@ -239,13 +239,13 @@ export function TVConnectClient({
                   value={slugInput}
                   onChange={(e) => setSlugInput(e.target.value)}
                   placeholder={t('connect.slugPlaceholder')}
-                  className="pl-10 h-11 sm:h-12 text-sm sm:text-base font-mono bg-background/50 border-border/60 rounded-xl placeholder:text-muted-foreground focus-visible:border-primary"
+                  className="pl-10 h-11 text-sm font-mono bg-background/50 border-border/60 rounded-xl placeholder:text-muted-foreground focus-visible:border-primary"
                 />
               </div>
               <Button
                 type="submit"
                 disabled={!slugInput.trim()}
-                className="h-11 sm:h-12 px-5 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 gap-1.5 enabled:active:scale-[0.97]"
+                className="h-11 px-5 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 gap-1.5 enabled:active:scale-[0.97]"
               >
                 <span>{t('connect.launchButton')}</span>
                 <ArrowRight className="size-4" />

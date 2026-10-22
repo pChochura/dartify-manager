@@ -16,19 +16,16 @@ import {
   Check,
   Trash,
   Sliders,
-  Calendar,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { EditRegistrationDialog } from './EditRegistrationDialog';
-import { isTournamentScheduled } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
 import type { StoredPlayer } from './usePlayerLobby';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;
-  tTourn: Translator;
   tournament: TournamentRow;
   players: PlayerRow[];
   storedPlayer: StoredPlayer;
@@ -61,9 +58,9 @@ export function JoinedLobbyView({
   const [showEditDialog, setShowEditDialog] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
       {/* Left Column (md:col-span-5): Player Pass, Badges & Tournament Specs */}
-      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-6 sm:p-7 flex flex-col justify-between gap-6">
+      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-5 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-6">
           {/* Header Ticket Section */}
           <div className="flex flex-col items-start gap-3">
@@ -204,21 +201,6 @@ export function JoinedLobbyView({
               </div>
             )}
 
-            {/* Scheduled Start Date & Time (if set) */}
-            {isTournamentScheduled(tournament.starts_at) && (
-              <div className="py-3.5 flex items-center gap-3.5">
-                <Calendar className="size-5 text-muted-foreground shrink-0" />
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t('startsAtLabel')}
-                  </span>
-                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
-                    {new Date(tournament.starts_at!).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
-                  </span>
-                </div>
-              </div>
-            )}
-
             {/* Check-in Deadline (if set) */}
             {tournament.check_in_deadline && (
               <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
@@ -267,7 +249,7 @@ export function JoinedLobbyView({
       </div>
 
       {/* Right Column (md:col-span-7): Status Banner & Live Players Roster */}
-      <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+      <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-5">
           {/* Status Notice Banner */}
           {isInProgress ? (

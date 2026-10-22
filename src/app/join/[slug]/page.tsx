@@ -3,7 +3,11 @@ import {
   findTournamentByPublicSlug,
   findUserProfile,
 } from '@/infrastructure/supabase/read-models/listing-views';
-import { findTournamentDivisions, loadTournamentLiveData } from '@/infrastructure/supabase/read-models/tournament-views';
+import {
+  findTournamentDivisions,
+  loadTournamentLiveData,
+  loadOrganizerVenueProfile,
+} from '@/infrastructure/supabase/read-models/tournament-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { PlayerJoinClient } from '@/features/player-join/PlayerJoinClient';
@@ -69,9 +73,15 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
     );
   }
 
-  const { players, boards, matches } = await loadTournamentLiveData(supabase, tournament);
-
-  const siblingDivisions = await findTournamentDivisions(supabase, tournament);
+  const [
+    { players, boards, matches },
+    siblingDivisions,
+    organizerProfile,
+  ] = await Promise.all([
+    loadTournamentLiveData(supabase, tournament),
+    findTournamentDivisions(supabase, tournament),
+    loadOrganizerVenueProfile(supabase, tournament.organizer_id),
+  ]);
 
   const {
     data: { user },
@@ -94,6 +104,8 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
       matches={matches}
       currentUser={currentUser}
       divisions={siblingDivisions || []}
+      venueName={organizerProfile?.venue_name || organizerProfile?.full_name || null}
+      venueAddress={organizerProfile?.address || null}
     />
   );
 }

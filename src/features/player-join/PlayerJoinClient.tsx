@@ -1,7 +1,18 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import React, { useMemo } from 'react';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
+import { Button } from '@/components/ui/button';
+import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
+import {
+  Building2,
+  Calendar,
+  MapPin,
+  Users,
+  Trophy,
+} from '@/components/icons';
 import { JoinedLobbyView } from './JoinedLobbyView';
 import { PlayerInPlayView } from './PlayerInPlayView';
 import { LobbyDialogs } from './LobbyDialogs';
@@ -10,7 +21,6 @@ import type { Translator } from './model';
 import { usePlayerLobby } from './usePlayerLobby';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { useTournamentNotifications } from '@/hooks/useTournamentNotifications';
-import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -31,6 +41,8 @@ interface PlayerJoinClientProps {
   matches?: MatchRow[];
   currentUser?: { id: string; nickname?: string | null } | null;
   divisions?: SiblingDivisionItem[];
+  venueName?: string | null;
+  venueAddress?: string | null;
 }
 
 const KNOWN_MODES = ['501', '301', '701', 'cricket'];
@@ -42,10 +54,26 @@ export function PlayerJoinClient({
   matches: initialMatches = [],
   currentUser,
   divisions = [],
+  venueName,
+  venueAddress,
 }: PlayerJoinClientProps) {
   const t = useTranslations('PlayerJoin') as unknown as Translator;
   const tTourn = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common') as unknown as Translator;
+  const locale = useLocale();
+
+  const dateFormatter = useMemo(() => {
+    return new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }, [locale]);
+
+  const formattedDate = tournament.starts_at
+    ? dateFormatter.format(new Date(tournament.starts_at))
+    : null;
 
   const { boards, matches } = useLiveBoardsAndMatches(
     tournament.id,
@@ -77,7 +105,7 @@ export function PlayerJoinClient({
     <AppFrame>
       <AppHeader context={tournament.name} />
 
-      <PageContainer className="gap-6 py-6 sm:py-10">
+      <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-6 sm:gap-8">
         {divisions && divisions.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-1">
             {divisions.map((div) => {
@@ -113,6 +141,80 @@ export function PlayerJoinClient({
             })}
           </div>
         )}
+
+        {/* Top Tournament Hero Card */}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+          <div className="flex flex-col gap-2.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <StatusBadge
+                tone={getTournamentStatusTone(tournament.status)}
+                live={lobby.isInProgress}
+              >
+                {lobby.isOpen
+                  ? tTourn('status.open')
+                  : lobby.isInProgress
+                  ? tTourn('status.in_progress')
+                  : tTourn('status.completed')}
+              </StatusBadge>
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
+              {tournament.name}
+            </h1>
+
+            <div className="flex flex-col gap-2 min-w-0">
+              {(venueName || venueAddress) && (
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                  {venueName && (
+                    <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                      <Building2 className="size-3.5 text-primary shrink-0" />
+                      <span className="truncate">{venueName}</span>
+                    </span>
+                  )}
+                  {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
+                  {venueAddress && (
+                    <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                      <MapPin className="size-3 text-muted-foreground shrink-0" />
+                      <span className="truncate">{venueAddress}</span>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {formattedDate ? (
+                <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                  <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                  <span>
+                    {lobby.isOpen
+                      ? tTourn('scheduledShortBadge', { date: formattedDate })
+                      : formattedDate}
+                  </span>
+                </span>
+              ) : null}
+
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                <span>
+                  {t('livePlayersCount', {
+                    count: players.length,
+                    max: tournament.max_players,
+                  })}
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {tournament.public_slug && (
+            <div className="shrink-0 flex items-center w-full sm:w-auto">
+              <Button asChild variant="outline" size="sm" className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 w-full sm:w-auto">
+                <Link href={`/tournaments/${tournament.public_slug}`}>
+                  <Trophy className="size-4 text-primary shrink-0" />
+                  <span>{t('viewLiveTournamentBtn')}</span>
+                </Link>
+              </Button>
+            </div>
+          )}
+        </div>
         {lobby.storedPlayer ? (
           lobby.isInProgress ? (
             <PlayerInPlayView
@@ -126,7 +228,6 @@ export function PlayerJoinClient({
           ) : (
             <JoinedLobbyView
               t={t}
-              tTourn={tTourn}
               tournament={tournament}
               players={players}
               storedPlayer={lobby.storedPlayer}
@@ -141,7 +242,6 @@ export function PlayerJoinClient({
         ) : (
           <RegistrationView
             t={t}
-            tTourn={tTourn}
             tournament={tournament}
             players={players}
             modeLabel={modeLabel}
@@ -153,7 +253,6 @@ export function PlayerJoinClient({
             isOpen={lobby.isOpen}
             isInProgress={lobby.isInProgress}
             isCapacityFull={lobby.isCapacityFull}
-            remainingSlots={lobby.remainingSlots}
             removedNotice={lobby.removedNotice}
             registrationData={lobby.registrationData}
             currentUser={currentUser}

@@ -12,10 +12,8 @@ import {
   Target,
   Flame,
   Tv,
-  Users,
   Trophy,
   Plus,
-  Calendar,
   Clock,
   Ban,
 } from '@/components/icons';
@@ -23,13 +21,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
-import { isTournamentScheduled, getCheckInWindowStatus } from '@/domain/tournament/schedule';
+import { getCheckInWindowStatus } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 interface Props {
   t: Translator;
-  tTourn?: Translator;
   tournament: TournamentRow;
   players: PlayerRow[];
   modeLabel: string;
@@ -42,7 +39,6 @@ interface Props {
   isOpen: boolean;
   isInProgress: boolean;
   isCapacityFull: boolean;
-  remainingSlots: number;
   removedNotice: string | null;
   currentUser?: { id: string; nickname?: string | null } | null;
   onNicknameChange: (value: string) => void;
@@ -67,7 +63,6 @@ export function RegistrationView({
   isOpen,
   isInProgress,
   isCapacityFull,
-  remainingSlots,
   removedNotice,
   currentUser,
   onNicknameChange,
@@ -94,29 +89,16 @@ export function RegistrationView({
   };
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
       {/* Left Column (md:col-span-5): Tournament Info, Specs & Lobby Teaser */}
-      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-6 sm:p-7 flex flex-col justify-between gap-6">
+      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-5 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-6">
           {/* Header */}
-            <div className="flex flex-col gap-2">
-              <span className="text-[11px] uppercase tracking-widest font-bold text-primary">
-                {t('pubTournament')}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
-                {tournament.name}
-              </h1>
-              {tournament.public_slug && (
-                <div className="pt-1">
-                  <Button asChild variant="outline" size="sm" className="h-8 px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5">
-                    <Link href={`/tournaments/${tournament.public_slug}`}>
-                      <Trophy className="size-3.5 text-primary" />
-                      <span>{t('viewLiveTournamentBtn')}</span>
-                    </Link>
-                  </Button>
-                </div>
-              )}
-            </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
+              {t('tournamentInfo')}
+            </h2>
+          </div>
 
           {/* Tournament Specifications (Sections with icons & dividers instead of nested boxes) */}
           <div className="flex flex-col divide-y divide-border/30">
@@ -159,23 +141,6 @@ export function RegistrationView({
               </div>
             </div>
 
-            {/* Capacity / Slots Remaining (Single clear metric, no duplication) */}
-            <div className="py-3.5 flex items-center gap-3.5">
-              <Users className="size-5 text-muted-foreground shrink-0" />
-              <div className="flex flex-col min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t('capacityLabel')}
-                </span>
-                <span className="text-sm sm:text-base font-bold text-foreground truncate font-mono">
-                  {!isOpen
-                    ? t('statusClosed')
-                    : isCapacityFull
-                    ? t('capacityFull', { max: tournament.max_players })
-                    : t('slotsLeft', { count: remainingSlots, max: tournament.max_players })}
-                </span>
-              </div>
-            </div>
-
             {/* Group Refereeing (if enabled) */}
             {tournament.has_group_referees && (
               <div className="py-3.5 flex items-center gap-3.5">
@@ -200,21 +165,6 @@ export function RegistrationView({
                   </span>
                   <span className="text-sm sm:text-base font-bold text-foreground truncate">
                     {t('passwordProtected')}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Scheduled Start Date & Time (if set) */}
-            {isTournamentScheduled(tournament.starts_at) && (
-              <div className="py-3.5 flex items-center gap-3.5">
-                <Calendar className="size-5 text-muted-foreground shrink-0" />
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t('startsAtLabel')}
-                  </span>
-                  <span className="text-sm sm:text-base font-bold text-foreground font-mono truncate">
-                    {new Date(tournament.starts_at!).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
                   </span>
                 </div>
               </div>
@@ -268,7 +218,7 @@ export function RegistrationView({
       </div>
 
       {/* Right Column (md:col-span-7): Check-in Form */}
-      <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+      <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-5">
           {/* Form Header */}
           <div className="flex flex-col gap-1">

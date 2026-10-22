@@ -8,12 +8,11 @@ import {
   Trash2,
   Loader2,
   Users,
-  Target,
-  LayoutGrid,
+  Calendar,
   AlertCircle,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { TournamentCard } from '@/components/TournamentCard';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -32,36 +31,25 @@ import {
 import type { TournamentRow } from '@/types/rows';
 
 interface Props {
-  archivedTournaments: TournamentRow[];
+  archivedTournaments: (TournamentRow & { players?: { count: number }[] })[];
 }
 
 export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations('Dashboard');
-  const tTourn = useTranslations('Tournament');
+  const tJoin = useTranslations('PlayerJoin');
   const tCommon = useTranslations('Common');
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+    dateStyle: 'short',
+    timeStyle: 'short',
   });
 
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [permanentDeleteTarget, setPermanentDeleteTarget] = useState<TournamentRow | null>(null);
   const [isDeletingPermanently, setIsDeletingPermanently] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  const getModeLabel = (mode: string) => {
-    switch (mode) {
-      case '501': return tTourn('modes.501');
-      case '301': return tTourn('modes.301');
-      case '701': return tTourn('modes.701');
-      case 'cricket': return tTourn('modes.cricket');
-      default: return mode;
-    }
-  };
 
   const handleRestore = async (tournamentId: string) => {
     if (restoringId) return;
@@ -130,50 +118,39 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {archivedTournaments.map((tournament) => {
           const daysRemaining = calculateDaysRemaining(tournament.deleted_at);
-          const deletedFormatted = tournament.deleted_at
-            ? dateFormatter.format(new Date(tournament.deleted_at))
+          const startsFormatted = tournament.starts_at
+            ? dateFormatter.format(new Date(tournament.starts_at))
             : null;
+          const playerCount =
+            (tournament.players as unknown as { count: number }[])?.[0]?.count ?? 0;
 
           return (
             <TournamentCard
               key={tournament.id}
-              title={
-                <span className="font-bold text-base tracking-tight text-foreground">
-                  {tournament.name}
-                </span>
-              }
+              title={tournament.name}
               status={
-                <Badge
-                  variant="outline"
-                  className="shrink-0 text-[11px] font-semibold text-destructive/80 bg-destructive/10 border-destructive/30 rounded-md px-2 py-0.5"
-                >
+                <StatusBadge tone="danger">
                   {t('trash.deletedBadge')}
-                </Badge>
-              }
-              identifier={
-                deletedFormatted ? (
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {deletedFormatted}
-                  </span>
-                ) : null
+                </StatusBadge>
               }
               metadata={
-                <>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Target className="size-3.5 text-muted-foreground" />
-                    {getModeLabel(tournament.game_mode)}
+                <div className="flex flex-col gap-2 w-full">
+                  {startsFormatted ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                      <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                      <span>{startsFormatted}</span>
+                    </span>
+                  ) : null}
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                    <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                    <span>
+                      {tJoin('livePlayersCount', {
+                        count: playerCount,
+                        max: tournament.max_players,
+                      })}
+                    </span>
                   </span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <LayoutGrid className="size-3.5 text-muted-foreground" />
-                    {tournament.boards_count} {t('boards')}
-                  </span>
-                  <span>•</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="size-3.5 text-muted-foreground" />
-                    {t('max')} {tournament.max_players}
-                  </span>
-                </>
+                </div>
               }
               actions={
                 <>

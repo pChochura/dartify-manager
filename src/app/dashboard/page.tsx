@@ -27,10 +27,8 @@ import {
   Trash2,
   Calendar,
   Shield,
-  Clock,
-  ExternalLink,
-  Edit3,
 } from '@/components/icons';
+import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
@@ -355,70 +353,11 @@ export default async function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {myClubs.map(({ club, memberCount, pendingCount }) => (
-                  <TournamentCard
+                  <OrganizerClubCard
                     key={club.id}
-                    title={club.name}
-                    href={`/dashboard/clubs/${club.id}`}
-                    image={club.logoUrl}
-                    venueName={club.city || undefined}
-                    venueAddress={club.address || undefined}
-                    status={
-                      Number(pendingCount) > 0 ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-amber-300 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/30">
-                          <Clock className="size-3" />
-                          <span>{tClubs('pendingCount', { count: pendingCount ?? 0 })}</span>
-                        </span>
-                      ) : undefined
-                    }
-                    metadata={
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="size-3.5 text-muted-foreground" />
-                        {tClubs('membersCount', { count: memberCount })}
-                      </span>
-                    }
-                    actions={
-                      <>
-                        <div className="flex items-center gap-1.5">
-                          <TooltipGuide content={tClubs('viewClub')}>
-                            <Button
-                              asChild
-                              size="icon"
-                              variant="outline"
-                              className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                              aria-label={tClubs('viewClub')}
-                            >
-                              <Link href={`/clubs/${club.slug}`} target="_blank">
-                                <ExternalLink className="size-3.5" />
-                              </Link>
-                            </Button>
-                          </TooltipGuide>
-                          <TooltipGuide content={tClubs('editClub')}>
-                            <Button
-                              asChild
-                              size="icon"
-                              variant="outline"
-                              className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                              aria-label={tClubs('editClub')}
-                            >
-                              <Link href={`/dashboard/clubs/${club.id}/edit`}>
-                                <Edit3 className="size-3.5" />
-                              </Link>
-                            </Button>
-                          </TooltipGuide>
-                        </div>
-
-                        <Button
-                          asChild
-                          size="sm"
-                          className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
-                        >
-                          <Link href={`/dashboard/clubs/${club.id}`}>
-                            <span>{tClubs('manageClub')}</span>
-                            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-                          </Link>
-                        </Button>
-                      </>
-                    }
+                    club={club}
+                    memberCount={memberCount}
+                    pendingCount={Number(pendingCount)}
                   />
                 ))}
 
