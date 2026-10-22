@@ -149,6 +149,22 @@ function createInMemoryMembershipRepo(): ClubMembershipRepository {
         },
       };
     },
+    async getMemberForUser(clubId, userId) {
+      const mem = memberships.find(
+        (m) => m.userId === userId && m.clubId === clubId && (m.status === 'pending' || m.status === 'approved')
+      );
+      if (!mem) return null;
+      return {
+        membershipId: mem.id,
+        userId: mem.userId,
+        fullName: 'Test Player',
+        nickname: 'Tester',
+        avatarUrl: null,
+        status: mem.status,
+        requestedAt: mem.requestedAt,
+        decidedAt: mem.decidedAt,
+      };
+    },
   };
 }
 

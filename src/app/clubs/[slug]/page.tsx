@@ -7,6 +7,7 @@ import {
   createSupabaseClubRepository,
   createSupabaseClubMembershipRepository,
 } from '@/infrastructure/supabase/club-repositories';
+import type { ClubMemberView } from '@/domain/club/types';
 import type { Metadata } from 'next';
 
 interface ClubPageProps {
@@ -47,8 +48,12 @@ export default async function ClubPublicPage({ params }: ClubPageProps) {
   ]);
 
   let userActiveMembership = null;
+  let pendingCurrentUserMember: ClubMemberView | null = null;
   if (user) {
     userActiveMembership = await membershipRepo.getActiveMembershipForUser(user.id);
+    if (userActiveMembership?.clubId === club.id && userActiveMembership.status === 'pending') {
+      pendingCurrentUserMember = await membershipRepo.getMemberForUser(club.id, user.id);
+    }
   }
 
   const isOwner = Boolean(user && user.id === club.ownerId);
@@ -63,6 +68,7 @@ export default async function ClubPublicPage({ params }: ClubPageProps) {
           members={members}
           currentUserId={user?.id}
           userActiveMembership={userActiveMembership}
+          pendingCurrentUserMember={pendingCurrentUserMember}
           isOwner={isOwner}
         />
       </PageContainer>

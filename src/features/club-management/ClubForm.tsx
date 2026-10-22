@@ -90,7 +90,7 @@ export function ClubForm({ initialData }: ClubFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-2xl w-full">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6 w-full">
       {error && (
         <div className="flex items-center gap-2 p-3.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-semibold">
           <AlertCircle className="size-4 shrink-0" />

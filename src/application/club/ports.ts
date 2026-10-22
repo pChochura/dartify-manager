@@ -30,4 +30,5 @@ export interface ClubMembershipRepository {
   getMembers(clubId: string, status?: ClubMembershipStatus): Promise<ClubMemberView[]>;
   getMembershipById(membershipId: string): Promise<ClubMembership | null>;
   getActiveMembershipForUser(userId: string): Promise<(ClubMembership & { club: Club }) | null>;
+  getMemberForUser(clubId: string, userId: string): Promise<ClubMemberView | null>;
 }

@@ -7,13 +7,22 @@ import {
   Globe,
   Shield,
   CheckCircle2,
-  Clock,
   LogOut,
   Settings,
   ArrowLeft,
   AlertCircle,
+  Loader2,
+  X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { ClubMembersList } from './ClubMembersList';
 import type { Club, ClubMemberView, ClubMembership } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
@@ -28,6 +37,7 @@ interface ClubPublicClientProps {
   members: ClubMemberView[];
   currentUserId?: string | null;
   userActiveMembership?: (ClubMembership & { club: Club }) | null;
+  pendingCurrentUserMember?: ClubMemberView | null;
   isOwner?: boolean;
 }
 
@@ -36,10 +46,14 @@ export function ClubPublicClient({
   members,
   currentUserId,
   userActiveMembership,
+  pendingCurrentUserMember,
   isOwner = false,
 }: ClubPublicClientProps) {
   const t = useTranslations('Clubs');
+  const tCommon = useTranslations('Common');
   const [loading, setLoading] = useState(false);
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const initial = club.name.charAt(0).toUpperCase();
@@ -63,14 +77,16 @@ export function ClubPublicClient({
     }
   };
 
-  const handleLeave = async () => {
-    if (!confirm(t('membership.leaveClub') + '?')) return;
+  const handleLeaveOrCancel = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await leaveClubAction(club.id, club.slug);
       if (res?.error) {
         setError(res.error);
+      } else {
+        setShowLeaveDialog(false);
+        setShowCancelDialog(false);
       }
     } catch {
       setError('unexpectedError');
@@ -110,25 +126,9 @@ export function ClubPublicClient({
             )}
 
             <div className="flex flex-col gap-1.5 min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
-                  {club.name}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 border ${
-                    club.requiresApproval
-                      ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                      : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                  }`}
-                >
-                  {club.requiresApproval ? (
-                    <Shield className="size-3.5" />
-                  ) : (
-                    <CheckCircle2 className="size-3.5" />
-                  )}
-                  <span>{club.requiresApproval ? t('status.pending') : t('status.approved')}</span>
-                </span>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
+                {club.name}
+              </h1>
 
               <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-muted-foreground">
                 {club.city && (
@@ -180,7 +180,7 @@ export function ClubPublicClient({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={handleLeave}
+                    onClick={() => setShowLeaveDialog(true)}
                     disabled={loading}
                     className="h-8 rounded-xl text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
@@ -188,23 +188,7 @@ export function ClubPublicClient({
                     <span>{t('membership.leaveClub')}</span>
                   </Button>
                 </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold">
-                    <Clock className="size-4" />
-                    <span>{t('membership.requestPending')}</span>
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleLeave}
-                    disabled={loading}
-                    className="h-8 rounded-xl text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <span>{t('membership.cancelRequest')}</span>
-                  </Button>
-                </div>
-              )
+              ) : null
             ) : isMemberOfAnotherClub && userActiveMembership ? (
               <div className="text-right">
                 <span className="text-xs text-muted-foreground block">
@@ -277,8 +261,115 @@ export function ClubPublicClient({
           </div>
         </div>
 
-        <ClubMembersList members={members} />
+        <ClubMembersList
+          members={members}
+          pendingMember={pendingCurrentUserMember}
+          onCancelRequest={() => setShowCancelDialog(true)}
+          isCancelling={loading}
+        />
       </div>
+
+      {/* Leave Club Dialog */}
+      <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowLeaveDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <LogOut className="size-5 text-destructive shrink-0" />
+              <span>{t('membership.leaveClubConfirmTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('membership.leaveClubConfirmDesc', { name: club.name })}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => setShowLeaveDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={loading}
+              onClick={handleLeaveOrCancel}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('membership.leaving')}</span>
+                </>
+              ) : (
+                <>
+                  <LogOut className="size-4" />
+                  <span>{t('membership.leaveClubConfirmAction')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Cancel Request Dialog */}
+      <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowCancelDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <X className="size-5 text-destructive shrink-0" />
+              <span>{t('membership.cancelRequestConfirmTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('membership.cancelRequestConfirmDesc', { name: club.name })}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => setShowCancelDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={loading}
+              onClick={handleLeaveOrCancel}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('membership.leaving')}</span>
+                </>
+              ) : (
+                <>
+                  <X className="size-4" />
+                  <span>{t('membership.cancelRequestConfirmAction')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -298,5 +298,35 @@ export function createSupabaseClubMembershipRepository(db: Db): ClubMembershipRe
         club: mapClubRowToClub(clubRow),
       };
     },
+
+    async getMemberForUser(clubId, userId) {
+      const { data } = await db
+        .from('club_memberships')
+        .select('id, user_id, status, requested_at, decided_at, profiles(id, full_name, nickname, avatar_url)')
+        .eq('club_id', clubId)
+        .eq('user_id', userId)
+        .in('status', ['pending', 'approved'])
+        .maybeSingle();
+
+      if (!data) return null;
+
+      const prof = data.profiles as unknown as {
+        id: string;
+        full_name: string | null;
+        nickname: string | null;
+        avatar_url: string | null;
+      } | null;
+
+      return {
+        membershipId: data.id,
+        userId: data.user_id,
+        fullName: prof?.full_name ?? null,
+        nickname: prof?.nickname ?? null,
+        avatarUrl: prof?.avatar_url ?? null,
+        status: data.status as ClubMembershipStatus,
+        requestedAt: data.requested_at,
+        decidedAt: data.decided_at,
+      };
+    },
   };
 }

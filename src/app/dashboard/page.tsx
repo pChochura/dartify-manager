@@ -31,6 +31,8 @@ import {
   Calendar,
   Shield,
   Clock,
+  ExternalLink,
+  Edit3,
 } from '@/components/icons';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
@@ -394,109 +396,102 @@ export default async function DashboardPage() {
 
           <TabsContent value="clubs" className="mt-0 outline-none">
             <div className="flex flex-col gap-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Shield className="size-5 text-muted-foreground" />
-                  <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
-                </div>
-                <Button asChild className="h-9 rounded-xl font-bold gap-1.5 shadow-xs">
-                  <Link href="/dashboard/clubs/new">
-                    <Plus className="size-4" />
-                    <span>{tClubs('createClub')}</span>
-                  </Link>
-                </Button>
+              <div className="flex items-center gap-2">
+                <Shield className="size-5 text-muted-foreground" />
+                <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
+                <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
+                  {myClubs.length}
+                </span>
               </div>
 
-              {myClubs.length === 0 ? (
-                <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/10 gap-3">
-                  <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center">
-                    <Shield className="size-6 text-muted-foreground" />
-                  </div>
-                  <div className="flex flex-col gap-1 max-w-sm">
-                    <h3 className="font-bold text-base text-foreground">{tClubs('emptySearchTitle')}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{tClubs('emptySearchDesc')}</p>
-                  </div>
-                  <Button asChild className="mt-2 h-9 rounded-xl font-bold gap-1.5">
-                    <Link href="/dashboard/clubs/new">
-                      <Plus className="size-4" />
-                      <span>{tClubs('createClub')}</span>
-                    </Link>
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {myClubs.map(({ club, memberCount, pendingCount }) => {
-                    const initial = club.name.charAt(0).toUpperCase();
-
-                    return (
-                      <div
-                        key={club.id}
-                        className="flex flex-col justify-between p-5 rounded-2xl bg-card border border-border/40 hover:border-border/70 transition-all hover:shadow-xs group"
-                      >
-                        <div className="flex flex-col gap-3.5">
-                          <div className="flex items-start gap-3">
-                            {club.logoUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={club.logoUrl}
-                                alt={club.name}
-                                className="size-12 rounded-xl object-cover bg-muted/20 border border-border/40 shrink-0"
-                              />
-                            ) : (
-                              <div className="size-12 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center font-bold text-lg text-foreground shrink-0 group-hover:border-primary/40 transition-colors">
-                                {initial}
-                              </div>
-                            )}
-
-                            <div className="flex flex-col min-w-0">
-                              <Link
-                                href={`/dashboard/clubs/${club.id}`}
-                                className="font-bold text-base text-foreground group-hover:text-primary transition-colors truncate"
-                              >
-                                {club.name}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {myClubs.map(({ club, memberCount, pendingCount }) => (
+                  <TournamentCard
+                    key={club.id}
+                    title={club.name}
+                    href={`/dashboard/clubs/${club.id}`}
+                    image={club.logoUrl}
+                    venueName={club.city || undefined}
+                    venueAddress={club.address || undefined}
+                    status={
+                      Number(pendingCount) > 0 ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-amber-300 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/30">
+                          <Clock className="size-3" />
+                          <span>{tClubs('pendingCount', { count: pendingCount ?? 0 })}</span>
+                        </span>
+                      ) : undefined
+                    }
+                    slug={`/clubs/${club.slug}`}
+                    metadata={
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users className="size-3.5 text-muted-foreground" />
+                        {tClubs('membersCount', { count: memberCount })}
+                      </span>
+                    }
+                    actions={
+                      <>
+                        <div className="flex items-center gap-1.5">
+                          <TooltipGuide content={tClubs('viewClub')}>
+                            <Button
+                              asChild
+                              size="icon"
+                              variant="outline"
+                              className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                              aria-label={tClubs('viewClub')}
+                            >
+                              <Link href={`/clubs/${club.slug}`} target="_blank">
+                                <ExternalLink className="size-3.5" />
                               </Link>
-                              {club.city && (
-                                <span className="text-xs text-muted-foreground truncate">{club.city}</span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-3 pt-2">
-                            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-                              <Users className="size-3.5 text-muted-foreground" />
-                              <span>{tClubs('membersCount', { count: memberCount })}</span>
-                            </div>
-
-                            {Number(pendingCount) > 0 && (
-                              <div className="flex items-center gap-1.5 text-xs font-mono text-amber-700 dark:text-amber-300 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/30">
-                                <Clock className="size-3" />
-                                <span>{tClubs('pendingCount', { count: pendingCount ?? 0 })}</span>
-                              </div>
-                            )}
-                          </div>
+                            </Button>
+                          </TooltipGuide>
+                          <TooltipGuide content={tClubs('editClub')}>
+                            <Button
+                              asChild
+                              size="icon"
+                              variant="outline"
+                              className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                              aria-label={tClubs('editClub')}
+                            >
+                              <Link href={`/dashboard/clubs/${club.id}/edit`}>
+                                <Edit3 className="size-3.5" />
+                              </Link>
+                            </Button>
+                          </TooltipGuide>
                         </div>
 
-                        <div className="flex items-center justify-between pt-4 mt-4 border-t border-border/40">
-                          <Link
-                            href={`/clubs/${club.slug}`}
-                            target="_blank"
-                            className="text-xs text-muted-foreground hover:text-foreground"
-                          >
-                            {tClubs('viewClub')}
+                        <Button
+                          asChild
+                          size="sm"
+                          className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                        >
+                          <Link href={`/dashboard/clubs/${club.id}`}>
+                            <span>{tClubs('manageClub')}</span>
+                            <ArrowRight className="size-3.5 rtl:-scale-x-100" />
                           </Link>
+                        </Button>
+                      </>
+                    }
+                  />
+                ))}
 
-                          <Button asChild size="sm" variant="ghost" className="h-8 rounded-xl text-xs font-semibold gap-1 text-primary">
-                            <Link href={`/dashboard/clubs/${club.id}`}>
-                              <span>{tClubs('manageClub')}</span>
-                              <ArrowRight className="size-3.5" />
-                            </Link>
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+                {/* Ghost Card to register a new club */}
+                <Link
+                  href="/dashboard/clubs/new"
+                  className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-xl border-2 border-dashed border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/50 transition-all p-6 text-center group cursor-pointer"
+                >
+                  <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 group-hover:border-primary/40 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+                    <Plus className="size-6 text-muted-foreground group-hover:text-primary transition-colors" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+                      {tClubs('createClub')}
+                    </span>
+                    <span className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                      {tClubs('registerClubGhostDesc')}
+                    </span>
+                  </div>
+                </Link>
+              </div>
             </div>
           </TabsContent>
 

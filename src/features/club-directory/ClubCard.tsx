@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Users, MapPin, Shield, CheckCircle2 } from '@/components/icons';
+import { Users, MapPin } from '@/components/icons';
 import type { ClubWithStats } from '@/domain/club/types';
 import { useTranslations } from 'next-intl';
 
@@ -47,21 +47,6 @@ export function ClubCard({ item }: ClubCardProps) {
               )}
             </div>
           </div>
-
-          <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 border ${
-              club.requiresApproval
-                ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-            }`}
-          >
-            {club.requiresApproval ? (
-              <Shield className="size-3" />
-            ) : (
-              <CheckCircle2 className="size-3" />
-            )}
-            <span>{club.requiresApproval ? t('status.pending') : t('status.approved')}</span>
-          </span>
         </div>
 
         {club.description && (

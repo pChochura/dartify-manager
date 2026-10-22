@@ -2,8 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Shield, CheckCircle2, Clock, LogOut, ArrowRight, X } from '@/components/icons';
+import { Shield, CheckCircle2, Clock, LogOut, ArrowRight, X, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import type { PlayerClubAffiliation } from '@/domain/player/stats';
 import { leaveClubAction } from '@/app/clubs/actions';
 import { useTranslations } from 'next-intl';
@@ -15,17 +23,21 @@ interface ClubAffiliationSectionProps {
 export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionProps) {
   const t = useTranslations('PlayerDashboard');
   const tClubs = useTranslations('Clubs');
+  const tCommon = useTranslations('Common');
   const [loading, setLoading] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleLeave = async (clubId: string, clubSlug: string) => {
-    if (!confirm(t('settings.leaveClubBtn') + '?')) return;
+  const handleLeave = async () => {
+    if (!affiliation) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await leaveClubAction(clubId, clubSlug);
+      const res = await leaveClubAction(affiliation.clubId, affiliation.clubSlug);
       if (res?.error) {
         setError(res.error);
+      } else {
+        setShowConfirmDialog(false);
       }
     } catch {
       setError('unexpectedError');
@@ -76,7 +88,7 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
             variant="ghost"
             size="sm"
             disabled={loading}
-            onClick={() => handleLeave(affiliation.clubId, affiliation.clubSlug)}
+            onClick={() => setShowConfirmDialog(true)}
             className="h-8 rounded-xl text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0"
           >
             <LogOut className="size-3.5 mr-1" />
@@ -118,6 +130,77 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
         <span className="text-xs text-destructive font-medium mt-1">
           {error}
         </span>
+      )}
+
+      {/* Confirmation Dialog */}
+      {affiliation && (
+        <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader onClose={() => setShowConfirmDialog(false)}>
+              <DialogTitle className="flex items-center gap-2.5 text-destructive">
+                {affiliation.status === 'pending' ? (
+                  <X className="size-5 text-destructive shrink-0" />
+                ) : (
+                  <LogOut className="size-5 text-destructive shrink-0" />
+                )}
+                <span>
+                  {affiliation.status === 'pending'
+                    ? tClubs('membership.cancelRequestConfirmTitle')
+                    : tClubs('membership.leaveClubConfirmTitle')}
+                </span>
+              </DialogTitle>
+            </DialogHeader>
+
+            <DialogBody className="gap-3">
+              <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+                {affiliation.status === 'pending'
+                  ? tClubs('membership.cancelRequestConfirmDesc', { name: affiliation.clubName })
+                  : tClubs('membership.leaveClubConfirmDesc', { name: affiliation.clubName })}
+              </p>
+            </DialogBody>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={loading}
+                onClick={() => setShowConfirmDialog(false)}
+                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={loading}
+                onClick={handleLeave}
+                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>{tClubs('membership.leaving')}</span>
+                  </>
+                ) : (
+                  <>
+                    {affiliation.status === 'pending' ? (
+                      <X className="size-4" />
+                    ) : (
+                      <LogOut className="size-4" />
+                    )}
+                    <span>
+                      {affiliation.status === 'pending'
+                        ? tClubs('membership.cancelRequestConfirmAction')
+                        : tClubs('membership.leaveClubConfirmAction')}
+                    </span>
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

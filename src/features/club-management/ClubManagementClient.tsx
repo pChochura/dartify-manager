@@ -13,9 +13,18 @@ import {
   AlertCircle,
   ArrowLeft,
   UserX,
+  Loader2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { PendingRequestsTab } from './PendingRequestsTab';
 import type { Club, ClubMemberView } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
@@ -34,11 +43,13 @@ export function ClubManagementClient({
   pendingRequests,
 }: ClubManagementClientProps) {
   const t = useTranslations('Clubs');
+  const tCommon = useTranslations('Common');
   const locale = useLocale();
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState<'members' | 'requests' | 'settings'>('members');
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,14 +76,6 @@ export function ClubManagementClient({
   };
 
   const handleDeleteClub = async () => {
-    if (
-      !confirm(
-        t('deleteClubConfirmDesc', { name: club.name })
-      )
-    ) {
-      return;
-    }
-
     setDeleting(true);
     setError(null);
     try {
@@ -81,6 +84,7 @@ export function ClubManagementClient({
         setError(res.error);
         setDeleting(false);
       } else {
+        setShowDeleteDialog(false);
         router.push('/dashboard/clubs');
       }
     } catch {
@@ -157,7 +161,7 @@ export function ClubManagementClient({
       <Tabs
         value={activeTab}
         onValueChange={(v) => setActiveTab(v as 'members' | 'requests' | 'settings')}
-        className="w-full"
+        className="flex flex-col gap-6 w-full"
       >
         <TabsList className="bg-transparent border-0 p-0 gap-2 mb-6 flex-wrap h-auto">
           <TabsTrigger
@@ -297,7 +301,7 @@ export function ClubManagementClient({
               <Button
                 variant="outline"
                 disabled={deleting}
-                onClick={handleDeleteClub}
+                onClick={() => setShowDeleteDialog(true)}
                 className="h-9 rounded-xl font-bold text-xs text-destructive hover:bg-destructive/10 hover:text-destructive border-destructive/30"
               >
                 <Trash2 className="size-3.5 mr-1.5" />
@@ -307,6 +311,57 @@ export function ClubManagementClient({
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Delete Club Confirmation Dialog */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <Trash2 className="size-5 text-destructive shrink-0" />
+              <span>{t('deleteClubConfirmTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('deleteClubConfirmDesc', { name: club.name })}
+            </p>
+          </DialogBody>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={deleting}
+              onClick={() => setShowDeleteDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={deleting}
+              onClick={handleDeleteClub}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            >
+              {deleting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  <span>{t('deleteClubConfirmAction')}</span>
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4" />
+                  <span>{t('deleteClubConfirmAction')}</span>
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

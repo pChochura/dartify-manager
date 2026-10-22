@@ -52,13 +52,15 @@ export default async function EditClubPage({ params }: EditClubPageProps) {
       <AppHeader context={tNav('organizerConsole')} />
 
       <PageContainer>
-        <PageHeading
-          eyebrow={club.name}
-          title={t('editClub')}
-          description={t('subtitle')}
-        />
+        <div className="max-w-2xl w-full mx-auto flex flex-col gap-8">
+          <PageHeading
+            eyebrow={club.name}
+            title={t('editClub')}
+            description={t('subtitle')}
+          />
 
-        <ClubForm initialData={club} />
+          <ClubForm initialData={club} />
+        </div>
       </PageContainer>
     </AppFrame>
   );
