@@ -93,24 +93,27 @@ export function StationConnectScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10 pt-safe pb-safe pl-safe pr-safe">
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 pb-safe">
       {/* Top Header */}
-      <header className="w-full max-w-[480px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
-        <div className="flex items-center gap-2.5">
-          <DartifyLogo size={28} />
-          <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
-            Dartify
-          </span>
-        </div>
+      <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe">
+        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <DartifyLogo size={28} />
+            <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
+              Dartify
+            </span>
+          </div>
 
-        <div className="flex items-center gap-1.5">
-          <ThemeToggle />
-          <LanguageSwitcher />
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle />
+            <LanguageSwitcher />
+          </div>
         </div>
       </header>
 
       {/* Center Setup Card */}
-      <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 my-auto shadow-sm">
+      <main className="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 my-auto">
+        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 shadow-sm">
         {/* Board Number Badge */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
@@ -247,10 +250,11 @@ export function StationConnectScreen({
           />
           <span>{t('rememberStation')}</span>
         </label>
-      </div>
+        </div>
+      </main>
 
       {/* Footer Info */}
-      <footer className="w-full max-w-[480px] mx-auto text-center py-2 text-[11px] text-muted-foreground font-mono">
+      <footer className="w-full max-w-[480px] mx-auto text-center px-4 py-3 text-[11px] text-muted-foreground font-mono">
         Dartify Venue Station Engine
       </footer>
     </div>
