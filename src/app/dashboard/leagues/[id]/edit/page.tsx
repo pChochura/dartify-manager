@@ -65,26 +65,28 @@ export default async function EditLeaguePage({ params }: Props) {
       />
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40 mb-8">
-          <div className="flex items-center gap-3">
-            <Shield className="size-6 text-muted-foreground shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {t('editLeagueTitle')}: {league.name}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {t('editLeagueSubtitle')}
-              </p>
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40">
+            <div className="flex items-center gap-3">
+              <Shield className="size-6 text-muted-foreground shrink-0" />
+              <div className="flex flex-col gap-0.5">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                  {t('editLeagueTitle')}: {league.name}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  {t('editLeagueSubtitle')}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <LeagueStudioForm
-          initialLeague={league}
-          initialSeason={activeSeason}
-          clubs={myClubs}
-          isEdit={true}
-        />
+          <LeagueStudioForm
+            initialLeague={league}
+            initialSeason={activeSeason}
+            clubs={myClubs}
+            isEdit={true}
+          />
+        </div>
       </PageContainer>
     </AppFrame>
   );

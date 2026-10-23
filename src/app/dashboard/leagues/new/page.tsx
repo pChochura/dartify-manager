@@ -38,22 +38,24 @@ export default async function NewLeaguePage() {
       />
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
-        {/* Unboxed Standalone Page Header matching Tournament Creation */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40 mb-8">
-          <div className="flex items-center gap-3">
-            <Shield className="size-6 text-muted-foreground shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {t('createLeagueTitle')}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {t('createLeagueSubtitle')}
-              </p>
+        <div className="flex flex-col gap-6">
+          {/* Unboxed Standalone Page Header matching Tournament Creation */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40">
+            <div className="flex items-center gap-3">
+              <Shield className="size-6 text-muted-foreground shrink-0" />
+              <div className="flex flex-col gap-0.5">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                  {t('createLeagueTitle')}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                  {t('createLeagueSubtitle')}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <LeagueStudioForm clubs={myClubs} />
+          <LeagueStudioForm clubs={myClubs} />
+        </div>
       </PageContainer>
     </AppFrame>
   );
