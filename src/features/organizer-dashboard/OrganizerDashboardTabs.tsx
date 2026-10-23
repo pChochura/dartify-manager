@@ -386,7 +386,7 @@ export function OrganizerDashboardTabs({
           <div className="flex items-center justify-between gap-4 min-w-0 sm:h-9">
             <div className="flex items-center gap-2 shrink-0">
               <Shield className="size-5 text-muted-foreground" />
-              <h2 className="text-lg font-bold">{tClubs('myClubs')}</h2>
+              <h2 className="text-lg font-bold">{t('yourClubs')}</h2>
               <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
                 {myClubs.length}
               </span>

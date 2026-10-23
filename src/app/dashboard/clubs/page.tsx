@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Clubs');
   return {
-    title: `${t('myClubs')} | Dartify`,
+    title: `${t('yourClubs')} | Dartify`,
   };
 }
 
@@ -35,7 +35,7 @@ export default async function DashboardClubsPage() {
       <PageContainer>
         <PageHeading
           eyebrow={tNav('organizerConsole')}
-          title={t('myClubs')}
+          title={t('yourClubs')}
           description={t('subtitle')}
         />
 

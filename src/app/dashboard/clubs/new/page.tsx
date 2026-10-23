@@ -28,7 +28,7 @@ export default async function NewClubPage() {
 
       <PageContainer>
         <PageHeading
-          eyebrow={t('myClubs')}
+          eyebrow={t('yourClubs')}
           title={t('createClub')}
           description={t('subtitle')}
         />
