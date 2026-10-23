@@ -24,6 +24,7 @@ describe('Player Use Cases', () => {
     getPlayerProfile: vi.fn().mockResolvedValue(mockProfile),
     getPlayerTournaments: vi.fn().mockResolvedValue([]),
     getPlayerMatches: vi.fn().mockResolvedValue([]),
+    getPlayerLeagues: vi.fn().mockResolvedValue([]),
     updatePlayerProfile: vi.fn().mockResolvedValue(ok(mockProfile)),
     claimGuestPlayer: vi.fn().mockResolvedValue(ok(true)),
     ...overrides,

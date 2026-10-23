@@ -1,13 +1,14 @@
 'use client';
 
 import { useTransition, useMemo } from 'react';
-import { Trophy, History, BarChart3, Settings } from '@/components/icons';
+import { Trophy, Shield, History, BarChart3, Settings } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
+import { PlayerLeaguesTab } from './PlayerLeaguesTab';
 import { PlayerMatchesTab } from './PlayerMatchesTab';
 import { PlayerStatsTab } from './PlayerStatsTab';
 import { PlayerProfileTab } from './PlayerProfileTab';
@@ -20,15 +21,15 @@ interface Props {
   isOwner?: boolean;
 }
 
-type TabKey = 'tournaments' | 'matches' | 'stats' | 'settings';
+type TabKey = 'tournaments' | 'leagues' | 'matches' | 'stats' | 'settings';
 
 export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const validTabs = useMemo(
     () =>
       isOwner
-        ? (['tournaments', 'matches', 'stats', 'settings'] as const)
-        : (['tournaments', 'matches', 'stats'] as const),
+        ? (['tournaments', 'leagues', 'matches', 'stats', 'settings'] as const)
+        : (['tournaments', 'leagues', 'matches', 'stats'] as const),
     [isOwner]
   );
   const [activeTab, setActiveTab] = useTabQueryState<TabKey>({
@@ -45,6 +46,8 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   };
 
   const { profile, tournaments, matches, careerStats } = initialData;
+  const leagues = initialData.leagues || [];
+  const activeLeague = leagues.find((l) => l.seasonStatus === 'in_progress') || leagues[0] || null;
   const existingTournamentSlugs = tournaments.map((t) => t.tournamentSlug);
 
   return (
@@ -64,6 +67,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         <PlayerHeroCard
           profile={profile}
           careerStats={careerStats}
+          activeLeague={activeLeague}
           isOwner={isOwner}
         />
 
@@ -78,6 +82,12 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
               <Trophy className="size-4" />
               <span>{isOwner ? t('tabs.tournaments') : t('tabs.publicTournaments')}</span>
               <TabsBadge>{tournaments.length}</TabsBadge>
+            </TabsTrigger>
+
+            <TabsTrigger value="leagues">
+              <Shield className="size-4" />
+              <span>{t('tabs.leagues')}</span>
+              <TabsBadge>{leagues.length}</TabsBadge>
             </TabsTrigger>
 
             <TabsTrigger value="matches">
@@ -117,6 +127,9 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           >
             {activeTab === 'tournaments' && (
               <PlayerTournamentsTab tournaments={tournaments} isOwner={isOwner} />
+            )}
+            {activeTab === 'leagues' && (
+              <PlayerLeaguesTab leagues={leagues} isOwner={isOwner} />
             )}
             {activeTab === 'matches' && (
               <PlayerMatchesTab matches={matches} isOwner={isOwner} />

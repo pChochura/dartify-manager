@@ -4,10 +4,32 @@ import {
   determineTournamentPlacement,
   type PlayerMatchRecord,
   type PlayerTournamentSummary,
+  type PlayerLeagueSeasonSummary,
 } from '@/domain/player/stats';
+import { calculateSeasonStandings } from '@/domain/league/standings';
+import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/domain/league/types';
 import { err, ok } from '@/lib/result';
 import type { Database } from '@/types/database';
 import type { Db } from './match-mappers';
+
+interface ParticipationSeasonJoined {
+  id: string;
+  name: string;
+  slug: string;
+  status: 'draft' | 'in_progress' | 'completed' | 'archived';
+  total_rounds: number;
+  best_n_rounds: number | null;
+  qualification_cutoff: number | null;
+  points_scheme: unknown;
+  leagues: {
+    id: string;
+    name: string;
+    slug: string;
+    clubs: {
+      name: string;
+    } | null;
+  } | null;
+}
 
 export function createPlayerDashboardRepository(db: Db): PlayerDashboardRepository {
   return {
@@ -392,6 +414,146 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         website: data.website,
         createdAt: data.created_at,
       });
+    },
+
+    async getPlayerLeagues(userId: string): Promise<PlayerLeagueSeasonSummary[]> {
+      const { data: participations, error: partError } = await db
+        .from('league_participants')
+        .select(`
+          id,
+          season_id,
+          display_name,
+          league_seasons (
+            id,
+            name,
+            slug,
+            status,
+            total_rounds,
+            best_n_rounds,
+            qualification_cutoff,
+            points_scheme,
+            leagues (
+              id,
+              name,
+              slug,
+              clubs (
+                name
+              )
+            )
+          )
+        `)
+        .eq('user_id', userId);
+
+      if (partError || !participations) return [];
+
+      const summaries: PlayerLeagueSeasonSummary[] = [];
+
+      for (const p of participations) {
+        const season = p.league_seasons as unknown as ParticipationSeasonJoined | null;
+        if (!season || !season.leagues) continue;
+        const league = season.leagues;
+
+        const { data: allParticipants } = await db
+          .from('league_participants')
+          .select('id, season_id, user_id, display_name, avatar_url, club_id, created_at')
+          .eq('season_id', season.id);
+
+        const { data: tournaments } = await db
+          .from('tournaments')
+          .select('id, name, created_at, round_number, status')
+          .eq('league_season_id', season.id)
+          .order('round_number', { ascending: true });
+
+        const rounds: TournamentRoundInput[] = [];
+        if (tournaments && allParticipants) {
+          for (const t of tournaments) {
+            const { data: tPlayers } = await db
+              .from('players')
+              .select('id, nickname, user_id')
+              .eq('tournament_id', t.id);
+
+            const results: TournamentRoundInput['results'] = [];
+            if (tPlayers) {
+              for (const tp of tPlayers) {
+                const matched = allParticipants.find((ap) =>
+                  (tp.user_id && ap.user_id && tp.user_id === ap.user_id) ||
+                  ap.display_name.trim().toLowerCase() === tp.nickname.trim().toLowerCase()
+                );
+                if (matched) {
+                  results.push({
+                    participantId: matched.id,
+                    placementKey: 'participant',
+                    legsWon: 0,
+                    legsLost: 0,
+                  });
+                }
+              }
+            }
+
+            rounds.push({
+              roundNumber: t.round_number || (rounds.length + 1),
+              tournamentId: t.id,
+              tournamentName: t.name,
+              tournamentDate: t.created_at,
+              results,
+            });
+          }
+        }
+
+        const domainParticipants: LeagueParticipant[] = (allParticipants || []).map((ap) => ({
+          id: ap.id,
+          seasonId: ap.season_id,
+          userId: ap.user_id,
+          displayName: ap.display_name,
+          avatarUrl: ap.avatar_url,
+          clubId: ap.club_id,
+          createdAt: ap.created_at,
+        }));
+
+        const standings = calculateSeasonStandings(domainParticipants, rounds, {
+          bestNRounds: season.best_n_rounds,
+          qualificationCutoff: season.qualification_cutoff,
+          pointsScheme: season.points_scheme as PointsScheme | undefined,
+        });
+
+        const myStanding = standings.find((s) => s.participantId === p.id);
+        if (!myStanding) continue;
+
+        summaries.push({
+          seasonId: season.id,
+          seasonName: season.name,
+          leagueId: league.id,
+          leagueName: league.name,
+          leagueSlug: league.slug,
+          clubName: league.clubs?.name || null,
+          seasonStatus: season.status,
+          rank: myStanding.rank,
+          totalParticipants: standings.length,
+          isInQualificationZone: myStanding.isInQualificationZone,
+          qualificationCutoff: season.qualification_cutoff,
+          effectivePoints: myStanding.effectivePoints,
+          grossPoints: myStanding.grossPoints,
+          roundsPlayed: myStanding.roundsPlayed,
+          totalRounds: season.total_rounds,
+          leagueThreeDartAvg: myStanding.overallThreeDartAvg,
+          leagueHighestCheckout: myStanding.highestCheckout,
+          league180s: myStanding.total180s,
+          rounds: myStanding.roundScores.map((r) => ({
+            roundNumber: r.roundNumber,
+            tournamentId: r.tournamentId,
+            tournamentName: r.tournamentName,
+            tournamentDate: r.tournamentDate,
+            placementKey: r.placementKey,
+            placeRank: r.placeRank,
+            basePoints: r.basePoints,
+            bonusPoints: r.bonusPoints,
+            totalPoints: r.totalPoints,
+            isDropped: r.isDropped,
+          })),
+        });
+      }
+
+      return summaries;
     },
 
     async claimGuestPlayer(userId, playerId) {

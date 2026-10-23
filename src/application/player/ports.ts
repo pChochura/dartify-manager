@@ -1,6 +1,7 @@
 import type { Result } from '@/lib/result';
 import type {
   PlayerCareerStats,
+  PlayerLeagueSeasonSummary,
   PlayerMatchRecord,
   PlayerProfile,
   PlayerTournamentSummary,
@@ -23,12 +24,14 @@ export interface PlayerDashboardData {
   tournaments: PlayerTournamentSummary[];
   matches: PlayerMatchRecord[];
   careerStats: PlayerCareerStats;
+  leagues: PlayerLeagueSeasonSummary[];
 }
 
 export interface PlayerDashboardRepository {
   getPlayerProfile(userId: string): Promise<PlayerProfile | null>;
   getPlayerTournaments(userId: string): Promise<PlayerTournamentSummary[]>;
   getPlayerMatches(userId: string): Promise<PlayerMatchRecord[]>;
+  getPlayerLeagues(userId: string): Promise<PlayerLeagueSeasonSummary[]>;
   updatePlayerProfile(userId: string, data: UpdatePlayerProfileInput): Promise<Result<PlayerProfile>>;
   claimGuestPlayer(userId: string, playerId: string): Promise<Result<true>>;
 }

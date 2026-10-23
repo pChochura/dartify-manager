@@ -24,8 +24,11 @@ export async function loadPlayerDashboard(
     return err('not_found', 'Player profile not found.');
   }
 
-  const tournaments = await repo.getPlayerTournaments(userId);
-  const matches = await repo.getPlayerMatches(userId);
+  const [tournaments, matches, leagues] = await Promise.all([
+    repo.getPlayerTournaments(userId),
+    repo.getPlayerMatches(userId),
+    repo.getPlayerLeagues(userId),
+  ]);
   const careerStats = calculatePlayerCareerStats(tournaments, matches);
 
   return ok({
@@ -33,6 +36,7 @@ export async function loadPlayerDashboard(
     tournaments,
     matches,
     careerStats,
+    leagues,
   });
 }
 

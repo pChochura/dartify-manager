@@ -89,6 +89,41 @@ export interface PlayerTournamentSummary {
   legsLost: number;
 }
 
+export interface PlayerLeagueRoundResult {
+  roundNumber: number;
+  tournamentId: string;
+  tournamentName: string;
+  tournamentDate?: string | null;
+  placementKey: PlacementKey;
+  placeRank?: number;
+  basePoints: number;
+  bonusPoints: number;
+  totalPoints: number;
+  isDropped: boolean;
+}
+
+export interface PlayerLeagueSeasonSummary {
+  seasonId: string;
+  seasonName: string;
+  leagueId: string;
+  leagueName: string;
+  leagueSlug: string;
+  clubName?: string | null;
+  seasonStatus: 'draft' | 'in_progress' | 'completed' | 'archived';
+  rank: number;
+  totalParticipants: number;
+  isInQualificationZone: boolean;
+  qualificationCutoff?: number | null;
+  effectivePoints: number;
+  grossPoints: number;
+  roundsPlayed: number;
+  totalRounds: number;
+  leagueThreeDartAvg: number;
+  leagueHighestCheckout: number;
+  league180s: number;
+  rounds: PlayerLeagueRoundResult[];
+}
+
 export interface PlayerClubAffiliation {
   clubId: string;
   clubName: string;

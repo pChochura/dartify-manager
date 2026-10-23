@@ -4,16 +4,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Trophy, Target, Flame, Shield, Share2, Check, Globe } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import type { PlayerCareerStats, PlayerProfile } from '@/domain/player/stats';
+import type { PlayerCareerStats, PlayerLeagueSeasonSummary, PlayerProfile } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface Props {
   profile: PlayerProfile;
   careerStats: PlayerCareerStats;
+  activeLeague?: PlayerLeagueSeasonSummary | null;
   isOwner?: boolean;
 }
 
-export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) {
+export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = true }: Props) {
   const t = useTranslations('PlayerDashboard');
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
@@ -81,6 +82,23 @@ export function PlayerHeroCard({ profile, careerStats, isOwner = true }: Props) 
                 </span>
               )}
             </div>
+
+            {activeLeague && (
+              <div className="pt-1">
+                <Link
+                  href={`/leagues/${activeLeague.leagueSlug}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/25 hover:border-primary/50 px-2.5 py-0.5 text-xs font-semibold text-primary transition-colors"
+                >
+                  <Shield className="size-3 text-primary shrink-0" />
+                  <span>
+                    #{activeLeague.rank} • {activeLeague.leagueName} ({activeLeague.effectivePoints} pkt)
+                  </span>
+                  {activeLeague.isInQualificationZone && (
+                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  )}
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
