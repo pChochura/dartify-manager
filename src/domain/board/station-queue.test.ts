@@ -114,6 +114,8 @@ describe('resolveNextStationMatch', () => {
       next_match_slot: null,
       next_loser_match_id: null,
       next_loser_match_slot: null,
+      starter_player_id: null,
+      max_turns_per_leg: null,
       ...partial,
       id: partial.id,
     };

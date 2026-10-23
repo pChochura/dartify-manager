@@ -25,6 +25,8 @@ export interface Match {
   nextMatchSlot: number | null;
   nextLoserMatchId: string | null;
   nextLoserMatchSlot: number | null;
+  starterPlayerId: string | null;
+  maxTurnsPerLeg: number | null;
   startedAt: string | null;
   endedAt: string | null;
   updatedAt: string | null;
@@ -50,4 +52,6 @@ export type NewThrow = Omit<Throw, 'id' | 'createdAt'>;
 export interface MatchConfig {
   startingScore: number;
   legsToWin: number;
+  maxTurnsPerLeg?: number | null;
+  starterPlayerId?: string | null;
 }

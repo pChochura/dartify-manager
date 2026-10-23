@@ -95,6 +95,10 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const requiresFeeRaw = formData.get('requires_fee');
   const requiresFee = requiresFeeRaw === null ? true : requiresFeeRaw === 'true' || requiresFeeRaw === 'on';
   const entryFeeAmount = requiresFee ? text('entry_fee_amount') : null;
+  const maxTurnsPerLeg = text('max_turns_per_leg');
+  const whoStartsResolverRaw = formData.get('who_starts_resolver');
+  const whoStartsResolver =
+    whoStartsResolverRaw === 'true' || whoStartsResolverRaw === 'on';
 
   return {
     name: text('name'),
@@ -116,6 +120,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     requirePasswordForRegistration,
     requiresFee,
     entryFeeAmount,
+    maxTurnsPerLeg,
+    whoStartsResolver,
   };
 }
 
@@ -220,6 +226,8 @@ export async function addTournamentDivisionAction(
     requirePasswordForRegistration: parent.require_password_for_registration ?? false,
     requiresFee: parent.requires_fee ?? true,
     entryFeeAmount: parent.entry_fee_amount ?? null,
+    maxTurnsPerLeg: parent.max_turns_per_leg ?? null,
+    whoStartsResolver: parent.who_starts_resolver ?? false,
   });
 
   if (!created.ok) return { error: created.error.message };
@@ -1307,6 +1315,8 @@ export async function updateLiveTournamentComprehensiveAction(
     requirePasswordForRegistration?: boolean;
     requiresFee?: boolean;
     entryFeeAmount?: string | null;
+    maxTurnsPerLeg?: number | null;
+    whoStartsResolver?: boolean;
     resetActivePhaseMatches?: boolean;
   }
 ) {
@@ -1329,6 +1339,8 @@ export async function updateLiveTournamentComprehensiveAction(
   const effectiveEntryFeeAmount = effectiveRequiresFee
     ? (data.entryFeeAmount !== undefined ? (data.entryFeeAmount?.trim() || null) : tournament.entry_fee_amount)
     : null;
+  const effectiveMaxTurnsPerLeg = data.maxTurnsPerLeg !== undefined ? data.maxTurnsPerLeg : tournament.max_turns_per_leg;
+  const effectiveWhoStartsResolver = data.whoStartsResolver !== undefined ? data.whoStartsResolver : tournament.who_starts_resolver;
 
   const { error: updateErr } = await supabase
     .from('tournaments')
@@ -1345,6 +1357,8 @@ export async function updateLiveTournamentComprehensiveAction(
       require_password_for_registration: data.requirePasswordForRegistration ?? tournament.require_password_for_registration ?? false,
       requires_fee: effectiveRequiresFee,
       entry_fee_amount: effectiveEntryFeeAmount,
+      max_turns_per_leg: effectiveMaxTurnsPerLeg,
+      who_starts_resolver: effectiveWhoStartsResolver,
       updated_at: now,
     })
     .eq('id', tournamentId);

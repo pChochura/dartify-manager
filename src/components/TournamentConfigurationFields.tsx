@@ -91,6 +91,10 @@ export interface TournamentConfigurationFieldsProps {
   setAllowLateRegistration?: Dispatch<SetStateAction<boolean>>;
   phases?: TournamentPhase[];
   setPhases?: Dispatch<SetStateAction<TournamentPhase[]>>;
+  maxTurnsPerLeg?: number | null;
+  setMaxTurnsPerLeg?: Dispatch<SetStateAction<number | null>>;
+  whoStartsResolver?: boolean;
+  setWhoStartsResolver?: Dispatch<SetStateAction<boolean>>;
   locale?: string;
   idPrefix: string;
   mode?: 'all' | 'core' | 'format' | 'schedule' | 'capacity' | 'advanced';
@@ -144,6 +148,10 @@ export function TournamentConfigurationFields({
   setAllowLateRegistration,
   phases,
   setPhases,
+  maxTurnsPerLeg = null,
+  setMaxTurnsPerLeg,
+  whoStartsResolver = false,
+  setWhoStartsResolver,
   locale,
   idPrefix,
   mode = 'all',
@@ -497,6 +505,100 @@ export function TournamentConfigurationFields({
                 </div>
               </div>
             )}
+
+            {/* Pacing & Leg Rules */}
+            <div className="pt-2 border-t border-border/40 flex flex-col gap-4">
+              <input type="hidden" name="max_turns_per_leg" value={maxTurnsPerLeg ?? ''} />
+              <input type="hidden" name="who_starts_resolver" value={whoStartsResolver ? 'true' : 'false'} />
+
+              {/* Max Throws / Rounds Per Leg */}
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1">
+                  <Label className={labelClassName}>
+                    <Clock className="size-3.5 text-muted-foreground" />
+                    <span>{t('maxTurnsPerLeg')}</span>
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground">
+                    {t('maxTurnsPerLegDesc')}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMaxTurnsPerLeg?.(null)}
+                    className={cn(
+                      "h-8 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center cursor-pointer",
+                      maxTurnsPerLeg === null
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                    )}
+                  >
+                    {t('maxTurnsUnlimited')}
+                  </button>
+                  {[15, 20, 25, 30].map((rounds) => {
+                    const isSelected = maxTurnsPerLeg === rounds;
+                    return (
+                      <button
+                        key={rounds}
+                        type="button"
+                        onClick={() => setMaxTurnsPerLeg?.(rounds)}
+                        className={cn(
+                          "h-8 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center cursor-pointer font-mono",
+                          isSelected
+                            ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                            : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                        )}
+                      >
+                        {t('maxTurnsRounds', { count: rounds })}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Who Starts Resolver (Bull-off) */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setWhoStartsResolver?.(!whoStartsResolver)}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    setWhoStartsResolver?.(!whoStartsResolver);
+                  }
+                }}
+                className="flex items-center justify-between p-3 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 pr-3">
+                  <Target className="size-4 text-primary shrink-0" />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-foreground">{t('whoStartsResolver')}</span>
+                    <span className="text-[11px] text-muted-foreground">{t('whoStartsResolverDesc')}</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={whoStartsResolver}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setWhoStartsResolver?.(!whoStartsResolver);
+                  }}
+                  className={cn(
+                    "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+                    whoStartsResolver ? "bg-primary" : "bg-muted/50 border-border/60"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out",
+                      whoStartsResolver ? "translate-x-5" : "translate-x-0"
+                    )}
+                  />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -40,6 +40,8 @@ export interface TournamentRepository {
       password?: string | null;
       autoAssignBoards?: boolean;
       boardDispatchMode?: string;
+      maxTurnsPerLeg?: number | null;
+      whoStartsResolver?: boolean;
     }
   ): Promise<Result<true>>;
   setStatus?(tournamentId: string, ownerId: string, status: string): Promise<Result<true>>;

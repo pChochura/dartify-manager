@@ -81,6 +81,8 @@ export function NewTournamentClient({
   const [enableLuckyLoser, setEnableLuckyLoser] = useState(false);
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
+  const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);
+  const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(false);
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
       ...phase,
@@ -126,6 +128,8 @@ export function NewTournamentClient({
         if (typeof draft.enableLuckyLoser === 'boolean') setEnableLuckyLoser(draft.enableLuckyLoser);
         if (Array.isArray(draft.luckyLoserBoards)) setLuckyLoserBoards(draft.luckyLoserBoards);
         if (Array.isArray(draft.extraDivisions)) setExtraDivisions(draft.extraDivisions);
+        if (typeof draft.maxTurnsPerLeg === 'number' || draft.maxTurnsPerLeg === null) setMaxTurnsPerLeg(draft.maxTurnsPerLeg);
+        if (typeof draft.whoStartsResolver === 'boolean') setWhoStartsResolver(draft.whoStartsResolver);
         if (Array.isArray(draft.phases) && draft.phases.length > 0) setPhases(draft.phases);
         if (Array.isArray(draft.registrationFields)) setRegistrationFields(draft.registrationFields);
         setDraftRestored(true);
@@ -165,6 +169,8 @@ export function NewTournamentClient({
           extraDivisions,
           phases,
           registrationFields,
+          maxTurnsPerLeg,
+          whoStartsResolver,
           updatedAt: Date.now(),
         };
         localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -196,6 +202,8 @@ export function NewTournamentClient({
     extraDivisions,
     phases,
     registrationFields,
+    maxTurnsPerLeg,
+    whoStartsResolver,
   ]);
 
   const handleDiscardDraft = () => {
@@ -340,6 +348,8 @@ export function NewTournamentClient({
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
+    formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
+    formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
 
     if (isScheduled && startsAt) {
       const parsedStartsAt = fromDateTimeLocalString(startsAt);
@@ -474,6 +484,10 @@ export function NewTournamentClient({
                 setLegsToWin={updateLegsToWin}
                 phases={phases}
                 setPhases={setPhases}
+                maxTurnsPerLeg={maxTurnsPerLeg}
+                setMaxTurnsPerLeg={setMaxTurnsPerLeg}
+                whoStartsResolver={whoStartsResolver}
+                setWhoStartsResolver={setWhoStartsResolver}
                 idPrefix="new-tournament-format"
                 t={t}
               />

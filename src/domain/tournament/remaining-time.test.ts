@@ -33,6 +33,8 @@ function createMockMatch(overrides: Partial<MatchRow> = {}): MatchRow {
     next_match_slot: null,
     next_loser_match_id: null,
     next_loser_match_slot: null,
+    starter_player_id: null,
+    max_turns_per_leg: null,
     started_at: null,
     ended_at: null,
     updated_at: new Date().toISOString(),

@@ -29,9 +29,14 @@ export async function undoLastThrow(deps: MatchDeps, matchId: string): Promise<R
 
   await throws.delete(lastThrow.id);
 
+  const didEndLeg =
+    lastThrow.scoreAfter === 0 ||
+    lastThrow.legNumber < match.currentLeg ||
+    match.status === 'completed';
+
   const opponentId = lastThrow.playerId === match.player1Id ? match.player2Id : match.player1Id;
   const opponentScoreAfterInLeg =
-    lastThrow.scoreAfter === 0 && opponentId
+    didEndLeg && opponentId
       ? await throws.findLastScoreAfterInLeg(matchId, lastThrow.legNumber, opponentId)
       : null;
 

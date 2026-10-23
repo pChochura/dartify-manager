@@ -4,6 +4,8 @@ import type { MatchDeps } from './ports';
 import { recordThrow } from './record-throw';
 import { undoLastThrow } from './undo-last-throw';
 import { finalizeMatch, startMatch } from './match-lifecycle';
+import { setMatchStarter } from './set-match-starter';
+import { resolveLegDraw } from './resolve-leg-draw';
 
 function createMatch(overrides: Partial<Match> = {}): Match {
   return {
@@ -31,6 +33,8 @@ function createMatch(overrides: Partial<Match> = {}): Match {
     nextMatchSlot: null,
     nextLoserMatchId: null,
     nextLoserMatchSlot: null,
+    starterPlayerId: null,
+    maxTurnsPerLeg: null,
     startedAt: null,
     endedAt: null,
     updatedAt: null,
@@ -185,6 +189,42 @@ describe('undoLastThrow', () => {
       error: { code: 'invalid_state', message: expect.stringContaining('subsequent match') },
     });
   });
+
+  it('restores opponent score correctly when undoing a leg completed by max turns', async () => {
+    // 5-turn max per leg
+    const { deps, getMatch } = createFakes(
+      createMatch({ maxTurnsPerLeg: 5, player1Score: 501, player2Score: 501 })
+    );
+
+    // 4 rounds of normal throws (8 throws total)
+    for (let i = 0; i < 4; i++) {
+      await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 50 });
+      await recordThrow(deps, { matchId: 'm1', playerId: 'p2', pointsScored: 50 });
+    }
+    // Round 5 (throws 9 and 10)
+    // P1 throws 50 (leaves 251)
+    await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 50 });
+    // P2 throws 100 (leaves 201) -> P2 has lower score (201 < 251), so P2 wins Leg 1!
+    await recordThrow(deps, { matchId: 'm1', playerId: 'p2', pointsScored: 100 });
+
+    expect(getMatch().currentLeg).toBe(2);
+    expect(getMatch().player2LegsWon).toBe(1);
+    expect(getMatch().player1Score).toBe(501);
+    expect(getMatch().player2Score).toBe(501);
+
+    // Now undo the leg-ending throw
+    const undoRes = await undoLastThrow(deps, 'm1');
+    expect(undoRes.ok).toBe(true);
+
+    const reverted = getMatch();
+    expect(reverted.currentLeg).toBe(1);
+    expect(reverted.player2LegsWon).toBe(0);
+    // Opponent (P1) score must be restored to 251, NOT reset to 501!
+    expect(reverted.player1Score).toBe(251);
+    // Thrower (P2) score must be restored to score before last throw (301)
+    expect(reverted.player2Score).toBe(301);
+    expect(reverted.currentTurnPlayerId).toBe('p2');
+  });
 });
 
 describe('match lifecycle', () => {
@@ -205,5 +245,88 @@ describe('match lifecycle', () => {
   it('reports a missing match', async () => {
     const { deps } = createFakes(createMatch());
     expect(await finalizeMatch(deps, 'x', 'p1')).toMatchObject({ ok: false, error: { code: 'not_found' } });
+  });
+});
+
+describe('setMatchStarter', () => {
+  it('sets the starter and switches turn to the chosen starter', async () => {
+    const { deps, getMatch, activatedBoards } = createFakes(
+      createMatch({ status: 'calling', starterPlayerId: null, currentTurnPlayerId: null })
+    );
+
+    const result = await setMatchStarter(deps, { matchId: 'm1', starterPlayerId: 'p2' });
+    expect(result.ok).toBe(true);
+    expect(getMatch()).toMatchObject({
+      starterPlayerId: 'p2',
+      currentTurnPlayerId: 'p2',
+      status: 'in_progress',
+    });
+    expect(activatedBoards).toEqual(['b1']);
+  });
+
+  it('rejects an invalid player id', async () => {
+    const { deps } = createFakes(createMatch());
+    const result = await setMatchStarter(deps, { matchId: 'm1', starterPlayerId: 'p999' });
+    expect(result).toMatchObject({ ok: false, error: { code: 'invalid_input' } });
+  });
+
+  it('rejects changing starter once throws have already been made', async () => {
+    const { deps } = createFakes(createMatch({ starterPlayerId: 'p1' }));
+    await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 60 });
+
+    const result = await setMatchStarter(deps, { matchId: 'm1', starterPlayerId: 'p2' });
+    expect(result).toMatchObject({ ok: false, error: { code: 'invalid_state' } });
+  });
+});
+
+describe('resolveLegDraw', () => {
+  it('resolves a leg draw by awarding leg to chosen winner and resets scores', async () => {
+    const { deps, getMatch } = createFakes(
+      createMatch({ currentLeg: 1, player1Score: 60, player2Score: 60, starterPlayerId: 'p1' })
+    );
+
+    const result = await resolveLegDraw(deps, { matchId: 'm1', winnerPlayerId: 'p2' });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        kind: 'leg_won',
+        winnerId: 'p2',
+        player1LegsWon: 0,
+        player2LegsWon: 1,
+        nextLeg: 2,
+        nextTurnPlayerId: 'p2', // Leg 2 starter when p1 started leg 1 is p2
+      },
+    });
+
+    expect(getMatch()).toMatchObject({
+      currentLeg: 2,
+      player1LegsWon: 0,
+      player2LegsWon: 1,
+      player1Score: 501,
+      player2Score: 501,
+      currentTurnPlayerId: 'p2',
+    });
+  });
+
+  it('completes the match if winner reached legs to win', async () => {
+    const { deps, getMatch, completions } = createFakes(
+      createMatch({ currentLeg: 2, player2LegsWon: 1, legsToWin: 2, starterPlayerId: 'p1' })
+    );
+
+    const result = await resolveLegDraw(deps, { matchId: 'm1', winnerPlayerId: 'p2' });
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        kind: 'match_won',
+        winnerId: 'p2',
+        player2LegsWon: 2,
+      },
+    });
+
+    expect(getMatch()).toMatchObject({
+      status: 'completed',
+      winnerId: 'p2',
+    });
+    expect(completions).toHaveLength(1);
   });
 });

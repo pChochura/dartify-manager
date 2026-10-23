@@ -6,6 +6,8 @@ import { cookies } from 'next/headers';
 import { recordThrow } from '@/application/match/record-throw';
 import { undoLastThrow } from '@/application/match/undo-last-throw';
 import { finalizeMatch, startMatch } from '@/application/match/match-lifecycle';
+import { setMatchStarter } from '@/application/match/set-match-starter';
+import { resolveLegDraw } from '@/application/match/resolve-leg-draw';
 import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
 import { createBoardAccessDeps } from '@/infrastructure/supabase/board-access-repository';
 import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
@@ -23,6 +25,7 @@ export interface RecordThrowResult {
   success?: boolean;
   bust?: boolean;
   legWon?: boolean;
+  legDraw?: boolean;
   matchWon?: boolean;
   winnerId?: string;
   nextLeg?: number;
@@ -31,6 +34,8 @@ export interface RecordThrowResult {
   nextTurnPlayerId?: string | null;
   player1LegsWon?: number;
   player2LegsWon?: number;
+  tiedScore?: number;
+  roundNumber?: number;
   updatedMatch?: MatchRow;
   newThrow?: ThrowRow;
 }
@@ -64,6 +69,7 @@ export async function recordThrowAction(
     success: true,
     bust: value.kind === 'bust' ? true : undefined,
     legWon: value.kind === 'leg_won' || value.kind === 'match_won' ? true : undefined,
+    legDraw: value.kind === 'leg_draw' ? true : undefined,
     matchWon: value.kind === 'match_won' ? true : undefined,
     winnerId: value.winnerId,
     nextLeg: value.nextLeg,
@@ -72,8 +78,48 @@ export async function recordThrowAction(
     nextTurnPlayerId: value.nextTurnPlayerId,
     player1LegsWon: value.player1LegsWon,
     player2LegsWon: value.player2LegsWon,
+    tiedScore: value.tiedScore,
+    roundNumber: value.roundNumber,
     updatedMatch: value.match ? matchToRow(value.match) : undefined,
     newThrow: value.newThrow ? throwToRow(value.newThrow) : undefined,
+  };
+}
+
+export async function setMatchStarterAction(
+  matchId: string,
+  starterPlayerId: string
+): Promise<{ success: boolean; error?: string; updatedMatch?: MatchRow }> {
+  const result = await setMatchStarter(createMatchDeps(createClient()), { matchId, starterPlayerId });
+  if (!result.ok) return { success: false, error: result.error.message };
+
+  revalidateMatchPaths(matchId, result.value.tournamentId);
+  return {
+    success: true,
+    updatedMatch: result.value.match ? matchToRow(result.value.match) : undefined,
+  };
+}
+
+export async function resolveLegDrawTiebreakerAction(
+  matchId: string,
+  winnerPlayerId: string
+): Promise<{
+  success: boolean;
+  error?: string;
+  legWon?: boolean;
+  matchWon?: boolean;
+  winnerId?: string;
+  updatedMatch?: MatchRow;
+}> {
+  const result = await resolveLegDraw(createMatchDeps(createClient()), { matchId, winnerPlayerId });
+  if (!result.ok) return { success: false, error: result.error.message };
+
+  revalidateMatchPaths(matchId, result.value.tournamentId, result.value.kind === 'match_won');
+  return {
+    success: true,
+    legWon: true,
+    matchWon: result.value.kind === 'match_won',
+    winnerId: result.value.winnerId,
+    updatedMatch: result.value.match ? matchToRow(result.value.match) : undefined,
   };
 }
 

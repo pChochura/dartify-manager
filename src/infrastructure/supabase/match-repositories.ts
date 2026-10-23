@@ -16,7 +16,7 @@ export function createMatchRepository(db: Db): MatchRepository {
 
       const { data: tournament } = await db
         .from('tournaments')
-        .select('game_mode, legs_to_win')
+        .select('game_mode, legs_to_win, max_turns_per_leg, who_starts_resolver')
         .eq('id', match.tournament_id)
         .single();
       if (!tournament) return null;
@@ -25,6 +25,8 @@ export function createMatchRepository(db: Db): MatchRepository {
         match: matchFromRow(match),
         tournamentGameMode: tournament.game_mode,
         tournamentLegsToWin: tournament.legs_to_win,
+        tournamentMaxTurnsPerLeg: tournament.max_turns_per_leg,
+        tournamentWhoStartsResolver: tournament.who_starts_resolver,
       };
     },
 
@@ -60,6 +62,8 @@ export function createThrowRepository(db: Db): ThrowRepository {
         .from('throws')
         .select('*')
         .eq('match_id', matchId)
+        .order('leg_number', { ascending: false })
+        .order('round_number', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -73,6 +77,7 @@ export function createThrowRepository(db: Db): ThrowRepository {
         .eq('match_id', matchId)
         .eq('leg_number', legNumber)
         .eq('player_id', playerId)
+        .order('round_number', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();

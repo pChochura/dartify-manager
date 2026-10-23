@@ -7,6 +7,8 @@ import {
   finalizeMatchScorerAction,
   reopenMatchScorerAction,
   startMatchAction,
+  setMatchStarterAction,
+  resolveLegDrawTiebreakerAction,
   ThrowRow,
 } from '@/app/match/actions';
 import { resetMatchResultAction } from '@/app/dashboard/tournaments/actions';
@@ -105,6 +107,27 @@ export function useMatchScorer({
   // Match stats drawer state
   const [showStats, setShowStats] = useState(false);
 
+  // Leg Draw Tiebreaker state (when max rounds reached with equal scores)
+  const [drawTiebreakerData, setDrawTiebreakerData] = useState<{
+    tiedScore: number;
+    roundNumber: number;
+  } | null>(null);
+  const [isResolvingTiebreaker, setIsResolvingTiebreaker] = useState(false);
+  const [isSettingStarter, setIsSettingStarter] = useState(false);
+
+  const maxTurnsPerLeg = match.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null;
+  const currentRoundNumber = useMemo(() => {
+    const currentLegThrows = throws.filter((th) => th.leg_number === match.current_leg);
+    return Math.floor(currentLegThrows.length / 2) + 1;
+  }, [throws, match.current_leg]);
+
+  const showStarterResolver = Boolean(
+    tournament.who_starts_resolver &&
+    !match.starter_player_id &&
+    throws.length === 0 &&
+    match.status !== 'completed'
+  );
+
   // Live match statistics for both players
   const matchStats = useMemo(() => {
     return calculateMatchLiveStats(
@@ -194,6 +217,13 @@ export function useMatchScorer({
           if (res.error) {
             setErrorMessage(res.error);
             break;
+          }
+
+          if (res.legDraw) {
+            setDrawTiebreakerData({
+              tiedScore: res.tiedScore ?? 0,
+              roundNumber: res.roundNumber ?? 1,
+            });
           }
 
           // Dequeue the synced throw
@@ -389,7 +419,9 @@ export function useMatchScorer({
         } else {
           const nextLeg = match.current_leg + 1;
           const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
-          const nextTurnPlayerId = nextLeg % 2 === 1 ? match.player1_id : match.player2_id;
+          const starterId = match.starter_player_id || match.player1_id;
+          const otherId = starterId === match.player1_id ? match.player2_id : match.player1_id;
+          const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : otherId;
           optimisticMatch = {
             ...optimisticMatch,
             player1_legs_won: p1LegsWon,
@@ -407,12 +439,80 @@ export function useMatchScorer({
           });
         }
       } else {
-        optimisticMatch = {
-          ...optimisticMatch,
-          player1_score: isP1Active ? validation.scoreAfter : match.player1_score,
-          player2_score: !isP1Active ? validation.scoreAfter : match.player2_score,
-          current_turn_player_id: opponentId,
-        };
+        const isMaxTurnsReached = Boolean(
+          maxTurnsPerLeg && (currentLegThrows.length + 1) >= maxTurnsPerLeg * 2
+        );
+        if (isMaxTurnsReached) {
+          const currentFinalScore = validation.scoreAfter;
+          const opponentScore = isP1Active ? match.player2_score : match.player1_score;
+
+          if (currentFinalScore === opponentScore) {
+            triggerHaptic(40);
+            setDrawTiebreakerData({
+              tiedScore: currentFinalScore,
+              roundNumber: Math.floor(currentLegThrows.length / 2) + 1,
+            });
+            optimisticMatch = {
+              ...optimisticMatch,
+              player1_score: isP1Active ? currentFinalScore : match.player1_score,
+              player2_score: !isP1Active ? currentFinalScore : match.player2_score,
+              current_turn_player_id: opponentId,
+            };
+          } else {
+            const legWinnerId = currentFinalScore < opponentScore ? targetPlayerId : opponentId!;
+            const isWinnerP1 = legWinnerId === match.player1_id;
+            const p1LegsWon = isWinnerP1 ? match.player1_legs_won + 1 : match.player1_legs_won;
+            const p2LegsWon = !isWinnerP1 ? match.player2_legs_won + 1 : match.player2_legs_won;
+            const winnerLegs = isWinnerP1 ? p1LegsWon : p2LegsWon;
+            const winnerPlayer = legWinnerId === player1?.id ? player1 : player2;
+
+            if (winnerLegs >= legsToWin) {
+              optimisticMatch = {
+                ...optimisticMatch,
+                player1_legs_won: p1LegsWon,
+                player2_legs_won: p2LegsWon,
+                status: 'completed',
+                winner_id: legWinnerId,
+              };
+              triggerHaptic(60);
+              setMatchWonData({
+                winnerName: winnerPlayer?.nickname || 'Champion',
+                winnerId: legWinnerId,
+                p1Legs: p1LegsWon,
+                p2Legs: p2LegsWon,
+              });
+            } else {
+              const nextLeg = match.current_leg + 1;
+              const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
+              const starterId = match.starter_player_id || match.player1_id;
+              const otherId = starterId === match.player1_id ? match.player2_id : match.player1_id;
+              const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : otherId;
+
+              optimisticMatch = {
+                ...optimisticMatch,
+                player1_legs_won: p1LegsWon,
+                player2_legs_won: p2LegsWon,
+                current_leg: nextLeg,
+                player1_score: startingScore,
+                player2_score: startingScore,
+                current_turn_player_id: nextTurnPlayerId,
+              };
+              triggerHaptic(30);
+              setLegWonData({
+                winnerName: winnerPlayer?.nickname || 'Player',
+                legNumber: match.current_leg,
+                checkoutScore: 0,
+              });
+            }
+          }
+        } else {
+          optimisticMatch = {
+            ...optimisticMatch,
+            player1_score: isP1Active ? validation.scoreAfter : match.player1_score,
+            player2_score: !isP1Active ? validation.scoreAfter : match.player2_score,
+            current_turn_player_id: opponentId,
+          };
+        }
       }
     }
 
@@ -460,12 +560,80 @@ export function useMatchScorer({
       created_at: new Date().toISOString(),
     };
 
-    // Optimistically switch turn and insert throw immediately
-    setMatch((prev) => ({
-      ...prev,
-      status: prev.status === 'calling' ? 'in_progress' : prev.status,
-      current_turn_player_id: opponentId,
-    }));
+    const isMaxTurnsReached = Boolean(
+      maxTurnsPerLeg && (currentLegThrows.length + 1) >= maxTurnsPerLeg * 2
+    );
+
+    if (isMaxTurnsReached) {
+      const currentFinalScore = activeScore;
+      const opponentScore = isP1Active ? match.player2_score : match.player1_score;
+
+      if (currentFinalScore === opponentScore) {
+        triggerHaptic(40);
+        setDrawTiebreakerData({
+          tiedScore: currentFinalScore,
+          roundNumber,
+        });
+        setMatch((prev) => ({
+          ...prev,
+          status: prev.status === 'calling' ? 'in_progress' : prev.status,
+          current_turn_player_id: opponentId,
+        }));
+      } else {
+        const legWinnerId = currentFinalScore < opponentScore ? targetPlayerId : opponentId!;
+        const isWinnerP1 = legWinnerId === match.player1_id;
+        const p1LegsWon = isWinnerP1 ? match.player1_legs_won + 1 : match.player1_legs_won;
+        const p2LegsWon = !isWinnerP1 ? match.player2_legs_won + 1 : match.player2_legs_won;
+        const winnerLegs = isWinnerP1 ? p1LegsWon : p2LegsWon;
+        const winnerPlayer = legWinnerId === player1?.id ? player1 : player2;
+
+        if (winnerLegs >= legsToWin) {
+          setMatch((prev) => ({
+            ...prev,
+            player1_legs_won: p1LegsWon,
+            player2_legs_won: p2LegsWon,
+            status: 'completed',
+            winner_id: legWinnerId,
+          }));
+          triggerHaptic(60);
+          setMatchWonData({
+            winnerName: winnerPlayer?.nickname || 'Champion',
+            winnerId: legWinnerId,
+            p1Legs: p1LegsWon,
+            p2Legs: p2LegsWon,
+          });
+        } else {
+          const nextLeg = match.current_leg + 1;
+          const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
+          const starterId = match.starter_player_id || match.player1_id;
+          const otherId = starterId === match.player1_id ? match.player2_id : match.player1_id;
+          const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : otherId;
+
+          setMatch((prev) => ({
+            ...prev,
+            player1_legs_won: p1LegsWon,
+            player2_legs_won: p2LegsWon,
+            current_leg: nextLeg,
+            player1_score: startingScore,
+            player2_score: startingScore,
+            current_turn_player_id: nextTurnPlayerId,
+          }));
+          triggerHaptic(30);
+          setLegWonData({
+            winnerName: winnerPlayer?.nickname || 'Player',
+            legNumber: match.current_leg,
+            checkoutScore: 0,
+          });
+        }
+      }
+    } else {
+      // Optimistically switch turn and insert throw immediately
+      setMatch((prev) => ({
+        ...prev,
+        status: prev.status === 'calling' ? 'in_progress' : prev.status,
+        current_turn_player_id: opponentId,
+      }));
+    }
     setThrows((prev) => [optimisticThrow, ...prev]);
 
     setBustAlert({
@@ -503,6 +671,7 @@ export function useMatchScorer({
       setThrows((prev) => prev.filter((th) => th.id !== lastItem.id));
       setLegWonData(null);
       setMatchWonData(null);
+      setDrawTiebreakerData(null);
       setBustAlert(null);
       setInputScore('');
       setIsUndoing(false);
@@ -522,6 +691,7 @@ export function useMatchScorer({
         }
         setLegWonData(null);
         setMatchWonData(null);
+        setDrawTiebreakerData(null);
         setBustAlert(null);
         setInputScore('');
       }
@@ -642,6 +812,92 @@ export function useMatchScorer({
     }
   };
 
+  // Starter Selection Handler (Bull-off / Cork)
+  const handleSetStarter = async (starterPlayerId: string) => {
+    if (isSettingStarter) return;
+    setIsSettingStarter(true);
+    triggerHaptic(20);
+
+    const prevStarter = match.starter_player_id;
+    const prevTurn = match.current_turn_player_id;
+    const prevStatus = match.status;
+
+    setMatch((prev) => ({
+      ...prev,
+      starter_player_id: starterPlayerId,
+      current_turn_player_id: starterPlayerId,
+      status: prev.status === 'calling' ? 'in_progress' : prev.status,
+    }));
+
+    try {
+      const res = await setMatchStarterAction(match.id, starterPlayerId);
+      if (!res.success) {
+        setMatch((prev) => ({
+          ...prev,
+          starter_player_id: prevStarter,
+          current_turn_player_id: prevTurn,
+          status: prevStatus,
+        }));
+        setErrorMessage(res.error || 'Failed to set match starter.');
+        triggerHaptic(50);
+      }
+    } catch {
+      setMatch((prev) => ({
+        ...prev,
+        starter_player_id: prevStarter,
+        current_turn_player_id: prevTurn,
+        status: prevStatus,
+      }));
+      setErrorMessage('Failed to set match starter.');
+      triggerHaptic(50);
+    } finally {
+      setIsSettingStarter(false);
+    }
+  };
+
+  // Leg Draw Tiebreaker Resolution Handler (Single Dart Closer to Center)
+  const handleResolveDraw = async (winnerPlayerId: string) => {
+    if (isResolvingTiebreaker) return;
+    setIsResolvingTiebreaker(true);
+    triggerHaptic(30);
+
+    const winner = winnerPlayerId === player1?.id ? player1 : player2;
+
+    try {
+      const res = await resolveLegDrawTiebreakerAction(match.id, winnerPlayerId);
+      if (!res.success) {
+        setErrorMessage(res.error || 'Failed to resolve tiebreaker.');
+        triggerHaptic(50);
+      } else {
+        setDrawTiebreakerData(null);
+        if (res.updatedMatch) {
+          setMatch(res.updatedMatch);
+        }
+        if (res.matchWon) {
+          triggerHaptic(60);
+          setMatchWonData({
+            winnerName: winner?.nickname || 'Champion',
+            winnerId: winnerPlayerId,
+            p1Legs: res.updatedMatch?.player1_legs_won ?? match.player1_legs_won,
+            p2Legs: res.updatedMatch?.player2_legs_won ?? match.player2_legs_won,
+          });
+        } else {
+          triggerHaptic(30);
+          setLegWonData({
+            winnerName: winner?.nickname || 'Player',
+            legNumber: match.current_leg,
+            checkoutScore: drawTiebreakerData?.tiedScore ?? 0,
+          });
+        }
+      }
+    } catch {
+      setErrorMessage('Failed to resolve tiebreaker.');
+      triggerHaptic(50);
+    } finally {
+      setIsResolvingTiebreaker(false);
+    }
+  };
+
   return {
     match, throws, legsToWin, inputScore, isSubmitting, isUndoing, isFinalizing, isStartingMatch, isReopeningMatch, isOffline, errorMessage,
     offlineQueueCount: offlineQueue.length, isSyncingQueue, syncOfflineQueue,
@@ -651,5 +907,7 @@ export function useMatchScorer({
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
     handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch, handleReopenMatch,
+    maxTurnsPerLeg, currentRoundNumber, showStarterResolver, isSettingStarter, handleSetStarter,
+    drawTiebreakerData, isResolvingTiebreaker, handleResolveDraw,
   };
 }

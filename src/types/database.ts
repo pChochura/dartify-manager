@@ -222,10 +222,12 @@ export type Database = {
           referee_id: string | null
           round: number
           started_at: string | null
+          starter_player_id: string | null
           status: string
           tournament_id: string
           updated_at: string | null
           winner_id: string | null
+          max_turns_per_leg: number | null
         }
         Insert: {
           board_id?: string | null
@@ -251,10 +253,12 @@ export type Database = {
           referee_id?: string | null
           round: number
           started_at?: string | null
+          starter_player_id?: string | null
           status?: string
           tournament_id: string
           updated_at?: string | null
           winner_id?: string | null
+          max_turns_per_leg?: number | null
         }
         Update: {
           board_id?: string | null
@@ -280,10 +284,12 @@ export type Database = {
           referee_id?: string | null
           round?: number
           started_at?: string | null
+          starter_player_id?: string | null
           status?: string
           tournament_id?: string
           updated_at?: string | null
           winner_id?: string | null
+          max_turns_per_leg?: number | null
         }
         Relationships: [
           {
@@ -532,6 +538,8 @@ export type Database = {
           require_password_for_registration: boolean
           requires_fee: boolean
           entry_fee_amount: string | null
+          max_turns_per_leg: number | null
+          who_starts_resolver: boolean
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -565,6 +573,8 @@ export type Database = {
           require_password_for_registration?: boolean
           requires_fee?: boolean
           entry_fee_amount?: string | null
+          max_turns_per_leg?: number | null
+          who_starts_resolver?: boolean
         }
         Update: {
           auto_assign_boards?: boolean
@@ -598,6 +608,8 @@ export type Database = {
           require_password_for_registration?: boolean
           requires_fee?: boolean
           entry_fee_amount?: string | null
+          max_turns_per_leg?: number | null
+          who_starts_resolver?: boolean
         }
         Relationships: [
           {

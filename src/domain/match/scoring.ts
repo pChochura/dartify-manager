@@ -9,12 +9,28 @@ export type ThrowPlan =
       kind: 'leg_won';
       newThrow: NewThrow;
       matchPatch: MatchPatch;
+      winnerId: string;
       nextLeg: number;
       nextTurnPlayerId: string | null;
       player1LegsWon: number;
       player2LegsWon: number;
+      wonByMaxTurns?: boolean;
     }
-  | { kind: 'match_won'; newThrow: NewThrow; player1LegsWon: number; player2LegsWon: number };
+  | {
+      kind: 'leg_draw';
+      newThrow: NewThrow;
+      matchPatch: MatchPatch;
+      tiedScore: number;
+      roundNumber: number;
+    }
+  | {
+      kind: 'match_won';
+      newThrow: NewThrow;
+      winnerId: string;
+      player1LegsWon: number;
+      player2LegsWon: number;
+      wonByMaxTurns?: boolean;
+    };
 
 export interface PlanThrowInput {
   match: Match;
@@ -29,6 +45,15 @@ export function isPlayer1(match: Match, playerId: string): boolean {
   return playerId === match.player1Id;
 }
 
+export function getLegStarterPlayerId(
+  match: Pick<Match, 'player1Id' | 'player2Id' | 'starterPlayerId'>,
+  legNumber: number
+): string | null {
+  const leg1Starter = match.starterPlayerId || match.player1Id;
+  const leg1Opponent = leg1Starter === match.player1Id ? match.player2Id : match.player1Id;
+  return legNumber % 2 === 1 ? leg1Starter : leg1Opponent;
+}
+
 /** Decides what a throw does to the match without touching any storage. */
 export function planThrow(input: PlanThrowInput): ThrowPlan {
   const { match, playerId, pointsScored, isManualBust, config, throwsInCurrentLeg } = input;
@@ -41,18 +66,74 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
     return { kind: 'invalid', reason: validation.reason || 'Invalid score entered.' };
   }
 
+  const currentRoundNumber = Math.floor(throwsInCurrentLeg / 2) + 1;
   const newThrow: NewThrow = {
     matchId: match.id,
     playerId,
     legNumber: match.currentLeg,
-    roundNumber: Math.floor(throwsInCurrentLeg / 2) + 1,
+    roundNumber: currentRoundNumber,
     scoreBefore,
     pointsScored: validation.isBust ? 0 : pointsScored,
     scoreAfter: validation.scoreAfter,
     isBust: validation.isBust,
   };
 
+  const maxTurns = config.maxTurnsPerLeg ?? match.maxTurnsPerLeg;
+  const totalThrowsInLeg = throwsInCurrentLeg + 1;
+  const isMaxTurnsReached = Boolean(maxTurns && totalThrowsInLeg >= maxTurns * 2);
+
+  const starterId = config.starterPlayerId || match.starterPlayerId || match.player1Id;
+  const opponentOfStarterId = starterId === match.player1Id ? match.player2Id : match.player1Id;
+
   if (validation.isBust) {
+    if (isMaxTurnsReached) {
+      // Round completed on a bust at max turns: compare scores
+      const currentFinalScore = scoreBefore; // score reverted on bust
+      const opponentScore = player1Throws ? match.player2Score : match.player1Score;
+
+      if (currentFinalScore === opponentScore) {
+        return {
+          kind: 'leg_draw',
+          newThrow,
+          matchPatch: { currentTurnPlayerId: opponentId },
+          tiedScore: currentFinalScore,
+          roundNumber: currentRoundNumber,
+        };
+      }
+
+      const legWinnerId = currentFinalScore < opponentScore ? playerId : opponentId!;
+      const winnerIsP1 = legWinnerId === match.player1Id;
+      const player1LegsWon = winnerIsP1 ? match.player1LegsWon + 1 : match.player1LegsWon;
+      const player2LegsWon = winnerIsP1 ? match.player2LegsWon : match.player2LegsWon + 1;
+      const winnerLegs = winnerIsP1 ? player1LegsWon : player2LegsWon;
+
+      if (winnerLegs >= config.legsToWin) {
+        return { kind: 'match_won', newThrow, winnerId: legWinnerId, player1LegsWon, player2LegsWon, wonByMaxTurns: true };
+      }
+
+      const nextLeg = match.currentLeg + 1;
+      const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
+
+      return {
+        kind: 'leg_won',
+        newThrow,
+        winnerId: legWinnerId,
+        matchPatch: {
+          player1LegsWon,
+          player2LegsWon,
+          currentLeg: nextLeg,
+          player1Score: config.startingScore,
+          player2Score: config.startingScore,
+          currentTurnPlayerId: nextTurnPlayerId,
+        },
+        nextLeg,
+        nextTurnPlayerId,
+        player1LegsWon,
+        player2LegsWon,
+        wonByMaxTurns: true,
+      };
+    }
+
     return {
       kind: 'bust',
       newThrow,
@@ -63,6 +144,56 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
   }
 
   if (!validation.isWinningCheckout) {
+    if (isMaxTurnsReached) {
+      const currentFinalScore = validation.scoreAfter;
+      const opponentScore = player1Throws ? match.player2Score : match.player1Score;
+
+      if (currentFinalScore === opponentScore) {
+        return {
+          kind: 'leg_draw',
+          newThrow,
+          matchPatch: {
+            ...(player1Throws ? { player1Score: validation.scoreAfter } : { player2Score: validation.scoreAfter }),
+            currentTurnPlayerId: opponentId,
+          },
+          tiedScore: currentFinalScore,
+          roundNumber: currentRoundNumber,
+        };
+      }
+
+      const legWinnerId = currentFinalScore < opponentScore ? playerId : opponentId!;
+      const winnerIsP1 = legWinnerId === match.player1Id;
+      const player1LegsWon = winnerIsP1 ? match.player1LegsWon + 1 : match.player1LegsWon;
+      const player2LegsWon = winnerIsP1 ? match.player2LegsWon : match.player2LegsWon + 1;
+      const winnerLegs = winnerIsP1 ? player1LegsWon : player2LegsWon;
+
+      if (winnerLegs >= config.legsToWin) {
+        return { kind: 'match_won', newThrow, winnerId: legWinnerId, player1LegsWon, player2LegsWon, wonByMaxTurns: true };
+      }
+
+      const nextLeg = match.currentLeg + 1;
+      const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
+
+      return {
+        kind: 'leg_won',
+        newThrow,
+        winnerId: legWinnerId,
+        matchPatch: {
+          player1LegsWon,
+          player2LegsWon,
+          currentLeg: nextLeg,
+          player1Score: config.startingScore,
+          player2Score: config.startingScore,
+          currentTurnPlayerId: nextTurnPlayerId,
+        },
+        nextLeg,
+        nextTurnPlayerId,
+        player1LegsWon,
+        player2LegsWon,
+        wonByMaxTurns: true,
+      };
+    }
+
     return {
       kind: 'normal',
       newThrow,
@@ -80,16 +211,16 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
   const winnerLegs = player1Throws ? player1LegsWon : player2LegsWon;
 
   if (winnerLegs >= config.legsToWin) {
-    return { kind: 'match_won', newThrow, player1LegsWon, player2LegsWon };
+    return { kind: 'match_won', newThrow, winnerId: playerId, player1LegsWon, player2LegsWon };
   }
 
   const nextLeg = match.currentLeg + 1;
-  // Starters alternate: odd legs start with player 1, even legs with player 2.
-  const nextTurnPlayerId = nextLeg % 2 === 1 ? match.player1Id : match.player2Id;
+  const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
 
   return {
     kind: 'leg_won',
     newThrow,
+    winnerId: playerId,
     matchPatch: {
       player1LegsWon,
       player2LegsWon,
@@ -116,8 +247,9 @@ export interface PlanUndoInput {
 /** Computes the match state after removing the most recent throw. */
 export function planUndo({ match, lastThrow, opponentScoreAfterInLeg, startingScore }: PlanUndoInput): MatchPatch {
   const throwerIsPlayer1 = lastThrow.playerId === match.player1Id;
+  const didEndLeg = lastThrow.scoreAfter === 0 || lastThrow.legNumber < match.currentLeg || match.status === 'completed';
 
-  if (lastThrow.scoreAfter !== 0) {
+  if (!didEndLeg) {
     return {
       ...(throwerIsPlayer1 ? { player1Score: lastThrow.scoreBefore } : { player2Score: lastThrow.scoreBefore }),
       currentTurnPlayerId: lastThrow.playerId,
@@ -126,13 +258,19 @@ export function planUndo({ match, lastThrow, opponentScoreAfterInLeg, startingSc
 
   // The undone throw finished a leg (and possibly the match).
   const opponentScore = opponentScoreAfterInLeg ?? startingScore;
+  const legWinnerWasP1 = lastThrow.scoreAfter === 0
+    ? throwerIsPlayer1
+    : lastThrow.scoreAfter !== opponentScore
+      ? (throwerIsPlayer1 ? lastThrow.scoreAfter < opponentScore : opponentScore < lastThrow.scoreAfter)
+      : (match.player1LegsWon > match.player2LegsWon);
+
   return {
     status: 'in_progress',
     winnerId: null,
     endedAt: null,
     currentLeg: lastThrow.legNumber,
-    player1LegsWon: throwerIsPlayer1 ? Math.max(0, match.player1LegsWon - 1) : match.player1LegsWon,
-    player2LegsWon: throwerIsPlayer1 ? match.player2LegsWon : Math.max(0, match.player2LegsWon - 1),
+    player1LegsWon: legWinnerWasP1 ? Math.max(0, match.player1LegsWon - 1) : match.player1LegsWon,
+    player2LegsWon: !legWinnerWasP1 ? Math.max(0, match.player2LegsWon - 1) : match.player2LegsWon,
     player1Score: throwerIsPlayer1 ? lastThrow.scoreBefore : opponentScore,
     player2Score: throwerIsPlayer1 ? opponentScore : lastThrow.scoreBefore,
     currentTurnPlayerId: lastThrow.playerId,

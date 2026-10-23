@@ -29,6 +29,8 @@ export function matchRow(overrides: Partial<MatchRow> = {}): MatchRow {
     status: 'pending',
     updated_at: null,
     winner_id: null,
+    starter_player_id: null,
+    max_turns_per_leg: null,
     ...overrides,
   };
 }

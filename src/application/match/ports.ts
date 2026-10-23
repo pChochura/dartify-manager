@@ -4,6 +4,8 @@ export interface MatchWithDefaults {
   match: Match;
   tournamentGameMode: string;
   tournamentLegsToWin: number;
+  tournamentMaxTurnsPerLeg?: number | null;
+  tournamentWhoStartsResolver?: boolean;
 }
 
 export interface MatchRepository {

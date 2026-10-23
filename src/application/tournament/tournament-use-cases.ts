@@ -76,6 +76,8 @@ export async function cloneTournament(
     requirePasswordForRegistration: source.requirePasswordForRegistration,
     requiresFee: source.requiresFee,
     entryFeeAmount: source.entryFeeAmount,
+    maxTurnsPerLeg: source.maxTurnsPerLeg,
+    whoStartsResolver: source.whoStartsResolver,
   });
 }
 

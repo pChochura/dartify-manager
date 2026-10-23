@@ -34,6 +34,8 @@ const mockTournament: TournamentRow = {
   require_password_for_registration: false,
   requires_fee: true,
   entry_fee_amount: null,
+  max_turns_per_leg: null,
+  who_starts_resolver: false,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };

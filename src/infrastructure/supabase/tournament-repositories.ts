@@ -61,6 +61,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           require_password_for_registration: input.requirePasswordForRegistration ?? false,
           requires_fee: input.requiresFee ?? true,
           entry_fee_amount: input.entryFeeAmount ?? null,
+          max_turns_per_leg: input.maxTurnsPerLeg ?? null,
+          who_starts_resolver: input.whoStartsResolver ?? false,
         })
         .select()
         .single();
@@ -127,6 +129,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         requirePasswordForRegistration: data.require_password_for_registration ?? false,
         requiresFee: data.requires_fee ?? true,
         entryFeeAmount: data.entry_fee_amount ?? null,
+        maxTurnsPerLeg: data.max_turns_per_leg ?? null,
+        whoStartsResolver: data.who_starts_resolver ?? false,
       };
     },
 
@@ -151,6 +155,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           require_password_for_registration: settings.requirePasswordForRegistration ?? false,
           requires_fee: settings.requiresFee ?? true,
           entry_fee_amount: settings.entryFeeAmount ?? null,
+          max_turns_per_leg: settings.maxTurnsPerLeg ?? null,
+          who_starts_resolver: settings.whoStartsResolver ?? false,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)
@@ -217,6 +223,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
       if (settings.password !== undefined) updates.password = settings.password;
       if (settings.autoAssignBoards !== undefined) updates.auto_assign_boards = settings.autoAssignBoards;
       if (settings.boardDispatchMode !== undefined) updates.board_dispatch_mode = settings.boardDispatchMode;
+      if (settings.maxTurnsPerLeg !== undefined) updates.max_turns_per_leg = settings.maxTurnsPerLeg;
+      if (settings.whoStartsResolver !== undefined) updates.who_starts_resolver = settings.whoStartsResolver;
 
       const { error } = await db
         .from('tournaments')

@@ -28,6 +28,7 @@ import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { StationNextMatchStrip } from '@/features/board-station/StationNextMatchStrip';
 import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
+import { cn } from '@/lib/utils';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
@@ -206,6 +207,14 @@ export function MatchScorerClient({
     handleStartMatch,
     handleFinalizeMatch,
     handleReopenMatch,
+    maxTurnsPerLeg,
+    currentRoundNumber,
+    showStarterResolver,
+    isSettingStarter,
+    handleSetStarter,
+    drawTiebreakerData,
+    isResolvingTiebreaker,
+    handleResolveDraw,
   } = useMatchScorer({
     initialMatch,
     tournament,
@@ -225,7 +234,7 @@ export function MatchScorerClient({
     isFinalizing,
     isMatchCompleted: match.status === 'completed',
     canUndo: throws.length > 0,
-    isModalOpen: Boolean(showGroupStandings || showStats || showHistory || matchWonData || mobileMenuOpen),
+    isModalOpen: Boolean(showGroupStandings || showStats || showHistory || matchWonData || mobileMenuOpen || showStarterResolver || drawTiebreakerData),
     hasLegWonData: Boolean(legWonData),
     onDigitPress: handleDigitPress,
     onBackspace: handleBackspace,
@@ -294,6 +303,22 @@ export function MatchScorerClient({
           <span className="text-xs sm:text-sm font-mono font-semibold text-muted-foreground truncate">
             {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: legsToWin })})
           </span>
+
+          {maxTurnsPerLeg && (
+            <>
+              <span className="text-muted-foreground/40 text-xs sm:text-sm shrink-0">•</span>
+              <span
+                className={cn(
+                  "px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border transition-colors shrink-0",
+                  currentRoundNumber >= maxTurnsPerLeg
+                    ? "border-amber-500/50 bg-amber-500/10 text-amber-500 animate-pulse"
+                    : "border-border/40 bg-muted/20 text-muted-foreground"
+                )}
+              >
+                {t('roundProgress', { current: currentRoundNumber, max: maxTurnsPerLeg })}
+              </span>
+            </>
+          )}
 
           {referee && (
             <>
@@ -461,6 +486,7 @@ export function MatchScorerClient({
                 </span>
                 <span className="text-xs font-mono text-muted-foreground">
                   {t('leg', { current: match.current_leg })} ({t('firstToLegs', { count: legsToWin })})
+                  {maxTurnsPerLeg && ` • ${t('roundProgress', { current: currentRoundNumber, max: maxTurnsPerLeg })}`}
                 </span>
               </div>
 
@@ -646,7 +672,7 @@ export function MatchScorerClient({
         {/* Center Column: Scorer (Scoreboard + Input Display + Keypad + Quick Scores) */}
         <div className="flex-1 max-w-lg xl:max-w-xl w-full mx-auto flex flex-col justify-between min-h-0 shrink-0">
           {/* Dual Player Scoreboard */}
-          <section className="px-3 sm:px-4 pt-3 sm:pt-4 pb-2 shrink-0 w-full">
+          <section className="px-3 sm:px-4 pt-3 sm:pt-4 lg:pt-0 pb-2 shrink-0 w-full">
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <PlayerScoreCard
                 name={player1?.nickname || 'Player 1'}
@@ -1172,6 +1198,127 @@ export function MatchScorerClient({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* 12. WHO STARTS RESOLVER OVERLAY (BULL-OFF / CLOSER TO CENTER) */}
+      {showStarterResolver && (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
+          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-border/70 shadow-2xl flex flex-col items-center text-center gap-5">
+            <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+              <Target className="size-6" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-lg sm:text-xl font-black text-foreground">
+                {t('whoStartsTitle')}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {t('whoStartsSubtitle')}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 w-full pt-1">
+              <button
+                type="button"
+                disabled={isSettingStarter || !player1}
+                onClick={() => player1 && handleSetStarter(player1.id)}
+                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+              >
+                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-primary group-hover:border-primary/40">
+                  1
+                </div>
+                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
+                  {player1?.nickname || 'Player 1'}
+                </span>
+                <span className="text-[11px] text-primary font-semibold">
+                  {t('closerToCenter')}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isSettingStarter || !player2}
+                onClick={() => player2 && handleSetStarter(player2.id)}
+                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+              >
+                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-primary group-hover:border-primary/40">
+                  2
+                </div>
+                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
+                  {player2?.nickname || 'Player 2'}
+                </span>
+                <span className="text-[11px] text-primary font-semibold">
+                  {t('closerToCenter')}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 13. LEG DRAW TIEBREAKER OVERLAY */}
+      {drawTiebreakerData && (
+        <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
+          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 shadow-2xl flex flex-col items-center text-center gap-5">
+            <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
+              <Target className="size-6" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-lg sm:text-xl font-black text-foreground">
+                {t('legDrawTitle')}
+              </h2>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {t('legDrawSubtitle', { score: drawTiebreakerData.tiedScore })}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 w-full pt-1">
+              <button
+                type="button"
+                disabled={isResolvingTiebreaker || !player1}
+                onClick={() => player1 && handleResolveDraw(player1.id)}
+                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-amber-500 hover:bg-amber-500/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+              >
+                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-amber-500 group-hover:border-amber-500/40">
+                  1
+                </div>
+                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
+                  {player1?.nickname || 'Player 1'}
+                </span>
+                <span className="text-[11px] text-amber-500 font-semibold">
+                  {t('closerToCenter')}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isResolvingTiebreaker || !player2}
+                onClick={() => player2 && handleResolveDraw(player2.id)}
+                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-amber-500 hover:bg-amber-500/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+              >
+                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-amber-500 group-hover:border-amber-500/40">
+                  2
+                </div>
+                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
+                  {player2?.nickname || 'Player 2'}
+                </span>
+                <span className="text-[11px] text-amber-500 font-semibold">
+                  {t('closerToCenter')}
+                </span>
+              </button>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleUndo}
+              className="mt-1 h-9 px-4 rounded-xl text-xs font-semibold border-border/60"
+            >
+              <Undo2 className="size-3.5 mr-1 text-primary" />
+              <span>{t('undoLastThrow')}</span>
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

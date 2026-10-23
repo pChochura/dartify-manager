@@ -140,6 +140,13 @@ export function EditTournamentClient({
     }))
   );
 
+  const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(
+    tournament.max_turns_per_leg ?? null
+  );
+  const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(
+    tournament.who_starts_resolver ?? false
+  );
+
   const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
   const maxSelected = selectedBoardNumbers.reduce((max, b) => Math.max(max, b), 0);
   const totalBoards = Math.max(venueBoardsCount, maxAllocated, maxSelected, 1);
@@ -257,6 +264,8 @@ export function EditTournamentClient({
         entryFeeAmount: requiresFee ? entryFeeAmount.trim() : null,
         hasGroupReferees,
         phases,
+        maxTurnsPerLeg,
+        whoStartsResolver,
         resetActivePhaseMatches,
       });
       if (res?.error) {
@@ -332,6 +341,8 @@ export function EditTournamentClient({
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
+    formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
+    formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
 
     if (isScheduled && startsAt) {
       const parsedStartsAt = fromDateTimeLocalString(startsAt);
@@ -454,6 +465,10 @@ export function EditTournamentClient({
               setLegsToWin={updateLegsToWin}
               phases={phases}
               setPhases={setPhases}
+              maxTurnsPerLeg={maxTurnsPerLeg}
+              setMaxTurnsPerLeg={setMaxTurnsPerLeg}
+              whoStartsResolver={whoStartsResolver}
+              setWhoStartsResolver={setWhoStartsResolver}
               disabledFields={isLive ? { bracketType: true, maxPlayers: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}

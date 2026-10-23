@@ -52,6 +52,26 @@ describe('validateTournamentSettings', () => {
     expect(stringOffRes.ok && stringOffRes.value.requiresFee).toBe(false);
   });
 
+  it('handles maxTurnsPerLeg and whoStartsResolver settings', () => {
+    const defaultRes = validateTournamentSettings({ ...valid });
+    expect(defaultRes.ok && defaultRes.value.maxTurnsPerLeg).toBeNull();
+    expect(defaultRes.ok && defaultRes.value.whoStartsResolver).toBe(false);
+
+    const withTurns = validateTournamentSettings({ ...valid, maxTurnsPerLeg: 20, whoStartsResolver: true });
+    expect(withTurns.ok && withTurns.value.maxTurnsPerLeg).toBe(20);
+    expect(withTurns.ok && withTurns.value.whoStartsResolver).toBe(true);
+
+    const withStringTurns = validateTournamentSettings({ ...valid, maxTurnsPerLeg: ' 15 ', whoStartsResolver: 'true' });
+    expect(withStringTurns.ok && withStringTurns.value.maxTurnsPerLeg).toBe(15);
+    expect(withStringTurns.ok && withStringTurns.value.whoStartsResolver).toBe(true);
+
+    const invalidLow = validateTournamentSettings({ ...valid, maxTurnsPerLeg: 4 });
+    expect(invalidLow.ok).toBe(false);
+
+    const invalidHigh = validateTournamentSettings({ ...valid, maxTurnsPerLeg: 101 });
+    expect(invalidHigh.ok).toBe(false);
+  });
+
   it('accepts custom board numbers and derives boardsCount', () => {
     const result = validateTournamentSettings({ ...valid, boardNumbers: [5, 2, 5, 2] });
     expect(result).toMatchObject({

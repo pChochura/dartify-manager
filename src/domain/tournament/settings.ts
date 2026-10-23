@@ -30,6 +30,8 @@ export interface TournamentSettingsInput {
   requirePasswordForRegistration?: boolean | string | null;
   requiresFee?: boolean | string | null;
   entryFeeAmount?: string | null;
+  maxTurnsPerLeg?: number | string | null;
+  whoStartsResolver?: boolean | string | null;
 }
 
 export interface TournamentSettings {
@@ -55,6 +57,8 @@ export interface TournamentSettings {
   requirePasswordForRegistration: boolean;
   requiresFee: boolean;
   entryFeeAmount: string | null;
+  maxTurnsPerLeg: number | null;
+  whoStartsResolver: boolean;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -169,6 +173,22 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
 
   const entryFeeAmount = requiresFee && input.entryFeeAmount?.trim() ? input.entryFeeAmount.trim() : null;
 
+  let maxTurnsPerLeg: number | null = null;
+  if (input.maxTurnsPerLeg !== undefined && input.maxTurnsPerLeg !== null && String(input.maxTurnsPerLeg).trim() !== '') {
+    const parsedMaxTurns = toInt(input.maxTurnsPerLeg, 0);
+    if (parsedMaxTurns > 0) {
+      if (outOfRange(parsedMaxTurns, 5, 100)) {
+        return err('invalid_input', 'Max throws per leg must be between 5 and 100.');
+      }
+      maxTurnsPerLeg = parsedMaxTurns;
+    }
+  }
+
+  const whoStartsResolver =
+    input.whoStartsResolver === true ||
+    input.whoStartsResolver === 'true' ||
+    input.whoStartsResolver === 'on';
+
   const phases = parsePhasesJson(input.phasesJson, maxPlayers);
   if (!phases) {
     return err('invalid_input', 'Phase settings are invalid. Check phase order, match lengths, group counts, and qualifiers.');
@@ -200,6 +220,8 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     requirePasswordForRegistration,
     requiresFee,
     entryFeeAmount,
+    maxTurnsPerLeg,
+    whoStartsResolver,
   });
 }
 

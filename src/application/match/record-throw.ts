@@ -12,7 +12,7 @@ export interface RecordThrowCommand {
 }
 
 export interface RecordThrowOutcome {
-  kind: 'normal' | 'bust' | 'leg_won' | 'match_won';
+  kind: 'normal' | 'bust' | 'leg_won' | 'leg_draw' | 'match_won';
   tournamentId: string;
   match: Match | null;
   newThrow: Throw | null;
@@ -23,6 +23,8 @@ export interface RecordThrowOutcome {
   winnerId?: string;
   player1LegsWon?: number;
   player2LegsWon?: number;
+  tiedScore?: number;
+  roundNumber?: number;
 }
 
 export async function recordThrow(
@@ -43,6 +45,8 @@ export async function recordThrow(
   const config = {
     startingScore: getStartingScore(match.gameMode || context.tournamentGameMode),
     legsToWin: match.legsToWin || context.tournamentLegsToWin,
+    maxTurnsPerLeg: match.maxTurnsPerLeg ?? context.tournamentMaxTurnsPerLeg ?? null,
+    starterPlayerId: match.starterPlayerId,
   };
   const throwsInCurrentLeg = await throws.countInLeg(matchId, match.currentLeg);
 
@@ -59,10 +63,11 @@ export async function recordThrow(
   const base = { tournamentId: match.tournamentId, newThrow };
 
   if (plan.kind === 'match_won') {
+    const finalWinnerId = plan.winnerId || playerId;
     const completed = await completion.complete({
       tournamentId: match.tournamentId,
       matchId,
-      winnerId: playerId,
+      winnerId: finalWinnerId,
       player1LegsWon: plan.player1LegsWon,
       player2LegsWon: plan.player2LegsWon,
     });
@@ -72,7 +77,7 @@ export async function recordThrow(
       ...base,
       kind: 'match_won',
       match: await matches.findById(matchId),
-      winnerId: playerId,
+      winnerId: finalWinnerId,
       player1LegsWon: plan.player1LegsWon,
       player2LegsWon: plan.player2LegsWon,
     });
@@ -89,12 +94,20 @@ export async function recordThrow(
         restoredScore: plan.restoredScore,
         nextTurnPlayerId: plan.nextTurnPlayerId,
       });
+    case 'leg_draw':
+      return ok({
+        ...base,
+        kind: 'leg_draw',
+        match: updated,
+        tiedScore: plan.tiedScore,
+        roundNumber: plan.roundNumber,
+      });
     case 'leg_won':
       return ok({
         ...base,
         kind: 'leg_won',
         match: updated,
-        winnerId: playerId,
+        winnerId: plan.winnerId || playerId,
         nextLeg: plan.nextLeg,
         nextTurnPlayerId: plan.nextTurnPlayerId,
         player1LegsWon: plan.player1LegsWon,
