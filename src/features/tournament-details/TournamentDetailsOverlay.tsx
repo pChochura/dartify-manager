@@ -145,10 +145,10 @@ export function TournamentDetailsOverlay({
           </DialogHeader>
 
           {/* Content: Structured with Divided Metrics & Cards */}
-          <DialogBody className="p-5 sm:p-6 gap-4 sm:gap-5">
+          <DialogBody className="px-4 py-5 sm:p-6 gap-3.5 sm:gap-5">
             {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/50 bg-card/25 overflow-hidden text-center min-w-0 w-full shadow-xs">
-              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-border/50 bg-card/25 overflow-hidden text-center min-w-0 w-full shadow-xs">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
                 </span>
@@ -160,7 +160,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-b sm:border-b-0 sm:border-r border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('matchLength')}
                 </span>
@@ -172,7 +172,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('boardsCountLabel')}
                 </span>
@@ -184,7 +184,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 flex flex-col items-center justify-center gap-0.5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('maxPlayersLabel')}
                 </span>
@@ -198,23 +198,23 @@ export function TournamentDetailsOverlay({
             </div>
 
             {/* 2. Rules & Access Row */}
-            <div className="rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
+            <div className="shrink-0 rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
               {/* Referee Rules */}
-              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
-                  <span className="font-medium text-foreground truncate">{tTourn('groupRefereesLabel')}</span>
+                  <span className="font-medium text-foreground">{tTourn('groupRefereesLabel')}</span>
                 </div>
-                <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
+                <span className="text-left sm:text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.has_group_referees ? tTourn('groupRefereesEnabled') : tTourn('groupRefereesDisabled')}
                 </span>
               </div>
 
               {/* Registration Password Gate */}
-              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
-                  <span className="font-medium text-foreground truncate">{tTourn('requirePasswordForRegistrationLabel')}</span>
+                  <span className="font-medium text-foreground">{tTourn('requirePasswordForRegistrationLabel')}</span>
                 </div>
-                <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
+                <span className="text-left sm:text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.require_password_for_registration
                     ? tTourn('requirePasswordForRegistrationOn')
                     : tTourn('requirePasswordForRegistrationOff')}
@@ -225,7 +225,7 @@ export function TournamentDetailsOverlay({
               <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                   <Banknote className="size-4 shrink-0 text-muted-foreground/70" />
-                  <span className="font-medium text-foreground truncate">{tTourn('requiresFeeLabel')}</span>
+                  <span className="font-medium text-foreground">{tTourn('requiresFeeLabel')}</span>
                 </div>
                 <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {!(tournament.requires_fee ?? true)
@@ -241,7 +241,7 @@ export function TournamentDetailsOverlay({
                 <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                     <Lock className="size-4 shrink-0 text-amber-500" />
-                    <span className="font-medium text-foreground truncate">{tTourn('passwordLabel')}</span>
+                    <span className="font-medium text-foreground">{tTourn('passwordLabel')}</span>
                   </div>
                   <span className="font-mono font-bold text-xs sm:text-sm text-foreground px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 shrink-0">
                     {tournament.password}
@@ -254,7 +254,7 @@ export function TournamentDetailsOverlay({
                 <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                     <Calendar className="size-4 shrink-0 text-muted-foreground/70" />
-                    <span className="font-medium text-foreground truncate">{t('createdDate')}</span>
+                    <span className="font-medium text-foreground">{t('createdDate')}</span>
                   </div>
                   <span className="font-mono text-muted-foreground text-xs shrink-0">
                     {createdFormatted}
@@ -265,7 +265,7 @@ export function TournamentDetailsOverlay({
 
             {/* 3. Share & Live Access Cards */}
             {tournament.public_slug && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 w-full">
+              <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 w-full">
                 {/* Public Bracket Link Card */}
                 <div className="p-3 sm:p-3.5 rounded-2xl border border-border/40 bg-card/25 flex flex-col justify-between gap-2 min-w-0">
                   <div className="flex items-center justify-between gap-2 min-w-0">

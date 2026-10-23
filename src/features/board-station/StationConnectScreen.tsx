@@ -110,7 +110,7 @@ export function StationConnectScreen({
       </header>
 
       {/* Center Setup Card */}
-      <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col items-center gap-6 my-auto shadow-sm">
+      <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 my-auto shadow-sm">
         {/* Board Number Badge */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
@@ -167,13 +167,13 @@ export function StationConnectScreen({
               {t('selectVenueLabel')}
             </Label>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <select
                 id="venue-select"
                 value={selectedVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
                 disabled={isPending}
-                className="flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-primary truncate"
+                className="w-full sm:flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-primary truncate"
               >
                 {activeVenues.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -187,7 +187,7 @@ export function StationConnectScreen({
                 variant="outline"
                 disabled={!selectedVenueId || isPending}
                 onClick={() => handleConnectVenue(selectedVenueId)}
-                className="h-9 px-3.5 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 shrink-0 gap-1.5"
+                className="h-9 px-3.5 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 shrink-0 gap-1.5 w-full sm:w-auto justify-center"
               >
                 {isPending ? <Loader2 className="size-3 animate-spin" /> : <Building2 className="size-3.5" />}
                 <span>{t('connectVenueBtn')}</span>
@@ -202,8 +202,8 @@ export function StationConnectScreen({
             {t('tournamentSlugLabel')}
           </Label>
 
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative w-full sm:flex-1">
               <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
               <Input
                 id="station-slug-input"
@@ -229,7 +229,7 @@ export function StationConnectScreen({
             <Button
               type="submit"
               disabled={!slugInput.trim() || isPending}
-              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.97]"
+              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.97] w-full sm:w-auto justify-center"
             >
               {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
               <span>{t('connectSlugBtn')}</span>

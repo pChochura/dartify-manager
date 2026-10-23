@@ -52,7 +52,7 @@ export function TournamentPasswordScreen({
   return (
     <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none p-4 sm:p-6 font-sans relative z-10 pt-safe pb-safe pl-safe pr-safe">
       {/* Top Header */}
-      <header className="w-full max-w-[420px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
+      <header className="w-full max-w-[480px] mx-auto flex items-center justify-between pb-4 border-b border-border/40">
         <div className="flex items-center gap-2.5">
           <DartifyLogo size={28} />
           <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
@@ -67,7 +67,7 @@ export function TournamentPasswordScreen({
       </header>
 
       {/* Center Glass Card */}
-      <div className="w-full max-w-[420px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col items-center gap-6 my-auto">
+      <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 my-auto shadow-sm">
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
             variant="outline"
@@ -82,7 +82,7 @@ export function TournamentPasswordScreen({
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
             {t('tournamentPasswordRequired')}
           </h1>
-          <p className="text-xs text-muted-foreground leading-relaxed max-w-[320px]">
+          <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">
             {t('tournamentPasswordSubtitle')}
           </p>
         </div>
@@ -114,7 +114,7 @@ export function TournamentPasswordScreen({
           <Button
             type="submit"
             disabled={!password.trim() || isPending}
-            className="h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+            className="h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-2 shadow-xs enabled:active:scale-[0.97]"
           >
             {isPending ? (
               <>
@@ -129,7 +129,7 @@ export function TournamentPasswordScreen({
       </div>
 
       {/* Footer info */}
-      <footer className="w-full max-w-[420px] mx-auto text-center pt-2">
+      <footer className="w-full max-w-[480px] mx-auto text-center pt-2">
         <p className="text-[11px] text-muted-foreground">
           {tournament.name} • {t('refereeStation')}
         </p>
