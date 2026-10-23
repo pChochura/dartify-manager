@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import {
   Trophy,
+  Shield,
+  Building2,
   Tv,
   Smartphone,
   QrCode,
@@ -32,11 +34,18 @@ export default async function Home() {
       icon: Trophy,
     },
     {
-      title: t("modules.joinTitle"),
-      description: t("modules.joinDesc"),
-      badge: t("modules.joinBadge"),
-      href: "/join",
-      icon: QrCode,
+      title: t("modules.leaguesTitle"),
+      description: t("modules.leaguesDesc"),
+      badge: t("modules.leaguesBadge"),
+      href: "/leagues",
+      icon: Shield,
+    },
+    {
+      title: t("modules.clubsTitle"),
+      description: t("modules.clubsDesc"),
+      badge: t("modules.clubsBadge"),
+      href: "/clubs",
+      icon: Building2,
     },
     {
       title: t("modules.scorerTitle"),
@@ -51,6 +60,13 @@ export default async function Home() {
       badge: t("modules.tvBadge"),
       href: "/tv",
       icon: Tv,
+    },
+    {
+      title: t("modules.joinTitle"),
+      description: t("modules.joinDesc"),
+      badge: t("modules.joinBadge"),
+      href: "/join",
+      icon: QrCode,
     },
   ];
 
@@ -106,9 +122,9 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* The 4 Core Operational Surfaces */}
+        {/* The 6 Core Operational Surfaces */}
         <section className="flex flex-col gap-6 w-full">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {modules.map((module) => {
               const Icon = module.icon;
               return (
@@ -144,6 +160,56 @@ export default async function Home() {
                 </Link>
               );
             })}
+          </div>
+        </section>
+
+        {/* From Friday Pub Tournaments to Full Seasons Showcase */}
+        <section className="flex flex-col gap-6 w-full">
+          <div className="flex flex-col gap-1 text-left sm:text-center sm:items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              {t("ecosystem.tagline")}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              {t("ecosystem.heading")}
+            </h2>
+          </div>
+
+          <div className="rounded-2xl border border-border/50 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+                <Shield className="size-4" />
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("ecosystem.pillar1Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("ecosystem.pillar1Desc")}
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+                <Building2 className="size-4" />
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("ecosystem.pillar2Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("ecosystem.pillar2Desc")}
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
+                <Trophy className="size-4" />
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("ecosystem.pillar3Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("ecosystem.pillar3Desc")}
+              </p>
+            </div>
           </div>
         </section>
 

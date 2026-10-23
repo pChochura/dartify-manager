@@ -17,6 +17,7 @@ import {
   LogOut,
   Settings,
   Shield,
+  Building2,
 } from '@/components/icons';
 import { signOutAction } from '@/app/auth/actions';
 import { subscribeToClientAuth } from '@/lib/supabase/realtime';
@@ -164,11 +165,19 @@ export function AppHeader({
       isActive: pathname === '/join' || pathname.startsWith('/join/'),
     },
     {
+      href: '/leagues',
+      label: tNav('leagues'),
+      fullLabel: tNav('leagues'),
+      desc: tNav('leaguesDesc'),
+      icon: Shield,
+      isActive: pathname === '/leagues' || pathname.startsWith('/leagues/'),
+    },
+    {
       href: '/clubs',
       label: tNav('clubs'),
       fullLabel: tNav('clubs'),
       desc: tNav('clubsDesc'),
-      icon: Shield,
+      icon: Building2,
       isActive: pathname === '/clubs' || pathname.startsWith('/clubs/'),
     },
     {

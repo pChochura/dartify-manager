@@ -18,6 +18,7 @@ import type {
   League,
   LeagueSeason,
   LeagueParticipant,
+  SeasonStatus,
   TournamentRoundInput,
 } from '@/domain/league/types';
 import { DEFAULT_POINTS_SCHEME } from '@/domain/league/types';
@@ -102,7 +103,7 @@ class FakeLeagueSeasonRepository implements LeagueSeasonRepository {
     return this.seasons.filter((s) => s.leagueId === leagueId);
   }
 
-  async updateStatus(seasonId: string, status: any) {
+  async updateStatus(seasonId: string, status: SeasonStatus) {
     const season = this.seasons.find((s) => s.id === seasonId);
     if (!season) return err('not_found', 'Season not found');
     season.status = status;
@@ -187,6 +188,15 @@ describe('League Use Cases', () => {
     if (seasonRes.ok) {
       expect(seasonRes.value.name).toBe('Season 1 - Spring 2026');
       expect(seasonRes.value.bestNRounds).toBe(8);
+
+      const linkRes = await addTournamentToSeasonUseCase(
+        seasonRepo,
+        seasonRes.value.id,
+        'tourn-1',
+        1
+      );
+      expect(linkRes.ok).toBe(true);
+      expect(seasonRepo.tournamentRounds).toHaveLength(1);
     }
   });
 

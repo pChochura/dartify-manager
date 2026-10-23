@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/types/database';
+import type { Database, Json } from '@/types/database';
 import type {
   LeagueRow,
   LeagueSeasonRow,
@@ -138,7 +138,7 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
           total_rounds: input.totalRounds || 10,
           best_n_rounds: input.bestNRounds ?? null,
           qualification_cutoff: input.qualificationCutoff ?? null,
-          points_scheme: (input.pointsScheme as any) || undefined,
+          points_scheme: (input.pointsScheme as unknown as Json) || undefined,
         })
         .select()
         .single();
