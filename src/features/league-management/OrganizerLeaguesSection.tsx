@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Shield, Plus, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -25,28 +26,55 @@ interface Props {
 }
 
 export function OrganizerLeaguesSection({ leagues }: Props) {
+  const router = useRouter();
   const t = useTranslations('Leagues');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [currentLeagues, setCurrentLeagues] = useState<League[]>(leagues);
+
+  useEffect(() => {
+    setCurrentLeagues(leagues);
+  }, [leagues]);
+
+  const handleOpenDialog = (open: boolean) => {
+    if (open) {
+      setError(null);
+    }
+    setCreateDialogOpen(open);
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
     setIsSubmitting(true);
-    const fd = new FormData();
-    fd.append('name', name);
-    fd.append('description', description);
+    setError(null);
 
-    const res = await createLeagueAction(fd);
-    setIsSubmitting(false);
+    try {
+      const fd = new FormData();
+      fd.append('name', name.trim());
+      if (description.trim()) {
+        fd.append('description', description.trim());
+      }
 
-    if (res.ok) {
-      setCreateDialogOpen(false);
-      setName('');
-      setDescription('');
+      const res = await createLeagueAction(fd);
+      setIsSubmitting(false);
+
+      if (res.ok && res.league) {
+        setCreateDialogOpen(false);
+        setName('');
+        setDescription('');
+        setCurrentLeagues((prev) => [res.league, ...prev.filter((l) => l.id !== res.league.id)]);
+        router.refresh();
+      } else {
+        setError(res.error || 'Failed to create league');
+      }
+    } catch (err: unknown) {
+      setIsSubmitting(false);
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
     }
   };
 
@@ -58,14 +86,14 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
           <Shield className="size-5 text-muted-foreground" />
           <h2 className="text-lg font-bold">{t('yourLeagues')}</h2>
           <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
-            {leagues.length}
+            {currentLeagues.length}
           </span>
         </div>
       </div>
 
       {/* Leagues grid with Ghost Card */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {leagues.map((league) => (
+        {currentLeagues.map((league) => (
           <TournamentCard
             key={league.id}
             href={`/leagues/${league.slug}`}
@@ -105,7 +133,7 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
         {/* Ghost Card to create a new league */}
         <button
           type="button"
-          onClick={() => setCreateDialogOpen(true)}
+          onClick={() => handleOpenDialog(true)}
           className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-xl border-2 border-dashed border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/50 transition-all p-6 text-center group cursor-pointer w-full"
         >
           <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 group-hover:border-primary/40 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
@@ -123,13 +151,19 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
       </div>
 
       {/* Quick Create League Dialog */}
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+      <Dialog open={createDialogOpen} onOpenChange={handleOpenDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>{t('createLeague')}</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={handleCreate} className="flex flex-col gap-4 py-2">
+            {error && (
+              <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium">
+                {error}
+              </div>
+            )}
+
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="league-name">{t('leagueNameLabel')}</Label>
               <Input
@@ -138,6 +172,8 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('leagueNamePlaceholder')}
                 required
+                disabled={isSubmitting}
+                autoFocus
               />
             </div>
 
@@ -148,6 +184,7 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t('leagueDescPlaceholder')}
+                disabled={isSubmitting}
               />
             </div>
 

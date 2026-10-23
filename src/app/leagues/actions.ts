@@ -45,6 +45,15 @@ export async function createLeagueAction(formData: FormData) {
     return { ok: false, error: result.error.message };
   }
 
+  // Also create initial default season for this league so it is instantly usable
+  const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
+  await seasonRepo.create({
+    leagueId: result.value.id,
+    name: 'Season 1',
+    totalRounds: 10,
+    qualificationCutoff: 8,
+  });
+
   revalidatePath('/dashboard');
   revalidatePath('/leagues');
   return { ok: true, league: result.value };
