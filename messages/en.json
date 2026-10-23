@@ -2045,6 +2045,7 @@
     "title": "Dartify Leagues",
     "subtitle": "Seasonal competitions, multi-week leaderboards, and pub championships",
     "createLeague": "Create League",
+    "createLeagueGhostDesc": "Launch a multi-week series with cumulative standings and cutlines",
     "yourLeagues": "Your Managed Leagues",
     "viewStandings": "View Standings",
     "formatCircuit": "Tournament Circuit",

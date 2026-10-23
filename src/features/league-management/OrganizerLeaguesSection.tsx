@@ -5,9 +5,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Shield, Plus, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { TournamentCard } from '@/components/TournamentCard';
 import { StatusBadge } from '@/components/StatusBadge';
-import { EmptyState } from '@/components/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -54,90 +53,74 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
   return (
     <div className="flex flex-col gap-6">
       {/* Top action row */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-4 min-w-0 sm:h-9">
+        <div className="flex items-center gap-2 shrink-0">
           <Shield className="size-5 text-muted-foreground" />
           <h2 className="text-lg font-bold">{t('yourLeagues')}</h2>
           <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
             {leagues.length}
           </span>
         </div>
-
-        <Button
-          size="sm"
-          onClick={() => setCreateDialogOpen(true)}
-          className="h-9 rounded-xl font-bold gap-1.5 shadow-xs"
-        >
-          <Plus className="size-4" />
-          <span>{t('createLeague')}</span>
-        </Button>
       </div>
 
-      {/* Leagues list */}
-      {leagues.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {leagues.map((league) => (
-            <Card
-              key={league.id}
-              className="flex flex-col justify-between gap-5 p-5 sm:p-6 rounded-2xl border border-border/50 bg-card/40 hover:bg-card/70 transition-all duration-200"
-            >
-              <div className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <StatusBadge tone="positive">
-                    {league.format === 'circuit' ? t('formatCircuit') : t('formatRoundRobin')}
-                  </StatusBadge>
-                  <span className="text-xs text-muted-foreground font-mono">
-                    {new Date(league.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-xl font-bold tracking-tight text-foreground">
-                    {league.name}
-                  </h3>
-                  {league.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
-                      {league.description}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-border/40">
-                <span className="text-xs text-muted-foreground font-medium">
+      {/* Leagues grid with Ghost Card */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {leagues.map((league) => (
+          <TournamentCard
+            key={league.id}
+            href={`/leagues/${league.slug}`}
+            title={league.name}
+            status={
+              <StatusBadge tone="positive">
+                {league.format === 'circuit' ? t('formatCircuit') : t('formatRoundRobin')}
+              </StatusBadge>
+            }
+            metadata={
+              <div className="flex flex-col gap-1 w-full">
+                {league.description && (
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    {league.description}
+                  </p>
+                )}
+                <span className="font-mono text-[11px] text-muted-foreground/75">
                   /{league.slug}
                 </span>
-                <Button
-                  asChild
-                  size="sm"
-                  className="h-9 rounded-xl font-semibold gap-1.5 shadow-xs"
-                >
-                  <Link href={`/leagues/${league.slug}`}>
-                    <span>{t('viewStandings')}</span>
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                </Button>
               </div>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          icon={<Shield className="size-8 text-muted-foreground" />}
-          title={t('emptyTitle')}
-          description={t('emptyDescription')}
-          action={
-            <Button
-              size="sm"
-              onClick={() => setCreateDialogOpen(true)}
-              className="h-9 rounded-xl font-bold gap-1.5 shadow-xs"
-            >
-              <Plus className="size-4" />
-              <span>{t('createLeague')}</span>
-            </Button>
-          }
-        />
-      )}
+            }
+            actions={
+              <Button
+                asChild
+                size="sm"
+                className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              >
+                <Link href={`/leagues/${league.slug}`}>
+                  <span>{t('viewStandings')}</span>
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            }
+          />
+        ))}
+
+        {/* Ghost Card to create a new league */}
+        <button
+          type="button"
+          onClick={() => setCreateDialogOpen(true)}
+          className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-xl border-2 border-dashed border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/50 transition-all p-6 text-center group cursor-pointer w-full"
+        >
+          <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 group-hover:border-primary/40 group-hover:bg-primary/10 flex items-center justify-center transition-colors">
+            <Plus className="size-6 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+          <div className="flex flex-col gap-1 items-center">
+            <span className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+              {t('createLeague')}
+            </span>
+            <span className="text-xs text-muted-foreground max-w-xs leading-relaxed text-center">
+              {t('createLeagueGhostDesc')}
+            </span>
+          </div>
+        </button>
+      </div>
 
       {/* Quick Create League Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>

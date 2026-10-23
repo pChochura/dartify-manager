@@ -2045,6 +2045,7 @@
     "title": "Ligi Dartify",
     "subtitle": "Rozgrywki sezonowe, wielotygodniowe tabele i mistrzostwa pubowe",
     "createLeague": "Stwórz ligę",
+    "createLeagueGhostDesc": "Uruchom wielotygodniowy cykl ze zbiorczą tabelą i strefą awansu",
     "yourLeagues": "Twoje ligi",
     "viewStandings": "Tabela ligowa",
     "formatCircuit": "Cykl turniejowy",
