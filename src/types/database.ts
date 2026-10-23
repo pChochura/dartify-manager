@@ -531,6 +531,7 @@ export type Database = {
           allow_late_registration: boolean
           require_password_for_registration: boolean
           requires_fee: boolean
+          entry_fee_amount: string | null
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -563,6 +564,7 @@ export type Database = {
           allow_late_registration?: boolean
           require_password_for_registration?: boolean
           requires_fee?: boolean
+          entry_fee_amount?: string | null
         }
         Update: {
           auto_assign_boards?: boolean
@@ -595,6 +597,7 @@ export type Database = {
           allow_late_registration?: boolean
           require_password_for_registration?: boolean
           requires_fee?: boolean
+          entry_fee_amount?: string | null
         }
         Relationships: [
           {

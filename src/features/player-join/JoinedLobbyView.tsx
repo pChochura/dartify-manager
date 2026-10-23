@@ -127,7 +127,11 @@ export function JoinedLobbyView({
                       className="font-semibold text-xs border-primary/30 text-foreground bg-primary/10 rounded-xl gap-1.5 py-1.5 px-3 inline-flex items-center justify-center text-center leading-tight w-full sm:w-auto"
                     >
                       <Banknote className="size-3.5 text-primary shrink-0" />
-                      <span className="line-clamp-2">{t('feeStatusPaid')}</span>
+                      <span className="line-clamp-2">
+                        {tournament.entry_fee_amount?.trim()
+                          ? t('feeStatusPaidWithAmount', { amount: tournament.entry_fee_amount.trim() })
+                          : t('feeStatusPaid')}
+                      </span>
                     </Badge>
                   ) : (
                     <Badge
@@ -135,7 +139,11 @@ export function JoinedLobbyView({
                       className="font-semibold text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-xl gap-1.5 py-1.5 px-3 inline-flex items-center justify-center text-center leading-tight w-full sm:w-auto"
                     >
                       <Banknote className="size-3.5 text-muted-foreground/60 shrink-0" />
-                      <span className="line-clamp-2">{t('feeStatusUnpaid')}</span>
+                      <span className="line-clamp-2">
+                        {tournament.entry_fee_amount?.trim()
+                          ? t('feeStatusUnpaidWithAmount', { amount: tournament.entry_fee_amount.trim() })
+                          : t('feeStatusUnpaid')}
+                      </span>
                     </Badge>
                   )
                 )}

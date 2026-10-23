@@ -75,6 +75,8 @@ export interface TournamentConfigurationFieldsProps {
   setRequirePasswordForRegistration?: Dispatch<SetStateAction<boolean>>;
   requiresFee?: boolean;
   setRequiresFee?: Dispatch<SetStateAction<boolean>>;
+  entryFeeAmount?: string;
+  setEntryFeeAmount?: Dispatch<SetStateAction<string>>;
   hasGroupReferees?: boolean;
   setHasGroupReferees?: Dispatch<SetStateAction<boolean>>;
   registrationFields?: RegistrationFieldDefinition[];
@@ -126,6 +128,8 @@ export function TournamentConfigurationFields({
   setRequirePasswordForRegistration,
   requiresFee = true,
   setRequiresFee,
+  entryFeeAmount = '',
+  setEntryFeeAmount,
   hasGroupReferees = true,
   setHasGroupReferees,
   registrationFields,
@@ -934,6 +938,45 @@ export function TournamentConfigurationFields({
                   ? t('requiresFeeOnDesc')
                   : t('requiresFeeOffDesc')}
               </span>
+
+              {requiresFee && (
+                <div className="flex flex-col gap-1.5 mt-2 pt-2 border-t border-border/40">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor={`${idPrefix}-entry-fee-amount`} className="text-xs font-medium text-foreground">
+                      {t('entryFeeAmountLabel')}
+                    </Label>
+                    <span className="text-[11px] text-muted-foreground">
+                      {t('entryFeeAmountOptionalHint')}
+                    </span>
+                  </div>
+                  <Input
+                    id={`${idPrefix}-entry-fee-amount`}
+                    name="entry_fee_amount"
+                    type="text"
+                    placeholder={t('entryFeeAmountPlaceholder')}
+                    value={entryFeeAmount}
+                    onChange={(e) => setEntryFeeAmount?.(e.target.value)}
+                    className="h-9 text-xs sm:text-sm bg-background border-border/40"
+                  />
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    {['10 zł', '20 zł', '30 zł', '50 zł'].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setEntryFeeAmount?.(preset)}
+                        className={cn(
+                          "h-7 px-2.5 rounded-lg border text-xs font-medium transition-all cursor-pointer",
+                          entryFeeAmount === preset
+                            ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                            : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground"
+                        )}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

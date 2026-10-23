@@ -35,12 +35,18 @@ describe('validateTournamentSettings', () => {
     expect(stringOnRes.ok && stringOnRes.value.requirePasswordForRegistration).toBe(true);
   });
 
-  it('handles requiresFee setting defaulting to true', () => {
+  it('handles requiresFee and entryFeeAmount settings', () => {
     const defaultRes = validateTournamentSettings({ ...valid });
     expect(defaultRes.ok && defaultRes.value.requiresFee).toBe(true);
+    expect(defaultRes.ok && defaultRes.value.entryFeeAmount).toBeNull();
 
-    const offRes = validateTournamentSettings({ ...valid, requiresFee: false });
+    const withAmount = validateTournamentSettings({ ...valid, requiresFee: true, entryFeeAmount: ' 30 zł ' });
+    expect(withAmount.ok && withAmount.value.requiresFee).toBe(true);
+    expect(withAmount.ok && withAmount.value.entryFeeAmount).toBe('30 zł');
+
+    const offRes = validateTournamentSettings({ ...valid, requiresFee: false, entryFeeAmount: '30 zł' });
     expect(offRes.ok && offRes.value.requiresFee).toBe(false);
+    expect(offRes.ok && offRes.value.entryFeeAmount).toBeNull();
 
     const stringOffRes = validateTournamentSettings({ ...valid, requiresFee: 'false' });
     expect(stringOffRes.ok && stringOffRes.value.requiresFee).toBe(false);

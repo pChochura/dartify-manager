@@ -75,6 +75,7 @@ export async function cloneTournament(
     registrationFields: source.registrationFields,
     requirePasswordForRegistration: source.requirePasswordForRegistration,
     requiresFee: source.requiresFee,
+    entryFeeAmount: source.entryFeeAmount,
   });
 }
 

@@ -39,6 +39,7 @@ interface ManualPlayerManagerProps {
   tournamentStatus?: string;
   registrationFields?: RegistrationFieldDefinition[];
   requiresFee?: boolean;
+  entryFeeAmount?: string | null;
 }
 
 export function ManualPlayerManager({
@@ -50,6 +51,7 @@ export function ManualPlayerManager({
   tournamentStatus,
   registrationFields = [],
   requiresFee = true,
+  entryFeeAmount,
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common');
@@ -316,6 +318,7 @@ export function ManualPlayerManager({
         player={roster.editingPlayer}
         registrationFields={registrationFields}
         requiresFee={requiresFee}
+        entryFeeAmount={entryFeeAmount}
         open={Boolean(roster.editingPlayer)}
         onOpenChange={(open) => !open && roster.setEditingPlayer(null)}
         isSaving={roster.isSavingDetails}

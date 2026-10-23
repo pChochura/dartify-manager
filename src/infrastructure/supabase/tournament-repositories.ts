@@ -60,6 +60,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           allow_late_registration: input.allowLateRegistration ?? false,
           require_password_for_registration: input.requirePasswordForRegistration ?? false,
           requires_fee: input.requiresFee ?? true,
+          entry_fee_amount: input.entryFeeAmount ?? null,
         })
         .select()
         .single();
@@ -125,6 +126,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         allowLateRegistration: data.allow_late_registration ?? false,
         requirePasswordForRegistration: data.require_password_for_registration ?? false,
         requiresFee: data.requires_fee ?? true,
+        entryFeeAmount: data.entry_fee_amount ?? null,
       };
     },
 
@@ -148,6 +150,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           allow_late_registration: settings.allowLateRegistration ?? false,
           require_password_for_registration: settings.requirePasswordForRegistration ?? false,
           requires_fee: settings.requiresFee ?? true,
+          entry_fee_amount: settings.entryFeeAmount ?? null,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)

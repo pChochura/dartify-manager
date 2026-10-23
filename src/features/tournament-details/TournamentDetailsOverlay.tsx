@@ -228,9 +228,11 @@ export function TournamentDetailsOverlay({
                   <span className="font-medium text-foreground truncate">{tTourn('requiresFeeLabel')}</span>
                 </div>
                 <span className="text-right text-xs font-semibold text-muted-foreground shrink-0">
-                  {(tournament.requires_fee ?? true)
-                    ? tTourn('requiresFeeOn')
-                    : tTourn('requiresFeeOff')}
+                  {!(tournament.requires_fee ?? true)
+                    ? tTourn('requiresFeeOff')
+                    : tournament.entry_fee_amount?.trim()
+                      ? tournament.entry_fee_amount.trim()
+                      : tTourn('requiresFeeOn')}
                 </span>
               </div>
 

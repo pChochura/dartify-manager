@@ -16,6 +16,7 @@ import {
   Plus,
   Clock,
   Ban,
+  Banknote,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -137,6 +138,23 @@ export function RegistrationView({
                 </span>
                 <span className="text-sm sm:text-base font-bold text-foreground truncate">
                   {t('boards', { count: tournament.boards_count })}
+                </span>
+              </div>
+            </div>
+
+            {/* Entry Fee */}
+            <div className="py-3.5 flex items-center gap-3.5">
+              <Banknote className="size-5 text-muted-foreground shrink-0" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t('entryFeeLabel')}
+                </span>
+                <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                  {!(tournament.requires_fee ?? true)
+                    ? t('freeEntry')
+                    : tournament.entry_fee_amount?.trim()
+                      ? tournament.entry_fee_amount.trim()
+                      : t('feeRequired')}
                 </span>
               </div>
             </div>

@@ -71,6 +71,7 @@ export function NewTournamentClient({
   const [password, setPassword] = useState(() => generateTournamentPassword());
   const [requirePasswordForRegistration, setRequirePasswordForRegistration] = useState(false);
   const [requiresFee, setRequiresFee] = useState(true);
+  const [entryFeeAmount, setEntryFeeAmount] = useState('');
   const [hasGroupReferees, setHasGroupReferees] = useState(true);
   const [registrationFields, setRegistrationFields] = useState<RegistrationFieldDefinition[]>([]);
   const [isScheduled, setIsScheduled] = useState(false);
@@ -114,6 +115,9 @@ export function NewTournamentClient({
         if (typeof draft.requiresFee === 'boolean') {
           setRequiresFee(draft.requiresFee);
         }
+        if (typeof draft.entryFeeAmount === 'string') {
+          setEntryFeeAmount(draft.entryFeeAmount);
+        }
         if (typeof draft.hasGroupReferees === 'boolean') setHasGroupReferees(draft.hasGroupReferees);
         if (typeof draft.isScheduled === 'boolean') setIsScheduled(draft.isScheduled);
         if (draft.startsAt) setStartsAt(draft.startsAt);
@@ -150,6 +154,7 @@ export function NewTournamentClient({
           password,
           requirePasswordForRegistration,
           requiresFee,
+          entryFeeAmount,
           hasGroupReferees,
           isScheduled,
           startsAt,
@@ -180,6 +185,7 @@ export function NewTournamentClient({
     password,
     requirePasswordForRegistration,
     requiresFee,
+    entryFeeAmount,
     hasGroupReferees,
     isScheduled,
     startsAt,
@@ -330,6 +336,7 @@ export function NewTournamentClient({
     }
     formData.append('require_password_for_registration', requirePasswordForRegistration ? 'true' : 'false');
     formData.append('requires_fee', requiresFee ? 'true' : 'false');
+    formData.append('entry_fee_amount', requiresFee ? entryFeeAmount.trim() : '');
     formData.append('has_group_referees', hasGroupReferees ? 'true' : 'false');
     formData.append('phases', JSON.stringify(serializeTournamentPhases(phases)));
     formData.append('registration_fields', JSON.stringify(registrationFields));
@@ -585,6 +592,8 @@ export function NewTournamentClient({
                     setRequirePasswordForRegistration={setRequirePasswordForRegistration}
                     requiresFee={requiresFee}
                     setRequiresFee={setRequiresFee}
+                    entryFeeAmount={entryFeeAmount}
+                    setEntryFeeAmount={setEntryFeeAmount}
                     hasGroupReferees={hasGroupReferees}
                     setHasGroupReferees={setHasGroupReferees}
                     registrationFields={registrationFields}

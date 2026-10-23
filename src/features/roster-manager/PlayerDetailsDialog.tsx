@@ -39,6 +39,7 @@ interface Props {
   player: RosterPlayer | null;
   registrationFields: RegistrationFieldDefinition[];
   requiresFee?: boolean;
+  entryFeeAmount?: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isSaving: boolean;
@@ -68,6 +69,7 @@ export function PlayerDetailsDialog({
   player,
   registrationFields,
   requiresFee = true,
+  entryFeeAmount,
   open,
   onOpenChange,
   isSaving,
@@ -296,7 +298,14 @@ export function PlayerDetailsDialog({
                 <div className="flex items-center gap-2.5 select-none">
                   <Banknote className="size-3.5 text-muted-foreground shrink-0" />
                   <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
+                      {entryFeeAmount?.trim() && (
+                        <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-muted/40 text-muted-foreground border border-border/40">
+                          {entryFeeAmount.trim()}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[11px] text-muted-foreground">
                       {feePaid
                         ? t('feeStatusPaid') || 'Opłacone'
