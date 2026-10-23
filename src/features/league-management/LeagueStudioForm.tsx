@@ -10,7 +10,10 @@ import {
   Trophy,
   Users,
   Lock,
-  CheckCircle2,
+  Globe,
+  Zap,
+  Shield,
+  Check,
   Clock,
   ArrowRight,
 } from '@/components/icons';
@@ -18,11 +21,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Counter } from '@/components/ui/counter';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { InlineNotice } from '@/components/InlineNotice';
 import { LeagueStructureVisualizer } from './LeagueStructureVisualizer';
 import { generateProposedSchedule } from '@/domain/league/schedule-generator';
 import { createLeagueAction, updateLeagueAction } from '@/app/leagues/actions';
-import { cn } from '@/lib/utils';
 import type {
   League,
   LeagueSeason,
@@ -61,7 +65,12 @@ export function LeagueStudioForm({
 
   // Season timeframe & cadence state
   const [seasonName, setSeasonName] = useState(initialSeason?.name || t('defaultSeasonName'));
-  const [startsAt, setStartsAt] = useState(initialSeason?.startsAt || '');
+  const [startsAt, setStartsAt] = useState<string>(() => {
+    if (initialSeason?.startsAt) {
+      return initialSeason.startsAt.split('T')[0];
+    }
+    return new Date().toISOString().split('T')[0];
+  });
   const [totalRounds, setTotalRounds] = useState<number>(initialSeason?.totalRounds || 10);
   const [bestNRounds, setBestNRounds] = useState<number | null>(initialSeason?.bestNRounds ?? 8);
   const [qualificationCutoff, setQualificationCutoff] = useState<number | null>(initialSeason?.qualificationCutoff ?? 8);
@@ -73,8 +82,11 @@ export function LeagueStudioForm({
     if (initialSeason?.proposedRounds && initialSeason.proposedRounds.length > 0) {
       return initialSeason.proposedRounds;
     }
+    const defaultStart = initialSeason?.startsAt
+      ? initialSeason.startsAt.split('T')[0]
+      : new Date().toISOString().split('T')[0];
     return generateProposedSchedule({
-      startDate: initialSeason?.startsAt || new Date().toISOString().split('T')[0] || '2026-11-01',
+      startDate: defaultStart,
       totalRounds: initialSeason?.totalRounds || 10,
       cadence: initialSeason?.scheduleCadence || 'weekly',
       time: initialSeason?.cadenceTime || '19:00',
@@ -94,21 +106,44 @@ export function LeagueStudioForm({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Auto-regenerate proposed schedule when totalRounds, startsAt, or cadence changes
-  const handleRegenerateSchedule = (newStartsAt: string, newTotalRounds: number, newCadence: ScheduleCadence) => {
-    if (!newStartsAt) return;
+  // Auto-regenerate proposed schedule when totalRounds, startsAt, cadence, or time changes
+  const handleRegenerateSchedule = (
+    newStartsAt: string,
+    newTotalRounds: number,
+    newCadence: ScheduleCadence,
+    newTime: string
+  ) => {
+    const effectiveStart = newStartsAt || startsAt || new Date().toISOString().split('T')[0];
     const generated = generateProposedSchedule({
-      startDate: newStartsAt,
+      startDate: effectiveStart,
       totalRounds: newTotalRounds,
       cadence: newCadence,
-      time: cadenceTime,
+      time: newTime,
     });
-    setProposedRounds(generated);
+    setProposedRounds((prev) => {
+      return generated.map((genRnd, idx) => {
+        const prevRnd = prev[idx];
+        if (!prevRnd) return genRnd;
+        const hasCustomName =
+          prevRnd.name &&
+          !prevRnd.name.startsWith('Round ') &&
+          !prevRnd.name.startsWith('Kolejka ');
+        return {
+          ...genRnd,
+          name: hasCustomName ? prevRnd.name : genRnd.name,
+        };
+      });
+    });
   };
 
   const handleCadenceChange = (cadence: ScheduleCadence) => {
     setScheduleCadence(cadence);
-    handleRegenerateSchedule(startsAt, totalRounds, cadence);
+    handleRegenerateSchedule(startsAt, totalRounds, cadence, cadenceTime);
+  };
+
+  const handleCadenceTimeChange = (time: string) => {
+    setCadenceTime(time);
+    handleRegenerateSchedule(startsAt, totalRounds, scheduleCadence, time);
   };
 
   const handleTotalRoundsChange = (val: number) => {
@@ -117,12 +152,12 @@ export function LeagueStudioForm({
     if (bestNRounds && bestNRounds > clamped) {
       setBestNRounds(clamped);
     }
-    handleRegenerateSchedule(startsAt, clamped, scheduleCadence);
+    handleRegenerateSchedule(startsAt, clamped, scheduleCadence, cadenceTime);
   };
 
   const handleStartsAtChange = (val: string) => {
     setStartsAt(val);
-    handleRegenerateSchedule(val, totalRounds, scheduleCadence);
+    handleRegenerateSchedule(val, totalRounds, scheduleCadence, cadenceTime);
   };
 
   const handleRoundDateChange = (roundNumber: number, newDate: string) => {
@@ -135,6 +170,17 @@ export function LeagueStudioForm({
     setProposedRounds((prev) =>
       prev.map((r) => (r.roundNumber === roundNumber ? { ...r, name: newName } : r))
     );
+  };
+
+  const triggerPicker = (input: HTMLInputElement | null) => {
+    if (!input) return;
+    if (typeof (input as HTMLInputElement & { showPicker?: () => void }).showPicker === 'function') {
+      try {
+        (input as HTMLInputElement & { showPicker: () => void }).showPicker();
+        return;
+      } catch {}
+    }
+    input.focus();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -241,50 +287,32 @@ export function LeagueStudioForm({
             />
           </div>
 
-          {/* Format Selection (Tier 2 unboxed card pills) */}
+          {/* Format Selection using SegmentedControl */}
           <div className="flex flex-col gap-2">
             <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('leagueFormatLabel')}
             </Label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setFormat('circuit')}
-                className={cn(
-                  'flex flex-col gap-1 p-4 rounded-xl border text-left transition-all cursor-pointer',
-                  format === 'circuit'
-                    ? 'border-primary/60 bg-card shadow-xs font-semibold text-foreground'
-                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm">{t('formatCircuit')}</span>
-                  {format === 'circuit' && <CheckCircle2 className="size-4 text-primary shrink-0" />}
-                </div>
-                <span className="text-xs text-muted-foreground leading-relaxed">
-                  {t('formatCircuitDesc')}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFormat('round_robin')}
-                className={cn(
-                  'flex flex-col gap-1 p-4 rounded-xl border text-left transition-all cursor-pointer',
-                  format === 'round_robin'
-                    ? 'border-primary/60 bg-card shadow-xs font-semibold text-foreground'
-                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm">{t('formatRoundRobin')}</span>
-                  {format === 'round_robin' && <CheckCircle2 className="size-4 text-primary shrink-0" />}
-                </div>
-                <span className="text-xs text-muted-foreground leading-relaxed">
-                  {t('formatRoundRobinDesc')}
-                </span>
-              </button>
-            </div>
+            <SegmentedControl<LeagueFormat>
+              value={format}
+              onChange={(val) => setFormat(val)}
+              columns={2}
+              options={[
+                {
+                  value: 'circuit',
+                  label: t('formatCircuit'),
+                  icon: Trophy,
+                },
+                {
+                  value: 'round_robin',
+                  label: t('formatRoundRobin'),
+                  icon: Target,
+                },
+              ]}
+              ariaLabel={t('leagueFormatLabel')}
+            />
+            <span className="text-xs text-muted-foreground leading-relaxed">
+              {format === 'circuit' ? t('formatCircuitDesc') : t('formatRoundRobinDesc')}
+            </span>
           </div>
         </div>
 
@@ -320,118 +348,97 @@ export function LeagueStudioForm({
             </p>
           </div>
 
-          {/* Out-of-club Guest Policy Toggle Card */}
-          <div
-            onClick={() => setAllowGuests(!allowGuests)}
-            className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
-          >
-            <div className="flex items-center gap-3 min-w-0 pr-3">
-              <Users className="size-4 text-primary shrink-0" />
-              <div className="flex flex-col">
-                <span className="text-xs sm:text-sm font-semibold text-foreground">
-                  {t('allowGuestsLabel')}
-                </span>
-                <span className="text-[11px] sm:text-xs text-muted-foreground">
-                  {allowGuests ? t('allowGuestsEnabledDesc') : t('allowGuestsDisabledDesc')}
-                </span>
-              </div>
+          {/* Player Eligibility Segmented Control */}
+          <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <Users className="size-3.5 text-muted-foreground" />
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {t('allowGuestsLabel')}
+              </Label>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={allowGuests}
-              onClick={(e) => {
-                e.stopPropagation();
-                setAllowGuests(!allowGuests);
-              }}
-              className={cn(
-                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
-                allowGuests ? 'bg-primary' : 'bg-muted/50 border-border/60'
-              )}
-            >
-              <span
-                className={cn(
-                  'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out',
-                  allowGuests ? 'translate-x-5' : 'translate-x-0'
-                )}
-              />
-            </button>
+            <SegmentedControl<boolean>
+              value={allowGuests}
+              onChange={(val) => setAllowGuests(val)}
+              columns={2}
+              options={[
+                {
+                  value: true,
+                  label: t('guestsAllowedOption'),
+                  icon: Users,
+                },
+                {
+                  value: false,
+                  label: t('membersOnlyOption'),
+                  icon: Shield,
+                },
+              ]}
+              ariaLabel={t('allowGuestsLabel')}
+            />
+            <span className="text-xs text-muted-foreground leading-relaxed">
+              {allowGuests ? t('allowGuestsEnabledDesc') : t('allowGuestsDisabledDesc')}
+            </span>
           </div>
 
-          {/* Approval Requirement Toggle Card */}
-          <div
-            onClick={() => setRequiresApproval(!requiresApproval)}
-            className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
-          >
-            <div className="flex items-center gap-3 min-w-0 pr-3">
-              <CheckCircle2 className="size-4 text-primary shrink-0" />
-              <div className="flex flex-col">
-                <span className="text-xs sm:text-sm font-semibold text-foreground">
-                  {t('requiresApprovalLabel')}
-                </span>
-                <span className="text-[11px] sm:text-xs text-muted-foreground">
-                  {t('requiresApprovalDesc')}
-                </span>
-              </div>
+          {/* Approval Requirement Segmented Control */}
+          <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <Check className="size-3.5 text-muted-foreground" />
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {t('requiresApprovalLabel')}
+              </Label>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={requiresApproval}
-              onClick={(e) => {
-                e.stopPropagation();
-                setRequiresApproval(!requiresApproval);
-              }}
-              className={cn(
-                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
-                requiresApproval ? 'bg-primary' : 'bg-muted/50 border-border/60'
-              )}
-            >
-              <span
-                className={cn(
-                  'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out',
-                  requiresApproval ? 'translate-x-5' : 'translate-x-0'
-                )}
-              />
-            </button>
+            <SegmentedControl<boolean>
+              value={requiresApproval}
+              onChange={(val) => setRequiresApproval(val)}
+              columns={2}
+              options={[
+                {
+                  value: false,
+                  label: t('approvalNotRequiredOption'),
+                  icon: Zap,
+                },
+                {
+                  value: true,
+                  label: t('approvalRequiredOption'),
+                  icon: Lock,
+                },
+              ]}
+              ariaLabel={t('requiresApprovalLabel')}
+            />
+            <span className="text-xs text-muted-foreground leading-relaxed">
+              {requiresApproval ? t('requiresApprovalDesc') : t('approvalNotRequiredDesc')}
+            </span>
           </div>
 
-          {/* Private League Toggle Card */}
-          <div
-            onClick={() => setIsPrivate(!isPrivate)}
-            className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
-          >
-            <div className="flex items-center gap-3 min-w-0 pr-3">
-              <Lock className="size-4 text-primary shrink-0" />
-              <div className="flex flex-col">
-                <span className="text-xs sm:text-sm font-semibold text-foreground">
-                  {t('privateLeagueLabel')}
-                </span>
-                <span className="text-[11px] sm:text-xs text-muted-foreground">
-                  {t('privateLeagueDesc')}
-                </span>
-              </div>
+          {/* Private League Segmented Control */}
+          <div className="flex flex-col gap-2 pt-1 border-t border-border/40">
+            <div className="flex items-center gap-2">
+              <Globe className="size-3.5 text-muted-foreground" />
+              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {t('privateLeagueLabel')}
+              </Label>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isPrivate}
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsPrivate(!isPrivate);
-              }}
-              className={cn(
-                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
-                isPrivate ? 'bg-primary' : 'bg-muted/50 border-border/60'
-              )}
-            >
-              <span
-                className={cn(
-                  'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out',
-                  isPrivate ? 'translate-x-5' : 'translate-x-0'
-                )}
-              />
-            </button>
+            <SegmentedControl<boolean>
+              value={isPrivate}
+              onChange={(val) => setIsPrivate(val)}
+              columns={2}
+              options={[
+                {
+                  value: false,
+                  label: t('visibilityPublicOption'),
+                  icon: Globe,
+                },
+                {
+                  value: true,
+                  label: t('visibilityPrivateOption'),
+                  icon: Lock,
+                },
+              ]}
+              ariaLabel={t('privateLeagueLabel')}
+            />
+            <span className="text-xs text-muted-foreground leading-relaxed">
+              {isPrivate ? t('privateLeagueDesc') : t('visibilityPublicDesc')}
+            </span>
           </div>
         </div>
 
@@ -462,14 +469,13 @@ export function LeagueStudioForm({
               <Label htmlFor="season-rounds" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('totalRoundsLabel')}
               </Label>
-              <Input
+              <Counter
                 id="season-rounds"
-                type="number"
                 min={1}
                 max={50}
                 value={totalRounds}
-                onChange={(e) => handleTotalRoundsChange(parseInt(e.target.value, 10) || 1)}
-                className="h-11 rounded-xl bg-card border-border/70 font-mono"
+                onChange={handleTotalRoundsChange}
+                ariaLabel={t('totalRoundsLabel')}
               />
             </div>
           </div>
@@ -479,36 +485,51 @@ export function LeagueStudioForm({
               <Label htmlFor="starts-at" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('startDateLabel')}
               </Label>
-              <Input
-                id="starts-at"
-                type="date"
-                value={startsAt}
-                onChange={(e) => handleStartsAtChange(e.target.value)}
-                className="h-11 rounded-xl bg-card border-border/70"
-              />
+              <div className="relative flex items-center">
+                <input
+                  id="starts-at"
+                  type="date"
+                  value={startsAt}
+                  onChange={(e) => handleStartsAtChange(e.target.value)}
+                  onClick={(e) => {
+                    if ('showPicker' in e.currentTarget) {
+                      try {
+                        e.currentTarget.showPicker();
+                      } catch {}
+                    }
+                  }}
+                  className="h-11 w-full pl-3.5 pr-10 text-sm rounded-xl bg-card border border-border/70 hover:border-border text-foreground font-mono transition-colors cursor-pointer outline-none focus:border-primary"
+                />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    const input = e.currentTarget.parentElement?.querySelector('input[type="date"]') as HTMLInputElement | null;
+                    triggerPicker(input);
+                  }}
+                  className="absolute right-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  aria-label="Open calendar"
+                >
+                  <Calendar className="size-4" />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('cadenceLabel')}
               </Label>
-              <div className="grid grid-cols-3 gap-1 bg-muted/20 p-1 rounded-xl border border-border/40">
-                {(['weekly', 'biweekly', 'custom'] as ScheduleCadence[]).map((cadence) => (
-                  <button
-                    key={cadence}
-                    type="button"
-                    onClick={() => handleCadenceChange(cadence)}
-                    className={cn(
-                      'h-9 rounded-lg text-xs font-semibold transition-all capitalize',
-                      scheduleCadence === cadence
-                        ? 'bg-card text-foreground shadow-xs border border-border/60'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {cadence === 'weekly' ? t('cadenceWeekly') : cadence === 'biweekly' ? t('cadenceBiweekly') : t('cadenceCustom')}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl<ScheduleCadence>
+                value={scheduleCadence}
+                onChange={handleCadenceChange}
+                size="default"
+                columns={3}
+                options={[
+                  { value: 'weekly', label: t('cadenceWeekly') },
+                  { value: 'biweekly', label: t('cadenceBiweekly') },
+                  { value: 'custom', label: t('cadenceCustom') },
+                ]}
+                ariaLabel={t('cadenceLabel')}
+              />
             </div>
 
             <div className="flex flex-col gap-2">
@@ -519,7 +540,7 @@ export function LeagueStudioForm({
                 id="match-time"
                 type="time"
                 value={cadenceTime}
-                onChange={(e) => setCadenceTime(e.target.value)}
+                onChange={(e) => handleCadenceTimeChange(e.target.value)}
                 className="h-11 rounded-xl bg-card border-border/70 font-mono"
               />
             </div>
@@ -555,12 +576,35 @@ export function LeagueStudioForm({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <Clock className="size-3.5 text-muted-foreground" />
-                    <Input
-                      type="datetime-local"
-                      value={rnd.date || ''}
-                      onChange={(e) => handleRoundDateChange(rnd.roundNumber, e.target.value)}
-                      className="h-9 text-xs rounded-lg bg-card/60 border-border/60 font-mono w-44"
-                    />
+                    <div className="relative flex items-center">
+                      <input
+                        type="datetime-local"
+                        id={`round-date-${rnd.roundNumber}`}
+                        value={rnd.date || ''}
+                        onChange={(e) => handleRoundDateChange(rnd.roundNumber, e.target.value)}
+                        onClick={(e) => {
+                          if ('showPicker' in e.currentTarget) {
+                            try {
+                              e.currentTarget.showPicker();
+                            } catch {}
+                          }
+                        }}
+                        className="h-9 pl-2.5 pr-8 text-xs rounded-lg bg-card/60 border border-border/60 hover:border-border text-foreground font-mono transition-colors cursor-pointer outline-none focus:border-primary w-48"
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          const input = e.currentTarget.parentElement?.querySelector(
+                            'input[type="datetime-local"]'
+                          ) as HTMLInputElement | null;
+                          triggerPicker(input);
+                        }}
+                        className="absolute right-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                        aria-label={t('selectRoundDate')}
+                      >
+                        <Calendar className="size-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -582,14 +626,13 @@ export function LeagueStudioForm({
               <Label htmlFor="best-n" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('bestNRoundsLabel')}
               </Label>
-              <Input
+              <Counter
                 id="best-n"
-                type="number"
                 min={1}
                 max={totalRounds}
                 value={bestNRounds ?? totalRounds}
-                onChange={(e) => setBestNRounds(e.target.value ? parseInt(e.target.value, 10) : null)}
-                className="h-11 rounded-xl bg-card border-border/70 font-mono"
+                onChange={(val) => setBestNRounds(val)}
+                ariaLabel={t('bestNRoundsLabel')}
               />
               <p className="text-[11px] text-muted-foreground">
                 {t('bestNRoundsHelp', { total: totalRounds })}
@@ -600,14 +643,13 @@ export function LeagueStudioForm({
               <Label htmlFor="cutline" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('cutlineLabel')}
               </Label>
-              <Input
+              <Counter
                 id="cutline"
-                type="number"
-                min={1}
-                max={totalRounds * 2}
+                min={2}
+                max={64}
                 value={qualificationCutoff ?? 8}
-                onChange={(e) => setQualificationCutoff(e.target.value ? parseInt(e.target.value, 10) : null)}
-                className="h-11 rounded-xl bg-card border-border/70 font-mono"
+                onChange={(val) => setQualificationCutoff(val)}
+                ariaLabel={t('cutlineLabel')}
               />
               <p className="text-[11px] text-muted-foreground">
                 {t('cutlineHelp')}
