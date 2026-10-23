@@ -480,7 +480,8 @@ export function LeagueStudioForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Start Date and Default Match Time */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="starts-at" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('startDateLabel')}
@@ -515,24 +516,6 @@ export function LeagueStudioForm({
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('cadenceLabel')}
-              </Label>
-              <SegmentedControl<ScheduleCadence>
-                value={scheduleCadence}
-                onChange={handleCadenceChange}
-                size="default"
-                columns={3}
-                options={[
-                  { value: 'weekly', label: t('cadenceWeekly') },
-                  { value: 'biweekly', label: t('cadenceBiweekly') },
-                  { value: 'custom', label: t('cadenceCustom') },
-                ]}
-                ariaLabel={t('cadenceLabel')}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
               <Label htmlFor="match-time" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('matchTimeLabel')}
               </Label>
@@ -544,6 +527,25 @@ export function LeagueStudioForm({
                 className="h-11 rounded-xl bg-card border-border/70 font-mono"
               />
             </div>
+          </div>
+
+          {/* Schedule Cadence on next line for ample room without text cutoff */}
+          <div className="flex flex-col gap-2">
+            <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {t('cadenceLabel')}
+            </Label>
+            <SegmentedControl<ScheduleCadence>
+              value={scheduleCadence}
+              onChange={handleCadenceChange}
+              size="default"
+              columns={3}
+              options={[
+                { value: 'weekly', label: t('cadenceWeekly') },
+                { value: 'biweekly', label: t('cadenceBiweekly') },
+                { value: 'custom', label: t('cadenceCustom') },
+              ]}
+              ariaLabel={t('cadenceLabel')}
+            />
           </div>
 
           {/* Interactive Proposed Schedule Table */}
