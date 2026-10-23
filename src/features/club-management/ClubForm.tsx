@@ -18,6 +18,7 @@ import type { Club } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
 import { createClubAction, updateClubAction } from '@/app/clubs/actions';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 
 interface ClubFormProps {
   initialData?: Club;
@@ -229,32 +230,48 @@ export function ClubForm({ initialData }: ClubFormProps) {
         </div>
 
         {/* Requires Approval Toggle Card */}
-        <div className="flex items-start justify-between gap-4 p-4 rounded-2xl bg-muted/20 border border-border/40">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <Shield className="size-4 text-primary" />
-              <span className="text-sm font-bold text-foreground">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setRequiresApproval(!requiresApproval)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setRequiresApproval(!requiresApproval);
+            }
+          }}
+          className="flex items-center justify-between p-3.5 sm:p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/20 hover:border-border/60 transition-colors cursor-pointer select-none"
+        >
+          <div className="flex items-center gap-3 min-w-0 pr-3">
+            <Shield className="size-4 text-primary shrink-0" />
+            <div className="flex flex-col gap-0.5">
+              <span className="text-xs sm:text-sm font-semibold text-foreground">
                 {t('form.requiresApprovalLabel')}
               </span>
+              <span className="text-[11px] sm:text-xs text-muted-foreground leading-relaxed">
+                {t('form.requiresApprovalDesc')}
+              </span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {t('form.requiresApprovalDesc')}
-            </p>
           </div>
 
           <button
             type="button"
             role="switch"
             aria-checked={requiresApproval}
-            onClick={() => setRequiresApproval(!requiresApproval)}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-              requiresApproval ? 'bg-primary' : 'bg-muted/50 border-border/60'
-            }`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setRequiresApproval(!requiresApproval);
+            }}
+            className={cn(
+              "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
+              requiresApproval ? "bg-primary" : "bg-muted/50 border-border/60"
+            )}
           >
             <span
-              className={`pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                requiresApproval ? 'translate-x-5' : 'translate-x-0'
-              }`}
+              className={cn(
+                "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out",
+                requiresApproval ? "translate-x-5" : "translate-x-0"
+              )}
             />
           </button>
         </div>
