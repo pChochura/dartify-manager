@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -15,7 +16,8 @@ import {
   Shield,
   Check,
   Clock,
-  ArrowRight,
+  Settings,
+  Loader2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -721,21 +723,51 @@ export function LeagueStudioForm({
           </div>
         </div>
 
-        {/* Submit Button */}
-        <Button
-          type="submit"
-          disabled={submitting || !name.trim()}
-          className="h-12 w-full rounded-2xl font-bold text-base shadow-sm enabled:active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-        >
-          {submitting ? (
-            <span>{isEdit ? t('saving') : t('creating')}</span>
-          ) : (
-            <>
-              <span>{isEdit ? t('saveChanges') : t('createLeague')}</span>
-              <ArrowRight className="size-4 rtl:-scale-x-100" />
-            </>
-          )}
-        </Button>
+        {/* Bottom inline error notice right above action buttons */}
+        {error ? <InlineNotice className="w-full">{error}</InlineNotice> : null}
+
+        {/* Action Buttons matching Tournament Settings */}
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="w-full sm:w-auto rounded-xl px-6 font-semibold enabled:active:scale-[0.97]"
+          >
+            <Link
+              href={
+                isEdit && initialLeague
+                  ? `/leagues/${initialLeague.slug}`
+                  : '/dashboard?tab=leagues'
+              }
+            >
+              {t('cancel')}
+            </Link>
+          </Button>
+
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting || !name.trim()}
+            className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{isEdit ? t('saving') : t('creating')}</span>
+              </>
+            ) : (
+              <>
+                {isEdit ? (
+                  <Settings className="w-4 h-4" />
+                ) : (
+                  <Trophy className="w-4 h-4" />
+                )}
+                <span>{isEdit ? t('saveChanges') : t('createLeague')}</span>
+              </>
+            )}
+          </Button>
+        </div>
       </form>
 
       {/* Right Column: Sticky Live Structure Visualizer */}
