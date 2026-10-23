@@ -197,6 +197,171 @@ export type Database = {
           },
         ]
       }
+      leagues: {
+        Row: {
+          club_id: string | null
+          created_at: string
+          description: string | null
+          format: string
+          id: string
+          is_private: boolean
+          logo_url: string | null
+          name: string
+          organizer_id: string
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          club_id?: string | null
+          created_at?: string
+          description?: string | null
+          format?: string
+          id?: string
+          is_private?: boolean
+          logo_url?: string | null
+          name: string
+          organizer_id: string
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          club_id?: string | null
+          created_at?: string
+          description?: string | null
+          format?: string
+          id?: string
+          is_private?: boolean
+          logo_url?: string | null
+          name?: string
+          organizer_id?: string
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leagues_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leagues_organizer_id_fkey"
+            columns: ["organizer_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_seasons: {
+        Row: {
+          best_n_rounds: number | null
+          created_at: string
+          ends_at: string | null
+          id: string
+          league_id: string
+          name: string
+          points_scheme: Json
+          qualification_cutoff: number | null
+          slug: string
+          starts_at: string | null
+          status: string
+          total_rounds: number
+          updated_at: string
+        }
+        Insert: {
+          best_n_rounds?: number | null
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          league_id: string
+          name: string
+          points_scheme?: Json
+          qualification_cutoff?: number | null
+          slug: string
+          starts_at?: string | null
+          status?: string
+          total_rounds?: number
+          updated_at?: string
+        }
+        Update: {
+          best_n_rounds?: number | null
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          league_id?: string
+          name?: string
+          points_scheme?: Json
+          qualification_cutoff?: number | null
+          slug?: string
+          starts_at?: string | null
+          status?: string
+          total_rounds?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_seasons_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_participants: {
+        Row: {
+          avatar_url: string | null
+          club_id: string | null
+          created_at: string
+          display_name: string
+          id: string
+          season_id: string
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          club_id?: string | null
+          created_at?: string
+          display_name: string
+          id?: string
+          season_id: string
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          club_id?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          season_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_participants_club_id_fkey"
+            columns: ["club_id"]
+            isOneToOne: false
+            referencedRelation: "clubs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_participants_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "league_seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matches: {
         Row: {
           board_id: string | null
@@ -540,6 +705,8 @@ export type Database = {
           entry_fee_amount: string | null
           max_turns_per_leg: number | null
           who_starts_resolver: boolean
+          league_season_id: string | null
+          round_number: number | null
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -575,6 +742,8 @@ export type Database = {
           entry_fee_amount?: string | null
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
+          league_season_id?: string | null
+          round_number?: number | null
         }
         Update: {
           auto_assign_boards?: boolean
@@ -610,6 +779,8 @@ export type Database = {
           entry_fee_amount?: string | null
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
+          league_season_id?: string | null
+          round_number?: number | null
         }
         Relationships: [
           {

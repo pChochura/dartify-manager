@@ -11,3 +11,6 @@ export type ThrowRow = Tables['throws']['Row'];
 export type ProfileRow = Tables['profiles']['Row'];
 export type ClubRow = Tables['clubs']['Row'];
 export type ClubMembershipRow = Tables['club_memberships']['Row'];
+export type LeagueRow = Tables['leagues']['Row'];
+export type LeagueSeasonRow = Tables['league_seasons']['Row'];
+export type LeagueParticipantRow = Tables['league_participants']['Row'];

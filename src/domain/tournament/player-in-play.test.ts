@@ -36,6 +36,8 @@ const mockTournament: TournamentRow = {
   entry_fee_amount: null,
   max_turns_per_leg: null,
   who_starts_resolver: false,
+  league_season_id: null,
+  round_number: null,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
 };
