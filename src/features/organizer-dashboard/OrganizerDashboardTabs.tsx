@@ -28,11 +28,13 @@ import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
 import { TournamentDetailsOverlay } from '@/features/tournament-details/TournamentDetailsOverlay';
 import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard';
+import { OrganizerLeaguesSection } from '@/features/league-management/OrganizerLeaguesSection';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import type { TournamentRow, ProfileRow } from '@/types/rows';
 import type { ClubWithStats } from '@/domain/club/types';
+import type { League } from '@/domain/league/types';
 
 export type DashboardTournamentItem = TournamentRow & {
   players?: { count: number }[];
@@ -40,6 +42,7 @@ export type DashboardTournamentItem = TournamentRow & {
 
 export const VALID_DASHBOARD_TABS = [
   'tournaments',
+  'leagues',
   'clubs',
   'venue',
   'active',
@@ -55,6 +58,7 @@ interface OrganizerDashboardTabsProps {
   historicalTournaments: DashboardTournamentItem[];
   archivedTournaments: DashboardTournamentItem[];
   myClubs: ClubWithStats[];
+  myLeagues?: League[];
   profile: ProfileRow | null;
   user: {
     id: string;
@@ -69,6 +73,7 @@ export function OrganizerDashboardTabs({
   historicalTournaments,
   archivedTournaments,
   myClubs,
+  myLeagues = [],
   profile,
   user,
   defaultBoardsCount,
@@ -92,7 +97,13 @@ export function OrganizerDashboardTabs({
 
   // Resolve top-level tab (Tier 1) and sub-view tab (Tier 2 under tournaments)
   const topTab =
-    currentTab === 'clubs' ? 'clubs' : currentTab === 'venue' ? 'venue' : 'tournaments';
+    currentTab === 'leagues'
+      ? 'leagues'
+      : currentTab === 'clubs'
+      ? 'clubs'
+      : currentTab === 'venue'
+      ? 'venue'
+      : 'tournaments';
 
   const subTab =
     currentTab === 'history' ? 'history' : currentTab === 'trash' ? 'trash' : 'active';
@@ -265,8 +276,13 @@ export function OrganizerDashboardTabs({
           <span>{t('tabs.tournaments')}</span>
           <TabsBadge>{allTournaments.length}</TabsBadge>
         </TabsTrigger>
-        <TabsTrigger value="clubs">
+        <TabsTrigger value="leagues">
           <Shield className="size-4" />
+          <span>{t('tabs.leagues')}</span>
+          {myLeagues.length > 0 && <TabsBadge>{myLeagues.length}</TabsBadge>}
+        </TabsTrigger>
+        <TabsTrigger value="clubs">
+          <Building2 className="size-4" />
           <span>{t('tabs.clubs')}</span>
           {myClubs.length > 0 && <TabsBadge>{myClubs.length}</TabsBadge>}
         </TabsTrigger>
@@ -359,6 +375,10 @@ export function OrganizerDashboardTabs({
             <ArchivedTournamentsSection archivedTournaments={archivedTournaments} />
           </TabsContent>
         </Tabs>
+      </TabsContent>
+
+      <TabsContent value="leagues" className="mt-0 outline-none">
+        <OrganizerLeaguesSection leagues={myLeagues} userId={user.id} />
       </TabsContent>
 
       <TabsContent value="clubs" className="mt-0 outline-none">

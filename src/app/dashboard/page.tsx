@@ -8,6 +8,7 @@ import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/Ap
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { Plus, Tv } from '@/components/icons';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
+import { createSupabaseLeagueRepository } from '@/infrastructure/supabase/league-repositories';
 import { OrganizerDashboardTabs } from '@/features/organizer-dashboard/OrganizerDashboardTabs';
 
 export default async function DashboardPage() {
@@ -22,9 +23,11 @@ export default async function DashboardPage() {
   }
 
   const clubRepo = createSupabaseClubRepository(supabase);
-  const [{ profile, tournaments, archivedTournaments }, myClubs] = await Promise.all([
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const [{ profile, tournaments, archivedTournaments }, myClubs, myLeagues] = await Promise.all([
     loadOrganizerDashboard(supabase, user.id),
     clubRepo.listByOwner(user.id),
+    leagueRepo.listByOrganizer(user.id),
   ]);
 
   const allTournaments = tournaments ?? [];
@@ -76,6 +79,7 @@ export default async function DashboardPage() {
           historicalTournaments={historicalTournaments}
           archivedTournaments={archivedTournaments}
           myClubs={myClubs}
+          myLeagues={myLeagues}
           profile={profile}
           user={user}
           defaultBoardsCount={defaultBoardsCount}

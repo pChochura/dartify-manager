@@ -220,6 +220,7 @@
     "boardsConfigured": "Tarcze w grze",
     "tabs": {
       "tournaments": "Turnieje",
+      "leagues": "Ligi",
       "clubs": "Kluby",
       "venueAndBoards": "Lokal i tarcze"
     },
@@ -2039,5 +2040,42 @@
       "slugAlreadyTaken": "Ten adres URL klubu jest już zajęty.",
       "websiteInvalidFormat": "Podaj poprawny adres URL strony."
     }
+  },
+  "Leagues": {
+    "title": "Ligi Dartify",
+    "subtitle": "Rozgrywki sezonowe, wielotygodniowe tabele i mistrzostwa pubowe",
+    "createLeague": "Stwórz ligę",
+    "yourLeagues": "Twoje ligi",
+    "viewStandings": "Tabela ligowa",
+    "formatCircuit": "Cykl turniejowy",
+    "formatRoundRobin": "Kolejki ligowe",
+    "emptyTitle": "Brak publicznych lig",
+    "emptyDescription": "Obecnie nie ma żadnych aktywnych lig. Stwórz ligę, aby rozpocząć sezon!",
+    "allLeagues": "Wszystkie ligi",
+    "noSeasonsYet": "Dla tej ligy nie utworzono jeszcze żadnego sezonu.",
+    "tvView": "Ekran TV",
+    "inProgress": "W trakcie",
+    "completed": "Zakończony",
+    "dropNotice": "Najlepsze {best} z {total} rund wlicza się do klasyfikacji generalnej.",
+    "standingsHeading": "Klasyfikacja generalna",
+    "participantsCount": "uczestników",
+    "tableRank": "Poz.",
+    "tablePlayer": "Gracz",
+    "tableRounds": "Kolejki",
+    "tableWins": "Wygrane",
+    "tableLegDiff": "+/- Legi",
+    "tableAvg": "Średnia",
+    "tableEffectivePts": "Punkty",
+    "roundsScheduleHeading": "Turnieje w sezonie",
+    "roundsCount": "rund",
+    "viewRound": "Zobacz turniej",
+    "noRoundsRecordedYet": "W tym sezonie nie rozegrano jeszcze żadnej rundy turniejowej.",
+    "officialLeaderboard": "Tabela na żywo",
+    "leagueNameLabel": "Nazwa ligi",
+    "leagueNamePlaceholder": "np. Piątkowa Liga Pubowa",
+    "leagueDescLabel": "Opis (opcjonalnie)",
+    "leagueDescPlaceholder": "np. 10-tygodniowy letni cykl turniejowy w klubie",
+    "cancel": "Anuluj",
+    "creating": "Tworzenie..."
   }
 }

@@ -220,6 +220,7 @@
     "boardsConfigured": "Boards In Play",
     "tabs": {
       "tournaments": "Tournaments",
+      "leagues": "Leagues",
       "clubs": "Clubs",
       "venueAndBoards": "Venue & Boards"
     },
@@ -2039,5 +2040,42 @@
       "slugAlreadyTaken": "This URL slug is already taken by another club.",
       "websiteInvalidFormat": "Please provide a valid website URL."
     }
+  },
+  "Leagues": {
+    "title": "Dartify Leagues",
+    "subtitle": "Seasonal competitions, multi-week leaderboards, and pub championships",
+    "createLeague": "Create League",
+    "yourLeagues": "Your Managed Leagues",
+    "viewStandings": "View Standings",
+    "formatCircuit": "Tournament Circuit",
+    "formatRoundRobin": "Matchday Fixtures",
+    "emptyTitle": "No Public Leagues Yet",
+    "emptyDescription": "There are currently no active public leagues. Create one to kick off your season!",
+    "allLeagues": "All Leagues",
+    "noSeasonsYet": "No seasons have been created for this league yet.",
+    "tvView": "TV Display",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "dropNotice": "Best {best} of {total} rounds count towards final standings.",
+    "standingsHeading": "Season Leaderboard",
+    "participantsCount": "participants",
+    "tableRank": "Rank",
+    "tablePlayer": "Player",
+    "tableRounds": "Rounds",
+    "tableWins": "Wins",
+    "tableLegDiff": "+/- Legs",
+    "tableAvg": "3-Dart Avg",
+    "tableEffectivePts": "Points",
+    "roundsScheduleHeading": "Tournaments in Season",
+    "roundsCount": "rounds",
+    "viewRound": "View Tournament",
+    "noRoundsRecordedYet": "No tournament rounds have been completed for this season yet.",
+    "officialLeaderboard": "Live Standings",
+    "leagueNameLabel": "League Name",
+    "leagueNamePlaceholder": "e.g. Friday Pub Championship",
+    "leagueDescLabel": "Description (Optional)",
+    "leagueDescPlaceholder": "e.g. 10-week summer darts series at The Red Lion",
+    "cancel": "Cancel",
+    "creating": "Creating..."
   }
 }
