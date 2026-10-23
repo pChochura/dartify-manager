@@ -60,6 +60,11 @@ import type { TournamentDivisionSummary } from '@/infrastructure/supabase/read-m
 import type { TournamentRow } from '@/types/rows';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
+import {
+  TournamentLeagueSelector,
+  type LeagueWithSeasonsOption,
+} from '@/components/TournamentLeagueSelector';
+
 interface EditTournamentClientProps {
   tournament: TournamentRow;
   initialBoardNumbers: number[];
@@ -69,6 +74,7 @@ interface EditTournamentClientProps {
   isLive?: boolean;
   hasPlayedMatches?: boolean;
   currentPhaseIndex?: number;
+  leaguesWithSeasons?: LeagueWithSeasonsOption[];
 }
 
 export function EditTournamentClient({
@@ -80,6 +86,7 @@ export function EditTournamentClient({
   isLive = false,
   hasPlayedMatches = false,
   currentPhaseIndex = 0,
+  leaguesWithSeasons = [],
 }: EditTournamentClientProps) {
   const router = useRouter();
   const t = useTranslations('Tournament');
@@ -112,6 +119,13 @@ export function EditTournamentClient({
   );
   const [allowLateRegistration, setAllowLateRegistration] = useState(
     () => tournament.allow_late_registration ?? false
+  );
+
+  const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(
+    tournament.league_season_id || null
+  );
+  const [roundNumber, setRoundNumber] = useState<number | null>(
+    tournament.round_number || null
   );
 
   const consolationDivision = divisions.find((d) => d.is_consolation);
@@ -358,6 +372,16 @@ export function EditTournamentClient({
       formData.append('allow_late_registration', allowLateRegistration ? 'true' : 'false');
     }
 
+    if (leagueSeasonId) {
+      formData.append('league_season_id', leagueSeasonId);
+      if (roundNumber) {
+        formData.append('round_number', roundNumber.toString());
+      }
+    } else {
+      formData.append('league_season_id', '');
+      formData.append('round_number', '');
+    }
+
     if (extraDivisions.length > 0) {
       formData.append('divisions', JSON.stringify(extraDivisions));
     }
@@ -499,6 +523,15 @@ export function EditTournamentClient({
               t={t}
             />
           </div>
+
+          {/* Card: League Affiliation */}
+          <TournamentLeagueSelector
+            leaguesWithSeasons={leaguesWithSeasons}
+            leagueSeasonId={leagueSeasonId}
+            setLeagueSeasonId={setLeagueSeasonId}
+            roundNumber={roundNumber}
+            setRoundNumber={setRoundNumber}
+          />
 
           {/* Card 2: Venue Boards */}
           <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">

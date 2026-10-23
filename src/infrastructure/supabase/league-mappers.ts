@@ -9,6 +9,8 @@ import type {
   LeagueFormat,
   SeasonStatus,
   PointsScheme,
+  ScheduleCadence,
+  ProposedRound,
 } from '@/domain/league/types';
 import { DEFAULT_POINTS_SCHEME } from '@/domain/league/types';
 
@@ -23,6 +25,8 @@ export function mapLeagueRowToLeague(row: LeagueRow): League {
     logoUrl: row.logo_url,
     format: (row.format as LeagueFormat) || 'circuit',
     isPrivate: row.is_private,
+    allowGuests: row.allow_guests ?? true,
+    requiresApproval: row.requires_approval ?? false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -41,6 +45,10 @@ export function mapLeagueSeasonRowToSeason(row: LeagueSeasonRow): LeagueSeason {
     bestNRounds: row.best_n_rounds,
     qualificationCutoff: row.qualification_cutoff,
     pointsScheme: (row.points_scheme as unknown as PointsScheme) || DEFAULT_POINTS_SCHEME,
+    scheduleCadence: (row.schedule_cadence as ScheduleCadence) || 'weekly',
+    cadenceDayOfWeek: row.cadence_day_of_week ?? 5,
+    cadenceTime: row.cadence_time || '19:00',
+    proposedRounds: Array.isArray(row.proposed_rounds) ? (row.proposed_rounds as unknown as ProposedRound[]) : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

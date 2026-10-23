@@ -38,14 +38,21 @@ import {
   type ExtraDivisionDraft,
 } from '@/features/tournament-divisions/TournamentDivisionsSection';
 
+import {
+  TournamentLeagueSelector,
+  type LeagueWithSeasonsOption,
+} from '@/components/TournamentLeagueSelector';
+
 interface NewTournamentClientProps {
   venueBoardsCount: number;
   allocatedBoards: AllocatedBoardInfo[];
+  leaguesWithSeasons?: LeagueWithSeasonsOption[];
 }
 
 export function NewTournamentClient({
   venueBoardsCount,
   allocatedBoards,
+  leaguesWithSeasons = [],
 }: NewTournamentClientProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -81,6 +88,8 @@ export function NewTournamentClient({
   const [enableLuckyLoser, setEnableLuckyLoser] = useState(false);
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
+  const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(null);
+  const [roundNumber, setRoundNumber] = useState<number | null>(null);
   const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(false);
   const [phases, setPhases] = useState(() =>
@@ -371,6 +380,12 @@ export function NewTournamentClient({
         formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
       }
     }
+    if (leagueSeasonId) {
+      formData.append('league_season_id', leagueSeasonId);
+      if (roundNumber) {
+        formData.append('round_number', roundNumber.toString());
+      }
+    }
     if (extraDivisions.length > 0) {
       formData.append('divisions', JSON.stringify(extraDivisions));
     }
@@ -516,6 +531,15 @@ export function NewTournamentClient({
                 t={t}
               />
             </div>
+
+            {/* Card: League Affiliation */}
+            <TournamentLeagueSelector
+              leaguesWithSeasons={leaguesWithSeasons}
+              leagueSeasonId={leagueSeasonId}
+              setLeagueSeasonId={setLeagueSeasonId}
+              roundNumber={roundNumber}
+              setRoundNumber={setRoundNumber}
+            />
 
             {/* Card 2: Venue Boards */}
             <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">

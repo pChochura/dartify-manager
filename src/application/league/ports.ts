@@ -11,6 +11,8 @@ import type {
   LeagueFormat,
   SeasonStatus,
   TournamentRoundInput,
+  ScheduleCadence,
+  ProposedRound,
 } from '@/domain/league/types';
 
 export interface CreateLeagueInput {
@@ -22,6 +24,21 @@ export interface CreateLeagueInput {
   logoUrl?: string | null;
   format?: LeagueFormat;
   isPrivate?: boolean;
+  allowGuests?: boolean;
+  requiresApproval?: boolean;
+}
+
+export interface UpdateLeagueInput {
+  id: string;
+  name?: string;
+  slug?: string;
+  clubId?: string | null;
+  description?: string | null;
+  logoUrl?: string | null;
+  format?: LeagueFormat;
+  isPrivate?: boolean;
+  allowGuests?: boolean;
+  requiresApproval?: boolean;
 }
 
 export interface CreateSeasonInput {
@@ -32,6 +49,10 @@ export interface CreateSeasonInput {
   bestNRounds?: number | null;
   qualificationCutoff?: number | null;
   pointsScheme?: PointsScheme;
+  scheduleCadence?: ScheduleCadence;
+  cadenceDayOfWeek?: number | null;
+  cadenceTime?: string | null;
+  proposedRounds?: ProposedRound[];
   startsAt?: string | null;
   endsAt?: string | null;
 }
@@ -59,6 +80,7 @@ export interface SeasonDetailView {
 
 export interface LeagueRepository {
   create(input: CreateLeagueInput): Promise<Result<League>>;
+  update(input: UpdateLeagueInput): Promise<Result<League>>;
   getById(id: string): Promise<League | null>;
   getBySlug(slug: string): Promise<League | null>;
   listPublicLeagues(): Promise<League[]>;

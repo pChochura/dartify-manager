@@ -11,12 +11,20 @@ import {
   Trophy,
   ArrowRight,
   Info,
+  Building2,
+  Lock,
+  CheckCircle2,
 } from '@/components/icons';
 import {
   createSupabaseLeagueRepository,
   createSupabaseLeagueSeasonRepository,
 } from '@/infrastructure/supabase/league-repositories';
+import {
+  createSupabaseClubRepository,
+  createSupabaseClubMembershipRepository,
+} from '@/infrastructure/supabase/club-repositories';
 import { getSeasonDetailViewUseCase } from '@/application/league/league-use-cases';
+import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
 
 interface Props {
@@ -75,6 +83,21 @@ export default async function LeagueDetailPage({ params }: Props) {
 
   const { season, standings, rounds } = detailRes.value;
 
+  // Resolve affiliated club and viewer membership
+  let affiliatedClub = null;
+  let userIsMember = false;
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (league.clubId) {
+    const clubRepo = createSupabaseClubRepository(supabase);
+    const membershipRepo = createSupabaseClubMembershipRepository(supabase);
+    affiliatedClub = await clubRepo.getById(league.clubId);
+    if (user) {
+      const mem = await membershipRepo.getMemberForUser(league.clubId, user.id);
+      userIsMember = mem?.status === 'approved';
+    }
+  }
+
   return (
     <AppFrame className="overflow-x-hidden">
       <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')}>
@@ -104,6 +127,48 @@ export default async function LeagueDetailPage({ params }: Props) {
           title={league.name}
           description={league.description}
         />
+
+        {/* Club & Eligibility Badges Strip */}
+        <div className="flex flex-wrap items-center gap-2 -mt-4">
+          {affiliatedClub && (
+            <Link
+              href={`/clubs/${affiliatedClub.slug}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-card border border-border/60 hover:border-primary/50 text-xs font-semibold text-foreground transition-colors shadow-xs"
+            >
+              <Building2 className="size-3.5 text-primary" />
+              <span>{affiliatedClub.name}</span>
+            </Link>
+          )}
+
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-medium border font-mono',
+              league.allowGuests
+                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
+                : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
+            )}
+          >
+            {league.allowGuests ? <CheckCircle2 className="size-3" /> : <Lock className="size-3" />}
+            <span>{league.allowGuests ? t('guestsWelcomeBadge') : t('membersOnlyBadge')}</span>
+          </span>
+        </div>
+
+        {/* Out-of-club restriction warning banner */}
+        {!league.allowGuests && affiliatedClub && !userIsMember && (
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-900 dark:text-amber-200">
+            <div className="flex items-center gap-2.5">
+              <Lock className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              <span>
+                {t('membersOnlyRestrictedWarning', { club: affiliatedClub.name })}
+              </span>
+            </div>
+            <Button asChild size="sm" variant="outline" className="h-8 rounded-xl border-amber-500/40 text-xs font-bold shrink-0">
+              <Link href={`/clubs/${affiliatedClub.slug}`}>
+                {t('requestClubMembershipBtn')}
+              </Link>
+            </Button>
+          </div>
+        )}
 
         {/* Drop Rules Notice */}
         {season.bestNRounds && season.bestNRounds > 0 && (

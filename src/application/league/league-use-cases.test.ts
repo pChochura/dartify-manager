@@ -37,10 +37,19 @@ class FakeLeagueRepository implements LeagueRepository {
       logoUrl: input.logoUrl || null,
       format: input.format || 'circuit',
       isPrivate: input.isPrivate || false,
+      allowGuests: input.allowGuests ?? true,
+      requiresApproval: input.requiresApproval ?? false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
     this.leagues.push(league);
+    return ok(league);
+  }
+
+  async update(input: { id: string } & Partial<League>) {
+    const league = this.leagues.find((l) => l.id === input.id);
+    if (!league) return err('not_found', 'League not found');
+    Object.assign(league, input);
     return ok(league);
   }
 
@@ -84,6 +93,10 @@ class FakeLeagueSeasonRepository implements LeagueSeasonRepository {
       bestNRounds: input.bestNRounds ?? 8,
       qualificationCutoff: input.qualificationCutoff ?? 8,
       pointsScheme: input.pointsScheme || DEFAULT_POINTS_SCHEME,
+      scheduleCadence: input.scheduleCadence || 'weekly',
+      cadenceDayOfWeek: input.cadenceDayOfWeek ?? 5,
+      cadenceTime: input.cadenceTime || '19:00',
+      proposedRounds: input.proposedRounds || [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

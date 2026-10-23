@@ -7,6 +7,14 @@ export type LeagueFormat = 'circuit' | 'round_robin' | 'team';
 
 export type SeasonStatus = 'draft' | 'in_progress' | 'completed' | 'archived';
 
+export type ScheduleCadence = 'weekly' | 'biweekly' | 'custom';
+
+export interface ProposedRound {
+  roundNumber: number;
+  name: string;
+  date: string | null;
+}
+
 export interface League {
   id: string;
   organizerId: string;
@@ -17,6 +25,8 @@ export interface League {
   logoUrl: string | null;
   format: LeagueFormat;
   isPrivate: boolean;
+  allowGuests: boolean;
+  requiresApproval: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -66,6 +76,10 @@ export interface LeagueSeason {
   bestNRounds: number | null; // e.g. 8 (drop lowest if played > 8). null means all count.
   qualificationCutoff?: number | null; // e.g. 8 (Top 8 advance to playoffs)
   pointsScheme: PointsScheme;
+  scheduleCadence: ScheduleCadence;
+  cadenceDayOfWeek?: number | null; // 0=Sunday, 5=Friday, etc.
+  cadenceTime?: string | null; // e.g. "19:00"
+  proposedRounds: ProposedRound[];
   createdAt: string;
   updatedAt: string;
 }

@@ -9,6 +9,7 @@ import type {
   LeagueRepository,
   LeagueSeasonRepository,
   CreateLeagueInput,
+  UpdateLeagueInput,
   CreateSeasonInput,
   RegisterLeagueParticipantInput,
 } from '@/application/league/ports';
@@ -54,12 +55,40 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
           logo_url: input.logoUrl || null,
           format: input.format || 'circuit',
           is_private: input.isPrivate || false,
+          allow_guests: input.allowGuests ?? true,
+          requires_approval: input.requiresApproval ?? false,
         })
         .select()
         .single();
 
       if (error || !data) {
         return err('unexpected', error?.message || 'Failed to create league');
+      }
+
+      return ok(mapLeagueRowToLeague(data as LeagueRow));
+    },
+
+    async update(input: UpdateLeagueInput): Promise<Result<League>> {
+      const updateData: Partial<LeagueRow> = {};
+      if (input.name !== undefined) updateData.name = input.name;
+      if (input.slug !== undefined) updateData.slug = input.slug;
+      if (input.clubId !== undefined) updateData.club_id = input.clubId;
+      if (input.description !== undefined) updateData.description = input.description;
+      if (input.logoUrl !== undefined) updateData.logo_url = input.logoUrl;
+      if (input.format !== undefined) updateData.format = input.format;
+      if (input.isPrivate !== undefined) updateData.is_private = input.isPrivate;
+      if (input.allowGuests !== undefined) updateData.allow_guests = input.allowGuests;
+      if (input.requiresApproval !== undefined) updateData.requires_approval = input.requiresApproval;
+
+      const { data, error } = await client
+        .from('leagues')
+        .update(updateData)
+        .eq('id', input.id)
+        .select()
+        .single();
+
+      if (error || !data) {
+        return err('unexpected', error?.message || 'Failed to update league');
       }
 
       return ok(mapLeagueRowToLeague(data as LeagueRow));
@@ -139,6 +168,10 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
           best_n_rounds: input.bestNRounds ?? null,
           qualification_cutoff: input.qualificationCutoff ?? null,
           points_scheme: (input.pointsScheme as unknown as Json) || undefined,
+          schedule_cadence: input.scheduleCadence || 'weekly',
+          cadence_day_of_week: input.cadenceDayOfWeek ?? 5,
+          cadence_time: input.cadenceTime || '19:00',
+          proposed_rounds: (input.proposedRounds as unknown as Json) || [],
         })
         .select()
         .single();

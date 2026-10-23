@@ -6,6 +6,11 @@ import {
   loadTournamentBoards,
   loadTournamentMatchesStatusSummary,
 } from '@/infrastructure/supabase/read-models/tournament-views';
+import {
+  createSupabaseLeagueRepository,
+  createSupabaseLeagueSeasonRepository,
+} from '@/infrastructure/supabase/league-repositories';
+import type { LeagueWithSeasonsOption } from '@/components/TournamentLeagueSelector';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -67,6 +72,17 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
   // Load umbrella divisions via read-model
   const divisions = await findTournamentDivisions(supabase, tournament);
 
+  // Load leagues & seasons for affiliation
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
+  const myLeagues = await leagueRepo.listByOrganizer(user.id);
+  const leaguesWithSeasons: LeagueWithSeasonsOption[] = await Promise.all(
+    myLeagues.map(async (league) => {
+      const seasons = await seasonRepo.listByLeague(league.id);
+      return { league, seasons };
+    })
+  );
+
   return (
     <AppFrame>
       <AppHeader
@@ -106,6 +122,7 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             isLive={isLive}
             hasPlayedMatches={hasPlayedMatches}
             currentPhaseIndex={currentPhaseIndex}
+            leaguesWithSeasons={leaguesWithSeasons}
           />
         )}
       </PageContainer>

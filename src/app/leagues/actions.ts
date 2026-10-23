@@ -12,11 +12,15 @@ import {
   createSupabaseLeagueRepository,
   createSupabaseLeagueSeasonRepository,
 } from '@/infrastructure/supabase/league-repositories';
+import { createSupabaseClubMembershipRepository } from '@/infrastructure/supabase/club-repositories';
+import { generateProposedSchedule } from '@/domain/league/schedule-generator';
 import type {
   CreateLeagueInput,
+  UpdateLeagueInput,
   CreateSeasonInput,
   RegisterLeagueParticipantInput,
 } from '@/application/league/ports';
+import type { LeagueFormat, ScheduleCadence, ProposedRound, PointsScheme } from '@/domain/league/types';
 
 export async function createLeagueAction(formData: FormData) {
   const supabase = createClient();
@@ -30,6 +34,50 @@ export async function createLeagueAction(formData: FormData) {
   const description = (formData.get('description') as string) || null;
   const clubId = (formData.get('clubId') as string) || null;
   const isPrivate = formData.get('isPrivate') === 'true';
+  const allowGuests = formData.get('allowGuests') !== 'false';
+  const requiresApproval = formData.get('requiresApproval') === 'true';
+  const format = (formData.get('format') as LeagueFormat) || 'circuit';
+
+  // Season configuration
+  const seasonName = (formData.get('seasonName') as string) || 'Season 1';
+  const startsAt = (formData.get('startsAt') as string) || null;
+  const endsAt = (formData.get('endsAt') as string) || null;
+  const totalRounds = parseInt(formData.get('totalRounds') as string, 10) || 10;
+  const bestNRoundsRaw = formData.get('bestNRounds') as string;
+  const bestNRounds = bestNRoundsRaw ? parseInt(bestNRoundsRaw, 10) : null;
+  const qualificationCutoffRaw = formData.get('qualificationCutoff') as string;
+  const qualificationCutoff = qualificationCutoffRaw ? parseInt(qualificationCutoffRaw, 10) : 8;
+  const scheduleCadence = (formData.get('scheduleCadence') as ScheduleCadence) || 'weekly';
+  const cadenceDayOfWeek = formData.get('cadenceDayOfWeek') ? parseInt(formData.get('cadenceDayOfWeek') as string, 10) : 5;
+  const cadenceTime = (formData.get('cadenceTime') as string) || '19:00';
+
+  let proposedRounds: ProposedRound[] = [];
+  const proposedRoundsRaw = formData.get('proposedRounds') as string;
+  if (proposedRoundsRaw) {
+    try {
+      proposedRounds = JSON.parse(proposedRoundsRaw);
+    } catch {
+      // ignore parse error
+    }
+  }
+  if (!proposedRounds.length && startsAt) {
+    proposedRounds = generateProposedSchedule({
+      startDate: startsAt,
+      totalRounds,
+      cadence: scheduleCadence,
+      time: cadenceTime,
+    });
+  }
+
+  let pointsScheme: PointsScheme | undefined = undefined;
+  const pointsSchemeRaw = formData.get('pointsScheme') as string;
+  if (pointsSchemeRaw) {
+    try {
+      pointsScheme = JSON.parse(pointsSchemeRaw);
+    } catch {
+      // ignore
+    }
+  }
 
   const leagueRepo = createSupabaseLeagueRepository(supabase);
   const input: CreateLeagueInput = {
@@ -37,7 +85,10 @@ export async function createLeagueAction(formData: FormData) {
     name,
     description,
     clubId,
+    format,
     isPrivate,
+    allowGuests,
+    requiresApproval,
   };
 
   const result = await createLeagueUseCase(leagueRepo, input);
@@ -45,17 +96,66 @@ export async function createLeagueAction(formData: FormData) {
     return { ok: false, error: result.error.message };
   }
 
-  // Also create initial default season for this league so it is instantly usable
+  // Provision initial season
   const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
   await seasonRepo.create({
     leagueId: result.value.id,
-    name: 'Season 1',
-    totalRounds: 10,
-    qualificationCutoff: 8,
+    name: seasonName,
+    startsAt,
+    endsAt,
+    totalRounds,
+    bestNRounds,
+    qualificationCutoff,
+    pointsScheme,
+    scheduleCadence,
+    cadenceDayOfWeek,
+    cadenceTime,
+    proposedRounds,
   });
 
   revalidatePath('/dashboard');
   revalidatePath('/leagues');
+  return { ok: true, league: result.value };
+}
+
+export async function updateLeagueAction(leagueId: string, formData: FormData) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: 'Unauthorized' };
+  }
+
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const existing = await leagueRepo.getById(leagueId);
+  if (!existing || existing.organizerId !== user.id) {
+    return { ok: false, error: 'Unauthorized or league not found' };
+  }
+
+  const name = formData.get('name') as string;
+  const description = (formData.get('description') as string) || null;
+  const clubId = (formData.get('clubId') as string) || null;
+  const isPrivate = formData.get('isPrivate') === 'true';
+  const allowGuests = formData.get('allowGuests') !== 'false';
+  const requiresApproval = formData.get('requiresApproval') === 'true';
+
+  const updateInput: UpdateLeagueInput = {
+    id: leagueId,
+    name: name || existing.name,
+    description,
+    clubId,
+    isPrivate,
+    allowGuests,
+    requiresApproval,
+  };
+
+  const result = await leagueRepo.update(updateInput);
+  if (!result.ok) {
+    return { ok: false, error: result.error.message };
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath(`/leagues/${existing.slug}`);
   return { ok: true, league: result.value };
 }
 
@@ -102,13 +202,47 @@ export async function registerLeagueParticipantAction(formData: FormData) {
   const supabase = createClient();
   const seasonId = formData.get('seasonId') as string;
   const displayName = formData.get('displayName') as string;
-  const userId = (formData.get('userId') as string) || null;
+  const { data: { user } } = await supabase.auth.getUser();
+  const userId = user?.id || (formData.get('userId') as string) || null;
 
   const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+
+  const season = await seasonRepo.getById(seasonId);
+  if (!season) {
+    return { ok: false, error: 'Season not found' };
+  }
+
+  const league = await leagueRepo.getById(season.leagueId);
+  if (!league) {
+    return { ok: false, error: 'League not found' };
+  }
+
+  // Enforce Out-of-Club Guest Policy
+  if (!league.allowGuests && league.clubId) {
+    if (!userId) {
+      return {
+        ok: false,
+        error: 'This league is restricted to club members. Please sign in to verify your membership.',
+      };
+    }
+
+    const membershipRepo = createSupabaseClubMembershipRepository(supabase);
+    const membership = await membershipRepo.getMemberForUser(league.clubId, userId);
+
+    if (!membership || membership.status !== 'approved') {
+      return {
+        ok: false,
+        error: 'This league is closed to external guests. Only approved club members may register.',
+      };
+    }
+  }
+
   const input: RegisterLeagueParticipantInput = {
     seasonId,
     displayName,
     userId,
+    clubId: league.clubId,
   };
 
   const result = await registerLeagueParticipantUseCase(seasonRepo, input);

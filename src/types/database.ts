@@ -199,6 +199,7 @@ export type Database = {
       }
       leagues: {
         Row: {
+          allow_guests: boolean
           club_id: string | null
           created_at: string
           description: string | null
@@ -208,10 +209,12 @@ export type Database = {
           logo_url: string | null
           name: string
           organizer_id: string
+          requires_approval: boolean
           slug: string
           updated_at: string
         }
         Insert: {
+          allow_guests?: boolean
           club_id?: string | null
           created_at?: string
           description?: string | null
@@ -221,10 +224,12 @@ export type Database = {
           logo_url?: string | null
           name: string
           organizer_id: string
+          requires_approval?: boolean
           slug: string
           updated_at?: string
         }
         Update: {
+          allow_guests?: boolean
           club_id?: string | null
           created_at?: string
           description?: string | null
@@ -234,6 +239,7 @@ export type Database = {
           logo_url?: string | null
           name?: string
           organizer_id?: string
+          requires_approval?: boolean
           slug?: string
           updated_at?: string
         }
@@ -257,13 +263,17 @@ export type Database = {
       league_seasons: {
         Row: {
           best_n_rounds: number | null
+          cadence_day_of_week: number | null
+          cadence_time: string | null
           created_at: string
           ends_at: string | null
           id: string
           league_id: string
           name: string
           points_scheme: Json
+          proposed_rounds: Json
           qualification_cutoff: number | null
+          schedule_cadence: string
           slug: string
           starts_at: string | null
           status: string
@@ -272,13 +282,17 @@ export type Database = {
         }
         Insert: {
           best_n_rounds?: number | null
+          cadence_day_of_week?: number | null
+          cadence_time?: string | null
           created_at?: string
           ends_at?: string | null
           id?: string
           league_id: string
           name: string
           points_scheme?: Json
+          proposed_rounds?: Json
           qualification_cutoff?: number | null
+          schedule_cadence?: string
           slug: string
           starts_at?: string | null
           status?: string
@@ -287,13 +301,17 @@ export type Database = {
         }
         Update: {
           best_n_rounds?: number | null
+          cadence_day_of_week?: number | null
+          cadence_time?: string | null
           created_at?: string
           ends_at?: string | null
           id?: string
           league_id?: string
           name?: string
           points_scheme?: Json
+          proposed_rounds?: Json
           qualification_cutoff?: number | null
+          schedule_cadence?: string
           slug?: string
           starts_at?: string | null
           status?: string

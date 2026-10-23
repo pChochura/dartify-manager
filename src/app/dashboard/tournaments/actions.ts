@@ -344,6 +344,20 @@ export async function createTournamentAction(formData: FormData): Promise<Create
     });
   }
 
+  // Update league season affiliation if present
+  const leagueSeasonId = (formData.get('league_season_id') as string | null) || null;
+  const roundNumberRaw = formData.get('round_number') as string | null;
+  const roundNumber = roundNumberRaw ? parseInt(roundNumberRaw, 10) : null;
+  if (leagueSeasonId !== undefined) {
+    await supabase
+      .from('tournaments')
+      .update({
+        league_season_id: leagueSeasonId,
+        round_number: roundNumber,
+      })
+      .eq('id', rootTournamentId);
+  }
+
   revalidateTournament(result.value.id, true);
   redirect(`/dashboard/tournaments/${result.value.id}`);
 }
@@ -483,6 +497,20 @@ export async function updateTournamentAction(
         .update({ deleted_at: new Date().toISOString() })
         .eq('id', existingConsolation.id);
     }
+  }
+
+  // Update league season affiliation if provided
+  const leagueSeasonId = (formData.get('league_season_id') as string | null) || null;
+  const roundNumberRaw = formData.get('round_number') as string | null;
+  const roundNumber = roundNumberRaw ? parseInt(roundNumberRaw, 10) : null;
+  if (formData.has('league_season_id')) {
+    await supabase
+      .from('tournaments')
+      .update({
+        league_season_id: leagueSeasonId,
+        round_number: roundNumber,
+      })
+      .eq('id', rootTournamentId);
   }
 
   revalidateTournament(tournamentId, true);
