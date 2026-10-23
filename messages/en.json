@@ -614,7 +614,7 @@
     "requiresFeeOnDesc": "Tournament requires an entry fee. Payment badges and payment status controls will be shown on the roster.",
     "requiresFeeOffDesc": "Free entry tournament. All fee badges and payment controls will be hidden across the roster and lobby.",
     "entryFeeAmountLabel": "Fee Amount",
-    "entryFeeAmountPlaceholder": "e.g. 30 zł, 20 PLN, 10 €",
+    "entryFeeAmountPlaceholder": "e.g. 30 zł",
     "entryFeeAmountOptionalHint": "Displayed to players",
     "regeneratePassword": "Generate New",
     "copyPassword": "Copy Password",

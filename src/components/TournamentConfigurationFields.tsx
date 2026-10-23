@@ -1042,40 +1042,44 @@ export function TournamentConfigurationFields({
               </span>
 
               {requiresFee && (
-                <div className="flex flex-col gap-1.5 mt-2 pt-2 border-t border-border/40">
+                <div className="flex flex-col gap-1.5 mt-1">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor={`${idPrefix}-entry-fee-amount`} className="text-xs font-medium text-foreground">
+                    <Label htmlFor={`${idPrefix}-entry-fee-amount`} className="text-xs font-semibold text-foreground">
                       {t('entryFeeAmountLabel')}
                     </Label>
                     <span className="text-[11px] text-muted-foreground">
                       {t('entryFeeAmountOptionalHint')}
                     </span>
                   </div>
-                  <Input
-                    id={`${idPrefix}-entry-fee-amount`}
-                    name="entry_fee_amount"
-                    type="text"
-                    placeholder={t('entryFeeAmountPlaceholder')}
-                    value={entryFeeAmount}
-                    onChange={(e) => setEntryFeeAmount?.(e.target.value)}
-                    className="h-9 text-xs sm:text-sm bg-background border-border/40"
-                  />
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    {['10 zł', '20 zł', '30 zł', '50 zł'].map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setEntryFeeAmount?.(preset)}
-                        className={cn(
-                          "h-7 px-2.5 rounded-lg border text-xs font-medium transition-all cursor-pointer",
-                          entryFeeAmount === preset
-                            ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                            : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground"
-                        )}
-                      >
-                        {preset}
-                      </button>
-                    ))}
+
+                  <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                    <Input
+                      id={`${idPrefix}-entry-fee-amount`}
+                      name="entry_fee_amount"
+                      type="text"
+                      placeholder={t('entryFeeAmountPlaceholder')}
+                      value={entryFeeAmount}
+                      onChange={(e) => setEntryFeeAmount?.(e.target.value)}
+                      className="h-8 w-28 sm:w-32 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-xs font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors shrink-0"
+                    />
+
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      {['10 zł', '20 zł', '30 zł', '50 zł'].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setEntryFeeAmount?.(entryFeeAmount === preset ? '' : preset)}
+                          className={cn(
+                            "h-8 px-2.5 rounded-xl border text-xs font-mono font-medium transition-all cursor-pointer shrink-0",
+                            entryFeeAmount === preset
+                              ? "bg-card text-foreground font-bold shadow-xs border-border/60"
+                              : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                          )}
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}

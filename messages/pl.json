@@ -614,7 +614,7 @@
     "requiresFeeOnDesc": "Turniej wymaga opłacenia wpisowego. Na liście graczy widoczne będą oznaczenia płatności oraz przyciski do ich rozliczania.",
     "requiresFeeOffDesc": "Turniej bez wpisowego. Oznaczenia i przyciski dotyczące opłaty zostaną ukryte na liście zawodników i w poczekalni.",
     "entryFeeAmountLabel": "Kwota wpisowego",
-    "entryFeeAmountPlaceholder": "np. 30 zł, 20 PLN, 10 €",
+    "entryFeeAmountPlaceholder": "np. 30 zł",
     "entryFeeAmountOptionalHint": "Widoczne dla graczy",
     "regeneratePassword": "Wygeneruj nowe",
     "copyPassword": "Kopiuj hasło",
