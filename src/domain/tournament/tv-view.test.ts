@@ -21,6 +21,16 @@ describe('applyChange', () => {
     expect(applyChange(sorted, { type: 'INSERT', row: { id: 'b', n: 2 } }, bySeed).map((r) => r.id)).toEqual(['a', 'b', 'c']);
     expect(applyChange(sorted, { type: 'INSERT', row: { id: 'a', n: 1 } }, bySeed)).toBe(sorted);
   });
+
+  it('removes item when UPDATE payload contains deleted_at', () => {
+    const activeList: Array<{ id: string; v: number; deleted_at: string | null }> = [
+      { id: 'a', v: 1, deleted_at: null },
+      { id: 'b', v: 2, deleted_at: null },
+    ];
+    expect(applyChange(activeList, { type: 'UPDATE', row: { id: 'a', v: 1, deleted_at: '2026-10-24T18:00:00Z' } })).toEqual([
+      { id: 'b', v: 2, deleted_at: null },
+    ]);
+  });
 });
 
 describe('applyAdChange', () => {

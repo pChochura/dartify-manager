@@ -111,6 +111,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           bracketType={tournament.bracket_type}
           phases={tournament.phases}
           initialPlayers={playersList}
+          teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
         >
           {/* Header Command Bar */}
           <TournamentStatusControls
@@ -125,6 +126,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             boardsCount={boardsList.length}
             legsToWin={tournament.legs_to_win}
             gameMode={tournament.game_mode}
+            teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
             matches={matchesList}
           >
             <div className="flex min-w-0 flex-col gap-2.5">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -93,19 +93,24 @@ export function TournamentPerspectiveView({
 
   // Draft Context integration
   const draftContext = useTournamentDraftSafe();
+  const isDoubles = tournament.team_format === 'doubles';
+  const eligiblePlayers = useMemo(
+    () => (players || []).filter((p: PlayerRow) => !p.deleted_at && (!isDoubles || !p.is_unpaired)),
+    [players, isDoubles]
+  );
   const [fallbackOrderedPlayers, setFallbackOrderedPlayers] = useState<PlayerRow[]>(() =>
-    players && players.length > 0 ? generateOrderedPlayers(players, 'seeded') : []
+    eligiblePlayers.length > 0 ? generateOrderedPlayers(eligiblePlayers, 'seeded') : []
   );
   const [fallbackDraftMode, setFallbackDraftMode] = useState<DraftGenerationMode>('seeded');
   const [fallbackGroups, setFallbackGroups] = useState<GroupDraft[]>([]);
 
-  const effectivePlayers = draftContext ? (draftContext.players as PlayerRow[]) : players;
+  const effectivePlayers = draftContext ? (draftContext.players as PlayerRow[]) : eligiblePlayers;
   const effectiveConfirmedPlayers = draftContext
     ? (draftContext.confirmedPlayers as PlayerRow[])
-    : players.filter((p) => resolveCheckInStatus(p) === 'confirmed');
+    : eligiblePlayers.filter((p: PlayerRow) => resolveCheckInStatus(p) === 'confirmed');
   const effectiveUnconfirmedCount = draftContext
     ? draftContext.unconfirmedCount
-    : players.filter((p) => resolveCheckInStatus(p) === 'registered').length;
+    : eligiblePlayers.filter((p: PlayerRow) => resolveCheckInStatus(p) === 'registered').length;
   const effectiveIsConfirmingAll = draftContext ? draftContext.isConfirmingAll : false;
   const handleConfirmAll = draftContext ? draftContext.handleConfirmAll : async () => {};
 
@@ -353,6 +358,7 @@ export function TournamentPerspectiveView({
                   onDraftModeChange={setDraftMode}
                   groups={effectiveGroups}
                   onGroupsChange={setGroups}
+                  teamFormat={tournament.team_format as 'singles' | 'doubles'}
                 />
               ) : (
                 <TournamentBracket

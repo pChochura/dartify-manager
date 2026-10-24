@@ -15,8 +15,12 @@ export function applyChange<T extends { id: string }>(
       const next = [...list.filter((item) => item.id !== event.row.id), event.row];
       return sortBy ? next.sort(sortBy) : next;
     }
-    case 'UPDATE':
+    case 'UPDATE': {
+      if ((event.row as { deleted_at?: string | null }).deleted_at != null) {
+        return list.filter((item) => item.id !== event.row.id);
+      }
       return list.map((item) => (item.id === event.row.id ? event.row : item));
+    }
     case 'DELETE':
       return list.filter((item) => item.id !== event.id);
   }

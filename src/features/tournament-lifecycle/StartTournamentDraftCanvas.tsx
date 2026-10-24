@@ -65,6 +65,7 @@ interface StartTournamentDraftCanvasProps {
   onDraftModeChange: (mode: DraftGenerationMode) => void;
   groups?: GroupDraft[];
   onGroupsChange?: (groups: GroupDraft[]) => void;
+  teamFormat?: 'singles' | 'doubles';
 }
 
 export function StartTournamentDraftCanvas({
@@ -78,6 +79,7 @@ export function StartTournamentDraftCanvas({
   onDraftModeChange,
   groups: externalGroups,
   onGroupsChange,
+  teamFormat = 'singles',
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
   const tBracket = useTranslations('Tournament.bracket');
@@ -695,7 +697,14 @@ export function StartTournamentDraftCanvas({
             <span className="text-[10px] font-mono font-extrabold shrink-0 px-1.5 py-0.5 rounded-md border transition-colors text-muted-foreground bg-muted/20 border-border/40 pointer-events-none">
               #{seedNumber}
             </span>
-            <span className="truncate font-semibold pointer-events-none">{player.nickname}</span>
+            <div className="flex flex-col min-w-0 flex-1 pointer-events-none">
+              <span className="truncate font-semibold">{player.team_name || player.nickname}</span>
+              {teamFormat === 'doubles' && player.team_player1_name && player.team_player2_name && (
+                <span className="text-[10px] text-muted-foreground truncate leading-tight">
+                  {player.team_player1_name} & {player.team_player2_name}
+                </span>
+              )}
+            </div>
             {renderConfirmationBadge(player)}
           </div>
 

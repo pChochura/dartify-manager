@@ -31,6 +31,47 @@ describe('buildTournamentPhaseMatches', () => {
     expect(new Set(placed).size).toBe(6);
   });
 
+  it('guarantees every Round 1 pending match has two opponents (no missing opponent)', () => {
+    for (const count of [2, 3, 4, 5, 6, 7, 8, 9, 12, 16]) {
+      const phase = createTournamentPhase('single_elimination', count, 0);
+      const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(count));
+      const r1 = matches.filter((m) => m.round === 1);
+      for (const m of r1) {
+        if (m.status === 'pending') {
+          expect(m.player1_id).toBeTruthy();
+          expect(m.player2_id).toBeTruthy();
+        } else if (m.status === 'bye') {
+          const assignedCount = Number(Boolean(m.player1_id)) + Number(Boolean(m.player2_id));
+          expect(assignedCount).toBe(1);
+          expect(m.winner_id).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it('correctly seeds doubles tournament teams into bracket matches', () => {
+    const doublesTournament = { ...tournament, team_format: 'doubles' } as TournamentRow;
+    const doublesTeams = [
+      playerRow('t1', { team_name: 'Team Alpha', team_player1_name: 'Alice', team_player2_name: 'Bob', seed_number: 1 }),
+      playerRow('t2', { team_name: 'Team Beta', team_player1_name: 'Charlie', team_player2_name: 'Dave', seed_number: 2 }),
+      playerRow('t3', { team_name: 'Team Gamma', team_player1_name: 'Eve', team_player2_name: 'Frank', seed_number: 3 }),
+    ];
+    const phase = createTournamentPhase('single_elimination', 3, 0);
+    const matches = buildTournamentPhaseMatches(doublesTournament, phase, 0, doublesTeams);
+    const r1 = matches.filter((m) => m.round === 1);
+    expect(r1).toHaveLength(2);
+
+    const byeMatch = r1.find((m) => m.status === 'bye');
+    const contestedMatch = r1.find((m) => m.status === 'pending');
+
+    expect(byeMatch).toBeDefined();
+    expect(byeMatch?.winner_id).toBe('t1');
+
+    expect(contestedMatch).toBeDefined();
+    expect(contestedMatch?.player1_id).toBe('t2');
+    expect(contestedMatch?.player2_id).toBe('t3');
+  });
+
   it('builds round robin groups where each pair meets once', () => {
     const phase = { ...createTournamentPhase('groups', 8, 0), groupCount: 2 };
     const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(8));

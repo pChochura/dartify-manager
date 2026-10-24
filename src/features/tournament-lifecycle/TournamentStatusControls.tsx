@@ -55,6 +55,7 @@ interface TournamentStatusControlsProps {
   boardsCount?: number;
   legsToWin?: number;
   gameMode?: string;
+  teamFormat?: 'singles' | 'doubles';
   matches?: MatchRow[];
   children?: React.ReactNode;
 }
@@ -71,6 +72,7 @@ export function TournamentStatusControls({
   boardsCount = 1,
   legsToWin = 2,
   gameMode = '501',
+  teamFormat = 'singles',
   matches,
   children,
 }: TournamentStatusControlsProps) {
@@ -114,13 +116,19 @@ export function TournamentStatusControls({
     );
   }, [tournamentId, isOpen, draftContext]);
 
+  const isDoubles = teamFormat === 'doubles';
+  const eligiblePlayers = useMemo(
+    () => localPlayers.filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired)),
+    [localPlayers, isDoubles]
+  );
+
   const confirmedPlayers = useMemo(
-    () => (draftContext ? draftContext.confirmedPlayers : localPlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed')),
-    [draftContext, localPlayers]
+    () => (draftContext ? draftContext.confirmedPlayers : eligiblePlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed')),
+    [draftContext, eligiblePlayers]
   );
   const unconfirmedPlayers = useMemo(
-    () => (draftContext ? draftContext.unconfirmedPlayers : localPlayers.filter((p) => resolveCheckInStatus(p) === 'registered')),
-    [draftContext, localPlayers]
+    () => (draftContext ? draftContext.unconfirmedPlayers : eligiblePlayers.filter((p) => resolveCheckInStatus(p) === 'registered')),
+    [draftContext, eligiblePlayers]
   );
 
   const confirmedCount = draftContext ? draftContext.confirmedCount : (players ? confirmedPlayers.length : playerCount);

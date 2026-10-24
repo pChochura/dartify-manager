@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlayerRow } from '@/types/rows';
 import type { RosterPlayer } from '@/features/roster-manager/model';
 import type { Json } from '@/types/database';
@@ -20,6 +20,7 @@ export interface TournamentDraftContextValue {
   tournamentId: string;
   tournamentStatus: string;
   isOpen: boolean;
+  teamFormat?: 'singles' | 'doubles';
   players: RosterPlayer[];
   confirmedPlayers: RosterPlayer[];
   unconfirmedPlayers: RosterPlayer[];
@@ -46,6 +47,7 @@ export function TournamentDraftProvider({
   bracketType,
   phases: rawPhases,
   initialPlayers = [],
+  teamFormat = 'singles',
   children,
 }: {
   tournamentId: string;
@@ -53,26 +55,40 @@ export function TournamentDraftProvider({
   bracketType?: string;
   phases?: Json | null;
   initialPlayers?: RosterPlayer[];
+  teamFormat?: 'singles' | 'doubles';
   children: React.ReactNode;
 }) {
+  const isDoubles = teamFormat === 'doubles';
   const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(initialPlayers);
   const localPlayersRef = useRef(localPlayers);
   const [isConfirmingAll, setIsConfirmingAll] = useState(false);
   const [isSavingSeeding, setIsSavingSeeding] = useState(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const filterEligible = useCallback((playersList: RosterPlayer[]): RosterPlayer[] => {
+    return playersList.filter((p: RosterPlayer) => !p.deleted_at && (!isDoubles || !p.is_unpaired));
+  }, [isDoubles]);
+
+  const eligiblePlayers = useMemo(
+    () => filterEligible(localPlayers),
+    [localPlayers, filterEligible]
+  );
+
   const lastSavedIdsRef = useRef<string[]>(
-    initialPlayers && initialPlayers.length > 0
-      ? generateOrderedPlayers(initialPlayers as PlayerRow[], 'seeded').map((p) => p.id)
+    eligiblePlayers && eligiblePlayers.length > 0
+      ? generateOrderedPlayers(eligiblePlayers as PlayerRow[], 'seeded').map((p) => p.id)
       : []
   );
   const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
-  const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>(() =>
-    initialPlayers && initialPlayers.length > 0
-      ? generateOrderedPlayers(initialPlayers as PlayerRow[], 'seeded')
-      : []
-  );
+  const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>(() => {
+    const initialEligible = (initialPlayers || []).filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired));
+    return initialEligible.length > 0
+      ? generateOrderedPlayers(initialEligible as PlayerRow[], 'seeded')
+      : [];
+  });
   const [customGroups, setCustomGroups] = useState<GroupDraft[]>(() => {
-    if (!initialPlayers || initialPlayers.length === 0) return [];
+    const initialEligible = (initialPlayers || []).filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired));
+    if (initialEligible.length === 0) return [];
     const parsed = parseTournamentPhases(rawPhases);
     const first = parsed[0];
     const isGroups =
@@ -81,11 +97,11 @@ export function TournamentDraftProvider({
       bracketType === 'groups' ||
       bracketType === 'round_robin';
     if (!isGroups) return [];
-    const ordered = generateOrderedPlayers(initialPlayers as PlayerRow[], 'seeded');
+    const ordered = generateOrderedPlayers(initialEligible as PlayerRow[], 'seeded');
     const grpCount =
       first?.format === 'round_robin' || bracketType === 'round_robin'
         ? 1
-        : first?.groupCount || recommendGroupCount(initialPlayers.length);
+        : first?.groupCount || recommendGroupCount(initialEligible.length);
     return buildGroupDraft(grpCount, ordered);
   });
 
@@ -124,13 +140,13 @@ export function TournamentDraftProvider({
   }, [tournamentId, isOpen]);
 
   const confirmedPlayers = useMemo(
-    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed'),
-    [localPlayers]
+    () => eligiblePlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed'),
+    [eligiblePlayers]
   );
 
   const unconfirmedPlayers = useMemo(
-    () => localPlayers.filter((p) => resolveCheckInStatus(p) === 'registered'),
-    [localPlayers]
+    () => eligiblePlayers.filter((p) => resolveCheckInStatus(p) === 'registered'),
+    [eligiblePlayers]
   );
 
   const confirmedCount = confirmedPlayers.length;
@@ -145,14 +161,14 @@ export function TournamentDraftProvider({
     bracketType === 'groups' ||
     bracketType === 'round_robin';
 
-  // Reactively order ALL players (both confirmed and unconfirmed) as they join
+  // Reactively order ALL eligible players as they join/change
   useEffect(() => {
     const isModeChanged = prevDraftModeRef.current !== draftMode;
     prevDraftModeRef.current = draftMode;
 
-    if (localPlayers.length > 0) {
+    if (eligiblePlayers.length > 0) {
       const currentIds = orderedPlayersRef.current.map((p) => p.id);
-      const newIds = localPlayers.map((p) => p.id);
+      const newIds = eligiblePlayers.map((p) => p.id);
       const isSameSet =
         !isModeChanged &&
         currentIds.length === newIds.length &&
@@ -160,7 +176,7 @@ export function TournamentDraftProvider({
 
       if (isSameSet && orderedPlayersRef.current.length > 0) {
         // Just update player metadata (e.g. check-in status) without resetting manual swaps
-        const map = new Map(localPlayers.map((p) => [p.id, p]));
+        const map = new Map(eligiblePlayers.map((p) => [p.id, p]));
         setOrderedPlayers((prev) =>
           prev.map((p) => (map.get(p.id) as PlayerRow) || p)
         );
@@ -173,13 +189,13 @@ export function TournamentDraftProvider({
           );
         }
       } else {
-        const generated = generateOrderedPlayers(localPlayers as PlayerRow[], draftMode);
+        const generated = generateOrderedPlayers(eligiblePlayers as PlayerRow[], draftMode);
         setOrderedPlayers(generated);
         if (isGroupStage) {
           const groupCount =
             firstPhase?.format === 'round_robin' || bracketType === 'round_robin'
               ? 1
-              : firstPhase?.groupCount || recommendGroupCount(localPlayers.length);
+              : firstPhase?.groupCount || recommendGroupCount(eligiblePlayers.length);
           setCustomGroups(buildGroupDraft(groupCount, generated));
         } else {
           setCustomGroups([]);
@@ -189,7 +205,7 @@ export function TournamentDraftProvider({
       setOrderedPlayers([]);
       setCustomGroups([]);
     }
-  }, [localPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
+  }, [eligiblePlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
   // Auto-save seeding when orderedPlayers array changes
   useEffect(() => {
@@ -307,6 +323,7 @@ export function TournamentDraftProvider({
     tournamentId,
     tournamentStatus,
     isOpen,
+    teamFormat,
     players: localPlayers,
     confirmedPlayers,
     unconfirmedPlayers,

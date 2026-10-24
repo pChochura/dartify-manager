@@ -319,6 +319,7 @@ export async function startTournamentWithEngine(
     .from('players')
     .select('*')
     .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
     .order('created_at', { ascending: true });
   if (playersError || !rawPlayers) {
     return { error: 'Failed to load tournament players.' };
@@ -360,10 +361,17 @@ export async function startTournamentWithEngine(
             })
             .eq('id', targetPlayer.id);
 
-          await supabase
+          const { error: delErr } = await supabase
             .from('players')
             .delete()
             .eq('id', partnerPlayer.id);
+
+          if (delErr) {
+            await supabase
+              .from('players')
+              .update({ deleted_at: new Date().toISOString() })
+              .eq('id', partnerPlayer.id);
+          }
 
           const originalRow = soloConfirmed.find((p) => p.id === targetPlayer.id);
           if (originalRow) {
@@ -443,7 +451,9 @@ export async function startTournamentWithEngine(
     orderedPlayers = shuffled.players;
     seedUpdates = shuffled.seedUpdates;
   } else {
-    orderedPlayers = orderPlayersBySeed(players);
+    const sorted = orderPlayersBySeed(players);
+    orderedPlayers = sorted.map((p, idx) => ({ ...p, seed_number: idx + 1 }));
+    seedUpdates = orderedPlayers.map((p) => ({ id: p.id, seed_number: p.seed_number as number }));
   }
 
   let phases = parseTournamentPhases(tournament.phases);
@@ -540,7 +550,8 @@ async function advanceTournamentPhaseIfComplete(
     const { data: players, error: playersError } = await supabase
       .from('players')
       .select('*')
-      .eq('tournament_id', tournamentId);
+      .eq('tournament_id', tournamentId)
+      .is('deleted_at', null);
     if (playersError || !players) return { error: playersError?.message || 'Failed to load phase qualifiers.' };
     const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
     const standings = getGroupStandings(currentPhaseMatches, players, groupCount);
