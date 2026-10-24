@@ -193,6 +193,12 @@ export function MatchScorerClient({
     setShowStats,
     p1Stats,
     p2Stats,
+    isDoubles,
+    activeThrowerSlot,
+    p1AStats,
+    p1BStats,
+    p2AStats,
+    p2BStats,
     isP1Active,
     previewCalculation,
     p1Checkout,
@@ -683,6 +689,12 @@ export function MatchScorerClient({
                 isActive={isP1Active}
                 checkout={p1Checkout}
                 stats={p1Stats}
+                isDoubles={isDoubles}
+                activeSlot={isP1Active ? activeThrowerSlot : undefined}
+                leadPlayerName={player1?.team_player1_name || undefined}
+                secondPlayerName={player1?.team_player2_name || undefined}
+                leadStats={p1AStats}
+                secondStats={p1BStats}
               />
               <PlayerScoreCard
                 name={player2?.nickname || 'Player 2'}
@@ -693,6 +705,12 @@ export function MatchScorerClient({
                 isActive={!isP1Active}
                 checkout={p2Checkout}
                 stats={p2Stats}
+                isDoubles={isDoubles}
+                activeSlot={!isP1Active ? activeThrowerSlot : undefined}
+                leadPlayerName={player2?.team_player1_name || undefined}
+                secondPlayerName={player2?.team_player2_name || undefined}
+                leadStats={p2AStats}
+                secondStats={p2BStats}
               />
             </div>
           </section>
@@ -1124,6 +1142,11 @@ export function MatchScorerClient({
             player2={player2}
             p1Stats={p1Stats}
             p2Stats={p2Stats}
+            isDoubles={isDoubles}
+            p1AStats={p1AStats}
+            p1BStats={p1BStats}
+            p2AStats={p2AStats}
+            p2BStats={p2BStats}
             tournamentName={tournament.name}
             onClose={() => setShowStats(false)}
           />

@@ -139,13 +139,20 @@ export function BracketMatchCard({
               </span>
             )}
             {p1 ? (
-              <Link
-                href={`/player/${p1.user_id || p1.id}`}
-                onClick={(e) => e.stopPropagation()}
-                className="truncate hover:underline hover:text-primary transition-colors font-medium"
-              >
-                {p1.nickname}
-              </Link>
+              <div className="flex flex-col min-w-0">
+                <Link
+                  href={`/player/${p1.user_id || p1.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                >
+                  {p1.team_name || p1.nickname}
+                </Link>
+                {p1.team_name && p1.team_player1_name && p1.team_player2_name && (
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {p1.team_player1_name} & {p1.team_player2_name}
+                  </span>
+                )}
+              </div>
             ) : (
               <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
             )}
@@ -180,13 +187,20 @@ export function BracketMatchCard({
                 {tBracket('bye')}
               </span>
             ) : p2 ? (
-              <Link
-                href={`/player/${p2.user_id || p2.id}`}
-                onClick={(e) => e.stopPropagation()}
-                className="truncate hover:underline hover:text-primary transition-colors font-medium"
-              >
-                {p2.nickname}
-              </Link>
+              <div className="flex flex-col min-w-0">
+                <Link
+                  href={`/player/${p2.user_id || p2.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                >
+                  {p2.team_name || p2.nickname}
+                </Link>
+                {p2.team_name && p2.team_player1_name && p2.team_player2_name && (
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {p2.team_player1_name} & {p2.team_player2_name}
+                  </span>
+                )}
+              </div>
             ) : (
               <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
             )}

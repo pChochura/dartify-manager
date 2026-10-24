@@ -92,6 +92,9 @@ export function NewTournamentClient({
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
   const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(false);
+  const [teamFormat, setTeamFormat] = useState<'singles' | 'doubles'>('singles');
+  const [doublesRegistrationMode, setDoublesRegistrationMode] = useState<'pairs_only' | 'open_individuals'>('pairs_only');
+  const [doublesRotationMode, setDoublesRotationMode] = useState<'leg_reset' | 'continuous'>('leg_reset');
   const [phases, setPhases] = useState(() =>
     createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
       ...phase,
@@ -139,6 +142,9 @@ export function NewTournamentClient({
         if (Array.isArray(draft.extraDivisions)) setExtraDivisions(draft.extraDivisions);
         if (typeof draft.maxTurnsPerLeg === 'number' || draft.maxTurnsPerLeg === null) setMaxTurnsPerLeg(draft.maxTurnsPerLeg);
         if (typeof draft.whoStartsResolver === 'boolean') setWhoStartsResolver(draft.whoStartsResolver);
+        if (draft.teamFormat === 'singles' || draft.teamFormat === 'doubles') setTeamFormat(draft.teamFormat);
+        if (draft.doublesRegistrationMode === 'pairs_only' || draft.doublesRegistrationMode === 'open_individuals') setDoublesRegistrationMode(draft.doublesRegistrationMode);
+        if (draft.doublesRotationMode === 'leg_reset' || draft.doublesRotationMode === 'continuous') setDoublesRotationMode(draft.doublesRotationMode);
         if (Array.isArray(draft.phases) && draft.phases.length > 0) setPhases(draft.phases);
         if (Array.isArray(draft.registrationFields)) setRegistrationFields(draft.registrationFields);
         setDraftRestored(true);
@@ -180,6 +186,9 @@ export function NewTournamentClient({
           registrationFields,
           maxTurnsPerLeg,
           whoStartsResolver,
+          teamFormat,
+          doublesRegistrationMode,
+          doublesRotationMode,
           updatedAt: Date.now(),
         };
         localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -213,6 +222,9 @@ export function NewTournamentClient({
     registrationFields,
     maxTurnsPerLeg,
     whoStartsResolver,
+    teamFormat,
+    doublesRegistrationMode,
+    doublesRotationMode,
   ]);
 
   const handleDiscardDraft = () => {
@@ -359,6 +371,9 @@ export function NewTournamentClient({
     formData.append('registration_fields', JSON.stringify(registrationFields));
     formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
     formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
+    formData.append('team_format', teamFormat);
+    formData.append('doubles_registration_mode', doublesRegistrationMode);
+    formData.append('doubles_rotation_mode', doublesRotationMode);
 
     if (isScheduled && startsAt) {
       const parsedStartsAt = fromDateTimeLocalString(startsAt);
@@ -503,6 +518,12 @@ export function NewTournamentClient({
                 setMaxTurnsPerLeg={setMaxTurnsPerLeg}
                 whoStartsResolver={whoStartsResolver}
                 setWhoStartsResolver={setWhoStartsResolver}
+                teamFormat={teamFormat}
+                setTeamFormat={setTeamFormat}
+                doublesRegistrationMode={doublesRegistrationMode}
+                setDoublesRegistrationMode={setDoublesRegistrationMode}
+                doublesRotationMode={doublesRotationMode}
+                setDoublesRotationMode={setDoublesRotationMode}
                 idPrefix="new-tournament-format"
                 t={t}
               />

@@ -36,7 +36,12 @@ interface Props {
   onRequestLeave: () => void;
   onUpdateRegistration?: (
     newNickname: string,
-    registrationData?: Record<string, string | number | boolean>
+    registrationData?: Record<string, string | number | boolean>,
+    extra?: {
+      teamName?: string;
+      teamPlayer1Name?: string;
+      teamPlayer2Name?: string;
+    }
   ) => Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -53,6 +58,7 @@ export function JoinedLobbyView({
   onRequestLeave,
   onUpdateRegistration,
 }: Props) {
+  const isDoubles = tournament.team_format === 'doubles';
   const isConfirmed = storedPlayer.check_in_status === 'confirmed';
   const isAbsent = storedPlayer.check_in_status === 'absent';
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -90,6 +96,23 @@ export function JoinedLobbyView({
                   </Button>
                 )}
               </div>
+              {isDoubles && !storedPlayer.is_unpaired && (storedPlayer.team_player1_name || storedPlayer.team_player2_name) && (
+                <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground">
+                  <Users className="size-3.5 text-muted-foreground shrink-0" />
+                  <span className="truncate">
+                    {storedPlayer.team_player1_name || storedPlayer.nickname} & {storedPlayer.team_player2_name}
+                  </span>
+                </div>
+              )}
+              {isDoubles && storedPlayer.is_unpaired && (
+                <Badge
+                  variant="outline"
+                  className="font-semibold text-xs border-amber-500/30 text-amber-400 bg-amber-500/10 rounded-xl gap-1.5 py-1 px-2.5 mt-1 inline-flex items-center"
+                >
+                  <User className="size-3.5 shrink-0" />
+                  <span>{t('soloFreeAgentBadge')}</span>
+                </Badge>
+              )}
               <p className="text-xs text-muted-foreground">{t('lobbySubtitle')}</p>
 
               {/* Attendance & Fee Status Chips */}
@@ -269,6 +292,13 @@ export function JoinedLobbyView({
                 {t('tournamentStartedNotice')}
               </p>
             </div>
+          ) : isDoubles && storedPlayer.is_unpaired ? (
+            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-400 flex items-center gap-3">
+              <Clock className="size-5 shrink-0" />
+              <p className="text-xs sm:text-sm font-semibold leading-relaxed">
+                {t('unpairedBanner')}
+              </p>
+            </div>
           ) : (
             <div className="p-4 rounded-xl bg-card/15 border border-border/40 flex items-center gap-3">
               <Clock className="size-5 shrink-0 text-muted-foreground" />
@@ -289,7 +319,9 @@ export function JoinedLobbyView({
                 variant="outline"
                 className="font-mono text-xs rounded-lg border-border/60 bg-muted/20 text-muted-foreground"
               >
-                {players.length} / {tournament.max_players}
+                {isDoubles && tournament.doubles_registration_mode === 'pairs_only'
+                  ? `${players.filter((p) => !p.is_unpaired).length} / ${tournament.max_players}`
+                  : `${players.length} / ${tournament.max_players}`}
               </Badge>
             </div>
 

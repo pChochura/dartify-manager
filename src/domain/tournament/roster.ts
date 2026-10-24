@@ -72,6 +72,12 @@ export interface RosterPlayerItem {
   created_at?: string | null;
   registration_data?: unknown;
   user_id?: string | null;
+  team_name?: string | null;
+  team_player1_name?: string | null;
+  team_player2_name?: string | null;
+  team_player1_user_id?: string | null;
+  team_player2_user_id?: string | null;
+  is_unpaired?: boolean | null;
 }
 
 export function resolveCheckInStatus(player: {
@@ -97,9 +103,65 @@ export interface RosterStats {
   remainingSlots: number;
   isFull: boolean;
   canStart: boolean;
+  completeTeamsCount?: number;
+  confirmedTeamsCount?: number;
+  unpairedCount?: number;
+  confirmedSoloCount?: number;
+  missingTeamsCount?: number;
 }
 
-export function computeRosterStats(players: RosterPlayerItem[], maxPlayers: number): RosterStats {
+export function computeRosterStats(
+  players: RosterPlayerItem[],
+  maxPlayers: number,
+  teamFormat: 'singles' | 'doubles' = 'singles',
+  doublesRegistrationMode: 'pairs_only' | 'open_individuals' = 'pairs_only'
+): RosterStats {
+  if (teamFormat === 'doubles' && doublesRegistrationMode === 'pairs_only') {
+    const completeTeams = players.filter((p) => !p.is_unpaired);
+    const soloPlayers = players.filter((p) => p.is_unpaired);
+
+    let confirmedTeams = 0;
+    let registeredTeams = 0;
+    let absentTeams = 0;
+    let feePaidCount = 0;
+
+    for (const p of completeTeams) {
+      const status = resolveCheckInStatus(p);
+      if (status === 'confirmed') confirmedTeams++;
+      else if (status === 'absent') absentTeams++;
+      else registeredTeams++;
+
+      if (p.fee_paid) feePaidCount++;
+    }
+
+    let confirmedSoloCount = 0;
+    for (const p of soloPlayers) {
+      if (resolveCheckInStatus(p) === 'confirmed') confirmedSoloCount++;
+    }
+
+    const total = completeTeams.length;
+    const remainingSlots = Math.max(0, maxPlayers - total);
+    const isFull = total >= maxPlayers;
+    const missingTeamsCount = Math.max(0, maxPlayers - confirmedTeams);
+    const canStart = confirmedTeams >= 2 || (confirmedTeams + Math.floor(confirmedSoloCount / 2) >= 2);
+
+    return {
+      total,
+      confirmed: confirmedTeams,
+      registered: registeredTeams,
+      absent: absentTeams,
+      feePaidCount,
+      remainingSlots,
+      isFull,
+      canStart,
+      completeTeamsCount: total,
+      confirmedTeamsCount: confirmedTeams,
+      unpairedCount: soloPlayers.length,
+      confirmedSoloCount,
+      missingTeamsCount,
+    };
+  }
+
   let confirmed = 0;
   let registered = 0;
   let absent = 0;
@@ -199,5 +261,125 @@ export function filterRosterPlayers<T extends RosterPlayerItem>(
 export function isNicknameTaken(nickname: string, existingNicknames: string[]): boolean {
   const key = nickname.trim().toLowerCase();
   return existingNicknames.some((n) => n.toLowerCase() === key);
+}
+
+/** Generates pair nickname, respecting custom team name if provided. */
+export function generatePairNickname(
+  player1Name: string,
+  player2Name: string,
+  customTeamName?: string | null
+): string {
+  const custom = customTeamName?.trim();
+  if (custom) return custom;
+  const p1 = player1Name.trim() || 'Player 1';
+  const p2 = player2Name.trim() || 'Player 2';
+  return `${p1} / ${p2}`;
+}
+
+/** Plans the manual pairing of two solo free agents into one complete pair. */
+export function planPairSoloPlayers(
+  solo1: RosterPlayerItem,
+  solo2: RosterPlayerItem,
+  customTeamName?: string | null
+): Result<{
+  mergedRow: {
+    nickname: string;
+    team_name: string | null;
+    team_player1_name: string;
+    team_player2_name: string;
+    team_player1_user_id: string | null;
+    team_player2_user_id: string | null;
+    is_unpaired: false;
+  };
+  removedId: string;
+}> {
+  const p1Name = solo1.team_player1_name || solo1.nickname;
+  const p2Name = solo2.team_player1_name || solo2.nickname;
+
+  const nickname = generatePairNickname(p1Name, p2Name, customTeamName);
+  return ok({
+    mergedRow: {
+      nickname,
+      team_name: customTeamName?.trim() || null,
+      team_player1_name: p1Name,
+      team_player2_name: p2Name,
+      team_player1_user_id: solo1.team_player1_user_id || solo1.user_id || null,
+      team_player2_user_id: solo2.team_player1_user_id || solo2.user_id || null,
+      is_unpaired: false,
+    },
+    removedId: solo2.id,
+  });
+}
+
+/** Plans random pairing (blind draw) of an array of solo players. */
+export function planRandomlyPairSoloPlayers(
+  soloPlayers: RosterPlayerItem[],
+  randomFn: () => number = Math.random,
+  maxPairsToForm?: number
+): {
+  pairsToMerge: Array<{
+    targetPlayer: RosterPlayerItem;
+    partnerPlayer: RosterPlayerItem;
+    nickname: string;
+  }>;
+  unpairedRemaining: RosterPlayerItem[];
+} {
+  const pool = [...soloPlayers];
+  // Fisher-Yates shuffle with randomFn
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(randomFn() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  const pairsToMerge: Array<{
+    targetPlayer: RosterPlayerItem;
+    partnerPlayer: RosterPlayerItem;
+    nickname: string;
+  }> = [];
+
+  while (pool.length >= 2 && (maxPairsToForm === undefined || pairsToMerge.length < maxPairsToForm)) {
+    const target = pool.shift()!;
+    const partner = pool.shift()!;
+    const p1Name = target.team_player1_name || target.nickname;
+    const p2Name = partner.team_player1_name || partner.nickname;
+    pairsToMerge.push({
+      targetPlayer: target,
+      partnerPlayer: partner,
+      nickname: generatePairNickname(p1Name, p2Name),
+    });
+  }
+
+  return {
+    pairsToMerge,
+    unpairedRemaining: pool, // Any single player left over if odd count
+  };
+}
+
+/** Checks whether a doubles tournament is ready to start. */
+export function canStartDoublesTournament(
+  players: RosterPlayerItem[],
+  doublesRegistrationMode: 'pairs_only' | 'open_individuals' = 'open_individuals'
+): Result<void> {
+  const completePairs = players.filter((p) => !p.is_unpaired);
+  const unpaired = players.filter((p) => p.is_unpaired);
+
+  if (doublesRegistrationMode === 'pairs_only') {
+    const potentialPairs = completePairs.length + Math.floor(unpaired.length / 2);
+    if (potentialPairs < 2) {
+      return err('invalid_state', 'At least 2 complete pairs are required to start a doubles tournament.');
+    }
+    return ok(undefined);
+  }
+
+  if (unpaired.length > 0) {
+    return err(
+      'invalid_state',
+      `Cannot start doubles tournament: ${unpaired.length} player(s) remain unpaired. Pair them or remove them before starting.`
+    );
+  }
+  if (completePairs.length < 2) {
+    return err('invalid_state', 'At least 2 complete pairs are required to start a doubles tournament.');
+  }
+  return ok(undefined);
 }
 

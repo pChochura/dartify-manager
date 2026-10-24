@@ -155,7 +155,9 @@ export function MatchIntentGuardScreen({
               )}
             </div>
             <span className="text-[11px] text-muted-foreground mt-0.5">
-              {tBoard('playerFallback1')}
+              {tournament.team_format === 'doubles' && player1?.team_player1_name && player1?.team_player2_name
+                ? `A: ${player1.team_player1_name} • B: ${player1.team_player2_name}`
+                : tBoard('playerFallback1')}
             </span>
           </div>
 
@@ -182,7 +184,9 @@ export function MatchIntentGuardScreen({
               </span>
             </div>
             <span className="text-[11px] text-muted-foreground mt-0.5">
-              {tBoard('playerFallback2')}
+              {tournament.team_format === 'doubles' && player2?.team_player1_name && player2?.team_player2_name
+                ? `A: ${player2.team_player1_name} • B: ${player2.team_player2_name}`
+                : tBoard('playerFallback2')}
             </span>
           </div>
         </div>

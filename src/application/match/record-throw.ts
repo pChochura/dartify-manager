@@ -47,6 +47,8 @@ export async function recordThrow(
     legsToWin: match.legsToWin || context.tournamentLegsToWin,
     maxTurnsPerLeg: match.maxTurnsPerLeg ?? context.tournamentMaxTurnsPerLeg ?? null,
     starterPlayerId: match.starterPlayerId,
+    teamFormat: context.tournamentTeamFormat ?? 'singles',
+    doublesRotationMode: context.tournamentDoublesRotationMode ?? 'leg_reset',
   };
   const throwsInCurrentLeg = await throws.countInLeg(matchId, match.currentLeg);
 

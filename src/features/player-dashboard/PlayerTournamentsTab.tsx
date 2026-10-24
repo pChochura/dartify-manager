@@ -133,6 +133,23 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                       {tourn.tournamentName}
                     </h4>
 
+                    {tourn.teamFormat === 'doubles' && (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                        <Users className="size-3.5 text-primary shrink-0" />
+                        <span className="font-semibold text-foreground truncate">
+                          {tourn.teamName || t('tournaments.doubles')}
+                        </span>
+                        {tourn.partnerName && (
+                          <>
+                            <span className="text-border/60 select-none">•</span>
+                            <span className="truncate">
+                              {t('tournaments.partnerWith', { name: tourn.partnerName })}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    )}
+
                     {(tourn.venueName || tourn.venueAddress) && (
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
                         {tourn.venueName && (
@@ -233,6 +250,23 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                     <h4 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
                       {tourn.tournamentName}
                     </h4>
+
+                    {tourn.teamFormat === 'doubles' && (
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                        <Users className="size-3.5 text-primary shrink-0" />
+                        <span className="font-semibold text-foreground truncate">
+                          {tourn.teamName || t('tournaments.doubles')}
+                        </span>
+                        {tourn.partnerName && (
+                          <>
+                            <span className="text-border/60 select-none">•</span>
+                            <span className="truncate">
+                              {t('tournaments.partnerWith', { name: tourn.partnerName })}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    )}
 
                     {(tourn.venueName || tourn.venueAddress) && (
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">

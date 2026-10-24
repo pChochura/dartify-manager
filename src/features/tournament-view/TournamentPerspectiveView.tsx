@@ -386,6 +386,8 @@ export function TournamentPerspectiveView({
                 requiresFee={tournament.requires_fee ?? true}
                 entryFeeAmount={tournament.entry_fee_amount}
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
+                teamFormat={tournament.team_format as 'singles' | 'doubles'}
+                doublesRegistrationMode={tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals'}
               />
             </section>
           )}

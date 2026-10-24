@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import type { PlayerLiveStats } from '@/domain/match/stats';
 
 interface PlayerScoreCardProps {
@@ -15,6 +16,12 @@ interface PlayerScoreCardProps {
   isActive: boolean;
   checkout: string | null;
   stats?: PlayerLiveStats;
+  isDoubles?: boolean;
+  activeSlot?: 1 | 2;
+  leadPlayerName?: string;
+  secondPlayerName?: string;
+  leadStats?: PlayerLiveStats;
+  secondStats?: PlayerLiveStats;
 }
 
 export function PlayerScoreCard({
@@ -26,6 +33,12 @@ export function PlayerScoreCard({
   isActive,
   checkout,
   stats,
+  isDoubles = false,
+  activeSlot,
+  leadPlayerName,
+  secondPlayerName,
+  leadStats,
+  secondStats,
 }: PlayerScoreCardProps) {
   const t = useTranslations('MatchScorer');
 
@@ -73,6 +86,33 @@ export function PlayerScoreCard({
         )}
       </div>
 
+      {isDoubles && leadPlayerName && secondPlayerName && (
+        <div className="flex items-center gap-1.5 pt-1.5 pb-0.5 text-[11px] overflow-hidden">
+          <span
+            className={cn(
+              'px-1.5 py-0.5 rounded-md truncate max-w-[110px] text-[10px] transition-colors',
+              isActive && activeSlot === 1
+                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold shadow-xs'
+                : 'text-muted-foreground bg-muted/20 border border-transparent'
+            )}
+            title={leadPlayerName}
+          >
+            A: {leadPlayerName}
+          </span>
+          <span
+            className={cn(
+              'px-1.5 py-0.5 rounded-md truncate max-w-[110px] text-[10px] transition-colors',
+              isActive && activeSlot === 2
+                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold shadow-xs'
+                : 'text-muted-foreground bg-muted/20 border border-transparent'
+            )}
+            title={secondPlayerName}
+          >
+            B: {secondPlayerName}
+          </span>
+        </div>
+      )}
+
       <div className="py-1.5 sm:py-2 text-center">
         <div
           className={`font-mono font-black text-4xl sm:text-5xl md:text-6xl tracking-tight ${
@@ -86,7 +126,15 @@ export function PlayerScoreCard({
       {/* Live Match Metrics (Subtle, less prominent, decreased font size) */}
       <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/60 px-0.5 pb-1">
         <span>
-          {t('avgShort')}: <strong className="font-medium text-muted-foreground/90">{stats ? stats.threeDartAvg.toFixed(1) : '0.0'}</strong>
+          {isDoubles && leadStats && secondStats ? (
+            <span>
+              A: <strong className="font-medium text-muted-foreground/90">{leadStats.threeDartAvg.toFixed(1)}</strong> • B: <strong className="font-medium text-muted-foreground/90">{secondStats.threeDartAvg.toFixed(1)}</strong>
+            </span>
+          ) : (
+            <span>
+              {t('avgShort')}: <strong className="font-medium text-muted-foreground/90">{stats ? stats.threeDartAvg.toFixed(1) : '0.0'}</strong>
+            </span>
+          )}
         </span>
 
         <TooltipGuide

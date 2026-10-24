@@ -1,7 +1,10 @@
 import type { JoinRepository } from '@/application/join/ports';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { err, ok } from '@/lib/result';
+import type { Database, Json } from '@/types/database';
 import type { Db } from './match-mappers';
+
+type PlayerUpdate = Database['public']['Tables']['players']['Update'];
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -10,7 +13,7 @@ export function createJoinRepository(db: Db): JoinRepository {
     async findBySlug(slug) {
       const { data } = await db
         .from('tournaments')
-        .select('id, status, max_players, is_private, password, require_password_for_registration, registration_fields, starts_at, check_in_deadline, allow_late_registration')
+        .select('id, status, max_players, is_private, password, require_password_for_registration, registration_fields, starts_at, check_in_deadline, allow_late_registration, team_format, doubles_registration_mode')
         .eq('public_slug', slug)
         .is('deleted_at', null)
         .single();
@@ -26,16 +29,25 @@ export function createJoinRepository(db: Db): JoinRepository {
             startsAt: data.starts_at,
             checkInDeadline: data.check_in_deadline,
             allowLateRegistration: data.allow_late_registration,
+            teamFormat: (data.team_format as 'singles' | 'doubles') ?? 'singles',
+            doublesRegistrationMode:
+              (data.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
           }
         : null;
     },
 
-    async countPlayers(tournamentId) {
-      const { count } = await db
+    async countPlayers(tournamentId, filterMode = 'all') {
+      let query = db
         .from('players')
         .select('id', { count: 'exact', head: true })
         .eq('tournament_id', tournamentId)
         .is('deleted_at', null);
+
+      if (filterMode === 'complete_only') {
+        query = query.or('is_unpaired.eq.false,is_unpaired.is.null');
+      }
+
+      const { count } = await query;
       return count || 0;
     },
 
@@ -55,7 +67,7 @@ export function createJoinRepository(db: Db): JoinRepository {
       return !!data;
     },
 
-    async addPlayer(tournamentId, nickname, seedNumber, registrationData, userId) {
+    async addPlayer(tournamentId, nickname, seedNumber, registrationData, userId, extra) {
       const { data, error } = await db
         .from('players')
         .insert({
@@ -67,8 +79,14 @@ export function createJoinRepository(db: Db): JoinRepository {
           fee_paid: false,
           seed_number: seedNumber,
           registration_data: registrationData ?? {},
+          team_name: extra?.teamName ?? null,
+          team_player1_name: extra?.teamPlayer1Name ?? null,
+          team_player2_name: extra?.teamPlayer2Name ?? null,
+          team_player1_user_id: extra?.teamPlayer1UserId ?? null,
+          team_player2_user_id: extra?.teamPlayer2UserId ?? null,
+          is_unpaired: Boolean(extra?.isUnpaired),
         })
-        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data')
+        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data, team_name, team_player1_name, team_player2_name, is_unpaired')
         .single();
       if (error || !data) {
         if (error?.code === UNIQUE_VIOLATION) {
@@ -85,20 +103,27 @@ export function createJoinRepository(db: Db): JoinRepository {
         check_in_status: data.check_in_status,
         fee_paid: data.fee_paid,
         registration_data: data.registration_data as Record<string, string | number | boolean> | null,
+        team_name: data.team_name,
+        team_player1_name: data.team_player1_name,
+        team_player2_name: data.team_player2_name,
+        is_unpaired: data.is_unpaired,
       });
     },
 
-    async updatePlayer(tournamentId, playerId, nickname, registrationData) {
+    async updatePlayer(tournamentId, playerId, nickname, registrationData, extra) {
+      const updates: PlayerUpdate = { nickname };
+      if (registrationData !== undefined) updates.registration_data = registrationData as Json;
+      if (extra?.teamName !== undefined) updates.team_name = extra.teamName;
+      if (extra?.teamPlayer1Name !== undefined) updates.team_player1_name = extra.teamPlayer1Name;
+      if (extra?.teamPlayer2Name !== undefined) updates.team_player2_name = extra.teamPlayer2Name;
+
       const { data, error } = await db
         .from('players')
-        .update({
-          nickname,
-          ...(registrationData !== undefined ? { registration_data: registrationData } : {}),
-        })
+        .update(updates)
         .eq('id', playerId)
         .eq('tournament_id', tournamentId)
         .is('deleted_at', null)
-        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data')
+        .select('id, nickname, seed_number, tournament_id, user_id, check_in_status, fee_paid, registration_data, team_name, team_player1_name, team_player2_name, is_unpaired')
         .single();
       if (error || !data) {
         if (error?.code === UNIQUE_VIOLATION) {
@@ -115,6 +140,10 @@ export function createJoinRepository(db: Db): JoinRepository {
         check_in_status: data.check_in_status,
         fee_paid: data.fee_paid,
         registration_data: data.registration_data as Record<string, string | number | boolean> | null,
+        team_name: data.team_name,
+        team_player1_name: data.team_player1_name,
+        team_player2_name: data.team_player2_name,
+        is_unpaired: data.is_unpaired,
       });
     },
 

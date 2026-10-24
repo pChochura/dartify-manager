@@ -21,6 +21,7 @@ import {
 } from '@/domain/tournament/phases';
 import { partitionGroupStandings } from '@/domain/tournament/referee-scheduler';
 import { isEligibleForConsolation } from '@/domain/tournament/divisions';
+import { planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
 import type { PlayerRow, TournamentRow, MatchRow } from '@/types/rows';
 
 type Db = SupabaseClient<Database>;
@@ -323,13 +324,85 @@ export async function startTournamentWithEngine(
     return { error: 'Failed to load tournament players.' };
   }
 
-  const players = rawPlayers.filter(
+  let players = rawPlayers.filter(
     (p) => p.check_in_status === 'confirmed' || (p.checked_in && p.check_in_status !== 'absent')
   );
-  if (players.length < 2) {
-    return {
-      error: 'At least 2 confirmed players are required to start the tournament. Please confirm attendance before starting.',
-    };
+
+  if (tournament.team_format === 'doubles') {
+    const completeTeams = players.filter((p) => !p.is_unpaired);
+    const soloConfirmed = players.filter((p) => p.is_unpaired);
+
+    if (tournament.doubles_registration_mode === 'pairs_only') {
+      const maxTeams = tournament.max_players;
+      const missingTeams = Math.max(0, maxTeams - completeTeams.length);
+
+      // Only when there are missing teams, they will be drawn and take part!
+      if (missingTeams > 0 && soloConfirmed.length >= 2) {
+        const teamsToDraw = Math.min(Math.floor(soloConfirmed.length / 2), missingTeams);
+        const { pairsToMerge } = planRandomlyPairSoloPlayers(soloConfirmed, Math.random, teamsToDraw);
+
+        for (const { targetPlayer, partnerPlayer, nickname } of pairsToMerge) {
+          const p1Name = targetPlayer.team_player1_name || targetPlayer.nickname;
+          const p2Name = partnerPlayer.team_player1_name || partnerPlayer.nickname;
+
+          await supabase
+            .from('players')
+            .update({
+              nickname,
+              team_name: null,
+              team_player1_name: p1Name,
+              team_player2_name: p2Name,
+              team_player1_user_id: targetPlayer.team_player1_user_id || targetPlayer.user_id || null,
+              team_player2_user_id: partnerPlayer.team_player1_user_id || partnerPlayer.user_id || null,
+              is_unpaired: false,
+              check_in_status: 'confirmed',
+              checked_in: true,
+            })
+            .eq('id', targetPlayer.id);
+
+          await supabase
+            .from('players')
+            .delete()
+            .eq('id', partnerPlayer.id);
+
+          const originalRow = soloConfirmed.find((p) => p.id === targetPlayer.id);
+          if (originalRow) {
+            originalRow.nickname = nickname;
+            originalRow.team_player1_name = p1Name;
+            originalRow.team_player2_name = p2Name;
+            originalRow.is_unpaired = false;
+            originalRow.check_in_status = 'confirmed';
+            originalRow.checked_in = true;
+            completeTeams.push(originalRow);
+          }
+        }
+      }
+
+      if (completeTeams.length < 2) {
+        return {
+          error: 'At least 2 complete confirmed teams are required to start the doubles tournament.',
+        };
+      }
+      players = completeTeams;
+    } else {
+      const unpaired = players.filter((p) => p.is_unpaired);
+      if (unpaired.length > 0) {
+        return {
+          error: `Cannot start doubles tournament: ${unpaired.length} player(s) remain unpaired. Pair them or remove them before starting.`,
+        };
+      }
+      if (players.length < 2) {
+        return {
+          error: 'At least 2 complete confirmed teams are required to start the doubles tournament.',
+        };
+      }
+    }
+  } else {
+    if (players.length < 2) {
+      return {
+        error: 'At least 2 confirmed players are required to start the tournament. Please confirm attendance before starting.',
+      };
+    }
   }
 
   const { data: boards } = await supabase

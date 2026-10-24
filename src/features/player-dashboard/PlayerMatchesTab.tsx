@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Flame, Target, Calendar, ExternalLink, Eye, Spinner } from '@/components/icons';
+import { Flame, Target, Calendar, ExternalLink, Eye, Spinner, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -70,6 +70,22 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                       </span>
                     )}
                   </div>
+                  {m.teamFormat === 'doubles' && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground truncate">
+                      <Users className="size-3 text-primary shrink-0" />
+                      <span className="font-semibold text-foreground/90 truncate">
+                        {m.teamName || t('matches.doublesMatch')}
+                      </span>
+                      {m.partnerName && (
+                        <>
+                          <span className="text-border/60 select-none">•</span>
+                          <span className="truncate">
+                            {t('matches.partnerWith', { name: m.partnerName })}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  )}
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Link
                       href={tournamentHref}

@@ -33,6 +33,7 @@ export function matchFromRow(row: MatchRow): Match {
     nextLoserMatchSlot: row.next_loser_match_slot,
     starterPlayerId: row.starter_player_id,
     maxTurnsPerLeg: row.max_turns_per_leg,
+    currentThrowerSlot: row.current_thrower_slot ?? 1,
     startedAt: row.started_at,
     endedAt: row.ended_at,
     updatedAt: row.updated_at,
@@ -67,6 +68,7 @@ export function matchToRow(match: Match): MatchRow {
     next_loser_match_slot: match.nextLoserMatchSlot,
     starter_player_id: match.starterPlayerId,
     max_turns_per_leg: match.maxTurnsPerLeg,
+    current_thrower_slot: match.currentThrowerSlot ?? 1,
     started_at: match.startedAt,
     ended_at: match.endedAt,
     updated_at: match.updatedAt,
@@ -93,6 +95,7 @@ const matchPatchColumns: Record<keyof MatchPatch, keyof MatchRow> = {
   currentTurnPlayerId: 'current_turn_player_id',
   starterPlayerId: 'starter_player_id',
   maxTurnsPerLeg: 'max_turns_per_leg',
+  currentThrowerSlot: 'current_thrower_slot',
   winnerId: 'winner_id',
   nextMatchId: 'next_match_id',
   nextMatchSlot: 'next_match_slot',
@@ -122,6 +125,7 @@ export function throwFromRow(row: ThrowRow): Throw {
     pointsScored: row.points_scored,
     scoreAfter: row.score_after,
     isBust: row.is_bust,
+    throwerSlot: row.thrower_slot ?? null,
     createdAt: row.created_at,
   };
 }
@@ -137,6 +141,7 @@ export function throwToRow(throwModel: Throw): ThrowRow {
     points_scored: throwModel.pointsScored,
     score_after: throwModel.scoreAfter,
     is_bust: throwModel.isBust,
+    thrower_slot: throwModel.throwerSlot ?? null,
     created_at: throwModel.createdAt,
   };
 }
@@ -151,5 +156,6 @@ export function newThrowToInsert(newThrow: NewThrow): Database['public']['Tables
     points_scored: newThrow.pointsScored,
     score_after: newThrow.scoreAfter,
     is_bust: newThrow.isBust,
+    thrower_slot: newThrow.throwerSlot ?? null,
   };
 }

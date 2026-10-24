@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { joinTournament, leaveTournament, updatePlayerRegistration } from '@/application/join/join-use-cases';
+import type { JoinPlayerExtra } from '@/application/join/ports';
 import { claimPlayerEntry } from '@/application/player/player-use-cases';
 import { createJoinRepository } from '@/infrastructure/supabase/join-repository';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
@@ -20,6 +21,10 @@ export interface JoinResult {
     check_in_status?: string | null;
     fee_paid?: boolean | null;
     registration_data?: Record<string, string | number | boolean> | null;
+    team_name?: string | null;
+    team_player1_name?: string | null;
+    team_player2_name?: string | null;
+    is_unpaired?: boolean | null;
   };
 }
 
@@ -35,7 +40,8 @@ export async function joinTournamentBySlugAction(
   slug: string,
   nickname: string,
   password?: string,
-  registrationData?: Record<string, unknown>
+  registrationData?: Record<string, unknown>,
+  extra?: JoinPlayerExtra
 ): Promise<JoinResult> {
   const supabase = createClient();
   const {
@@ -48,7 +54,8 @@ export async function joinTournamentBySlugAction(
     nickname,
     password,
     registrationData,
-    user?.id
+    user?.id,
+    extra
   );
   if (!result.ok) return { error: result.error.message };
 
@@ -88,7 +95,8 @@ export async function updatePlayerRegistrationAction(
   slug: string,
   playerId: string,
   nickname: string,
-  registrationData?: Record<string, unknown>
+  registrationData?: Record<string, unknown>,
+  extra?: Partial<JoinPlayerExtra>
 ): Promise<JoinResult> {
   const supabase = createClient();
   const {
@@ -100,7 +108,8 @@ export async function updatePlayerRegistrationAction(
     slug,
     playerId,
     nickname,
-    registrationData
+    registrationData,
+    extra
   );
   if (!result.ok) return { error: result.error.message };
 

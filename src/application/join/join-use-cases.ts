@@ -1,7 +1,8 @@
+import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { canLeave, planJoin, validateJoinNickname, verifyTournamentPassword } from '@/domain/tournament/join';
 import { validatePlayerRegistrationData } from '@/domain/tournament/registration-fields';
 import { err, ok, type Result } from '@/lib/result';
-import type { JoinRepository, JoinedPlayer } from './ports';
+import type { JoinRepository, JoinedPlayer, JoinPlayerExtra } from './ports';
 
 export async function joinTournament(
   repo: JoinRepository,
@@ -9,9 +10,17 @@ export async function joinTournament(
   nickname: string,
   password?: string | null,
   registrationData?: Record<string, unknown>,
-  userId?: string | null
+  userId?: string | null,
+  extra?: JoinPlayerExtra
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
-  const name = validateJoinNickname(nickname);
+  let effectiveNickname = nickname;
+  if (extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired) {
+    effectiveNickname = resolveTeamDisplayName(extra.teamName, extra.teamPlayer1Name, extra.teamPlayer2Name);
+  } else if (extra?.isUnpaired && extra.teamPlayer1Name) {
+    effectiveNickname = extra.teamPlayer1Name.trim();
+  }
+
+  const name = validateJoinNickname(effectiveNickname);
   if (!name.ok) return name;
 
   const tournament = await repo.findBySlug(slug);
@@ -22,7 +31,12 @@ export async function joinTournament(
     if (!passCheck.ok) return passCheck;
   }
 
-  const plan = planJoin(tournament, await repo.countPlayers(tournament.id));
+  const isPairsOnly = tournament.teamFormat === 'doubles' && tournament.doublesRegistrationMode === 'pairs_only';
+  const playerCount = isPairsOnly
+    ? await repo.countPlayers(tournament.id, 'complete_only')
+    : await repo.countPlayers(tournament.id);
+
+  const plan = planJoin(tournament, playerCount);
   if (!plan.ok) return plan;
 
   if (await repo.nicknameTaken(tournament.id, name.value)) {
@@ -48,7 +62,8 @@ export async function joinTournament(
     name.value,
     plan.value.seedNumber,
     cleanedRegistrationData,
-    userId
+    userId,
+    extra
   );
   if (!player.ok) return player;
   return ok({ player: player.value, tournamentId: tournament.id });
@@ -75,9 +90,17 @@ export async function updatePlayerRegistration(
   slug: string,
   playerId: string,
   nickname: string,
-  registrationData?: Record<string, unknown>
+  registrationData?: Record<string, unknown>,
+  extra?: Partial<JoinPlayerExtra>
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
-  const name = validateJoinNickname(nickname);
+  let effectiveNickname = nickname;
+  if (extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired) {
+    effectiveNickname = resolveTeamDisplayName(extra.teamName, extra.teamPlayer1Name, extra.teamPlayer2Name);
+  } else if (extra?.teamPlayer1Name && extra?.isUnpaired) {
+    effectiveNickname = extra.teamPlayer1Name.trim();
+  }
+
+  const name = validateJoinNickname(effectiveNickname);
   if (!name.ok) return name;
 
   const tournament = await repo.findBySlug(slug);
@@ -105,7 +128,8 @@ export async function updatePlayerRegistration(
     tournament.id,
     playerId,
     name.value,
-    cleanedRegistrationData
+    cleanedRegistrationData,
+    extra
   );
   if (!updated.ok) return updated;
 

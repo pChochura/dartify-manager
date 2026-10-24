@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
+import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
+import { planPairSoloPlayers, planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
 import { tournamentAuthCookie } from '@/app/match/actions';
 import { createTournamentAuthToken, isValidTournamentPassword } from '@/domain/tournament/password';
 import {
@@ -99,6 +101,9 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const whoStartsResolverRaw = formData.get('who_starts_resolver');
   const whoStartsResolver =
     whoStartsResolverRaw === 'true' || whoStartsResolverRaw === 'on';
+  const teamFormat = text('team_format');
+  const doublesRegistrationMode = text('doubles_registration_mode');
+  const doublesRotationMode = text('doubles_rotation_mode');
 
   return {
     name: text('name'),
@@ -122,6 +127,9 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     entryFeeAmount,
     maxTurnsPerLeg,
     whoStartsResolver,
+    teamFormat,
+    doublesRegistrationMode,
+    doublesRotationMode,
   };
 }
 
@@ -228,6 +236,11 @@ export async function addTournamentDivisionAction(
     entryFeeAmount: parent.entry_fee_amount ?? null,
     maxTurnsPerLeg: parent.max_turns_per_leg ?? null,
     whoStartsResolver: parent.who_starts_resolver ?? false,
+    teamFormat: (parent.team_format as 'singles' | 'doubles') ?? 'singles',
+    doublesRegistrationMode:
+      (parent.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
+    doublesRotationMode:
+      (parent.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset',
   });
 
   if (!created.ok) return { error: created.error.message };
@@ -731,11 +744,27 @@ export async function reassignMatchBoardAction(
   return { success: true };
 }
 
-export async function addPlayerAction(tournamentId: string, nickname: string) {
+export async function addPlayerAction(
+  tournamentId: string,
+  nickname: string,
+  extra?: {
+    teamName?: string;
+    teamPlayer1Name?: string;
+    teamPlayer2Name?: string;
+    isUnpaired?: boolean;
+  }
+) {
   const { user, deps } = await organizerContext();
   if (!user) return { error: UNAUTHORIZED };
 
-  const result = await addPlayer(deps, user.id, tournamentId, nickname);
+  const effectiveNickname =
+    extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired
+      ? resolveTeamDisplayName(extra.teamName, extra.teamPlayer1Name, extra.teamPlayer2Name)
+      : extra?.isUnpaired && extra?.teamPlayer1Name
+      ? extra.teamPlayer1Name.trim()
+      : nickname;
+
+  const result = await addPlayer(deps, user.id, tournamentId, effectiveNickname, extra);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId);
@@ -837,13 +866,202 @@ export async function updatePlayerDetailsAction(
     feePaid?: boolean;
     checkInStatus?: string;
     seedNumber?: number | null;
+    teamName?: string | null;
+    teamPlayer1Name?: string | null;
+    teamPlayer2Name?: string | null;
+    isUnpaired?: boolean | null;
   }
 ) {
   const { user, deps } = await organizerContext();
   if (!user) return { error: UNAUTHORIZED };
 
-  const result = await updatePlayerDetails(deps, user.id, tournamentId, playerId, data);
+  let effectiveNickname = data.nickname;
+  if (data.teamPlayer1Name && data.teamPlayer2Name && !data.isUnpaired) {
+    effectiveNickname = resolveTeamDisplayName(data.teamName, data.teamPlayer1Name, data.teamPlayer2Name);
+  } else if (data.isUnpaired && data.teamPlayer1Name) {
+    effectiveNickname = data.teamPlayer1Name.trim();
+  }
+
+  const result = await updatePlayerDetails(deps, user.id, tournamentId, playerId, {
+    ...data,
+    ...(effectiveNickname ? { nickname: effectiveNickname } : {}),
+  });
   if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function pairSoloPlayersAction(
+  tournamentId: string,
+  soloPlayer1Id: string,
+  soloPlayer2Id: string,
+  customTeamName?: string
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: players, error } = await supabase
+    .from('players')
+    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, user_id')
+    .in('id', [soloPlayer1Id, soloPlayer2Id])
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null);
+
+  if (error || !players || players.length !== 2) {
+    return { error: 'Could not find both players to pair.' };
+  }
+
+  const solo1 = players.find((p) => p.id === soloPlayer1Id)!;
+  const solo2 = players.find((p) => p.id === soloPlayer2Id)!;
+
+  const plan = planPairSoloPlayers(solo1, solo2, customTeamName);
+  if (!plan.ok) return { error: plan.error.message };
+
+  const { error: updateError } = await supabase
+    .from('players')
+    .update({
+      nickname: plan.value.mergedRow.nickname,
+      team_name: plan.value.mergedRow.team_name,
+      team_player1_name: plan.value.mergedRow.team_player1_name,
+      team_player2_name: plan.value.mergedRow.team_player2_name,
+      team_player1_user_id: plan.value.mergedRow.team_player1_user_id,
+      team_player2_user_id: plan.value.mergedRow.team_player2_user_id,
+      is_unpaired: false,
+    })
+    .eq('id', solo1.id);
+
+  if (updateError) return { error: updateError.message };
+
+  await supabase
+    .from('players')
+    .delete()
+    .eq('id', solo2.id);
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function blindDrawSoloPlayersAction(tournamentId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, max_players, team_format, doubles_registration_mode')
+    .eq('id', tournamentId)
+    .single();
+
+  const { data: allPlayers, error } = await supabase
+    .from('players')
+    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, check_in_status, checked_in, user_id')
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null);
+
+  if (error || !allPlayers) {
+    return { error: 'Failed to load players for blind draw.' };
+  }
+
+  const isPairsOnly = tournament?.doubles_registration_mode === 'pairs_only';
+  const completeTeams = allPlayers.filter((p) => !p.is_unpaired);
+  const maxTeams = tournament?.max_players || 16;
+  const missingTeams = isPairsOnly ? Math.max(0, maxTeams - completeTeams.length) : undefined;
+
+  if (isPairsOnly && missingTeams === 0) {
+    return {
+      error: 'The teams limit has already been reached by full teams. Solo players can only be drawn when teams are missing.',
+    };
+  }
+
+  const unpaired = allPlayers.filter((p) => p.is_unpaired);
+  if (unpaired.length < 2) {
+    return { error: 'At least 2 unpaired solo players are required for blind draw.' };
+  }
+
+  // Prioritize checked-in solo players
+  const checkedInSolo = unpaired.filter(
+    (p) => p.check_in_status === 'confirmed' || (p.checked_in && p.check_in_status !== 'absent')
+  );
+  const poolToDraw = checkedInSolo.length >= 2 ? checkedInSolo : unpaired;
+
+  const { pairsToMerge } = planRandomlyPairSoloPlayers(poolToDraw, Math.random, missingTeams);
+
+  if (pairsToMerge.length === 0) {
+    return { error: 'No pairs could be formed.' };
+  }
+
+  for (const { targetPlayer, partnerPlayer, nickname } of pairsToMerge) {
+    const p1Name = targetPlayer.team_player1_name || targetPlayer.nickname;
+    const p2Name = partnerPlayer.team_player1_name || partnerPlayer.nickname;
+
+    await supabase
+      .from('players')
+      .update({
+        nickname,
+        team_name: null,
+        team_player1_name: p1Name,
+        team_player2_name: p2Name,
+        team_player1_user_id: targetPlayer.team_player1_user_id || targetPlayer.user_id || null,
+        team_player2_user_id: partnerPlayer.team_player1_user_id || partnerPlayer.user_id || null,
+        is_unpaired: false,
+        check_in_status: 'confirmed',
+        checked_in: true,
+      })
+      .eq('id', targetPlayer.id);
+
+    await supabase
+      .from('players')
+      .delete()
+      .eq('id', partnerPlayer.id);
+  }
+
+  revalidateTournament(tournamentId);
+  return { success: true, pairedCount: pairsToMerge.length };
+}
+
+export async function unpairPlayersAction(tournamentId: string, pairPlayerId: string) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const { data: pair, error } = await supabase
+    .from('players')
+    .select('*')
+    .eq('id', pairPlayerId)
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
+    .single();
+
+  if (error || !pair) return { error: 'Pair not found.' };
+
+  const p1Name = pair.team_player1_name || pair.nickname;
+  const p2Name = pair.team_player2_name || `${p1Name} (Partner)`;
+
+  await supabase
+    .from('players')
+    .update({
+      nickname: p1Name,
+      team_name: null,
+      team_player1_name: p1Name,
+      team_player2_name: null,
+      team_player2_user_id: null,
+      is_unpaired: true,
+    })
+    .eq('id', pair.id);
+
+  await supabase
+    .from('players')
+    .insert({
+      tournament_id: tournamentId,
+      nickname: p2Name,
+      team_name: null,
+      team_player1_name: p2Name,
+      team_player1_user_id: pair.team_player2_user_id,
+      is_unpaired: true,
+      check_in_status: pair.check_in_status,
+      checked_in: pair.checked_in,
+      fee_paid: pair.fee_paid,
+      seed_number: null,
+    });
 
   revalidateTournament(tournamentId);
   return { success: true };

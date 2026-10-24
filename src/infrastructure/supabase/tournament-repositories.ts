@@ -63,6 +63,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           entry_fee_amount: input.entryFeeAmount ?? null,
           max_turns_per_leg: input.maxTurnsPerLeg ?? null,
           who_starts_resolver: input.whoStartsResolver ?? false,
+          team_format: input.teamFormat ?? 'singles',
+          doubles_registration_mode: input.doublesRegistrationMode ?? 'pairs_only',
+          doubles_rotation_mode: input.doublesRotationMode ?? 'leg_reset',
         })
         .select()
         .single();
@@ -131,6 +134,10 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         entryFeeAmount: data.entry_fee_amount ?? null,
         maxTurnsPerLeg: data.max_turns_per_leg ?? null,
         whoStartsResolver: data.who_starts_resolver ?? false,
+        teamFormat: (data.team_format as 'singles' | 'doubles') ?? 'singles',
+        doublesRegistrationMode:
+          (data.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
+        doublesRotationMode: (data.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset',
       };
     },
 
@@ -157,6 +164,9 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           entry_fee_amount: settings.entryFeeAmount ?? null,
           max_turns_per_leg: settings.maxTurnsPerLeg ?? null,
           who_starts_resolver: settings.whoStartsResolver ?? false,
+          team_format: settings.teamFormat ?? 'singles',
+          doubles_registration_mode: settings.doublesRegistrationMode ?? 'pairs_only',
+          doubles_rotation_mode: settings.doublesRotationMode ?? 'leg_reset',
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)
@@ -349,7 +359,7 @@ export function createPlayerRepository(db: Db): PlayerRepository {
       return (data || []).map((p) => p.nickname);
     },
 
-    async insert(tournamentId, nickname, seedNumber) {
+    async insert(tournamentId, nickname, seedNumber, extra) {
       const { data, error } = await db
         .from('players')
         .insert({
@@ -360,6 +370,12 @@ export function createPlayerRepository(db: Db): PlayerRepository {
           fee_paid: false,
           seed_number: seedNumber,
           registration_data: {},
+          team_name: extra?.teamName ?? null,
+          team_player1_name: extra?.teamPlayer1Name ?? null,
+          team_player2_name: extra?.teamPlayer2Name ?? null,
+          team_player1_user_id: extra?.teamPlayer1UserId ?? null,
+          team_player2_user_id: extra?.teamPlayer2UserId ?? null,
+          is_unpaired: Boolean(extra?.isUnpaired),
         })
         .select()
         .single();
@@ -382,6 +398,12 @@ export function createPlayerRepository(db: Db): PlayerRepository {
           fee_paid: false,
           seed_number: r.seedNumber,
           registration_data: {},
+          team_name: r.extra?.teamName ?? null,
+          team_player1_name: r.extra?.teamPlayer1Name ?? null,
+          team_player2_name: r.extra?.teamPlayer2Name ?? null,
+          team_player1_user_id: r.extra?.teamPlayer1UserId ?? null,
+          team_player2_user_id: r.extra?.teamPlayer2UserId ?? null,
+          is_unpaired: Boolean(r.extra?.isUnpaired),
         }))
       );
       return error ? err('unexpected', error.message) : ok(true as const);
@@ -473,6 +495,10 @@ export function createPlayerRepository(db: Db): PlayerRepository {
         if (data.checkInStatus === 'confirmed') updatePayload.checked_in_at = new Date().toISOString();
       }
       if (data.seedNumber !== undefined) updatePayload.seed_number = data.seedNumber;
+      if (data.teamName !== undefined) updatePayload.team_name = data.teamName;
+      if (data.teamPlayer1Name !== undefined) updatePayload.team_player1_name = data.teamPlayer1Name;
+      if (data.teamPlayer2Name !== undefined) updatePayload.team_player2_name = data.teamPlayer2Name;
+      if (data.isUnpaired !== undefined) updatePayload.is_unpaired = Boolean(data.isUnpaired);
 
       const { error } = await db
         .from('players')

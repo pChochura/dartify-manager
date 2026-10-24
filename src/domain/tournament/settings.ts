@@ -32,6 +32,9 @@ export interface TournamentSettingsInput {
   entryFeeAmount?: string | null;
   maxTurnsPerLeg?: number | string | null;
   whoStartsResolver?: boolean | string | null;
+  teamFormat?: 'singles' | 'doubles' | string | null;
+  doublesRegistrationMode?: 'pairs_only' | 'open_individuals' | string | null;
+  doublesRotationMode?: 'leg_reset' | 'continuous' | string | null;
 }
 
 export interface TournamentSettings {
@@ -59,6 +62,9 @@ export interface TournamentSettings {
   entryFeeAmount: string | null;
   maxTurnsPerLeg: number | null;
   whoStartsResolver: boolean;
+  teamFormat: 'singles' | 'doubles';
+  doublesRegistrationMode: 'pairs_only' | 'open_individuals';
+  doublesRotationMode: 'leg_reset' | 'continuous';
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -222,6 +228,10 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     entryFeeAmount,
     maxTurnsPerLeg,
     whoStartsResolver,
+    teamFormat: input.teamFormat === 'doubles' ? 'doubles' : 'singles',
+    doublesRegistrationMode:
+      input.doublesRegistrationMode === 'open_individuals' ? 'open_individuals' : 'pairs_only',
+    doublesRotationMode: input.doublesRotationMode === 'continuous' ? 'continuous' : 'leg_reset',
   });
 }
 

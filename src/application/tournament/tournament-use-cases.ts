@@ -9,7 +9,7 @@ import {
   type TournamentSettingsInput,
 } from '@/domain/tournament/settings';
 import { err, ok, type Result } from '@/lib/result';
-import type { OwnedTournament, PlayerRecord, TournamentDeps, TournamentResetSnapshot } from './ports';
+import type { OwnedTournament, PlayerExtraFields, PlayerRecord, TournamentDeps, TournamentResetSnapshot } from './ports';
 
 const NOT_FOUND = 'Tournament not found or unauthorized.';
 
@@ -232,7 +232,8 @@ export async function addPlayer(
   deps: TournamentDeps,
   ownerId: string,
   tournamentId: string,
-  nickname: string
+  nickname: string,
+  extra?: PlayerExtraFields
 ): Promise<Result<PlayerRecord>> {
   const name = validateNickname(nickname);
   if (!name.ok) return name;
@@ -243,7 +244,7 @@ export async function addPlayer(
   const plan = planAddPlayer(tournament.value, await deps.players.count(tournamentId));
   if (!plan.ok) return plan;
 
-  return deps.players.insert(tournamentId, name.value, plan.value.seedNumber);
+  return deps.players.insert(tournamentId, name.value, plan.value.seedNumber, extra);
 }
 
 export async function bulkAddPlayers(

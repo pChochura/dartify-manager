@@ -60,11 +60,20 @@ export interface BoardRepository {
   resume?(boardId: string): Promise<Result<true>>;
 }
 
+export interface PlayerExtraFields {
+  teamName?: string | null;
+  teamPlayer1Name?: string | null;
+  teamPlayer2Name?: string | null;
+  teamPlayer1UserId?: string | null;
+  teamPlayer2UserId?: string | null;
+  isUnpaired?: boolean | null;
+}
+
 export interface PlayerRepository {
   count(tournamentId: string): Promise<number>;
   nicknames(tournamentId: string): Promise<string[]>;
-  insert(tournamentId: string, nickname: string, seedNumber: number): Promise<Result<PlayerRecord>>;
-  insertMany(tournamentId: string, records: { nickname: string; seedNumber: number }[]): Promise<Result<true>>;
+  insert(tournamentId: string, nickname: string, seedNumber: number, extra?: PlayerExtraFields): Promise<Result<PlayerRecord>>;
+  insertMany(tournamentId: string, records: { nickname: string; seedNumber: number; extra?: PlayerExtraFields }[]): Promise<Result<true>>;
   delete(tournamentId: string, playerId: string): Promise<Result<true>>;
   restore?(tournamentId: string, playerId: string): Promise<Result<true>>;
   updateCheckIn(tournamentId: string, playerId: string, checkInStatus: string, feePaid?: boolean): Promise<Result<true>>;
@@ -80,6 +89,10 @@ export interface PlayerRepository {
       feePaid?: boolean;
       checkInStatus?: string;
       seedNumber?: number | null;
+      teamName?: string | null;
+      teamPlayer1Name?: string | null;
+      teamPlayer2Name?: string | null;
+      isUnpaired?: boolean | null;
     }
   ): Promise<Result<true>>;
   updateSeedingOrder?(tournamentId: string, orderedPlayerIds: string[]): Promise<Result<true>>;

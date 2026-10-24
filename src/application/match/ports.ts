@@ -6,6 +6,8 @@ export interface MatchWithDefaults {
   tournamentLegsToWin: number;
   tournamentMaxTurnsPerLeg?: number | null;
   tournamentWhoStartsResolver?: boolean;
+  tournamentTeamFormat?: 'singles' | 'doubles';
+  tournamentDoublesRotationMode?: 'leg_reset' | 'continuous';
 }
 
 export interface MatchRepository {

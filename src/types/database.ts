@@ -411,6 +411,7 @@ export type Database = {
           updated_at: string | null
           winner_id: string | null
           max_turns_per_leg: number | null
+          current_thrower_slot?: number | null
         }
         Insert: {
           board_id?: string | null
@@ -442,6 +443,7 @@ export type Database = {
           updated_at?: string | null
           winner_id?: string | null
           max_turns_per_leg?: number | null
+          current_thrower_slot?: number
         }
         Update: {
           board_id?: string | null
@@ -473,6 +475,7 @@ export type Database = {
           updated_at?: string | null
           winner_id?: string | null
           max_turns_per_leg?: number | null
+          current_thrower_slot?: number | null
         }
         Relationships: [
           {
@@ -547,6 +550,12 @@ export type Database = {
           seed_number: number | null
           tournament_id: string
           user_id: string | null
+          team_name?: string | null
+          team_player1_name?: string | null
+          team_player2_name?: string | null
+          team_player1_user_id?: string | null
+          team_player2_user_id?: string | null
+          is_unpaired?: boolean
         }
         Insert: {
           check_in_status?: string
@@ -561,6 +570,12 @@ export type Database = {
           seed_number?: number | null
           tournament_id: string
           user_id?: string | null
+          team_name?: string | null
+          team_player1_name?: string | null
+          team_player2_name?: string | null
+          team_player1_user_id?: string | null
+          team_player2_user_id?: string | null
+          is_unpaired?: boolean
         }
         Update: {
           check_in_status?: string
@@ -575,6 +590,12 @@ export type Database = {
           seed_number?: number | null
           tournament_id?: string
           user_id?: string | null
+          team_name?: string | null
+          team_player1_name?: string | null
+          team_player2_name?: string | null
+          team_player1_user_id?: string | null
+          team_player2_user_id?: string | null
+          is_unpaired?: boolean
         }
         Relationships: [
           {
@@ -646,6 +667,7 @@ export type Database = {
           round_number: number
           score_after: number
           score_before: number
+          thrower_slot: number | null
         }
         Insert: {
           created_at?: string | null
@@ -658,6 +680,7 @@ export type Database = {
           round_number: number
           score_after: number
           score_before: number
+          thrower_slot?: number | null
         }
         Update: {
           created_at?: string | null
@@ -670,6 +693,7 @@ export type Database = {
           round_number?: number
           score_after?: number
           score_before?: number
+          thrower_slot?: number | null
         }
         Relationships: [
           {
@@ -725,6 +749,9 @@ export type Database = {
           who_starts_resolver: boolean
           league_season_id: string | null
           round_number: number | null
+          team_format?: string
+          doubles_registration_mode?: string
+          doubles_rotation_mode?: string
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -762,6 +789,9 @@ export type Database = {
           who_starts_resolver?: boolean
           league_season_id?: string | null
           round_number?: number | null
+          team_format?: string
+          doubles_registration_mode?: string
+          doubles_rotation_mode?: string
         }
         Update: {
           auto_assign_boards?: boolean
@@ -799,6 +829,9 @@ export type Database = {
           who_starts_resolver?: boolean
           league_season_id?: string | null
           round_number?: number | null
+          team_format?: string
+          doubles_registration_mode?: string
+          doubles_rotation_mode?: string
         }
         Relationships: [
           {

@@ -33,6 +33,8 @@ export function TVBoardCard({
   const p2Legs = match?.player2_legs_won ?? 0;
   const isP1Leading = isInProgress && p1Legs > p2Legs;
   const isP2Leading = isInProgress && p2Legs > p1Legs;
+  const isP1Active = isInProgress && match?.current_turn_player_id === match?.player1_id;
+  const isP2Active = isInProgress && match?.current_turn_player_id === match?.player2_id;
   const isLarge = variant === 'large';
 
   return (
@@ -100,14 +102,26 @@ export function TVBoardCard({
               isP1Leading ? 'bg-emerald-500/[0.08]' : ''
             }`}
           >
-            <span
-              className={`font-bold text-foreground truncate max-w-[80%] ${
-                isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-              }`}
-              title={p1?.nickname}
-            >
-              {p1?.nickname || '—'}
-            </span>
+            <div className="flex items-center gap-2 min-w-0 max-w-[80%]">
+              {isP1Active && (
+                <span className="size-2 rounded-full bg-primary shrink-0 animate-pulse" />
+              )}
+              <div className="flex flex-col min-w-0">
+                <span
+                  className={`font-bold text-foreground truncate ${
+                    isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+                  }`}
+                  title={p1?.team_name || p1?.nickname}
+                >
+                  {p1?.team_name || p1?.nickname || '—'}
+                </span>
+                {p1?.team_name && p1?.team_player1_name && p1?.team_player2_name && (
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {p1.team_player1_name} & {p1.team_player2_name}
+                  </span>
+                )}
+              </div>
+            </div>
 
             <span
               className={`font-mono tabular-nums font-black text-right shrink-0 pl-3 ${
@@ -124,14 +138,26 @@ export function TVBoardCard({
               isP2Leading ? 'bg-emerald-500/[0.08]' : ''
             }`}
           >
-            <span
-              className={`font-bold text-foreground truncate max-w-[80%] ${
-                isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-              }`}
-              title={p2?.nickname}
-            >
-              {p2?.nickname || '—'}
-            </span>
+            <div className="flex items-center gap-2 min-w-0 max-w-[80%]">
+              {isP2Active && (
+                <span className="size-2 rounded-full bg-primary shrink-0 animate-pulse" />
+              )}
+              <div className="flex flex-col min-w-0">
+                <span
+                  className={`font-bold text-foreground truncate ${
+                    isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
+                  }`}
+                  title={p2?.team_name || p2?.nickname}
+                >
+                  {p2?.team_name || p2?.nickname || '—'}
+                </span>
+                {p2?.team_name && p2?.team_player1_name && p2?.team_player2_name && (
+                  <span className="text-[10px] text-muted-foreground truncate">
+                    {p2.team_player1_name} & {p2.team_player2_name}
+                  </span>
+                )}
+              </div>
+            </div>
 
             <span
               className={`font-mono tabular-nums font-black text-right shrink-0 pl-3 ${

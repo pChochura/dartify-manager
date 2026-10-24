@@ -15,6 +15,8 @@ export interface RawOrDomainThrow {
   is_bust?: boolean | null;
   legNumber?: number | null;
   leg_number?: number | null;
+  throwerSlot?: number | null;
+  thrower_slot?: number | null;
 }
 
 export interface PlayerLiveStats {
@@ -57,23 +59,27 @@ function normalizeThrow(th: RawOrDomainThrow) {
     scoreAfter: th.scoreAfter ?? th.score_after ?? 0,
     isBust: Boolean(th.isBust ?? th.is_bust ?? false),
     legNumber: th.legNumber ?? th.leg_number ?? 1,
+    throwerSlot: th.throwerSlot ?? th.thrower_slot ?? null,
   };
 }
 
 /**
- * Calculates live match and leg statistics for a specific player based on recorded throws.
+ * Calculates live match and leg statistics for a specific player (or doubles member) based on recorded throws.
  */
 export function calculatePlayerLiveStats(
   playerId: string | null | undefined,
   throws: RawOrDomainThrow[],
-  currentLegNumber: number = 1
+  currentLegNumber: number = 1,
+  throwerSlot?: number | null
 ): PlayerLiveStats {
   if (!playerId || !throws || throws.length === 0) {
     return { ...EMPTY_PLAYER_STATS };
   }
 
   const normalized = throws.map(normalizeThrow);
-  const playerThrows = normalized.filter((t) => t.playerId === playerId);
+  const playerThrows = normalized.filter(
+    (t) => t.playerId === playerId && (throwerSlot == null || t.throwerSlot === throwerSlot)
+  );
 
   if (playerThrows.length === 0) {
     return { ...EMPTY_PLAYER_STATS };
@@ -181,20 +187,36 @@ export function calculatePlayerLiveStats(
   };
 }
 
+export interface MatchLiveStats {
+  player1: PlayerLiveStats;
+  player2: PlayerLiveStats;
+  player1A?: PlayerLiveStats;
+  player1B?: PlayerLiveStats;
+  player2A?: PlayerLiveStats;
+  player2B?: PlayerLiveStats;
+}
+
 /**
- * Calculates live stats for both players in a match.
+ * Calculates live stats for both players (and individual doubles teammates) in a match.
  */
 export function calculateMatchLiveStats(
   player1Id: string | null | undefined,
   player2Id: string | null | undefined,
   throws: RawOrDomainThrow[],
   currentLegNumber: number = 1
-): {
-  player1: PlayerLiveStats;
-  player2: PlayerLiveStats;
-} {
+): MatchLiveStats {
+  const hasDoublesThrows = throws.some((t) => (t.throwerSlot ?? t.thrower_slot) != null);
+
   return {
     player1: calculatePlayerLiveStats(player1Id, throws, currentLegNumber),
     player2: calculatePlayerLiveStats(player2Id, throws, currentLegNumber),
+    ...(hasDoublesThrows
+      ? {
+          player1A: calculatePlayerLiveStats(player1Id, throws, currentLegNumber, 1),
+          player1B: calculatePlayerLiveStats(player1Id, throws, currentLegNumber, 2),
+          player2A: calculatePlayerLiveStats(player2Id, throws, currentLegNumber, 1),
+          player2B: calculatePlayerLiveStats(player2Id, throws, currentLegNumber, 2),
+        }
+      : {}),
   };
 }

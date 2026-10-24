@@ -46,6 +46,7 @@ interface Props {
   onMarkAbsent?: (playerId: string) => void;
   onSelectPlayer?: (player: RosterPlayer) => void;
   onSubstitutePlayer?: (player: RosterPlayer) => void;
+  onUnpairPlayer?: (playerId: string) => void;
 }
 
 export function PlayerRosterList({
@@ -64,6 +65,7 @@ export function PlayerRosterList({
   onMarkAbsent,
   onSelectPlayer,
   onSubstitutePlayer,
+  onUnpairPlayer,
 }: Props) {
   const tCommon = useTranslations('Common');
 
@@ -124,16 +126,40 @@ export function PlayerRosterList({
                 </span>
               ) : null}
 
-              <button
-                type="button"
-                onClick={() => onSelectPlayer?.(player)}
-                className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
-                title={t('playerDetails.open') || 'Szczegóły zawodnika'}
-              >
-                <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
-                  {player.nickname}
+              {player.is_unpaired && (
+                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                  {t('soloFreeAgentBadge') || 'Solo'}
                 </span>
-              </button>
+              )}
+
+              {player.team_name && player.team_player1_name && player.team_player2_name ? (
+                <div className="flex flex-col min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => onSelectPlayer?.(player)}
+                    className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
+                    title={t('playerDetails.open') || 'Szczegóły zawodnika'}
+                  >
+                    <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                      {player.team_name}
+                    </span>
+                  </button>
+                  <span className="text-[11px] text-muted-foreground truncate">
+                    {player.team_player1_name} & {player.team_player2_name}
+                  </span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onSelectPlayer?.(player)}
+                  className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
+                  title={t('playerDetails.open') || 'Szczegóły zawodnika'}
+                >
+                  <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                    {player.nickname}
+                  </span>
+                </button>
+              )}
 
               <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
                 <Link
@@ -306,6 +332,13 @@ export function PlayerRosterList({
                     <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>
                       <UserX className="size-4 mr-2 text-destructive" />
                       <span>{t('checkIn.markAbsent') || 'Oznacz jako nieobecny'}</span>
+                    </DropdownMenuItem>
+                  )}
+
+                  {isOpen && onUnpairPlayer && player.team_player2_name && !player.is_unpaired && (
+                    <DropdownMenuItem onClick={() => onUnpairPlayer(player.id)}>
+                      <ArrowLeftRight className="size-4 mr-2 text-amber-400" />
+                      <span>{t('unpairTeamBtn') || 'Rozdziel parę'}</span>
                     </DropdownMenuItem>
                   )}
 

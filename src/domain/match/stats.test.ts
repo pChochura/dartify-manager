@@ -125,4 +125,30 @@ describe('Match Live Stats Domain', () => {
     expect(matchStats.player2.bestLegDarts).toBe(9); // 3 visits to win Leg 2!
     expect(matchStats.player2.legAverages[2]).toBe(167); // (180+180+141)/3 = 501/3 = 167.0
   });
+
+  it('calculates individual doubles member statistics for Slot 1 and Slot 2', () => {
+    const throws = [
+      // Team 1 Member A (Slot 1) throws 100
+      { player_id: 't1', points_scored: 100, score_after: 401, leg_number: 1, thrower_slot: 1 },
+      // Team 2 Member A (Slot 1) throws 60
+      { player_id: 't2', points_scored: 60, score_after: 441, leg_number: 1, thrower_slot: 1 },
+      // Team 1 Member B (Slot 2) throws 140
+      { player_id: 't1', points_scored: 140, score_after: 261, leg_number: 1, thrower_slot: 2 },
+      // Team 2 Member B (Slot 2) throws 180
+      { player_id: 't2', points_scored: 180, score_after: 261, leg_number: 1, thrower_slot: 2 },
+    ];
+
+    const matchStats = calculateMatchLiveStats('t1', 't2', throws, 1);
+
+    // Combined team stats
+    expect(matchStats.player1.threeDartAvg).toBe(120); // (100 + 140) / 2
+    expect(matchStats.player2.threeDartAvg).toBe(120); // (60 + 180) / 2
+
+    // Individual member stats
+    expect(matchStats.player1A?.threeDartAvg).toBe(100);
+    expect(matchStats.player1B?.threeDartAvg).toBe(140);
+    expect(matchStats.player2A?.threeDartAvg).toBe(60);
+    expect(matchStats.player2B?.threeDartAvg).toBe(180);
+    expect(matchStats.player2B?.maxes).toBe(1);
+  });
 });

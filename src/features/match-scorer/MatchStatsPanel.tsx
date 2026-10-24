@@ -19,6 +19,11 @@ export interface MatchStatsPanelProps {
   player2: PlayerRow | null;
   p1Stats: PlayerLiveStats;
   p2Stats: PlayerLiveStats;
+  isDoubles?: boolean;
+  p1AStats?: PlayerLiveStats;
+  p1BStats?: PlayerLiveStats;
+  p2AStats?: PlayerLiveStats;
+  p2BStats?: PlayerLiveStats;
   tournamentName?: string;
   onClose?: () => void;
 }
@@ -30,6 +35,11 @@ export function MatchStatsPanel({
   player2,
   p1Stats,
   p2Stats,
+  isDoubles = false,
+  p1AStats,
+  p1BStats,
+  p2AStats,
+  p2BStats,
   tournamentName,
   onClose,
 }: MatchStatsPanelProps) {
@@ -145,6 +155,11 @@ export function MatchStatsPanel({
               {t('legsWon', { count: match.player1_legs_won })}
             </span>
           </div>
+          {isDoubles && p1AStats && p1BStats && (
+            <span className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
+              A: {p1AStats.threeDartAvg.toFixed(1)} • B: {p1BStats.threeDartAvg.toFixed(1)}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-col items-end min-w-0 text-right">
@@ -171,6 +186,11 @@ export function MatchStatsPanel({
               {match.player2_legs_won}
             </span>
           </div>
+          {isDoubles && p2AStats && p2BStats && (
+            <span className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
+              A: {p2AStats.threeDartAvg.toFixed(1)} • B: {p2BStats.threeDartAvg.toFixed(1)}
+            </span>
+          )}
         </div>
       </div>
 

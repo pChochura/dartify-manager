@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { BulkAddDialog } from './BulkAddDialog';
 import { PlayerDetailsDialog } from './PlayerDetailsDialog';
@@ -40,6 +41,8 @@ interface ManualPlayerManagerProps {
   registrationFields?: RegistrationFieldDefinition[];
   requiresFee?: boolean;
   entryFeeAmount?: string | null;
+  teamFormat?: 'singles' | 'doubles';
+  doublesRegistrationMode?: 'pairs_only' | 'open_individuals';
 }
 
 export function ManualPlayerManager({
@@ -52,12 +55,32 @@ export function ManualPlayerManager({
   registrationFields = [],
   requiresFee = true,
   entryFeeAmount,
+  teamFormat = 'singles',
+  doublesRegistrationMode = 'pairs_only',
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common');
-  const roster = useRosterManager({ tournamentId, players, archivedPlayers, maxPlayers, isOpen, t });
+  const roster = useRosterManager({
+    tournamentId,
+    players,
+    archivedPlayers,
+    maxPlayers,
+    isOpen,
+    t,
+    teamFormat,
+    doublesRegistrationMode,
+  });
   const [showArchived, setShowArchived] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
+  const [selectedSoloIds, setSelectedSoloIds] = useState<string[]>([]);
+
+  const isDoubles = teamFormat === 'doubles';
+  const isPairsOnly = isDoubles && doublesRegistrationMode === 'pairs_only';
+  const completePlayers = isDoubles ? roster.players.filter((p) => !p.is_unpaired) : roster.players;
+  const unpairedPlayers = isDoubles ? roster.players.filter((p) => p.is_unpaired) : [];
+  const checkedInSoloCount = unpairedPlayers.filter((p) => p.check_in_status === 'confirmed').length;
+  const confirmedTeams = roster.rosterStats.confirmedTeamsCount ?? roster.rosterStats.confirmed;
+  const missingTeams = isPairsOnly ? Math.max(0, maxPlayers - confirmedTeams) : 0;
 
   const hasUnconfirmed = roster.rosterStats.registered > 0;
   const unpaidCount = roster.players.filter((p) => !p.fee_paid).length;
@@ -91,7 +114,9 @@ export function ManualPlayerManager({
                   : 'border-border/60 bg-muted/20 text-muted-foreground'
               }`}
             >
-              {roster.players.length} / {maxPlayers}
+              {isPairsOnly
+                ? t('teamsLimitBadge', { count: completePlayers.length, max: maxPlayers })
+                : `${roster.players.length} / ${maxPlayers}`}
             </Badge>
 
             {/* Confirmed players counter */}
@@ -105,7 +130,9 @@ export function ManualPlayerManager({
             >
               <UserCheck className="size-3.5 shrink-0" />
               <span className="truncate">
-                {roster.rosterStats.confirmed} {t('rosterStats.confirmedBadge') || 'potwierdzonych'}
+                {isPairsOnly
+                  ? t('confirmedTeamsBadge', { count: confirmedTeams })
+                  : `${roster.rosterStats.confirmed} ${t('rosterStats.confirmedBadge') || 'potwierdzonych'}`}
               </span>
             </Badge>
 
@@ -172,6 +199,15 @@ export function ManualPlayerManager({
             isAdding={roster.isAddingSingle}
             error={roster.singleError}
             onSubmit={roster.addSingle}
+            isDoubles={isDoubles}
+            onSubmitPair={(p1, p2, name) =>
+              roster.addSingle({
+                teamName: name,
+                teamPlayer1Name: p1,
+                teamPlayer2Name: p2,
+                isUnpaired: false,
+              })
+            }
             bulkAddButton={
               <BulkAddDialog
                 t={t}
@@ -215,6 +251,104 @@ export function ManualPlayerManager({
         )}
       </div>
 
+      {/* Unpaired Free Agents Pool (Doubles Only) */}
+      {isDoubles && isOpen && unpairedPlayers.length > 0 && (
+        <div className="p-4 sm:p-5 border-b border-border/40 bg-amber-500/[0.04] flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  {t('unpairedPlayersSection', { count: unpairedPlayers.length })}
+                </h3>
+                <Badge variant="outline" className="border-amber-500/30 text-amber-400 bg-amber-500/10 text-[10px]">
+                  {unpairedPlayers.length}
+                </Badge>
+                {checkedInSoloCount > 0 && (
+                  <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 text-[10px]">
+                    {checkedInSoloCount} {t('checkIn.confirmed') || 'potwierdzonych'}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {isPairsOnly && missingTeams > 0
+                  ? t('missingTeamsDesc', { missing: missingTeams, eligible: checkedInSoloCount })
+                  : isPairsOnly && missingTeams === 0
+                  ? t('noMissingTeamsNotice')
+                  : t('unpairedPlayersDesc')}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {selectedSoloIds.length === 2 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={roster.isPairing || (isPairsOnly && missingTeams === 0)}
+                  onClick={async () => {
+                    await roster.pairSoloPlayers(selectedSoloIds[0], selectedSoloIds[1]);
+                    setSelectedSoloIds([]);
+                  }}
+                  className="h-8 px-3 rounded-xl text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground gap-1.5"
+                >
+                  {roster.isPairing ? <Loader2 className="size-3.5 animate-spin" /> : <Users className="size-3.5" />}
+                  <span>{t('pairSelectedBtn', { count: 2 })}</span>
+                </Button>
+              )}
+
+              {unpairedPlayers.length >= 2 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={roster.isPairing || (isPairsOnly && missingTeams === 0)}
+                  onClick={() => roster.blindDrawSoloPlayers()}
+                  className="h-8 px-3 rounded-xl text-xs font-semibold border-amber-500/40 hover:bg-amber-500/10 text-amber-400 gap-1.5 disabled:opacity-50"
+                  title={isPairsOnly && missingTeams === 0 ? t('noMissingTeamsNotice') : undefined}
+                >
+                  {roster.isPairing ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
+                  <span>
+                    {isPairsOnly && missingTeams > 0
+                      ? t('drawMissingTeamsBtn', { count: Math.min(Math.floor((checkedInSoloCount >= 2 ? checkedInSoloCount : unpairedPlayers.length) / 2), missingTeams) })
+                      : t('blindDrawBtn')}
+                  </span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            {unpairedPlayers.map((player) => {
+              const isSelected = selectedSoloIds.includes(player.id);
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSoloIds((prev) =>
+                      isSelected
+                        ? prev.filter((id) => id !== player.id)
+                        : prev.length < 2
+                        ? [...prev, player.id]
+                        : [prev[1], player.id]
+                    );
+                  }}
+                  className={cn(
+                    'px-3 py-1.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 transition-all cursor-pointer',
+                    isSelected
+                      ? 'border-primary/60 bg-primary/20 text-primary shadow-xs'
+                      : 'border-border/40 bg-muted/20 text-foreground hover:bg-muted/35 hover:border-border/60'
+                  )}
+                >
+                  <span className="size-2 rounded-full bg-amber-400" />
+                  <span>{player.team_player1_name || player.nickname}</span>
+                  {isSelected && <span className="text-[10px] text-primary">✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Roster List */}
       <div className="p-0">
         <PlayerRosterList
@@ -233,6 +367,7 @@ export function ManualPlayerManager({
           onMarkAbsent={roster.markAbsent}
           onSelectPlayer={roster.setEditingPlayer}
           onSubstitutePlayer={(p) => setSubstitutingPlayer(p)}
+          onUnpairPlayer={roster.unpairPlayer}
         />
       </div>
 
@@ -331,6 +466,7 @@ export function ManualPlayerManager({
         onSubstitute={roster.substitutePlayer}
         isSubstituting={roster.isSubstituting}
         substituteError={roster.substituteError}
+        isDoubles={isDoubles}
         onSave={roster.updatePlayerDetails}
       />
 

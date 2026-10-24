@@ -103,6 +103,68 @@ describe('Player Use Cases', () => {
         expect(res.value.careerStats.overallThreeDartAvg).toBe(70.0);
       }
     });
+
+    it('loads doubles tournaments and matches with partner metadata', async () => {
+      const repo = createMockRepo({
+        getPlayerTournaments: vi.fn().mockResolvedValue([
+          {
+            tournamentId: 't-doubles',
+            tournamentName: 'Kraków Doubles Cup',
+            tournamentSlug: 'krakow-doubles-cup',
+            tournamentStatus: 'completed',
+            isPrivate: false,
+            gameMode: '501',
+            teamFormat: 'doubles',
+            teamName: 'The Dart Bros',
+            partnerName: 'Piotr',
+            partnerUserId: 'user-2',
+            joinedAt: '2026-06-01',
+            checkInStatus: 'confirmed',
+            feePaid: true,
+            placementKey: 'winner',
+            matchesPlayed: 1,
+            matchesWon: 1,
+            legsWon: 3,
+            legsLost: 1,
+          },
+        ]),
+        getPlayerMatches: vi.fn().mockResolvedValue([
+          {
+            id: 'm-doubles-1',
+            tournamentId: 't-doubles',
+            tournamentName: 'Kraków Doubles Cup',
+            tournamentStatus: 'completed',
+            createdAt: '2026-06-01',
+            isWinner: true,
+            playerScore: 3,
+            opponentScore: 1,
+            opponentName: 'Jan / Adam',
+            teamFormat: 'doubles',
+            teamName: 'The Dart Bros',
+            partnerName: 'Piotr',
+            partnerUserId: 'user-2',
+            opponentTeamName: 'Jan / Adam',
+            throwsCount: 15,
+            threeDartAvg: 68.5,
+            highestCheckout: 40,
+            count100Plus: 3,
+            count140Plus: 1,
+            count180: 0,
+          },
+        ]),
+      });
+
+      const res = await loadPlayerDashboard(repo, 'user-1');
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.value.tournaments[0].teamFormat).toBe('doubles');
+        expect(res.value.tournaments[0].teamName).toBe('The Dart Bros');
+        expect(res.value.tournaments[0].partnerName).toBe('Piotr');
+        expect(res.value.matches[0].teamFormat).toBe('doubles');
+        expect(res.value.matches[0].partnerName).toBe('Piotr');
+        expect(res.value.careerStats.tournamentsWon).toBe(1);
+      }
+    });
   });
 
   describe('updatePlayerProfile', () => {

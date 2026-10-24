@@ -263,4 +263,39 @@ describe('planUndo', () => {
       currentTurnPlayerId: 'p2',
     });
   });
+
+  describe('doubles mode', () => {
+    const doublesConfig = { startingScore: 501, legsToWin: 2, teamFormat: 'doubles' as const };
+
+    it('assigns throwerSlot and passes to next thrower slot', () => {
+      const result = plan({
+        config: doublesConfig,
+        match: { currentThrowerSlot: 1 },
+        throwsInCurrentLeg: 0,
+      });
+
+      expect(result).toMatchObject({
+        kind: 'normal',
+        nextTurnPlayerId: 'p2',
+        matchPatch: {
+          currentTurnPlayerId: 'p2',
+          currentThrowerSlot: 1, // Next is Team 2, Slot 1
+        },
+      });
+      if (result.kind === 'normal') {
+        expect(result.newThrow.throwerSlot).toBe(1);
+      }
+    });
+
+    it('reverts currentThrowerSlot on undo', () => {
+      const patch = planUndo({
+        match: { ...baseMatch, currentThrowerSlot: 2 },
+        lastThrow: { ...lastThrow, throwerSlot: 1 },
+        opponentScoreAfterInLeg: null,
+        startingScore: 501,
+      });
+
+      expect(patch.currentThrowerSlot).toBe(1);
+    });
+  });
 });

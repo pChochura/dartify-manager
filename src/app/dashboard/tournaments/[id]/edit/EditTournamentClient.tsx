@@ -160,6 +160,15 @@ export function EditTournamentClient({
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(
     tournament.who_starts_resolver ?? false
   );
+  const [teamFormat, setTeamFormat] = useState<'singles' | 'doubles'>(
+    (tournament.team_format as 'singles' | 'doubles') ?? 'singles'
+  );
+  const [doublesRegistrationMode, setDoublesRegistrationMode] = useState<'pairs_only' | 'open_individuals'>(
+    (tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only'
+  );
+  const [doublesRotationMode, setDoublesRotationMode] = useState<'leg_reset' | 'continuous'>(
+    (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset'
+  );
 
   const maxAllocated = allocatedBoards.reduce((max, b) => Math.max(max, b.boardNumber), 0);
   const maxSelected = selectedBoardNumbers.reduce((max, b) => Math.max(max, b), 0);
@@ -357,6 +366,9 @@ export function EditTournamentClient({
     formData.append('registration_fields', JSON.stringify(registrationFields));
     formData.append('max_turns_per_leg', maxTurnsPerLeg !== null ? maxTurnsPerLeg.toString() : '');
     formData.append('who_starts_resolver', whoStartsResolver ? 'true' : 'false');
+    formData.append('team_format', teamFormat);
+    formData.append('doubles_registration_mode', doublesRegistrationMode);
+    formData.append('doubles_rotation_mode', doublesRotationMode);
 
     if (isScheduled && startsAt) {
       const parsedStartsAt = fromDateTimeLocalString(startsAt);
@@ -493,7 +505,13 @@ export function EditTournamentClient({
               setMaxTurnsPerLeg={setMaxTurnsPerLeg}
               whoStartsResolver={whoStartsResolver}
               setWhoStartsResolver={setWhoStartsResolver}
-              disabledFields={isLive ? { bracketType: true, maxPlayers: true } : undefined}
+              teamFormat={teamFormat}
+              setTeamFormat={setTeamFormat}
+              doublesRegistrationMode={doublesRegistrationMode}
+              setDoublesRegistrationMode={setDoublesRegistrationMode}
+              doublesRotationMode={doublesRotationMode}
+              setDoublesRotationMode={setDoublesRotationMode}
+              disabledFields={isLive ? { bracketType: true, maxPlayers: true, teamFormat: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}
             />

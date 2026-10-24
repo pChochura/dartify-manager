@@ -13,6 +13,9 @@ import {
   markAllFeePaidAction,
   updatePlayerDetailsAction,
   substitutePlayerAction,
+  pairSoloPlayersAction,
+  blindDrawSoloPlayersAction,
+  unpairPlayersAction,
 } from '@/app/dashboard/tournaments/actions';
 import {
   analyzeBulkNames,
@@ -50,6 +53,8 @@ interface Options {
   maxPlayers: number;
   isOpen: boolean;
   t: Translator;
+  teamFormat?: 'singles' | 'doubles';
+  doublesRegistrationMode?: 'pairs_only' | 'open_individuals';
 }
 
 /** Roster state for the organizer: live player list, check-in, fee tracking, single/bulk add, removal and search. */
@@ -60,6 +65,8 @@ export function useRosterManager({
   maxPlayers,
   isOpen,
   t,
+  teamFormat = 'singles',
+  doublesRegistrationMode = 'pairs_only',
 }: Options) {
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -157,7 +164,10 @@ export function useRosterManager({
   }, [tournamentId, archivedList]);
 
   const nicknames = useMemo(() => localPlayers.map((p) => p.nickname), [localPlayers]);
-  const rosterStats = useMemo(() => computeRosterStats(localPlayers, maxPlayers), [localPlayers, maxPlayers]);
+  const rosterStats = useMemo(
+    () => computeRosterStats(localPlayers, maxPlayers, teamFormat, doublesRegistrationMode),
+    [localPlayers, maxPlayers, teamFormat, doublesRegistrationMode]
+  );
   const remainingSlots = rosterStats.remainingSlots;
   const isFull = rosterStats.isFull;
 
@@ -181,19 +191,25 @@ export function useRosterManager({
     setBulkError(null);
   };
 
-  const addSingle = async () => {
+  const addSingle = async (extra?: {
+    teamName?: string;
+    teamPlayer1Name?: string;
+    teamPlayer2Name?: string;
+    isUnpaired?: boolean;
+  }) => {
     const trimmed = singleNickname.trim();
-    if (!trimmed) return;
-    if (trimmed.length < 2) return setSingleError(t('playersManagement.nicknameTooShort'));
+    if (!trimmed && !extra?.teamPlayer1Name) return;
+    const nameToCheck = extra?.teamPlayer1Name ? extra.teamPlayer1Name.trim() : trimmed;
+    if (nameToCheck.length < 2) return setSingleError(t('playersManagement.nicknameTooShort'));
     if (isFull) return setSingleError(t('playersManagement.capacityReached', { max: maxPlayers }));
-    if (isNicknameTaken(trimmed, nicknames)) {
+    if (!extra && isNicknameTaken(trimmed, nicknames)) {
       return setSingleError(t('playersManagement.nicknameTaken', { name: trimmed }));
     }
 
     setSingleError(null);
     setIsAddingSingle(true);
     try {
-      const result = await addPlayerAction(tournamentId, trimmed);
+      const result = await addPlayerAction(tournamentId, trimmed, extra);
       if (result.error) {
         setSingleError(result.error);
       } else {
@@ -480,6 +496,10 @@ export function useRosterManager({
       feePaid?: boolean;
       checkInStatus?: string;
       seedNumber?: number | null;
+      teamName?: string | null;
+      teamPlayer1Name?: string | null;
+      teamPlayer2Name?: string | null;
+      isUnpaired?: boolean | null;
     }
   ) => {
     setIsSavingDetails(true);
@@ -502,6 +522,10 @@ export function useRosterManager({
             check_in_status: data.checkInStatus ?? p.check_in_status,
             checked_in: data.checkInStatus ? data.checkInStatus === 'confirmed' : p.checked_in,
             seed_number: data.seedNumber !== undefined ? data.seedNumber : p.seed_number,
+            team_name: data.teamName !== undefined ? data.teamName : p.team_name,
+            team_player1_name: data.teamPlayer1Name !== undefined ? data.teamPlayer1Name : p.team_player1_name,
+            team_player2_name: data.teamPlayer2Name !== undefined ? data.teamPlayer2Name : p.team_player2_name,
+            is_unpaired: data.isUnpaired !== undefined ? data.isUnpaired : p.is_unpaired,
           };
         })
       );
@@ -513,6 +537,76 @@ export function useRosterManager({
       return false;
     } finally {
       setIsSavingDetails(false);
+    }
+  };
+
+  const [isPairing, setIsPairing] = useState(false);
+  const [pairingError, setPairingError] = useState<string | null>(null);
+
+  const pairSoloPlayers = async (
+    soloPlayer1Id: string,
+    soloPlayer2Id: string,
+    customTeamName?: string
+  ): Promise<boolean> => {
+    setIsPairing(true);
+    setPairingError(null);
+    try {
+      const result = await pairSoloPlayersAction(tournamentId, soloPlayer1Id, soloPlayer2Id, customTeamName);
+      if (result.error) {
+        setPairingError(result.error);
+        return false;
+      }
+      startTransition(() => {
+        router.refresh();
+      });
+      return true;
+    } catch {
+      setPairingError('Failed to pair players.');
+      return false;
+    } finally {
+      setIsPairing(false);
+    }
+  };
+
+  const blindDrawSoloPlayers = async (): Promise<boolean> => {
+    setIsPairing(true);
+    setPairingError(null);
+    try {
+      const result = await blindDrawSoloPlayersAction(tournamentId);
+      if (result.error) {
+        setPairingError(result.error);
+        return false;
+      }
+      startTransition(() => {
+        router.refresh();
+      });
+      return true;
+    } catch {
+      setPairingError('Failed to blind draw pairs.');
+      return false;
+    } finally {
+      setIsPairing(false);
+    }
+  };
+
+  const unpairPlayer = async (pairPlayerId: string): Promise<boolean> => {
+    setIsPairing(true);
+    setPairingError(null);
+    try {
+      const result = await unpairPlayersAction(tournamentId, pairPlayerId);
+      if (result.error) {
+        setPairingError(result.error);
+        return false;
+      }
+      startTransition(() => {
+        router.refresh();
+      });
+      return true;
+    } catch {
+      setPairingError('Failed to unpair team.');
+      return false;
+    } finally {
+      setIsPairing(false);
     }
   };
 
@@ -586,5 +680,10 @@ export function useRosterManager({
     substitutePlayer,
     isSubstituting,
     substituteError,
+    isPairing,
+    pairingError,
+    pairSoloPlayers,
+    blindDrawSoloPlayers,
+    unpairPlayer,
   };
 }

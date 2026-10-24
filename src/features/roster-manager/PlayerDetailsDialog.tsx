@@ -52,6 +52,7 @@ interface Props {
   onOpenSubstitute?: (player: RosterPlayer) => void;
   isSubstituting?: boolean;
   substituteError?: string | null;
+  isDoubles?: boolean;
   onSave: (
     playerId: string,
     data: {
@@ -60,6 +61,10 @@ interface Props {
       feePaid?: boolean;
       checkInStatus?: string;
       seedNumber?: number | null;
+      teamName?: string | null;
+      teamPlayer1Name?: string | null;
+      teamPlayer2Name?: string | null;
+      isUnpaired?: boolean | null;
     }
   ) => Promise<boolean>;
 }
@@ -82,9 +87,13 @@ export function PlayerDetailsDialog({
   onOpenSubstitute,
   isSubstituting = false,
   substituteError,
+  isDoubles = false,
   onSave,
 }: Props) {
   const [nickname, setNickname] = useState('');
+  const [teamName, setTeamName] = useState('');
+  const [teamPlayer1Name, setTeamPlayer1Name] = useState('');
+  const [teamPlayer2Name, setTeamPlayer2Name] = useState('');
   const [seedNumber, setSeedNumber] = useState<number | null>(null);
   const [checkInStatus, setCheckInStatus] = useState<PlayerCheckInStatus>('registered');
   const [feePaid, setFeePaid] = useState(false);
@@ -96,6 +105,9 @@ export function PlayerDetailsDialog({
   useEffect(() => {
     if (player) {
       setNickname(player.nickname);
+      setTeamName(player.team_name || '');
+      setTeamPlayer1Name(player.team_player1_name || player.nickname || '');
+      setTeamPlayer2Name(player.team_player2_name || '');
       setSeedNumber(player.seed_number ?? null);
       setCheckInStatus(resolveCheckInStatus(player));
       setFeePaid(Boolean(player.fee_paid));
@@ -123,6 +135,9 @@ export function PlayerDetailsDialog({
       feePaid,
       registrationData: regData,
       seedNumber,
+      teamName: isDoubles ? teamName.trim() || null : undefined,
+      teamPlayer1Name: isDoubles ? teamPlayer1Name.trim() || null : undefined,
+      teamPlayer2Name: isDoubles ? teamPlayer2Name.trim() || null : undefined,
     });
   };
 
@@ -184,51 +199,127 @@ export function PlayerDetailsDialog({
               </div>
             )}
 
-            {/* Nickname & Seed */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2 flex flex-col gap-1.5">
-                <Label htmlFor="player-nickname" className="text-xs font-semibold text-foreground">
-                  {t('playerDetails.nicknameLabel') || 'Pseudonim'}
-                </Label>
-                <Input
-                  id="player-nickname"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  required
-                  className="h-10 text-sm font-semibold rounded-xl bg-background/60"
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
-                  {t('playerDetails.seedLabel') || 'Rozstawienie'}
-                </Label>
-                <div className="relative flex items-center">
-                  <Input
-                    id="player-seed"
-                    type="number"
-                    min="1"
-                    max="128"
-                    value={seedNumber ?? ''}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
-                    }}
-                    placeholder="—"
-                    className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
-                  />
-                  {seedNumber !== null && (
-                    <button
-                      type="button"
-                      onClick={() => setSeedNumber(null)}
-                      className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
-                      title={t('playerDetails.clearSeed') || 'Wyczyść'}
-                    >
-                      ✕
-                    </button>
-                  )}
+            {/* Nickname, Team & Seed */}
+            {isDoubles && !player.is_unpaired ? (
+              <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="sm:col-span-2 flex flex-col gap-1.5">
+                    <Label htmlFor="player-team-name" className="text-xs font-semibold text-foreground">
+                      {t('teamNameLabel') || 'Nazwa drużyny (opcjonalnie)'}
+                    </Label>
+                    <Input
+                      id="player-team-name"
+                      value={teamName}
+                      onChange={(e) => setTeamName(e.target.value)}
+                      placeholder={t('teamNamePlaceholder') || 'np. Orły'}
+                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
+                      {t('playerDetails.seedLabel') || 'Rozstawienie'}
+                    </Label>
+                    <div className="relative flex items-center">
+                      <Input
+                        id="player-seed"
+                        type="number"
+                        min="1"
+                        max="128"
+                        value={seedNumber ?? ''}
+                        onChange={(e) => {
+                          const val = parseInt(e.target.value, 10);
+                          setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
+                        }}
+                        placeholder="—"
+                        className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
+                      />
+                      {seedNumber !== null && (
+                        <button
+                          type="button"
+                          onClick={() => setSeedNumber(null)}
+                          className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
+                          title={t('playerDetails.clearSeed') || 'Wyczyść'}
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="player-p1" className="text-xs font-semibold text-foreground">
+                      {t('player1NameLabel') || 'Gracz 1 (prowadzący)'} <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="player-p1"
+                      value={teamPlayer1Name}
+                      onChange={(e) => setTeamPlayer1Name(e.target.value)}
+                      required
+                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="player-p2" className="text-xs font-semibold text-foreground">
+                      {t('player2NameLabel') || 'Gracz 2 (drugi)'} <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="player-p2"
+                      value={teamPlayer2Name}
+                      onChange={(e) => setTeamPlayer2Name(e.target.value)}
+                      required
+                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2 flex flex-col gap-1.5">
+                  <Label htmlFor="player-nickname" className="text-xs font-semibold text-foreground">
+                    {t('playerDetails.nicknameLabel') || 'Pseudonim'}
+                  </Label>
+                  <Input
+                    id="player-nickname"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    required
+                    className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
+                    {t('playerDetails.seedLabel') || 'Rozstawienie'}
+                  </Label>
+                  <div className="relative flex items-center">
+                    <Input
+                      id="player-seed"
+                      type="number"
+                      min="1"
+                      max="128"
+                      value={seedNumber ?? ''}
+                      onChange={(e) => {
+                        const val = parseInt(e.target.value, 10);
+                        setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
+                      }}
+                      placeholder="—"
+                      className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
+                    />
+                    {seedNumber !== null && (
+                      <button
+                        type="button"
+                        onClick={() => setSeedNumber(null)}
+                        className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
+                        title={t('playerDetails.clearSeed') || 'Wyczyść'}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Status Selection - Unboxed Elevated Pill Switcher */}
             <div className="flex flex-col gap-1.5">

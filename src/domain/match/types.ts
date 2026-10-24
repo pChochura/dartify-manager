@@ -27,6 +27,7 @@ export interface Match {
   nextLoserMatchSlot: number | null;
   starterPlayerId: string | null;
   maxTurnsPerLeg: number | null;
+  currentThrowerSlot?: number | null;
   startedAt: string | null;
   endedAt: string | null;
   updatedAt: string | null;
@@ -44,6 +45,7 @@ export interface Throw {
   pointsScored: number;
   scoreAfter: number;
   isBust: boolean | null;
+  throwerSlot?: number | null;
   createdAt: string | null;
 }
 
@@ -54,4 +56,6 @@ export interface MatchConfig {
   legsToWin: number;
   maxTurnsPerLeg?: number | null;
   starterPlayerId?: string | null;
+  teamFormat?: 'singles' | 'doubles';
+  doublesRotationMode?: 'leg_reset' | 'continuous';
 }

@@ -16,7 +16,7 @@ export function createMatchRepository(db: Db): MatchRepository {
 
       const { data: tournament } = await db
         .from('tournaments')
-        .select('game_mode, legs_to_win, max_turns_per_leg, who_starts_resolver')
+        .select('game_mode, legs_to_win, max_turns_per_leg, who_starts_resolver, team_format, doubles_rotation_mode')
         .eq('id', match.tournament_id)
         .single();
       if (!tournament) return null;
@@ -27,6 +27,9 @@ export function createMatchRepository(db: Db): MatchRepository {
         tournamentLegsToWin: tournament.legs_to_win,
         tournamentMaxTurnsPerLeg: tournament.max_turns_per_leg,
         tournamentWhoStartsResolver: tournament.who_starts_resolver,
+        tournamentTeamFormat: (tournament.team_format as 'singles' | 'doubles') ?? 'singles',
+        tournamentDoublesRotationMode:
+          (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset',
       };
     },
 

@@ -61,6 +61,9 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
         entryFeeAmount: null,
         maxTurnsPerLeg: null,
         whoStartsResolver: false,
+        teamFormat: 'singles',
+        doublesRegistrationMode: 'pairs_only',
+        doublesRotationMode: 'leg_reset',
       }),
       updateSettings: async () => (log('updateSettings'), ok(true as const)),
       updateLiveSettings: async (_t, _o, data) => (log(`updateLiveSettings:${data.name || ''}:${data.legsToWin || ''}`), ok(true as const)),
@@ -307,6 +310,9 @@ describe('tournament use-cases', () => {
       entryFeeAmount: null,
       maxTurnsPerLeg: null,
       whoStartsResolver: false,
+      teamFormat: 'singles',
+      doublesRegistrationMode: 'pairs_only',
+      doublesRotationMode: 'leg_reset',
     });
 
     const result = await cloneTournament(deps, 'u1', 't1', 'Championship Cloned');
@@ -359,6 +365,9 @@ describe('tournament use-cases', () => {
       entryFeeAmount: null,
       maxTurnsPerLeg: null,
       whoStartsResolver: false,
+      teamFormat: 'singles',
+      doublesRegistrationMode: 'pairs_only',
+      doublesRotationMode: 'leg_reset',
     });
 
     const result = await cloneTournament(deps, 'u1', 't1', 'Cloned Legacy');

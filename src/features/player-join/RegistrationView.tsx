@@ -9,6 +9,7 @@ import {
   UserX,
   Lock,
   User,
+  Users,
   Target,
   Flame,
   Tv,
@@ -21,6 +22,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { getCheckInWindowStatus } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
@@ -42,6 +44,16 @@ interface Props {
   isCapacityFull: boolean;
   removedNotice: string | null;
   currentUser?: { id: string; nickname?: string | null } | null;
+  isDoubles?: boolean;
+  doublesRegMode?: 'pairs_only' | 'open_individuals';
+  isSoloFreeAgent?: boolean;
+  onIsSoloFreeAgentChange?: (value: boolean) => void;
+  teamName?: string;
+  onTeamNameChange?: (value: string) => void;
+  teamPlayer1Name?: string;
+  onTeamPlayer1NameChange?: (value: string) => void;
+  teamPlayer2Name?: string;
+  onTeamPlayer2NameChange?: (value: string) => void;
   onNicknameChange: (value: string) => void;
   onPasswordChange?: (value: string) => void;
   onRegistrationFieldChange?: (fieldId: string, value: string | number | boolean) => void;
@@ -66,6 +78,16 @@ export function RegistrationView({
   isCapacityFull,
   removedNotice,
   currentUser,
+  isDoubles = false,
+  doublesRegMode = 'pairs_only',
+  isSoloFreeAgent = false,
+  onIsSoloFreeAgentChange,
+  teamName = '',
+  onTeamNameChange,
+  teamPlayer1Name = '',
+  onTeamPlayer1NameChange,
+  teamPlayer2Name = '',
+  onTeamPlayer2NameChange,
   onNicknameChange,
   onPasswordChange,
   onRegistrationFieldChange,
@@ -335,24 +357,175 @@ export function RegistrationView({
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-2">
-                <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-                  {t('nicknameLabel')} <span className="text-destructive">*</span>
-                </label>
-                <Input
-                  id="nickname"
-                  value={nickname}
-                  onChange={(e) => onNicknameChange(e.target.value)}
-                  placeholder={t('nicknamePlaceholder')}
-                  maxLength={30}
-                  autoFocus
-                  disabled={isJoining}
-                  className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
-                />
-                <span className="text-[11px] text-muted-foreground leading-normal">
-                  {t('nicknameHelp')}
-                </span>
-              </div>
+              {isDoubles ? (
+                doublesRegMode === 'open_individuals' ? (
+                  <div className="flex flex-col gap-3">
+                    <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/20 text-foreground text-xs flex items-center gap-2.5">
+                      <Users className="size-4 shrink-0 text-muted-foreground" />
+                      <span className="leading-relaxed">
+                        {t('doublesRegModeIndividualsDesc') || 'Rejestracja indywidualna: Wszyscy gracze zostaną połączeni w pary deblowe przed rozpoczęciem turnieju.'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
+                        {t('nicknameLabel')} <span className="text-destructive">*</span>
+                      </label>
+                      <Input
+                        id="nickname"
+                        value={teamPlayer1Name || nickname}
+                        onChange={(e) => {
+                          onNicknameChange(e.target.value);
+                          onTeamPlayer1NameChange?.(e.target.value);
+                        }}
+                        placeholder={t('nicknamePlaceholder')}
+                        maxLength={30}
+                        autoFocus
+                        disabled={isJoining}
+                        className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                      />
+                      <span className="text-[11px] text-muted-foreground leading-normal">
+                        {t('nicknameHelp')}
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3.5">
+                    {/* Unboxed Elevated Pill Switcher between Pair and Solo */}
+                    <div className="grid grid-cols-2 gap-1.5 p-0 bg-transparent">
+                      <button
+                        type="button"
+                        onClick={() => onIsSoloFreeAgentChange?.(false)}
+                        className={cn(
+                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                          !isSoloFreeAgent
+                            ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                            : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                        )}
+                      >
+                        <Users className="size-3.5" />
+                        <span>{t('doublesTeamTab') || 'Zgłoś parę'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onIsSoloFreeAgentChange?.(true)}
+                        className={cn(
+                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                          isSoloFreeAgent
+                            ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                            : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                        )}
+                      >
+                        <User className="size-3.5" />
+                        <span>{t('doublesSoloTab') || 'Zgłoś solo'}</span>
+                      </button>
+                    </div>
+
+                    {isSoloFreeAgent ? (
+                      <div className="flex flex-col gap-3">
+                        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 dark:text-amber-400 text-xs flex items-center gap-2.5">
+                          <AlertCircle className="size-4 shrink-0" />
+                          <span className="leading-relaxed">
+                            {t('soloFreeAgentNotice') || 'Zapisujesz się solo na turniej deblowy. Organizator lub inny gracz musi dobrać Cię w parę przed rozpoczęciem turnieju.'}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                          <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
+                            {t('nicknameLabel')} <span className="text-destructive">*</span>
+                          </label>
+                          <Input
+                            id="nickname"
+                            value={teamPlayer1Name || nickname}
+                            onChange={(e) => {
+                              onNicknameChange(e.target.value);
+                              onTeamPlayer1NameChange?.(e.target.value);
+                            }}
+                            placeholder={t('nicknamePlaceholder')}
+                            maxLength={30}
+                            autoFocus
+                            disabled={isJoining}
+                            className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                          />
+                          <span className="text-[11px] text-muted-foreground leading-normal">
+                            {t('nicknameHelp')}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor="team-name" className="text-xs font-semibold text-foreground">
+                            {t('teamNameLabel') || 'Nazwa drużyny (opcjonalnie)'}
+                          </label>
+                          <Input
+                            id="team-name"
+                            value={teamName}
+                            onChange={(e) => onTeamNameChange?.(e.target.value)}
+                            placeholder={t('teamNamePlaceholder') || 'np. Orły (wygenerowana automatycznie jeśli puste)'}
+                            maxLength={30}
+                            disabled={isJoining}
+                            className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="flex flex-col gap-1.5">
+                            <label htmlFor="player1-name" className="text-xs font-semibold text-foreground">
+                              {t('player1NameLabel') || 'Gracz 1 (prowadzący)'} <span className="text-destructive">*</span>
+                            </label>
+                            <Input
+                              id="player1-name"
+                              value={teamPlayer1Name}
+                              onChange={(e) => onTeamPlayer1NameChange?.(e.target.value)}
+                              placeholder={t('nicknamePlaceholder')}
+                              maxLength={30}
+                              required
+                              disabled={isJoining}
+                              className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                            />
+                          </div>
+
+                          <div className="flex flex-col gap-1.5">
+                            <label htmlFor="player2-name" className="text-xs font-semibold text-foreground">
+                              {t('player2NameLabel') || 'Gracz 2 (drugi)'} <span className="text-destructive">*</span>
+                            </label>
+                            <Input
+                              id="player2-name"
+                              value={teamPlayer2Name}
+                              onChange={(e) => onTeamPlayer2NameChange?.(e.target.value)}
+                              placeholder={t('nicknamePlaceholder')}
+                              maxLength={30}
+                              required
+                              disabled={isJoining}
+                              className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
+                    {t('nicknameLabel')} <span className="text-destructive">*</span>
+                  </label>
+                  <Input
+                    id="nickname"
+                    value={nickname}
+                    onChange={(e) => onNicknameChange(e.target.value)}
+                    placeholder={t('nicknamePlaceholder')}
+                    maxLength={30}
+                    autoFocus
+                    disabled={isJoining}
+                    className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                  />
+                  <span className="text-[11px] text-muted-foreground leading-normal">
+                    {t('nicknameHelp')}
+                  </span>
+                </div>
+              )}
 
               {requiresPassword && (
                 <div className="flex flex-col gap-2">

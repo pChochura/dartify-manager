@@ -31,12 +31,33 @@ export function matchRow(overrides: Partial<MatchRow> = {}): MatchRow {
     winner_id: null,
     starter_player_id: null,
     max_turns_per_leg: null,
+    current_thrower_slot: 1,
     ...overrides,
   };
 }
 
 export function playerRow(id: string, overrides: Partial<PlayerRow> = {}): PlayerRow {
-  return { id, tournament_id: 't1', nickname: id, seed_number: null, created_at: null, ...overrides } as PlayerRow;
+  return {
+    id,
+    tournament_id: 't1',
+    nickname: id,
+    seed_number: null,
+    created_at: null,
+    check_in_status: 'registered',
+    checked_in: null,
+    checked_in_at: null,
+    deleted_at: null,
+    fee_paid: false,
+    registration_data: {},
+    user_id: null,
+    team_name: null,
+    team_player1_name: null,
+    team_player2_name: null,
+    team_player1_user_id: null,
+    team_player2_user_id: null,
+    is_unpaired: false,
+    ...overrides,
+  } as PlayerRow;
 }
 
 export function boardRow(id: string, boardNumber: number, overrides: Partial<BoardRow> = {}): BoardRow {

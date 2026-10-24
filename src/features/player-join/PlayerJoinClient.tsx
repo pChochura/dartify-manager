@@ -256,6 +256,16 @@ export function PlayerJoinClient({
             removedNotice={lobby.removedNotice}
             registrationData={lobby.registrationData}
             currentUser={currentUser}
+            isDoubles={lobby.isDoubles}
+            doublesRegMode={lobby.doublesRegMode}
+            isSoloFreeAgent={lobby.isSoloFreeAgent}
+            onIsSoloFreeAgentChange={lobby.setIsSoloFreeAgent}
+            teamName={lobby.teamName}
+            onTeamNameChange={lobby.setTeamName}
+            teamPlayer1Name={lobby.teamPlayer1Name}
+            onTeamPlayer1NameChange={lobby.setTeamPlayer1Name}
+            teamPlayer2Name={lobby.teamPlayer2Name}
+            onTeamPlayer2NameChange={lobby.setTeamPlayer2Name}
             onRegistrationFieldChange={lobby.changeRegistrationField}
             onNicknameChange={lobby.changeNickname}
             onPasswordChange={lobby.changePassword}

@@ -16,6 +16,12 @@ export interface RosterPlayer {
   created_at?: string | null;
   deleted_at?: string | null;
   tournament_id?: string;
+  team_name?: string | null;
+  team_player1_name?: string | null;
+  team_player2_name?: string | null;
+  team_player1_user_id?: string | null;
+  team_player2_user_id?: string | null;
+  is_unpaired?: boolean | null;
 }
 
 export type { RegistrationFieldDefinition };

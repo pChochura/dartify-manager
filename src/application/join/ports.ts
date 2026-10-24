@@ -11,24 +11,41 @@ export interface JoinedPlayer {
   check_in_status?: string | null;
   fee_paid?: boolean | null;
   registration_data?: RegistrationData | null;
+  team_name?: string | null;
+  team_player1_name?: string | null;
+  team_player2_name?: string | null;
+  team_player1_user_id?: string | null;
+  team_player2_user_id?: string | null;
+  is_unpaired?: boolean | null;
+}
+
+export interface JoinPlayerExtra {
+  teamName?: string | null;
+  teamPlayer1Name?: string | null;
+  teamPlayer2Name?: string | null;
+  teamPlayer1UserId?: string | null;
+  teamPlayer2UserId?: string | null;
+  isUnpaired?: boolean;
 }
 
 export interface JoinRepository {
   findBySlug(slug: string): Promise<JoinableTournament | null>;
-  countPlayers(tournamentId: string): Promise<number>;
+  countPlayers(tournamentId: string, filterMode?: 'all' | 'complete_only'): Promise<number>;
   nicknameTaken(tournamentId: string, nickname: string, excludePlayerId?: string): Promise<boolean>;
   addPlayer(
     tournamentId: string,
     nickname: string,
     seedNumber: number,
     registrationData?: RegistrationData,
-    userId?: string | null
+    userId?: string | null,
+    extra?: JoinPlayerExtra
   ): Promise<Result<JoinedPlayer>>;
   updatePlayer(
     tournamentId: string,
     playerId: string,
     nickname: string,
-    registrationData?: RegistrationData
+    registrationData?: RegistrationData,
+    extra?: Partial<JoinPlayerExtra>
   ): Promise<Result<JoinedPlayer>>;
   removePlayer(tournamentId: string, playerId: string): Promise<Result<true>>;
 }

@@ -1,4 +1,5 @@
 import type { PlayerDashboardRepository } from '@/application/player/ports';
+import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   calculateTurnStats,
   determineTournamentPlacement,
@@ -122,11 +123,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
     },
 
     async getPlayerTournaments(userId) {
-      // 1. Get all players entries for this user (by user_id or player id)
+      // 1. Get all players entries for this user (by user_id, player id, or doubles partner user_id)
       const { data: playerEntries } = await db
         .from('players')
-        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, tournaments(*, players(count))')
-        .or(`user_id.eq.${userId},id.eq.${userId}`)
+        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, tournaments(*, players(count))')
+        .or(`user_id.eq.${userId},id.eq.${userId},team_player1_user_id.eq.${userId},team_player2_user_id.eq.${userId}`)
         .order('created_at', { ascending: false });
 
       if (!playerEntries || playerEntries.length === 0) {
@@ -160,6 +161,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           status: string;
           is_private: boolean;
           game_mode: string;
+          team_format?: string | null;
           starts_at?: string | null;
           organizer_id?: string;
           max_players?: number;
@@ -167,6 +169,27 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         } | null;
 
         if (!tournament) continue;
+
+        const isDoubles = tournament.team_format === 'doubles';
+        let partnerName: string | null = null;
+        let partnerUserId: string | null = null;
+        let resolvedTeamName: string | null = null;
+
+        if (isDoubles) {
+          const isP2 = entry.team_player2_user_id === userId;
+          if (isP2) {
+            partnerName = entry.team_player1_name || entry.nickname;
+            partnerUserId = entry.team_player1_user_id || entry.user_id || null;
+          } else {
+            partnerName = entry.team_player2_name || null;
+            partnerUserId = entry.team_player2_user_id || null;
+          }
+          resolvedTeamName = resolveTeamDisplayName(
+            entry.team_name,
+            entry.team_player1_name || entry.nickname,
+            entry.team_player2_name
+          );
+        }
 
         const prof = tournament.organizer_id ? profileMap.get(tournament.organizer_id) : null;
         const playerCount = tournament.players?.[0]?.count ?? null;
@@ -225,6 +248,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           tournamentStatus: tournament.status,
           isPrivate: tournament.is_private,
           gameMode: tournament.game_mode,
+          teamFormat: isDoubles ? 'doubles' : 'singles',
+          teamName: resolvedTeamName,
+          partnerName,
+          partnerUserId,
           venueName: prof?.venue_name || prof?.full_name || null,
           venueAddress: prof?.address || null,
           playerCount,
@@ -245,23 +272,24 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
     },
 
     async getPlayerMatches(userId) {
-      // 1. Get all player IDs belonging to user (by user_id or player id)
+      // 1. Get all player IDs belonging to user (by user_id, player id, or doubles partner user_id)
       const { data: playerEntries } = await db
         .from('players')
-        .select('id, tournament_id')
-        .or(`user_id.eq.${userId},id.eq.${userId}`);
+        .select('id, tournament_id, nickname, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id')
+        .or(`user_id.eq.${userId},id.eq.${userId},team_player1_user_id.eq.${userId},team_player2_user_id.eq.${userId}`);
 
       if (!playerEntries || playerEntries.length === 0) {
         return [];
       }
 
+      const playerEntryMap = new Map(playerEntries.map((p) => [p.id, p]));
       const playerIds = new Set(playerEntries.map((p) => p.id));
       const playerIdsArray = Array.from(playerIds);
 
       // 2. Fetch matches where player was P1 or P2
       const { data: matches } = await db
         .from('matches')
-        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status, public_slug)')
+        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status, public_slug, team_format)')
         .or(`player1_id.in.(${playerIdsArray.join(',')}),player2_id.in.(${playerIdsArray.join(',')})`)
         .order('updated_at', { ascending: false });
 
@@ -276,16 +304,23 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         if (m.player2_id && !playerIds.has(m.player2_id)) opponentIds.add(m.player2_id);
       });
 
-      const opponentMap = new Map<string, string>();
-      const opponentUserMap = new Map<string, string>();
+      const opponentMap = new Map<string, {
+        id: string;
+        nickname: string;
+        user_id?: string | null;
+        team_name?: string | null;
+        team_player1_name?: string | null;
+        team_player2_name?: string | null;
+        team_player1_user_id?: string | null;
+        team_player2_user_id?: string | null;
+      }>();
       if (opponentIds.size > 0) {
         const { data: opponentRows } = await db
           .from('players')
-          .select('id, nickname, user_id')
+          .select('id, nickname, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id')
           .in('id', Array.from(opponentIds));
         (opponentRows ?? []).forEach((row) => {
-          opponentMap.set(row.id, row.nickname);
-          if (row.user_id) opponentUserMap.set(row.id, row.user_id);
+          opponentMap.set(row.id, row);
         });
       }
 
@@ -296,17 +331,68 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         const isP1 = playerIds.has(m.player1_id || '');
         const currentPlayerId = isP1 ? m.player1_id : m.player2_id;
         const opponentId = isP1 ? m.player2_id : m.player1_id;
-        const opponentName = opponentId ? opponentMap.get(opponentId) || 'Przeciwnik' : 'Bye';
-        const opponentUserId = opponentId ? opponentUserMap.get(opponentId) || null : null;
+
+        const currentEntry = currentPlayerId ? playerEntryMap.get(currentPlayerId) : null;
+        const oppRow = opponentId ? opponentMap.get(opponentId) : null;
+
+        const tournamentData = m.tournaments as unknown as {
+          name?: string;
+          status?: string;
+          public_slug?: string;
+          team_format?: string | null;
+        } | null;
+        const tournamentName = tournamentData?.name || 'Turniej';
+        const tournamentStatus = tournamentData?.status || 'completed';
+        const tournamentSlug = tournamentData?.public_slug || null;
+        const isDoubles = tournamentData?.team_format === 'doubles';
+
+        let partnerName: string | null = null;
+        let partnerUserId: string | null = null;
+        let teamName: string | null = null;
+        let myThrowerSlot: 1 | 2 = 1;
+
+        if (isDoubles && currentEntry) {
+          const isP2 = currentEntry.team_player2_user_id === userId;
+          myThrowerSlot = isP2 ? 2 : 1;
+          if (isP2) {
+            partnerName = currentEntry.team_player1_name || 'Partner';
+            partnerUserId = currentEntry.team_player1_user_id || currentEntry.user_id || null;
+          } else {
+            partnerName = currentEntry.team_player2_name || null;
+            partnerUserId = currentEntry.team_player2_user_id || null;
+          }
+          teamName = resolveTeamDisplayName(
+            currentEntry.team_name,
+            currentEntry.team_player1_name || currentEntry.nickname,
+            currentEntry.team_player2_name
+          );
+        }
+
+        let opponentName = 'Przeciwnik';
+        let opponentUserId: string | null = null;
+        let opponentTeamName: string | null = null;
+        let opponentPartnerName: string | null = null;
+
+        if (oppRow) {
+          opponentUserId = oppRow.user_id || null;
+          if (isDoubles) {
+            opponentTeamName = resolveTeamDisplayName(
+              oppRow.team_name,
+              oppRow.team_player1_name || oppRow.nickname,
+              oppRow.team_player2_name
+            );
+            opponentName = opponentTeamName;
+            opponentPartnerName = oppRow.team_player2_name || null;
+          } else {
+            opponentName = oppRow.nickname;
+          }
+        } else if (!opponentId) {
+          opponentName = 'Bye';
+        }
 
         const playerScore = isP1 ? m.player1_legs_won || 0 : m.player2_legs_won || 0;
         const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
         const isWinner = m.winner_id === currentPlayerId;
-
-        const tournamentData = m.tournaments as unknown as { name?: string; status?: string; public_slug?: string } | null;
-        const tournamentName = tournamentData?.name || 'Turniej';
-        const tournamentStatus = tournamentData?.status || 'completed';
-        const tournamentSlug = tournamentData?.public_slug || null;
 
         // Fetch throws for this player in this match
         let throwsCount = 0;
@@ -322,14 +408,18 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         if (currentPlayerId) {
           const { data: throws } = await db
             .from('throws')
-            .select('points_scored, is_bust, score_before, score_after')
+            .select('points_scored, is_bust, score_before, score_after, thrower_slot')
             .eq('match_id', m.id)
             .eq('player_id', currentPlayerId);
 
-          if (throws && throws.length > 0) {
-            throwsCount = throws.length;
+          const playerThrows = (throws || []).filter(
+            (th) => !isDoubles || th.thrower_slot == null || th.thrower_slot === myThrowerSlot
+          );
+
+          if (playerThrows && playerThrows.length > 0) {
+            throwsCount = playerThrows.length;
             const turnStats = calculateTurnStats(
-              throws.map((th) => ({
+              playerThrows.map((th) => ({
                 pointsScored: th.points_scored,
                 isBust: !!th.is_bust,
                 scoreBefore: th.score_before,
@@ -360,6 +450,12 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           opponentName,
           opponentId,
           opponentUserId,
+          teamFormat: isDoubles ? 'doubles' : 'singles',
+          teamName,
+          partnerName,
+          partnerUserId,
+          opponentTeamName,
+          opponentPartnerName,
           throwsCount,
           threeDartAvg,
           highestCheckout,

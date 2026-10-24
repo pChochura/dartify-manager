@@ -13,6 +13,8 @@ export interface JoinableTournament {
   startsAt?: string | null;
   checkInDeadline?: string | null;
   allowLateRegistration?: boolean;
+  teamFormat?: 'singles' | 'doubles';
+  doublesRegistrationMode?: 'pairs_only' | 'open_individuals';
 }
 
 export function verifyTournamentPassword(

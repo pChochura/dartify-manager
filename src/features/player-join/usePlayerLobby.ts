@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
@@ -14,6 +15,10 @@ export interface StoredPlayer {
   check_in_status?: string | null;
   fee_paid?: boolean | null;
   registration_data?: Record<string, string | number | boolean> | null;
+  team_name?: string | null;
+  team_player1_name?: string | null;
+  team_player2_name?: string | null;
+  is_unpaired?: boolean | null;
 }
 
 type JoinValidationError = 'tooShort' | 'tooLong' | 'full' | 'passwordRequired';
@@ -43,6 +48,13 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
   const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const [removedNotice, setRemovedNotice] = useState<string | null>(null);
+
+  const isDoubles = tournament.team_format === 'doubles';
+  const doublesRegMode = (tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals') || 'pairs_only';
+  const [isSoloFreeAgent, setIsSoloFreeAgent] = useState(doublesRegMode === 'open_individuals');
+  const [teamName, setTeamName] = useState('');
+  const [teamPlayer1Name, setTeamPlayer1Name] = useState(initialNickname || '');
+  const [teamPlayer2Name, setTeamPlayer2Name] = useState('');
 
   const storageKey = `dartify_player_${tournament.id}`;
   const userInitiatedLeave = useRef(false);
@@ -84,6 +96,10 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
           registration_data:
             (matched.registration_data as Record<string, string | number | boolean>) ||
             parsed.registration_data,
+          team_name: matched.team_name ?? parsed.team_name,
+          team_player1_name: matched.team_player1_name ?? parsed.team_player1_name,
+          team_player2_name: matched.team_player2_name ?? parsed.team_player2_name,
+          is_unpaired: matched.is_unpaired ?? parsed.is_unpaired,
         };
         setStoredPlayer(synced);
       } else {
@@ -124,8 +140,10 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
 
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
-  const remainingSlots = Math.max(0, tournament.max_players - players.length);
-  const isCapacityFull = players.length >= tournament.max_players;
+  const isPairsOnly = isDoubles && tournament.doubles_registration_mode === 'pairs_only';
+  const completeTeams = isPairsOnly ? players.filter((p) => !p.is_unpaired) : players;
+  const remainingSlots = Math.max(0, tournament.max_players - completeTeams.length);
+  const isCapacityFull = completeTeams.length >= tournament.max_players;
 
   const changeNickname = (value: string) => {
     setNickname(value);
@@ -143,10 +161,33 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
   };
 
   const join = async () => {
-    const trimmed = nickname.trim();
-    if (!trimmed) return;
-    if (trimmed.length < 2) return setJoinError(translateError('tooShort'));
-    if (trimmed.length > 30) return setJoinError(translateError('tooLong'));
+    const isSolo = isSoloFreeAgent || doublesRegMode === 'open_individuals';
+
+    let joinNickname = nickname.trim();
+    let p1 = '';
+    let p2 = '';
+
+    if (isDoubles) {
+      if (isSolo) {
+        p1 = (teamPlayer1Name || nickname).trim();
+        if (!p1) return;
+        if (p1.length < 2) return setJoinError(translateError('tooShort'));
+        if (p1.length > 30) return setJoinError(translateError('tooLong'));
+        joinNickname = p1;
+      } else {
+        p1 = teamPlayer1Name.trim();
+        p2 = teamPlayer2Name.trim();
+        if (!p1 || !p2) return;
+        if (p1.length < 2 || p2.length < 2) return setJoinError(translateError('tooShort'));
+        if (p1.length > 30 || p2.length > 30) return setJoinError(translateError('tooLong'));
+        joinNickname = resolveTeamDisplayName(teamName, p1, p2);
+      }
+    } else {
+      if (!joinNickname) return;
+      if (joinNickname.length < 2) return setJoinError(translateError('tooShort'));
+      if (joinNickname.length > 30) return setJoinError(translateError('tooLong'));
+    }
+
     if (isCapacityFull) return setJoinError(translateError('full'));
     const requiresPassword = Boolean(tournament.password && tournament.require_password_for_registration);
     if (requiresPassword && !password.trim()) {
@@ -158,11 +199,18 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     userInitiatedLeave.current = false;
 
     try {
+      const extra = isDoubles
+        ? isSolo
+          ? { teamPlayer1Name: p1, isUnpaired: true }
+          : { teamName: teamName.trim() || null, teamPlayer1Name: p1, teamPlayer2Name: p2, isUnpaired: false }
+        : undefined;
+
       const res = await joinTournamentBySlugAction(
         tournament.public_slug,
-        trimmed,
+        joinNickname,
         password.trim() || undefined,
-        registrationData
+        registrationData,
+        extra
       );
       if (res?.error) {
         setJoinError(res.error);
@@ -175,6 +223,9 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
         }
         setStoredPlayer(res.player);
         setNickname('');
+        setTeamName('');
+        setTeamPlayer1Name('');
+        setTeamPlayer2Name('');
         setPassword('');
         setRegistrationData({});
         refresh();
@@ -209,7 +260,12 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
 
   const updateRegistration = async (
     newNickname: string,
-    newRegistrationData?: Record<string, string | number | boolean>
+    newRegistrationData?: Record<string, string | number | boolean>,
+    extra?: {
+      teamName?: string;
+      teamPlayer1Name?: string;
+      teamPlayer2Name?: string;
+    }
   ): Promise<{ ok: boolean; error?: string }> => {
     if (!storedPlayer) return { ok: false, error: 'No player registered.' };
     const trimmed = newNickname.trim();
@@ -224,7 +280,8 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
         tournament.public_slug,
         storedPlayer.id,
         trimmed,
-        newRegistrationData
+        newRegistrationData,
+        extra
       );
       if (res?.error) {
         setUpdateError(res.error);
@@ -234,6 +291,10 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
           ...storedPlayer,
           nickname: res.player.nickname,
           registration_data: res.player.registration_data,
+          team_name: res.player.team_name,
+          team_player1_name: res.player.team_player1_name,
+          team_player2_name: res.player.team_player2_name,
+          is_unpaired: res.player.is_unpaired,
         };
         localStorage.setItem(storageKey, JSON.stringify(updated));
         setStoredPlayer(updated);
@@ -257,6 +318,16 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     changePassword,
     registrationData,
     changeRegistrationField,
+    isDoubles,
+    doublesRegMode,
+    isSoloFreeAgent,
+    setIsSoloFreeAgent,
+    teamName,
+    setTeamName,
+    teamPlayer1Name,
+    setTeamPlayer1Name,
+    teamPlayer2Name,
+    setTeamPlayer2Name,
     requiresPassword: Boolean(tournament.password && tournament.require_password_for_registration),
     isJoining,
     joinError,
@@ -270,6 +341,8 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
     isInProgress,
     remainingSlots,
     isCapacityFull,
+    completeTeamsCount: isDoubles ? players.filter((p) => !p.is_unpaired).length : players.length,
+    unpairedSoloCount: isDoubles ? players.filter((p) => p.is_unpaired).length : 0,
     join,
     leave,
     isUpdating,

@@ -5,6 +5,7 @@ import { Loader2, AlertCircle, Check } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   Dialog,
   DialogContent,
@@ -26,7 +27,12 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   onSave: (
     newNickname: string,
-    registrationData?: Record<string, string | number | boolean>
+    registrationData?: Record<string, string | number | boolean>,
+    extra?: {
+      teamName?: string;
+      teamPlayer1Name?: string;
+      teamPlayer2Name?: string;
+    }
   ) => Promise<{ ok: boolean; error?: string }>;
   t: Translator;
 }
@@ -39,9 +45,13 @@ export function EditRegistrationDialog({
   onSave,
   t,
 }: Props) {
+  const isDoubles = tournament.team_format === 'doubles';
   const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
 
   const [nickname, setNickname] = useState(storedPlayer.nickname);
+  const [teamName, setTeamName] = useState(storedPlayer.team_name || '');
+  const [teamPlayer1Name, setTeamPlayer1Name] = useState(storedPlayer.team_player1_name || '');
+  const [teamPlayer2Name, setTeamPlayer2Name] = useState(storedPlayer.team_player2_name || '');
   const [fieldsData, setFieldsData] = useState<Record<string, string | number | boolean>>(
     (storedPlayer.registration_data as Record<string, string | number | boolean>) || {}
   );
@@ -51,6 +61,9 @@ export function EditRegistrationDialog({
   useEffect(() => {
     if (open) {
       setNickname(storedPlayer.nickname);
+      setTeamName(storedPlayer.team_name || '');
+      setTeamPlayer1Name(storedPlayer.team_player1_name || storedPlayer.nickname || '');
+      setTeamPlayer2Name(storedPlayer.team_player2_name || '');
       setFieldsData(
         (storedPlayer.registration_data as Record<string, string | number | boolean>) || {}
       );
@@ -71,17 +84,40 @@ export function EditRegistrationDialog({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nickname.trim()) return;
 
     setIsSaving(true);
     setError(null);
 
     try {
-      const res = await onSave(nickname.trim(), fieldsData);
-      if (!res.ok) {
-        setError(res.error || 'Failed to update registration.');
+      if (isDoubles && !storedPlayer.is_unpaired) {
+        const p1 = teamPlayer1Name.trim();
+        const p2 = teamPlayer2Name.trim();
+        if (!p1 || !p2) {
+          setError(t('errors.tooShort') || 'Names are required');
+          setIsSaving(false);
+          return;
+        }
+        const effectiveNickname = resolveTeamDisplayName(teamName, p1, p2);
+        const res = await onSave(effectiveNickname, fieldsData, {
+          teamName: teamName.trim() || undefined,
+          teamPlayer1Name: p1,
+          teamPlayer2Name: p2,
+        });
+        if (!res.ok) {
+          setError(res.error || 'Failed to update registration.');
+        } else {
+          onOpenChange(false);
+        }
       } else {
-        onOpenChange(false);
+        if (!nickname.trim()) return;
+        const res = await onSave(nickname.trim(), fieldsData, {
+          teamPlayer1Name: nickname.trim(),
+        });
+        if (!res.ok) {
+          setError(res.error || 'Failed to update registration.');
+        } else {
+          onOpenChange(false);
+        }
       }
     } catch {
       setError('An unexpected error occurred.');
@@ -111,21 +147,71 @@ export function EditRegistrationDialog({
               </div>
             )}
 
-            {/* Nickname input */}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="edit-nickname" className="text-xs font-semibold text-foreground">
-                {t('nicknameLabel')} <span className="text-destructive">*</span>
-              </label>
-              <Input
-                id="edit-nickname"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                disabled={isSaving}
-                maxLength={30}
-                required
-                className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
-              />
-            </div>
+            {isDoubles && !storedPlayer.is_unpaired ? (
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="edit-team-name" className="text-xs font-semibold text-foreground">
+                    {t('teamNameLabel') || 'Nazwa drużyny (opcjonalnie)'}
+                  </label>
+                  <Input
+                    id="edit-team-name"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    disabled={isSaving}
+                    placeholder={t('teamNamePlaceholder') || 'np. Orły'}
+                    maxLength={30}
+                    className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="edit-player1" className="text-xs font-semibold text-foreground">
+                      {t('player1NameLabel') || 'Gracz 1 (prowadzący)'} <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      id="edit-player1"
+                      value={teamPlayer1Name}
+                      onChange={(e) => setTeamPlayer1Name(e.target.value)}
+                      disabled={isSaving}
+                      maxLength={30}
+                      required
+                      className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="edit-player2" className="text-xs font-semibold text-foreground">
+                      {t('player2NameLabel') || 'Gracz 2 (drugi)'} <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      id="edit-player2"
+                      value={teamPlayer2Name}
+                      onChange={(e) => setTeamPlayer2Name(e.target.value)}
+                      disabled={isSaving}
+                      maxLength={30}
+                      required
+                      className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                    />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="edit-nickname" className="text-xs font-semibold text-foreground">
+                  {t('nicknameLabel')} <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  id="edit-nickname"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  disabled={isSaving}
+                  maxLength={30}
+                  required
+                  className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                />
+              </div>
+            )}
 
             {/* Dynamic custom fields */}
             {registrationFields.length > 0 && (

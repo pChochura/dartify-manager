@@ -67,6 +67,22 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
   }
 
   const currentRoundNumber = Math.floor(throwsInCurrentLeg / 2) + 1;
+  const isDoubles = config.teamFormat === 'doubles';
+  const currentThrowerSlot: 1 | 2 =
+    isDoubles && (match.currentThrowerSlot === 1 || match.currentThrowerSlot === 2)
+      ? match.currentThrowerSlot
+      : (Math.floor(throwsInCurrentLeg / 2) % 2 === 0 ? 1 : 2);
+
+  const nextThrowerSlot: 1 | 2 =
+    isDoubles && config.doublesRotationMode === 'continuous'
+      ? (Math.floor((throwsInCurrentLeg + 1) / 2) % 2 === 0 ? 1 : 2)
+      : (Math.floor((throwsInCurrentLeg + 1) / 2) % 2 === 0 ? 1 : 2);
+
+  const doublesTurnPatch = isDoubles ? { currentThrowerSlot: nextThrowerSlot } : {};
+  const doublesNextLegPatch = isDoubles
+    ? { currentThrowerSlot: config.doublesRotationMode === 'continuous' ? nextThrowerSlot : 1 }
+    : {};
+
   const newThrow: NewThrow = {
     matchId: match.id,
     playerId,
@@ -76,6 +92,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
     pointsScored: validation.isBust ? 0 : pointsScored,
     scoreAfter: validation.scoreAfter,
     isBust: validation.isBust,
+    throwerSlot: isDoubles ? currentThrowerSlot : null,
   };
 
   const maxTurns = config.maxTurnsPerLeg ?? match.maxTurnsPerLeg;
@@ -95,7 +112,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
         return {
           kind: 'leg_draw',
           newThrow,
-          matchPatch: { currentTurnPlayerId: opponentId },
+          matchPatch: { currentTurnPlayerId: opponentId, ...doublesTurnPatch },
           tiedScore: currentFinalScore,
           roundNumber: currentRoundNumber,
         };
@@ -125,6 +142,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
           player1Score: config.startingScore,
           player2Score: config.startingScore,
           currentTurnPlayerId: nextTurnPlayerId,
+          ...doublesNextLegPatch,
         },
         nextLeg,
         nextTurnPlayerId,
@@ -137,7 +155,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
     return {
       kind: 'bust',
       newThrow,
-      matchPatch: { currentTurnPlayerId: opponentId },
+      matchPatch: { currentTurnPlayerId: opponentId, ...doublesTurnPatch },
       restoredScore: scoreBefore,
       nextTurnPlayerId: opponentId,
     };
@@ -155,6 +173,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
           matchPatch: {
             ...(player1Throws ? { player1Score: validation.scoreAfter } : { player2Score: validation.scoreAfter }),
             currentTurnPlayerId: opponentId,
+            ...doublesTurnPatch,
           },
           tiedScore: currentFinalScore,
           roundNumber: currentRoundNumber,
@@ -185,6 +204,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
           player1Score: config.startingScore,
           player2Score: config.startingScore,
           currentTurnPlayerId: nextTurnPlayerId,
+          ...doublesNextLegPatch,
         },
         nextLeg,
         nextTurnPlayerId,
@@ -200,6 +220,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
       matchPatch: {
         ...(player1Throws ? { player1Score: validation.scoreAfter } : { player2Score: validation.scoreAfter }),
         currentTurnPlayerId: opponentId,
+        ...doublesTurnPatch,
       },
       scoreAfter: validation.scoreAfter,
       nextTurnPlayerId: opponentId,
@@ -228,6 +249,7 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
       player1Score: config.startingScore,
       player2Score: config.startingScore,
       currentTurnPlayerId: nextTurnPlayerId,
+      ...doublesNextLegPatch,
     },
     nextLeg,
     nextTurnPlayerId,
@@ -253,6 +275,7 @@ export function planUndo({ match, lastThrow, opponentScoreAfterInLeg, startingSc
     return {
       ...(throwerIsPlayer1 ? { player1Score: lastThrow.scoreBefore } : { player2Score: lastThrow.scoreBefore }),
       currentTurnPlayerId: lastThrow.playerId,
+      ...(lastThrow.throwerSlot ? { currentThrowerSlot: lastThrow.throwerSlot } : {}),
     };
   }
 
@@ -274,5 +297,6 @@ export function planUndo({ match, lastThrow, opponentScoreAfterInLeg, startingSc
     player1Score: throwerIsPlayer1 ? lastThrow.scoreBefore : opponentScore,
     player2Score: throwerIsPlayer1 ? opponentScore : lastThrow.scoreBefore,
     currentTurnPlayerId: lastThrow.playerId,
+    ...(lastThrow.throwerSlot ? { currentThrowerSlot: lastThrow.throwerSlot } : {}),
   };
 }

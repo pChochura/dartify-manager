@@ -15,6 +15,7 @@ import { resetMatchResultAction } from '@/app/dashboard/tournaments/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { getDoublesActiveTurn } from '@/domain/match/doubles-rotation';
 import {
   calculateMatchLiveStats,
   type PlayerLiveStats,
@@ -146,6 +147,41 @@ export function useMatchScorer({
   const isP1Active = activePlayerId === match.player1_id;
   const activePlayer = isP1Active ? player1 : player2;
   const activeScore = isP1Active ? match.player1_score : match.player2_score;
+
+  const isDoubles = tournament.team_format === 'doubles';
+  const rotationMode = (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset';
+
+  const doublesTurn = useMemo(() => {
+    if (!isDoubles) return null;
+    const throwsInLeg = throws.filter((th) => th.leg_number === match.current_leg).length;
+    const currentActiveTeamId = match.current_turn_player_id || match.player1_id || '';
+    const teamThrows = throws.filter((th) => th.player_id === currentActiveTeamId).length;
+    const starterTeamId = match.starter_player_id || match.player1_id || '';
+
+    const p1 = {
+      player1Name: player1?.team_player1_name || player1?.nickname || 'Player 1A',
+      player2Name: player1?.team_player2_name || `${player1?.nickname || 'Player 1'} (Partner)`,
+    };
+    const p2 = {
+      player1Name: player2?.team_player1_name || player2?.nickname || 'Player 2A',
+      player2Name: player2?.team_player2_name || `${player2?.nickname || 'Player 2'} (Partner)`,
+    };
+
+    return getDoublesActiveTurn({
+      team1Id: match.player1_id || '',
+      team2Id: match.player2_id || '',
+      starterTeamId,
+      legNumber: match.current_leg,
+      throwsInCurrentLeg: throwsInLeg,
+      cumulativeMatchThrows: teamThrows,
+      rotationMode,
+      pair1: p1,
+      pair2: p2,
+    });
+  }, [isDoubles, match, player1, player2, throws, rotationMode]);
+
+  const activeThrowerName = doublesTurn ? doublesTurn.activePlayerName : activePlayer?.nickname || 'Player';
+  const activeThrowerSlot: 1 | 2 = doublesTurn ? doublesTurn.activeSlot : ((match.current_thrower_slot as 1 | 2) ?? 1);
 
   useEffect(() => {
     return subscribeToMatch(match.id, {
@@ -374,6 +410,7 @@ export function useMatchScorer({
       points_scored: validation.isBust ? 0 : scoreVal,
       score_after: validation.isBust ? activeScore : validation.scoreAfter,
       is_bust: validation.isBust,
+      thrower_slot: match.current_thrower_slot ?? 1,
       created_at: new Date().toISOString(),
     };
 
@@ -557,6 +594,7 @@ export function useMatchScorer({
       points_scored: 0,
       score_after: activeScore,
       is_bust: true,
+      thrower_slot: match.current_thrower_slot ?? 1,
       created_at: new Date().toISOString(),
     };
 
@@ -904,6 +942,9 @@ export function useMatchScorer({
     isResettingMatch, showResetDialog, setShowResetDialog, handleResetMatch,
     bustAlert, legWonData, setLegWonData, matchWonData, showHistory, setShowHistory,
     showStats, setShowStats, p1Stats, p2Stats,
+    isDoubles, doublesTurn, activeThrowerName, activeThrowerSlot,
+    p1AStats: matchStats.player1A, p1BStats: matchStats.player1B,
+    p2AStats: matchStats.player2A, p2BStats: matchStats.player2B,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
     handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch, handleReopenMatch,

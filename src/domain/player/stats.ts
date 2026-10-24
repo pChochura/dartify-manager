@@ -37,6 +37,12 @@ export interface PlayerMatchRecord {
   opponentName: string;
   opponentId?: string | null;
   opponentUserId?: string | null;
+  teamFormat?: 'singles' | 'doubles';
+  teamName?: string | null;
+  partnerName?: string | null;
+  partnerUserId?: string | null;
+  opponentTeamName?: string | null;
+  opponentPartnerName?: string | null;
   throwsCount: number;
   threeDartAvg: number;
   highestCheckout: number;
@@ -74,6 +80,10 @@ export interface PlayerTournamentSummary {
   tournamentStatus: string;
   isPrivate: boolean;
   gameMode: string;
+  teamFormat?: 'singles' | 'doubles';
+  teamName?: string | null;
+  partnerName?: string | null;
+  partnerUserId?: string | null;
   venueName?: string | null;
   venueAddress?: string | null;
   playerCount?: number | null;
