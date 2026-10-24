@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
+  AlertCircle,
   Banknote,
   CheckCircle2,
   ChevronDown,
@@ -254,6 +255,12 @@ export function ManualPlayerManager({
       {/* Unpaired Free Agents Pool (Doubles Only) */}
       {isDoubles && isOpen && unpairedPlayers.length > 0 && (
         <div className="p-4 sm:p-5 border-b border-border/40 bg-amber-500/[0.04] flex flex-col gap-3">
+          {roster.pairingError && (
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
+              <span>{roster.pairingError}</span>
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2 flex-wrap">

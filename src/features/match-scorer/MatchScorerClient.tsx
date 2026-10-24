@@ -1187,14 +1187,14 @@ export function MatchScorerClient({
             </p>
           </DialogBody>
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isResettingMatch}
               onClick={() => setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60 transition-colors"
             >
               {tCommon('cancel')}
             </Button>

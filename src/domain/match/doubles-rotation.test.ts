@@ -166,7 +166,7 @@ describe('doubles-rotation', () => {
 
     it('handles unpaired solo players cleanly', () => {
       expect(resolveTeamDisplayName(null, 'John', null, true)).toBe('John');
-      expect(resolveTeamDisplayName(null, null, null, true)).toBe('Free Agent');
+      expect(resolveTeamDisplayName(null, null, null, true)).toBe('Solo');
     });
   });
 });

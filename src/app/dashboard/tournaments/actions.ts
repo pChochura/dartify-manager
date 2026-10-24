@@ -48,6 +48,7 @@ import { createDefaultTournamentPhases, serializeTournamentPhases, validateTourn
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
 import type { Database } from '@/types/database';
+import type { PlayerRow } from '@/types/rows';
 
 type TournamentUpdate = Database['public']['Tables']['tournaments']['Update'];
 
@@ -903,7 +904,7 @@ export async function pairSoloPlayersAction(
 
   const { data: players, error } = await supabase
     .from('players')
-    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, user_id')
+    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, user_id, check_in_status, checked_in, fee_paid')
     .in('id', [soloPlayer1Id, soloPlayer2Id])
     .eq('tournament_id', tournamentId)
     .is('deleted_at', null);
@@ -918,7 +919,7 @@ export async function pairSoloPlayersAction(
   const plan = planPairSoloPlayers(solo1, solo2, customTeamName);
   if (!plan.ok) return { error: plan.error.message };
 
-  const { error: updateError } = await supabase
+  const { data: updatedRow, error: updateError } = await supabase
     .from('players')
     .update({
       nickname: plan.value.mergedRow.nickname,
@@ -929,17 +930,26 @@ export async function pairSoloPlayersAction(
       team_player2_user_id: plan.value.mergedRow.team_player2_user_id,
       is_unpaired: false,
     })
-    .eq('id', solo1.id);
+    .eq('id', solo1.id)
+    .select('*')
+    .single();
 
   if (updateError) return { error: updateError.message };
 
-  await supabase
+  const { error: deleteError } = await supabase
     .from('players')
     .delete()
     .eq('id', solo2.id);
 
+  if (deleteError) {
+    await supabase
+      .from('players')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', solo2.id);
+  }
+
   revalidateTournament(tournamentId);
-  return { success: true };
+  return { success: true, updatedPlayer: updatedRow, removedPlayerId: solo2.id };
 }
 
 export async function blindDrawSoloPlayersAction(tournamentId: string) {
@@ -954,7 +964,7 @@ export async function blindDrawSoloPlayersAction(tournamentId: string) {
 
   const { data: allPlayers, error } = await supabase
     .from('players')
-    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, check_in_status, checked_in, user_id')
+    .select('id, nickname, seed_number, tournament_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, is_unpaired, check_in_status, checked_in, fee_paid, user_id')
     .eq('tournament_id', tournamentId)
     .is('deleted_at', null);
 
@@ -990,11 +1000,14 @@ export async function blindDrawSoloPlayersAction(tournamentId: string) {
     return { error: 'No pairs could be formed.' };
   }
 
+  const updatedRows: PlayerRow[] = [];
+  const removedIds: string[] = [];
+
   for (const { targetPlayer, partnerPlayer, nickname } of pairsToMerge) {
     const p1Name = targetPlayer.team_player1_name || targetPlayer.nickname;
     const p2Name = partnerPlayer.team_player1_name || partnerPlayer.nickname;
 
-    await supabase
+    const { data: updated, error: updErr } = await supabase
       .from('players')
       .update({
         nickname,
@@ -1007,16 +1020,30 @@ export async function blindDrawSoloPlayersAction(tournamentId: string) {
         check_in_status: 'confirmed',
         checked_in: true,
       })
-      .eq('id', targetPlayer.id);
+      .eq('id', targetPlayer.id)
+      .select('*')
+      .single();
 
-    await supabase
+    if (!updErr && updated) {
+      updatedRows.push(updated);
+    }
+
+    const { error: delErr } = await supabase
       .from('players')
       .delete()
       .eq('id', partnerPlayer.id);
+
+    if (delErr) {
+      await supabase
+        .from('players')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', partnerPlayer.id);
+    }
+    removedIds.push(partnerPlayer.id);
   }
 
   revalidateTournament(tournamentId);
-  return { success: true, pairedCount: pairsToMerge.length };
+  return { success: true, pairedCount: pairsToMerge.length, updatedPlayers: updatedRows, removedPlayerIds: removedIds };
 }
 
 export async function unpairPlayersAction(tournamentId: string, pairPlayerId: string) {
@@ -1036,7 +1063,7 @@ export async function unpairPlayersAction(tournamentId: string, pairPlayerId: st
   const p1Name = pair.team_player1_name || pair.nickname;
   const p2Name = pair.team_player2_name || `${p1Name} (Partner)`;
 
-  await supabase
+  const { data: updatedP1, error: updErr } = await supabase
     .from('players')
     .update({
       nickname: p1Name,
@@ -1046,9 +1073,13 @@ export async function unpairPlayersAction(tournamentId: string, pairPlayerId: st
       team_player2_user_id: null,
       is_unpaired: true,
     })
-    .eq('id', pair.id);
+    .eq('id', pair.id)
+    .select('*')
+    .single();
 
-  await supabase
+  if (updErr) return { error: updErr.message };
+
+  const { data: insertedP2, error: insErr } = await supabase
     .from('players')
     .insert({
       tournament_id: tournamentId,
@@ -1061,10 +1092,14 @@ export async function unpairPlayersAction(tournamentId: string, pairPlayerId: st
       checked_in: pair.checked_in,
       fee_paid: pair.fee_paid,
       seed_number: null,
-    });
+    })
+    .select('*')
+    .single();
+
+  if (insErr) return { error: insErr.message };
 
   revalidateTournament(tournamentId);
-  return { success: true };
+  return { success: true, updatedPlayer: updatedP1, newPlayer: insertedP2 };
 }
 
 export async function updateTournamentSeedingAction(

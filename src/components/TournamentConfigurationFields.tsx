@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   Target, 
   Trophy, 
+  UserCheck,
   Users,
   Zap
 } from '@/components/icons';
@@ -276,8 +277,9 @@ export function TournamentConfigurationFields({
 
           {/* Doubles Registration Mode (only when doubles selected) */}
           {teamFormat === 'doubles' && (
-            <div className="flex flex-col gap-2 p-3 rounded-xl border border-border/40 bg-muted/10">
+            <div className="flex flex-col gap-2">
               <Label className={labelClassName}>
+                <UserCheck className="size-3.5 text-muted-foreground" />
                 <span>{t('doublesRegModeLabel')}</span>
               </Label>
 
@@ -287,28 +289,30 @@ export function TournamentConfigurationFields({
                   disabled={disabledFields.teamFormat}
                   onClick={() => setDoublesRegistrationMode?.('pairs_only')}
                   className={cn(
-                    "flex flex-col items-start justify-center p-2.5 rounded-xl border text-left transition-all cursor-pointer w-full",
+                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
                     doublesRegistrationMode === 'pairs_only'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
+                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
                   )}
                 >
                   <span className="text-xs font-semibold text-foreground">{t('doublesRegModePairs')}</span>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{t('doublesRegModePairsDesc')}</span>
+                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">{t('doublesRegModePairsDesc')}</span>
                 </button>
                 <button
                   type="button"
                   disabled={disabledFields.teamFormat}
                   onClick={() => setDoublesRegistrationMode?.('open_individuals')}
                   className={cn(
-                    "flex flex-col items-start justify-center p-2.5 rounded-xl border text-left transition-all cursor-pointer w-full",
+                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
                     doublesRegistrationMode === 'open_individuals'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
+                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
                   )}
                 >
                   <span className="text-xs font-semibold text-foreground">{t('doublesRegModeIndividuals')}</span>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{t('doublesRegModeIndividualsDesc')}</span>
+                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">{t('doublesRegModeIndividualsDesc')}</span>
                 </button>
               </div>
             </div>
@@ -704,52 +708,6 @@ export function TournamentConfigurationFields({
                   />
                 </button>
               </div>
-
-              {/* Doubles Throwing Rotation Mode */}
-              {teamFormat === 'doubles' && (
-                <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
-                  <input type="hidden" name="doubles_rotation_mode" value={doublesRotationMode} />
-                  <Label className={labelClassName}>
-                    <span>{t('doublesRotationLabel')}</span>
-                  </Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                    <button
-                      type="button"
-                      onClick={() => setDoublesRotationMode?.('leg_reset')}
-                      className={cn(
-                        "flex flex-col items-start justify-center p-2.5 rounded-xl border text-left transition-all cursor-pointer w-full",
-                        doublesRotationMode === 'leg_reset'
-                          ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                      )}
-                    >
-                      <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        {t('doublesRotationWdf')}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground mt-0.5 leading-snug">
-                        {t('doublesRotationWdfDesc')}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDoublesRotationMode?.('continuous')}
-                      className={cn(
-                        "flex flex-col items-start justify-center p-2.5 rounded-xl border text-left transition-all cursor-pointer w-full",
-                        doublesRotationMode === 'continuous'
-                          ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                      )}
-                    >
-                      <span className="text-xs font-semibold text-foreground">
-                        {t('doublesRotationContinuous')}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground mt-0.5 leading-snug">
-                        {t('doublesRotationContinuousDesc')}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -1279,6 +1237,62 @@ export function TournamentConfigurationFields({
 
               <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                 {t('groupRefereesDesc')}
+              </span>
+            </div>
+          )}
+
+          {/* Doubles Throwing Rotation Mode */}
+          {teamFormat === 'doubles' && (
+            <div className="flex flex-col gap-2">
+              <input type="hidden" name="doubles_rotation_mode" value={doublesRotationMode} />
+              <Label className={labelClassName}>
+                <RotateCcw className="size-3.5 text-muted-foreground" />
+                <span>{t('doublesRotationLabel')}</span>
+              </Label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                <button
+                  type="button"
+                  disabled={disabledFields.teamFormat}
+                  onClick={() => setDoublesRotationMode?.('leg_reset')}
+                  className={cn(
+                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
+                    doublesRotationMode === 'leg_reset'
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
+                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
+                  )}
+                >
+                  <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                    {t('doublesRotationWdf')}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                    {t('doublesRotationWdfDesc')}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={disabledFields.teamFormat}
+                  onClick={() => setDoublesRotationMode?.('continuous')}
+                  className={cn(
+                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
+                    doublesRotationMode === 'continuous'
+                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
+                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
+                  )}
+                >
+                  <span className="text-xs font-semibold text-foreground">
+                    {t('doublesRotationContinuous')}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                    {t('doublesRotationContinuousDesc')}
+                  </span>
+                </button>
+              </div>
+
+              <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                {t('doublesRotationDesc')}
               </span>
             </div>
           )}

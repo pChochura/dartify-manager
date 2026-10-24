@@ -98,6 +98,12 @@ export function RegistrationView({
   const isCheckInClosed = checkInStatus === 'closed';
   const isLateAllowed = checkInStatus === 'late_allowed';
 
+  const isNameValid = isDoubles
+    ? isSoloFreeAgent
+      ? (teamPlayer1Name || nickname).trim().length >= 2
+      : teamPlayer1Name.trim().length >= 2 && teamPlayer2Name.trim().length >= 2
+    : nickname.trim().length >= 2;
+
   const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
   const hasMissingRequiredField = registrationFields.some((f) => {
     if (!f.required) return false;
@@ -125,8 +131,23 @@ export function RegistrationView({
 
           {/* Tournament Specifications (Sections with icons & dividers instead of nested boxes) */}
           <div className="flex flex-col divide-y divide-border/30">
-            {/* Game Mode */}
+            {/* Match Format */}
             <div className="py-3.5 first:pt-0 flex items-center gap-3.5">
+              <Users className="size-5 text-muted-foreground shrink-0" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t('formatLabel') || 'Format'}
+                </span>
+                <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                  {tournament.team_format === 'doubles'
+                    ? (t('formatDoubles') || 'Debel (2v2)')
+                    : (t('formatSingles') || 'Singiel (1v1)')}
+                </span>
+              </div>
+            </div>
+
+            {/* Game Mode */}
+            <div className="py-3.5 flex items-center gap-3.5">
               <Target className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -477,7 +498,10 @@ export function RegistrationView({
                             <Input
                               id="player1-name"
                               value={teamPlayer1Name}
-                              onChange={(e) => onTeamPlayer1NameChange?.(e.target.value)}
+                              onChange={(e) => {
+                                onTeamPlayer1NameChange?.(e.target.value);
+                                onNicknameChange(e.target.value);
+                              }}
                               placeholder={t('nicknamePlaceholder')}
                               maxLength={30}
                               required
@@ -691,7 +715,7 @@ export function RegistrationView({
                 size="lg"
                 disabled={
                   isJoining ||
-                  nickname.trim().length < 2 ||
+                  !isNameValid ||
                   (requiresPassword && password.trim().length === 0) ||
                   hasMissingRequiredField
                 }

@@ -522,8 +522,6 @@ export function NewTournamentClient({
                 setTeamFormat={setTeamFormat}
                 doublesRegistrationMode={doublesRegistrationMode}
                 setDoublesRegistrationMode={setDoublesRegistrationMode}
-                doublesRotationMode={doublesRotationMode}
-                setDoublesRotationMode={setDoublesRotationMode}
                 idPrefix="new-tournament-format"
                 t={t}
               />
@@ -655,6 +653,9 @@ export function NewTournamentClient({
                     setEntryFeeAmount={setEntryFeeAmount}
                     hasGroupReferees={hasGroupReferees}
                     setHasGroupReferees={setHasGroupReferees}
+                    teamFormat={teamFormat}
+                    doublesRotationMode={doublesRotationMode}
+                    setDoublesRotationMode={setDoublesRotationMode}
                     registrationFields={registrationFields}
                     setRegistrationFields={setRegistrationFields}
                     idPrefix="new-tournament-adv"

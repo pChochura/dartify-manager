@@ -47,6 +47,7 @@ interface Props {
   onSelectPlayer?: (player: RosterPlayer) => void;
   onSubstitutePlayer?: (player: RosterPlayer) => void;
   onUnpairPlayer?: (playerId: string) => void;
+  isDoubles?: boolean;
 }
 
 export function PlayerRosterList({
@@ -66,10 +67,14 @@ export function PlayerRosterList({
   onSelectPlayer,
   onSubstitutePlayer,
   onUnpairPlayer,
+  isDoubles = false,
 }: Props) {
   const tCommon = useTranslations('Common');
 
-  if (localPlayers.length === 0) {
+  const effectiveTotal = isDoubles ? localPlayers.filter((p) => !p.is_unpaired) : localPlayers;
+  const effectiveList = isDoubles ? filteredPlayers.filter((p) => !p.is_unpaired) : filteredPlayers;
+
+  if (effectiveTotal.length === 0) {
     return (
       <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2.5 text-muted-foreground/60">
         <Clock className="size-8 stroke-[1.5] text-muted-foreground/40" />
@@ -80,7 +85,7 @@ export function PlayerRosterList({
     );
   }
 
-  if (filteredPlayers.length === 0) {
+  if (effectiveList.length === 0) {
     return (
       <div className="py-8 px-4 text-center text-xs text-muted-foreground">
         {t('playersManagement.noSearchResults') || 'Nie znaleziono graczy pasujących do wyszukiwania.'}
@@ -90,8 +95,8 @@ export function PlayerRosterList({
 
   return (
     <div className="divide-y divide-border/40 max-h-[520px] overflow-y-auto stylized-scrollbar">
-      {filteredPlayers.map((player) => {
-        const originalIndex = localPlayers.findIndex((p) => p.id === player.id);
+      {effectiveList.map((player) => {
+        const originalIndex = effectiveTotal.findIndex((p) => p.id === player.id);
         const isRemoving = removingId === player.id;
         const isUpdatingCheckIn = updatingCheckInId === player.id;
         const isUpdatingFee = updatingFeeId === player.id;

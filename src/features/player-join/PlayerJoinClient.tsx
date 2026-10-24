@@ -156,6 +156,13 @@ export function PlayerJoinClient({
                   ? tTourn('status.in_progress')
                   : tTourn('status.completed')}
               </StatusBadge>
+
+              {tournament.team_format === 'doubles' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                  <Users className="size-3" />
+                  <span>{t('formatDoublesBadge') || 'Debel (2v2)'}</span>
+                </span>
+              )}
             </div>
 
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">

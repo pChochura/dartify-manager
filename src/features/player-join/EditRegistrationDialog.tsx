@@ -129,7 +129,7 @@ export function EditRegistrationDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-foreground">
               {t('editRegistration.title')}
@@ -139,7 +139,7 @@ export function EditRegistrationDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <DialogBody className="flex flex-col gap-4 py-2">
+          <DialogBody className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4">
             {error && (
               <div className="flex items-center gap-2 p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-xs">
                 <AlertCircle className="size-4 shrink-0" />
@@ -344,20 +344,20 @@ export function EditRegistrationDialog({
             )}
           </DialogBody>
 
-          <DialogFooter className="gap-2 sm:gap-0 mt-3">
+          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
             <Button
               type="button"
               variant="outline"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="rounded-xl h-9 text-xs"
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60 transition-colors"
             >
               {t('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isSaving || !nickname.trim() || hasMissingRequiredField}
-              className="rounded-xl h-9 text-xs font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isSaving ? (
                 <Loader2 className="size-3.5 animate-spin" />

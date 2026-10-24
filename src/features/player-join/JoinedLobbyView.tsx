@@ -185,7 +185,22 @@ export function JoinedLobbyView({
 
           {/* Tournament Specifications with icons & dividers */}
           <div className="flex flex-col divide-y divide-border/30">
+            {/* Match Format */}
             <div className="py-3.5 first:pt-0 flex items-center gap-3.5">
+              <Users className="size-5 text-muted-foreground shrink-0" />
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t('formatLabel') || 'Format'}
+                </span>
+                <span className="text-sm sm:text-base font-bold text-foreground truncate">
+                  {tournament.team_format === 'doubles'
+                    ? (t('formatDoubles') || 'Debel (2v2)')
+                    : (t('formatSingles') || 'Singiel (1v1)')}
+                </span>
+              </div>
+            </div>
+
+            <div className="py-3.5 flex items-center gap-3.5">
               <Target className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

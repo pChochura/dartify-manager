@@ -556,6 +556,12 @@ export function useRosterManager({
         setPairingError(result.error);
         return false;
       }
+      if (result.updatedPlayer && result.removedPlayerId) {
+        setLocalPlayers((prev) => [
+          ...prev.filter((p) => p.id !== result.removedPlayerId && p.id !== (result.updatedPlayer as RosterPlayer).id),
+          result.updatedPlayer as RosterPlayer,
+        ].sort(compareRosterPlayers));
+      }
       startTransition(() => {
         router.refresh();
       });
@@ -577,6 +583,14 @@ export function useRosterManager({
         setPairingError(result.error);
         return false;
       }
+      if (result.updatedPlayers && result.removedPlayerIds) {
+        const removedSet = new Set(result.removedPlayerIds);
+        const updatedMap = new Map((result.updatedPlayers as RosterPlayer[]).map((p) => [p.id, p]));
+        setLocalPlayers((prev) => {
+          const filtered = prev.filter((p) => !removedSet.has(p.id));
+          return filtered.map((p) => updatedMap.get(p.id) || p).sort(compareRosterPlayers);
+        });
+      }
       startTransition(() => {
         router.refresh();
       });
@@ -597,6 +611,13 @@ export function useRosterManager({
       if (result.error) {
         setPairingError(result.error);
         return false;
+      }
+      if (result.updatedPlayer && result.newPlayer) {
+        setLocalPlayers((prev) => [
+          ...prev.filter((p) => p.id !== pairPlayerId),
+          result.updatedPlayer as RosterPlayer,
+          result.newPlayer as RosterPlayer,
+        ].sort(compareRosterPlayers));
       }
       startTransition(() => {
         router.refresh();

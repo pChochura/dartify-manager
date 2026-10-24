@@ -144,7 +144,7 @@ export function resolveTeamDisplayName(
   const p2 = player2Name?.trim();
 
   if (isUnpaired || !p2) {
-    return p1 ? `${p1}` : 'Free Agent';
+    return p1 ? `${p1}` : 'Solo';
   }
 
   return generateDefaultTeamName(p1 || 'Player 1', p2);

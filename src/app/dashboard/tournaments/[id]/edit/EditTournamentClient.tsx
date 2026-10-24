@@ -509,8 +509,6 @@ export function EditTournamentClient({
               setTeamFormat={setTeamFormat}
               doublesRegistrationMode={doublesRegistrationMode}
               setDoublesRegistrationMode={setDoublesRegistrationMode}
-              doublesRotationMode={doublesRotationMode}
-              setDoublesRotationMode={setDoublesRotationMode}
               disabledFields={isLive ? { bracketType: true, maxPlayers: true, teamFormat: true } : undefined}
               idPrefix="edit-tournament-format"
               t={t}
@@ -652,6 +650,10 @@ export function EditTournamentClient({
                   setEntryFeeAmount={setEntryFeeAmount}
                   hasGroupReferees={hasGroupReferees}
                   setHasGroupReferees={setHasGroupReferees}
+                  teamFormat={teamFormat}
+                  doublesRotationMode={doublesRotationMode}
+                  setDoublesRotationMode={setDoublesRotationMode}
+                  disabledFields={isLive ? { bracketType: true, maxPlayers: true, teamFormat: true } : undefined}
                   registrationFields={registrationFields}
                   setRegistrationFields={setRegistrationFields}
                   idPrefix="edit-tournament-adv"
