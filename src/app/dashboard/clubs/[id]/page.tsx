@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: ManageClubPageProps): Promise
 }
 
 export default async function ManageClubPage({ params }: ManageClubPageProps) {
-  const tNav = await getTranslations('Nav');
+  const t = await getTranslations('Clubs');
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -57,7 +57,11 @@ export default async function ManageClubPage({ params }: ManageClubPageProps) {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={tNav('organizerConsole')} />
+      <AppHeader
+        context={club.name}
+        backHref="/dashboard/clubs"
+        backLabel={t('yourClubs')}
+      />
 
       <PageContainer>
         <ClubManagementClient

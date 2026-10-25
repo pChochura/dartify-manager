@@ -92,7 +92,7 @@ export function PublicTournamentClient({
 
   return (
     <AppFrame>
-      <AppHeader context={tournament.name}>
+      <AppHeader context={tournament.name} backHref="/join">
         <Button
           type="button"
           variant="outline"

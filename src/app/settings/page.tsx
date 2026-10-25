@@ -17,10 +17,18 @@ export default async function SettingsPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const t = await getTranslations('Settings');
+  const tNav = await getTranslations('Nav');
 
   return (
     <AppFrame>
-      <AppHeader isAuthenticated={Boolean(user)} user={user} />
+      <AppHeader
+        context={t('pageTitle')}
+        backHref="/dashboard"
+        backLabel={tNav('dashboard')}
+        isAuthenticated={Boolean(user)}
+        user={user}
+      />
       <PageContainer className="py-6 sm:py-10">
         <SettingsClient />
       </PageContainer>

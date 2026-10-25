@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Shield, Trophy } from '@/components/icons';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { League, LeagueSeason } from '@/domain/league/types';
 
 export interface LeagueWithSeasonsOption {
@@ -104,26 +104,12 @@ export function TournamentLeagueSelector({
                 </span>
               </div>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={isLinked}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleToggle();
-              }}
-              className={cn(
-                'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none',
-                isLinked ? 'bg-primary' : 'bg-muted/50 border-border/60'
-              )}
-            >
-              <span
-                className={cn(
-                  'pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out',
-                  isLinked ? 'translate-x-5' : 'translate-x-0'
-                )}
-              />
-            </button>
+            <Checkbox
+              checked={isLinked}
+              onCheckedChange={handleToggle}
+              className="size-5 rounded-full shrink-0"
+              aria-label={t('linkToLeagueLabel')}
+            />
           </div>
 
           {/* Conditional League & Round Selectors */}

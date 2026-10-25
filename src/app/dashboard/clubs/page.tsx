@@ -30,7 +30,11 @@ export default async function DashboardClubsPage() {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={tNav('organizerConsole')} />
+      <AppHeader
+        context={tNav('organizerConsole')}
+        backHref="/dashboard"
+        backLabel={tNav('dashboard')}
+      />
 
       <PageContainer>
         <PageHeading

@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "audit:ui": "node .agents/skills/component-consistency-audit/scripts/audit-ui-consistency.mjs",
     "hub": "node scripts/run-local-hub.mjs"
   },
   "dependencies": {

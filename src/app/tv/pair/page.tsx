@@ -31,7 +31,12 @@ export default async function TVPairPage({ searchParams }: TVPairPageProps) {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader user={user} context={t('pair.title')} />
+      <AppHeader
+        user={user}
+        context={t('pair.title')}
+        backHref="/tv"
+        backLabel={t('liveScoreboard')}
+      />
 
       <PageContainer className="gap-6">
         <PageHeading

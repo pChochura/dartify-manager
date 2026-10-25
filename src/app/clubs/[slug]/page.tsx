@@ -64,7 +64,11 @@ export default async function ClubPublicPage({ params }: ClubPageProps) {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={t('title')} />
+      <AppHeader
+        context={club.name}
+        backHref="/clubs"
+        backLabel={t('allClubs')}
+      />
 
       <PageContainer>
         <ClubPublicClient

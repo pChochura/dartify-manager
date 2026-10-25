@@ -111,18 +111,24 @@ export function VenueAndBoardsSection({
         </div>
       )}
 
-      <div className="rounded-2xl border border-border/50 bg-card/15 backdrop-blur-[2px] p-6 sm:p-8 flex flex-col gap-8 shadow-xs">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-8">
-        {/* Section 1: Venue Branding & Contact */}
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('venueOverview')}
-            </span>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {t('venueSettingsDesc')}
-            </p>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        {/* Card 1: Venue Branding & Contact */}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Building2 className="size-5 text-primary shrink-0" />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('venueOverview')}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {t('venueSettingsDesc')}
+                </p>
+              </div>
+            </div>
           </div>
+
+          <div className="p-5 sm:p-6 flex flex-col gap-5">
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Venue Name */}
@@ -239,21 +245,26 @@ export function VenueAndBoardsSection({
               />
             </div>
           </div>
+          </div>
         </div>
 
-        {/* Section 2: Physical Boards Configuration */}
-        <div className="flex flex-col gap-4 pt-4 border-t border-border/40">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <Tv className="size-4 text-primary" />
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground">
-                {t('boardsSectionTitle')}
-              </span>
+        {/* Card 2: Physical Boards Configuration */}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Tv className="size-5 text-primary shrink-0" />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('boardsSectionTitle')}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {t('boardsSectionDesc')}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {t('boardsSectionDesc')}
-            </p>
           </div>
+
+          <div className="p-5 sm:p-6 flex flex-col gap-5">
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex items-center gap-2 max-w-[200px]">
@@ -321,23 +332,25 @@ export function VenueAndBoardsSection({
               </div>
             ))}
           </div>
+          </div>
         </div>
 
-        {/* Action Button */}
+        {/* Action Button inside form at bottom */}
         <div className="flex items-center justify-end gap-3 pt-2">
           <Button
             type="submit"
             disabled={saving}
-            className="h-10 px-6 rounded-xl font-bold gap-2 text-xs shadow-md shadow-primary/20 enabled:active:scale-[0.97]"
+            size="lg"
+            className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
           >
             {saving ? (
               <>
-                <Loader2 className="size-3.5 motion-safe:animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
                 <span>{t('savingSettings')}</span>
               </>
             ) : (
               <>
-                <Save className="size-3.5" />
+                <Save className="size-4" />
                 <span>{t('saveVenueSettings')}</span>
               </>
             )}
@@ -345,6 +358,5 @@ export function VenueAndBoardsSection({
         </div>
       </form>
     </div>
-  </div>
   );
 }

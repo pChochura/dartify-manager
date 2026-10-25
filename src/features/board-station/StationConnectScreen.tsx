@@ -8,6 +8,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -242,11 +243,9 @@ export function StationConnectScreen({
 
         {/* Remember station checkbox (rounded circular style per guardrails) */}
         <label className="flex items-center gap-2.5 self-start cursor-pointer text-xs text-muted-foreground hover:text-foreground select-none pt-1">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={rememberDevice}
-            onChange={(e) => setRememberDevice(e.target.checked)}
-            className="size-4 rounded-full border border-border/60 text-primary accent-primary cursor-pointer"
+            onCheckedChange={(checked) => setRememberDevice(Boolean(checked))}
           />
           <span>{t('rememberStation')}</span>
         </label>

@@ -103,7 +103,7 @@ export function PlayerJoinClient({
 
   return (
     <AppFrame>
-      <AppHeader context={tournament.name} />
+      <AppHeader context={tournament.name} backHref="/join" />
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-6 sm:gap-8">
         {divisions && divisions.length > 1 && (

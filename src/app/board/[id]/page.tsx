@@ -27,7 +27,12 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
   if (view.status === 'board_not_found') {
     return (
       <AppFrame>
-        <AppHeader context={t('boardNotFound')} showPlayerNav={false} />
+        <AppHeader
+          context={t('boardNotFound')}
+          showPlayerNav={false}
+          backHref="/"
+          backLabel={t('returnHome')}
+        />
 
         <main className="flex flex-1 items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-8 text-center flex flex-col items-center">

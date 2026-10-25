@@ -24,7 +24,11 @@ export default async function NewClubPage() {
 
   return (
     <AppFrame className="overflow-x-hidden">
-      <AppHeader context={tNav('organizerConsole')} />
+      <AppHeader
+        context={tNav('organizerConsole')}
+        backHref="/dashboard/clubs"
+        backLabel={t('yourClubs')}
+      />
 
       <PageContainer>
         <PageHeading

@@ -23,7 +23,9 @@ import {
 } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
@@ -687,26 +689,12 @@ export function TournamentConfigurationFields({
                     <span className="text-[11px] text-muted-foreground">{t('whoStartsResolverDesc')}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={whoStartsResolver}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setWhoStartsResolver?.(!whoStartsResolver);
-                  }}
-                  className={cn(
-                    "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none",
-                    whoStartsResolver ? "bg-primary" : "bg-muted/50 border-border/60"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "pointer-events-none inline-block size-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out",
-                      whoStartsResolver ? "translate-x-5" : "translate-x-0"
-                    )}
-                  />
-                </button>
+                <Checkbox
+                  checked={whoStartsResolver}
+                  onCheckedChange={(checked) => setWhoStartsResolver?.(Boolean(checked))}
+                  className="size-5 rounded-full shrink-0"
+                  aria-label={t('whoStartsResolver')}
+                />
               </div>
             </div>
           </div>
@@ -744,27 +732,13 @@ export function TournamentConfigurationFields({
               <span>{t('scheduleModeLabel')}</span>
             </Label>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                disabled={disabledFields.schedule}
-                onClick={() => setIsScheduled?.(false)}
-                className={cn(
-                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
-                  disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                  !isScheduled
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                )}
-              >
-                <Zap className="size-4" />
-                <span>{t('scheduleModePlayNow')}</span>
-              </button>
-              <button
-                type="button"
-                disabled={disabledFields.schedule}
-                onClick={() => {
-                  setIsScheduled?.(true);
+            <SegmentedControl<boolean>
+              value={Boolean(isScheduled)}
+              disabled={disabledFields.schedule}
+              onChange={(val) => {
+                if (disabledFields.schedule) return;
+                setIsScheduled?.(val);
+                if (val) {
                   if (!startsAt) {
                     const def = getDefaultScheduledStartsAt();
                     setStartsAt?.(def);
@@ -775,19 +749,23 @@ export function TournamentConfigurationFields({
                   } else {
                     setSelectedOffset(computeOffset(startsAt, checkInDeadline) ?? 15);
                   }
-                }}
-                className={cn(
-                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
-                  disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                  isScheduled
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                )}
-              >
-                <Calendar className="size-4" />
-                <span>{t('scheduleModePlanned')}</span>
-              </button>
-            </div>
+                }
+              }}
+              columns={2}
+              options={[
+                {
+                  value: false,
+                  label: t('scheduleModePlayNow'),
+                  icon: Zap,
+                },
+                {
+                  value: true,
+                  label: t('scheduleModePlanned'),
+                  icon: Calendar,
+                },
+              ]}
+              ariaLabel={t('scheduleModeLabel')}
+            />
 
             <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
               {isScheduled ? t('scheduleModePlannedDesc') : t('scheduleModePlayNowDesc')}
@@ -987,34 +965,24 @@ export function TournamentConfigurationFields({
               <span>{t('visibilityLabel')}</span>
             </Label>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setIsPrivate?.(false)}
-                className={cn(
-                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
-                  !isPrivate
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                )}
-              >
-                <Globe className="size-4" />
-                <span>{t('visibilityPublic')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPrivate?.(true)}
-                className={cn(
-                  "flex items-center justify-center gap-2 h-10 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all cursor-pointer",
-                  isPrivate
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                )}
-              >
-                <Lock className="size-4" />
-                <span>{t('visibilityPrivate')}</span>
-              </button>
-            </div>
+            <SegmentedControl<boolean>
+              value={Boolean(isPrivate)}
+              onChange={(val) => setIsPrivate?.(val)}
+              columns={2}
+              options={[
+                {
+                  value: false,
+                  label: t('visibilityPublic'),
+                  icon: Globe,
+                },
+                {
+                  value: true,
+                  label: t('visibilityPrivate'),
+                  icon: Lock,
+                },
+              ]}
+              ariaLabel={t('visibilityLabel')}
+            />
 
             <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
               {isPrivate ? t('visibilityPrivateDesc') : t('visibilityPublicDesc')}
@@ -1067,33 +1035,23 @@ export function TournamentConfigurationFields({
                 <span>{t('requirePasswordForRegistrationLabel')}</span>
               </Label>
 
-              <div className="grid grid-cols-2 gap-2 w-full">
-                <button
-                  type="button"
-                  onClick={() => setRequirePasswordForRegistration(false)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    !requirePasswordForRegistration
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <span className="line-clamp-2">{t('requirePasswordForRegistrationOff')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRequirePasswordForRegistration(true)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    requirePasswordForRegistration
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <Lock className="size-3.5 shrink-0" />
-                  <span className="line-clamp-2">{t('requirePasswordForRegistrationOn')}</span>
-                </button>
-              </div>
+              <SegmentedControl<boolean>
+                value={Boolean(requirePasswordForRegistration)}
+                onChange={(val) => setRequirePasswordForRegistration(val)}
+                columns={2}
+                options={[
+                  {
+                    value: false,
+                    label: t('requirePasswordForRegistrationOff'),
+                  },
+                  {
+                    value: true,
+                    label: t('requirePasswordForRegistrationOn'),
+                    icon: Lock,
+                  },
+                ]}
+                ariaLabel={t('requirePasswordForRegistrationLabel')}
+              />
 
               <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                 {requirePasswordForRegistration
@@ -1116,34 +1074,24 @@ export function TournamentConfigurationFields({
                 <span>{t('requiresFeeLabel')}</span>
               </Label>
 
-              <div className="grid grid-cols-2 gap-2 w-full">
-                <button
-                  type="button"
-                  onClick={() => setRequiresFee(true)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    requiresFee
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <Banknote className="size-3.5 shrink-0" />
-                  <span className="line-clamp-2">{t('requiresFeeOn')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRequiresFee(false)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    !requiresFee
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <Ban className="size-3.5 shrink-0" />
-                  <span className="line-clamp-2">{t('requiresFeeOff')}</span>
-                </button>
-              </div>
+              <SegmentedControl<boolean>
+                value={Boolean(requiresFee)}
+                onChange={(val) => setRequiresFee(val)}
+                columns={2}
+                options={[
+                  {
+                    value: true,
+                    label: t('requiresFeeOn'),
+                    icon: Banknote,
+                  },
+                  {
+                    value: false,
+                    label: t('requiresFeeOff'),
+                    icon: Ban,
+                  },
+                ]}
+                ariaLabel={t('requiresFeeLabel')}
+              />
 
               <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                 {requiresFee
@@ -1208,32 +1156,24 @@ export function TournamentConfigurationFields({
                 </span>
               </Label>
 
-              <div className="grid grid-cols-2 gap-2 w-full">
-                <button
-                  type="button"
-                  onClick={() => setHasGroupReferees(true)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    hasGroupReferees
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <span className="line-clamp-2">{t('groupRefereesEnabled')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHasGroupReferees(false)}
-                  className={cn(
-                    "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                    !hasGroupReferees
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                  )}
-                >
-                  <span className="line-clamp-2">{t('groupRefereesDisabled')}</span>
-                </button>
-              </div>
+              <SegmentedControl<boolean>
+                value={Boolean(hasGroupReferees)}
+                onChange={(val) => setHasGroupReferees(val)}
+                columns={2}
+                options={[
+                  {
+                    value: true,
+                    label: t('groupRefereesEnabled'),
+                    icon: UserCheck,
+                  },
+                  {
+                    value: false,
+                    label: t('groupRefereesDisabled'),
+                    icon: Ban,
+                  },
+                ]}
+                ariaLabel={bracketType === 'groups' || bracketType === 'round_robin' ? t('groupRefereesLabel') : t('refereesLabel')}
+              />
 
               <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                 {t('groupRefereesDesc')}
