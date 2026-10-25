@@ -8,6 +8,7 @@ import { Check, Loader2, Save } from '@/components/icons';
 import type { PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
 import { ClubAffiliationSection } from './ClubAffiliationSection';
+import { OrganizerAccessSection } from './OrganizerAccessSection';
 import { useTranslations } from 'next-intl';
 
 interface Props {
@@ -132,6 +133,9 @@ export function PlayerProfileTab({ profile }: Props) {
 
         {/* Club Affiliation */}
         <ClubAffiliationSection affiliation={profile.clubAffiliation} />
+
+        {/* Organizer Console Opt-in Access */}
+        <OrganizerAccessSection profile={profile} />
 
         <div className="pt-2 flex justify-start sm:justify-end">
           <Button

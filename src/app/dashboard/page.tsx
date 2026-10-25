@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
+import { requireApprovedOrganizer } from '@/infrastructure/supabase/auth-guard';
 import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/listing-views';
-import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -16,11 +16,7 @@ export default async function DashboardPage() {
   const tNav = await getTranslations('Nav');
 
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect('/auth/login?role=organizer&next=/dashboard');
-  }
+  const { user, isAdmin } = await requireApprovedOrganizer(supabase, '/dashboard');
 
   const clubRepo = createSupabaseClubRepository(supabase);
   const leagueRepo = createSupabaseLeagueRepository(supabase);
@@ -45,7 +41,7 @@ export default async function DashboardPage() {
 
   return (
     <AppFrame>
-      <AppHeader context={tNav('organizerConsole')} isAuthenticated={true}>
+      <AppHeader context={tNav('organizerConsole')} isAuthenticated={true} isOrganizer={true} isAdmin={isAdmin}>
         <TooltipGuide content={tNav('dartifyTv')}>
           <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5">
             <Link href="/tv" target="_blank">
@@ -81,7 +77,7 @@ export default async function DashboardPage() {
           myClubs={myClubs}
           myLeagues={myLeagues}
           profile={profile}
-          user={user}
+          user={{ id: user.id, email: user.email || undefined }}
           defaultBoardsCount={defaultBoardsCount}
         />
       </PageContainer>

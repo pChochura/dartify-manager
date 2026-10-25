@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
+import { requireApprovedOrganizer } from '@/infrastructure/supabase/auth-guard';
 import { getTranslations } from 'next-intl/server';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Shield } from '@/components/icons';
@@ -19,11 +19,7 @@ export default async function NewLeaguePage() {
   const tNav = await getTranslations('Nav');
 
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect('/auth/login?role=organizer&next=/dashboard/leagues/new');
-  }
+  const { user } = await requireApprovedOrganizer(supabase, '/dashboard/leagues/new');
 
   const clubRepo = createSupabaseClubRepository(supabase);
   const myClubs = await clubRepo.listByOwner(user.id);

@@ -14,3 +14,4 @@ export type ClubMembershipRow = Tables['club_memberships']['Row'];
 export type LeagueRow = Tables['leagues']['Row'];
 export type LeagueSeasonRow = Tables['league_seasons']['Row'];
 export type LeagueParticipantRow = Tables['league_participants']['Row'];
+export type OrganizerApplicationRow = Tables['organizer_applications']['Row'];

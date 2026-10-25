@@ -117,6 +117,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         venueImageUrl: data.venue_image_url,
         venueDescription: data.venue_description,
         website: data.website,
+        role: data.role || 'player',
+        organizerStatus: data.organizer_status || 'none',
+        organizerApprovedAt: data.organizer_approved_at || null,
+        organizerRejectionReason: data.organizer_rejection_reason || null,
         clubAffiliation,
         createdAt: data.created_at,
       };

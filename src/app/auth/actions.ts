@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
 import { validateEmail, evaluatePassword } from '@/lib/auth-validation';
 import { headers, cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -17,7 +18,8 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
   const confirmPassword = formData.get('confirmPassword') as string;
   const fullName = (formData.get('fullName') as string)?.trim();
   const next = (formData.get('next') as string)?.trim();
-  const role = (formData.get('role') as string)?.trim() || 'player';
+  // Role is always player for new registrations; organizer role requires manual admin confirmation
+  const role = 'player';
 
   // Client / Server Validation
   if (!email || !validateEmail(email)) {
@@ -35,7 +37,7 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
 
   const supabase = createClient();
   const origin = headers().get('origin') || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const defaultTarget = role === 'organizer' ? '/dashboard' : '/player';
+  const defaultTarget = '/player';
   const redirectTarget = next && next.startsWith('/') && !next.startsWith('//') ? next : defaultTarget;
   const callbackUrl = `${origin}/auth/callback?next=${encodeURIComponent(redirectTarget)}`;
 
@@ -126,8 +128,12 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
     });
   }
 
-  const effectiveRole = role || (data?.user?.user_metadata?.role as string);
-  const defaultTarget = effectiveRole === 'player' ? '/player' : '/dashboard';
+  // Redirect target resolution: only approved organizers/admins can default to /dashboard
+  const access = await getAuthenticatedUserAccess(supabase);
+  let defaultTarget = '/player';
+  if (access.isApprovedOrganizer) {
+    defaultTarget = role === 'player' ? '/player' : '/dashboard';
+  }
   const target = next && next.startsWith('/') && !next.startsWith('//') ? next : defaultTarget;
   redirect(target);
 }

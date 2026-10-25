@@ -57,6 +57,8 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         isAuthenticated={isOwner}
         backHref={!isOwner ? '/player' : undefined}
         backLabel={!isOwner ? t('backToMyDashboard') : undefined}
+        isOrganizer={profile.role === 'admin' || (profile.role === 'organizer' && profile.organizerStatus === 'approved')}
+        isAdmin={profile.role === 'admin'}
       />
 
       <PageContainer className="gap-6 py-6 sm:py-8">

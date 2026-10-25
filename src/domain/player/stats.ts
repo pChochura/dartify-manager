@@ -153,6 +153,10 @@ export interface PlayerProfile {
   venueImageUrl?: string | null;
   venueDescription?: string | null;
   website?: string | null;
+  role?: string | null;
+  organizerStatus?: string | null;
+  organizerApprovedAt?: string | null;
+  organizerRejectionReason?: string | null;
   clubAffiliation?: PlayerClubAffiliation | null;
   createdAt: string | null;
 }

@@ -1,0 +1,374 @@
+'use client';
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  Shield,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  Loader2,
+  Check,
+  X,
+} from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
+import { InlineNotice } from '@/components/InlineNotice';
+import { reviewOrganizerApplicationAction } from '@/app/admin/actions';
+import type { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
+
+interface AdminConsoleClientProps {
+  initialApplications: OrganizerApplicationRecord[];
+}
+
+export function AdminConsoleClient({ initialApplications }: AdminConsoleClientProps) {
+  const t = useTranslations('Admin');
+  const tCommon = useTranslations('Common');
+
+  const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
+  const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'all'>('pending');
+
+  // Review states
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [rejectModalApp, setRejectModalApp] = useState<OrganizerApplicationRecord | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const pendingCount = applications.filter((a) => a.status === 'pending').length;
+  const approvedCount = applications.filter((a) => a.status === 'approved').length;
+
+  const filteredApplications = applications.filter((app) => {
+    if (activeTab === 'pending') return app.status === 'pending';
+    if (activeTab === 'approved') return app.status === 'approved';
+    return true;
+  });
+
+  const handleApprove = async (application: OrganizerApplicationRecord) => {
+    setActionLoadingId(application.id);
+    setFeedback(null);
+
+    const formData = new FormData();
+    formData.append('applicationId', application.id);
+    formData.append('decision', 'approved');
+
+    try {
+      const res = await reviewOrganizerApplicationAction(formData);
+      if (res?.error) {
+        setFeedback({ type: 'error', message: t('toasts.error') });
+      } else {
+        setApplications((prev) =>
+          prev.map((a) => (a.id === application.id ? { ...a, status: 'approved' } : a))
+        );
+        setFeedback({ type: 'success', message: t('toasts.approvedSuccess') });
+        setTimeout(() => setFeedback(null), 3000);
+      }
+    } catch {
+      setFeedback({ type: 'error', message: t('toasts.error') });
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleConfirmReject = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!rejectModalApp) return;
+
+    setActionLoadingId(rejectModalApp.id);
+    setFeedback(null);
+
+    const formData = new FormData();
+    formData.append('applicationId', rejectModalApp.id);
+    formData.append('decision', 'rejected');
+    if (rejectionReason.trim()) {
+      formData.append('reason', rejectionReason.trim());
+    }
+
+    try {
+      const res = await reviewOrganizerApplicationAction(formData);
+      if (res?.error) {
+        setFeedback({ type: 'error', message: t('toasts.error') });
+      } else {
+        setApplications((prev) =>
+          prev.map((a) =>
+            a.id === rejectModalApp.id
+              ? { ...a, status: 'rejected', rejectionReason: rejectionReason.trim() || null }
+              : a
+          )
+        );
+        setFeedback({ type: 'success', message: t('toasts.rejectedSuccess') });
+        setRejectModalApp(null);
+        setRejectionReason('');
+        setTimeout(() => setFeedback(null), 3000);
+      }
+    } catch {
+      setFeedback({ type: 'error', message: t('toasts.error') });
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Feedback Alert */}
+      {feedback && (
+        <InlineNotice tone={feedback.type === 'success' ? 'success' : 'error'}>
+          {feedback.message}
+        </InlineNotice>
+      )}
+
+      {/* Tier 2 Filter Tabs */}
+      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as 'pending' | 'approved' | 'all')}>
+        <TabsList size="sm" className="bg-transparent border-0 p-0 gap-1.5">
+          <TabsTrigger value="pending" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+            <Clock className="size-3.5" />
+            <span>{t('tabs.pending')}</span>
+            <TabsBadge>{pendingCount}</TabsBadge>
+          </TabsTrigger>
+          <TabsTrigger value="approved" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+            <CheckCircle2 className="size-3.5" />
+            <span>{t('tabs.approved')}</span>
+            <TabsBadge>{approvedCount}</TabsBadge>
+          </TabsTrigger>
+          <TabsTrigger value="all" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+            <span>{t('tabs.all')}</span>
+            <TabsBadge>{applications.length}</TabsBadge>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Applications List */}
+      {filteredApplications.length === 0 ? (
+        <div className="rounded-2xl border border-border/40 bg-card/20 p-12 text-center flex flex-col items-center justify-center gap-2">
+          <Shield className="size-8 text-muted-foreground/60" />
+          <p className="text-sm font-semibold text-foreground">
+            {activeTab === 'pending'
+              ? t('emptyPending')
+              : activeTab === 'approved'
+              ? t('emptyApproved')
+              : t('emptyAll')}
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col divide-y divide-border/40 rounded-2xl border border-border/40 bg-card/15 overflow-hidden">
+          {filteredApplications.map((app) => {
+            const isLoading = actionLoadingId === app.id;
+            const dateStr = new Date(app.createdAt).toLocaleDateString(undefined, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            });
+
+            return (
+              <div
+                key={app.id}
+                className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5 hover:bg-card/30 transition-colors"
+              >
+                {/* Details Column */}
+                <div className="flex flex-col gap-3 min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base font-bold text-foreground truncate">
+                      {app.venueName}
+                    </h3>
+
+                    {/* Status Badge */}
+                    {app.status === 'pending' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                        <Clock className="size-3" />
+                        <span>{t('status.pending')}</span>
+                      </span>
+                    )}
+                    {app.status === 'approved' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                        <CheckCircle2 className="size-3" />
+                        <span>{t('status.approved')}</span>
+                      </span>
+                    )}
+                    {app.status === 'rejected' && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-destructive/10 text-destructive border border-destructive/30">
+                        <AlertCircle className="size-3" />
+                        <span>{t('status.rejected')}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Metadata Chips */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                    {app.applicant?.email && (
+                      <div className="flex items-center gap-1.5 truncate">
+                        <Mail className="size-3.5 text-primary shrink-0" />
+                        <span>{app.applicant.email}</span>
+                        {app.applicant.nickname && (
+                          <span className="text-[11px] text-muted-foreground/80">
+                            ({app.applicant.nickname})
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {app.city && (
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="size-3.5 shrink-0" />
+                        <span>{app.city}</span>
+                      </div>
+                    )}
+
+                    {app.phone && (
+                      <div className="flex items-center gap-1.5 font-mono">
+                        <Phone className="size-3.5 shrink-0" />
+                        <span>{app.phone}</span>
+                      </div>
+                    )}
+
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="size-3.5 shrink-0" />
+                      <span>{dateStr}</span>
+                    </div>
+                  </div>
+
+                  {/* Application Notes */}
+                  {app.notes && (
+                    <div className="rounded-xl border border-border/40 bg-muted/20 px-3.5 py-2 text-xs text-foreground/90 leading-relaxed">
+                      <span className="font-semibold text-muted-foreground block text-[10px] uppercase tracking-wider mb-0.5">
+                        {t('columns.notes')}
+                      </span>
+                      {app.notes}
+                    </div>
+                  )}
+
+                  {/* Rejection Reason Notice */}
+                  {app.status === 'rejected' && app.rejectionReason && (
+                    <p className="text-[11px] text-destructive leading-normal">
+                      <span className="font-semibold">{t('columns.rejectionReason')}:</span> {app.rejectionReason}
+                    </p>
+                  )}
+                </div>
+
+                {/* Actions Column */}
+                <div className="flex items-center gap-2 shrink-0 self-end lg:self-center">
+                  {app.status === 'pending' && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isLoading}
+                        onClick={() => {
+                          setRejectModalApp(app);
+                          setRejectionReason('');
+                        }}
+                        className="h-8 rounded-xl border-border/60 text-xs font-semibold hover:border-destructive hover:text-destructive gap-1.5"
+                      >
+                        <X className="size-3.5" />
+                        <span>{t('actions.reject')}</span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={isLoading}
+                        onClick={() => handleApprove(app)}
+                        className="h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-xs"
+                      >
+                        {isLoading ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Check className="size-3.5" />
+                        )}
+                        <span>{t('actions.approve')}</span>
+                      </Button>
+                    </>
+                  )}
+
+                  {app.status === 'rejected' && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isLoading}
+                      onClick={() => handleApprove(app)}
+                      className="h-8 rounded-xl border-border/60 text-xs font-semibold gap-1.5"
+                    >
+                      {isLoading ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <Check className="size-3.5" />
+                      )}
+                      <span>{t('actions.approve')}</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Decline Confirmation Dialog */}
+      <Dialog open={Boolean(rejectModalApp)} onOpenChange={(open) => !open && setRejectModalApp(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('actions.confirmRejectTitle')}</DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleConfirmReject}>
+            <DialogBody className="space-y-4">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {t('actions.confirmRejectDesc', { venue: rejectModalApp?.venueName ?? '' })}
+              </p>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="rejectionReason" className="text-xs font-semibold">
+                  {t('actions.rejectionReasonLabel')}
+                </Label>
+                <Textarea
+                  id="rejectionReason"
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder={t('actions.rejectionReasonPlaceholder')}
+                  rows={3}
+                  className="text-xs resize-none"
+                />
+              </div>
+            </DialogBody>
+
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setRejectModalApp(null)}
+                className="h-9 text-xs rounded-xl"
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="submit"
+                variant="destructive"
+                size="sm"
+                className="h-9 text-xs rounded-xl font-semibold gap-1.5"
+              >
+                <span>{t('actions.reject')}</span>
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

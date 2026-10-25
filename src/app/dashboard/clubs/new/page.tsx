@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { requireApprovedOrganizer } from '@/infrastructure/supabase/auth-guard';
 import { getTranslations } from 'next-intl/server';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { ClubForm } from '@/features/club-management/ClubForm';
@@ -16,11 +16,7 @@ export default async function NewClubPage() {
   const t = await getTranslations('Clubs');
   const tNav = await getTranslations('Nav');
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect('/auth/login?role=organizer&next=/dashboard/clubs/new');
-  }
+  await requireApprovedOrganizer(supabase, '/dashboard/clubs/new');
 
   return (
     <AppFrame className="overflow-x-hidden">

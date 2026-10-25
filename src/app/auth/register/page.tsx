@@ -22,28 +22,13 @@ import {
   Loader2, 
   Check, 
   X,
-  Target,
-  Trophy,
-  Building2,
 } from '@/components/icons';
-import { cn } from '@/lib/utils';
 
 function RegisterForm() {
   const t = useTranslations('Auth');
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '';
-  const roleParam = searchParams.get('role');
 
-  const initialRole: 'player' | 'organizer' =
-    roleParam === 'organizer'
-      ? 'organizer'
-      : roleParam === 'player'
-      ? 'player'
-      : nextUrl.includes('/dashboard')
-      ? 'organizer'
-      : 'player';
-
-  const [role, setRole] = useState<'player' | 'organizer'>(initialRole);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,7 +73,7 @@ function RegisterForm() {
     formData.append('email', email);
     formData.append('password', password);
     formData.append('confirmPassword', confirmPassword);
-    formData.append('role', role);
+    formData.append('role', 'player');
     if (nextUrl) {
       formData.append('next', nextUrl);
     }
@@ -134,12 +119,12 @@ function RegisterForm() {
     return 'bg-emerald-500';
   };
 
-  const loginHref = `/auth/login?role=${role}${nextUrl ? `&next=${encodeURIComponent(nextUrl)}` : ''}`;
+  const loginHref = `/auth/login${nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : ''}`;
 
   return (
     <AuthLayout
       title={t('registerTitle')}
-      description={role === 'player' ? t('rolePlayerDesc') : t('roleOrganizerDesc')}
+      description={t('rolePlayerDesc')}
       footer={
         <span>
           {t('alreadyRegistered')}{' '}
@@ -149,71 +134,29 @@ function RegisterForm() {
         </span>
       }
     >
-      {/* Role Intent Switcher */}
-      <div
-        className="flex items-center gap-1.5 bg-transparent border-0 p-0 mb-1"
-        role="tablist"
-        aria-label={t('roleSelectorLabel')}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={role === 'player'}
-          onClick={() => setRole('player')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
-            role === 'player'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-          )}
-        >
-          <Target className="size-3.5" />
-          <span>{t('rolePlayer')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={role === 'organizer'}
-          onClick={() => setRole('organizer')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
-            role === 'organizer'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-          )}
-        >
-          <Trophy className="size-3.5" />
-          <span>{t('roleOrganizer')}</span>
-        </button>
-      </div>
-
       {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input type="hidden" name="role" value={role} />
-        {/* Full Name / Nickname / Venue */}
+        <input type="hidden" name="role" value="player" />
+        {/* Full Name / Nickname */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="fullName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {role === 'player' ? t('fullNamePlayer') : t('fullNameOrganizer')}
+            {t('fullNamePlayer')}
           </Label>
           <div className="relative">
-            {role === 'player' ? (
-              <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            ) : (
-              <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            )}
+            <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <Input
               id="fullName"
               type="text"
               autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder={role === 'player' ? t('fullNamePlayerPlaceholder') : t('fullNameOrganizerPlaceholder')}
+              placeholder={t('fullNamePlayerPlaceholder')}
               className="pl-10 h-11 rounded-xl bg-background/35 border-border/70"
             />
           </div>
           <p className="text-[11px] text-muted-foreground leading-normal">
-            {role === 'player' ? t('fullNamePlayerHint') : t('fullNameOrganizerHint')}
+            {t('fullNamePlayerHint')}
           </p>
         </div>
 
@@ -233,7 +176,7 @@ function RegisterForm() {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
-              placeholder={role === 'player' ? t('emailPlayerPlaceholder') : t('emailOrganizerPlaceholder')}
+              placeholder={t('emailPlayerPlaceholder')}
               className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
                 emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
               }`}
@@ -243,7 +186,7 @@ function RegisterForm() {
             <span className="text-xs font-medium text-destructive">{emailError}</span>
           ) : (
             <p className="text-[11px] text-muted-foreground leading-normal">
-              {role === 'player' ? t('emailPlayerHint') : t('emailOrganizerHint')}
+              {t('emailPlayerHint')}
             </p>
           )}
         </div>
@@ -369,7 +312,7 @@ function RegisterForm() {
             </>
           ) : (
             <>
-              <span>{role === 'player' ? t('registerAsPlayer') : t('registerAsOrganizer')}</span>
+              <span>{t('registerAsPlayer')}</span>
               <ArrowRight className="size-4" />
             </>
           )}

@@ -47,6 +47,7 @@ import { generateTournamentSlug } from '@/lib/slug';
 import { createDefaultTournamentPhases, serializeTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
 import type { Database } from '@/types/database';
 import type { PlayerRow } from '@/types/rows';
 
@@ -137,8 +138,11 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
 /** Resolves the signed-in organizer and the dependencies bound to their session. */
 async function organizerContext() {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  return { supabase, user, deps: createTournamentDeps(supabase) };
+  const access = await getAuthenticatedUserAccess(supabase);
+  if (!access.user || !access.isApprovedOrganizer) {
+    return { supabase, user: null, isApproved: false, deps: createTournamentDeps(supabase) };
+  }
+  return { supabase, user: access.user, isApproved: true, deps: createTournamentDeps(supabase) };
 }
 
 function revalidateTournament(_tournamentId: string, includeDashboard = false) {
@@ -269,7 +273,7 @@ export async function addTournamentDivisionAction(
 
 export async function createTournamentAction(formData: FormData): Promise<CreateTournamentResult> {
   const { user, deps, supabase } = await organizerContext();
-  if (!user) return { error: 'You must be logged in as an organizer to create a tournament.' };
+  if (!user) return { error: 'You must be an approved organizer to create a tournament.' };
 
   const divisionsJson = formData.get('divisions') as string | null;
   const enableLuckyLoserRaw = formData.get('enable_lucky_loser');

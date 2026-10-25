@@ -42,7 +42,9 @@
     "leaguesDesc": "Przeglądaj sezony ligowe i tabele punktowe",
     "clubsDesc": "Przeglądaj kluby darta i składy graczy",
     "settings": "Ustawienia",
-    "settingsDesc": "Personalizuj dźwięki, wibracje i powiadomienia"
+    "settingsDesc": "Personalizuj dźwięki, wibracje i powiadomienia",
+    "adminConsole": "Panel administratora",
+    "adminConsoleDesc": "Weryfikacja i zatwierdzanie wniosków organizatorów"
   },
   "Home": {
     "titlePrefix": "Turnieje i rozgrywki ligowe w Twoim pubie.",
@@ -1812,6 +1814,38 @@
       "claimButton": "Przypisz \"{slug}\"",
       "claimEntryBtn": "Przypisz \"{slug}\"",
       "dismiss": "Odrzuć"
+    },
+    "organizerSection": {
+      "title": "Dostęp do konsoli organizatora",
+      "subtitle": "Organizuj turnieje, ligi i zarządzaj lokalami w Dartify",
+      "applyBtn": "Wnioskuj o dostęp organizatora",
+      "reapplyBtn": "Złóż wniosek ponownie",
+      "goToConsoleBtn": "Panel organizatora",
+      "goToAdminBtn": "Panel administratora",
+      "statusAdminBadge": "Administrator",
+      "statusApprovedBadge": "Zweryfikowany organizator",
+      "statusPendingBadge": "Wniosek w trakcie weryfikacji",
+      "statusRejectedBadge": "Wniosek odrzucony",
+      "statusAdmin": "Posiadasz uprawnienia administratora platformy z pełnym dostępem do konsoli organizatora oraz panelu akceptacji.",
+      "statusApproved": "Twoje konto posiada aktywne uprawnienia organizatora. Możesz tworzyć turnieje, ligi i zarządzać tarczami.",
+      "statusPending": "Twój wniosek o dostęp organizatora został przesłany i oczekuje na ręczną akceptację administratora.",
+      "statusRejected": "Twój ostatni wniosek o dostęp organizatora został odrzucony.",
+      "statusNone": "Obecnie posiadasz konto Gracza. Złóż wniosek o dostęp organizatora, aby tworzyć turnieje i kluby.",
+      "modalTitle": "Wniosek o dostęp organizatora",
+      "modalDesc": "Podaj informacje o swoim lokalu, pubie lub klubie darta, aby odblokować uprawnienia organizatora.",
+      "venueNameLabel": "Nazwa lokalu / klubu",
+      "venueNamePlaceholder": "np. Dart Club Warszawa lub Tawerna Pod Tarczą",
+      "venueNameRequired": "Nazwa lokalu lub klubu jest wymagana.",
+      "cityLabel": "Miasto / Region",
+      "cityPlaceholder": "np. Warszawa, Kraków, Wrocław",
+      "phoneLabel": "Telefon kontaktowy",
+      "phonePlaceholder": "+48 123 456 789",
+      "notesLabel": "Uwagi / wiadomość do administratora",
+      "notesPlaceholder": "Liczba tarcz, planowana częstotliwość turniejów itp.",
+      "submitBtn": "Wyślij wniosek",
+      "submitting": "Wysyłanie...",
+      "successMessage": "Wniosek został pomyślnie złożony! Oczekuje na weryfikację przez administratora.",
+      "errorMessage": "Nie udało się przesłać wniosku. Spróbuj ponownie."
     }
   },
   "GroupStage": {
@@ -2239,5 +2273,48 @@
     "leagueDescPlaceholder": "np. 10-tygodniowy letni cykl turniejowy w klubie",
     "cancel": "Anuluj",
     "creating": "Tworzenie..."
+  },
+  "Admin": {
+    "title": "Panel administratora",
+    "subtitle": "Weryfikacja wniosków organizatorów i zarządzanie uprawnieniami",
+    "tabs": {
+      "pending": "Do weryfikacji",
+      "approved": "Zatwierdzone",
+      "all": "Wszystkie wnioski"
+    },
+    "emptyPending": "Brak wniosków oczekujących na weryfikację.",
+    "emptyApproved": "Brak zatwierdzonych wniosków.",
+    "emptyAll": "Brak zarejestrowanych wniosków organizatorów.",
+    "columns": {
+      "applicant": "Wnioskodawca",
+      "venue": "Lokal / Klub",
+      "city": "Miasto",
+      "contact": "Kontakt",
+      "date": "Data zgłoszenia",
+      "status": "Status",
+      "notes": "Uwagi / Opis",
+      "rejectionReason": "Powód odrzucenia",
+      "actions": "Działania"
+    },
+    "actions": {
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć",
+      "approving": "Zatwierdzanie...",
+      "rejecting": "Odrzucanie...",
+      "confirmRejectTitle": "Odrzuć wniosek organizatora",
+      "confirmRejectDesc": "Czy na pewno chcesz odrzucić wniosek organizatora dla \"{venue}\"?",
+      "rejectionReasonLabel": "Powód dla wnioskodawcy (opcjonalnie)",
+      "rejectionReasonPlaceholder": "Podaj powód odrzucenia wniosku..."
+    },
+    "status": {
+      "pending": "Oczekuje",
+      "approved": "Zatwierdzony",
+      "rejected": "Odrzucony"
+    },
+    "toasts": {
+      "approvedSuccess": "Wniosek organizatora został pomyślnie zatwierdzony.",
+      "rejectedSuccess": "Wniosek organizatora został odrzucony.",
+      "error": "Operacja nie powiodła się. Spróbuj ponownie."
+    }
   }
 }

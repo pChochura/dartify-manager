@@ -607,16 +607,79 @@ export type Database = {
           },
         ]
       }
+      organizer_applications: {
+        Row: {
+          city: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          phone: string | null
+          rejection_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+          venue_name: string
+        }
+        Insert: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+          venue_name: string
+        }
+        Update: {
+          city?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          rejection_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+          venue_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organizer_applications_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organizer_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           address: string | null
           avatar_url: string | null
+          club: string | null
           created_at: string | null
           email: string
           full_name: string | null
           id: string
           nickname: string | null
+          organizer_approved_at: string | null
+          organizer_rejection_reason: string | null
+          organizer_requested_at: string | null
+          organizer_status: string
           phone: string | null
+          role: string
           updated_at: string | null
           venue_description: string | null
           venue_image_url: string | null
@@ -626,12 +689,18 @@ export type Database = {
         Insert: {
           address?: string | null
           avatar_url?: string | null
+          club?: string | null
           created_at?: string | null
           email: string
           full_name?: string | null
           id: string
           nickname?: string | null
+          organizer_approved_at?: string | null
+          organizer_rejection_reason?: string | null
+          organizer_requested_at?: string | null
+          organizer_status?: string
           phone?: string | null
+          role?: string
           updated_at?: string | null
           venue_description?: string | null
           venue_image_url?: string | null
@@ -641,12 +710,18 @@ export type Database = {
         Update: {
           address?: string | null
           avatar_url?: string | null
+          club?: string | null
           created_at?: string | null
           email?: string
           full_name?: string | null
           id?: string
           nickname?: string | null
+          organizer_approved_at?: string | null
+          organizer_rejection_reason?: string | null
+          organizer_requested_at?: string | null
+          organizer_status?: string
           phone?: string | null
+          role?: string
           updated_at?: string | null
           venue_description?: string | null
           venue_image_url?: string | null
@@ -888,6 +963,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      submit_organizer_application: {
+        Args: {
+          p_venue_name: string
+          p_city?: string
+          p_phone?: string
+          p_notes?: string
+        }
+        Returns: Json
+      }
+      admin_review_organizer_application: {
+        Args: {
+          p_application_id: string
+          p_decision: string
+          p_reason?: string
+        }
+        Returns: Json
+      }
       register_active_session: {
         Args: {
           p_device_info?: string

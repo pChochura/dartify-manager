@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
 import { revalidatePath } from 'next/cache';
 import {
   createLeagueUseCase,
@@ -24,11 +25,17 @@ import type { LeagueFormat, ScheduleCadence, ProposedRound, PointsScheme } from 
 
 export async function createLeagueAction(formData: FormData) {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const access = await getAuthenticatedUserAccess(supabase);
 
-  if (!user) {
+  if (!access.user) {
     return { ok: false, error: 'Unauthorized' };
   }
+
+  if (!access.isApprovedOrganizer) {
+    return { ok: false, error: 'Unauthorized: Organizer privileges required' };
+  }
+
+  const user = access.user;
 
   const name = formData.get('name') as string;
   const description = (formData.get('description') as string) || null;

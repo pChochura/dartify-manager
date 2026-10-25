@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
 import { revalidatePath } from 'next/cache';
 import {
   createClub,
@@ -25,13 +26,17 @@ export interface ClubActionResult {
 
 export async function createClubAction(formData: FormData): Promise<ClubActionResult> {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const access = await getAuthenticatedUserAccess(supabase);
 
-  if (!user) {
+  if (!access.user) {
     return { error: 'unauthenticated' };
   }
+
+  if (!access.isApprovedOrganizer) {
+    return { error: 'unauthorized_organizer' };
+  }
+
+  const user = access.user;
 
   const name = (formData.get('name') as string)?.trim();
   const slug = (formData.get('slug') as string)?.trim();

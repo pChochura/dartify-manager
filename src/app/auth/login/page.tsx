@@ -12,25 +12,13 @@ import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
 import { TooltipGuide } from '@/components/ui/tooltip';
-import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2, Target, Trophy } from '@/components/icons';
-import { cn } from '@/lib/utils';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, Loader2 } from '@/components/icons';
 
 function LoginForm() {
   const t = useTranslations('Auth');
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '';
-  const roleParam = searchParams.get('role');
 
-  const initialRole: 'player' | 'organizer' =
-    roleParam === 'organizer'
-      ? 'organizer'
-      : roleParam === 'player'
-      ? 'player'
-      : nextUrl.includes('/dashboard')
-      ? 'organizer'
-      : 'player';
-
-  const [role, setRole] = useState<'player' | 'organizer'>(initialRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -62,7 +50,6 @@ function LoginForm() {
     const formData = new FormData();
     formData.append('email', email);
     formData.append('password', password);
-    formData.append('role', role);
     if (nextUrl) {
       formData.append('next', nextUrl);
     }
@@ -105,12 +92,12 @@ function LoginForm() {
     }
   };
 
-  const registerHref = `/auth/register?role=${role}${nextUrl ? `&next=${encodeURIComponent(nextUrl)}` : ''}`;
+  const registerHref = `/auth/register${nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : ''}`;
 
   return (
     <AuthLayout
       title={t('signInTitle')}
-      description={role === 'player' ? t('rolePlayerDesc') : t('roleOrganizerDesc')}
+      description={t('rolePlayerDesc')}
       footer={
         <span>
           {t('dontHaveAccount')}{' '}
@@ -120,49 +107,9 @@ function LoginForm() {
         </span>
       }
     >
-      {/* Role Intent Switcher */}
-      <div
-        className="flex items-center gap-1.5 bg-transparent border-0 p-0 mb-1"
-        role="tablist"
-        aria-label={t('roleSelectorLabel')}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={role === 'player'}
-          onClick={() => setRole('player')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
-            role === 'player'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-          )}
-        >
-          <Target className="size-3.5" />
-          <span>{t('rolePlayer')}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={role === 'organizer'}
-          onClick={() => setRole('organizer')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-2 h-9 text-xs font-semibold rounded-xl transition-all cursor-pointer',
-            role === 'organizer'
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
-          )}
-        >
-          <Trophy className="size-3.5" />
-          <span>{t('roleOrganizer')}</span>
-        </button>
-      </div>
-
       {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <input type="hidden" name="role" value={role} />
-
         {/* Email Field */}
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -179,7 +126,7 @@ function LoginForm() {
                 setEmail(e.target.value);
                 if (emailError) setEmailError('');
               }}
-              placeholder={role === 'player' ? t('emailPlayerPlaceholder') : t('emailOrganizerPlaceholder')}
+              placeholder={t('emailPlayerPlaceholder')}
               className={`pl-10 h-11 rounded-xl bg-background/35 border-border/70 ${
                 emailError ? 'border-destructive focus-visible:ring-destructive/30' : ''
               }`}
@@ -243,7 +190,7 @@ function LoginForm() {
             </>
           ) : (
             <>
-              <span>{role === 'player' ? t('signInAsPlayer') : t('signInAsOrganizer')}</span>
+              <span>{t('signInTitle')}</span>
               <ArrowRight className="size-4" />
             </>
           )}

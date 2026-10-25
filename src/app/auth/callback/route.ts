@@ -6,12 +6,20 @@ export async function GET(request: Request) {
   const code = requestUrl.searchParams.get('code');
   const origin = requestUrl.origin;
 
-  let defaultTarget = '/dashboard';
+  let defaultTarget = '/player';
   if (code) {
     const supabase = createClient();
     const { data } = await supabase.auth.exchangeCodeForSession(code);
-    if (data?.user?.user_metadata?.role === 'player') {
-      defaultTarget = '/player';
+    if (data?.user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, organizer_status')
+        .eq('id', data.user.id)
+        .maybeSingle();
+
+      if (profile && (profile.role === 'admin' || (profile.role === 'organizer' && profile.organizer_status === 'approved'))) {
+        defaultTarget = '/dashboard';
+      }
     }
   }
 

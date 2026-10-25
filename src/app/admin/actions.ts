@@ -1,0 +1,114 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { createClient } from '@/lib/supabase/server';
+import { createSupabaseOrganizerApplicationRepository } from '@/infrastructure/supabase/organizer-application-repository';
+import {
+  submitOrganizerApplicationUseCase,
+  reviewOrganizerApplicationUseCase,
+  listOrganizerApplicationsUseCase,
+} from '@/application/admin/organizer-application-use-cases';
+import { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
+
+export interface OrganizerApplicationActionResult {
+  success?: boolean;
+  error?: string;
+  applicationId?: string;
+}
+
+export async function submitOrganizerApplicationAction(
+  formData: FormData
+): Promise<OrganizerApplicationActionResult> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'unauthorized' };
+  }
+
+  const venueName = (formData.get('venueName') as string)?.trim();
+  const city = (formData.get('city') as string)?.trim();
+  const phone = (formData.get('phone') as string)?.trim();
+  const notes = (formData.get('notes') as string)?.trim();
+
+  if (!venueName) {
+    return { error: 'venueNameRequired' };
+  }
+
+  const repo = createSupabaseOrganizerApplicationRepository(supabase);
+  const result = await submitOrganizerApplicationUseCase(repo, user.id, {
+    venueName,
+    city: city || undefined,
+    phone: phone || undefined,
+    notes: notes || undefined,
+  });
+
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  revalidatePath('/player');
+  revalidatePath('/admin');
+  return { success: true, applicationId: result.value.applicationId };
+}
+
+export async function reviewOrganizerApplicationAction(
+  formData: FormData
+): Promise<OrganizerApplicationActionResult> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'unauthorized' };
+  }
+
+  const applicationId = (formData.get('applicationId') as string)?.trim();
+  const decision = (formData.get('decision') as string)?.trim() as 'approved' | 'rejected';
+  const reason = (formData.get('reason') as string)?.trim();
+
+  if (!applicationId || !decision) {
+    return { error: 'invalid_input' };
+  }
+
+  const repo = createSupabaseOrganizerApplicationRepository(supabase);
+  const result = await reviewOrganizerApplicationUseCase(repo, user.id, {
+    applicationId,
+    decision,
+    reason: reason || undefined,
+  });
+
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  revalidatePath('/admin');
+  revalidatePath('/player');
+  revalidatePath('/dashboard');
+  return { success: true };
+}
+
+export async function fetchOrganizerApplicationsAction(
+  filterStatus?: 'pending' | 'approved' | 'rejected'
+): Promise<{ data: OrganizerApplicationRecord[]; error?: string }> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { data: [], error: 'unauthorized' };
+  }
+
+  const repo = createSupabaseOrganizerApplicationRepository(supabase);
+  const result = await listOrganizerApplicationsUseCase(repo, user.id, filterStatus ? { status: filterStatus } : undefined);
+
+  if (!result.ok) {
+    return { data: [], error: result.error.message };
+  }
+
+  return { data: result.value };
+}

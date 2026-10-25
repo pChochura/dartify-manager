@@ -66,6 +66,8 @@ export interface AppHeaderProps {
   isAuthenticated?: boolean;
   user?: { email?: string | null } | null;
   className?: string;
+  isOrganizer?: boolean;
+  isAdmin?: boolean;
 }
 
 export function AppHeader({
@@ -79,6 +81,8 @@ export function AppHeader({
   isAuthenticated = false,
   user,
   className,
+  isOrganizer: isOrganizerProp,
+  isAdmin: isAdminProp,
 }: AppHeaderProps) {
   const pathname = usePathname();
   const tNav = useTranslations('Nav');
@@ -129,17 +133,35 @@ export function AppHeader({
   }, [isAuthenticated, user]);
 
   const isPlayerSection = pathname.startsWith('/player');
+  const isOrganizerUser = isOrganizerProp ?? pathname.startsWith('/dashboard');
+  const isAdminUser = Boolean(isAdminProp);
   const isLoggedIn = isAuthenticated || Boolean(user) || clientIsAuthenticated;
 
   const overlayNavItems = [
-    {
-      href: '/dashboard',
-      label: tNav('dashboard'),
-      fullLabel: tNav('organizerConsole'),
-      desc: tNav('organizerConsoleDesc'),
-      icon: LayoutDashboard,
-      isActive: pathname === '/dashboard' || pathname.startsWith('/dashboard/tournaments'),
-    },
+    ...(isAdminUser
+      ? [
+          {
+            href: '/admin',
+            label: tNav('adminConsole'),
+            fullLabel: tNav('adminConsole'),
+            desc: tNav('adminConsoleDesc'),
+            icon: Shield,
+            isActive: pathname.startsWith('/admin'),
+          },
+        ]
+      : []),
+    ...(isOrganizerUser
+      ? [
+          {
+            href: '/dashboard',
+            label: tNav('dashboard'),
+            fullLabel: tNav('organizerConsole'),
+            desc: tNav('organizerConsoleDesc'),
+            icon: LayoutDashboard,
+            isActive: pathname === '/dashboard' || pathname.startsWith('/dashboard/tournaments'),
+          },
+        ]
+      : []),
     {
       href: '/player',
       label: tNav('playerDashboard'),
@@ -241,24 +263,45 @@ export function AppHeader({
           <div className="flex shrink-0 items-center gap-2">
             {/* Direct Player Dashboard / Organizer Dashboard toggle button (Height = h-9) */}
             {showPlayerNav && (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
-              >
-                {isPlayerSection ? (
-                  <Link href="/dashboard">
-                    <LayoutDashboard className="size-3.5 text-primary" />
-                    <span className="hidden sm:inline">{tNav('dashboard')}</span>
-                  </Link>
-                ) : (
+              isPlayerSection ? (
+                isOrganizerUser ? (
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
+                  >
+                    <Link href="/dashboard">
+                      <LayoutDashboard className="size-3.5 text-primary" />
+                      <span className="hidden sm:inline">{tNav('dashboard')}</span>
+                    </Link>
+                  </Button>
+                ) : isAdminUser ? (
+                  <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
+                  >
+                    <Link href="/admin">
+                      <Shield className="size-3.5 text-primary" />
+                      <span className="hidden sm:inline">{tNav('adminConsole')}</span>
+                    </Link>
+                  </Button>
+                ) : null
+              ) : (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
+                >
                   <Link href="/player">
                     <User className="size-3.5 text-primary" />
                     <span className="hidden sm:inline">{tNav('playerDashboard')}</span>
                   </Link>
-                )}
-              </Button>
+                </Button>
+              )
             )}
 
             {/* Custom page-specific actions/children (all standardized to h-9, max 1-2) */}

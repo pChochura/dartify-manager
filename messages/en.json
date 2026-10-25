@@ -42,7 +42,9 @@
     "leaguesDesc": "Browse multi-week seasons and standings",
     "clubsDesc": "Browse dart clubs and member rosters",
     "settings": "Settings",
-    "settingsDesc": "Customize sounds, vibration & alerts"
+    "settingsDesc": "Customize sounds, vibration & alerts",
+    "adminConsole": "Admin Console",
+    "adminConsoleDesc": "Review and approve organizer requests"
   },
   "Home": {
     "titlePrefix": "Run pub tournaments & league seasons.",
@@ -1812,6 +1814,38 @@
       "claimButton": "Claim \"{slug}\"",
       "claimEntryBtn": "Claim \"{slug}\"",
       "dismiss": "Dismiss"
+    },
+    "organizerSection": {
+      "title": "Organizer Console Access",
+      "subtitle": "Host dart tournaments, leagues, and manage venues on Dartify",
+      "applyBtn": "Apply for Organizer Access",
+      "reapplyBtn": "Re-apply for Organizer Access",
+      "goToConsoleBtn": "Organizer Dashboard",
+      "goToAdminBtn": "Admin Console",
+      "statusAdminBadge": "Platform Admin",
+      "statusApprovedBadge": "Verified Organizer",
+      "statusPendingBadge": "Application Pending",
+      "statusRejectedBadge": "Application Declined",
+      "statusAdmin": "You are a platform administrator with full access to the organizer console and approval panel.",
+      "statusApproved": "Your account has active organizer privileges. You can manage tournaments, leagues, and live boards.",
+      "statusPending": "Your request for organizer access has been submitted and is waiting for manual administrator confirmation.",
+      "statusRejected": "Your recent organizer application was declined.",
+      "statusNone": "You currently have a Player account. Apply for organizer access to host tournaments and manage clubs.",
+      "modalTitle": "Apply for Organizer Access",
+      "modalDesc": "Tell us about your venue, pub, or dart club to unlock tournament organization privileges.",
+      "venueNameLabel": "Venue / Club Name",
+      "venueNamePlaceholder": "e.g. Red Lion Darts Club or Warsaw Darts League",
+      "venueNameRequired": "Venue or club name is required.",
+      "cityLabel": "City / Region",
+      "cityPlaceholder": "e.g. London, Kraków, Warsaw",
+      "phoneLabel": "Contact Phone",
+      "phonePlaceholder": "+48 123 456 789",
+      "notesLabel": "Notes / Message to Administrator",
+      "notesPlaceholder": "Number of boards, planned tournament cadence, etc.",
+      "submitBtn": "Submit Application",
+      "submitting": "Submitting...",
+      "successMessage": "Application submitted successfully! It is now pending administrator review.",
+      "errorMessage": "Failed to submit application. Please try again."
     }
   },
   "GroupStage": {
@@ -2239,5 +2273,48 @@
     "leagueDescPlaceholder": "e.g. 10-week summer darts series at The Red Lion",
     "cancel": "Cancel",
     "creating": "Creating..."
+  },
+  "Admin": {
+    "title": "Admin Console",
+    "subtitle": "Review organizer applications and manage platform access",
+    "tabs": {
+      "pending": "Pending Review",
+      "approved": "Approved",
+      "all": "All Applications"
+    },
+    "emptyPending": "No applications pending review.",
+    "emptyApproved": "No approved applications found.",
+    "emptyAll": "No organizer applications on record.",
+    "columns": {
+      "applicant": "Applicant",
+      "venue": "Venue / Club",
+      "city": "City",
+      "contact": "Contact",
+      "date": "Requested Date",
+      "status": "Status",
+      "notes": "Notes / Description",
+      "rejectionReason": "Decline reason",
+      "actions": "Actions"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Decline",
+      "approving": "Approving...",
+      "rejecting": "Declining...",
+      "confirmRejectTitle": "Decline Organizer Request",
+      "confirmRejectDesc": "Are you sure you want to decline the organizer request for \"{venue}\"?",
+      "rejectionReasonLabel": "Reason for applicant (optional)",
+      "rejectionReasonPlaceholder": "Explain why this request is being declined..."
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Declined"
+    },
+    "toasts": {
+      "approvedSuccess": "Organizer application approved successfully.",
+      "rejectedSuccess": "Organizer application declined.",
+      "error": "Action failed. Please try again."
+    }
   }
 }
