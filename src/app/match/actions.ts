@@ -69,7 +69,6 @@ export async function recordThrowAction(
   }
 
   const { value } = result;
-  revalidateMatchPaths(matchId, value.tournamentId);
 
   return {
     success: true,
@@ -133,7 +132,6 @@ export async function undoLastThrowAction(matchId: string): Promise<UndoThrowRes
   const result = await undoLastThrow(createMatchDeps(createClient()), matchId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidateMatchPaths(matchId, result.value.tournamentId);
   return {
     success: true,
     updatedMatch: result.value.match ? matchToRow(result.value.match) : undefined,

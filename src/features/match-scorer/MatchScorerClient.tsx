@@ -288,7 +288,7 @@ export function MatchScorerClient({
       )}
 
       {/* 1. FLAT INTENTIONAL HEADER */}
-      <header className="min-h-14 sm:min-h-16 pt-safe border-b border-border/70 bg-card/40 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+      <header className="min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[calc(0.35rem+env(safe-area-inset-top,0px))] pb-1.5 sm:pb-2 border-b border-border/70 bg-card/40 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <Button
             asChild

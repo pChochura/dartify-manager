@@ -37,10 +37,10 @@ export function PinLockScreen({
   onClear: handleClear,
 }: Props) {
   return (
-    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 pb-safe">
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 pb-safe overflow-y-auto">
       {/* Top Header */}
-      <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe">
-        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6">
+      <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe shrink-0">
+        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <DartifyLogo size={28} />
             <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
@@ -56,8 +56,8 @@ export function PinLockScreen({
       </header>
 
       {/* Center Translucent Glass Card */}
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 my-auto">
-        <div className="w-full max-w-[420px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6">
+      <main className="w-full flex-1 flex flex-col items-center justify-center p-3.5 sm:p-6 my-auto shrink-0">
+        <div className="w-full max-w-[420px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs p-4 sm:p-7 flex flex-col items-center gap-4 sm:gap-6">
         {/* Realtime Revocation Notice Banner */}
         {isPinRevoked && (
           <div className="w-full p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-start gap-2.5 shadow-xs motion-safe:animate-in motion-safe:fade-in">
@@ -88,7 +88,7 @@ export function PinLockScreen({
 
         {/* 4-Digit PIN Indicators with Larger Numbers */}
         <div
-          className={`flex items-center gap-3 sm:gap-4 my-1 transition-transform duration-150 ${
+          className={`flex items-center gap-2.5 sm:gap-4 my-1 transition-transform duration-150 ${
             isShaking ? 'translate-x-[-8px] motion-safe:animate-pulse' : ''
           }`}
         >
@@ -97,7 +97,7 @@ export function PinLockScreen({
             return (
               <div
                 key={index}
-                className={`w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border flex items-center justify-center font-mono text-3xl sm:text-4xl font-black transition-all duration-200 ${
+                className={`w-12 h-14 sm:w-16 sm:h-20 rounded-xl sm:rounded-2xl border flex items-center justify-center font-mono text-2xl sm:text-4xl font-black transition-all duration-200 ${
                   isFilled
                     ? 'border-primary bg-primary/20 text-primary shadow-sm scale-105'
                     : 'border-border/60 bg-background/40 text-muted-foreground/30'
@@ -170,7 +170,7 @@ export function PinLockScreen({
       </main>
 
       {/* Footer info */}
-      <footer className="w-full max-w-[480px] mx-auto text-center px-4 py-3">
+      <footer className="w-full max-w-[480px] mx-auto text-center px-4 py-3 shrink-0">
         <p className="text-[11px] text-muted-foreground font-mono">
           {tournament.name} • {t('refereeStation')}
         </p>

@@ -50,10 +50,10 @@ export function TournamentPasswordScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 pb-safe">
+    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 overflow-y-auto pb-safe">
       {/* Top Header */}
-      <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe">
-        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6">
+      <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe shrink-0">
+        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
             <DartifyLogo size={28} />
             <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
@@ -69,8 +69,8 @@ export function TournamentPasswordScreen({
       </header>
 
       {/* Center Glass Card */}
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 my-auto">
-        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 shadow-sm">
+      <main className="w-full flex-1 flex flex-col items-center justify-center p-3.5 sm:p-6 my-auto shrink-0">
+        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-4 sm:p-7 flex flex-col items-center gap-5 sm:gap-6 shadow-sm">
           <div className="flex flex-col items-center gap-2 text-center">
             <Badge
               variant="outline"

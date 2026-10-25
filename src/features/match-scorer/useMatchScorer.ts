@@ -114,27 +114,32 @@ export function useMatchScorer({
     roundNumber: number;
   } | null>(null);
 
-  // Synchronize state whenever initialMatch changes (e.g. station gets a new match)
-  useEffect(() => {
-    setMatch(initialMatch);
-    setThrows(initialThrows);
-    setInputScore('');
-    setErrorMessage(null);
-    setBustAlert(null);
-    setLegWonData(null);
-    setDrawTiebreakerData(null);
-    setOfflineQueue(loadOfflineQueue(initialMatch.id));
+  const currentMatchIdRef = useRef(initialMatch.id);
 
-    if (initialMatch.status === 'completed' && initialMatch.winner_id) {
-      const winP = initialMatch.winner_id === player1?.id ? player1 : player2;
-      setMatchWonData({
-        winnerName: winP?.nickname || 'Champion',
-        winnerId: initialMatch.winner_id,
-        p1Legs: initialMatch.player1_legs_won,
-        p2Legs: initialMatch.player2_legs_won,
-      });
-    } else {
-      setMatchWonData(null);
+  // Synchronize state ONLY when match ID changes (e.g. station gets a completely new match)
+  useEffect(() => {
+    if (initialMatch.id !== currentMatchIdRef.current) {
+      currentMatchIdRef.current = initialMatch.id;
+      setMatch(initialMatch);
+      setThrows(initialThrows);
+      setInputScore('');
+      setErrorMessage(null);
+      setBustAlert(null);
+      setLegWonData(null);
+      setDrawTiebreakerData(null);
+      setOfflineQueue(loadOfflineQueue(initialMatch.id));
+
+      if (initialMatch.status === 'completed' && initialMatch.winner_id) {
+        const winP = initialMatch.winner_id === player1?.id ? player1 : player2;
+        setMatchWonData({
+          winnerName: winP?.nickname || 'Champion',
+          winnerId: initialMatch.winner_id,
+          p1Legs: initialMatch.player1_legs_won,
+          p2Legs: initialMatch.player2_legs_won,
+        });
+      } else {
+        setMatchWonData(null);
+      }
     }
   }, [initialMatch, initialThrows, player1, player2]);
   const [isResolvingTiebreaker, setIsResolvingTiebreaker] = useState(false);

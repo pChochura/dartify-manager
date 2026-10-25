@@ -120,7 +120,7 @@ export function RegistrationView({
   return (
     <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
       {/* Left Column (md:col-span-5): Tournament Info, Specs & Lobby Teaser */}
-      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-5 sm:p-6 flex flex-col justify-between gap-6">
+      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-4 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-6">
           {/* Header */}
           <div className="flex flex-col gap-1">
@@ -279,7 +279,7 @@ export function RegistrationView({
       </div>
 
       {/* Right Column (md:col-span-7): Check-in Form */}
-      <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-6">
+      <div className="md:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-5">
           {/* Form Header */}
           <div className="flex flex-col gap-1">
