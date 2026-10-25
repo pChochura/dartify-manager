@@ -42,5 +42,13 @@ export function useLiveBoardsAndMatches(
   const updateMatch = (matchId: string, update: (match: MatchRow) => MatchRow) =>
     setMatches((prev) => prev.map((m) => (m.id === matchId ? update(m) : m)));
 
-  return { boards, matches, updateBoard, updateMatch };
+  /** Optimistically adds or updates a board in the local list. */
+  const addBoard = (board: BoardRow) =>
+    setBoards((prev) => applyChange(prev, { type: 'INSERT', row: board }, byBoardNumber));
+
+  /** Optimistically removes a board from the local list. */
+  const removeBoard = (boardId: string) =>
+    setBoards((prev) => applyChange(prev, { type: 'DELETE', id: boardId }, byBoardNumber));
+
+  return { boards, matches, updateBoard, updateMatch, addBoard, removeBoard };
 }

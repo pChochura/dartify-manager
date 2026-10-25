@@ -28,9 +28,8 @@ export interface JoinResult {
   };
 }
 
-function revalidateJoinPaths(slug: string, tournamentId: string, hasUserId?: boolean) {
+function revalidateJoinPaths(slug: string, _tournamentId: string, hasUserId?: boolean) {
   revalidatePath(`/join/${slug}`);
-  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   if (hasUserId) {
     revalidatePath('/player');
   }

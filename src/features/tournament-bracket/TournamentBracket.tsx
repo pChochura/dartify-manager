@@ -42,7 +42,7 @@ export function TournamentBracket({
 }: TournamentBracketProps) {
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
 
-  const { boards: localBoards, matches: localMatches } = useLiveBoardsAndMatches(tournamentId, boards, initialMatches);
+  const { boards: localBoards, matches: localMatches, updateMatch } = useLiveBoardsAndMatches(tournamentId, boards, initialMatches);
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   const [matchForThrows, setMatchForThrows] = useState<MatchRow | null>(null);
 
@@ -272,6 +272,7 @@ export function TournamentBracket({
           players={players}
           boards={localBoards}
           allMatches={localMatches}
+          onMatchUpdated={(updated) => updateMatch(updated.id, () => updated)}
         />
       )}
     </div>

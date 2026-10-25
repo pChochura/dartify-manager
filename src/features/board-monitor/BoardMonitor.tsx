@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { 
@@ -84,12 +83,11 @@ export function BoardMonitor({
   initialAutoAssignBoards = true,
   initialBoardDispatchMode = 'group_pinned',
 }: BoardMonitorProps) {
-  const router = useRouter();
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
   const tBracket = useTranslations('Tournament.bracket');
 
-  const { boards: localBoards, matches: localMatches, updateBoard, updateMatch } = useLiveBoardsAndMatches(
+  const { boards: localBoards, matches: localMatches, updateBoard, updateMatch, addBoard, removeBoard } = useLiveBoardsAndMatches(
     tournamentId,
     initialBoards,
     matches
@@ -281,8 +279,8 @@ export function BoardMonitor({
       const res = await addLiveBoardAction(tournamentId);
       if (res?.error) {
         setBoardActionError(res.error);
-      } else {
-        router.refresh();
+      } else if (res?.board) {
+        addBoard(res.board);
       }
     } catch {
       setBoardActionError('Failed to add board.');
@@ -294,15 +292,16 @@ export function BoardMonitor({
   // Confirm and delete board
   const handleConfirmRemoveBoard = async () => {
     if (!boardToRemove || busyBoardId) return;
-    setBusyBoardId(boardToRemove.id);
+    const toRemoveId = boardToRemove.id;
+    setBusyBoardId(toRemoveId);
     setBoardActionError(null);
     try {
-      const res = await removeLiveBoardAction(tournamentId, boardToRemove.id);
+      const res = await removeLiveBoardAction(tournamentId, toRemoveId);
       if (res?.error) {
         setBoardActionError(res.error);
       } else {
+        removeBoard(toRemoveId);
         setBoardToRemove(null);
-        router.refresh();
       }
     } catch {
       setBoardActionError('Failed to remove board.');
@@ -823,6 +822,7 @@ export function BoardMonitor({
         players={players}
         boards={localBoards}
         allMatches={localMatches}
+        onMatchUpdated={(updated) => updateMatch(updated.id, () => updated)}
       />
 
       {/* Dedicated Board QR Code & Station Modal */}

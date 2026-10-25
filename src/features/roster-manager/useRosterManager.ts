@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   addPlayerAction,
   bulkAddPlayersAction,
@@ -68,9 +67,6 @@ export function useRosterManager({
   teamFormat = 'singles',
   doublesRegistrationMode = 'pairs_only',
 }: Options) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-
   const [localPlayers, setLocalPlayers] = useState<RosterPlayer[]>(() =>
     [...players].sort(compareRosterPlayers)
   );
@@ -562,9 +558,6 @@ export function useRosterManager({
           result.updatedPlayer as RosterPlayer,
         ].sort(compareRosterPlayers));
       }
-      startTransition(() => {
-        router.refresh();
-      });
       return true;
     } catch {
       setPairingError('Failed to pair players.');
@@ -591,9 +584,6 @@ export function useRosterManager({
           return filtered.map((p) => updatedMap.get(p.id) || p).sort(compareRosterPlayers);
         });
       }
-      startTransition(() => {
-        router.refresh();
-      });
       return true;
     } catch {
       setPairingError('Failed to blind draw pairs.');
@@ -619,9 +609,6 @@ export function useRosterManager({
           result.newPlayer as RosterPlayer,
         ].sort(compareRosterPlayers));
       }
-      startTransition(() => {
-        router.refresh();
-      });
       return true;
     } catch {
       setPairingError('Failed to unpair team.');
@@ -641,9 +628,12 @@ export function useRosterManager({
         return false;
       }
       setEditingPlayer(null);
-      startTransition(() => {
-        router.refresh();
-      });
+      if (res.newPlayer) {
+        setLocalPlayers((prev) => [
+          ...prev.filter((p) => p.id !== oldPlayerId),
+          res.newPlayer as RosterPlayer,
+        ].sort(compareRosterPlayers));
+      }
       return true;
     } catch {
       setSubstituteError('Failed to substitute player.');

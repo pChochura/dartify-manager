@@ -141,10 +141,8 @@ async function organizerContext() {
   return { supabase, user, deps: createTournamentDeps(supabase) };
 }
 
-function revalidateTournament(tournamentId: string, includeDashboard = false) {
+function revalidateTournament(_tournamentId: string, includeDashboard = false) {
   if (includeDashboard) revalidatePath('/dashboard');
-  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
-  revalidatePath(`/dashboard/tournaments/${tournamentId}`, 'page');
 }
 
 export interface AddTournamentDivisionInput {
@@ -727,7 +725,7 @@ export async function substitutePlayerAction(
     .eq('current_turn_player_id', oldPlayerId);
 
   revalidateTournament(tournamentId);
-  return { success: true, newPlayerId: newPlayer.id };
+  return { success: true, newPlayerId: newPlayer.id, newPlayer };
 }
 
 export async function reassignMatchBoardAction(

@@ -47,10 +47,9 @@ export interface UndoThrowResult {
   undoneThrowId?: string;
 }
 
-function revalidateMatchPaths(matchId: string, tournamentId: string, includeDashboard = false) {
+function revalidateMatchPaths(matchId: string, tournamentId: string) {
   revalidatePath(`/match/${matchId}`);
   revalidatePath(`/tv/${tournamentId}`);
-  if (includeDashboard) revalidatePath(`/dashboard/tournaments/${tournamentId}`);
 }
 
 export async function recordThrowAction(
@@ -63,7 +62,7 @@ export async function recordThrowAction(
   if (!result.ok) return { error: result.error.message };
 
   const { value } = result;
-  revalidateMatchPaths(matchId, value.tournamentId, value.kind === 'match_won');
+  revalidateMatchPaths(matchId, value.tournamentId);
 
   return {
     success: true,
@@ -113,7 +112,7 @@ export async function resolveLegDrawTiebreakerAction(
   const result = await resolveLegDraw(createMatchDeps(createClient()), { matchId, winnerPlayerId });
   if (!result.ok) return { success: false, error: result.error.message };
 
-  revalidateMatchPaths(matchId, result.value.tournamentId, result.value.kind === 'match_won');
+  revalidateMatchPaths(matchId, result.value.tournamentId);
   return {
     success: true,
     legWon: true,
@@ -139,7 +138,7 @@ export async function finalizeMatchScorerAction(matchId: string, winnerId: strin
   const result = await finalizeMatch(createMatchDeps(createClient()), matchId, winnerId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidateMatchPaths(matchId, result.value.tournamentId, true);
+  revalidateMatchPaths(matchId, result.value.tournamentId);
   return { success: true };
 }
 
@@ -156,7 +155,7 @@ export async function reopenMatchScorerAction(matchId: string) {
   const result = await reopenMatchResult(supabase, match.tournament_id, matchId);
   if (result.error) return { error: result.error };
 
-  revalidateMatchPaths(matchId, match.tournament_id, true);
+  revalidateMatchPaths(matchId, match.tournament_id);
   return { success: true };
 }
 
@@ -165,7 +164,7 @@ export async function startMatchAction(matchId: string): Promise<{ success: bool
   const result = await startMatch(createMatchDeps(createClient()), matchId);
   if (!result.ok) return { success: false, error: result.error.message };
 
-  revalidateMatchPaths(matchId, result.value.tournamentId, true);
+  revalidateMatchPaths(matchId, result.value.tournamentId);
   return { success: true };
 }
 
@@ -262,7 +261,6 @@ export async function regenerateBoardPinAction(
   const result = await regenerateBoardPin(createBoardAccessDeps(supabase), user.id, boardId);
   if (!result.ok) return { success: false, error: result.error.message };
 
-  revalidatePath(`/dashboard/tournaments/${result.value.tournamentId}`);
   revalidatePath(`/board/${boardId}`);
   return { success: true, newPin: result.value.pin, newPinVersion: result.value.pinVersion };
 }

@@ -33,6 +33,7 @@ interface ManageMatchModalProps {
   players: PlayerRow[];
   boards: BoardRow[];
   allMatches: MatchRow[];
+  onMatchUpdated?: (updated: MatchRow) => void;
 }
 
 export function ManageMatchModal({
@@ -44,11 +45,12 @@ export function ManageMatchModal({
   players,
   boards,
   allMatches,
+  onMatchUpdated,
 }: ManageMatchModalProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
   const tModal = useTranslations('Tournament.manageMatchModal') as unknown as Translator;
-  const state = useManageMatch({ tournamentId, match, legsToWin, onClose });
+  const state = useManageMatch({ tournamentId, match, legsToWin, onClose, onMatchUpdated });
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<PlayerRow | null>(null);
 

@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import {
   advanceMatchWinnerAction,
   reassignMatchBoardAction,
@@ -25,15 +24,13 @@ interface Options {
   match: MatchRow | null;
   legsToWin: number;
   onClose: () => void;
+  onMatchUpdated?: (updated: MatchRow) => void;
 }
 
 type ActionResult = { error?: string } | undefined | void;
 
 /** State and server interactions for the organizer's match management dialog. */
-export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Options) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-
+export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatchUpdated }: Options) {
   const [selectedBoardId, setSelectedBoardId] = useState('');
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
@@ -57,12 +54,6 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     setLegsSavedSuccess(false);
   }, [match, legsToWin]);
 
-  const refresh = useCallback(() => {
-    startTransition(() => {
-      router.refresh();
-    });
-  }, [router]);
-
   /** Runs a server action, surfacing its error or the fallback message. */
   const run = async (
     action: () => Promise<ActionResult>,
@@ -83,11 +74,6 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
     }
   };
 
-  const closeAndRefresh = () => {
-    onClose();
-    refresh();
-  };
-
   const selectBoard = (boardId: string) => {
     setSelectedBoardId(boardId);
     setBoardSavedSuccess(false);
@@ -96,13 +82,14 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
   const saveBoard = async () => {
     if (!match) return;
     setBoardSavedSuccess(false);
+    const newBoardId = selectedBoardId || null;
     await run(
-      () => reassignMatchBoardAction(tournamentId, match.id, selectedBoardId || null),
+      () => reassignMatchBoardAction(tournamentId, match.id, newBoardId),
       'Failed to update board assignment.',
       setIsSavingBoard,
       () => {
         setBoardSavedSuccess(true);
-        refresh();
+        onMatchUpdated?.({ ...match, board_id: newBoardId });
       }
     );
   };
@@ -116,7 +103,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
       setIsSavingLegs,
       () => {
         setLegsSavedSuccess(true);
-        refresh();
+        onMatchUpdated?.({ ...match, legs_to_win: currentLegsToWin });
       }
     );
   };
@@ -152,7 +139,16 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
         }),
       'Failed to record match result.',
       setIsSubmittingResult,
-      closeAndRefresh
+      () => {
+        onMatchUpdated?.({
+          ...match,
+          winner_id: winnerId,
+          status: 'completed',
+          player1_score: settlement.p1Legs,
+          player2_score: settlement.p2Legs,
+        });
+        onClose();
+      }
     );
   };
 
@@ -162,7 +158,14 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
       () => walkoverMatchAction(tournamentId, match.id, winnerId),
       'Failed to award walkover.',
       setIsSubmittingResult,
-      closeAndRefresh
+      () => {
+        onMatchUpdated?.({
+          ...match,
+          winner_id: winnerId,
+          status: 'walkover',
+        });
+        onClose();
+      }
     );
   };
 
@@ -185,7 +188,16 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
       () => resetMatchResultAction(tournamentId, match.id),
       'Failed to reset match result.',
       setIsResettingMatch,
-      closeAndRefresh
+      () => {
+        onMatchUpdated?.({
+          ...match,
+          winner_id: null,
+          status: 'pending',
+          player1_score: 0,
+          player2_score: 0,
+        });
+        onClose();
+      }
     );
   };
 
@@ -197,7 +209,13 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose }: Opti
       () => reopenMatchResultAction(tournamentId, match.id),
       'Failed to reopen match.',
       setIsReopeningMatch,
-      closeAndRefresh
+      () => {
+        onMatchUpdated?.({
+          ...match,
+          status: 'in_progress',
+        });
+        onClose();
+      }
     );
   };
 
