@@ -56,9 +56,9 @@ export async function recordThrow(
   if (plan.kind === 'invalid') return err('invalid_input', plan.reason);
 
   const now = clock.now();
-  if (match.status === 'calling') {
-    await matches.update(matchId, { status: 'in_progress', startedAt: match.startedAt || now, updatedAt: now });
-    if (match.boardId) await matches.activateBoard(match.boardId);
+  const isCalling = match.status === 'calling';
+  if (isCalling && match.boardId) {
+    await matches.activateBoard(match.boardId);
   }
 
   const newThrow = await throws.insert(plan.newThrow);
@@ -85,7 +85,12 @@ export async function recordThrow(
     });
   }
 
-  const updated = await matches.update(matchId, { ...plan.matchPatch, updatedAt: now });
+  const patch = {
+    ...plan.matchPatch,
+    ...(isCalling ? { status: 'in_progress' as const, startedAt: match.startedAt || now } : {}),
+    updatedAt: now,
+  };
+  const updated = await matches.update(matchId, patch);
 
   switch (plan.kind) {
     case 'bust':

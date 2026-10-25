@@ -44,7 +44,7 @@ export function PlayerScoreCard({
 
   return (
     <div
-      className={`rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between transition-all border min-w-0 ${
+      className={`rounded-2xl p-2.5 sm:p-3.5 md:p-4 flex flex-col justify-between transition-all border min-w-0 ${
         isActive
           ? 'border-primary/70 bg-primary/10 shadow-xs'
           : 'border-border/50 bg-card/25'
@@ -113,9 +113,9 @@ export function PlayerScoreCard({
         </div>
       )}
 
-      <div className="py-1.5 sm:py-2 text-center">
+      <div className="py-0.5 sm:py-1.5 md:py-2 text-center">
         <div
-          className={`font-mono font-black text-4xl sm:text-5xl md:text-6xl tracking-tight ${
+          className={`font-mono font-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight ${
             isActive ? 'text-foreground' : 'text-muted-foreground/80'
           }`}
         >

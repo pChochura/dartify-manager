@@ -113,6 +113,30 @@ export function useMatchScorer({
     tiedScore: number;
     roundNumber: number;
   } | null>(null);
+
+  // Synchronize state whenever initialMatch changes (e.g. station gets a new match)
+  useEffect(() => {
+    setMatch(initialMatch);
+    setThrows(initialThrows);
+    setInputScore('');
+    setErrorMessage(null);
+    setBustAlert(null);
+    setLegWonData(null);
+    setDrawTiebreakerData(null);
+    setOfflineQueue(loadOfflineQueue(initialMatch.id));
+
+    if (initialMatch.status === 'completed' && initialMatch.winner_id) {
+      const winP = initialMatch.winner_id === player1?.id ? player1 : player2;
+      setMatchWonData({
+        winnerName: winP?.nickname || 'Champion',
+        winnerId: initialMatch.winner_id,
+        p1Legs: initialMatch.player1_legs_won,
+        p2Legs: initialMatch.player2_legs_won,
+      });
+    } else {
+      setMatchWonData(null);
+    }
+  }, [initialMatch, initialThrows, player1, player2]);
   const [isResolvingTiebreaker, setIsResolvingTiebreaker] = useState(false);
   const [isSettingStarter, setIsSettingStarter] = useState(false);
 
@@ -186,6 +210,11 @@ export function useMatchScorer({
   useEffect(() => {
     return subscribeToMatch(match.id, {
       onMatchUpdate: (updated) => {
+        // If we have unsynced optimistic throws in the offline queue, don't let an older server score overwrite our optimistic UI
+        const currentQueue = loadOfflineQueue(match.id);
+        if (currentQueue.length > 0 && updated.status !== 'completed' && updated.status !== 'walkover') {
+          return;
+        }
         setMatch(updated);
         if (updated.status === 'completed' && updated.winner_id) {
           const winP = updated.winner_id === player1?.id ? player1 : player2;
@@ -251,7 +280,17 @@ export function useMatchScorer({
           const res = await recordThrowAction(item.matchId, item.playerId, item.score, isManualBust);
 
           if (res.error) {
+            triggerHaptic(40);
             setErrorMessage(res.error);
+            dequeueOfflineThrow(match.id, item.id);
+            setOfflineQueue(loadOfflineQueue(match.id));
+            setThrows((prev) => prev.filter((th) => th.id !== item.id));
+            if (res.updatedMatch) {
+              setMatch(res.updatedMatch);
+              if (res.updatedMatch.status !== 'completed') {
+                setMatchWonData(null);
+              }
+            }
             break;
           }
 
@@ -392,6 +431,11 @@ export function useMatchScorer({
 
     // Compute validation
     const validation = validateDartThrow(activeScore, scoreVal, false);
+    if (!validation.isValid) {
+      triggerHaptic(50);
+      setErrorMessage(validation.reason || 'Invalid score.');
+      return;
+    }
     const opponentId = isP1Active ? match.player2_id : match.player1_id;
 
     // Compute round number for current leg
@@ -745,27 +789,31 @@ export function useMatchScorer({
     if (!matchWonData || isFinalizing) return;
     setIsFinalizing(true);
     try {
-      const res = await finalizeMatchScorerAction(match.id, matchWonData.winnerId);
-      if (res.error) {
-        setErrorMessage(res.error);
-      } else {
-        if (onMatchFinalized) {
-          onMatchFinalized();
-        } else {
-          startTransition(() => {
-            if (returnHref) {
-              router.push(returnHref);
-            } else if (typeof window !== 'undefined' && window.history.length > 1) {
-              router.back();
-            } else {
-              router.push(
-                tournament.public_slug
-                  ? `/join/${tournament.public_slug}`
-                  : `/dashboard/tournaments/${tournament.id}`
-              );
-            }
-          });
+      if (match.status !== 'completed' && match.status !== 'walkover') {
+        const res = await finalizeMatchScorerAction(match.id, matchWonData.winnerId);
+        if (res.error) {
+          setErrorMessage(res.error);
+          return;
         }
+      }
+      setMatchWonData(null);
+      setLegWonData(null);
+      if (onMatchFinalized) {
+        onMatchFinalized();
+      } else {
+        startTransition(() => {
+          if (returnHref) {
+            router.push(returnHref);
+          } else if (typeof window !== 'undefined' && window.history.length > 1) {
+            router.back();
+          } else {
+            router.push(
+              tournament.public_slug
+                ? `/join/${tournament.public_slug}`
+                : `/dashboard/tournaments/${tournament.id}`
+            );
+          }
+        });
       }
     } catch {
       setErrorMessage('Failed to finalize match.');

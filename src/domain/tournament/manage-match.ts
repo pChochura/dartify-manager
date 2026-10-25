@@ -95,7 +95,15 @@ export function findBoardConflict(
   boardId: string
 ): MatchRow | null {
   if (!boardId) return null;
-  return matches.find((m) => m.board_id === boardId && m.id !== matchId) ?? null;
+  return (
+    matches.find(
+      (m) =>
+        m.board_id === boardId &&
+        m.id !== matchId &&
+        m.status !== 'completed' &&
+        m.status !== 'walkover'
+    ) ?? null
+  );
 }
 
 export function shortenNickname(nickname: string | undefined, fallback: string, max = 8): string {

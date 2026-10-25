@@ -41,7 +41,14 @@ export function TournamentCard({
 
   const handleCardClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button, a, input, select, textarea, [data-prevent-card-click="true"]')) {
+    // Prevent card navigation if click was fired from a portal outside this card or on interactive elements
+    if (
+      !target ||
+      !e.currentTarget.contains(target) ||
+      target.closest(
+        'button, a, input, select, textarea, [role="dialog"], [data-slot^="dialog"], [data-prevent-card-click="true"]'
+      )
+    ) {
       return;
     }
 
@@ -55,7 +62,13 @@ export function TournamentCard({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if ((e.key === 'Enter' || e.key === ' ') && isClickable) {
       const target = e.target as HTMLElement | null;
-      if (target?.closest('button, a, input, select, textarea, [data-prevent-card-click="true"]')) {
+      if (
+        !target ||
+        !e.currentTarget.contains(target) ||
+        target.closest(
+          'button, a, input, select, textarea, [role="dialog"], [data-slot^="dialog"], [data-prevent-card-click="true"]'
+        )
+      ) {
         return;
       }
       e.preventDefault();

@@ -272,7 +272,10 @@ export function TournamentBracket({
           players={players}
           boards={localBoards}
           allMatches={localMatches}
-          onMatchUpdated={(updated) => updateMatch(updated.id, () => updated)}
+          onMatchUpdated={(updated) => {
+            setSelectedMatch(updated);
+            updateMatch(updated.id, () => updated);
+          }}
         />
       )}
     </div>

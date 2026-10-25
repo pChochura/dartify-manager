@@ -41,6 +41,7 @@ export function ActiveMatchScreen({
       {/* Render standard MatchScorerClient embedded with back to this station */}
       <div className="flex-1">
         <MatchScorerClient
+          key={currentMatch.id}
           initialMatch={currentMatch}
           tournament={tournament}
           player1={player1}

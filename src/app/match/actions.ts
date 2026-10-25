@@ -59,7 +59,14 @@ export async function recordThrowAction(
   isManualBust = false
 ): Promise<RecordThrowResult> {
   const result = await recordThrow(createMatchDeps(createClient()), { matchId, playerId, pointsScored, isManualBust });
-  if (!result.ok) return { error: result.error.message };
+  if (!result.ok) {
+    const { data: currentMatch } = await createClient()
+      .from('matches')
+      .select('*')
+      .eq('id', matchId)
+      .single();
+    return { error: result.error.message, updatedMatch: currentMatch ?? undefined };
+  }
 
   const { value } = result;
   revalidateMatchPaths(matchId, value.tournamentId);
@@ -164,7 +171,6 @@ export async function startMatchAction(matchId: string): Promise<{ success: bool
   const result = await startMatch(createMatchDeps(createClient()), matchId);
   if (!result.ok) return { success: false, error: result.error.message };
 
-  revalidateMatchPaths(matchId, result.value.tournamentId);
   return { success: true };
 }
 

@@ -104,17 +104,7 @@ export function TournamentDetailsOverlay({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          className="max-w-lg"
-          onPointerDownOutside={(e) => {
-            e.preventDefault();
-            setOpen(false);
-          }}
-          onInteractOutside={(e) => {
-            e.preventDefault();
-            setOpen(false);
-          }}
-        >
+        <DialogContent className="max-w-lg">
           {/* Header */}
           <DialogHeader onClose={() => setOpen(false)}>
             <div className="flex items-center gap-2">

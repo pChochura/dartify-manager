@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
@@ -32,6 +32,7 @@ import { BracketPreview } from '@/components/BracketPreview';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
+import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { generateOrderedPlayers, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
@@ -91,12 +92,51 @@ export function TournamentPerspectiveView({
     }
   }, [searchParams, setMode]);
 
+  // Live reactive players synchronized with real-time updates
+  const [livePlayers, setLivePlayers] = useState<PlayerRow[]>(players || []);
+  const livePlayersRef = useRef(livePlayers);
+
+  useEffect(() => {
+    setLivePlayers(players || []);
+  }, [players]);
+
+  useEffect(() => {
+    livePlayersRef.current = livePlayers;
+  }, [livePlayers]);
+
+  useEffect(() => {
+    return subscribeToPlayers<PlayerRow>(
+      tournament.id,
+      (id) => livePlayersRef.current.some((p) => p.id === id),
+      (event) => {
+        if (event.type === 'INSERT') {
+          if (!event.row.deleted_at) {
+            setLivePlayers((prev) => [...prev.filter((p) => p.id !== event.row.id), event.row]);
+          }
+        } else if (event.type === 'UPDATE') {
+          if (event.row.deleted_at) {
+            setLivePlayers((prev) => prev.filter((p) => p.id !== event.row.id));
+          } else {
+            setLivePlayers((prev) => {
+              const exists = prev.some((p) => p.id === event.row.id);
+              return exists
+                ? prev.map((p) => (p.id === event.row.id ? event.row : p))
+                : [...prev, event.row];
+            });
+          }
+        } else if (event.type === 'DELETE') {
+          setLivePlayers((prev) => prev.filter((p) => p.id !== event.id));
+        }
+      }
+    );
+  }, [tournament.id]);
+
   // Draft Context integration
   const draftContext = useTournamentDraftSafe();
   const isDoubles = tournament.team_format === 'doubles';
   const eligiblePlayers = useMemo(
-    () => (players || []).filter((p: PlayerRow) => !p.deleted_at && (!isDoubles || !p.is_unpaired)),
-    [players, isDoubles]
+    () => (livePlayers || []).filter((p: PlayerRow) => !p.deleted_at && (!isDoubles || !p.is_unpaired)),
+    [livePlayers, isDoubles]
   );
   const [fallbackOrderedPlayers, setFallbackOrderedPlayers] = useState<PlayerRow[]>(() =>
     eligiblePlayers.length > 0 ? generateOrderedPlayers(eligiblePlayers, 'seeded') : []
@@ -368,7 +408,7 @@ export function TournamentPerspectiveView({
                   gameMode={tournament.game_mode}
                   initialMatches={initialMatches}
                   phases={configuredPhases}
-                  players={players}
+                  players={effectivePlayers}
                   boards={initialBoards}
                   isVisible={mode === 'viewer'}
                 />
@@ -696,7 +736,7 @@ export function TournamentPerspectiveView({
                   phases={configuredPhases}
                   initialBoards={initialBoards}
                   matches={initialMatches}
-                  players={players}
+                  players={livePlayers}
                   legsToWin={tournament.legs_to_win}
                   initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
                   initialBoardDispatchMode={(tournament.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'}

@@ -822,7 +822,10 @@ export function BoardMonitor({
         players={players}
         boards={localBoards}
         allMatches={localMatches}
-        onMatchUpdated={(updated) => updateMatch(updated.id, () => updated)}
+        onMatchUpdated={(updated) => {
+          setSelectedMatch(updated);
+          updateMatch(updated.id, () => updated);
+        }}
       />
 
       {/* Dedicated Board QR Code & Station Modal */}

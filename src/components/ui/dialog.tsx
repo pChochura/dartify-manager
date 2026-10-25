@@ -34,11 +34,17 @@ function DialogClose({
 
 function DialogOverlay({
   className,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
+      onClick={(e) => {
+        // Prevent synthetic click bubbling up into parent components (e.g. clickable cards)
+        e.stopPropagation();
+        onClick?.(e);
+      }}
       className={cn(
         "fixed inset-0 isolate z-50 bg-background/60 backdrop-blur-sm transition-opacity duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 outline-none focus:outline-none",
         className
@@ -88,6 +94,7 @@ function DialogContent({
   children,
   showCloseButton = false,
   onDismiss,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -99,6 +106,11 @@ function DialogContent({
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        onClick={(e) => {
+          // Prevent synthetic click bubbling up into parent components (e.g. clickable cards)
+          e.stopPropagation();
+          onClick?.(e);
+        }}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-2xl transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-hidden box-border",
           className

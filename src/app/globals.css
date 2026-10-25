@@ -66,10 +66,11 @@
     max-width: 100vw;
   }
 
-  /* Prevent Radix / react-remove-scroll from shifting the body or sticky top bar */
+  /* Prevent Radix / react-remove-scroll from shifting the body or breaking sticky top bar positioning */
   body[data-scroll-locked] {
     margin-right: 0px !important;
     padding-right: 0px !important;
+    position: static !important;
   }
 
   /* Suppress outline and ring when using mouse instead of keyboard */

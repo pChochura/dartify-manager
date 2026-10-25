@@ -208,6 +208,15 @@ export function ManageMatchModal({
         if (res.error) {
           return false;
         }
+        if (res.newPlayer && match) {
+          const updatedMatch: MatchRow = {
+            ...match,
+            player1_id: match.player1_id === oldPlayerId ? res.newPlayer.id : match.player1_id,
+            player2_id: match.player2_id === oldPlayerId ? res.newPlayer.id : match.player2_id,
+            current_turn_player_id: match.current_turn_player_id === oldPlayerId ? res.newPlayer.id : match.current_turn_player_id,
+          };
+          onMatchUpdated?.(updatedMatch);
+        }
         setSubstitutingPlayer(null);
         onClose();
         return true;

@@ -73,7 +73,10 @@ export function BoardAssignmentSection({
           {boards.map((b) => {
             const isCurrent = b.id === match.board_id;
             const occMatch = allMatches.find(
-              (m) => m.board_id === b.id && m.id !== match.id
+              (m) =>
+                m.board_id === b.id &&
+                m.id !== match.id &&
+                (m.status === 'calling' || m.status === 'in_progress')
             );
             const occP1 = occMatch?.player1_id ? playerMap.get(occMatch.player1_id) : null;
             const occP2 = occMatch?.player2_id ? playerMap.get(occMatch.player2_id) : null;
@@ -120,7 +123,7 @@ export function BoardAssignmentSection({
       </div>
 
       {/* Duplicate/Conflict Warning Callout */}
-      {conflictMatch && conflictBoard && (
+      {!boardSavedSuccess && conflictMatch && conflictBoard && (
         <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
           <AlertTriangle className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <span>

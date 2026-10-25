@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
 import { ActiveMatchScreen } from './ActiveMatchScreen';
@@ -57,19 +57,14 @@ export function BoardPanelClient({
 
   const { currentMatch } = live;
 
-  const [isFinalizedInSession, setIsFinalizedInSession] = useState(false);
-  const lastMatchIdRef = useRef(currentMatch?.id);
-  if (currentMatch?.id !== lastMatchIdRef.current) {
-    lastMatchIdRef.current = currentMatch?.id;
-    if (isFinalizedInSession) {
-      setIsFinalizedInSession(false);
-    }
-  }
+  const [finalizedMatchId, setFinalizedMatchId] = useState<string | null>(null);
 
   const handleMatchFinalized = useCallback(() => {
-    setIsFinalizedInSession(true);
+    if (currentMatch?.id) {
+      setFinalizedMatchId(currentMatch.id);
+    }
     live.finalizeMatch();
-  }, [live]);
+  }, [live, currentMatch?.id]);
 
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
@@ -94,9 +89,10 @@ export function BoardPanelClient({
 
   const isMatchActiveOrCelebrating =
     Boolean(currentMatch) &&
+    currentMatch!.id !== finalizedMatchId &&
     (currentMatch!.status === 'in_progress' ||
       currentMatch!.status === 'calling' ||
-      (currentMatch!.status === 'completed' && !isFinalizedInSession));
+      currentMatch!.status === 'completed');
 
   if (isMatchActiveOrCelebrating && currentMatch) {
     if (!guard.isMatchConfirmed && currentMatch.status !== 'completed') {

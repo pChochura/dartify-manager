@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { MatchScorerClient } from './MatchScorerClient';
 import {
   MatchIntentGuardScreen,
@@ -57,8 +58,21 @@ export function MatchScorerPageClient({
     },
   });
 
+  const router = useRouter();
+
   const handleMatchFinalized = () => {
     forgetMatchConfirmedInSession(initialMatch.id);
+    if (returnHref) {
+      router.push(returnHref);
+    } else if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push(
+        tournament.public_slug
+          ? `/join/${tournament.public_slug}`
+          : `/dashboard/tournaments/${tournament.id}`
+      );
+    }
   };
 
   if (!guard.isAuthorized) {
@@ -91,6 +105,7 @@ export function MatchScorerPageClient({
 
   return (
     <MatchScorerClient
+      key={initialMatch.id}
       initialMatch={initialMatch}
       tournament={tournament}
       player1={player1}

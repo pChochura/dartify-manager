@@ -202,7 +202,7 @@ export function AppHeader({
     <>
       <header
         className={cn(
-          'sticky top-0 z-40 isolate transform-gpu border-b border-border/50 bg-background/80 backdrop-blur-xl pt-safe',
+          'sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur-xl pt-safe',
           className
         )}
       >

@@ -97,16 +97,20 @@ export function useMatchIntentGuard({
   const confirmAndEnter = useCallback(async () => {
     if (!matchId) return;
 
-    rememberMatchConfirmedInSession(matchId);
-    setIsMatchConfirmed(true);
-
     if (matchStatus === 'calling' && onStartMatch) {
       setIsStarting(true);
       try {
         await onStartMatch();
+        rememberMatchConfirmedInSession(matchId);
+        setIsMatchConfirmed(true);
+      } catch (err) {
+        console.error('Failed to start match:', err);
       } finally {
         setIsStarting(false);
       }
+    } else {
+      rememberMatchConfirmedInSession(matchId);
+      setIsMatchConfirmed(true);
     }
   }, [matchId, matchStatus, onStartMatch]);
 
