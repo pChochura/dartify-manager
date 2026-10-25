@@ -446,9 +446,9 @@ export function TournamentPerspectiveView({
             >
               {isOpen ? (
                 /* 2-Column Layout: Tournament Setup Parameters, Venue Boards & QR Code */
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   {/* Left Column: Config, Parameters & Boards (7 cols) */}
-                  <div className="lg:col-span-7 flex flex-col gap-8">
+                  <div className="lg:col-span-7 flex flex-col gap-8 min-w-0">
                     {/* Tournament Parameters - Divided Card */}
                     <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col">
                       <div className="p-5 border-b border-border/40 bg-muted/5 flex items-center justify-between">
@@ -714,7 +714,7 @@ export function TournamentPerspectiveView({
 
                   {/* Right Column: Live QR Code & Poster Generator + Tournament Password Info Box (5 cols) */}
                   <div className="lg:col-span-5 min-w-0">
-                    <div className="flex flex-col gap-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:stylized-scrollbar">
+                    <div className="flex flex-col gap-6">
                       <TournamentQRCodeCard
                         slug={tournament.public_slug}
                         tournamentName={tournament.name}

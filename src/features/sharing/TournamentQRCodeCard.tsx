@@ -129,15 +129,15 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </p>
       </div>
 
-      <div className="p-4 sm:p-5 flex flex-col items-center gap-3.5 sm:gap-4 min-w-0">
+      <div className="p-4 sm:p-5 flex flex-col items-center gap-3 sm:gap-3.5 min-w-0">
         {/* Crisp QR Code Container */}
         <div 
           ref={qrRef} 
-          className="p-3 sm:p-3.5 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center max-w-full shrink-0"
+          className="p-2.5 sm:p-3 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center max-w-full shrink-0"
         >
           <QRCodeSVG
             value={joinUrl}
-            size={168}
+            size={152}
             level="H"
             includeMargin={true}
             bgColor="#ffffff"
