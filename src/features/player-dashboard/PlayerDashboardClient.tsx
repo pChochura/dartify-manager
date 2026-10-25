@@ -1,7 +1,8 @@
 'use client';
 
 import { useTransition, useMemo } from 'react';
-import { Trophy, Shield, History, BarChart3, Settings } from '@/components/icons';
+import { Trophy, Shield, History, BarChart3, Settings, Clock, ArrowRight } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
@@ -72,6 +73,40 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           activeLeague={activeLeague}
           isOwner={isOwner}
         />
+
+        {/* Organizer Application Pending Notification Banner */}
+        {isOwner && (profile.organizerStatus === 'pending' || profile.organizerApplication?.status === 'pending') && (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-950 dark:text-amber-200">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+                <Clock className="size-4" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-bold leading-tight truncate">
+                  {t('organizerSection.bannerPendingTitle')}
+                </span>
+                <span className="text-[11px] text-muted-foreground truncate">
+                  {t('organizerSection.bannerPendingDesc', {
+                    venue: profile.organizerApplication?.venueName || profile.venueName || '',
+                  })}
+                </span>
+              </div>
+            </div>
+
+            {activeTab !== 'settings' && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => handleSelectTab('settings')}
+                className="h-8 rounded-xl border-amber-500/40 hover:bg-amber-500/20 text-xs font-semibold shrink-0 gap-1.5 self-end sm:self-center"
+              >
+                <span>{t('organizerSection.viewRequestBtn')}</span>
+                <ArrowRight className="size-3.5" />
+              </Button>
+            )}
+          </div>
+        )}
 
         {/* Tier 1 Underline Navigation Tabs */}
         <Tabs

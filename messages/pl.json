@@ -1846,7 +1846,17 @@
       "submitBtn": "Wyślij wniosek",
       "submitting": "Wysyłanie...",
       "successMessage": "Wniosek został pomyślnie złożony! Oczekuje na weryfikację przez administratora.",
-      "errorMessage": "Nie udało się przesłać wniosku. Spróbuj ponownie."
+      "errorMessage": "Nie udało się przesłać wniosku. Spróbuj ponownie.",
+      "pendingDetailsTitle": "Szczegóły oczekującego wniosku",
+      "pendingNotice": "Twój wniosek został przyjęty i oczekuje na weryfikację przez administratora.",
+      "submittedAt": "Złożono: {date}",
+      "bannerPendingTitle": "Wniosek o dostęp organizatora oczekuje na weryfikację",
+      "bannerPendingDesc": "Twój wniosek dla \"{venue}\" oczekuje na weryfikację przez administratora.",
+      "viewRequestBtn": "Pokaż szczegóły",
+      "venueLabel": "Lokal / Klub",
+      "cityLabelShort": "Miasto",
+      "phoneLabelShort": "Telefon",
+      "notesLabelShort": "Wiadomość do administratora"
     }
   },
   "GroupStage": {

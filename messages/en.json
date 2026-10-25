@@ -1846,7 +1846,17 @@
       "submitBtn": "Submit Application",
       "submitting": "Submitting...",
       "successMessage": "Application submitted successfully! It is now pending administrator review.",
-      "errorMessage": "Failed to submit application. Please try again."
+      "errorMessage": "Failed to submit application. Please try again.",
+      "pendingDetailsTitle": "Pending Application Details",
+      "pendingNotice": "Your application has been received and is waiting for administrator confirmation.",
+      "submittedAt": "Submitted on {date}",
+      "bannerPendingTitle": "Organizer Access Application Pending",
+      "bannerPendingDesc": "Your application for \"{venue}\" is awaiting administrator confirmation.",
+      "viewRequestBtn": "View Details",
+      "venueLabel": "Venue / Club",
+      "cityLabelShort": "City",
+      "phoneLabelShort": "Phone",
+      "notesLabelShort": "Message to Administrator"
     }
   },
   "GroupStage": {

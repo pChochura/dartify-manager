@@ -141,6 +141,17 @@ export interface PlayerClubAffiliation {
   status: 'pending' | 'approved' | 'rejected';
 }
 
+export interface PlayerOrganizerApplication {
+  id: string;
+  venueName: string;
+  city?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string | null;
+  createdAt: string;
+}
+
 export interface PlayerProfile {
   id: string;
   email: string;
@@ -156,7 +167,9 @@ export interface PlayerProfile {
   role?: string | null;
   organizerStatus?: string | null;
   organizerApprovedAt?: string | null;
+  organizerRequestedAt?: string | null;
   organizerRejectionReason?: string | null;
+  organizerApplication?: PlayerOrganizerApplication | null;
   clubAffiliation?: PlayerClubAffiliation | null;
   createdAt: string | null;
 }
@@ -170,6 +183,9 @@ export function sanitizePublicProfile(profile: PlayerProfile): PlayerProfile {
     ...profile,
     email: '',
     phone: null,
+    organizerApplication: null,
+    organizerRequestedAt: null,
+    organizerRejectionReason: null,
     clubAffiliation: profile.clubAffiliation?.status === 'approved' ? profile.clubAffiliation : null,
   };
 }

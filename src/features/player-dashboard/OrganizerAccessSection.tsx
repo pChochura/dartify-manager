@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Trophy,
@@ -14,6 +15,8 @@ import {
   Building2,
   MapPin,
   Phone,
+  Calendar,
+  FileText,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +33,7 @@ import {
 } from '@/components/ui/dialog';
 import { InlineNotice } from '@/components/InlineNotice';
 import { submitOrganizerApplicationAction } from '@/app/admin/actions';
-import type { PlayerProfile } from '@/domain/player/stats';
+import type { PlayerProfile, PlayerOrganizerApplication } from '@/domain/player/stats';
 
 interface OrganizerAccessSectionProps {
   profile: PlayerProfile;
@@ -39,24 +42,52 @@ interface OrganizerAccessSectionProps {
 export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps) {
   const t = useTranslations('PlayerDashboard');
   const tCommon = useTranslations('Common');
+  const router = useRouter();
+
   const [modalOpen, setModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState(false);
 
+  // Optimistic UI state
+  const [optimisticStatus, setOptimisticStatus] = useState<string | null>(null);
+  const [optimisticApp, setOptimisticApp] = useState<PlayerOrganizerApplication | null>(null);
+
   const role = profile.role || 'player';
-  const organizerStatus = profile.organizerStatus || 'none';
+  const organizerStatus = optimisticStatus || profile.organizerStatus || 'none';
+  const activeApp = optimisticApp || profile.organizerApplication || null;
+
   const isAdmin = role === 'admin';
   const isApprovedOrganizer = isAdmin || (role === 'organizer' && organizerStatus === 'approved');
   const isPending = organizerStatus === 'pending';
   const isRejected = organizerStatus === 'rejected';
+
+  // Resolved application fields for display
+  const displayVenue = activeApp?.venueName || profile.venueName;
+  const displayCity = activeApp?.city || profile.address;
+  const displayPhone = activeApp?.phone || profile.phone;
+  const displayNotes = activeApp?.notes || profile.venueDescription;
+  const createdDateStr = activeApp?.createdAt
+    ? new Date(activeApp.createdAt).toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
 
   const handleSubmitApplication = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrorMsg(null);
 
-    const formData = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const formData = new FormData(formEl);
+    const venueName = (formData.get('venueName') as string)?.trim();
+    const city = (formData.get('city') as string)?.trim();
+    const phone = (formData.get('phone') as string)?.trim();
+    const notes = (formData.get('notes') as string)?.trim();
 
     try {
       const res = await submitOrganizerApplicationAction(formData);
@@ -67,11 +98,22 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
             : t('organizerSection.errorMessage')
         );
       } else {
+        setOptimisticStatus('pending');
+        setOptimisticApp({
+          id: res.applicationId || 'new',
+          venueName,
+          city: city || null,
+          phone: phone || null,
+          notes: notes || null,
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+        });
         setSuccessMsg(true);
         setTimeout(() => {
           setModalOpen(false);
           setSuccessMsg(false);
-        }, 1200);
+          router.refresh();
+        }, 800);
       }
     } catch {
       setErrorMsg(t('organizerSection.errorMessage'));
@@ -196,6 +238,88 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
           )}
         </div>
       </div>
+
+      {/* Detailed Pending Organizer Application Card */}
+      {!isAdmin && isPending && (
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-5 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/40">
+            <div className="flex items-center gap-2.5">
+              <div className="size-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+                <Clock className="size-4" />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <h4 className="text-xs font-bold text-foreground">
+                  {t('organizerSection.pendingDetailsTitle')}
+                </h4>
+                {createdDateStr && (
+                  <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <Calendar className="size-3 text-muted-foreground shrink-0" />
+                    <span>{t('organizerSection.submittedAt', { date: createdDateStr })}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 self-start sm:self-auto">
+              <Clock className="size-3 shrink-0" />
+              <span>{t('organizerSection.statusPendingBadge')}</span>
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {t('organizerSection.pendingNotice')}
+          </p>
+
+          {/* Grid of Submitted Data */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Venue Name */}
+            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
+                <Building2 className="size-3 text-muted-foreground shrink-0" />
+                <span>{t('organizerSection.venueLabel')}</span>
+              </span>
+              <span className="text-xs font-bold text-foreground truncate">
+                {displayVenue || '—'}
+              </span>
+            </div>
+
+            {/* City */}
+            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
+                <MapPin className="size-3 text-muted-foreground shrink-0" />
+                <span>{t('organizerSection.cityLabelShort')}</span>
+              </span>
+              <span className="text-xs font-medium text-foreground truncate">
+                {displayCity || '—'}
+              </span>
+            </div>
+
+            {/* Phone */}
+            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
+                <Phone className="size-3 text-muted-foreground shrink-0" />
+                <span>{t('organizerSection.phoneLabelShort')}</span>
+              </span>
+              <span className="text-xs font-medium font-mono text-foreground truncate">
+                {displayPhone || '—'}
+              </span>
+            </div>
+          </div>
+
+          {/* Notes */}
+          {displayNotes && (
+            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
+                <FileText className="size-3 text-muted-foreground shrink-0" />
+                <span>{t('organizerSection.notesLabelShort')}</span>
+              </span>
+              <p className="text-xs text-foreground/90 leading-relaxed break-words whitespace-pre-wrap">
+                {displayNotes}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Organizer Application Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>

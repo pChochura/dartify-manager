@@ -6,6 +6,7 @@ import {
   type PlayerMatchRecord,
   type PlayerTournamentSummary,
   type PlayerLeagueSeasonSummary,
+  type PlayerOrganizerApplication,
 } from '@/domain/player/stats';
 import { calculateSeasonStandings } from '@/domain/league/standings';
 import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/domain/league/types';
@@ -84,15 +85,24 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         return null;
       }
 
-      // Fetch active club membership (pending or approved or recent rejected)
-      const { data: membershipData } = await db
-        .from('club_memberships')
-        .select('club_id, status, clubs(id, name, slug)')
-        .eq('user_id', data.id)
-        .in('status', ['pending', 'approved', 'rejected'])
-        .order('requested_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      // Fetch active club membership and latest organizer application in parallel
+      const [{ data: membershipData }, { data: latestApp }] = await Promise.all([
+        db
+          .from('club_memberships')
+          .select('club_id, status, clubs(id, name, slug)')
+          .eq('user_id', data.id)
+          .in('status', ['pending', 'approved', 'rejected'])
+          .order('requested_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        db
+          .from('organizer_applications')
+          .select('id, venue_name, city, phone, notes, status, rejection_reason, created_at')
+          .eq('user_id', data.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
       let clubAffiliation = null;
       if (membershipData && membershipData.clubs) {
@@ -102,6 +112,20 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           clubName: clubObj.name,
           clubSlug: clubObj.slug,
           status: membershipData.status as 'pending' | 'approved' | 'rejected',
+        };
+      }
+
+      let organizerApplication: PlayerOrganizerApplication | null = null;
+      if (latestApp) {
+        organizerApplication = {
+          id: latestApp.id,
+          venueName: latestApp.venue_name,
+          city: latestApp.city,
+          phone: latestApp.phone,
+          notes: latestApp.notes,
+          status: latestApp.status as 'pending' | 'approved' | 'rejected',
+          rejectionReason: latestApp.rejection_reason,
+          createdAt: latestApp.created_at,
         };
       }
 
@@ -118,9 +142,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         venueDescription: data.venue_description,
         website: data.website,
         role: data.role || 'player',
-        organizerStatus: data.organizer_status || 'none',
+        organizerStatus: data.organizer_status || (latestApp?.status ?? 'none'),
         organizerApprovedAt: data.organizer_approved_at || null,
-        organizerRejectionReason: data.organizer_rejection_reason || null,
+        organizerRequestedAt: data.organizer_requested_at || latestApp?.created_at || null,
+        organizerRejectionReason: data.organizer_rejection_reason || latestApp?.rejection_reason || null,
+        organizerApplication,
         clubAffiliation,
         createdAt: data.created_at,
       };
