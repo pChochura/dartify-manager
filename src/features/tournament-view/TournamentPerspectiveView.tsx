@@ -713,8 +713,8 @@ export function TournamentPerspectiveView({
                   </div>
 
                   {/* Right Column: Live QR Code & Poster Generator + Tournament Password Info Box (5 cols) */}
-                  <div className="lg:col-span-5">
-                    <div className="sticky top-20 flex flex-col gap-6 max-h-[calc(100vh-6rem)] overflow-y-auto stylized-scrollbar">
+                  <div className="lg:col-span-5 min-w-0">
+                    <div className="flex flex-col gap-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:stylized-scrollbar">
                       <TournamentQRCodeCard
                         slug={tournament.public_slug}
                         tournamentName={tournament.name}

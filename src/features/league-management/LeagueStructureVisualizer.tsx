@@ -54,7 +54,7 @@ export function LeagueStructureVisualizer({
   return (
     <div
       className={cn(
-        'flex flex-col gap-5 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-xs sticky top-20',
+        'flex flex-col gap-5 rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 shadow-xs lg:sticky lg:top-20',
         className
       )}
     >

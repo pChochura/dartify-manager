@@ -115,13 +115,13 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   };
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col">
-      <div className="p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-1.5">
+    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col w-full max-w-full min-w-0">
+      <div className="p-4 sm:p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-1.5 min-w-0">
         <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-          <QrCode className="w-4 h-4" />
-          <span>{t('title')}</span>
+          <QrCode className="w-4 h-4 shrink-0" />
+          <span className="truncate">{t('title')}</span>
         </div>
-        <h3 className="text-lg font-bold tracking-tight text-foreground truncate">
+        <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
           {tournamentName}
         </h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
@@ -129,38 +129,39 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </p>
       </div>
 
-      <div className="p-5 flex flex-col items-center gap-4">
+      <div className="p-4 sm:p-5 flex flex-col items-center gap-3.5 sm:gap-4 min-w-0">
         {/* Crisp QR Code Container */}
         <div 
           ref={qrRef} 
-          className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center"
+          className="p-3 sm:p-3.5 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center max-w-full shrink-0"
         >
           <QRCodeSVG
             value={joinUrl}
-            size={180}
+            size={168}
             level="H"
             includeMargin={true}
             bgColor="#ffffff"
             fgColor="#09090b"
+            className="max-w-full h-auto"
           />
         </div>
 
         {/* Local Hub Network Status Badge */}
         {lanIp && (
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>Wi-Fi LAN: {lanIp}</span>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold max-w-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <span className="truncate">Wi-Fi LAN: {lanIp}</span>
           </div>
         )}
 
-        <p className="text-xs text-muted-foreground text-center leading-relaxed">
+        <p className="text-xs text-muted-foreground text-center leading-relaxed max-w-xs">
           {t('instruction')}
         </p>
       </div>
 
       {/* Formatted Join URL Strip */}
-      <div className="w-full flex items-center justify-between gap-2 px-4 py-2.5 border-t border-border/40 bg-muted/5">
-        <span className="font-mono text-xs text-muted-foreground truncate select-all px-1">
+      <div className="w-full flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 border-t border-border/40 bg-muted/5 min-w-0">
+        <span className="font-mono text-xs text-muted-foreground truncate select-all px-1 min-w-0">
           {joinUrl}
         </span>
         <Button
@@ -184,7 +185,7 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </Button>
       </div>
 
-      <div className="p-4 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 bg-muted/5">
+      <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 bg-muted/5">
         <Button
           type="button"
           variant="secondary"
