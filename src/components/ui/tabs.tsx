@@ -33,7 +33,7 @@ function Tabs({
       data-slot="tabs"
       data-orientation={orientation}
       className={cn(
-        "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
+        "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col min-w-0 max-w-full",
         className
       )}
       value={isSync ? urlTab : controlledValue}
@@ -62,7 +62,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "w-fit items-center justify-start bg-transparent border-0 p-0 gap-1.5",
+        default: "w-fit max-w-full overflow-x-auto no-scrollbar items-center justify-start bg-transparent border-0 p-0 gap-1.5",
         line: "w-full items-center justify-start border-b border-border/40 bg-transparent p-0 gap-2 sm:gap-6 max-w-full overflow-x-auto no-scrollbar",
       },
     },
@@ -97,7 +97,7 @@ function TabsList({
 }
 
 const tabsTriggerVariants = cva(
-  "group/tabs-trigger relative inline-flex items-center justify-center whitespace-nowrap font-semibold transition-all duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
+  "group/tabs-trigger relative inline-flex items-center justify-center whitespace-nowrap shrink-0 font-semibold transition-all duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
   {
     variants: {
       variant: {

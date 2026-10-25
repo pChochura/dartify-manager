@@ -268,7 +268,7 @@ export function OrganizerDashboardTabs({
     <Tabs
       value={topTab}
       onValueChange={handleTopTabChange}
-      className="w-full flex flex-col gap-6"
+      className="w-full min-w-0 max-w-full flex flex-col gap-6"
     >
       <TabsList variant="line">
         <TabsTrigger value="tournaments">
@@ -296,7 +296,7 @@ export function OrganizerDashboardTabs({
         <Tabs
           value={subTab}
           onValueChange={handleSubTabChange}
-          className="w-full flex flex-col gap-6"
+          className="w-full min-w-0 max-w-full flex flex-col gap-6"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0 sm:h-9">
             <div className="flex items-center gap-2 shrink-0">

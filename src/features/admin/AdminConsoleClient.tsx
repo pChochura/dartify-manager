@@ -122,7 +122,7 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 min-w-0 max-w-full w-full">
       {/* Feedback Alert */}
       {feedback && (
         <InlineNotice tone={feedback.type === 'success' ? 'success' : 'error'}>
@@ -131,19 +131,26 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
       )}
 
       {/* Tier 2 Filter Tabs */}
-      <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as 'pending' | 'approved' | 'all')}>
-        <TabsList size="sm" className="bg-transparent border-0 p-0 gap-1.5">
-          <TabsTrigger value="pending" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+      <Tabs
+        value={activeTab}
+        onValueChange={(val) => setActiveTab(val as 'pending' | 'approved' | 'all')}
+        className="w-full min-w-0 max-w-full"
+      >
+        <TabsList
+          size="sm"
+          className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start gap-1.5 p-0 bg-transparent border-0"
+        >
+          <TabsTrigger value="pending" className="shrink-0 h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
             <Clock className="size-3.5" />
             <span>{t('tabs.pending')}</span>
             <TabsBadge>{pendingCount}</TabsBadge>
           </TabsTrigger>
-          <TabsTrigger value="approved" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+          <TabsTrigger value="approved" className="shrink-0 h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
             <CheckCircle2 className="size-3.5" />
             <span>{t('tabs.approved')}</span>
             <TabsBadge>{approvedCount}</TabsBadge>
           </TabsTrigger>
-          <TabsTrigger value="all" className="h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
+          <TabsTrigger value="all" className="shrink-0 h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
             <span>{t('tabs.all')}</span>
             <TabsBadge>{applications.length}</TabsBadge>
           </TabsTrigger>

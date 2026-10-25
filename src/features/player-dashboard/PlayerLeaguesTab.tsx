@@ -23,15 +23,22 @@ export function PlayerLeaguesTab({ leagues, isOwner = true }: Props) {
   const displayed = subTab === 'active' ? activeLeagues : pastLeagues;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 min-w-0 max-w-full w-full">
       {/* Tier 2 Unboxed Mode Switcher */}
-      <Tabs value={subTab} onValueChange={(val) => setSubTab(val as 'active' | 'history')}>
-        <TabsList size="sm">
-          <TabsTrigger value="active">
+      <Tabs
+        value={subTab}
+        onValueChange={(val) => setSubTab(val as 'active' | 'history')}
+        className="w-full min-w-0 max-w-full"
+      >
+        <TabsList
+          size="sm"
+          className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start gap-1.5 p-0 bg-transparent border-0"
+        >
+          <TabsTrigger value="active" className="shrink-0 h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
             <span>{t('activeSeasons')}</span>
             <TabsBadge>{activeLeagues.length}</TabsBadge>
           </TabsTrigger>
-          <TabsTrigger value="history">
+          <TabsTrigger value="history" className="shrink-0 h-8 rounded-xl px-3 text-xs gap-1.5 font-semibold">
             <span>{t('pastSeasons')}</span>
             <TabsBadge>{pastLeagues.length}</TabsBadge>
           </TabsTrigger>
