@@ -130,7 +130,7 @@ export function TVBoardCard({
                   )}
                   {p1Avg != null && p1Avg > 0 && (
                     <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
-                      Ø {p1Avg.toFixed(1)}
+                      {t('avgShort')}: {p1Avg.toFixed(1)}
                     </span>
                   )}
                 </div>
@@ -191,7 +191,7 @@ export function TVBoardCard({
                   )}
                   {p2Avg != null && p2Avg > 0 && (
                     <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
-                      Ø {p2Avg.toFixed(1)}
+                      {t('avgShort')}: {p2Avg.toFixed(1)}
                     </span>
                   )}
                 </div>

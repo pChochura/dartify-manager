@@ -44,8 +44,8 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
           {/* Tournament Specs Summary - Divided Strip */}
           <div className="grid grid-cols-3 rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] divide-x divide-border/40 overflow-hidden text-center py-2.5">
             <div className="px-3">
-              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Format</span>
-              <span className="font-bold text-foreground text-xs sm:text-sm">{tournament.game_mode} Double Out</span>
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">{t('format')}</span>
+              <span className="font-bold text-foreground text-xs sm:text-sm">{t('formatDoubleOut', { mode: tournament.game_mode })}</span>
             </div>
             <div className="px-3">
               <span className="text-[10px] uppercase font-bold text-muted-foreground block">{t('legs')}</span>

@@ -110,7 +110,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                   <span>{t('views.groups')}</span>
                 </h2>
                 <Badge variant="outline" className="font-mono text-xs border-border/60 text-muted-foreground">
-                  {allGroupStandings.length} {tGroup('groupsCount')}
+                  {tGroup('groupsCount', { count: allGroupStandings.length })}
                 </Badge>
               </div>
 
@@ -137,9 +137,9 @@ export function SplitView({ model }: { model: TvViewModel }) {
                             <tr className="border-b border-border/40 text-[9px] uppercase font-bold text-muted-foreground bg-muted/5">
                               <th className="py-1 px-1.5 text-center w-6">#</th>
                               <th className="py-1 px-2">{tGroup('player')}</th>
-                              <th className="py-1 px-1 text-center w-6" title={tGroup('played')}>P</th>
-                              <th className="py-1 px-1 text-center w-6" title={tGroup('won')}>W</th>
-                              <th className="py-1 px-1.5 text-center w-8">Diff</th>
+                              <th className="py-1 px-1 text-center w-6" title={tGroup('played')}>{tGroup('playedShort')}</th>
+                              <th className="py-1 px-1 text-center w-6" title={tGroup('won')}>{tGroup('wonShort')}</th>
+                              <th className="py-1 px-1.5 text-center w-8" title={tGroup('legDiff')}>{tGroup('legDiffShort')}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border/25">
@@ -250,7 +250,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                             <span className={`truncate flex-1 ${isP1Winner ? 'text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
                               {p1?.nickname || '—'}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground/40 uppercase">vs</span>
+                            <span className="text-[10px] font-mono text-muted-foreground/40 uppercase">{t('vs')}</span>
                             <span className={`truncate flex-1 text-right ${isP2Winner ? 'text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
                               {p2?.nickname || '—'}
                             </span>

@@ -163,7 +163,7 @@ export function TVPairClient({
                         {getStatusLabel(tourn.status)}
                       </StatusBadge>
                       <span className="text-xs text-muted-foreground font-mono">
-                        {tourn.boards_count} {t('boardsCount', { count: tourn.boards_count })}
+                        {t('boardsCount', { count: tourn.boards_count })}
                       </span>
                     </div>
                   </div>

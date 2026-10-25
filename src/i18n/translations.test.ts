@@ -106,6 +106,33 @@ describe('i18n message interpolation', () => {
     expect(plMessages.PlayerJoin.editRegistration.cancel).toBe('Anuluj');
   });
 
+  it('correctly translates TV and bracket stage keys with proper Slavic pluralization', () => {
+    expect(enMessages.Tournament.bracket.recentResults).toBe('Recent Results');
+    expect(plMessages.Tournament.bracket.recentResults).toBe('Ostatnie wyniki');
+    expect(enMessages.Tournament.bracket.noMatchesInRound).toBe('No matches completed yet');
+    expect(plMessages.Tournament.bracket.noMatchesInRound).toBe('Brak rozegranych meczów');
+    expect(enMessages.TV.views.split).toBe('Split View');
+    expect(plMessages.TV.views.split).toBe('Widok dzielony');
+
+    const mfEnBoards = new IntlMessageFormat(enMessages.TV.boardsCount, 'en');
+    expect(mfEnBoards.format({ count: 1 })).toBe('1 board');
+    expect(mfEnBoards.format({ count: 4 })).toBe('4 boards');
+
+    const mfPlBoards = new IntlMessageFormat(plMessages.TV.boardsCount, 'pl');
+    expect(mfPlBoards.format({ count: 1 })).toBe('1 tarcza');
+    expect(mfPlBoards.format({ count: 2 })).toBe('2 tarcze');
+    expect(mfPlBoards.format({ count: 5 })).toBe('5 tarcz');
+
+    const mfEnGroups = new IntlMessageFormat(enMessages.GroupStage.groupsCount, 'en');
+    expect(mfEnGroups.format({ count: 1 })).toBe('1 group');
+    expect(mfEnGroups.format({ count: 2 })).toBe('2 groups');
+
+    const mfPlGroups = new IntlMessageFormat(plMessages.GroupStage.groupsCount, 'pl');
+    expect(mfPlGroups.format({ count: 1 })).toBe('1 grupa');
+    expect(mfPlGroups.format({ count: 2 })).toBe('2 grupy');
+    expect(mfPlGroups.format({ count: 5 })).toBe('5 grup');
+  });
+
   it('contains no uninterpolated placeholders across all English messages', () => {
     const issues = validateMessageTree(enMessages, 'en');
     expect(issues).toEqual([]);

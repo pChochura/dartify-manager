@@ -25,7 +25,7 @@ export function TVFooter({
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={ads[currentAdIndex].image_url}
-                alt={ads[currentAdIndex].title || 'Sponsor'}
+                alt={ads[currentAdIndex].title || t('sponsor')}
                 className="h-5 max-w-[100px] object-contain rounded outline outline-1 -outline-offset-1 outline-white/10 shrink-0"
               />
             )}

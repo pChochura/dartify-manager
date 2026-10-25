@@ -29,13 +29,13 @@ export function CompletedView({ model }: { model: TvViewModel }) {
         {finalMatch && (
           <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono shadow-xl overflow-hidden max-w-xl w-full">
             <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-right truncate">
-              {playerMap.get(finalMatch.player1_id || '')?.nickname || 'P1'}
+              {playerMap.get(finalMatch.player1_id || '')?.nickname || '—'}
             </span>
             <span className="px-6 py-3.5 bg-amber-500/10 text-amber-400 font-black text-2xl sm:text-3xl shrink-0">
               {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
             </span>
             <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-left truncate">
-              {playerMap.get(finalMatch.player2_id || '')?.nickname || 'P2'}
+              {playerMap.get(finalMatch.player2_id || '')?.nickname || '—'}
             </span>
           </div>
         )}
