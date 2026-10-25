@@ -1856,7 +1856,21 @@
       "venueLabel": "Venue / Club",
       "cityLabelShort": "City",
       "phoneLabelShort": "Phone",
-      "notesLabelShort": "Message to Administrator"
+      "notesLabelShort": "Message to Administrator",
+      "notifSubmittedTitle": "Organizer Application Submitted",
+      "notifSubmittedDesc": "Your application for \"{venue}\" has been submitted for administrator review.",
+      "notifApprovedTitle": "Organizer Access Approved!",
+      "notifApprovedDesc": "Your application for \"{venue}\" was approved. You can now host tournaments and manage clubs.",
+      "notifRejectedTitle": "Organizer Application Declined",
+      "notifRejectedDesc": "Your organizer application was declined.",
+      "notifRejectedReasonDesc": "Your organizer application was declined: {reason}",
+      "notifAdminNewTitle": "New Organizer Application",
+      "notifAdminNewDesc": "Application received for \"{venue}\".",
+      "notifAdminApproveTitle": "Application Approved",
+      "notifAdminApproveDesc": "Approved organizer privileges for \"{venue}\".",
+      "notifAdminRejectTitle": "Application Declined",
+      "notifAdminRejectDesc": "Declined organizer application for \"{venue}\".",
+      "reviewAppBtn": "Review Application"
     }
   },
   "GroupStage": {
@@ -2326,6 +2340,15 @@
       "approvedSuccess": "Organizer application approved successfully.",
       "rejectedSuccess": "Organizer application declined.",
       "error": "Action failed. Please try again."
+    },
+    "notifications": {
+      "newApplicationTitle": "New Organizer Application",
+      "newApplicationDesc": "Application received for \"{venue}\".",
+      "approvedTitle": "Application Approved",
+      "approvedDesc": "Approved organizer privileges for \"{venue}\".",
+      "rejectedTitle": "Application Declined",
+      "rejectedDesc": "Declined organizer application for \"{venue}\".",
+      "reviewAction": "Review"
     }
   }
 }

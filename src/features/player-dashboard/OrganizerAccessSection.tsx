@@ -32,6 +32,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { InlineNotice } from '@/components/InlineNotice';
+import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { submitOrganizerApplicationAction } from '@/app/admin/actions';
 import type { PlayerProfile, PlayerOrganizerApplication } from '@/domain/player/stats';
 
@@ -43,6 +44,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
   const t = useTranslations('PlayerDashboard');
   const tCommon = useTranslations('Common');
   const router = useRouter();
+  const { addNotification } = useNotificationInbox();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -109,6 +111,15 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
           createdAt: new Date().toISOString(),
         });
         setSuccessMsg(true);
+
+        addNotification({
+          type: 'system',
+          title: t('organizerSection.notifSubmittedTitle'),
+          message: t('organizerSection.notifSubmittedDesc', { venue: venueName }),
+          actionUrl: '/player?tab=settings',
+          actionLabel: t('organizerSection.viewRequestBtn'),
+        });
+
         setTimeout(() => {
           setModalOpen(false);
           setSuccessMsg(false);

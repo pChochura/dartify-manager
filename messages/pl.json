@@ -1856,7 +1856,21 @@
       "venueLabel": "Lokal / Klub",
       "cityLabelShort": "Miasto",
       "phoneLabelShort": "Telefon",
-      "notesLabelShort": "Wiadomość do administratora"
+      "notesLabelShort": "Wiadomość do administratora",
+      "notifSubmittedTitle": "Wniosek organizatora złożony",
+      "notifSubmittedDesc": "Twój wniosek dla „{venue}” został przesłany i oczekuje na weryfikację.",
+      "notifApprovedTitle": "Dostęp organizatora zaakceptowany!",
+      "notifApprovedDesc": "Twój wniosek dla „{venue}” został zaakceptowany. Możesz teraz tworzyć turnieje i kluby.",
+      "notifRejectedTitle": "Wniosek organizatora odrzucony",
+      "notifRejectedDesc": "Twój wniosek o dostęp organizatora został odrzucony.",
+      "notifRejectedReasonDesc": "Twój wniosek o dostęp organizatora został odrzucony: {reason}",
+      "notifAdminNewTitle": "Nowy wniosek organizatora",
+      "notifAdminNewDesc": "Otrzymano wniosek dla lokalu „{venue}”.",
+      "notifAdminApproveTitle": "Wniosek zaakceptowany",
+      "notifAdminApproveDesc": "Przyznano uprawnienia organizatora dla „{venue}”.",
+      "notifAdminRejectTitle": "Wniosek odrzucony",
+      "notifAdminRejectDesc": "Odrzucono wniosek dla „{venue}”.",
+      "reviewAppBtn": "Weryfikuj wniosek"
     }
   },
   "GroupStage": {
@@ -2326,6 +2340,15 @@
       "approvedSuccess": "Wniosek organizatora został pomyślnie zatwierdzony.",
       "rejectedSuccess": "Wniosek organizatora został odrzucony.",
       "error": "Operacja nie powiodła się. Spróbuj ponownie."
+    },
+    "notifications": {
+      "newApplicationTitle": "Nowy wniosek organizatora",
+      "newApplicationDesc": "Otrzymano wniosek dla lokalu „{venue}”.",
+      "approvedTitle": "Wniosek zaakceptowany",
+      "approvedDesc": "Przyznano uprawnienia organizatora dla „{venue}”.",
+      "rejectedTitle": "Wniosek odrzucony",
+      "rejectedDesc": "Odrzucono wniosek dla „{venue}”.",
+      "reviewAction": "Weryfikuj"
     }
   }
 }

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import type { ChangeEvent } from '@/domain/tournament/live-state';
-import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
+import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow, OrganizerApplicationRow } from '@/types/rows';
 
 let channelSequence = 0;
 
@@ -405,5 +405,68 @@ export function subscribeToClientAuth(callback: (isAuthenticated: boolean) => vo
 
   return () => {
     subscription.unsubscribe();
+  };
+}
+
+/**
+ * Subscribes to realtime updates for a user's organizer applications.
+ */
+export function subscribeToUserOrganizerApplication(
+  userId: string,
+  onUpdate: (app: OrganizerApplicationRow) => void
+): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(createUniqueChannelName(`user_organizer_app_${userId}`))
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'organizer_applications',
+        filter: `user_id=eq.${userId}`,
+      },
+      (payload) => {
+        if (payload.new) {
+          onUpdate(payload.new as OrganizerApplicationRow);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/**
+ * Subscribes to all organizer application inserts and updates (for admin console).
+ */
+export function subscribeToAllOrganizerApplications(handlers: {
+  onInsert?: (app: OrganizerApplicationRow) => void;
+  onUpdate?: (app: OrganizerApplicationRow) => void;
+}): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(createUniqueChannelName('admin_organizer_applications'))
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'organizer_applications',
+      },
+      (payload) => {
+        if (payload.eventType === 'INSERT' && handlers.onInsert) {
+          handlers.onInsert(payload.new as OrganizerApplicationRow);
+        } else if (payload.eventType === 'UPDATE' && handlers.onUpdate) {
+          handlers.onUpdate(payload.new as OrganizerApplicationRow);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
   };
 }

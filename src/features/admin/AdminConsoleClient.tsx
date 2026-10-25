@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Shield,
@@ -29,6 +30,8 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { InlineNotice } from '@/components/InlineNotice';
+import { useNotificationInbox } from '@/hooks/useNotificationInbox';
+import { subscribeToAllOrganizerApplications } from '@/lib/supabase/realtime';
 import { reviewOrganizerApplicationAction } from '@/app/admin/actions';
 import type { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
 
@@ -39,6 +42,8 @@ interface AdminConsoleClientProps {
 export function AdminConsoleClient({ initialApplications }: AdminConsoleClientProps) {
   const t = useTranslations('Admin');
   const tCommon = useTranslations('Common');
+  const router = useRouter();
+  const { addNotification } = useNotificationInbox();
 
   const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'all'>('pending');
@@ -48,6 +53,24 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
   const [rejectModalApp, setRejectModalApp] = useState<OrganizerApplicationRecord | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Realtime subscription for incoming organizer applications
+  useEffect(() => {
+    const unsubscribe = subscribeToAllOrganizerApplications({
+      onInsert: (newApp) => {
+        addNotification({
+          type: 'system',
+          title: t('notifications.newApplicationTitle'),
+          message: t('notifications.newApplicationDesc', { venue: newApp.venue_name }),
+          actionUrl: '/admin',
+          actionLabel: t('notifications.reviewAction'),
+        });
+        router.refresh();
+      },
+    });
+
+    return unsubscribe;
+  }, [addNotification, t, router]);
 
   const pendingCount = applications.filter((a) => a.status === 'pending').length;
   const approvedCount = applications.filter((a) => a.status === 'approved').length;
@@ -75,6 +98,14 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
           prev.map((a) => (a.id === application.id ? { ...a, status: 'approved' } : a))
         );
         setFeedback({ type: 'success', message: t('toasts.approvedSuccess') });
+
+        addNotification({
+          type: 'system',
+          title: t('notifications.approvedTitle'),
+          message: t('notifications.approvedDesc', { venue: application.venueName }),
+          actionUrl: '/admin',
+        });
+
         setTimeout(() => setFeedback(null), 3000);
       }
     } catch {
@@ -111,6 +142,12 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
           )
         );
         setFeedback({ type: 'success', message: t('toasts.rejectedSuccess') });
+        addNotification({
+          type: 'system',
+          title: t('notifications.rejectedTitle'),
+          message: t('notifications.rejectedDesc', { venue: rejectModalApp.venueName }),
+          actionUrl: '/admin',
+        });
         setRejectModalApp(null);
         setRejectionReason('');
         setTimeout(() => setFeedback(null), 3000);

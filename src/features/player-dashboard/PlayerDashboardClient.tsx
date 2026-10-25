@@ -1,11 +1,14 @@
 'use client';
 
-import { useTransition, useMemo } from 'react';
+import { useTransition, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Trophy, Shield, History, BarChart3, Settings, Clock, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
+import { useNotificationInbox } from '@/hooks/useNotificationInbox';
+import { subscribeToUserOrganizerApplication } from '@/lib/supabase/realtime';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
 import { PlayerTournamentsTab } from './PlayerTournamentsTab';
@@ -38,6 +41,87 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     validTabs,
   });
   const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const { addNotification } = useNotificationInbox();
+
+  const { profile, tournaments, matches, careerStats } = initialData;
+
+  // Organizer Application Status Notifications (Catch-up on load)
+  useEffect(() => {
+    if (!isOwner || !profile.id) return;
+
+    const status = profile.organizerStatus;
+    if (!status || status === 'none' || status === 'pending') return;
+
+    const storageKey = `dartify_notified_organizer_status_${profile.id}_${status}`;
+    const alreadyNotified = window.localStorage.getItem(storageKey);
+    if (alreadyNotified) return;
+
+    const venue = profile.organizerApplication?.venueName || profile.venueName || '';
+
+    if (status === 'approved') {
+      addNotification({
+        type: 'advancement',
+        title: t('organizerSection.notifApprovedTitle'),
+        message: t('organizerSection.notifApprovedDesc', { venue }),
+        actionUrl: '/dashboard',
+        actionLabel: t('organizerSection.goToConsoleBtn'),
+      });
+      window.localStorage.setItem(storageKey, 'true');
+    } else if (status === 'rejected') {
+      const reason = profile.organizerRejectionReason || profile.organizerApplication?.rejectionReason;
+      addNotification({
+        type: 'system',
+        title: t('organizerSection.notifRejectedTitle'),
+        message: reason
+          ? t('organizerSection.notifRejectedReasonDesc', { reason })
+          : t('organizerSection.notifRejectedDesc'),
+        actionUrl: '/player?tab=settings',
+        actionLabel: t('organizerSection.viewRequestBtn'),
+      });
+      window.localStorage.setItem(storageKey, 'true');
+    }
+  }, [isOwner, profile.id, profile.organizerStatus, profile.organizerApplication, profile.venueName, profile.organizerRejectionReason, addNotification, t]);
+
+  // Realtime listener for live status updates while viewing dashboard
+  useEffect(() => {
+    if (!isOwner || !profile.id) return;
+
+    const unsubscribe = subscribeToUserOrganizerApplication(profile.id, (updatedApp) => {
+      const venue = updatedApp.venue_name;
+      const storageKey = `dartify_notified_organizer_status_${profile.id}_${updatedApp.status}`;
+
+      if (updatedApp.status === 'approved') {
+        addNotification({
+          type: 'advancement',
+          title: t('organizerSection.notifApprovedTitle'),
+          message: t('organizerSection.notifApprovedDesc', { venue }),
+          actionUrl: '/dashboard',
+          actionLabel: t('organizerSection.goToConsoleBtn'),
+        });
+        window.localStorage.setItem(storageKey, 'true');
+        startTransition(() => {
+          router.refresh();
+        });
+      } else if (updatedApp.status === 'rejected') {
+        addNotification({
+          type: 'system',
+          title: t('organizerSection.notifRejectedTitle'),
+          message: updatedApp.rejection_reason
+            ? t('organizerSection.notifRejectedReasonDesc', { reason: updatedApp.rejection_reason })
+            : t('organizerSection.notifRejectedDesc'),
+          actionUrl: '/player?tab=settings',
+          actionLabel: t('organizerSection.viewRequestBtn'),
+        });
+        window.localStorage.setItem(storageKey, 'true');
+        startTransition(() => {
+          router.refresh();
+        });
+      }
+    });
+
+    return unsubscribe;
+  }, [isOwner, profile.id, addNotification, t, router]);
 
   const handleSelectTab = (tab: TabKey) => {
     if (tab === activeTab) return;
@@ -46,7 +130,6 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     });
   };
 
-  const { profile, tournaments, matches, careerStats } = initialData;
   const leagues = initialData.leagues || [];
   const activeLeague = leagues.find((l) => l.seasonStatus === 'in_progress') || leagues[0] || null;
   const existingTournamentSlugs = tournaments.map((t) => t.tournamentSlug);
