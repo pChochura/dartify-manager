@@ -106,6 +106,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
   const teamFormat = text('team_format');
   const doublesRegistrationMode = text('doubles_registration_mode');
   const doublesRotationMode = text('doubles_rotation_mode');
+  const isDraftRaw = formData.get('is_draft');
+  const isDraft = isDraftRaw === 'true' || isDraftRaw === 'on';
 
   return {
     name: text('name'),
@@ -132,6 +134,7 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     teamFormat,
     doublesRegistrationMode,
     doublesRotationMode,
+    isDraft,
   };
 }
 
@@ -1177,16 +1180,21 @@ export async function permanentDeleteTournamentAction(tournamentId: string) {
 
 export async function cloneTournamentAction(
   sourceTournamentId: string,
-  customName?: string
-): Promise<CreateTournamentResult> {
+  options?: string | { name?: string; startsAt?: string | null; checkInDeadline?: string | null }
+): Promise<CreateTournamentResult & { sourceTournamentName?: string }> {
   const { user, deps } = await organizerContext();
   if (!user) return { error: 'You must be logged in as an organizer to clone a tournament.' };
 
-  const result = await cloneTournament(deps, user.id, sourceTournamentId, customName);
+  const result = await cloneTournament(deps, user.id, sourceTournamentId, options);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(result.value.id, true);
-  return { success: true, tournamentId: result.value.id, slug: result.value.slug };
+  return {
+    success: true,
+    tournamentId: result.value.id,
+    slug: result.value.slug,
+    sourceTournamentName: result.value.sourceTournamentName,
+  };
 }
 
 export async function updateBoardDispatchSettingsAction(

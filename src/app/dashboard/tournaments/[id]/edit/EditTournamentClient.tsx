@@ -51,6 +51,8 @@ import {
   Calendar,
   Layers,
   Flame,
+  Copy,
+  Lock,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -75,6 +77,8 @@ interface EditTournamentClientProps {
   hasPlayedMatches?: boolean;
   currentPhaseIndex?: number;
   leaguesWithSeasons?: LeagueWithSeasonsOption[];
+  isClone?: boolean;
+  clonedFromName?: string | null;
 }
 
 export function EditTournamentClient({
@@ -87,6 +91,8 @@ export function EditTournamentClient({
   hasPlayedMatches = false,
   currentPhaseIndex = 0,
   leaguesWithSeasons = [],
+  isClone = false,
+  clonedFromName = null,
 }: EditTournamentClientProps) {
   const router = useRouter();
   const t = useTranslations('Tournament');
@@ -100,6 +106,7 @@ export function EditTournamentClient({
   const [maxPlayers, setMaxPlayers] = useState(tournament.max_players);
   const [legsToWin, setLegsToWin] = useState(tournament.legs_to_win);
   const [isPrivate, setIsPrivate] = useState(tournament.is_private);
+  const [isDraft, setIsDraft] = useState(() => Boolean(tournament.is_draft));
   const [password, setPassword] = useState(tournament.password || '');
   const [requirePasswordForRegistration, setRequirePasswordForRegistration] = useState(
     tournament.require_password_for_registration ?? false
@@ -369,6 +376,7 @@ export function EditTournamentClient({
     formData.append('team_format', teamFormat);
     formData.append('doubles_registration_mode', doublesRegistrationMode);
     formData.append('doubles_rotation_mode', doublesRotationMode);
+    formData.append('is_draft', isDraft ? 'true' : 'false');
 
     if (isScheduled && startsAt) {
       const parsedStartsAt = fromDateTimeLocalString(startsAt);
@@ -426,9 +434,17 @@ export function EditTournamentClient({
         <div className="flex items-center gap-3">
           <Settings className="size-6 text-muted-foreground shrink-0" />
           <div className="flex flex-col gap-0.5">
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-              {t('editTitle')}
-            </h1>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+                {t('editTitle')}
+              </h1>
+              {isClone && (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
+                  <Copy className="size-3 shrink-0" />
+                  <span>{t('cloneDraftBadge')}</span>
+                </span>
+              )}
+            </div>
             <p className="text-xs sm:text-sm text-muted-foreground">
               {t('editSubtitle')}
             </p>
@@ -448,6 +464,59 @@ export function EditTournamentClient({
       </div>
 
       {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
+
+      {isClone && (
+        <div className="rounded-2xl border border-primary/25 bg-primary/[0.06] p-4 sm:p-5 flex flex-col gap-3 text-xs sm:text-sm">
+          <div className="flex items-start gap-3.5">
+            <div className="p-2 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
+              <Copy className="size-4" />
+            </div>
+            <div className="flex flex-col gap-1 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-sm text-foreground">
+                  {t('cloneNoticeTitle')}
+                </span>
+                <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full font-mono">
+                  {t('cloneDraftBadge')}
+                </span>
+                {isDraft && (
+                  <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                    <Lock className="size-3" />
+                    {t('hiddenFromPublicNotice')}
+                  </span>
+                )}
+              </div>
+              <p className="text-muted-foreground leading-relaxed text-xs sm:text-sm">
+                {clonedFromName
+                  ? t('cloneNoticeDescWithName', { name: clonedFromName })
+                  : t('cloneNoticeDesc')}
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-2.5 border-t border-primary/15 flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex flex-col">
+              <span className="font-bold text-xs text-foreground">{t('draftModeLabel')}</span>
+              <span className="text-[11px] text-muted-foreground">{t('draftModeHelp')}</span>
+            </div>
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground px-3 py-1.5 rounded-xl border border-border/50 bg-background/60 hover:bg-background transition-colors">
+              <input
+                type="checkbox"
+                checked={isDraft}
+                onChange={(e) => {
+                  const nextDraft = e.target.checked;
+                  setIsDraft(nextDraft);
+                  if (!nextDraft) {
+                    setIsPrivate(false);
+                  }
+                }}
+                className="rounded-full size-4 accent-primary"
+              />
+              <span>{isDraft ? t('draftStatusDraft') : t('draftStatusPublished')}</span>
+            </label>
+          </div>
+        </div>
+      )}
 
       {isLive && (
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] p-4 text-xs flex items-start gap-3 text-amber-500 dark:text-amber-400">

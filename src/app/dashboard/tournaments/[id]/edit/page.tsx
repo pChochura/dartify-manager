@@ -23,9 +23,13 @@ interface EditTournamentPageProps {
   params: {
     id: string;
   };
+  searchParams?: {
+    cloned?: string;
+    sourceName?: string;
+  };
 }
 
-export default async function EditTournamentPage({ params }: EditTournamentPageProps) {
+export default async function EditTournamentPage({ params, searchParams }: EditTournamentPageProps) {
   const { id } = params;
   const t = await getTranslations('Tournament');
   const tCommon = await getTranslations('Common');
@@ -46,6 +50,17 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
   if (tournament.organizer_id !== user.id) {
     redirect('/dashboard');
   }
+
+  let clonedFromName: string | null = null;
+  if (tournament.cloned_from_id) {
+    const sourceTournament = await findTournamentById(supabase, tournament.cloned_from_id);
+    clonedFromName = sourceTournament?.name ?? null;
+  }
+  if (!clonedFromName && searchParams?.sourceName) {
+    clonedFromName = searchParams.sourceName;
+  }
+
+  const isClone = Boolean(tournament.cloned_from_id || searchParams?.cloned === 'true');
 
   const isLive = tournament.status === 'in_progress';
   const isEditable = tournament.status === 'open' || isLive;
@@ -123,6 +138,8 @@ export default async function EditTournamentPage({ params }: EditTournamentPageP
             hasPlayedMatches={hasPlayedMatches}
             currentPhaseIndex={currentPhaseIndex}
             leaguesWithSeasons={leaguesWithSeasons}
+            isClone={isClone}
+            clonedFromName={clonedFromName}
           />
         )}
       </PageContainer>

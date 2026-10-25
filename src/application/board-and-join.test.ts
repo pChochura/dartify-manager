@@ -85,6 +85,10 @@ describe('join rules', () => {
   it('gates joining by status and capacity', () => {
     expect(planJoin(open, 1)).toEqual(ok({ seedNumber: 2, isLate: false }));
     expect(planJoin(open, 2).ok).toBe(false);
+    expect(planJoin({ ...open, isDraft: true }, 0)).toMatchObject({
+      ok: false,
+      error: { message: 'Tournament is currently in draft mode and not accepting registrations.' },
+    });
     expect(planJoin({ ...open, status: 'in_progress' }, 0)).toMatchObject({ error: { message: 'Tournament has already started.' } });
     expect(planJoin({ ...open, status: 'completed' }, 0)).toMatchObject({ error: { message: 'Registration is closed for this tournament.' } });
     expect(canLeave('in_progress').ok).toBe(false);

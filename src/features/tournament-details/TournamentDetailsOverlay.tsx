@@ -291,25 +291,34 @@ export function TournamentDetailsOverlay({
                       <QrCode className="size-3.5 text-primary shrink-0" />
                       <span className="truncate">{tTourn('slugLabel')}</span>
                     </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleCopyLink}
-                      className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
-                    >
-                      {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
-                      <span>{copied ? t('linkCopied') : t('copyLink')}</span>
-                    </Button>
+                    {!tournament.is_draft && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleCopyLink}
+                        className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
+                      >
+                        {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
+                        <span>{copied ? t('linkCopied') : t('copyLink')}</span>
+                      </Button>
+                    )}
                   </div>
-                  <Link
-                    href={`/join/${tournament.public_slug}`}
-                    target="_blank"
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
-                  >
-                    <span className="truncate">/join/{tournament.public_slug}</span>
-                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
-                  </Link>
+                  {tournament.is_draft ? (
+                    <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px]">
+                      <Lock className="size-3 shrink-0" />
+                      <span className="truncate">{tTourn('draftCheckInDisabled')}</span>
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/join/${tournament.public_slug}`}
+                      target="_blank"
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
+                    >
+                      <span className="truncate">/join/{tournament.public_slug}</span>
+                      <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
+                    </Link>
+                  )}
                 </div>
               </div>
             )}

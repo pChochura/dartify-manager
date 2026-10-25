@@ -131,6 +131,20 @@ describe('i18n message interpolation', () => {
     expect(mfPlGroups.format({ count: 1 })).toBe('1 grupa');
     expect(mfPlGroups.format({ count: 2 })).toBe('2 grupy');
     expect(mfPlGroups.format({ count: 5 })).toBe('5 grup');
+
+    const mfEnTurnsOne = new IntlMessageFormat(enMessages.Tournament.maxTurnsRoundsOne, 'en');
+    const mfEnTurns = new IntlMessageFormat(enMessages.Tournament.maxTurnsRounds, 'en');
+    expect(mfEnTurnsOne.format({ count: 1 })).toBe('1 round');
+    expect(mfEnTurns.format({ count: 18 })).toBe('18 rounds');
+
+    const mfPlTurnsOne = new IntlMessageFormat(plMessages.Tournament.maxTurnsRoundsOne, 'pl');
+    const mfPlTurnsFew = new IntlMessageFormat(plMessages.Tournament.maxTurnsRoundsFew, 'pl');
+    const mfPlTurns = new IntlMessageFormat(plMessages.Tournament.maxTurnsRounds, 'pl');
+    expect(mfPlTurnsOne.format({ count: 1 })).toBe('1 runda');
+    expect(mfPlTurnsFew.format({ count: 22 })).toBe('22 rundy');
+    expect(mfPlTurns.format({ count: 18 })).toBe('18 rund');
+    expect(enMessages.Tournament.maxTurnsCustom).toBe('Custom');
+    expect(plMessages.Tournament.maxTurnsCustom).toBe('Własna');
   });
 
   it('contains no uninterpolated placeholders across all English messages', () => {

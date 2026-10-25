@@ -46,21 +46,30 @@ export async function createTournament(
   return ok({ id: created.value.id, slug });
 }
 
+export interface CloneTournamentOptions {
+  name?: string | null;
+  startsAt?: string | null;
+  checkInDeadline?: string | null;
+}
+
 export async function cloneTournament(
   deps: TournamentDeps,
   ownerId: string,
   sourceTournamentId: string,
-  customName?: string | null
-): Promise<Result<{ id: string; slug: string }>> {
+  options?: string | CloneTournamentOptions | null
+): Promise<Result<{ id: string; slug: string; sourceTournamentName: string }>> {
   const source = await deps.tournaments.findSettings(sourceTournamentId, ownerId);
   if (!source) return err('not_found', NOT_FOUND);
 
-  const cloneName = customName?.trim() || `${source.name} (Copy)`;
+  const opts: CloneTournamentOptions =
+    typeof options === 'string' ? { name: options } : options || {};
+
+  const cloneName = opts.name?.trim() || `${source.name} (Copy)`;
   const phases = source.phases && source.phases.length > 0
     ? source.phases
     : createDefaultTournamentPhases('single_elimination', source.maxPlayers);
 
-  return createTournament(deps, ownerId, {
+  const result = await createTournament(deps, ownerId, {
     name: cloneName,
     gameMode: source.gameMode,
     boardsCount: source.boardNumbers?.length || source.boardsCount,
@@ -69,7 +78,8 @@ export async function cloneTournament(
     maxPlayers: source.maxPlayers,
     legsToWin: source.legsToWin,
     phasesJson: JSON.stringify(serializeTournamentPhases(phases)),
-    isPrivate: source.isPrivate,
+    // Cloned tournaments are marked as private drafts by default (not visible to public)
+    isPrivate: true,
     password: source.password,
     hasGroupReferees: source.hasGroupReferees,
     registrationFields: source.registrationFields,
@@ -78,7 +88,17 @@ export async function cloneTournament(
     entryFeeAmount: source.entryFeeAmount,
     maxTurnsPerLeg: source.maxTurnsPerLeg,
     whoStartsResolver: source.whoStartsResolver,
+    teamFormat: source.teamFormat,
+    doublesRegistrationMode: source.doublesRegistrationMode,
+    doublesRotationMode: source.doublesRotationMode,
+    startsAt: opts.startsAt !== undefined ? opts.startsAt : null,
+    checkInDeadline: opts.checkInDeadline !== undefined ? opts.checkInDeadline : null,
+    clonedFromId: sourceTournamentId,
+    isDraft: true,
   });
+
+  if (!result.ok) return result;
+  return ok({ id: result.value.id, slug: result.value.slug, sourceTournamentName: source.name });
 }
 
 export async function updateTournament(

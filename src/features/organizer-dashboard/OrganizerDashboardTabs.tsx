@@ -160,7 +160,12 @@ export function OrganizerDashboardTabs({
           </StatusBadge>
         }
         identifier={
-          tournament.is_private ? (
+          tournament.is_draft || tournament.cloned_from_id ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
+              <Copy className="size-3 shrink-0" />
+              <span>{tournament.cloned_from_id ? tTourn('cloneDraftBadge') : tTourn('draftBadge')}</span>
+            </span>
+          ) : tournament.is_private ? (
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
               <Lock className="size-3 shrink-0" />
               <span>{tTourn('visibilityPrivate')}</span>
@@ -218,6 +223,7 @@ export function OrganizerDashboardTabs({
               <CloneTournamentDialog
                 tournamentId={tournament.id}
                 tournamentName={tournament.name}
+                tournament={tournament}
                 trigger={
                   <TooltipGuide content={tTourn('cloneBtn')}>
                     <Button

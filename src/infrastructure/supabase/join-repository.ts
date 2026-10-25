@@ -13,7 +13,7 @@ export function createJoinRepository(db: Db): JoinRepository {
     async findBySlug(slug) {
       const { data } = await db
         .from('tournaments')
-        .select('id, status, max_players, is_private, password, require_password_for_registration, registration_fields, starts_at, check_in_deadline, allow_late_registration, team_format, doubles_registration_mode')
+        .select('id, status, max_players, is_private, is_draft, password, require_password_for_registration, registration_fields, starts_at, check_in_deadline, allow_late_registration, team_format, doubles_registration_mode')
         .eq('public_slug', slug)
         .is('deleted_at', null)
         .single();
@@ -22,6 +22,7 @@ export function createJoinRepository(db: Db): JoinRepository {
             id: data.id,
             status: data.status,
             maxPlayers: data.max_players,
+            isDraft: Boolean(data.is_draft),
             isPrivate: data.is_private,
             password: data.password,
             requirePasswordForRegistration: data.require_password_for_registration ?? false,

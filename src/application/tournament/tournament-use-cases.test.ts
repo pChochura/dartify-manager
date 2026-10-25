@@ -282,9 +282,31 @@ describe('tournament use-cases', () => {
     expect(createdTournaments[0]).toMatchObject({
       name: 'Friday Open (Copy)',
       isPrivate: true,
+      isDraft: true,
       password: 'secret',
+      clonedFromId: 't1',
     });
+    expect(result.ok && result.value.sourceTournamentName).toBe('Friday Open');
     expect(calls[1]).toBe('boards.create:1,2,3');
+  });
+
+  it('clones an existing tournament with scheduled date and deadline options', async () => {
+    const { deps, createdTournaments } = createFakes();
+    const result = await cloneTournament(deps, 'u1', 't1', {
+      name: 'Spring Cup 2026',
+      startsAt: '2026-11-01T18:00:00.000Z',
+      checkInDeadline: '2026-11-01T17:45:00.000Z',
+    });
+    expect(result.ok).toBe(true);
+    expect(createdTournaments[0]).toMatchObject({
+      name: 'Spring Cup 2026',
+      startsAt: '2026-11-01T18:00:00.000Z',
+      checkInDeadline: '2026-11-01T17:45:00.000Z',
+      isPrivate: true,
+      isDraft: true,
+      clonedFromId: 't1',
+    });
+    expect(result.ok && result.value.sourceTournamentName).toBe('Friday Open');
   });
 
   it('clones an existing tournament with custom and temporary boards', async () => {

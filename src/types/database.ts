@@ -833,6 +833,8 @@ export type Database = {
           team_format?: string
           doubles_registration_mode?: string
           doubles_rotation_mode?: string
+          cloned_from_id?: string | null
+          is_draft?: boolean
         }
         Insert: {
           auto_assign_boards?: boolean
@@ -873,6 +875,8 @@ export type Database = {
           team_format?: string
           doubles_registration_mode?: string
           doubles_rotation_mode?: string
+          cloned_from_id?: string | null
+          is_draft?: boolean
         }
         Update: {
           auto_assign_boards?: boolean
@@ -913,6 +917,8 @@ export type Database = {
           team_format?: string
           doubles_registration_mode?: string
           doubles_rotation_mode?: string
+          cloned_from_id?: string | null
+          is_draft?: boolean
         }
         Relationships: [
           {

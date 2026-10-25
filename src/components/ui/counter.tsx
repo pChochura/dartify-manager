@@ -27,6 +27,12 @@ export function Counter({
   id,
   ariaLabel,
 }: CounterProps) {
+  const [localValue, setLocalValue] = React.useState<string>(value.toString());
+
+  React.useEffect(() => {
+    setLocalValue(value.toString());
+  }, [value]);
+
   const handleDecrement = () => {
     if (disabled || value <= min) return;
     onChange(Math.max(min, value - step));
@@ -38,9 +44,25 @@ export function Counter({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const parsed = parseInt(e.target.value, 10);
-    if (!Number.isNaN(parsed)) {
-      onChange(Math.max(min, Math.min(max, parsed)));
+    const raw = e.target.value;
+    setLocalValue(raw);
+    const parsed = parseInt(raw, 10);
+    if (!Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+      onChange(parsed);
+    }
+  };
+
+  const handleBlur = () => {
+    const parsed = parseInt(localValue, 10);
+    if (Number.isNaN(parsed) || parsed < min) {
+      setLocalValue(min.toString());
+      onChange(min);
+    } else if (parsed > max) {
+      setLocalValue(max.toString());
+      onChange(max);
+    } else {
+      setLocalValue(parsed.toString());
+      onChange(parsed);
     }
   };
 
@@ -66,9 +88,10 @@ export function Counter({
         type="number"
         min={min}
         max={max}
-        value={value}
+        value={localValue}
         disabled={disabled}
         onChange={handleInputChange}
+        onBlur={handleBlur}
         className="no-spinners flex-1 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
       />
       <button

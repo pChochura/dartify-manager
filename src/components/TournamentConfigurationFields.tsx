@@ -24,6 +24,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Counter } from '@/components/ui/counter';
 import { Label } from '@/components/ui/label';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
@@ -40,6 +41,7 @@ const CUSTOM_PRESETS = [201, 601, 801, 1501];
 const LEGS_PRESETS = [1, 2, 3, 4, 5];
 const PLAYER_PRESETS = [8, 12, 16, 24, 32, 64];
 const DEADLINE_OFFSETS = [0, 15, 30, 60];
+const MAX_TURNS_PRESETS = [15, 20, 25, 30];
 
 const BRACKET_OPTIONS = [
   { value: 'single_elimination', icon: Trophy },
@@ -115,6 +117,7 @@ export interface TournamentConfigurationFieldsProps {
     legsToWin?: boolean;
     schedule?: boolean;
     teamFormat?: boolean;
+    maxTurnsPerLeg?: boolean;
   };
   t: (key: string, values?: Record<string, string | number>) => string;
 }
@@ -178,6 +181,32 @@ export function TournamentConfigurationFields({
   const inputClassName = "h-10 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-base sm:text-sm font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors";
 
   const isCustomMode = !STANDARD_MODES.includes(gameMode);
+
+  const [isCustomMaxTurns, setIsCustomMaxTurns] = useState<boolean>(() =>
+    maxTurnsPerLeg !== null && !MAX_TURNS_PRESETS.includes(maxTurnsPerLeg)
+  );
+  const isCustomTurnsActive =
+    isCustomMaxTurns ||
+    (maxTurnsPerLeg !== null && !MAX_TURNS_PRESETS.includes(maxTurnsPerLeg));
+
+  const formatTurnsRounds = (count: number) => {
+    const isPl =
+      t('maxTurnsRoundsFew', { count }) !== 'maxTurnsRoundsFew' &&
+      t('maxTurnsRoundsFew', { count }) !== '{count} rounds';
+    if (isPl) {
+      const abs = Math.abs(count);
+      if (abs === 1) return t('maxTurnsRoundsOne', { count });
+      const mod10 = abs % 10;
+      const mod100 = abs % 100;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+        return t('maxTurnsRoundsFew', { count });
+      }
+      return t('maxTurnsRounds', { count });
+    }
+    return count === 1
+      ? t('maxTurnsRoundsOne', { count })
+      : t('maxTurnsRounds', { count });
+  };
 
   const showFormat = mode === 'all' || mode === 'core' || mode === 'format';
   const showSchedule = mode === 'all' || mode === 'schedule';
@@ -635,38 +664,91 @@ export function TournamentConfigurationFields({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
                   <button
                     type="button"
-                    onClick={() => setMaxTurnsPerLeg?.(null)}
+                    disabled={disabledFields.maxTurnsPerLeg}
+                    onClick={() => {
+                      setIsCustomMaxTurns(false);
+                      setMaxTurnsPerLeg?.(null);
+                    }}
                     className={cn(
-                      "h-8 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center cursor-pointer",
-                      maxTurnsPerLeg === null
+                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
+                      disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
+                      !isCustomTurnsActive && maxTurnsPerLeg === null
                         ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                         : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                     )}
                   >
                     {t('maxTurnsUnlimited')}
                   </button>
-                  {[15, 20, 25, 30].map((rounds) => {
-                    const isSelected = maxTurnsPerLeg === rounds;
+                  {MAX_TURNS_PRESETS.map((rounds) => {
+                    const isSelected = !isCustomTurnsActive && maxTurnsPerLeg === rounds;
                     return (
                       <button
                         key={rounds}
                         type="button"
-                        onClick={() => setMaxTurnsPerLeg?.(rounds)}
+                        disabled={disabledFields.maxTurnsPerLeg}
+                        onClick={() => {
+                          setIsCustomMaxTurns(false);
+                          setMaxTurnsPerLeg?.(rounds);
+                        }}
                         className={cn(
-                          "h-8 px-3 rounded-xl text-xs font-medium transition-all border flex items-center justify-center cursor-pointer font-mono",
+                          "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2 font-mono",
+                          disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
                           isSelected
                             ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                             : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                         )}
                       >
-                        {t('maxTurnsRounds', { count: rounds })}
+                        {formatTurnsRounds(rounds)}
                       </button>
                     );
                   })}
+                  <button
+                    type="button"
+                    disabled={disabledFields.maxTurnsPerLeg}
+                    onClick={() => {
+                      setIsCustomMaxTurns(true);
+                      if (maxTurnsPerLeg === null || MAX_TURNS_PRESETS.includes(maxTurnsPerLeg)) {
+                        setMaxTurnsPerLeg?.(20);
+                      }
+                    }}
+                    className={cn(
+                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
+                      disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
+                      isCustomTurnsActive
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                    )}
+                  >
+                    {t('maxTurnsCustom')}
+                  </button>
                 </div>
+
+                {/* Custom Rounds Input Container */}
+                {isCustomTurnsActive && (
+                  <div className="mt-1 flex flex-col gap-2 rounded-xl border border-border/40 bg-muted/10 p-3">
+                    <Label htmlFor={`${idPrefix}-custom-max-turns`} className="text-xs font-semibold text-foreground">
+                      {t('customTurnsLabel')}
+                    </Label>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                      <Counter
+                        id={`${idPrefix}-custom-max-turns`}
+                        min={5}
+                        max={100}
+                        value={maxTurnsPerLeg ?? 20}
+                        disabled={disabledFields.maxTurnsPerLeg}
+                        onChange={(val) => setMaxTurnsPerLeg?.(val)}
+                        ariaLabel={t('customTurnsLabel')}
+                        className="h-10 w-36"
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        {t('customTurnsHelp')}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Who Starts Resolver (Bull-off) */}

@@ -6,6 +6,7 @@ export interface JoinableTournament {
   id: string;
   status: string;
   maxPlayers: number;
+  isDraft?: boolean;
   isPrivate?: boolean;
   password?: string | null;
   requirePasswordForRegistration?: boolean;
@@ -33,6 +34,9 @@ export function planJoin(
   currentCount: number,
   now: Date = new Date()
 ): Result<{ seedNumber: number; isLate: boolean }> {
+  if (tournament.isDraft) {
+    return err('invalid_state', 'Tournament is currently in draft mode and not accepting registrations.');
+  }
   if (tournament.status === 'in_progress') return err('invalid_state', 'Tournament has already started.');
   if (tournament.status !== 'open') return err('invalid_state', 'Registration is closed for this tournament.');
   if (currentCount >= tournament.maxPlayers) {

@@ -35,6 +35,8 @@ export interface TournamentSettingsInput {
   teamFormat?: 'singles' | 'doubles' | string | null;
   doublesRegistrationMode?: 'pairs_only' | 'open_individuals' | string | null;
   doublesRotationMode?: 'leg_reset' | 'continuous' | string | null;
+  clonedFromId?: string | null;
+  isDraft?: boolean | string | null;
 }
 
 export interface TournamentSettings {
@@ -65,6 +67,8 @@ export interface TournamentSettings {
   teamFormat: 'singles' | 'doubles';
   doublesRegistrationMode: 'pairs_only' | 'open_individuals';
   doublesRotationMode: 'leg_reset' | 'continuous';
+  clonedFromId?: string | null;
+  isDraft?: boolean;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -232,6 +236,8 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     doublesRegistrationMode:
       input.doublesRegistrationMode === 'open_individuals' ? 'open_individuals' : 'pairs_only',
     doublesRotationMode: input.doublesRotationMode === 'continuous' ? 'continuous' : 'leg_reset',
+    clonedFromId: typeof input.clonedFromId === 'string' && input.clonedFromId.trim() ? input.clonedFromId.trim() : null,
+    isDraft: input.isDraft === true || input.isDraft === 'true',
   });
 }
 

@@ -66,6 +66,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           team_format: input.teamFormat ?? 'singles',
           doubles_registration_mode: input.doublesRegistrationMode ?? 'pairs_only',
           doubles_rotation_mode: input.doublesRotationMode ?? 'leg_reset',
+          cloned_from_id: input.clonedFromId ?? null,
+          is_draft: input.isDraft ?? false,
         })
         .select()
         .single();
@@ -138,6 +140,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
         doublesRegistrationMode:
           (data.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
         doublesRotationMode: (data.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset',
+        clonedFromId: data.cloned_from_id ?? null,
+        isDraft: Boolean(data.is_draft),
       };
     },
 
@@ -167,6 +171,7 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           team_format: settings.teamFormat ?? 'singles',
           doubles_registration_mode: settings.doublesRegistrationMode ?? 'pairs_only',
           doubles_rotation_mode: settings.doublesRotationMode ?? 'leg_reset',
+          is_draft: settings.isDraft ?? false,
           updated_at: new Date().toISOString(),
         })
         .eq('id', tournamentId)
