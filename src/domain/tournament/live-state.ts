@@ -19,7 +19,11 @@ export function applyChange<T extends { id: string }>(
       if ((event.row as { deleted_at?: string | null }).deleted_at != null) {
         return list.filter((item) => item.id !== event.row.id);
       }
-      return list.map((item) => (item.id === event.row.id ? event.row : item));
+      const exists = list.some((item) => item.id === event.row.id);
+      const next = exists
+        ? list.map((item) => (item.id === event.row.id ? event.row : item))
+        : [...list, event.row];
+      return sortBy ? next.slice().sort(sortBy) : next;
     }
     case 'DELETE':
       return list.filter((item) => item.id !== event.id);

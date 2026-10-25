@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
   ArrowDownUp,
+  ArrowLeft,
   Cast,
   Clock,
   Maximize2,
@@ -92,22 +94,39 @@ export function TVHeader({
   }, [mobileMenuOpen]);
 
   const modes: TVViewMode[] = hasGroups
-    ? ['split', 'boards', 'groups', 'bracket', 'queue']
-    : ['split', 'boards', 'bracket', 'queue'];
+    ? ['split', 'boards', 'groups', 'bracket']
+    : ['split', 'boards', 'bracket'];
 
   return (
     <>
       <header className="min-h-16 pt-safe border-b border-border/50 bg-background/80 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4 shrink-0 z-30">
         {/* Left: Brand & Tournament Name */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          {/* Back Button to Tournaments List */}
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-9 px-2.5 sm:px-3 rounded-xl border-border/60 bg-card/40 hover:bg-card/70 text-foreground shadow-xs shrink-0"
+          >
+            <Link href="/tv" className="flex items-center gap-1.5" aria-label={t('backToTournaments')}>
+              <ArrowLeft className="size-4 shrink-0" />
+              <span className="hidden sm:inline text-xs font-bold tracking-tight">
+                {t('backToTournaments')}
+              </span>
+            </Link>
+          </Button>
+
+          <div className="h-5 w-px bg-border/60 shrink-0" />
+
           <div className="flex items-center gap-2 shrink-0">
             <DartifyLogo size={32} />
-            <span className="text-xs font-black tracking-widest text-foreground uppercase hidden sm:inline">
+            <span className="text-xs font-black tracking-widest text-foreground uppercase hidden md:inline">
               DARTIFY TV
             </span>
           </div>
 
-          <div className="h-5 w-px bg-border/60 hidden sm:block shrink-0" />
+          <div className="h-5 w-px bg-border/60 hidden md:block shrink-0" />
 
           {/* Tournament Title */}
           <h1 className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight truncate max-w-[150px] sm:max-w-md lg:max-w-xl text-foreground">

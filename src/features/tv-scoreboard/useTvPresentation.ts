@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 
-export type TVViewMode = 'split' | 'boards' | 'bracket' | 'queue' | 'groups';
+export type TVViewMode = 'split' | 'boards' | 'bracket' | 'groups';
 
 const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
 const ROTATE_EVERY_MS = 16_000;

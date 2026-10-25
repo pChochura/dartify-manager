@@ -1,4 +1,5 @@
 import { planUndo } from '@/domain/match/scoring';
+import { calculateMatchLiveStats } from '@/domain/match/stats';
 import type { Match } from '@/domain/match/types';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { err, ok, type Result } from '@/lib/result';
@@ -47,6 +48,14 @@ export async function undoLastThrow(deps: MatchDeps, matchId: string): Promise<R
     startingScore: getStartingScore(match.gameMode || context.tournamentGameMode || '501'),
   });
 
-  const updated = await matches.update(matchId, { ...patch, updatedAt: clock.now() });
+  const remainingThrows = await throws.listByMatch(matchId);
+  const liveStats = calculateMatchLiveStats(match.player1Id, match.player2Id, remainingThrows, match.currentLeg);
+
+  const updated = await matches.update(matchId, {
+    ...patch,
+    player1Average: liveStats.player1.threeDartAvg,
+    player2Average: liveStats.player2.threeDartAvg,
+    updatedAt: clock.now(),
+  });
   return ok({ tournamentId: match.tournamentId, match: updated, undoneThrowId: lastThrow.id });
 }

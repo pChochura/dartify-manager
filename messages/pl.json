@@ -1419,6 +1419,7 @@
     "tournamentNotFound": "Nie znaleziono turnieju",
     "tournamentNotFoundDesc": "Link do turnieju jest nieprawidłowy lub turniej został usunięty.",
     "backToDashboard": "Wróć do panelu",
+    "backToTournaments": "Turnieje",
     "fullscreen": "Pełny ekran",
     "exitFullscreen": "Zamknij pełny ekran",
     "autoRotate": "Auto-rotacja",

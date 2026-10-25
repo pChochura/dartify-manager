@@ -63,6 +63,7 @@ function createFakes(initial: Match) {
       findLast: async () => throwList[throwList.length - 1] ?? null,
       findLastScoreAfterInLeg: async (_m, leg, player) =>
         [...throwList].reverse().find((t) => t.legNumber === leg && t.playerId === player)?.scoreAfter ?? null,
+      listByMatch: async () => [...throwList],
       insert: async (n: NewThrow) => {
         const t = { ...n, id: `t${throwList.length + 1}`, createdAt: null };
         throwList.push(t);

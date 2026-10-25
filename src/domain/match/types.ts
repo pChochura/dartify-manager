@@ -28,6 +28,8 @@ export interface Match {
   starterPlayerId: string | null;
   maxTurnsPerLeg: number | null;
   currentThrowerSlot?: number | null;
+  player1Average?: number | null;
+  player2Average?: number | null;
   startedAt: string | null;
   endedAt: string | null;
   updatedAt: string | null;

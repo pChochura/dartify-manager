@@ -46,6 +46,54 @@ export function useTvAutoScroll(
     let lastTimestamp: number | null = null;
     let prevOverflowable: boolean | null = null;
     let prevPhase: TvScrollPhase = 'idle_top';
+    let isUserInteracting = false;
+    let isProgrammaticScroll = false;
+    let resumeTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const pauseAndScheduleResume = () => {
+      isUserInteracting = true;
+      if (resumeTimeoutId) clearTimeout(resumeTimeoutId);
+
+      // Sync internal scroll tracking with the user's manual scroll position
+      scrollState.currentScrollTop = container.scrollTop;
+
+      // Resume auto-scroll after 6 seconds of user inactivity
+      resumeTimeoutId = setTimeout(() => {
+        isUserInteracting = false;
+        scrollState.currentScrollTop = container.scrollTop;
+        const scrollHeight = container.scrollHeight;
+        const clientHeight = container.clientHeight;
+        const maxScroll = getMaxScrollDistance(scrollHeight, clientHeight);
+
+        if (container.scrollTop >= maxScroll - 5) {
+          scrollState.phase = 'idle_bottom';
+        } else if (container.scrollTop <= 5) {
+          scrollState.phase = 'idle_top';
+        } else {
+          scrollState.phase = 'scrolling_down';
+        }
+        scrollState.dwellElapsedMs = 0;
+      }, 6000);
+    };
+
+    const handleUserInteraction = () => {
+      pauseAndScheduleResume();
+    };
+
+    const handleScroll = () => {
+      if (isProgrammaticScroll) {
+        isProgrammaticScroll = false;
+        return;
+      }
+      pauseAndScheduleResume();
+    };
+
+    container.addEventListener('wheel', handleUserInteraction, { passive: true });
+    container.addEventListener('touchstart', handleUserInteraction, { passive: true });
+    container.addEventListener('touchmove', handleUserInteraction, { passive: true });
+    container.addEventListener('pointerdown', handleUserInteraction, { passive: true });
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('keydown', handleUserInteraction, { passive: true });
 
     const tick = (timestamp: number) => {
       if (!lastTimestamp) {
@@ -68,14 +116,20 @@ export function useTvAutoScroll(
 
       if (overflowable) {
         const maxScroll = getMaxScrollDistance(scrollHeight, clientHeight);
-        scrollState = computeNextScrollState(scrollState, deltaMs, maxScroll, config.current);
-        container.scrollTop = scrollState.currentScrollTop;
-        if (scrollState.phase !== prevPhase) {
-          prevPhase = scrollState.phase;
-          setPhase(scrollState.phase);
+
+        if (!isUserInteracting) {
+          scrollState = computeNextScrollState(scrollState, deltaMs, maxScroll, config.current);
+          isProgrammaticScroll = true;
+          container.scrollTop = scrollState.currentScrollTop;
+
+          if (scrollState.phase !== prevPhase) {
+            prevPhase = scrollState.phase;
+            setPhase(scrollState.phase);
+          }
         }
       } else {
         if (container.scrollTop !== 0) {
+          isProgrammaticScroll = true;
           container.scrollTop = 0;
         }
         scrollState = { ...INITIAL_TV_SCROLL_STATE };
@@ -94,6 +148,15 @@ export function useTvAutoScroll(
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
       }
+      if (resumeTimeoutId !== null) {
+        clearTimeout(resumeTimeoutId);
+      }
+      container.removeEventListener('wheel', handleUserInteraction);
+      container.removeEventListener('touchstart', handleUserInteraction);
+      container.removeEventListener('touchmove', handleUserInteraction);
+      container.removeEventListener('pointerdown', handleUserInteraction);
+      container.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleUserInteraction);
     };
   }, [containerRef, enabled]);
 

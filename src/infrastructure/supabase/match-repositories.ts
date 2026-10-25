@@ -87,6 +87,15 @@ export function createThrowRepository(db: Db): ThrowRepository {
       return data ? data.score_after : null;
     },
 
+    async listByMatch(matchId) {
+      const { data } = await db
+        .from('throws')
+        .select('*')
+        .eq('match_id', matchId)
+        .order('created_at', { ascending: true });
+      return (data || []).map(throwFromRow);
+    },
+
     async insert(newThrow) {
       const { data, error } = await db.from('throws').insert(newThrowToInsert(newThrow)).select('*').single();
       if (error) console.error('Error recording throw:', error);

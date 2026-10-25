@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { applyAdChange, applyChange, isMatchNewlySettled } from '@/domain/tournament/live-state';
-import { subscribeToTournament } from '@/lib/supabase/realtime';
+import { fetchTournamentLiveDataClient, subscribeToTournament } from '@/lib/supabase/realtime';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface TournamentSnapshot {
@@ -43,13 +43,38 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const tournamentId = initial.tournament.id;
   const hadInitialMatches = initial.matches.length > 0;
 
+  const reconcileFreshData = useCallback(async () => {
+    try {
+      const { matches: freshMatches, boards: freshBoards, players: freshPlayers } =
+        await fetchTournamentLiveDataClient(tournamentId);
+      if (freshMatches) setMatches(freshMatches);
+      if (freshBoards) setBoards(freshBoards);
+      if (freshPlayers) setPlayers(freshPlayers);
+    } catch {
+      // Ignore background network blip
+    }
+  }, [tournamentId]);
+
   useEffect(() => {
     if (!navigator.onLine) setIsOffline(true);
 
-    const goOnline = () => setIsOffline(false);
+    const goOnline = () => {
+      setIsOffline(false);
+      reconcileFreshData();
+    };
     const goOffline = () => setIsOffline(true);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        reconcileFreshData();
+      }
+    };
+
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    // Resilient periodic background poll every 15 seconds to guard against dropped WebSocket frames on venue Wi-Fi
+    const pollTimer = setInterval(reconcileFreshData, 15000);
 
     if (!hadInitialMatches) {
       try {
@@ -70,8 +95,10 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     return () => {
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearInterval(pollTimer);
     };
-  }, [tournamentId, hadInitialMatches]);
+  }, [tournamentId, hadInitialMatches, reconcileFreshData]);
 
   useEffect(() => {
     try {
@@ -101,7 +128,13 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
           const previous = matchesRef.current.find((m) => m.id === event.row.id);
           if (isMatchNewlySettled(previous?.status, event.row.status)) announceSettled(event.row);
         }
-        setMatches((prev) => applyChange(prev, event));
+        setMatches((prev) =>
+          applyChange(
+            prev,
+            event,
+            (a, b) => (a.round === b.round ? a.match_order - b.match_order : a.round - b.round)
+          )
+        );
       },
       onBoards: (event) => setBoards((prev) => applyChange(prev, event, (a, b) => a.board_number - b.board_number)),
       onPlayers: (event) => setPlayers((prev) => applyChange(prev, event)),

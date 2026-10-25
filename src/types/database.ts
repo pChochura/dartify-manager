@@ -412,6 +412,8 @@ export type Database = {
           winner_id: string | null
           max_turns_per_leg: number | null
           current_thrower_slot?: number | null
+          player1_average?: number | null
+          player2_average?: number | null
         }
         Insert: {
           board_id?: string | null
@@ -444,6 +446,8 @@ export type Database = {
           winner_id?: string | null
           max_turns_per_leg?: number | null
           current_thrower_slot?: number
+          player1_average?: number | null
+          player2_average?: number | null
         }
         Update: {
           board_id?: string | null
@@ -476,6 +480,8 @@ export type Database = {
           winner_id?: string | null
           max_turns_per_leg?: number | null
           current_thrower_slot?: number | null
+          player1_average?: number | null
+          player2_average?: number | null
         }
         Relationships: [
           {

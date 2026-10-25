@@ -35,8 +35,9 @@ export function GroupsView({ model }: GroupsViewProps) {
     );
   }
 
-  // Find the target group phase index
-  const activePhaseIndex = groupMatches[0].phase_index ?? 0;
+  // Resolve target group phase index predictably
+  const groupPhaseIndex = phases.findIndex((p) => p.format === 'groups' || p.format === 'round_robin');
+  const activePhaseIndex = groupPhaseIndex !== -1 ? groupPhaseIndex : (groupMatches[0]?.phase_index ?? 0);
   const phase = phases[activePhaseIndex];
   const phaseMatches = matches.filter((m) => (m.phase_index ?? 0) === activePhaseIndex);
   const groupCount = phase?.format === 'round_robin' ? 1 : (phase?.groupCount ?? 1);

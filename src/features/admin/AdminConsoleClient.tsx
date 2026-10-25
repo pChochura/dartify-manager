@@ -23,6 +23,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -329,18 +330,22 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
       {/* Decline Confirmation Dialog */}
       <Dialog open={Boolean(rejectModalApp)} onOpenChange={(open) => !open && setRejectModalApp(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('actions.confirmRejectTitle')}</DialogTitle>
+          <DialogHeader onClose={() => setRejectModalApp(null)}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <AlertCircle className="size-5 text-destructive shrink-0" />
+              <DialogTitle className="truncate text-destructive">
+                {t('actions.confirmRejectTitle')}
+              </DialogTitle>
+            </div>
+            <DialogDescription>
+              {t('actions.confirmRejectDesc', { venue: rejectModalApp?.venueName ?? '' })}
+            </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleConfirmReject}>
-            <DialogBody className="space-y-4">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('actions.confirmRejectDesc', { venue: rejectModalApp?.venueName ?? '' })}
-              </p>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="rejectionReason" className="text-xs font-semibold">
+          <form onSubmit={handleConfirmReject} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <DialogBody className="p-5 flex flex-col gap-4 overflow-y-auto overscroll-contain stylized-scrollbar">
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="rejectionReason" className="text-xs font-semibold text-foreground">
                   {t('actions.rejectionReasonLabel')}
                 </Label>
                 <Textarea
@@ -349,18 +354,18 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t('actions.rejectionReasonPlaceholder')}
                   rows={3}
-                  className="text-xs resize-none"
+                  className="text-xs resize-none rounded-xl bg-background/50 border-border/70 p-3 leading-relaxed"
                 />
               </div>
             </DialogBody>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setRejectModalApp(null)}
-                className="h-9 text-xs rounded-xl"
+                className="h-9 px-4 text-xs rounded-xl border-border/60"
               >
                 {tCommon('cancel')}
               </Button>
@@ -368,7 +373,7 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
                 type="submit"
                 variant="destructive"
                 size="sm"
-                className="h-9 text-xs rounded-xl font-semibold gap-1.5"
+                className="h-9 px-4 text-xs rounded-xl font-bold gap-1.5 shadow-xs"
               >
                 <span>{t('actions.reject')}</span>
               </Button>

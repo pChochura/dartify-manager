@@ -10,7 +10,6 @@ import { CastDialog } from './CastDialog';
 import { CompletedView } from './CompletedView';
 import { GroupsView } from './GroupsView';
 import { OpenLobbyView } from './OpenLobbyView';
-import { QueueView } from './QueueView';
 import { SplitView } from './SplitView';
 import { TVFooter } from './TVFooter';
 import { TVHeader } from './TVHeader';
@@ -213,7 +212,6 @@ export function TVScoreboardClient({
             {viewMode === 'boards' && <BoardsView model={model} />}
             {viewMode === 'bracket' && <BracketView model={model} />}
             {viewMode === 'split' && <SplitView model={model} />}
-            {viewMode === 'queue' && <QueueView model={model} />}
             {viewMode === 'groups' && <GroupsView model={model} />}
           </div>
         )}

@@ -21,6 +21,7 @@ export interface ThrowRepository {
   countInLeg(matchId: string, legNumber: number): Promise<number>;
   findLast(matchId: string): Promise<Throw | null>;
   findLastScoreAfterInLeg(matchId: string, legNumber: number, playerId: string): Promise<number | null>;
+  listByMatch(matchId: string): Promise<Throw[]>;
   insert(newThrow: NewThrow): Promise<Throw | null>;
   delete(throwId: string): Promise<void>;
 }

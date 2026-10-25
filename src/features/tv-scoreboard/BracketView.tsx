@@ -112,7 +112,9 @@ export function BracketView({ model }: { model: TvViewModel }) {
 
                   {/* Matches Column */}
                   <div className="flex flex-1 flex-col justify-around gap-2">
-                    {roundMatches.map((match) => {
+                    {[...roundMatches]
+                      .sort((a, b) => a.match_order - b.match_order)
+                      .map((match) => {
                       const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
                       const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
                       const isBye = match.status === 'bye';

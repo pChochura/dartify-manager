@@ -1,4 +1,5 @@
 import { planThrow } from '@/domain/match/scoring';
+import { calculateMatchLiveStats } from '@/domain/match/stats';
 import type { Match, Throw } from '@/domain/match/types';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { err, ok, type Result } from '@/lib/result';
@@ -64,7 +65,18 @@ export async function recordThrow(
   const newThrow = await throws.insert(plan.newThrow);
   const base = { tournamentId: match.tournamentId, newThrow };
 
+  // Calculate live 3-dart averages for real-time broadcast and television displays
+  const allThrows = await throws.listByMatch(matchId);
+  const liveStats = calculateMatchLiveStats(match.player1Id, match.player2Id, allThrows, match.currentLeg);
+  const player1Average = liveStats.player1.threeDartAvg;
+  const player2Average = liveStats.player2.threeDartAvg;
+
   if (plan.kind === 'match_won') {
+    await matches.update(matchId, {
+      player1Average,
+      player2Average,
+      updatedAt: now,
+    });
     const finalWinnerId = plan.winnerId || playerId;
     const completed = await completion.complete({
       tournamentId: match.tournamentId,
@@ -87,6 +99,8 @@ export async function recordThrow(
 
   const patch = {
     ...plan.matchPatch,
+    player1Average,
+    player2Average,
     ...(isCalling ? { status: 'in_progress' as const, startedAt: match.startedAt || now } : {}),
     updatedAt: now,
   };

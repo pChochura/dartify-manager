@@ -114,6 +114,35 @@ export function subscribeToTournament(tournamentId: string, handlers: Tournament
   };
 }
 
+/** Fetches fresh tournament live data snapshot from the client session for reconciliation. */
+export async function fetchTournamentLiveDataClient(tournamentId: string): Promise<{
+  matches: MatchRow[] | null;
+  boards: BoardRow[] | null;
+  players: PlayerRow[] | null;
+}> {
+  const supabase = createClient();
+  const [{ data: matches }, { data: boards }, { data: players }] = await Promise.all([
+    supabase
+      .from('matches')
+      .select('*')
+      .eq('tournament_id', tournamentId)
+      .order('round', { ascending: true })
+      .order('match_order', { ascending: true }),
+    supabase
+      .from('boards')
+      .select('*')
+      .eq('tournament_id', tournamentId)
+      .order('board_number', { ascending: true }),
+    supabase
+      .from('players')
+      .select('*')
+      .eq('tournament_id', tournamentId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true }),
+  ]);
+  return { matches, boards, players };
+}
+
 export interface LobbyRealtimeHandlers {
   /** `removedPlayerId` is set when a player row was deleted. */
   onPlayersChange: (change: { eventType: string; removedPlayerId?: string; removedNickname?: string }) => void;

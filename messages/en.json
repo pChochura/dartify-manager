@@ -1419,6 +1419,7 @@
     "tournamentNotFound": "Tournament Not Found",
     "tournamentNotFoundDesc": "The tournament URL is invalid or has been deleted.",
     "backToDashboard": "Back to Dashboard",
+    "backToTournaments": "Tournaments",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit Fullscreen",
     "autoRotate": "Auto-rotate",

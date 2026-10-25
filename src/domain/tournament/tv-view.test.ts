@@ -22,6 +22,12 @@ describe('applyChange', () => {
     expect(applyChange(sorted, { type: 'INSERT', row: { id: 'a', n: 1 } }, bySeed)).toBe(sorted);
   });
 
+  it('appends and sorts missing item on UPDATE if not previously present', () => {
+    const sorted = [{ id: 'a', n: 1 }, { id: 'c', n: 3 }];
+    const bySeed = (x: { n: number }, y: { n: number }) => x.n - y.n;
+    expect(applyChange(sorted, { type: 'UPDATE', row: { id: 'b', n: 2 } }, bySeed).map((r) => r.id)).toEqual(['a', 'b', 'c']);
+  });
+
   it('removes item when UPDATE payload contains deleted_at', () => {
     const activeList: Array<{ id: string; v: number; deleted_at: string | null }> = [
       { id: 'a', v: 1, deleted_at: null },

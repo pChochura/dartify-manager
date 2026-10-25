@@ -12,6 +12,8 @@ import {
   ArrowRight,
   Loader2,
   Building2,
+  MapPin,
+  Phone,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +24,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -197,16 +200,20 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
       {/* Organizer Application Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('organizerSection.modalTitle')}</DialogTitle>
+          <DialogHeader onClose={() => setModalOpen(false)}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Building2 className="size-5 text-primary shrink-0" />
+              <DialogTitle className="truncate">
+                {t('organizerSection.modalTitle')}
+              </DialogTitle>
+            </div>
+            <DialogDescription>
+              {t('organizerSection.modalDesc')}
+            </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmitApplication}>
-            <DialogBody className="space-y-4">
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                {t('organizerSection.modalDesc')}
-              </p>
-
+          <form onSubmit={handleSubmitApplication} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+            <DialogBody className="p-5 flex flex-col gap-4 overflow-y-auto overscroll-contain stylized-scrollbar">
               {errorMsg && <InlineNotice tone="error">{errorMsg}</InlineNotice>}
               {successMsg && (
                 <InlineNotice tone="success">
@@ -214,49 +221,62 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
                 </InlineNotice>
               )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="venueName" className="text-xs font-semibold">
-                  {t('organizerSection.venueNameLabel')} *
+              {/* Venue / Club Name */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="venueName" className="text-xs font-semibold text-foreground">
+                  {t('organizerSection.venueNameLabel')} <span className="text-destructive">*</span>
                 </Label>
-                <Input
-                  id="venueName"
-                  name="venueName"
-                  required
-                  defaultValue={profile.venueName || ''}
-                  placeholder={t('organizerSection.venueNamePlaceholder')}
-                  className="h-9 text-xs"
-                />
+                <div className="relative">
+                  <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="venueName"
+                    name="venueName"
+                    required
+                    defaultValue={profile.venueName || ''}
+                    placeholder={t('organizerSection.venueNamePlaceholder')}
+                    className="pl-10 h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="city" className="text-xs font-semibold">
+              {/* City / Address */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="city" className="text-xs font-semibold text-foreground">
                   {t('organizerSection.cityLabel')}
                 </Label>
-                <Input
-                  id="city"
-                  name="city"
-                  defaultValue={profile.address || ''}
-                  placeholder={t('organizerSection.cityPlaceholder')}
-                  className="h-9 text-xs"
-                />
+                <div className="relative">
+                  <MapPin className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="city"
+                    name="city"
+                    defaultValue={profile.address || ''}
+                    placeholder={t('organizerSection.cityPlaceholder')}
+                    className="pl-10 h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="phone" className="text-xs font-semibold">
+              {/* Contact Phone */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
                   {t('organizerSection.phoneLabel')}
                 </Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  defaultValue={profile.phone || ''}
-                  placeholder={t('organizerSection.phonePlaceholder')}
-                  className="h-9 text-xs font-mono"
-                />
+                <div className="relative">
+                  <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    defaultValue={profile.phone || ''}
+                    placeholder={t('organizerSection.phonePlaceholder')}
+                    className="pl-10 h-10 text-xs font-mono rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="notes" className="text-xs font-semibold">
+              {/* Additional Notes */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="notes" className="text-xs font-semibold text-foreground">
                   {t('organizerSection.notesLabel')}
                 </Label>
                 <Textarea
@@ -265,19 +285,19 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
                   rows={3}
                   defaultValue={profile.venueDescription || ''}
                   placeholder={t('organizerSection.notesPlaceholder')}
-                  className="text-xs resize-none"
+                  className="text-xs resize-none rounded-xl bg-background/50 border-border/70 p-3 leading-relaxed"
                 />
               </div>
             </DialogBody>
 
-            <DialogFooter className="mt-4">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={() => setModalOpen(false)}
                 disabled={isSubmitting}
-                className="h-9 text-xs rounded-xl"
+                className="h-9 px-4 text-xs rounded-xl border-border/60"
               >
                 {tCommon('cancel')}
               </Button>
@@ -285,7 +305,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
                 type="submit"
                 size="sm"
                 disabled={isSubmitting || successMsg}
-                className="h-9 text-xs rounded-xl gap-1.5 font-semibold"
+                className="h-9 px-4 text-xs rounded-xl gap-1.5 font-bold shadow-xs"
               >
                 {isSubmitting ? (
                   <>
