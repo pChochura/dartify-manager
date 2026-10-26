@@ -624,6 +624,14 @@
     "backToDashboard": "Wróć do panelu organizatora",
     "slugLabel": "Publiczny identyfikator (Slug)",
     "slugDesc": "Używany przez graczy do dołączenia: /join/[slug]",
+    "slugBadge": {
+      "identifierLabel": "ID",
+      "copySlug": "Kopiuj ID turnieju",
+      "slugCopied": "Skopiowano ID!",
+      "share": "Udostępnij",
+      "copyLink": "Kopiuj link",
+      "linkCopied": "Skopiowano link!"
+    },
     "details": "Szczegóły turnieju",
     "overview": "Przegląd i konfiguracja",
     "editBtn": "Edytuj parametry",

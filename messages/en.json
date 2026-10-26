@@ -624,6 +624,14 @@
     "backToDashboard": "Back to Organizer Dashboard",
     "slugLabel": "Public URL Slug",
     "slugDesc": "Used for players to join: /join/[slug]",
+    "slugBadge": {
+      "identifierLabel": "ID",
+      "copySlug": "Copy tournament ID",
+      "slugCopied": "Copied ID!",
+      "share": "Share",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied!"
+    },
     "details": "Tournament Details",
     "overview": "Overview & Setup",
     "editBtn": "Edit Settings",

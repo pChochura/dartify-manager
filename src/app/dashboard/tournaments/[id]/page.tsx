@@ -24,6 +24,7 @@ import {
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { Tv, Lock } from '@/components/icons';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
+import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
 
 interface TournamentDetailPageProps {
   params: {
@@ -166,6 +167,17 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
                 {tournament.name}
               </h1>
+
+              {tournament.public_slug && (
+                <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                  <TournamentSlugBadge
+                    slug={tournament.public_slug}
+                    tournamentName={tournament.name}
+                    showShareButton={true}
+                    shareType="join"
+                  />
+                </div>
+              )}
             </div>
           </TournamentStatusControls>
 

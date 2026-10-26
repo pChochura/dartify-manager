@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
+import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
 import {
   Building2,
   Calendar,
@@ -143,9 +144,10 @@ export function PlayerJoinClient({
         )}
 
         {/* Top Tournament Hero Card */}
-        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
-          <div className="flex flex-col gap-2.5 min-w-0">
-            <div className="flex items-center gap-2">
+        <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col gap-4 sm:gap-5">
+          {/* Card Top Row: Status badge on left, Slug identifier button in top right corner */}
+          <div className="flex items-center justify-between gap-3 w-full">
+            <div className="flex items-center gap-2 flex-wrap">
               <StatusBadge
                 tone={getTournamentStatusTone(tournament.status)}
                 live={lobby.isInProgress}
@@ -165,62 +167,73 @@ export function PlayerJoinClient({
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
-              {tournament.name}
-            </h1>
-
-            <div className="flex flex-col gap-2 min-w-0">
-              {(venueName || venueAddress) && (
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                  {venueName && (
-                    <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
-                      <Building2 className="size-3.5 text-primary shrink-0" />
-                      <span className="truncate">{venueName}</span>
-                    </span>
-                  )}
-                  {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-                  {venueAddress && (
-                    <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                      <MapPin className="size-3 text-muted-foreground shrink-0" />
-                      <span className="truncate">{venueAddress}</span>
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {formattedDate ? (
-                <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
-                  <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
-                  <span>
-                    {lobby.isOpen
-                      ? tTourn('scheduledShortBadge', { date: formattedDate })
-                      : formattedDate}
-                  </span>
-                </span>
-              ) : null}
-
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-                <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
-                <span>
-                  {t('livePlayersCount', {
-                    count: players.length,
-                    max: tournament.max_players,
-                  })}
-                </span>
-              </span>
-            </div>
+            {tournament.public_slug && (
+              <TournamentSlugBadge
+                slug={tournament.public_slug}
+                tournamentName={tournament.name}
+              />
+            )}
           </div>
 
-          {tournament.public_slug && (
-            <div className="shrink-0 flex items-center w-full sm:w-auto">
-              <Button asChild variant="outline" size="sm" className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 w-full sm:w-auto">
-                <Link href={`/tournaments/${tournament.public_slug}`}>
-                  <Trophy className="size-4 text-primary shrink-0" />
-                  <span>{t('viewLiveTournamentBtn')}</span>
-                </Link>
-              </Button>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div className="flex flex-col gap-2.5 min-w-0">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground break-words">
+                {tournament.name}
+              </h1>
+
+              <div className="flex flex-col gap-2 min-w-0">
+                {(venueName || venueAddress) && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+                    {venueName && (
+                      <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
+                        <Building2 className="size-3.5 text-primary shrink-0" />
+                        <span className="truncate">{venueName}</span>
+                      </span>
+                    )}
+                    {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
+                    {venueAddress && (
+                      <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
+                        <MapPin className="size-3 text-muted-foreground shrink-0" />
+                        <span className="truncate">{venueAddress}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                {formattedDate ? (
+                  <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                    <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                    <span>
+                      {lobby.isOpen
+                        ? tTourn('scheduledShortBadge', { date: formattedDate })
+                        : formattedDate}
+                    </span>
+                  </span>
+                ) : null}
+
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                  <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                  <span>
+                    {t('livePlayersCount', {
+                      count: players.length,
+                      max: tournament.max_players,
+                    })}
+                  </span>
+                </span>
+              </div>
             </div>
-          )}
+
+            {tournament.public_slug && (
+              <div className="shrink-0 flex items-center w-full sm:w-auto">
+                <Button asChild variant="outline" size="sm" className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 w-full sm:w-auto">
+                  <Link href={`/tournaments/${tournament.public_slug}`}>
+                    <Trophy className="size-4 text-primary shrink-0" />
+                    <span>{t('viewLiveTournamentBtn')}</span>
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
         {lobby.storedPlayer ? (
           lobby.isInProgress ? (
