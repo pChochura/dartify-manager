@@ -96,21 +96,45 @@ export async function assignIdleBoardsToQueuedMatches(
   });
   const now = new Date().toISOString();
 
+  let assignedCount = 0;
   for (const { boardId, matchId } of allocations) {
-    const { error: matchErr } = await supabase
+    // Re-check against fresh DB state: concurrent dispatches (e.g. rapid score entry
+    // finishing several matches at once) work from stale snapshots and could otherwise
+    // call the same player onto two boards.
+    const planned = allMatches.find((m) => m.id === matchId);
+    const playerIds = [planned?.player1_id, planned?.player2_id].filter((id): id is string => Boolean(id));
+    if (playerIds.length > 0) {
+      const { data: busy } = await supabase
+        .from('matches')
+        .select('id')
+        .eq('tournament_id', tournamentId)
+        .in('status', ['calling', 'in_progress'])
+        .neq('id', matchId)
+        .or(playerIds.map((id) => `player1_id.eq.${id},player2_id.eq.${id}`).join(','))
+        .limit(1);
+      if (busy && busy.length > 0) continue;
+    }
+
+    // Atomic claim: only succeeds if the match is still queued.
+    const { data: claimed, error: matchErr } = await supabase
       .from('matches')
       .update({ board_id: boardId, status: 'calling', updated_at: now })
-      .eq('id', matchId);
+      .eq('id', matchId)
+      .eq('status', 'pending')
+      .is('board_id', null)
+      .select('id');
     if (matchErr) console.error('assignIdleBoardsToQueuedMatches: failed to update match', matchId, matchErr);
+    if (matchErr || !claimed || claimed.length === 0) continue;
 
     const { error: boardErr } = await supabase
       .from('boards')
       .update({ status: 'calling', current_match_id: matchId, updated_at: now })
       .eq('id', boardId);
     if (boardErr) console.error('assignIdleBoardsToQueuedMatches: failed to update board', boardId, boardErr);
+    assignedCount++;
   }
 
-  return { assigned: allocations.length, allocations };
+  return { assigned: assignedCount, allocations };
 }
 
 async function advanceAutomaticBracketByes(supabase: Db, tournamentId: string): Promise<{ error?: string }> {
