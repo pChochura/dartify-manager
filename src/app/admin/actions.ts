@@ -28,18 +28,20 @@ export async function submitOrganizerApplicationAction(
     return { error: 'unauthorized' };
   }
 
+  const fullName = (formData.get('fullName') as string)?.trim();
   const venueName = (formData.get('venueName') as string)?.trim();
   const city = (formData.get('city') as string)?.trim();
   const phone = (formData.get('phone') as string)?.trim();
   const notes = (formData.get('notes') as string)?.trim();
 
-  if (!venueName) {
-    return { error: 'venueNameRequired' };
+  if (!fullName) {
+    return { error: 'fullNameRequired' };
   }
 
   const repo = createSupabaseOrganizerApplicationRepository(supabase);
   const result = await submitOrganizerApplicationUseCase(repo, user.id, {
-    venueName,
+    fullName,
+    venueName: venueName || undefined,
     city: city || undefined,
     phone: phone || undefined,
     notes: notes || undefined,

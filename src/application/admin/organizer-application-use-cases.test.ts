@@ -26,18 +26,20 @@ describe('organizer-application-use-cases', () => {
   describe('submitOrganizerApplicationUseCase', () => {
     it('fails when user is unauthenticated', async () => {
       const res = await submitOrganizerApplicationUseCase(mockRepo, '', {
+        fullName: 'Jane Doe',
         venueName: 'The Bullseye Pub',
       });
       expect(res.ok).toBe(false);
       if (!res.ok) expect(res.error.message).toBe('unauthorized');
     });
 
-    it('fails when venue name is empty', async () => {
+    it('fails when full name is empty', async () => {
       const res = await submitOrganizerApplicationUseCase(mockRepo, 'user-1', {
-        venueName: '   ',
+        fullName: '   ',
+        venueName: 'The Bullseye Pub',
       });
       expect(res.ok).toBe(false);
-      if (!res.ok) expect(res.error.message).toBe('venueNameRequired');
+      if (!res.ok) expect(res.error.message).toBe('fullNameRequired');
     });
 
     it('fails when user is already an approved organizer', async () => {
@@ -51,13 +53,14 @@ describe('organizer-application-use-cases', () => {
       });
 
       const res = await submitOrganizerApplicationUseCase(mockRepo, 'user-1', {
+        fullName: 'Jane Doe',
         venueName: 'The Bullseye Pub',
       });
       expect(res.ok).toBe(false);
       if (!res.ok) expect(res.error.message).toBe('alreadyOrganizer');
     });
 
-    it('submits successfully for player with status none', async () => {
+    it('submits successfully for player with status none and optional venueName', async () => {
       vi.mocked(mockRepo.getUserAccessProfile).mockResolvedValue({
         id: 'user-1',
         email: 'player@example.com',
@@ -69,13 +72,39 @@ describe('organizer-application-use-cases', () => {
       vi.mocked(mockRepo.submitApplication).mockResolvedValue(ok({ applicationId: 'app-1' }));
 
       const res = await submitOrganizerApplicationUseCase(mockRepo, 'user-1', {
+        fullName: 'Jane Doe',
         venueName: 'The Bullseye Pub',
         city: 'Krakow',
       });
       expect(res.ok).toBe(true);
       expect(mockRepo.submitApplication).toHaveBeenCalledWith('user-1', {
+        fullName: 'Jane Doe',
         venueName: 'The Bullseye Pub',
         city: 'Krakow',
+        phone: undefined,
+        notes: undefined,
+      });
+    });
+
+    it('submits successfully without venueName (optional club)', async () => {
+      vi.mocked(mockRepo.getUserAccessProfile).mockResolvedValue({
+        id: 'user-1',
+        email: 'player@example.com',
+        role: 'player',
+        organizerStatus: 'none',
+        organizerApprovedAt: null,
+        organizerRejectionReason: null,
+      });
+      vi.mocked(mockRepo.submitApplication).mockResolvedValue(ok({ applicationId: 'app-2' }));
+
+      const res = await submitOrganizerApplicationUseCase(mockRepo, 'user-1', {
+        fullName: 'Jan Kowalski',
+      });
+      expect(res.ok).toBe(true);
+      expect(mockRepo.submitApplication).toHaveBeenCalledWith('user-1', {
+        fullName: 'Jan Kowalski',
+        venueName: undefined,
+        city: undefined,
         phone: undefined,
         notes: undefined,
       });

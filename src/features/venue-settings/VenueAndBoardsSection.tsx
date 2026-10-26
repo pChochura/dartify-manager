@@ -14,12 +14,12 @@ import {
   Smartphone,
   ExternalLink,
   MapPin,
-  ImageIcon,
   Globe
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { InlineNotice } from '@/components/InlineNotice';
 import { updateVenueSettingsAction } from '@/app/dashboard/actions';
 
@@ -51,10 +51,18 @@ export function VenueAndBoardsSection({
   const t = useTranslations('Dashboard');
 
   const [venueName, setVenueName] = useState(initialVenueName ?? '');
-  const [fullName, setFullName] = useState(initialFullName ?? '');
+  const [fullName, setFullName] = useState(() => {
+    // If fullName was contaminated with venueName, do not populate it with the venue name
+    if (initialFullName && initialVenueName && initialFullName.trim() === initialVenueName.trim()) {
+      return '';
+    }
+    return initialFullName ?? '';
+  });
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [address, setAddress] = useState(initialAddress ?? '');
   const [venueImageUrl, setVenueImageUrl] = useState(initialVenueImageUrl ?? '');
+  const [venueImageFile, setVenueImageFile] = useState<File | null>(null);
+  const [removeVenueImage, setRemoveVenueImage] = useState(false);
   const [website, setWebsite] = useState(initialWebsite ?? '');
   const [boardsCount, setBoardsCount] = useState<number>(initialBoardsCount || 4);
   const [saving, setSaving] = useState(false);
@@ -72,7 +80,14 @@ export function VenueAndBoardsSection({
     formData.append('fullName', fullName);
     formData.append('phone', phone);
     formData.append('address', address);
-    formData.append('venueImageUrl', venueImageUrl);
+    if (venueImageFile) {
+      formData.append('venueImageFile', venueImageFile);
+    }
+    if (removeVenueImage) {
+      formData.append('removeVenueImage', 'true');
+    } else if (venueImageUrl) {
+      formData.append('venueImageUrl', venueImageUrl);
+    }
     formData.append('website', website);
     formData.append('boardsCount', String(boardsCount));
 
@@ -199,21 +214,25 @@ export function VenueAndBoardsSection({
               </div>
             </div>
 
-            {/* Venue Image URL */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="venue-image-url" className="text-xs font-semibold text-foreground">
-                {t('venueImage')}
-              </Label>
-              <div className="relative">
-                <ImageIcon className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <Input
-                  id="venue-image-url"
-                  value={venueImageUrl}
-                  onChange={(e) => setVenueImageUrl(e.target.value)}
-                  placeholder={t('venueImagePlaceholder')}
-                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono text-xs"
-                />
-              </div>
+            {/* Venue Image Upload */}
+            <div className="flex flex-col gap-1.5 md:col-span-2">
+              <ImageUploadField
+                id="venue-image-upload"
+                label={t('venueImage')}
+                value={initialVenueImageUrl}
+                aspectRatio="video"
+                disabled={saving}
+                onChange={(file, preview) => {
+                  setVenueImageFile(file);
+                  setVenueImageUrl(preview ?? '');
+                  setRemoveVenueImage(preview === null);
+                }}
+                onRemove={() => {
+                  setVenueImageFile(null);
+                  setVenueImageUrl('');
+                  setRemoveVenueImage(true);
+                }}
+              />
             </div>
 
             {/* Website / Social Media */}

@@ -64,8 +64,18 @@ export function createSupabaseOrganizerApplicationRepository(db: Db): OrganizerA
       userId: string,
       input: SubmitOrganizerApplicationInput
     ): Promise<Result<{ applicationId: string }>> {
+      if (input.fullName) {
+        await db
+          .from('profiles')
+          .update({
+            full_name: input.fullName.trim(),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', userId);
+      }
+
       const { data, error } = await db.rpc('submit_organizer_application', {
-        p_venue_name: input.venueName,
+        p_venue_name: input.venueName?.trim() || '',
         p_city: input.city,
         p_phone: input.phone,
         p_notes: input.notes,

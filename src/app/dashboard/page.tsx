@@ -77,7 +77,7 @@ export default async function DashboardPage() {
           myClubs={myClubs}
           myLeagues={myLeagues}
           profile={profile}
-          user={{ id: user.id, email: user.email || undefined }}
+          user={{ id: user.id, email: user.email || undefined, user_metadata: user.user_metadata }}
           defaultBoardsCount={defaultBoardsCount}
         />
       </PageContainer>

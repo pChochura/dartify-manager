@@ -18,6 +18,23 @@ export function isTournamentScheduled(startsAt?: string | null): boolean {
   return !isNaN(d.getTime());
 }
 
+/**
+ * Checks whether the tournament is scheduled for today or has already passed (or is unscheduled).
+ * Returns true if tournament has no starts_at date, or starts_at calendar date <= today (in local time).
+ */
+export function isTournamentTodayOrPast(
+  startsAt?: string | null,
+  now: Date = new Date()
+): boolean {
+  if (!startsAt || typeof startsAt !== 'string' || startsAt.trim() === '') return true;
+  const d = new Date(startsAt);
+  if (isNaN(d.getTime())) return true;
+
+  const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const currentDayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return currentDayStart >= startOfDay;
+}
+
 export function isCheckInDeadlinePassed(
   checkInDeadline?: string | null,
   now: Date = new Date()

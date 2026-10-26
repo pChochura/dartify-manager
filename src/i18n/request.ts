@@ -4,7 +4,7 @@ import Negotiator from 'negotiator';
 
 export const locales = ['en', 'pl'] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = 'en';
+export const defaultLocale: Locale = 'pl';
 
 export function getLocaleFromHeaders(): Locale {
   const headerList = headers();

@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
-import { Copy, Check, Download, QrCode, ExternalLink } from '@/components/icons';
+import { Copy, Check, Download, Share2, ExternalLink } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 
@@ -116,9 +116,22 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
 
   return (
     <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col w-full max-w-full min-w-0">
+      {/* Hidden QR code container for generating printable poster canvas */}
+      <div ref={qrRef} className="hidden" aria-hidden="true">
+        <QRCodeSVG
+          value={joinUrl}
+          size={650}
+          level="H"
+          includeMargin={true}
+          bgColor="#ffffff"
+          fgColor="#09090b"
+        />
+      </div>
+
+      {/* Header */}
       <div className="p-4 sm:p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-1.5 min-w-0">
         <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-          <QrCode className="w-4 h-4 shrink-0" />
+          <Share2 className="w-4 h-4 shrink-0" />
           <span className="truncate">{t('title')}</span>
         </div>
         <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
@@ -129,47 +142,17 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </p>
       </div>
 
-      <div className="p-4 sm:p-5 flex flex-col items-center gap-3 sm:gap-3.5 min-w-0">
-        {/* Crisp QR Code Container */}
-        <div 
-          ref={qrRef} 
-          className="p-2.5 sm:p-3 rounded-2xl bg-white border border-border/80 shadow-md flex items-center justify-center max-w-full shrink-0"
-        >
-          <QRCodeSVG
-            value={joinUrl}
-            size={152}
-            level="H"
-            includeMargin={true}
-            bgColor="#ffffff"
-            fgColor="#09090b"
-            className="max-w-full h-auto"
-          />
-        </div>
-
-        {/* Local Hub Network Status Badge */}
-        {lanIp && (
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold max-w-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-            <span className="truncate">Wi-Fi LAN: {lanIp}</span>
-          </div>
-        )}
-
-        <p className="text-xs text-muted-foreground text-center leading-relaxed max-w-xs">
-          {t('instruction')}
-        </p>
-      </div>
-
-      {/* Formatted Join URL Strip */}
-      <div className="w-full flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 border-t border-border/40 bg-muted/5 min-w-0">
-        <span className="font-mono text-xs text-muted-foreground truncate select-all px-1 min-w-0">
+      {/* Formatted Join URL Strip (Moved to the top) */}
+      <div className="w-full flex items-center justify-between gap-2 px-3.5 sm:px-4 py-2.5 border-b border-border/40 bg-muted/10 min-w-0">
+        <span className="font-mono text-xs text-foreground truncate select-all px-1 min-w-0 font-medium">
           {joinUrl}
         </span>
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={handleCopy}
-          className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
+          className="rounded-xl shrink-0 gap-1.5 text-xs h-8 px-3 border-border/60 bg-card hover:bg-card hover:border-border enabled:active:scale-[0.96]"
         >
           {copied ? (
             <>
@@ -185,6 +168,22 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
         </Button>
       </div>
 
+      {/* Information & Actions */}
+      <div className="p-4 sm:p-5 flex flex-col gap-3 min-w-0">
+        {/* Local Hub Network Status Badge */}
+        {lanIp && (
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold max-w-full w-fit">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+            <span className="truncate">Wi-Fi LAN: {lanIp}</span>
+          </div>
+        )}
+
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t('instruction')}
+        </p>
+      </div>
+
+      {/* Bottom Actions Bar */}
       <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-2.5 border-t border-border/40 bg-muted/5">
         <Button
           type="button"

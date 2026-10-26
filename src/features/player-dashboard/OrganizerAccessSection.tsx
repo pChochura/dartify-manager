@@ -17,6 +17,7 @@ import {
   Phone,
   Calendar,
   FileText,
+  User,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,6 +67,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
 
   // Resolved application fields for display
   const displayVenue = activeApp?.venueName || profile.venueName;
+  const displayFullName = profile.fullName;
   const displayCity = activeApp?.city || profile.address;
   const displayPhone = activeApp?.phone || profile.phone;
   const displayNotes = activeApp?.notes || profile.venueDescription;
@@ -86,6 +88,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
 
     const formEl = e.currentTarget;
     const formData = new FormData(formEl);
+    const fullName = (formData.get('fullName') as string)?.trim();
     const venueName = (formData.get('venueName') as string)?.trim();
     const city = (formData.get('city') as string)?.trim();
     const phone = (formData.get('phone') as string)?.trim();
@@ -95,7 +98,9 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
       const res = await submitOrganizerApplicationAction(formData);
       if (res?.error) {
         setErrorMsg(
-          res.error === 'venueNameRequired'
+          res.error === 'fullNameRequired'
+            ? t('organizerSection.fullNameRequired')
+            : res.error === 'venueNameRequired'
             ? t('organizerSection.venueNameRequired')
             : t('organizerSection.errorMessage')
         );
@@ -115,7 +120,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
         addNotification({
           type: 'system',
           title: t('organizerSection.notifSubmittedTitle'),
-          message: t('organizerSection.notifSubmittedDesc', { venue: venueName }),
+          message: t('organizerSection.notifSubmittedDesc', { venue: venueName || fullName }),
           actionUrl: '/player?tab=settings',
           actionLabel: t('organizerSection.viewRequestBtn'),
         });
@@ -282,14 +287,25 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
           </p>
 
           {/* Grid of Submitted Data */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Venue Name */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {/* Applicant Name */}
+            <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
+              <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
+                <User className="size-3 text-muted-foreground shrink-0" />
+                <span>{t('organizerSection.fullNameLabelShort')}</span>
+              </span>
+              <span className="text-xs font-bold text-foreground truncate">
+                {displayFullName || '—'}
+              </span>
+            </div>
+
+            {/* Club */}
             <div className="rounded-xl border border-border/40 bg-card/30 p-3 flex flex-col gap-1">
               <span className="text-[10px] uppercase font-semibold tracking-wider text-muted-foreground flex items-center gap-1">
                 <Building2 className="size-3 text-muted-foreground shrink-0" />
-                <span>{t('organizerSection.venueLabel')}</span>
+                <span>{t('organizerSection.clubLabelShort')}</span>
               </span>
-              <span className="text-xs font-bold text-foreground truncate">
+              <span className="text-xs font-medium text-foreground truncate">
                 {displayVenue || '—'}
               </span>
             </div>
@@ -356,19 +372,41 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
                 </InlineNotice>
               )}
 
-              {/* Venue / Club Name */}
+              {/* Name & Surname */}
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="venueName" className="text-xs font-semibold text-foreground">
-                  {t('organizerSection.venueNameLabel')} <span className="text-destructive">*</span>
+                <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
+                  {t('organizerSection.fullNameLabel')} <span className="text-destructive">*</span>
                 </Label>
+                <div className="relative">
+                  <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="fullName"
+                    name="fullName"
+                    required
+                    defaultValue={profile.fullName || ''}
+                    placeholder={t('organizerSection.fullNamePlaceholder')}
+                    className="pl-10 h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                  />
+                </div>
+              </div>
+
+              {/* Club / Venue (Optional) */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="venueName" className="text-xs font-semibold text-foreground">
+                    {t('organizerSection.clubLabel')}
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground font-normal">
+                    {t('organizerSection.optionalLabel')}
+                  </span>
+                </div>
                 <div className="relative">
                   <Building2 className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <Input
                     id="venueName"
                     name="venueName"
-                    required
                     defaultValue={profile.venueName || ''}
-                    placeholder={t('organizerSection.venueNamePlaceholder')}
+                    placeholder={t('organizerSection.clubPlaceholder')}
                     className="pl-10 h-10 text-xs rounded-xl bg-background/50 border-border/70"
                   />
                 </div>

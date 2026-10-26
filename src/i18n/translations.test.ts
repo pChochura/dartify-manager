@@ -140,9 +140,9 @@ describe('i18n message interpolation', () => {
     const mfPlTurnsOne = new IntlMessageFormat(plMessages.Tournament.maxTurnsRoundsOne, 'pl');
     const mfPlTurnsFew = new IntlMessageFormat(plMessages.Tournament.maxTurnsRoundsFew, 'pl');
     const mfPlTurns = new IntlMessageFormat(plMessages.Tournament.maxTurnsRounds, 'pl');
-    expect(mfPlTurnsOne.format({ count: 1 })).toBe('1 runda');
-    expect(mfPlTurnsFew.format({ count: 22 })).toBe('22 rundy');
-    expect(mfPlTurns.format({ count: 18 })).toBe('18 rund');
+    expect(mfPlTurnsOne.format({ count: 1 })).toBe('1 kolejka');
+    expect(mfPlTurnsFew.format({ count: 22 })).toBe('22 kolejki');
+    expect(mfPlTurns.format({ count: 18 })).toBe('18 kolejek');
     expect(enMessages.Tournament.maxTurnsCustom).toBe('Custom');
     expect(plMessages.Tournament.maxTurnsCustom).toBe('Własna');
   });

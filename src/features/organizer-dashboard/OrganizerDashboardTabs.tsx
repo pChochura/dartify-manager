@@ -63,6 +63,11 @@ interface OrganizerDashboardTabsProps {
   user: {
     id: string;
     email?: string;
+    user_metadata?: {
+      full_name?: string;
+      name?: string;
+      nickname?: string;
+    };
   };
   defaultBoardsCount: number;
 }
@@ -433,7 +438,11 @@ export function OrganizerDashboardTabs({
       <TabsContent value="venue" className="mt-0 outline-none">
         <VenueAndBoardsSection
           initialVenueName={profile?.venue_name}
-          initialFullName={profile?.full_name}
+          initialFullName={
+            profile?.full_name && profile.full_name.trim() !== (profile.venue_name || '').trim()
+              ? profile.full_name
+              : (user.user_metadata?.full_name || user.user_metadata?.name || '')
+          }
           initialPhone={profile?.phone}
           initialAddress={profile?.address}
           initialVenueImageUrl={profile?.venue_image_url}

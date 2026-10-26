@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isTournamentScheduled,
+  isTournamentTodayOrPast,
   isCheckInDeadlinePassed,
   calculateOffsetDeadline,
   getCheckInWindowStatus,
@@ -85,5 +86,31 @@ describe('schedule domain rules', () => {
     const parsed = fromDateTimeLocalString('2026-10-24T18:30');
     expect(parsed).toBeTruthy();
     expect(new Date(parsed!).getFullYear()).toBe(2026);
+  });
+
+  it('determines if tournament is today or past', () => {
+    // Unscheduled or invalid dates should return true (immediate tournament)
+    expect(isTournamentTodayOrPast(null)).toBe(true);
+    expect(isTournamentTodayOrPast(undefined)).toBe(true);
+    expect(isTournamentTodayOrPast('')).toBe(true);
+    expect(isTournamentTodayOrPast('invalid-date')).toBe(true);
+
+    const now = new Date(2026, 9, 26, 14, 0, 0); // Oct 26, 2026 at 14:00
+
+    // Today at 20:00 -> should be true
+    const todayEvening = new Date(2026, 9, 26, 20, 0, 0).toISOString();
+    expect(isTournamentTodayOrPast(todayEvening, now)).toBe(true);
+
+    // Yesterday -> should be true
+    const yesterday = new Date(2026, 9, 25, 18, 0, 0).toISOString();
+    expect(isTournamentTodayOrPast(yesterday, now)).toBe(true);
+
+    // Tomorrow -> should be false
+    const tomorrow = new Date(2026, 9, 27, 10, 0, 0).toISOString();
+    expect(isTournamentTodayOrPast(tomorrow, now)).toBe(false);
+
+    // Next week -> should be false
+    const nextWeek = new Date(2026, 10, 2, 18, 0, 0).toISOString();
+    expect(isTournamentTodayOrPast(nextWeek, now)).toBe(false);
   });
 });

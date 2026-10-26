@@ -548,7 +548,7 @@
         "single_elimination": "Single Elimination",
         "double_elimination": "Double Elimination",
         "round_robin": "Round Robin",
-        "groups": "Group Stage"
+        "groups": "Group Stage + Knockout"
       },
       "warnings": {
         "tooManyGroups": "Phase {phase}: Too many groups ({groups}) for {players} players. Each group must have at least 2 players.",
@@ -616,7 +616,7 @@
       "inheritedFromTournament": "Tournament default"
     },
     "firstToLegs": "First to {count} legs",
-    "matchLength": "Match Length",
+    "matchLength": "Match Length (legs)",
     "change": "Change",
     "playersCountLabel": "players",
     "submitting": "Creating tournament...",
@@ -895,13 +895,13 @@
       "close": "Close"
     },
     "qrCode": {
-      "title": "Player Check-In QR Code",
-      "subtitle": "Scan with any phone camera or print for pub notice board",
+      "title": "Player Check-In & Join Link",
+      "subtitle": "Share this link with players or download the poster to print for the venue notice board",
       "copyLink": "Copy Join Link",
       "copied": "Link Copied!",
       "downloadPng": "Download Poster PNG",
       "joinPreview": "Join Preview",
-      "instruction": "Players scan this code to enter their nickname and enter the tournament lobby immediately.",
+      "instruction": "Players use this link to enter their nickname and join the tournament lobby immediately.",
       "liveSlug": "Join URL: ",
       "posterOfficialTitle": "OFFICIAL TOURNAMENT CHECK-IN",
       "posterScanInstruction": "1. SCAN WITH PHONE CAMERA",
@@ -933,12 +933,12 @@
       "single_elimination": "Single Elimination",
       "double_elimination": "Double Elimination",
       "round_robin": "Round Robin (Groups)",
-      "groups": "Groups Stage"
+      "groups": "Group Stage + Knockout"
     },
     "bracketsShort": {
       "single_elimination": "Single Elimination",
       "double_elimination": "Double Elimination",
-      "groups": "Group Stage",
+      "groups": "Group + Knockout",
       "round_robin": "Round Robin"
     },
     "legsPresets": {
@@ -1404,7 +1404,7 @@
     "noOtherPlayers": "You are the first player to join!",
     "tournamentInfo": "Tournament Rules",
     "gameMode": "Game Mode",
-    "matchLengthLabel": "Match Length",
+    "matchLengthLabel": "Match Length (legs)",
     "matchLength": "First to {count} legs",
     "boardsLabel": "Venue Boards",
     "boards": "{count} Boards",
@@ -1954,7 +1954,13 @@
       "statusRejected": "Your recent organizer application was declined.",
       "statusNone": "You currently have a Player account. Apply for organizer access to host tournaments and manage clubs.",
       "modalTitle": "Apply for Organizer Access",
-      "modalDesc": "Tell us about your venue, pub, or dart club to unlock tournament organization privileges.",
+      "modalDesc": "Tell us your details and optional club or venue to unlock tournament organization privileges.",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "e.g. Jane Doe",
+      "fullNameRequired": "Your name and surname is required.",
+      "clubLabel": "Club / Venue",
+      "clubPlaceholder": "e.g. London Dart Club or Tavern Bullseye",
+      "optionalLabel": "(optional)",
       "venueNameLabel": "Venue / Club Name",
       "venueNamePlaceholder": "e.g. Red Lion Darts Club or Warsaw Darts League",
       "venueNameRequired": "Venue or club name is required.",
@@ -1974,6 +1980,8 @@
       "bannerPendingTitle": "Organizer Access Application Pending",
       "bannerPendingDesc": "Your application for \"{venue}\" is awaiting administrator confirmation.",
       "viewRequestBtn": "View Details",
+      "fullNameLabelShort": "Applicant",
+      "clubLabelShort": "Club / Venue",
       "venueLabel": "Venue / Club",
       "cityLabelShort": "City",
       "phoneLabelShort": "Phone",

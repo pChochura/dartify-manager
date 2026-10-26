@@ -17,10 +17,12 @@ export async function submitOrganizerApplicationUseCase(
     return err('unauthorized', 'unauthorized');
   }
 
-  const trimmedVenue = input.venueName?.trim();
-  if (!trimmedVenue) {
-    return err('invalid_input', 'venueNameRequired');
+  const trimmedFullName = input.fullName?.trim();
+  if (!trimmedFullName) {
+    return err('invalid_input', 'fullNameRequired');
   }
+
+  const trimmedVenue = input.venueName?.trim() || undefined;
 
   const profile = await repo.getUserAccessProfile(userId);
   if (!profile) {
@@ -36,6 +38,7 @@ export async function submitOrganizerApplicationUseCase(
   }
 
   return repo.submitApplication(userId, {
+    fullName: trimmedFullName,
     venueName: trimmedVenue,
     city: input.city?.trim() || undefined,
     phone: input.phone?.trim() || undefined,

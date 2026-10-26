@@ -32,6 +32,7 @@ import { BracketPreview } from '@/components/BracketPreview';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
+import { isTournamentTodayOrPast } from '@/domain/tournament/schedule';
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -343,8 +344,8 @@ export function TournamentPerspectiveView({
         </div>
       </div>
 
-      {/* Persistent Unconfirmed Players Banner (Always visible below tabs on open tournaments) */}
-      {isOpen && effectiveUnconfirmedCount > 0 && (
+      {/* Persistent Unconfirmed Players Banner (Only visible at the day of the tournament to avoid clutter) */}
+      {isOpen && effectiveUnconfirmedCount > 0 && isTournamentTodayOrPast(tournament.starts_at) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 shadow-2xs animate-in fade-in">
           <div className="flex items-start sm:items-center gap-3 min-w-0">
             <AlertTriangle className="size-4 sm:size-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />

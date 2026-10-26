@@ -12,7 +12,7 @@ export async function updateSession(request: NextRequest) {
     chosenLocale = langParam;
   } else if (!request.cookies.has('NEXT_LOCALE')) {
     const acceptLanguage = request.headers.get('accept-language') || '';
-    chosenLocale = acceptLanguage.toLowerCase().includes('pl') ? 'pl' : 'en';
+    chosenLocale = acceptLanguage.toLowerCase().includes('en') && !acceptLanguage.toLowerCase().includes('pl') ? 'en' : 'pl';
   }
 
   if (chosenLocale) {

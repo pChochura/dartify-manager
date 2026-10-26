@@ -35,8 +35,15 @@ export function VenueSettingsDialog({
   const tCommon = useTranslations('Common');
 
   const [open, setOpen] = useState(false);
+  const resolveCleanFullName = (full?: string | null, venue?: string | null) => {
+    if (full && venue && full.trim() === venue.trim()) {
+      return '';
+    }
+    return full ?? '';
+  };
+
   const [venueName, setVenueName] = useState(initialVenueName ?? '');
-  const [fullName, setFullName] = useState(initialFullName ?? '');
+  const [fullName, setFullName] = useState(() => resolveCleanFullName(initialFullName, initialVenueName));
   const [phone, setPhone] = useState(initialPhone ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +52,7 @@ export function VenueSettingsDialog({
   const handleOpen = (nextOpen: boolean) => {
     if (nextOpen) {
       setVenueName(initialVenueName ?? '');
-      setFullName(initialFullName ?? '');
+      setFullName(resolveCleanFullName(initialFullName, initialVenueName));
       setPhone(initialPhone ?? '');
       setError(null);
       setSuccess(false);

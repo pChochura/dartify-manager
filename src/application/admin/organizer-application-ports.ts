@@ -21,7 +21,8 @@ export interface OrganizerApplicationRecord {
 }
 
 export interface SubmitOrganizerApplicationInput {
-  venueName: string;
+  fullName: string;
+  venueName?: string;
   city?: string;
   phone?: string;
   notes?: string;

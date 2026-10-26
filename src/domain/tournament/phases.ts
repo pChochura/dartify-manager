@@ -197,6 +197,8 @@ const DEFAULT_PHASE_PATTERNS = [
   'group stage',
   'groups stage',
   'groups',
+  'group stage + knockout',
+  'group + knockout',
   // Polish defaults
   'pojedyncza eliminacja',
   'pojedyncza eliminacja (pucharowy)',
@@ -204,6 +206,7 @@ const DEFAULT_PHASE_PATTERNS = [
   'każdy z każdym',
   'każdy z każdym (grupowy)',
   'faza grupowa',
+  'faza grupowa + pucharowa',
   'grupy',
 ];
 
@@ -217,7 +220,7 @@ export function isDefaultPhaseName(
   if (DEFAULT_PHASE_PATTERNS.includes(normalized)) return true;
 
   if (
-    /^(single elimination|double elimination|round robin|groups?|group stage|groups stage|faza grupowa|pojedyncza eliminacja|podwójna eliminacja|każdy z każdym|phase|faza)(\s*\(.*?\))?\s*\d*$/i.test(
+    /^(single elimination|double elimination|round robin|groups?|group stage|groups stage|group stage \+ knockout|group \+ knockout|faza grupowa|faza grupowa \+ pucharowa|pojedyncza eliminacja|podwójna eliminacja|każdy z każdym|phase|faza)(\s*\(.*?\))?\s*\d*$/i.test(
       normalized
     )
   ) {
