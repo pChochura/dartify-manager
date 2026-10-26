@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/client';
 import type { ChangeEvent } from '@/domain/tournament/live-state';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow, OrganizerApplicationRow } from '@/types/rows';
+import { cleanStationPairingCode, type StationPairingPayload } from '@/domain/board/station';
 
 let channelSequence = 0;
 
@@ -372,6 +373,70 @@ export async function broadcastTVPairing(
             type: 'broadcast',
             event: 'connect_tournament',
             payload: { slug },
+          })
+          .then((res) => {
+            supabase.removeChannel(channel);
+            resolve(res === 'ok');
+          })
+          .catch(() => {
+            supabase.removeChannel(channel);
+            resolve(false);
+          });
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        supabase.removeChannel(channel);
+        resolve(false);
+      }
+    });
+  });
+}
+
+/**
+ * Subscribes a board station to ephemeral remote pairing signals from an organizer device.
+ */
+export function subscribeToStationPairing(
+  pairingCode: string,
+  onPaired: (payload: StationPairingPayload) => void
+): () => void {
+  const supabase = createClient();
+  const cleanCode = cleanStationPairingCode(pairingCode).replace(/[^A-Z0-9]/g, '');
+  const channel = supabase
+    .channel(`station_pair_${cleanCode}`, {
+      config: { broadcast: { self: false } },
+    })
+    .on('broadcast', { event: 'pair_station' }, (payload) => {
+      const data = payload?.payload as StationPairingPayload | undefined;
+      if (data && data.tournamentId && data.boardNumber) {
+        onPaired(data);
+      }
+    })
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/**
+ * Broadcasts board and tournament authorization payload to a station pairing channel.
+ */
+export async function broadcastStationPairing(
+  pairingCode: string,
+  payload: StationPairingPayload
+): Promise<boolean> {
+  const supabase = createClient();
+  const cleanCode = cleanStationPairingCode(pairingCode).replace(/[^A-Z0-9]/g, '');
+  const channel = supabase.channel(`station_pair_${cleanCode}`, {
+    config: { broadcast: { self: true } },
+  });
+
+  return new Promise<boolean>((resolve) => {
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        channel
+          .send({
+            type: 'broadcast',
+            event: 'pair_station',
+            payload,
           })
           .then((res) => {
             supabase.removeChannel(channel);

@@ -22,6 +22,7 @@ import {
   Wifi,
 } from '@/components/icons';
 import { downloadBoardSticker } from '@/lib/browser/board-sticker';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
 import type { BoardRow } from '@/types/rows';
 
 interface BoardQRCodeModalProps {
@@ -47,9 +48,14 @@ export function BoardQRCodeModal({
 
   if (!board) return null;
 
+  const authKey = tournamentPassword
+    ? createTournamentAuthToken(board.tournament_id, tournamentPassword)
+    : null;
+  const keyParam = authKey ? `?key=${encodeURIComponent(authKey)}` : '';
+
   const boardUrl = effectiveOrigin
-    ? `${effectiveOrigin}/board/${board.id}`
-    : `/board/${board.id}`;
+    ? `${effectiveOrigin}/board/${board.id}${keyParam}`
+    : `/board/${board.id}${keyParam}`;
 
   const handleCopyLink = async () => {
     try {
@@ -92,7 +98,7 @@ export function BoardQRCodeModal({
             </DialogTitle>
             <Badge
               variant="outline"
-              className="font-mono text-[10px] font-bold px-2 py-0 border-amber-500/30 text-amber-400 bg-amber-500/10 shrink-0"
+              className="font-mono text-[10px] font-bold px-2 py-0 border-border/40 text-muted-foreground bg-muted/20 shrink-0"
             >
               #{board.board_number}
             </Badge>
@@ -103,7 +109,7 @@ export function BoardQRCodeModal({
         <DialogBody className="p-5 flex flex-col items-center gap-3.5">
           <div
             ref={qrRef}
-            className="p-3.5 rounded-2xl bg-white border border-border/40 shadow-sm transition-transform hover:scale-[1.02]"
+            className="p-3.5 rounded-2xl bg-white border border-border/40 transition-transform hover:scale-[1.02]"
           >
             <QRCodeSVG
               value={boardUrl}
@@ -116,7 +122,7 @@ export function BoardQRCodeModal({
           </div>
 
           {lanIp && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/20 border border-border/40 text-muted-foreground text-xs font-mono font-medium">
               <Wifi className="size-3.5" />
               <span>{t('lanStatus', { ip: lanIp })}</span>
             </div>

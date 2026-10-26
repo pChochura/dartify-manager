@@ -114,12 +114,12 @@ export function StationConnectScreen({
 
       {/* Center Setup Card */}
       <main className="w-full flex-1 flex flex-col items-center justify-center p-4 sm:p-6 my-auto">
-        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6 shadow-sm">
+        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-5 sm:p-8 flex flex-col items-center gap-5 sm:gap-6">
         {/* Board Number Badge */}
         <div className="flex flex-col items-center gap-2 text-center">
           <Badge
             variant="outline"
-            className="font-mono text-xs font-bold px-3 py-1 bg-primary/10 border-primary/30 text-primary gap-1.5"
+            className="font-mono text-xs font-bold px-3 py-1 bg-muted/20 border-border/40 text-muted-foreground gap-1.5"
           >
             <Target className="size-3.5" />
             <span>{t('stationBoardTitle', { number: boardNumber })}</span>
@@ -144,7 +144,7 @@ export function StationConnectScreen({
 
         {/* 1. Quick Connect: Logged-in Organizer's Venue */}
         {userVenue && (
-          <div className="w-full p-4 rounded-xl border border-primary/40 bg-primary/5 flex flex-col gap-3">
+          <div className="w-full p-4 rounded-xl border border-border/60 bg-card/40 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Building2 className="size-4 text-primary shrink-0" />
               <span className="text-xs font-bold text-foreground">
@@ -156,7 +156,7 @@ export function StationConnectScreen({
               type="button"
               disabled={isPending}
               onClick={() => handleConnectVenue(userVenue.id)}
-              className="h-9 w-full rounded-xl font-bold text-xs bg-primary text-primary-foreground gap-1.5 shadow-xs"
+              className="h-9 w-full rounded-xl font-bold text-xs bg-primary text-primary-foreground gap-1.5"
             >
               {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
               <span>{t('connectYourVenue', { venue: userVenue.name })}</span>
@@ -177,7 +177,7 @@ export function StationConnectScreen({
                 value={selectedVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
                 disabled={isPending}
-                className="w-full sm:flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-primary truncate"
+                className="w-full sm:flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-border truncate"
               >
                 {activeVenues.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -216,7 +216,7 @@ export function StationConnectScreen({
                 onChange={(e) => setSlugInput(e.target.value)}
                 placeholder={t('tournamentSlugPlaceholder')}
                 disabled={isPending}
-                className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs font-mono"
+                className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-border text-sm font-medium placeholder:text-muted-foreground/60 transition-colors font-mono"
               />
               {slugInput ? (
                 <button
@@ -233,7 +233,7 @@ export function StationConnectScreen({
             <Button
               type="submit"
               disabled={!slugInput.trim() || isPending}
-              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 shadow-xs enabled:active:scale-[0.97] w-full sm:w-auto justify-center"
+              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 enabled:active:scale-[0.97] w-full sm:w-auto justify-center"
             >
               {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
               <span>{t('connectSlugBtn')}</span>

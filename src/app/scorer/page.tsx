@@ -1,34 +1,95 @@
 import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
-import { resolveStationBinding, validateBoardNumber } from '@/domain/board/station';
+import { cleanStationPairingCode, resolveStationBinding, validateBoardNumber } from '@/domain/board/station';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import {
+  findNearbyWifiTournaments,
   loadStationByBoardNumber,
   loadScorerHubContext,
+  loadOrganizerTournamentsForPairing,
   listActiveVenues,
   loadVenueProfile,
 } from '@/infrastructure/supabase/read-models/scorer-views';
 import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
 import { VenueStationWaitingScreen } from '@/features/board-station/VenueStationWaitingScreen';
 import { StationConnectScreen } from '@/features/board-station/StationConnectScreen';
+import { StationPairClient } from '@/features/board-station/StationPairClient';
 import { StationVenueSync } from '@/features/board-station/StationVenueSync';
-import { STATION_VENUE_KEY } from '@/lib/browser/station-storage';
+import {
+  STATION_BOARD_KEY,
+  STATION_STICKY_KEY,
+  STATION_TOURNAMENT_KEY,
+  STATION_VENUE_KEY,
+} from '@/lib/browser/station-storage';
 import { ScorerHubClient } from './ScorerHubClient';
 
 interface ScorerPageProps {
   searchParams?: {
     board?: string;
+    b?: string;
     venue?: string;
+    v?: string;
     tournament?: string;
+    t?: string;
     slug?: string;
+    s?: string;
+    key?: string;
+    pair?: string;
+    code?: string;
   };
 }
 
 export default async function ScorerPage({ searchParams }: ScorerPageProps) {
   const supabase = createClient();
-  const boardNumber = validateBoardNumber(searchParams?.board);
+  const cookieStore = cookies();
+
+  // Mode P: Station Pairing via QR code scan on organizer phone (e.g. /scorer?pair=4X8K)
+  const queryPairCode = searchParams?.pair || searchParams?.code;
+  if (queryPairCode) {
+    const t = await getTranslations('ScorerHub');
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const cleanCode = cleanStationPairingCode(queryPairCode);
+    const organizerTournaments = user
+      ? await loadOrganizerTournamentsForPairing(supabase, user.id)
+      : [];
+
+    return (
+      <AppFrame className="overflow-x-hidden">
+        <AppHeader context={t('pairScreenTitle')} backHref="/scorer" />
+        <PageContainer className="max-w-xl">
+          <StationPairClient
+            initialCode={cleanCode}
+            organizerTournaments={organizerTournaments}
+            isLoggedIn={Boolean(user)}
+          />
+        </PageContainer>
+      </AppFrame>
+    );
+  }
+
+  // Retrieve station device cookies if previously bound
+  const savedVenueId = cookieStore.get(STATION_VENUE_KEY)?.value || null;
+  const savedBoardRaw = cookieStore.get(STATION_BOARD_KEY)?.value || null;
+  const savedBoardNumber = validateBoardNumber(savedBoardRaw);
+  const savedTournamentId = cookieStore.get(STATION_TOURNAMENT_KEY)?.value || null;
+  const isSticky = cookieStore.get(STATION_STICKY_KEY)?.value === 'true';
+
+  const queryBoard = searchParams?.board || searchParams?.b;
+  const queryTourn = searchParams?.tournament || searchParams?.t;
+  const querySlug = searchParams?.slug || searchParams?.s;
+  const queryVenue = searchParams?.venue || searchParams?.v;
+  const queryKey = searchParams?.key;
+
+  // Resolve board number: explicit query param takes priority; fallback to sticky saved board
+  let boardNumber = validateBoardNumber(queryBoard);
+  if (boardNumber === null && isSticky && savedBoardNumber !== null && queryBoard === undefined) {
+    boardNumber = savedBoardNumber;
+  }
 
   // Retrieve current user and profile for organizer venue detection
   const {
@@ -37,17 +98,14 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
 
   const userVenue = user ? await loadVenueProfile(supabase, user.id) : null;
 
-  // Retrieve station device cookie if previously bound
-  const cookieStore = cookies();
-  const savedVenueId = cookieStore.get(STATION_VENUE_KEY)?.value || null;
-
   // Mode A: Physical Venue Board Station / Kiosk (e.g. /scorer?board=2)
   if (boardNumber !== null) {
     // Resolve binding context in strict precedence order with zero global guessing
     const binding = resolveStationBinding({
-      queryTournament: searchParams?.tournament,
-      querySlug: searchParams?.slug,
-      queryVenue: searchParams?.venue,
+      queryTournament: queryTourn,
+      querySlug: querySlug,
+      queryVenue: queryVenue,
+      cookieTournament: savedTournamentId,
       cookieVenue: savedVenueId,
       userVenueId: userVenue?.id,
     });
@@ -70,7 +128,10 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
       const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
       const tournAuthCookie = cookieStore.get(`dartify_tourn_auth_${tournament.id}`)?.value;
       const isInitiallyAuthorized =
-        !tournament.password || isOrganizer || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
+        !tournament.password ||
+        isOrganizer ||
+        (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken) ||
+        (Boolean(queryKey) && queryKey === expectedToken);
 
       const sanitizedBoard = {
         ...stationResult.boardView.board,
@@ -80,7 +141,7 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
 
       return (
         <>
-          <StationVenueSync venueId={searchParams?.venue || stationResult.organizerId} />
+          <StationVenueSync venueId={queryVenue || stationResult.organizerId} />
           <BoardPanelClient
             initialBoard={sanitizedBoard}
             tournament={tournament}
@@ -103,7 +164,7 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
     if (stationResult.organizerId) {
       return (
         <>
-          <StationVenueSync venueId={searchParams?.venue} />
+          <StationVenueSync venueId={queryVenue} />
           <VenueStationWaitingScreen
             boardNumber={boardNumber}
             venueName={stationResult.venueName}
@@ -128,11 +189,21 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
 
   // Modes B & C: Personal Referee BYOD & General Visitor Hub
   const t = await getTranslations('ScorerHub');
-  const hubContext = await loadScorerHubContext(supabase, user?.id);
+
+  const headerList = headers();
+  const clientIp =
+    headerList.get('x-forwarded-for')?.split(',')[0].trim() ||
+    headerList.get('x-real-ip') ||
+    headerList.get('cf-connecting-ip') ||
+    null;
+
+  const [hubContext, activeVenues, nearbyWifiTournaments] = await Promise.all([
+    loadScorerHubContext(supabase, user?.id),
+    listActiveVenues(supabase),
+    findNearbyWifiTournaments(supabase, clientIp),
+  ]);
 
   const savedVenue = savedVenueId ? await loadVenueProfile(supabase, savedVenueId) : userVenue;
-
-  const activeVenues = await listActiveVenues(supabase);
 
   return (
     <AppFrame className="overflow-x-hidden">
@@ -149,7 +220,12 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
           organizerTournament={hubContext.organizerTournament}
           isOrganizer={hubContext.isOrganizer}
           savedVenue={savedVenue}
+          savedBoardNumber={savedBoardNumber}
+          savedTournamentId={savedTournamentId}
+          savedIsSticky={isSticky}
           activeVenues={activeVenues}
+          nearbyWifiTournaments={nearbyWifiTournaments}
+          clientIp={clientIp}
         />
       </PageContainer>
     </AppFrame>

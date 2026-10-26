@@ -1,5 +1,5 @@
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
-import type { ActiveVenueOption } from '@/domain/board/station';
+import type { ActiveVenueOption, PairingActiveTournament, PairingTournamentBoard } from '@/domain/board/station';
 import type { Db } from '../match-mappers';
 import { loadBoardStationView, type BoardStationViewResult } from './match-views';
 
@@ -9,6 +9,43 @@ export interface StationByBoardNumberResult {
   organizerId: string | null;
   tournament: TournamentRow | null;
   boardView: BoardStationViewResult | null;
+}
+
+/**
+ * Filters out tournaments that have all matches completed or finished (terminal statuses: completed, walkover, bye).
+ * Tournaments with pending, calling, or in_progress matches are retained.
+ */
+export async function filterOutFinishedTournaments<T extends { id: string; status: string }>(
+  db: Db,
+  tournaments: T[]
+): Promise<T[]> {
+  const inProgressTournaments = tournaments.filter((t) => t.status === 'in_progress');
+  if (inProgressTournaments.length === 0) return tournaments;
+
+  const inProgressIds = inProgressTournaments.map((t) => t.id);
+  const { data: matches } = await db
+    .from('matches')
+    .select('tournament_id, status')
+    .in('tournament_id', inProgressIds);
+
+  if (!matches || matches.length === 0) return tournaments;
+
+  const terminalStatuses = ['completed', 'walkover', 'bye'];
+  const matchesByTournament = new Map<string, string[]>();
+  for (const m of matches) {
+    const list = matchesByTournament.get(m.tournament_id) || [];
+    list.push(m.status);
+    matchesByTournament.set(m.tournament_id, list);
+  }
+
+  const finishedIds = new Set<string>();
+  matchesByTournament.forEach((statuses: string[], tId: string) => {
+    if (statuses.length > 0 && statuses.every((s: string) => terminalStatuses.includes(s))) {
+      finishedIds.add(tId);
+    }
+  });
+
+  return tournaments.filter((t) => !finishedIds.has(t.id));
 }
 
 /**
@@ -26,18 +63,37 @@ export async function loadStationByBoardNumber(
   let tournament: TournamentRow | null = null;
 
   if (options?.tournamentId) {
-    const { data } = await db.from('tournaments').select('*').eq('id', options.tournamentId).maybeSingle();
+    const { data } = await db
+      .from('tournaments')
+      .select('*')
+      .eq('id', options.tournamentId)
+      .is('deleted_at', null)
+      .neq('status', 'trashed')
+      .maybeSingle();
     tournament = data ?? null;
   } else if (options?.slug) {
-    const { data } = await db.from('tournaments').select('*').eq('public_slug', options.slug).maybeSingle();
+    const { data } = await db
+      .from('tournaments')
+      .select('*')
+      .eq('public_slug', options.slug)
+      .is('deleted_at', null)
+      .neq('status', 'trashed')
+      .maybeSingle();
     tournament = data ?? null;
   } else if (options?.venueId) {
-    const { data: venueTournaments } = await db
+    const { data: rawVenueTournaments } = await db
       .from('tournaments')
       .select('*')
       .eq('organizer_id', options.venueId)
+      .is('deleted_at', null)
+      .neq('status', 'trashed')
+      .neq('status', 'completed')
       .in('status', ['in_progress', 'open'])
       .order('created_at', { ascending: false });
+
+    const venueTournaments = rawVenueTournaments
+      ? await filterOutFinishedTournaments(db, rawVenueTournaments)
+      : [];
 
     if (venueTournaments && venueTournaments.length > 0) {
       if (venueTournaments.length === 1) {
@@ -144,31 +200,38 @@ export async function loadScorerHubContext(db: Db, userId?: string): Promise<Sco
 
   if (userId) {
     // 1. Check if user is organizer of an active tournament
-    const { data: orgTourn } = await db
+    const { data: orgTourns } = await db
       .from('tournaments')
       .select('*')
       .eq('organizer_id', userId)
-      .eq('status', 'in_progress')
+      .is('deleted_at', null)
+      .neq('status', 'trashed')
+      .neq('status', 'completed')
+      .in('status', ['open', 'in_progress'])
       .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(5);
 
-    if (orgTourn) {
-      isOrganizer = true;
-      const [{ data: boards }, { data: matches }, { data: players }, { data: profile }] = await Promise.all([
-        db.from('boards').select('*').eq('tournament_id', orgTourn.id).order('board_number', { ascending: true }),
-        db.from('matches').select('*').eq('tournament_id', orgTourn.id).in('status', ['calling', 'in_progress']),
-        db.from('players').select('*').eq('tournament_id', orgTourn.id),
-        db.from('profiles').select('venue_name, full_name').eq('id', userId).maybeSingle(),
-      ]);
+    if (orgTourns && orgTourns.length > 0) {
+      const activeTourns = await filterOutFinishedTournaments(db, orgTourns);
+      const orgTourn = activeTourns[0];
 
-      organizerTournament = {
-        tournament: orgTourn,
-        boards: boards ?? [],
-        activeMatches: matches ?? [],
-        playerMap: Object.fromEntries((players ?? []).map((p) => [p.id, p])),
-        venueName: profile?.venue_name || profile?.full_name || null,
-      };
+      if (orgTourn) {
+        const [{ data: boards }, { data: matches }, { data: players }, { data: profile }] = await Promise.all([
+          db.from('boards').select('*').eq('tournament_id', orgTourn.id).order('board_number', { ascending: true }),
+          db.from('matches').select('*').eq('tournament_id', orgTourn.id).in('status', ['calling', 'in_progress']),
+          db.from('players').select('*').eq('tournament_id', orgTourn.id),
+          db.from('profiles').select('venue_name, full_name').eq('id', userId).maybeSingle(),
+        ]);
+
+        isOrganizer = true;
+        organizerTournament = {
+          tournament: orgTourn,
+          boards: boards ?? [],
+          activeMatches: matches ?? [],
+          playerMap: Object.fromEntries((players ?? []).map((p) => [p.id, p])),
+          venueName: profile?.venue_name || profile?.full_name || null,
+        };
+      }
     }
 
     // 2. Check if user has active referee assignments
@@ -253,14 +316,22 @@ export async function loadVenueProfile(
  * Excludes private tournaments from public venue discovery.
  */
 export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
-  const { data: tournaments } = await db
+  const { data: rawTournaments } = await db
     .from('tournaments')
     .select('id, name, public_slug, organizer_id, status, is_private')
+    .is('deleted_at', null)
+    .neq('status', 'trashed')
+    .neq('status', 'completed')
     .in('status', ['in_progress', 'open'])
     .eq('is_private', false)
     .order('created_at', { ascending: false });
 
-  if (!tournaments || tournaments.length === 0) {
+  if (!rawTournaments || rawTournaments.length === 0) {
+    return [];
+  }
+
+  const tournaments = await filterOutFinishedTournaments(db, rawTournaments);
+  if (tournaments.length === 0) {
     return [];
   }
 
@@ -293,4 +364,208 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
 
   return Array.from(venueMap.values());
 }
+
+export interface NearbyWifiTournament {
+  id: string;
+  name: string;
+  publicSlug: string;
+  organizerId: string;
+  venueName: string | null;
+  status: string;
+  boardsCount: number;
+  availableBoards: number[];
+  isPrivate: boolean;
+  hasPassword: boolean;
+}
+
+/**
+ * Discovers active tournaments running on the same local Wi-Fi / IP subnet.
+ * Uses client public IP to match active organizer sessions, plus local hub loopback detection.
+ */
+export async function findNearbyWifiTournaments(
+  db: Db,
+  clientIp?: string | null
+): Promise<NearbyWifiTournament[]> {
+  if (!clientIp || clientIp === 'Unknown IP') {
+    return [];
+  }
+
+  const cleanIp = clientIp.trim();
+  const isLocalhost = cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost';
+
+  let organizerIds: string[] = [];
+
+  if (isLocalhost) {
+    // Local Hub / developer loopback: find any currently active tournaments
+    const { data: localActive } = await db
+      .from('tournaments')
+      .select('id, status, organizer_id')
+      .is('deleted_at', null)
+      .neq('status', 'trashed')
+      .neq('status', 'completed')
+      .in('status', ['in_progress', 'open'])
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    const activeList = localActive ? await filterOutFinishedTournaments(db, localActive) : [];
+    organizerIds = activeList.map((t) => t.organizer_id).filter(Boolean);
+  } else {
+    // Match active user sessions associated with this public egress IP
+    const { data: sessions } = await db
+      .from('user_sessions')
+      .select('user_id')
+      .eq('ip_address', cleanIp)
+      .eq('is_active', true)
+      .order('last_active_at', { ascending: false })
+      .limit(10);
+
+    organizerIds = Array.from(new Set((sessions ?? []).map((s) => s.user_id).filter(Boolean)));
+  }
+
+  if (organizerIds.length === 0) {
+    return [];
+  }
+
+  const { data: rawTournaments } = await db
+    .from('tournaments')
+    .select('id, name, public_slug, organizer_id, status, boards_count, assigned_boards, is_private, password')
+    .in('organizer_id', organizerIds)
+    .is('deleted_at', null)
+    .neq('status', 'trashed')
+    .neq('status', 'completed')
+    .in('status', ['in_progress', 'open'])
+    .order('created_at', { ascending: false });
+
+  if (!rawTournaments || rawTournaments.length === 0) {
+    return [];
+  }
+
+  const tournaments = await filterOutFinishedTournaments(db, rawTournaments);
+  if (tournaments.length === 0) {
+    return [];
+  }
+
+  const { data: profiles } = await db
+    .from('profiles')
+    .select('id, venue_name, full_name')
+    .in('id', organizerIds);
+
+  const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+  return tournaments.map((t) => {
+    const prof = profileMap.get(t.organizer_id);
+    const count = t.boards_count > 0 ? t.boards_count : 4;
+    const availableBoards =
+      t.assigned_boards && t.assigned_boards.length > 0
+        ? t.assigned_boards
+        : Array.from({ length: count }, (_, i) => i + 1);
+
+    return {
+      id: t.id,
+      name: t.name,
+      publicSlug: t.public_slug,
+      organizerId: t.organizer_id,
+      venueName: prof?.venue_name || prof?.full_name || null,
+      status: t.status,
+      boardsCount: count,
+      availableBoards,
+      isPrivate: Boolean(t.is_private),
+      hasPassword: Boolean(t.password),
+    };
+  });
+}
+
+/**
+ * Loads all active tournaments with their live boards and matches for an organizer
+ * to allow 1-tap board selection during station pairing.
+ */
+export async function loadOrganizerTournamentsForPairing(
+  db: Db,
+  userId: string
+): Promise<PairingActiveTournament[]> {
+  const { data: rawTournaments } = await db
+    .from('tournaments')
+    .select('id, name, public_slug, status, boards_count, assigned_boards')
+    .eq('organizer_id', userId)
+    .is('deleted_at', null)
+    .neq('status', 'trashed')
+    .neq('status', 'completed')
+    .in('status', ['open', 'in_progress'])
+    .order('created_at', { ascending: false });
+
+  if (!rawTournaments || rawTournaments.length === 0) {
+    return [];
+  }
+
+  const tournaments = await filterOutFinishedTournaments(db, rawTournaments);
+  if (tournaments.length === 0) {
+    return [];
+  }
+
+  const tournamentIds = tournaments.map((t) => t.id);
+
+  const [{ data: boards }, { data: matches }, { data: players }] = await Promise.all([
+    db
+      .from('boards')
+      .select('id, tournament_id, board_number, status')
+      .in('tournament_id', tournamentIds)
+      .order('board_number', { ascending: true }),
+    db
+      .from('matches')
+      .select('id, tournament_id, board_id, player1_id, player2_id, status')
+      .in('tournament_id', tournamentIds)
+      .in('status', ['calling', 'in_progress']),
+    db
+      .from('players')
+      .select('id, tournament_id, nickname')
+      .in('tournament_id', tournamentIds),
+  ]);
+
+  const playerMap = new Map((players ?? []).map((p) => [p.id, p.nickname]));
+
+  return tournaments.map((t) => {
+    // Collect boards from boards table, or generate from assigned_boards / boards_count if table rows not yet created
+    let tBoards: PairingTournamentBoard[] = (boards ?? [])
+      .filter((b) => b.tournament_id === t.id)
+      .map((b) => ({
+        id: b.id,
+        board_number: b.board_number,
+        status: b.status,
+      }));
+
+    if (tBoards.length === 0) {
+      const count = t.boards_count > 0 ? t.boards_count : 4;
+      const boardNumbers =
+        t.assigned_boards && t.assigned_boards.length > 0
+          ? t.assigned_boards
+          : Array.from({ length: count }, (_, i) => i + 1);
+
+      tBoards = boardNumbers.map((bNum: number) => ({
+        id: `virtual-${t.id}-${bNum}`,
+        board_number: bNum,
+        status: 'available',
+      }));
+    }
+
+    const tMatches = (matches ?? [])
+      .filter((m) => m.tournament_id === t.id)
+      .map((m) => ({
+        board_id: m.board_id,
+        player1_name: m.player1_id ? playerMap.get(m.player1_id) : undefined,
+        player2_name: m.player2_id ? playerMap.get(m.player2_id) : undefined,
+        status: m.status,
+      }));
+
+    return {
+      id: t.id,
+      name: t.name,
+      public_slug: t.public_slug,
+      status: t.status,
+      boards_count: tBoards.length,
+      boards: tBoards,
+      activeMatches: tMatches,
+    };
+  });
+}
+
 

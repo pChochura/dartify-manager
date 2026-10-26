@@ -16,6 +16,7 @@ import {
   Loader2,
   Plus,
   Trash2,
+  Radio,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
+import { PairStationDialog } from '@/features/board-station/PairStationDialog';
 import { AssignMatchToBoardModal } from './AssignMatchToBoardModal';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
 import { MatchQueueStrip } from './MatchQueueStrip';
@@ -146,6 +148,8 @@ export function BoardMonitor({
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   // QR Code and PIN modal state
   const [qrModalBoard, setQrModalBoard] = useState<BoardRow | null>(null);
+  // Remote Station Pairing modal state
+  const [pairStationBoard, setPairStationBoard] = useState<BoardRow | null>(null);
   // Manual match assignment modal state
   const [assignModalBoard, setAssignModalBoard] = useState<BoardRow | null>(null);
 
@@ -582,6 +586,21 @@ export function BoardMonitor({
                       size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
+                        setPairStationBoard(board);
+                      }}
+                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 shrink-0 cursor-pointer"
+                      title={tMonitor('pairStationTitle')}
+                      aria-label={tMonitor('pairStationTitle')}
+                    >
+                      <Radio className="size-3.5" />
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setQrModalBoard(board);
                       }}
                       className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
@@ -835,6 +854,16 @@ export function BoardMonitor({
         onClose={() => setQrModalBoard(null)}
         tournamentName={tournamentName}
         tournamentPassword={tournamentPassword}
+      />
+
+      {/* Remote Station Pairing Modal */}
+      <PairStationDialog
+        tournamentId={tournamentId}
+        tournamentName={tournamentName}
+        boardNumber={pairStationBoard?.board_number}
+        boards={localBoards}
+        isOpen={Boolean(pairStationBoard)}
+        onClose={() => setPairStationBoard(null)}
       />
 
       {/* Manual Match Assignment to Board Modal */}

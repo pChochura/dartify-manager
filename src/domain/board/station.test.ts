@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { resolveStationBinding, resolveStationState, validateBoardNumber } from './station';
+import {
+  cleanStationPairingCode,
+  generateStationPairingCode,
+  isStationPairingCodeValid,
+  resolveStationBinding,
+  resolveStationState,
+  validateBoardNumber,
+} from './station';
 
 describe('validateBoardNumber', () => {
   it('accepts valid integers within range', () => {
@@ -154,5 +161,47 @@ describe('resolveStationBinding', () => {
       slug: null,
       source: 'none',
     });
+  });
+
+  it('supports cookieTournament', () => {
+    const res = resolveStationBinding({
+      cookieTournament: 't-from-cookie',
+      cookieVenue: 'v-from-cookie',
+    });
+    expect(res).toEqual({
+      venueId: null,
+      tournamentId: 't-from-cookie',
+      slug: null,
+      source: 'cookie_tournament',
+    });
+  });
+});
+
+describe('station pairing codes', () => {
+  it('generates a clean 4-character pairing code without SC- prefix', () => {
+    const code = generateStationPairingCode();
+    expect(code).toMatch(/^[2-9A-Z]{4}$/);
+    expect(isStationPairingCodeValid(code)).toBe(true);
+    // Verifies no ambiguous characters (0, O, 1, I)
+    expect(code).not.toMatch(/[01OI]/);
+  });
+
+  it('cleans and canonicalizes station pairing codes', () => {
+    expect(cleanStationPairingCode('sc-4x8k')).toBe('4X8K');
+    expect(cleanStationPairingCode('4X8K')).toBe('4X8K');
+    expect(cleanStationPairingCode('  sc - 4x 8k ')).toBe('4X8K');
+    expect(cleanStationPairingCode('4x8k')).toBe('4X8K');
+  });
+
+  it('validates pairing code format accurately', () => {
+    expect(isStationPairingCodeValid('SC-4X8K')).toBe(true);
+    expect(isStationPairingCodeValid('4X8K')).toBe(true);
+    expect(isStationPairingCodeValid('sc-4x8k')).toBe(true);
+    expect(isStationPairingCodeValid('12')).toBe(false);
+    expect(isStationPairingCodeValid('12345')).toBe(false);
+    expect(isStationPairingCodeValid('')).toBe(false);
+    expect(isStationPairingCodeValid(null)).toBe(false);
+    expect(isStationPairingCodeValid(undefined)).toBe(false);
+    expect(isStationPairingCodeValid(1234)).toBe(false);
   });
 });

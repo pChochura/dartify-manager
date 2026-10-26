@@ -14,9 +14,12 @@ interface BoardPageProps {
   params: {
     id: string;
   };
+  searchParams?: {
+    key?: string;
+  };
 }
 
-export default async function BoardStationPage({ params }: BoardPageProps) {
+export default async function BoardStationPage({ params, searchParams }: BoardPageProps) {
   const boardId = params.id;
   const t = await getTranslations('Tournament.boardPanel');
   const supabase = createClient();
@@ -60,11 +63,12 @@ export default async function BoardStationPage({ params }: BoardPageProps) {
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
-  // Verify tournament session from HTTP-only cookie
+  // Verify tournament session from HTTP-only cookie or pre-authorized URL key
   const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
   const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
+  const isKeyAuthorized = Boolean(searchParams?.key) && searchParams?.key === expectedToken;
   const isInitiallyAuthorized =
-    !tournament.password || isOrganizer || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
+    !tournament.password || isOrganizer || isKeyAuthorized || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
 
   // Sanitize board object so secret pin and session token are never exposed in client props
   const sanitizedBoard = {

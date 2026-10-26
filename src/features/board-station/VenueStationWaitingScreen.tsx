@@ -50,9 +50,9 @@ export function VenueStationWaitingScreen({
       />
 
       <main className="flex flex-1 items-center justify-center p-6 text-center antialiased">
-        <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-card/40 dark:bg-card/15 backdrop-blur-[2px] shadow-sm p-8 sm:p-10 flex flex-col items-center gap-5">
+        <div className="w-full max-w-lg rounded-2xl border border-border/60 bg-card/40 dark:bg-card/15 backdrop-blur-[2px] p-8 sm:p-10 flex flex-col items-center gap-5">
           {/* Station Number Badge */}
-          <div className="size-20 sm:size-24 rounded-2xl bg-primary/10 border-2 border-primary/40 flex flex-col items-center justify-center text-primary shadow-inner">
+          <div className="size-20 sm:size-24 rounded-2xl bg-muted/20 border border-border/40 flex flex-col items-center justify-center text-foreground">
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground leading-none">
               {t('board')}
             </span>

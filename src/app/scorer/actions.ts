@@ -2,7 +2,15 @@
 
 import { cookies } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
-import { STATION_VENUE_KEY } from '@/lib/browser/station-storage';
+import {
+  STATION_BOARD_KEY,
+  STATION_STICKY_KEY,
+  STATION_TOURNAMENT_KEY,
+  STATION_VENUE_KEY,
+} from '@/lib/browser/station-storage';
+import { broadcastStationPairing } from '@/lib/supabase/realtime';
+import { cleanStationPairingCode, isStationPairingCodeValid } from '@/domain/board/station';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
 
 export async function bindStationVenueAction(venueId: string): Promise<{ success: boolean; error?: string }> {
   const clean = venueId.trim();
@@ -24,6 +32,69 @@ export async function bindStationVenueAction(venueId: string): Promise<{ success
   }
 }
 
+export async function bindStationDeviceAction(params: {
+  venueId?: string | null;
+  boardNumber?: number | null;
+  tournamentId?: string | null;
+  authToken?: string | null;
+  isSticky?: boolean;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const cookieStore = cookies();
+    const oneYear = 60 * 60 * 24 * 365;
+
+    if (params.venueId) {
+      cookieStore.set(STATION_VENUE_KEY, params.venueId.trim(), {
+        path: '/',
+        maxAge: oneYear,
+        sameSite: 'lax',
+        httpOnly: false,
+      });
+    }
+
+    if (params.boardNumber) {
+      cookieStore.set(STATION_BOARD_KEY, String(params.boardNumber), {
+        path: '/',
+        maxAge: oneYear,
+        sameSite: 'lax',
+        httpOnly: false,
+      });
+    }
+
+    if (params.tournamentId) {
+      cookieStore.set(STATION_TOURNAMENT_KEY, params.tournamentId.trim(), {
+        path: '/',
+        maxAge: oneYear,
+        sameSite: 'lax',
+        httpOnly: false,
+      });
+
+      if (params.authToken) {
+        cookieStore.set(`dartify_tourn_auth_${params.tournamentId.trim()}`, params.authToken, {
+          path: '/',
+          maxAge: 60 * 60 * 24 * 7,
+          sameSite: 'lax',
+          httpOnly: true,
+        });
+      }
+    }
+
+    if (params.isSticky !== undefined) {
+      cookieStore.set(STATION_STICKY_KEY, params.isSticky ? 'true' : 'false', {
+        path: '/',
+        maxAge: oneYear,
+        sameSite: 'lax',
+        httpOnly: false,
+      });
+    }
+
+    return { success: true };
+  } catch (err) {
+    console.error('Failed to bind station device:', err);
+    return { success: false, error: 'Failed to bind station device.' };
+  }
+}
+
 export async function unbindStationVenueAction(): Promise<{ success: boolean }> {
   try {
     cookies().set(STATION_VENUE_KEY, '', {
@@ -36,6 +107,90 @@ export async function unbindStationVenueAction(): Promise<{ success: boolean }> 
     console.error('Failed to unbind station venue cookie:', err);
     return { success: false };
   }
+}
+
+export async function unbindStationDeviceAction(): Promise<{ success: boolean }> {
+  try {
+    const cookieStore = cookies();
+    const clearOpts = { path: '/', maxAge: 0, sameSite: 'lax' as const };
+    cookieStore.set(STATION_VENUE_KEY, '', clearOpts);
+    cookieStore.set(STATION_BOARD_KEY, '', clearOpts);
+    cookieStore.set(STATION_TOURNAMENT_KEY, '', clearOpts);
+    cookieStore.set(STATION_STICKY_KEY, '', clearOpts);
+    return { success: true };
+  } catch (err) {
+    console.error('Failed to unbind station device cookies:', err);
+    return { success: false };
+  }
+}
+
+export async function pairStationAction(params: {
+  pairingCode: string;
+  tournamentId: string;
+  boardNumber: number;
+}): Promise<{ success: boolean; error?: string }> {
+  const { pairingCode, tournamentId, boardNumber } = params;
+  if (!isStationPairingCodeValid(pairingCode)) {
+    return { success: false, error: 'Invalid pairing code format.' };
+  }
+
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: 'Authentication required to pair station.' };
+  }
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, name, organizer_id, password, public_slug')
+    .eq('id', tournamentId)
+    .maybeSingle();
+
+  if (!tournament) {
+    return { success: false, error: 'Tournament not found.' };
+  }
+
+  if (tournament.organizer_id !== user.id) {
+    return { success: false, error: 'Only the organizer can pair stations to this tournament.' };
+  }
+
+  const { data: board } = await supabase
+    .from('boards')
+    .select('id, board_number')
+    .eq('tournament_id', tournamentId)
+    .eq('board_number', boardNumber)
+    .maybeSingle();
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('venue_name, full_name')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const venueName = profile?.venue_name || profile?.full_name || null;
+  const authToken = createTournamentAuthToken(tournament.id, tournament.password);
+
+  const cleanCode = cleanStationPairingCode(pairingCode);
+  const broadcastOk = await broadcastStationPairing(cleanCode, {
+    pairingCode: cleanCode,
+    tournamentId: tournament.id,
+    tournamentName: tournament.name,
+    boardNumber,
+    boardId: board?.id,
+    authToken,
+    organizerId: user.id,
+    venueName,
+    slug: tournament.public_slug,
+  });
+
+  if (!broadcastOk) {
+    return { success: false, error: 'Failed to broadcast pairing signal. Please try again.' };
+  }
+
+  return { success: true };
 }
 
 export interface TournamentSlugLookupResult {
