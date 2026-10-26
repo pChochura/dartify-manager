@@ -19,6 +19,7 @@ export interface GroupMatrixRow {
   rank: number;
   seed: number | null;
   isQualifying: boolean;
+  isWildcardZone?: boolean;
   cells: GroupMatrixMatchCell[];
   played: number;
   wins: number;
@@ -34,6 +35,7 @@ export interface GroupMatrixModel {
   players: PlayerRow[];
   rows: GroupMatrixRow[];
   qualifiersPerGroup: number;
+  wildcardPlayerIds?: Set<string>;
 }
 
 /**
@@ -43,7 +45,8 @@ export interface GroupMatrixModel {
 export function buildGroupMatrix(
   standings: GroupStanding[],
   matches: MatchRow[],
-  qualifiersPerGroup = 2
+  qualifiersPerGroup = 2,
+  wildcardPlayerIds?: Set<string>
 ): GroupMatrixModel {
   // Sort standings by rank: wins desc, leg diff desc, legs for desc, seed asc
   const sortedStandings = [...standings].sort((a, b) => {
@@ -63,6 +66,7 @@ export function buildGroupMatrix(
     const p = standing.player;
     const rank = i + 1;
     const isQualifying = rank <= qualifiersPerGroup;
+    const isWildcardZone = !isQualifying && Boolean(wildcardPlayerIds?.has(p.id));
     const cells: GroupMatrixMatchCell[] = [];
 
     for (let j = 0; j < players.length; j++) {
@@ -136,6 +140,7 @@ export function buildGroupMatrix(
       rank,
       seed: p.seed_number ?? null,
       isQualifying,
+      isWildcardZone,
       cells,
       played: standing.played,
       wins: standing.wins,
@@ -152,5 +157,6 @@ export function buildGroupMatrix(
     players,
     rows,
     qualifiersPerGroup,
+    wildcardPlayerIds,
   };
 }

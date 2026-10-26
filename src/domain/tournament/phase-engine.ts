@@ -466,9 +466,133 @@ export function rankGroupPlayers(
   players: PlayerRow[],
   groupCount: number,
   qualifiersPerGroup: number,
-  extraQualifierForLargerGroups = false
+  extraQualifierForLargerGroups = false,
+  wildcardCount = 0
 ): PlayerRow[] {
   const standings = getGroupStandings(matches, players, groupCount);
   const partition = partitionGroupStandings(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
-  return partition.qualifiers;
+  const qualifiers = [...partition.qualifiers];
+
+  if (wildcardCount > 0) {
+    const candidates = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
+    const topWildcards = candidates.slice(0, wildcardCount);
+    for (const candidate of topWildcards) {
+      if (!qualifiers.some((q) => q.id === candidate.player.id)) {
+        qualifiers.push(candidate.player);
+      }
+    }
+  }
+
+  return qualifiers;
+}
+
+export interface WildcardCandidate {
+  player: PlayerRow;
+  groupNumber: number;
+  groupRank: number;
+  played: number;
+  wins: number;
+  losses: number;
+  legsFor: number;
+  legsAgainst: number;
+  legDifference: number;
+  winRate: number;
+  legDiffPerMatch: number;
+  isTiedWithNext?: boolean;
+}
+
+/**
+ * Extracts and ranks non-qualifying players across all groups to determine
+ * provisional wildcard / lucky-loser spots for the knockout bracket.
+ */
+export function rankWildcardCandidates(
+  standings: GroupStanding[][],
+  qualifiersPerGroup: number,
+  extraQualifierForLargerGroups = false
+): WildcardCandidate[] {
+  const minGroupSize = standings.length > 0
+    ? Math.min(...standings.map((g) => g.length))
+    : 0;
+
+  const candidates: WildcardCandidate[] = [];
+
+  for (const group of standings) {
+    if (group.length === 0) continue;
+    const isLarger = extraQualifierForLargerGroups && group.length > minGroupSize;
+    const qCount = isLarger ? qualifiersPerGroup + 1 : qualifiersPerGroup;
+    const nonQualifiers = group.slice(qCount);
+
+    nonQualifiers.forEach((standing, idx) => {
+      const played = standing.played;
+      const wins = standing.wins;
+      const losses = Math.max(0, played - wins);
+      const legDifference = standing.legsFor - standing.legsAgainst;
+      const winRate = played > 0 ? wins / played : 0;
+      const legDiffPerMatch = played > 0 ? legDifference / played : 0;
+
+      candidates.push({
+        player: standing.player,
+        groupNumber: standing.groupNumber,
+        groupRank: qCount + idx + 1,
+        played,
+        wins,
+        losses,
+        legsFor: standing.legsFor,
+        legsAgainst: standing.legsAgainst,
+        legDifference,
+        winRate,
+        legDiffPerMatch,
+      });
+    });
+  }
+
+  // Multi-tier comparative sorting:
+  // 1. Group finish position (3rd places always outrank 4th places)
+  // 2. Win rate (fair across groups of differing match counts)
+  // 3. Total wins
+  // 4. Leg difference per match
+  // 5. Total leg difference
+  // 6. Total legs won
+  // 7. Seed number (lower seed wins)
+  candidates.sort((a, b) => {
+    if (a.groupRank !== b.groupRank) return a.groupRank - b.groupRank;
+    if (Math.abs(a.winRate - b.winRate) > 0.0001) return b.winRate - a.winRate;
+    if (a.wins !== b.wins) return b.wins - a.wins;
+    if (Math.abs(a.legDiffPerMatch - b.legDiffPerMatch) > 0.0001) return b.legDiffPerMatch - a.legDiffPerMatch;
+    if (a.legDifference !== b.legDifference) return b.legDifference - a.legDifference;
+    if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
+    return (a.player.seed_number ?? 9999) - (b.player.seed_number ?? 9999);
+  });
+
+  // Identify exact statistical ties
+  for (let i = 0; i < candidates.length - 1; i++) {
+    const cur = candidates[i];
+    const nxt = candidates[i + 1];
+    if (
+      cur.groupRank === nxt.groupRank &&
+      cur.played === nxt.played &&
+      cur.wins === nxt.wins &&
+      cur.legsFor === nxt.legsFor &&
+      cur.legsAgainst === nxt.legsAgainst
+    ) {
+      cur.isTiedWithNext = true;
+    }
+  }
+
+  return candidates;
+}
+
+/**
+ * Returns a Set of player IDs who currently occupy wildcard spots according to
+ * the tournament phase configuration.
+ */
+export function resolveWildcardPlayerIds(
+  standings: GroupStanding[][],
+  qualifiersPerGroup: number,
+  extraQualifierForLargerGroups = false,
+  wildcardCount = 0
+): Set<string> {
+  if (wildcardCount <= 0) return new Set();
+  const ranked = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
+  return new Set(ranked.slice(0, wildcardCount).map((c) => c.player.id));
 }

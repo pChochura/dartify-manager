@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Check, Info, Layers, Minus, Plus, Target, Trophy, UserCheck, Users } from '@/components/icons';
+import { Check, Info, Layers, Minus, Plus, Sliders, Sparkles, Target, Trophy, UserCheck, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,6 +44,7 @@ interface GameModeDialogTarget {
 const STANDARD_MODES = ['501', '301', '701', '1001', 'cricket'];
 const GROUP_PRESETS = [2, 4, 8];
 const QUALIFIER_PRESETS = [1, 2, 3, 4];
+const WILDCARD_PRESETS = [0, 1, 2, 4];
 const LEGS_PRESETS = [1, 2, 3, 4, 5];
 
 export function TournamentPhasesEditor({
@@ -440,6 +441,8 @@ export function TournamentPhasesEditor({
                           phase.qualifiersPerGroup,
                           Boolean(phase.extraQualifierForLargerGroups)
                         );
+                        const wildcards = phase.wildcardCount ?? 0;
+                        const totalAdvancing = dist.totalQualifiers + wildcards;
                         return (
                           <div className="flex items-center gap-2 text-xs font-mono text-sky-700 dark:text-sky-300 bg-sky-500/10 border border-sky-500/25 px-3 py-2 rounded-xl mt-0.5">
                             <Info className="size-3.5 text-sky-600 dark:text-sky-400 shrink-0" />
@@ -450,17 +453,129 @@ export function TournamentPhasesEditor({
                                     largerSize: dist.largerSize,
                                     smallerGroups: dist.smallerGroupsCount,
                                     smallerSize: dist.smallerSize,
-                                    totalQualifiers: dist.totalQualifiers,
+                                    totalQualifiers: totalAdvancing,
                                   })
                                 : t('phases.groupsEvenSummary', {
                                     count: dist.groupSizes.length,
                                     size: dist.smallerSize,
-                                    totalQualifiers: dist.totalQualifiers,
+                                    totalQualifiers: totalAdvancing,
                                   })}
+                              {wildcards > 0 && ` (${t('phases.directCount', { count: dist.totalQualifiers })} + ${t('phases.wildcardsCount', { count: wildcards })})`}
                             </span>
                           </div>
                         );
                       })()}
+
+                      {/* Wildcards / Best-place Finishers Promotion */}
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <Label className={labelClassName}>
+                          <Sparkles className="size-3.5 text-muted-foreground" />
+                          <span>{t('phases.wildcards')}</span>
+                        </Label>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                          {/* Stepper */}
+                          <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={disabled || (phase.wildcardCount ?? 0) <= 0}
+                              onClick={() => {
+                                const nextWc = Math.max(0, (phase.wildcardCount ?? 0) - 1);
+                                updatePhase(index, { wildcardCount: nextWc });
+                              }}
+                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                            >
+                              <Minus className="size-3.5" />
+                            </button>
+                            <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
+                              {phase.wildcardCount ?? 0}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={disabled || (phase.wildcardCount ?? 0) >= 8}
+                              onClick={() => {
+                                const nextWc = Math.min(8, (phase.wildcardCount ?? 0) + 1);
+                                updatePhase(index, { wildcardCount: nextWc });
+                              }}
+                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                            >
+                              <Plus className="size-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Quick Chips */}
+                          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                            {WILDCARD_PRESETS.map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                disabled={disabled}
+                                onClick={() => updatePhase(index, { wildcardCount: preset })}
+                                className={cn(
+                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                  (phase.wildcardCount ?? 0) === preset
+                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                )}
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <span className="text-[11px] text-muted-foreground leading-tight">
+                          {t('phases.wildcardsDesc')}
+                        </span>
+                      </div>
+
+                      {/* Advancement Mode Selection (Automatic vs Review) */}
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <Label className={labelClassName}>
+                          <Sliders className="size-3.5 text-muted-foreground" />
+                          <span>{t('phases.advancementModeLabel')}</span>
+                        </Label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => updatePhase(index, { manualAdvancementReview: false })}
+                            className={cn(
+                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
+                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              !phase.manualAdvancementReview
+                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            )}
+                          >
+                            <span className="text-xs font-semibold text-foreground">
+                              {t('phases.advancementAutomatic')}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground leading-tight">
+                              {t('phases.advancementAutomaticDesc')}
+                            </span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => updatePhase(index, { manualAdvancementReview: true })}
+                            className={cn(
+                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
+                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              phase.manualAdvancementReview
+                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            )}
+                          >
+                            <span className="text-xs font-semibold text-foreground">
+                              {t('phases.advancementReview')}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground leading-tight">
+                              {t('phases.advancementReviewDesc')}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   )}
 

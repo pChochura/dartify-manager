@@ -1,6 +1,6 @@
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhase } from './phases';
-import { getGroupStandings, type GroupStanding } from './phase-engine';
+import { getGroupStandings, resolveWildcardPlayerIds, type GroupStanding } from './phase-engine';
 
 export interface PlayerInPlayMatchSummary {
   id: string;
@@ -58,6 +58,7 @@ export interface PlayerGroupContext {
   standing: GroupStanding | null;
   standings: GroupStanding[];
   qualifiersPerGroup: number;
+  wildcardPlayerIds?: string[];
   isQualifying: boolean;
   matches: MatchRow[];
 }
@@ -303,6 +304,15 @@ export function derivePlayerInPlayState(
       const rank = standings.findIndex((s) => s.player.id === playerId) + 1;
       const standing = rank > 0 ? standings[rank - 1] : null;
 
+      const wildcardIds = phase?.wildcardCount && phase.wildcardCount > 0
+        ? Array.from(resolveWildcardPlayerIds(
+            groupStandings,
+            qualifiersPerGroup,
+            Boolean(phase.extraQualifierForLargerGroups),
+            phase.wildcardCount
+          ))
+        : undefined;
+
       groupContext = {
         phaseIndex: targetPhaseIndex,
         phaseName: phase?.name ?? `Group Phase`,
@@ -312,6 +322,7 @@ export function derivePlayerInPlayState(
         standing,
         standings,
         qualifiersPerGroup,
+        wildcardPlayerIds: wildcardIds,
         isQualifying: rank > 0 && rank <= qualifiersPerGroup,
         matches: targetGroupOverview?.matches ?? [],
       };

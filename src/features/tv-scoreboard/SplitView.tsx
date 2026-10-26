@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { QrCode, Trophy, Crown, CheckCircle2 } from '@/components/icons';
 import { QRCodeSVG } from 'qrcode.react';
@@ -9,7 +9,7 @@ import { AutoFitContainer } from './AutoFitContainer';
 import { TVBoardCard } from './TVBoardCard';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
-import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
 import type { TvViewModel } from './model';
 
 /**
@@ -50,10 +50,28 @@ export function SplitView({ model }: { model: TvViewModel }) {
   const groupPhaseIndex = phases.findIndex((p) => p.format === 'groups' || p.format === 'round_robin');
   const activePhaseIndex = groupPhaseIndex !== -1 ? groupPhaseIndex : (groupMatches[0]?.phase_index ?? 0);
   const groupPhase = phases[activePhaseIndex];
-  const groupPhaseMatches = matches.filter((m) => (m.phase_index ?? 0) === activePhaseIndex);
+  const groupPhaseMatches = useMemo(
+    () => matches.filter((m) => (m.phase_index ?? 0) === activePhaseIndex),
+    [matches, activePhaseIndex]
+  );
   const groupCount = groupPhase?.format === 'round_robin' ? 1 : (groupPhase?.groupCount ?? 1);
   const qualifiersPerGroup = groupPhase?.qualifiersPerGroup ?? 2;
-  const allGroupStandings = hasActiveGroups ? getGroupStandings(groupPhaseMatches, players, groupCount) : [];
+  const allGroupStandings = useMemo(
+    () => (hasActiveGroups ? getGroupStandings(groupPhaseMatches, players, groupCount) : []),
+    [hasActiveGroups, groupPhaseMatches, players, groupCount]
+  );
+
+  const wildcardPlayerIds = useMemo(() => {
+    if (!groupPhase?.wildcardCount || groupPhase.wildcardCount <= 0 || allGroupStandings.length === 0) {
+      return new Set<string>();
+    }
+    return resolveWildcardPlayerIds(
+      allGroupStandings,
+      qualifiersPerGroup,
+      Boolean(groupPhase.extraQualifierForLargerGroups),
+      groupPhase.wildcardCount
+    );
+  }, [allGroupStandings, qualifiersPerGroup, groupPhase?.extraQualifierForLargerGroups, groupPhase?.wildcardCount]);
 
   // Recent completed matches for knockout progression
   const recentCompletedMatches = matches
@@ -146,11 +164,18 @@ export function SplitView({ model }: { model: TvViewModel }) {
                             {standings.slice(0, 4).map((st, pos) => {
                               const rank = pos + 1;
                               const isQualifying = rank <= qualifiersPerGroup;
+                              const isWildcard = !isQualifying && wildcardPlayerIds.has(st.player.id);
                               const legDiff = st.legsFor - st.legsAgainst;
                               return (
                                 <tr
                                   key={st.player.id}
-                                  className={isQualifying ? 'bg-emerald-500/[0.04]' : ''}
+                                  className={
+                                    isQualifying
+                                      ? 'bg-emerald-500/[0.04]'
+                                      : isWildcard
+                                      ? 'bg-amber-500/[0.04]'
+                                      : ''
+                                  }
                                 >
                                   <td className="py-1.5 px-1.5 text-center font-mono text-[10px] font-bold">
                                     <span

@@ -372,13 +372,20 @@ export function PlayerInPlayView({
             {groupContext.standings.map((standing, index) => {
               const rank = index + 1;
               const isQualifying = rank <= groupContext.qualifiersPerGroup;
+              const isWildcard = !isQualifying && Boolean(groupContext.wildcardPlayerIds?.includes(standing.player.id));
               const isMe = standing.player.id === storedPlayer.id;
 
               return (
                 <div
                   key={standing.player.id}
                   className={`px-3.5 py-2.5 flex items-center justify-between text-xs transition-colors ${
-                    isMe ? 'bg-primary/15 font-bold' : isQualifying ? 'bg-emerald-500/[0.02]' : ''
+                    isMe
+                      ? 'bg-primary/15 font-bold'
+                      : isQualifying
+                      ? 'bg-emerald-500/[0.02]'
+                      : isWildcard
+                      ? 'bg-amber-500/[0.04]'
+                      : ''
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">

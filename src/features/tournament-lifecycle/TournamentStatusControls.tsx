@@ -39,7 +39,8 @@ import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type
 import { parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
 import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
-import { evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
+import { evaluatePhaseProgress, evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
+import { KnockoutAdvancementDialog } from './KnockoutAdvancementDialog';
 import type { PlayerRow, MatchRow } from '@/types/rows';
 import type { Json } from '@/types/database';
 
@@ -190,6 +191,13 @@ export function TournamentStatusControls({
   );
 
   const parsedPhases = parseTournamentPhases(phases);
+  const phaseProgress = useMemo(
+    () => evaluatePhaseProgress(parsedPhases, matches || []),
+    [parsedPhases, matches]
+  );
+  const isReadyToAdvance = isInProgress && phaseProgress.status === 'advance';
+  const [showAdvancementDialog, setShowAdvancementDialog] = useState(false);
+
   const firstPhase = parsedPhases[0];
   const isGroupStage = firstPhase?.format === 'groups' || firstPhase?.format === 'round_robin' || bracketType === 'groups' || bracketType === 'round_robin';
 
@@ -310,6 +318,19 @@ export function TournamentStatusControls({
                     <span>{t('startTournament')}</span>
                   </Button>
                 </>
+              )}
+
+              {/* Ready to Advance to Next Phase (e.g. Groups -> Knockout) */}
+              {isReadyToAdvance && (
+                <Button
+                  type="button"
+                  size="default"
+                  onClick={() => setShowAdvancementDialog(true)}
+                  className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
+                >
+                  <Play className="size-4 fill-current translate-x-0.5" />
+                  <span>{t('advanceToNextPhase')}</span>
+                </Button>
               )}
 
               {/* When Status is IN_PROGRESS: Cancel & Reopen Setup */}
@@ -748,6 +769,18 @@ export function TournamentStatusControls({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Knockout Advancement & Wildcard Review Dialog */}
+      {isReadyToAdvance && (
+        <KnockoutAdvancementDialog
+          open={showAdvancementDialog}
+          onOpenChange={setShowAdvancementDialog}
+          tournamentId={tournamentId}
+          phases={parsedPhases}
+          matches={matches || []}
+          players={players || []}
+        />
+      )}
     </>
   );
 }

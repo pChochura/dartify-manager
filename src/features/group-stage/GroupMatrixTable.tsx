@@ -16,6 +16,7 @@ interface GroupMatrixTableProps {
   standings: GroupStanding[];
   matches: MatchRow[];
   qualifiersPerGroup?: number;
+  wildcardPlayerIds?: Set<string>;
   highlightPlayerId?: string | null;
   boardMap?: Map<string, BoardRow>;
   onSelectMatch?: (matchId: string) => void;
@@ -26,6 +27,7 @@ export function GroupMatrixTable({
   standings,
   matches,
   qualifiersPerGroup = 2,
+  wildcardPlayerIds,
   highlightPlayerId,
   boardMap,
   onSelectMatch,
@@ -35,8 +37,8 @@ export function GroupMatrixTable({
   const tBracket = useTranslations('Tournament.bracket');
 
   const matrix: GroupMatrixModel = React.useMemo(() => {
-    return buildGroupMatrix(standings, matches, qualifiersPerGroup);
-  }, [standings, matches, qualifiersPerGroup]);
+    return buildGroupMatrix(standings, matches, qualifiersPerGroup, wildcardPlayerIds);
+  }, [standings, matches, qualifiersPerGroup, wildcardPlayerIds]);
 
   if (matrix.players.length === 0) {
     return null;
@@ -139,6 +141,8 @@ export function GroupMatrixTable({
                       ? 'bg-primary/10 font-medium'
                       : row.isQualifying
                       ? 'bg-emerald-500/[0.03] hover:bg-muted/20'
+                      : row.isWildcardZone
+                      ? 'bg-amber-500/[0.04] hover:bg-amber-500/[0.07]'
                       : 'hover:bg-muted/20'
                   } ${isLastQualifier ? 'border-b-2 border-b-emerald-600/40 dark:border-b-emerald-500/40' : ''}`}
                 >

@@ -120,4 +120,29 @@ describe('buildGroupMatrix', () => {
     expect(p1Row.cells[1].opponentLegsWon).toBe(1);
     expect(p1Row.cells[1].boardId).toBe('board-2');
   });
+
+  it('marks non-qualifiers as isWildcardZone when their ID is in wildcardPlayerIds', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+    const p3 = mockPlayer('p3', 'Charlie', 3);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 2, wins: 2, legsFor: 4, legsAgainst: 0 },
+      { groupNumber: 1, player: p2, played: 2, wins: 1, legsFor: 2, legsAgainst: 2 },
+      { groupNumber: 1, player: p3, played: 2, wins: 0, legsFor: 0, legsAgainst: 4 },
+    ];
+
+    const wildcardIds = new Set(['p3']);
+    // qualifiersPerGroup = 2 (p1 and p2 qualify). p3 is 3rd, not qualifying, but in wildcardIds
+    const matrix = buildGroupMatrix(standings, [], 2, wildcardIds);
+
+    expect(matrix.rows[0].isQualifying).toBe(true);
+    expect(matrix.rows[0].isWildcardZone).toBe(false);
+
+    expect(matrix.rows[1].isQualifying).toBe(true);
+    expect(matrix.rows[1].isWildcardZone).toBe(false);
+
+    expect(matrix.rows[2].isQualifying).toBe(false);
+    expect(matrix.rows[2].isWildcardZone).toBe(true);
+  });
 });

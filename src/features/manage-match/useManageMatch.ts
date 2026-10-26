@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   advanceMatchWinnerAction,
   reassignMatchBoardAction,
@@ -31,6 +32,7 @@ type ActionResult = { error?: string } | undefined | void;
 
 /** State and server interactions for the organizer's match management dialog. */
 export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatchUpdated }: Options) {
+  const t = useTranslations('Tournament.manageMatchModal');
   const [selectedBoardId, setSelectedBoardId] = useState('');
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
@@ -85,7 +87,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     const newBoardId = selectedBoardId || null;
     await run(
       () => reassignMatchBoardAction(tournamentId, match.id, newBoardId),
-      'Failed to update board assignment.',
+      t('updateBoardError'),
       setIsSavingBoard,
       () => {
         setBoardSavedSuccess(true);
@@ -99,7 +101,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     setLegsSavedSuccess(false);
     await run(
       () => updateMatchLegsAction(tournamentId, match.id, currentLegsToWin, applyToAllPending),
-      'Failed to update match format.',
+      t('updateFormatError'),
       setIsSavingLegs,
       () => {
         setLegsSavedSuccess(true);
@@ -127,7 +129,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
   const confirmWinner = async () => {
     if (!match) return;
     if (!settlement.winnerId) {
-      setActionError('Please select the winning player before confirming.');
+      setActionError(t('selectWinnerError'));
       return;
     }
     const winnerId = settlement.winnerId;
@@ -137,15 +139,15 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
           player1LegsWon: settlement.p1Legs,
           player2LegsWon: settlement.p2Legs,
         }),
-      'Failed to record match result.',
+      t('recordResultError'),
       setIsSubmittingResult,
       () => {
         onMatchUpdated?.({
           ...match,
           winner_id: winnerId,
           status: 'completed',
-          player1_score: settlement.p1Legs,
-          player2_score: settlement.p2Legs,
+          player1_legs_won: settlement.p1Legs,
+          player2_legs_won: settlement.p2Legs,
         });
         onClose();
       }
@@ -156,13 +158,15 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     if (!match) return;
     await run(
       () => walkoverMatchAction(tournamentId, match.id, winnerId),
-      'Failed to award walkover.',
+      t('walkoverError'),
       setIsSubmittingResult,
       () => {
         onMatchUpdated?.({
           ...match,
           winner_id: winnerId,
           status: 'walkover',
+          player1_legs_won: match.player1_legs_won ?? 0,
+          player2_legs_won: match.player2_legs_won ?? 0,
         });
         onClose();
       }
@@ -172,7 +176,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
   const confirmResult = async () => {
     if (!match) return;
     if (!settlement.winnerId) {
-      setActionError('Please select the winning player before confirming.');
+      setActionError(t('selectWinnerError'));
       return;
     }
     if (settlement.mode === 'walkover') {
@@ -186,13 +190,15 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     if (!match) return;
     await run(
       () => resetMatchResultAction(tournamentId, match.id),
-      'Failed to reset match result.',
+      t('resetMatchError'),
       setIsResettingMatch,
       () => {
         onMatchUpdated?.({
           ...match,
           winner_id: null,
           status: 'pending',
+          player1_legs_won: 0,
+          player2_legs_won: 0,
           player1_score: 0,
           player2_score: 0,
         });
@@ -207,12 +213,13 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     if (!match) return;
     await run(
       () => reopenMatchResultAction(tournamentId, match.id),
-      'Failed to reopen match.',
+      t('reopenMatchError'),
       setIsReopeningMatch,
       () => {
         onMatchUpdated?.({
           ...match,
           status: 'in_progress',
+          winner_id: null,
         });
         onClose();
       }

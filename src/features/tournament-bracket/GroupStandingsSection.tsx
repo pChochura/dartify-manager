@@ -1,4 +1,6 @@
+import React, { useMemo } from 'react';
 import { GroupMatrixTable } from '@/features/group-stage/GroupMatrixTable';
+import { resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
 import type { GroupStandingsSection as GroupStandingsData } from '@/domain/tournament/bracket-view';
 import type { MatchRow, BoardRow } from '@/types/rows';
 import type { Translator } from './model';
@@ -24,6 +26,16 @@ export function GroupStandingsSection({
     if (match) onSelectMatch(match);
   };
 
+  const wildcardPlayerIds = useMemo(() => {
+    if (!phase.wildcardCount || phase.wildcardCount <= 0) return undefined;
+    return resolveWildcardPlayerIds(
+      groups,
+      phase.qualifiersPerGroup,
+      Boolean(phase.extraQualifierForLargerGroups),
+      phase.wildcardCount
+    );
+  }, [groups, phase.qualifiersPerGroup, phase.extraQualifierForLargerGroups, phase.wildcardCount]);
+
   return (
     <section className="flex flex-col gap-6">
       {groups.map((standings, groupIndex) => {
@@ -38,6 +50,7 @@ export function GroupStandingsSection({
             standings={standings}
             matches={groupMatches}
             qualifiersPerGroup={phase.qualifiersPerGroup}
+            wildcardPlayerIds={wildcardPlayerIds}
             boardMap={boardMap}
             onSelectMatch={handleSelectMatchId}
           />

@@ -28,6 +28,7 @@ export interface StagePreview {
   hasGroupReferees: boolean;
   incomingPlayers: number;
   advancingPlayers: number;
+  wildcardCount?: number;
   totalMatches: number;
   groups?: GroupPreview[];
   bracket?: {
@@ -153,7 +154,8 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         });
       }
 
-      const advancingPlayers = totalQualifiers;
+      const wildcardCount = Math.max(0, phase.wildcardCount || 0);
+      const advancingPlayers = totalQualifiers + wildcardCount;
       grandTotalMatches += phaseMatches;
       weightedLegsSum += phaseMatches * legsToWin;
 
@@ -166,6 +168,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         hasGroupReferees,
         incomingPlayers: currentIncomingPlayers,
         advancingPlayers,
+        wildcardCount,
         totalMatches: phaseMatches,
         groups,
       });

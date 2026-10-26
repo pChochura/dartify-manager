@@ -11,6 +11,7 @@ import type { MatchRow, PlayerRow, BoardRow } from '@/types/rows';
 interface GroupStandingsViewProps {
   groups: GroupOverview[];
   qualifiersPerGroup?: number;
+  wildcardPlayerIds?: Set<string>;
   highlightPlayerId?: string | null;
   defaultGroupNumber?: number | null;
   playerMap?: Map<string, PlayerRow>;
@@ -23,6 +24,7 @@ interface GroupStandingsViewProps {
 export function GroupStandingsView({
   groups,
   qualifiersPerGroup = 2,
+  wildcardPlayerIds,
   highlightPlayerId,
   defaultGroupNumber,
   boardMap,
@@ -99,6 +101,7 @@ export function GroupStandingsView({
         standings={standings}
         matches={matches}
         qualifiersPerGroup={qualifiersPerGroup}
+        wildcardPlayerIds={wildcardPlayerIds}
         highlightPlayerId={highlightPlayerId}
         boardMap={boardMap}
         onSelectMatch={handleSelectMatch}

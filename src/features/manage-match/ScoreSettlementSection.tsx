@@ -216,7 +216,7 @@ export function ScoreSettlementSection({
             <div className="flex items-center justify-between min-w-0 gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider truncate">
-                  Player 1
+                  {tModal('player1')}
                 </span>
                 {p1?.seed_number && (
                   <span className="text-[10px] font-mono font-semibold text-muted-foreground shrink-0">
@@ -258,7 +258,7 @@ export function ScoreSettlementSection({
                   {p1.nickname}
                 </Link>
               ) : (
-                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">Player 1</span>
+                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">{tModal('player1')}</span>
               )}
 
               {!isCompleted && p1 && onSubstitutePlayer && (
@@ -315,7 +315,7 @@ export function ScoreSettlementSection({
             <div className="flex items-center justify-between min-w-0 gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider truncate">
-                  Player 2
+                  {tModal('player2')}
                 </span>
                 {p2?.seed_number && (
                   <span className="text-[10px] font-mono font-semibold text-muted-foreground shrink-0">
@@ -357,7 +357,7 @@ export function ScoreSettlementSection({
                   {p2.nickname}
                 </Link>
               ) : (
-                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">Player 2</span>
+                <span className="font-bold text-sm truncate text-muted-foreground flex-1 min-w-0">{tModal('player2')}</span>
               )}
 
               {!isCompleted && p2 && onSubstitutePlayer && (
@@ -431,7 +431,7 @@ export function ScoreSettlementSection({
             >
               <div className="flex items-center justify-between min-w-0 gap-2">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate">
-                  Player 1
+                  {tModal('player1')}
                 </span>
                 {winnerId === match.player1_id && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 shrink-0">
@@ -442,7 +442,7 @@ export function ScoreSettlementSection({
               </div>
 
               <span className="font-bold text-sm text-foreground truncate">
-                {p1?.nickname || 'Player 1'}
+                {p1?.nickname || tModal('player1')}
               </span>
 
               <span className="text-xs text-muted-foreground leading-relaxed flex items-center gap-1.5 mt-0.5">
@@ -450,11 +450,11 @@ export function ScoreSettlementSection({
                   <>
                     <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
                     <span className="text-foreground font-medium">
-                      {tModal('playerAwardedWalkover', { name: p1?.nickname || 'Player 1' })}
+                      {tModal('playerAwardedWalkover', { name: p1?.nickname || tModal('player1') })}
                     </span>
                   </>
                 ) : (
-                  <span>{tModal('playerAwardedWalkover', { name: p1?.nickname || 'Player 1' })}</span>
+                  <span>{tModal('playerAwardedWalkover', { name: p1?.nickname || tModal('player1') })}</span>
                 )}
               </span>
             </button>
@@ -473,7 +473,7 @@ export function ScoreSettlementSection({
             >
               <div className="flex items-center justify-between min-w-0 gap-2">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate">
-                  Player 2
+                  {tModal('player2')}
                 </span>
                 {winnerId === match.player2_id && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 shrink-0">
@@ -484,7 +484,7 @@ export function ScoreSettlementSection({
               </div>
 
               <span className="font-bold text-sm text-foreground truncate">
-                {p2?.nickname || 'Player 2'}
+                {p2?.nickname || tModal('player2')}
               </span>
 
               <span className="text-xs text-muted-foreground leading-relaxed flex items-center gap-1.5 mt-0.5">
@@ -492,11 +492,11 @@ export function ScoreSettlementSection({
                   <>
                     <CheckCircle2 className="size-3.5 text-emerald-500 shrink-0" />
                     <span className="text-foreground font-medium">
-                      {tModal('playerAwardedWalkover', { name: p2?.nickname || 'Player 2' })}
+                      {tModal('playerAwardedWalkover', { name: p2?.nickname || tModal('player2') })}
                     </span>
                   </>
                 ) : (
-                  <span>{tModal('playerAwardedWalkover', { name: p2?.nickname || 'Player 2' })}</span>
+                  <span>{tModal('playerAwardedWalkover', { name: p2?.nickname || tModal('player2') })}</span>
                 )}
               </span>
             </button>

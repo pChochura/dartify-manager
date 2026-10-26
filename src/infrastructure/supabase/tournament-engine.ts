@@ -4,7 +4,7 @@ import { calculateBracketDimensions } from '@/domain/tournament/bracket-utils';
 import { planAutomaticByeAdvancement } from '@/domain/tournament/bye-advancement';
 import { planBoardAllocations, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { planMatchResolution, type MatchResolution } from '@/domain/tournament/match-resolution';
-import { buildTournamentPhaseMatches, getGroupStandings } from '@/domain/tournament/phase-engine';
+import { buildTournamentPhaseMatches, getGroupStandings, rankWildcardCandidates } from '@/domain/tournament/phase-engine';
 import {
   evaluatePhaseProgress,
   evaluatePhaseRollbackEligibility,
@@ -544,6 +544,10 @@ async function advanceTournamentPhaseIfComplete(
   const { currentPhaseIndex, currentPhaseMatches } = progress;
   const priorPhase = phases[currentPhaseIndex];
 
+  if (priorPhase.manualAdvancementReview) {
+    return { complete: false };
+  }
+
   let qualifiers: PlayerRow[] = [];
   let groupContext: { playerGroupMap?: Map<string, number>; eliminatedByGroup?: Map<number, PlayerRow[]> } | undefined;
   if (priorPhase.format === 'groups' || priorPhase.format === 'round_robin') {
@@ -560,7 +564,22 @@ async function advanceTournamentPhaseIfComplete(
       priorPhase.qualifiersPerGroup,
       Boolean(priorPhase.extraQualifierForLargerGroups)
     );
-    qualifiers = partition.qualifiers;
+    qualifiers = [...partition.qualifiers];
+
+    if (priorPhase.wildcardCount && priorPhase.wildcardCount > 0) {
+      const candidates = rankWildcardCandidates(
+        standings,
+        priorPhase.qualifiersPerGroup,
+        Boolean(priorPhase.extraQualifierForLargerGroups)
+      );
+      const topWildcards = candidates.slice(0, priorPhase.wildcardCount);
+      for (const wc of topWildcards) {
+        if (!qualifiers.some((q) => q.id === wc.player.id)) {
+          qualifiers.push(wc.player);
+        }
+      }
+    }
+
     groupContext = {
       playerGroupMap: partition.playerGroupMap,
       eliminatedByGroup: partition.eliminatedByGroup,
@@ -699,5 +718,146 @@ export async function rollbackTournamentPhase(
   await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
 
   return { success: true, rolledBackFromPhaseIndex: eligibility.currentPhaseIndex };
+}
+
+/**
+ * Manually advances a tournament phase after review, allowing the organizer to
+ * select or override the advancing qualifiers (including wildcards).
+ */
+export async function advanceTournamentPhaseManually(
+  supabase: Db,
+  tournamentId: string,
+  options?: {
+    qualifierPlayerIds?: string[];
+  }
+): Promise<{ error?: string; success?: boolean }> {
+  const [{ data: tournament, error: tournamentError }, { data: matches, error: matchesError }] = await Promise.all([
+    supabase.from('tournaments').select('*').eq('id', tournamentId).single(),
+    supabase.from('matches').select('*').eq('tournament_id', tournamentId),
+  ]);
+
+  if (tournamentError || !tournament || matchesError || !matches?.length) {
+    return { error: tournamentError?.message || matchesError?.message || 'Failed to load tournament phases.' };
+  }
+
+  let phases = parseTournamentPhases(tournament.phases);
+  if (phases.length === 0) {
+    phases = createDefaultTournamentPhases('single_elimination', tournament.max_players);
+  }
+
+  const progress = evaluatePhaseProgress(phases, matches);
+  if (progress.status !== 'advance') {
+    return { error: 'Tournament phase is not ready for advancement.' };
+  }
+
+  const { currentPhaseIndex, currentPhaseMatches } = progress;
+  const priorPhase = phases[currentPhaseIndex];
+
+  const { data: players, error: playersError } = await supabase
+    .from('players')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null);
+
+  if (playersError || !players) {
+    return { error: playersError?.message || 'Failed to load tournament players.' };
+  }
+
+  let qualifiers: PlayerRow[] = [];
+  let groupContext: { playerGroupMap?: Map<string, number>; eliminatedByGroup?: Map<number, PlayerRow[]> } | undefined;
+
+  if (priorPhase.format === 'groups' || priorPhase.format === 'round_robin') {
+    const groupCount = priorPhase.format === 'round_robin' ? 1 : priorPhase.groupCount;
+    const standings = getGroupStandings(currentPhaseMatches, players, groupCount);
+    const partition = partitionGroupStandings(
+      standings,
+      priorPhase.qualifiersPerGroup,
+      Boolean(priorPhase.extraQualifierForLargerGroups)
+    );
+    groupContext = {
+      playerGroupMap: partition.playerGroupMap,
+      eliminatedByGroup: partition.eliminatedByGroup,
+    };
+
+    if (options?.qualifierPlayerIds && options.qualifierPlayerIds.length >= 2) {
+      const playerMap = new Map(players.map((p) => [p.id, p]));
+      for (const id of options.qualifierPlayerIds) {
+        const found = playerMap.get(id);
+        if (found) qualifiers.push(found);
+      }
+    } else {
+      qualifiers = [...partition.qualifiers];
+      if (priorPhase.wildcardCount && priorPhase.wildcardCount > 0) {
+        const candidates = rankWildcardCandidates(
+          standings,
+          priorPhase.qualifiersPerGroup,
+          Boolean(priorPhase.extraQualifierForLargerGroups)
+        );
+        const topWildcards = candidates.slice(0, priorPhase.wildcardCount);
+        for (const wc of topWildcards) {
+          if (!qualifiers.some((q) => q.id === wc.player.id)) {
+            qualifiers.push(wc.player);
+          }
+        }
+      }
+    }
+  } else {
+    if (options?.qualifierPlayerIds && options.qualifierPlayerIds.length >= 2) {
+      const playerMap = new Map(players.map((p) => [p.id, p]));
+      for (const id of options.qualifierPlayerIds) {
+        const found = playerMap.get(id);
+        if (found) qualifiers.push(found);
+      }
+    } else {
+      const winnerId = getEliminationPhaseWinnerId(currentPhaseMatches);
+      if (winnerId) {
+        const found = players.find((p) => p.id === winnerId);
+        if (found) qualifiers = [found];
+      }
+    }
+  }
+
+  if (qualifiers.length < 2) {
+    return { error: 'A following elimination phase needs at least two qualifiers.' };
+  }
+
+  const nextPhase = resolvePhaseGroupCount(phases[currentPhaseIndex + 1], tournament.max_players, qualifiers.length);
+  phases[currentPhaseIndex + 1] = nextPhase;
+
+  let nextMatches: MatchInsert[];
+  try {
+    nextMatches = buildTournamentPhaseMatches(
+      tournament,
+      nextPhase,
+      currentPhaseIndex + 1,
+      qualifiers,
+      undefined,
+      groupContext
+    );
+  } catch (error) {
+    return { error: (error as Error).message || 'Failed to prepare the next tournament phase.' };
+  }
+
+  const { error: phaseSaveError } = await supabase
+    .from('tournaments')
+    .update({ phases: serializeTournamentPhases(phases), updated_at: new Date().toISOString() })
+    .eq('id', tournamentId);
+  if (phaseSaveError) return { error: phaseSaveError.message };
+
+  const { error: insertError } = await supabase.from('matches').insert(nextMatches);
+  if (insertError) {
+    const { count, error: countError } = await supabase
+      .from('matches')
+      .select('id', { count: 'exact', head: true })
+      .eq('tournament_id', tournamentId)
+      .eq('phase_index', currentPhaseIndex + 1);
+    if (countError || count !== nextMatches.length) return { error: insertError.message };
+  }
+
+  const byeResult = await advanceAutomaticBracketByes(supabase, tournamentId);
+  if (byeResult.error) return { error: byeResult.error };
+
+  await assignIdleBoardsToQueuedMatches(supabase, tournamentId);
+  return { success: true };
 }
 

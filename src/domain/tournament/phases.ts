@@ -14,6 +14,8 @@ export interface TournamentPhase {
   groupCount: number;
   qualifiersPerGroup: number;
   extraQualifierForLargerGroups?: boolean;
+  wildcardCount?: number;
+  manualAdvancementReview?: boolean;
   roundLegsToWin?: Record<number, number> | null;
   roundGameModes?: Record<number, string> | null;
   hasGroupReferees?: boolean | null;
@@ -61,6 +63,8 @@ export function createTournamentPhase(
     groupCount: recommendGroupCount(playerCount),
     qualifiersPerGroup: Math.min(2, Math.max(1, Math.floor(playerCount / recommendGroupCount(playerCount)))),
     extraQualifierForLargerGroups: false,
+    wildcardCount: 0,
+    manualAdvancementReview: false,
     roundLegsToWin: null,
     roundGameModes: null,
     hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
@@ -302,6 +306,12 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     if (typeof item.extraQualifierForLargerGroups === 'boolean') {
       phase.extraQualifierForLargerGroups = item.extraQualifierForLargerGroups;
     }
+    if (typeof item.wildcardCount === 'number' && Number.isInteger(item.wildcardCount) && item.wildcardCount >= 0 && item.wildcardCount <= 32) {
+      phase.wildcardCount = item.wildcardCount;
+    }
+    if (typeof item.manualAdvancementReview === 'boolean') {
+      phase.manualAdvancementReview = item.manualAdvancementReview;
+    }
     if (item.roundLegsToWin && typeof item.roundLegsToWin === 'object' && !Array.isArray(item.roundLegsToWin)) {
       const parsedRounds: Record<number, number> = {};
       for (const [key, val] of Object.entries(item.roundLegsToWin as Record<string, unknown>)) {
@@ -344,6 +354,8 @@ export function serializeTournamentPhases(phases: TournamentPhase[]): Json {
     groupCount: phase.groupCount,
     qualifiersPerGroup: phase.qualifiersPerGroup,
     extraQualifierForLargerGroups: Boolean(phase.extraQualifierForLargerGroups),
+    wildcardCount: typeof phase.wildcardCount === 'number' ? phase.wildcardCount : 0,
+    manualAdvancementReview: Boolean(phase.manualAdvancementReview),
     roundLegsToWin: phase.roundLegsToWin ?? null,
     roundGameModes: phase.roundGameModes ?? null,
     hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
@@ -429,6 +441,8 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
       groupCount: Number(phase.groupCount),
       qualifiersPerGroup: Number(phase.qualifiersPerGroup),
       extraQualifierForLargerGroups: Boolean(phase.extraQualifierForLargerGroups),
+      wildcardCount: typeof phase.wildcardCount === 'number' && Number.isInteger(phase.wildcardCount) && phase.wildcardCount >= 0 ? phase.wildcardCount : 0,
+      manualAdvancementReview: Boolean(phase.manualAdvancementReview),
       roundLegsToWin: validatedRoundLegs,
       roundGameModes: validatedRoundModes,
       hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,

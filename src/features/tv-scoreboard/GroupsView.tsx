@@ -1,13 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Users, Trophy } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { AutoFitContainer } from './AutoFitContainer';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
-import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
 import type { TvViewModel } from './model';
 
 interface GroupsViewProps {
@@ -19,12 +19,41 @@ export function GroupsView({ model }: GroupsViewProps) {
   const t = useTranslations('GroupStage');
   const tBracket = useTranslations('Tournament.bracket');
 
-  const phases = (() => {
+  const phases = useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
     return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-  })();
+  }, [tournament.phases, tournament.max_players]);
 
-  const groupMatches = matches.filter((m) => m.group_number != null);
+  const groupMatches = useMemo(() => matches.filter((m) => m.group_number != null), [matches]);
+
+  // Resolve target group phase index predictably
+  const groupPhaseIndex = phases.findIndex((p) => p.format === 'groups' || p.format === 'round_robin');
+  const activePhaseIndex = groupPhaseIndex !== -1 ? groupPhaseIndex : (groupMatches[0]?.phase_index ?? 0);
+  const phase = phases[activePhaseIndex];
+  const phaseMatches = useMemo(
+    () => matches.filter((m) => (m.phase_index ?? 0) === activePhaseIndex),
+    [matches, activePhaseIndex]
+  );
+  const groupCount = phase?.format === 'round_robin' ? 1 : (phase?.groupCount ?? 1);
+  const qualifiersPerGroup = phase?.qualifiersPerGroup ?? 2;
+
+  const allGroupStandings = useMemo(
+    () => (groupMatches.length > 0 ? getGroupStandings(phaseMatches, players, groupCount) : []),
+    [groupMatches.length, phaseMatches, players, groupCount]
+  );
+
+  const wildcardPlayerIds = useMemo(() => {
+    if (!phase?.wildcardCount || phase.wildcardCount <= 0 || allGroupStandings.length === 0) {
+      return new Set<string>();
+    }
+    return resolveWildcardPlayerIds(
+      allGroupStandings,
+      qualifiersPerGroup,
+      Boolean(phase.extraQualifierForLargerGroups),
+      phase.wildcardCount
+    );
+  }, [allGroupStandings, qualifiersPerGroup, phase?.extraQualifierForLargerGroups, phase?.wildcardCount]);
+
   if (groupMatches.length === 0) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
@@ -34,16 +63,6 @@ export function GroupsView({ model }: GroupsViewProps) {
       </div>
     );
   }
-
-  // Resolve target group phase index predictably
-  const groupPhaseIndex = phases.findIndex((p) => p.format === 'groups' || p.format === 'round_robin');
-  const activePhaseIndex = groupPhaseIndex !== -1 ? groupPhaseIndex : (groupMatches[0]?.phase_index ?? 0);
-  const phase = phases[activePhaseIndex];
-  const phaseMatches = matches.filter((m) => (m.phase_index ?? 0) === activePhaseIndex);
-  const groupCount = phase?.format === 'round_robin' ? 1 : (phase?.groupCount ?? 1);
-  const qualifiersPerGroup = phase?.qualifiersPerGroup ?? 2;
-
-  const allGroupStandings = getGroupStandings(phaseMatches, players, groupCount);
 
   const gridColsClass =
     groupCount === 1
@@ -104,6 +123,7 @@ export function GroupsView({ model }: GroupsViewProps) {
                     {standings.map((standing, pos) => {
                       const rank = pos + 1;
                       const isQualifying = rank <= qualifiersPerGroup;
+                      const isWildcard = !isQualifying && wildcardPlayerIds.has(standing.player.id);
                       const isLastQualifier = rank === qualifiersPerGroup && rank < standings.length;
                       const legDiff = standing.legsFor - standing.legsAgainst;
 
@@ -111,7 +131,11 @@ export function GroupsView({ model }: GroupsViewProps) {
                         <tr
                           key={standing.player.id}
                           className={`transition-colors ${
-                            isQualifying ? 'bg-emerald-500/[0.04]' : ''
+                            isQualifying
+                              ? 'bg-emerald-500/[0.04]'
+                              : isWildcard
+                              ? 'bg-amber-500/[0.04]'
+                              : ''
                           } ${isLastQualifier ? 'border-b-2 border-b-emerald-500/40' : ''}`}
                         >
                           <td className="py-2 px-2.5 text-center font-mono">

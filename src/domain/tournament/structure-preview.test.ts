@@ -59,6 +59,33 @@ describe('calculateStructurePreview', () => {
     expect(preview.pacing.totalMatches).toBe(25); // 18 + 7
   });
 
+  it('calculates group phase with wildcards promoting 8 players into clean knockout without byes', () => {
+    const phases = [
+      { ...createTournamentPhase('groups', 12, 0), groupCount: 3, qualifiersPerGroup: 2, wildcardCount: 2 },
+      createTournamentPhase('single_elimination', 8, 1),
+    ];
+    const preview = calculateStructurePreview({
+      playerCount: 12,
+      boardsCount: 3,
+      phases,
+      baseGameMode: '501',
+      baseLegsToWin: 3,
+    });
+
+    expect(preview.stages).toHaveLength(2);
+
+    // Group stage: 3 groups of 4 players
+    const groupStage = preview.stages[0];
+    expect(groupStage.advancingPlayers).toBe(8); // 6 direct + 2 wildcards
+    expect(groupStage.wildcardCount).toBe(2);
+
+    // Elimination stage: 8 players into bracket of 8 (0 byes!)
+    const bracketStage = preview.stages[1];
+    expect(bracketStage.incomingPlayers).toBe(8);
+    expect(bracketStage.bracket?.bracketSize).toBe(8);
+    expect(bracketStage.bracket?.byes).toBe(0);
+  });
+
   it('detects warnings when groups have too few players', () => {
     const phases = [
       { ...createTournamentPhase('groups', 4, 0), groupCount: 3, qualifiersPerGroup: 1 },

@@ -55,4 +55,118 @@ describe('buildBracketView', () => {
     expect(view.columns[0].matches[0].player1_id).toBe('a');
     expect(view.columns[0].matches[0].id).toContain('projected-1-1-1');
   });
+
+  it('projects bracket with proper grid size (8 slots, 0 byes) for 3 groups x 2 qualifiers + 2 wildcards', () => {
+    const allPlayers = Array.from({ length: 12 }, (_, i) => playerRow(`p${i + 1}`));
+    const phases = [
+      {
+        ...createTournamentPhase('groups', 12, 0),
+        groupCount: 3,
+        qualifiersPerGroup: 2,
+        wildcardCount: 2,
+      },
+      createTournamentPhase('single_elimination', 8, 1),
+    ];
+
+    // Matches establishing standings:
+    // Group 1: p1 (1st), p2 (2nd), p3 (3rd), p4 (4th)
+    // Group 2: p5 (1st), p6 (2nd), p7 (3rd), p8 (4th)
+    // Group 3: p9 (1st), p10 (2nd), p11 (3rd), p12 (4th)
+    // Candidates for wildcards among 3rd places:
+    // p7 (diff +1), p3 (diff 0), p11 (diff -1) -> top 2 wildcards are p7 and p3
+    const matches = [
+      // Group 1
+      matchRow({ id: 'g1_1', phase_index: 0, group_number: 1, player1_id: 'p1', player2_id: 'p2', status: 'completed', winner_id: 'p1', player1_legs_won: 3, player2_legs_won: 0 }),
+      matchRow({ id: 'g1_2', phase_index: 0, group_number: 1, player1_id: 'p3', player2_id: 'p4', status: 'completed', winner_id: 'p3', player1_legs_won: 3, player2_legs_won: 1 }),
+      // Group 2
+      matchRow({ id: 'g2_1', phase_index: 0, group_number: 2, player1_id: 'p5', player2_id: 'p6', status: 'completed', winner_id: 'p5', player1_legs_won: 3, player2_legs_won: 0 }),
+      matchRow({ id: 'g2_2', phase_index: 0, group_number: 2, player1_id: 'p7', player2_id: 'p8', status: 'completed', winner_id: 'p7', player1_legs_won: 3, player2_legs_won: 0 }),
+      // Group 3
+      matchRow({ id: 'g3_1', phase_index: 0, group_number: 3, player1_id: 'p9', player2_id: 'p10', status: 'completed', winner_id: 'p9', player1_legs_won: 3, player2_legs_won: 0 }),
+      matchRow({ id: 'g3_2', phase_index: 0, group_number: 3, player1_id: 'p11', player2_id: 'p12', status: 'completed', winner_id: 'p11', player1_legs_won: 3, player2_legs_won: 2 }),
+    ];
+
+    const view = buildBracketView(matches, allPlayers, phases);
+    expect(view.activePhaseIndex).toBe(0);
+    // Grid size must be 8: Quarterfinals (4 matches), Semifinals (2 matches), Final (1 match)
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    expect(view.columns[0].matches).toHaveLength(4);
+    expect(view.columns[1].matches).toHaveLength(2);
+    expect(view.columns[2].matches).toHaveLength(1);
+
+    // With 6 direct qualifiers + 2 wildcards = 8 total advancing, there should be ZERO byes
+    const r1Matches = view.columns[0].matches;
+    expect(r1Matches.every((m) => m.status === 'pending')).toBe(true);
+
+    // Verify wildcard players (p7 and p3) are seeded in the projected matches
+    const slottedPlayerIds = r1Matches.flatMap((m) => [m.player1_id, m.player2_id]);
+    expect(slottedPlayerIds).toContain('p7');
+    expect(slottedPlayerIds).toContain('p3');
+    expect(slottedPlayerIds).toHaveLength(8);
+  });
+
+  it('projects bracket with byes when 3 groups x 2 qualifiers has 0 wildcards', () => {
+    const allPlayers = Array.from({ length: 12 }, (_, i) => playerRow(`p${i + 1}`));
+    const phases = [
+      {
+        ...createTournamentPhase('groups', 12, 0),
+        groupCount: 3,
+        qualifiersPerGroup: 2,
+        wildcardCount: 0,
+      },
+      createTournamentPhase('single_elimination', 8, 1),
+    ];
+
+    const matches = [
+      matchRow({ id: 'g1_1', phase_index: 0, group_number: 1, player1_id: 'p1', player2_id: 'p2', status: 'completed', winner_id: 'p1', player1_legs_won: 3, player2_legs_won: 0 }),
+      matchRow({ id: 'g2_1', phase_index: 0, group_number: 2, player1_id: 'p5', player2_id: 'p6', status: 'completed', winner_id: 'p5', player1_legs_won: 3, player2_legs_won: 0 }),
+      matchRow({ id: 'g3_1', phase_index: 0, group_number: 3, player1_id: 'p9', player2_id: 'p10', status: 'completed', winner_id: 'p9', player1_legs_won: 3, player2_legs_won: 0 }),
+    ];
+
+    const view = buildBracketView(matches, allPlayers, phases);
+    // 6 qualifiers -> bracketSize = 8, 3 rounds
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    const r1Matches = view.columns[0].matches;
+    expect(r1Matches).toHaveLength(4);
+
+    // 6 advancing into size 8 means seeds 7 & 8 are byes (Match 1 [seed 1 vs 8] and Match 3 [seed 2 vs 7])
+    const byeMatches = r1Matches.filter((m) => m.status === 'bye');
+    expect(byeMatches).toHaveLength(2);
+    expect(byeMatches.map((m) => m.match_order)).toEqual([1, 3]);
+
+    // Bye winners should advance into Semifinals
+    const r2Matches = view.columns[1].matches;
+    expect(r2Matches[0].player1_id).toBe(r1Matches[0].winner_id);
+    expect(r2Matches[1].player1_id).toBe(r1Matches[2].winner_id);
+  });
+
+  it('projects empty tree with correct grid size knowing wildcard count ahead of time before matches start', () => {
+    const allPlayers = Array.from({ length: 12 }, (_, i) => playerRow(`p${i + 1}`));
+    const phases = [
+      {
+        ...createTournamentPhase('groups', 12, 0),
+        groupCount: 3,
+        qualifiersPerGroup: 2,
+        wildcardCount: 2,
+      },
+      createTournamentPhase('single_elimination', 8, 1),
+    ];
+
+    // All matches are pending (hasStarted = false)
+    const matches = [
+      matchRow({ id: 'g1_1', phase_index: 0, group_number: 1, player1_id: 'p1', player2_id: 'p2', status: 'pending' }),
+      matchRow({ id: 'g2_1', phase_index: 0, group_number: 2, player1_id: 'p5', player2_id: 'p6', status: 'pending' }),
+      matchRow({ id: 'g3_1', phase_index: 0, group_number: 3, player1_id: 'p9', player2_id: 'p10', status: 'pending' }),
+    ];
+
+    const view = buildBracketView(matches, allPlayers, phases);
+    // Correct grid size 8 even before any match is played
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    expect(view.columns[0].matches).toHaveLength(4);
+
+    // All slots are null (TBD) and all matches are pending
+    const r1Matches = view.columns[0].matches;
+    expect(r1Matches.every((m) => m.status === 'pending')).toBe(true);
+    expect(r1Matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+  });
 });

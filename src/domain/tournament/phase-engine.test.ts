@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildTournamentPhaseMatches, rankGroupPlayers } from './phase-engine';
+import {
+  buildTournamentPhaseMatches,
+  getGroupStandings,
+  rankGroupPlayers,
+  rankWildcardCandidates,
+  resolveWildcardPlayerIds,
+} from './phase-engine';
 import { createTournamentPhase } from './phases';
 import { playerRow } from './test-fixtures';
 import type { TournamentRow } from '@/types/rows';
@@ -237,5 +243,100 @@ describe('rankGroupPlayers with extraQualifierForLargerGroups', () => {
     // With extraQualifier: Group 1 has size 3 (> 2), so it gets 1+1 = 2 qualifiers (p1, p2). Group 2 gets 1 qualifier (p4).
     const withExtra = rankGroupPlayers(matches, pl, 2, 1, true);
     expect(withExtra.map((p) => p.id)).toEqual(['p1', 'p2', 'p4']);
+  });
+});
+
+describe('rankWildcardCandidates and wildcards integration', () => {
+  it('correctly extracts and ranks 3rd-place candidates across 3 groups', () => {
+    // 3 groups of 4 players (12 players total, p1..p12)
+    // Group 1: p1 (1st), p2 (2nd), p3 (3rd), p4 (4th)
+    // Group 2: p5 (1st), p6 (2nd), p7 (3rd), p8 (4th)
+    // Group 3: p9 (1st), p10 (2nd), p11 (3rd), p12 (4th)
+    const pl = players(12);
+
+    // Group 1 matches
+    const g1 = [
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p4', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
+      { group_number: 1, player1_id: 'p2', player2_id: 'p4', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p3 wins against p4 (2:0) -> 1 win, 3 legs for, 4 legs against (diff -1)
+      { group_number: 1, player1_id: 'p3', player2_id: 'p4', winner_id: 'p3', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+    ];
+
+    // Group 2 matches
+    const g2 = [
+      { group_number: 2, player1_id: 'p5', player2_id: 'p6', winner_id: 'p5', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 2, player1_id: 'p5', player2_id: 'p7', winner_id: 'p5', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 2, player1_id: 'p5', player2_id: 'p8', winner_id: 'p5', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 2, player1_id: 'p6', player2_id: 'p7', winner_id: 'p6', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 2, player1_id: 'p6', player2_id: 'p8', winner_id: 'p6', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p7 wins against p8 (2:1) -> 1 win, 2 legs for, 5 legs against (diff -3)
+      { group_number: 2, player1_id: 'p7', player2_id: 'p8', winner_id: 'p7', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
+    ];
+
+    // Group 3 matches
+    const g3 = [
+      { group_number: 3, player1_id: 'p9', player2_id: 'p10', winner_id: 'p9', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 3, player1_id: 'p9', player2_id: 'p11', winner_id: 'p9', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
+      { group_number: 3, player1_id: 'p9', player2_id: 'p12', winner_id: 'p9', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 3, player1_id: 'p10', player2_id: 'p11', winner_id: 'p10', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
+      { group_number: 3, player1_id: 'p10', player2_id: 'p12', winner_id: 'p10', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p11 wins against p12 (2:0) -> 1 win, 4 legs for, 4 legs against (diff 0)
+      { group_number: 3, player1_id: 'p11', player2_id: 'p12', winner_id: 'p11', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+    ];
+
+    const allMatches = [...g1, ...g2, ...g3];
+    const standings = getGroupStandings(allMatches, pl, 3);
+
+    // Rank 3rd-places across groups:
+    // p11: 1 win, diff 0 (legs 4:4) -> ranks 1st among 3rds
+    // p3: 1 win, diff -1 (legs 3:4) -> ranks 2nd among 3rds
+    // p7: 1 win, diff -3 (legs 2:5) -> ranks 3rd among 3rds
+    const candidates = rankWildcardCandidates(standings, 2);
+    expect(candidates[0].player.id).toBe('p11');
+    expect(candidates[1].player.id).toBe('p3');
+    expect(candidates[2].player.id).toBe('p7');
+
+    // 4th place candidates rank after all 3rd place candidates:
+    expect(candidates[3].groupRank).toBe(4);
+    expect(candidates[4].groupRank).toBe(4);
+    expect(candidates[5].groupRank).toBe(4);
+
+    // resolveWildcardPlayerIds with wildcardCount = 2 returns p11 and p3
+    const wildcardIds = resolveWildcardPlayerIds(standings, 2, false, 2);
+    expect(wildcardIds.has('p11')).toBe(true);
+    expect(wildcardIds.has('p3')).toBe(true);
+    expect(wildcardIds.has('p7')).toBe(false);
+
+    // rankGroupPlayers with 2 wildcards returns 6 direct + 2 wildcards = 8 players total
+    const qualifiers = rankGroupPlayers(allMatches, pl, 3, 2, false, 2);
+    expect(qualifiers).toHaveLength(8);
+    expect(qualifiers.map((p) => p.id)).toEqual([
+      'p1', 'p2', // Group 1 direct
+      'p5', 'p6', // Group 2 direct
+      'p9', 'p10', // Group 3 direct
+      'p11', 'p3', // 2 Wildcards
+    ]);
+  });
+
+  it('detects statistical ties between candidates', () => {
+    const pl = players(4);
+    // Two groups where 2nd place players have exact identical stats
+    const standings = [
+      [
+        { groupNumber: 1, player: pl[0], played: 1, wins: 1, legsFor: 2, legsAgainst: 0 },
+        { groupNumber: 1, player: pl[1], played: 1, wins: 0, legsFor: 0, legsAgainst: 2 },
+      ],
+      [
+        { groupNumber: 2, player: pl[2], played: 1, wins: 1, legsFor: 2, legsAgainst: 0 },
+        { groupNumber: 2, player: pl[3], played: 1, wins: 0, legsFor: 0, legsAgainst: 2 },
+      ],
+    ];
+
+    const candidates = rankWildcardCandidates(standings, 1);
+    expect(candidates).toHaveLength(2);
+    expect(candidates[0].isTiedWithNext).toBe(true);
   });
 });
