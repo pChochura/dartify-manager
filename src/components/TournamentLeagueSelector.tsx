@@ -107,6 +107,7 @@ export function TournamentLeagueSelector({
             <Checkbox
               checked={isLinked}
               onCheckedChange={handleToggle}
+              onClick={(e) => e.stopPropagation()}
               className="size-5 rounded-full shrink-0"
               aria-label={t('linkToLeagueLabel')}
             />

@@ -322,11 +322,11 @@ export function NewTournamentClient({
             gameMode: existingPhase?.gameMode || gameMode || phase.gameMode,
             legsToWin: existingPhase?.legsToWin || legsToWin || phase.legsToWin,
             groupCount:
-              existingPhase?.groupCount && (phase.format === 'groups' || phase.format === 'round_robin')
+              existingPhase && (existingPhase.format === 'groups' || existingPhase.format === 'round_robin')
                 ? existingPhase.groupCount
                 : phase.groupCount,
             qualifiersPerGroup:
-              existingPhase?.qualifiersPerGroup && (phase.format === 'groups' || phase.format === 'round_robin')
+              existingPhase && (existingPhase.format === 'groups' || existingPhase.format === 'round_robin')
                 ? existingPhase.qualifiersPerGroup
                 : phase.qualifiersPerGroup,
           };
