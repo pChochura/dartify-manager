@@ -15,7 +15,7 @@ import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers'
 import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { verifyTournamentPassword } from '@/domain/tournament/join';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
-import { reopenMatchResult } from '@/infrastructure/supabase/tournament-engine';
+import { reopenMatchResult, resetMatchResult } from '@/infrastructure/supabase/tournament-engine';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export type { ThrowRow, MatchRow, PlayerRow, BoardRow, TournamentRow };
@@ -147,7 +147,39 @@ export async function finalizeMatchScorerAction(matchId: string, winnerId: strin
   return { success: true };
 }
 
-export async function reopenMatchScorerAction(matchId: string) {
+export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
+
+async function verifyScorerTournamentAccess(
+  supabase: ReturnType<typeof createClient>,
+  tournamentId: string
+): Promise<{ authorized: boolean; error?: string }> {
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, password, organizer_id')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament) return { authorized: false, error: 'Tournament not found.' };
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+
+  if (!tournament.password || isOrganizer) {
+    return { authorized: true };
+  }
+
+  const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+  const cookieToken = cookies().get(tournamentAuthCookie(tournament.id))?.value;
+  if (cookieToken && cookieToken === expectedToken) {
+    return { authorized: true };
+  }
+
+  return { authorized: false, error: 'Unauthorized: Tournament password required.' };
+}
+
+export async function reopenMatchScorerAction(matchId: string): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient();
   const { data: match, error: matchError } = await supabase
     .from('matches')
@@ -155,12 +187,36 @@ export async function reopenMatchScorerAction(matchId: string) {
     .eq('id', matchId)
     .single();
 
-  if (matchError || !match) return { error: 'Match not found.' };
+  if (matchError || !match) return { success: false, error: 'Match not found.' };
+
+  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id);
+  if (!authCheck.authorized) return { success: false, error: authCheck.error };
 
   const result = await reopenMatchResult(supabase, match.tournament_id, matchId);
-  if (result.error) return { error: result.error };
+  if (result.error) return { success: false, error: result.error };
 
   revalidateMatchPaths(matchId, match.tournament_id);
+  return { success: true };
+}
+
+export async function resetMatchScorerAction(matchId: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = createClient();
+  const { data: match, error: matchError } = await supabase
+    .from('matches')
+    .select('id, tournament_id, status')
+    .eq('id', matchId)
+    .single();
+
+  if (matchError || !match) return { success: false, error: 'Match not found.' };
+
+  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id);
+  if (!authCheck.authorized) return { success: false, error: authCheck.error };
+
+  const result = await resetMatchResult(supabase, match.tournament_id, matchId);
+  if (result.error) return { success: false, error: result.error };
+
+  revalidateMatchPaths(matchId, match.tournament_id);
+  revalidatePath(`/tournaments/${match.tournament_id}`);
   return { success: true };
 }
 
@@ -179,8 +235,6 @@ export interface VerifyBoardPinResult {
   tournamentId?: string;
   pinVersion?: number;
 }
-
-export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
 
 export async function verifyTournamentAccessAction(
   tournamentId: string,

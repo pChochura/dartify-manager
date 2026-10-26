@@ -6,12 +6,12 @@ import {
   undoLastThrowAction,
   finalizeMatchScorerAction,
   reopenMatchScorerAction,
+  resetMatchScorerAction,
   startMatchAction,
   setMatchStarterAction,
   resolveLegDrawTiebreakerAction,
   ThrowRow,
 } from '@/app/match/actions';
-import { resetMatchResultAction } from '@/app/dashboard/tournaments/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
@@ -867,7 +867,7 @@ export function useMatchScorer({
     triggerHaptic(20);
 
     try {
-      const res = await resetMatchResultAction(tournament.id, match.id);
+      const res = await resetMatchScorerAction(match.id);
       if (res?.error) {
         setErrorMessage(res.error);
         triggerHaptic(50);
