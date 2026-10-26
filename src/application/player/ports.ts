@@ -12,11 +12,11 @@ export interface UpdatePlayerProfileInput {
   fullName?: string;
   venueName?: string;
   phone?: string;
-  avatarUrl?: string;
-  address?: string;
-  venueImageUrl?: string;
-  venueDescription?: string;
-  website?: string;
+  avatarUrl?: string | null;
+  address?: string | null;
+  venueImageUrl?: string | null;
+  venueDescription?: string | null;
+  website?: string | null;
 }
 
 export interface PlayerDashboardData {

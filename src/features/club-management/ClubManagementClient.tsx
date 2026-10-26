@@ -13,7 +13,6 @@ import {
   Building2,
   MapPin,
   Globe,
-  ImageIcon,
   Shield,
   CheckCircle2,
   UserX,
@@ -23,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { Tabs, TabsContent, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import {
@@ -77,6 +77,8 @@ export function ClubManagementClient({
   const [address, setAddress] = useState(club.address ?? '');
   const [website, setWebsite] = useState(club.website ?? '');
   const [logoUrl, setLogoUrl] = useState(club.logoUrl ?? '');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
   const [requiresApproval, setRequiresApproval] = useState(club.requiresApproval);
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSuccess, setSettingsSuccess] = useState(false);
@@ -118,7 +120,14 @@ export function ClubManagementClient({
     if (city) formData.append('city', city);
     if (address) formData.append('address', address);
     if (website) formData.append('website', website);
-    if (logoUrl) formData.append('logoUrl', logoUrl);
+    if (logoFile) {
+      formData.append('logoFile', logoFile);
+    }
+    if (removeLogo) {
+      formData.append('removeLogo', 'true');
+    } else if (logoUrl) {
+      formData.append('logoUrl', logoUrl);
+    }
     formData.append('requiresApproval', String(requiresApproval));
 
     try {
@@ -410,7 +419,7 @@ export function ClubManagementClient({
                     </div>
 
                     {/* Website */}
-                    <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
                       <Label htmlFor="club-website" className="text-xs font-semibold text-foreground">
                         {t('form.websiteLabel')}
                       </Label>
@@ -427,22 +436,25 @@ export function ClubManagementClient({
                       </div>
                     </div>
 
-                    {/* Logo URL */}
-                    <div className="flex flex-col gap-1.5">
-                      <Label htmlFor="club-logo" className="text-xs font-semibold text-foreground">
-                        {t('form.logoUrlLabel')}
-                      </Label>
-                      <div className="relative">
-                        <ImageIcon className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <Input
-                          id="club-logo"
-                          type="url"
-                          value={logoUrl}
-                          onChange={(e) => setLogoUrl(e.target.value)}
-                          placeholder={t('form.logoUrlPlaceholder')}
-                          className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
-                        />
-                      </div>
+                    {/* Logo Image Upload */}
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <ImageUploadField
+                        id="club-logo-settings"
+                        label={t('form.logoUrlLabel')}
+                        value={club.logoUrl}
+                        aspectRatio="square"
+                        disabled={savingSettings}
+                        onChange={(file, preview) => {
+                          setLogoFile(file);
+                          setLogoUrl(preview ?? '');
+                          setRemoveLogo(preview === null);
+                        }}
+                        onRemove={() => {
+                          setLogoFile(null);
+                          setLogoUrl('');
+                          setRemoveLogo(true);
+                        }}
+                      />
                     </div>
                   </div>
 

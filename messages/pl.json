@@ -2307,7 +2307,9 @@
       "slugTooLong": "Slug nie może przekraczać 80 znaków.",
       "slugInvalidFormat": "Slug może zawierać wyłącznie małe litery, cyfry i pojedyncze myślniki.",
       "slugAlreadyTaken": "Ten adres URL klubu jest już zajęty.",
-      "websiteInvalidFormat": "Podaj poprawny adres URL strony."
+      "websiteInvalidFormat": "Podaj poprawny adres URL strony.",
+      "file_too_large": "Plik graficzny przekracza limit 5 MB.",
+      "invalid_file_type": "Nieobsługiwany format pliku. Dozwolone: PNG, JPG, WEBP, GIF."
     }
   },
   "Leagues": {
@@ -2480,5 +2482,16 @@
       "rejectedDesc": "Odrzucono wniosek dla „{venue}”.",
       "reviewAction": "Weryfikuj"
     }
+  },
+  "ImageUpload": {
+    "label": "Zdjęcie",
+    "uploadTitle": "Kliknij lub upuść zdjęcie, aby przesłać",
+    "uploadSubtitle": "PNG, JPG, WEBP lub GIF do 5 MB",
+    "changeImage": "Zmień zdjęcie",
+    "removeImage": "Usuń",
+    "limitsHint": "PNG, JPG, WEBP, GIF do 5 MB",
+    "fileTooLarge": "Plik przekracza limit 5 MB.",
+    "invalidFileType": "Nieobsługiwany format. Użyj PNG, JPG, WEBP lub GIF.",
+    "uploadError": "Nie udało się przesłać zdjęcia. Spróbuj ponownie."
   }
 }

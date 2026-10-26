@@ -16,6 +16,12 @@ import {
   createSupabaseClubRepository,
   createSupabaseClubMembershipRepository,
 } from '@/infrastructure/supabase/club-repositories';
+import {
+  uploadEntityImageUseCase,
+  removeEntityImageUseCase,
+  IMAGES_BUCKET,
+} from '@/application/image/image-use-cases';
+import { createSupabaseImageStorageRepository } from '@/infrastructure/supabase/supabase-image-storage-repository';
 
 export interface ClubActionResult {
   success?: boolean;
@@ -41,11 +47,33 @@ export async function createClubAction(formData: FormData): Promise<ClubActionRe
   const name = (formData.get('name') as string)?.trim();
   const slug = (formData.get('slug') as string)?.trim();
   const description = (formData.get('description') as string)?.trim();
-  const logoUrl = (formData.get('logoUrl') as string)?.trim();
+  let logoUrl = (formData.get('logoUrl') as string)?.trim();
+  const logoFile = formData.get('logoFile') as File | null;
   const city = (formData.get('city') as string)?.trim();
   const address = (formData.get('address') as string)?.trim();
   const website = (formData.get('website') as string)?.trim();
   const requiresApproval = formData.get('requiresApproval') === 'true' || formData.get('requiresApproval') === 'on';
+
+  let uploadedLogoPath: string | null = null;
+  const storageRepo = createSupabaseImageStorageRepository(supabase);
+
+  if (logoFile && typeof logoFile.size === 'number' && logoFile.size > 0) {
+    const buffer = await logoFile.arrayBuffer();
+    const uploadRes = await uploadEntityImageUseCase(storageRepo, {
+      category: 'clubs',
+      userId: user.id,
+      fileName: logoFile.name,
+      fileSize: logoFile.size,
+      mimeType: logoFile.type,
+      fileBuffer: buffer,
+    });
+
+    if (!uploadRes.ok) {
+      return { error: uploadRes.error.message };
+    }
+    logoUrl = uploadRes.value.publicUrl;
+    uploadedLogoPath = uploadRes.value.path;
+  }
 
   const repo = createSupabaseClubRepository(supabase);
   const result = await createClub(repo, user.id, {
@@ -60,6 +88,9 @@ export async function createClubAction(formData: FormData): Promise<ClubActionRe
   });
 
   if (!result.ok) {
+    if (uploadedLogoPath) {
+      await storageRepo.deleteImage({ bucket: IMAGES_BUCKET, path: uploadedLogoPath });
+    }
     return { error: result.error.message };
   }
 
@@ -78,16 +109,41 @@ export async function updateClubAction(clubId: string, formData: FormData): Prom
     return { error: 'unauthenticated' };
   }
 
+  const repo = createSupabaseClubRepository(supabase);
+  const existingClub = await repo.getById(clubId);
+  const oldLogoUrl = existingClub?.logoUrl;
+
   const name = (formData.get('name') as string)?.trim();
   const slug = (formData.get('slug') as string)?.trim();
   const description = (formData.get('description') as string)?.trim();
-  const logoUrl = (formData.get('logoUrl') as string)?.trim();
+  const removeLogo = formData.get('removeLogo') === 'true';
+  let logoUrl = (formData.get('logoUrl') as string)?.trim();
+  const logoFile = formData.get('logoFile') as File | null;
   const city = (formData.get('city') as string)?.trim();
   const address = (formData.get('address') as string)?.trim();
   const website = (formData.get('website') as string)?.trim();
   const requiresApproval = formData.get('requiresApproval') === 'true' || formData.get('requiresApproval') === 'on';
 
-  const repo = createSupabaseClubRepository(supabase);
+  const storageRepo = createSupabaseImageStorageRepository(supabase);
+
+  if (removeLogo) {
+    logoUrl = '';
+  } else if (logoFile && typeof logoFile.size === 'number' && logoFile.size > 0) {
+    const buffer = await logoFile.arrayBuffer();
+    const uploadRes = await uploadEntityImageUseCase(storageRepo, {
+      category: 'clubs',
+      userId: user.id,
+      fileName: logoFile.name,
+      fileSize: logoFile.size,
+      mimeType: logoFile.type,
+      fileBuffer: buffer,
+    });
+    if (!uploadRes.ok) {
+      return { error: uploadRes.error.message };
+    }
+    logoUrl = uploadRes.value.publicUrl;
+  }
+
   const result = await updateClub(repo, user.id, clubId, {
     name: name || undefined,
     slug: slug || undefined,
@@ -101,6 +157,11 @@ export async function updateClubAction(clubId: string, formData: FormData): Prom
 
   if (!result.ok) {
     return { error: result.error.message };
+  }
+
+  // Remove previous unused image if logo changed or was cleared
+  if (oldLogoUrl && logoUrl !== undefined && oldLogoUrl !== logoUrl) {
+    await removeEntityImageUseCase(storageRepo, oldLogoUrl);
   }
 
   revalidatePath('/clubs');
@@ -121,10 +182,18 @@ export async function deleteClubAction(clubId: string): Promise<ClubActionResult
   }
 
   const repo = createSupabaseClubRepository(supabase);
+  const existingClub = await repo.getById(clubId);
+  const oldLogoUrl = existingClub?.logoUrl;
+
   const result = await deleteClub(repo, user.id, clubId);
 
   if (!result.ok) {
     return { error: result.error.message };
+  }
+
+  if (oldLogoUrl) {
+    const storageRepo = createSupabaseImageStorageRepository(supabase);
+    await removeEntityImageUseCase(storageRepo, oldLogoUrl);
   }
 
   revalidatePath('/clubs');

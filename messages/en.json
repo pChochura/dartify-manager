@@ -2307,7 +2307,9 @@
       "slugTooLong": "Slug cannot exceed 80 characters.",
       "slugInvalidFormat": "Slug must contain only lowercase letters, numbers, and single hyphens.",
       "slugAlreadyTaken": "This URL slug is already taken by another club.",
-      "websiteInvalidFormat": "Please provide a valid website URL."
+      "websiteInvalidFormat": "Please provide a valid website URL.",
+      "file_too_large": "The image file exceeds the 5 MB limit.",
+      "invalid_file_type": "Unsupported image format. Allowed formats: PNG, JPG, WEBP, GIF."
     }
   },
   "Leagues": {
@@ -2480,5 +2482,16 @@
       "rejectedDesc": "Declined organizer application for \"{venue}\".",
       "reviewAction": "Review"
     }
+  },
+  "ImageUpload": {
+    "label": "Image",
+    "uploadTitle": "Click or drag image to upload",
+    "uploadSubtitle": "PNG, JPG, WEBP or GIF up to 5 MB",
+    "changeImage": "Change image",
+    "removeImage": "Remove",
+    "limitsHint": "PNG, JPG, WEBP, GIF up to 5 MB",
+    "fileTooLarge": "File exceeds the 5 MB limit.",
+    "invalidFileType": "Unsupported file format. Use PNG, JPG, WEBP, or GIF.",
+    "uploadError": "Failed to upload image. Please try again."
   }
 }

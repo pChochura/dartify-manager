@@ -9,12 +9,12 @@ import {
   Shield,
   CheckCircle2,
   AlertCircle,
-  ImageIcon,
 } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ImageUploadField } from '@/components/ui/image-upload-field';
 import type { Club } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
 import { createClubAction, updateClubAction } from '@/app/clubs/actions';
@@ -38,6 +38,8 @@ export function ClubForm({ initialData }: ClubFormProps) {
   const [address, setAddress] = useState(initialData?.address ?? '');
   const [website, setWebsite] = useState(initialData?.website ?? '');
   const [logoUrl, setLogoUrl] = useState(initialData?.logoUrl ?? '');
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
   const [requiresApproval, setRequiresApproval] = useState(
     initialData?.requiresApproval ?? true
   );
@@ -59,7 +61,14 @@ export function ClubForm({ initialData }: ClubFormProps) {
     if (city) formData.append('city', city);
     if (address) formData.append('address', address);
     if (website) formData.append('website', website);
-    if (logoUrl) formData.append('logoUrl', logoUrl);
+    if (logoFile) {
+      formData.append('logoFile', logoFile);
+    }
+    if (removeLogo) {
+      formData.append('removeLogo', 'true');
+    } else if (logoUrl) {
+      formData.append('logoUrl', logoUrl);
+    }
     formData.append('requiresApproval', String(requiresApproval));
 
     try {
@@ -177,39 +186,42 @@ export function ClubForm({ initialData }: ClubFormProps) {
           </div>
         </div>
 
-        {/* Website & Logo URL */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="club-website" className="text-xs font-semibold text-foreground">
-              {t('form.websiteLabel')}
-            </Label>
-            <div className="relative">
-              <Globe className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
-                id="club-website"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-                placeholder={t('form.websitePlaceholder')}
-                className="pl-10 h-10 rounded-xl bg-background/50 border-border/70 text-sm"
-              />
-            </div>
+        {/* Website */}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="club-website" className="text-xs font-semibold text-foreground">
+            {t('form.websiteLabel')}
+          </Label>
+          <div className="relative">
+            <Globe className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              id="club-website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              placeholder={t('form.websitePlaceholder')}
+              className="pl-10 h-10 rounded-xl bg-background/50 border-border/70 text-sm"
+            />
           </div>
+        </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="club-logo" className="text-xs font-semibold text-foreground">
-              {t('form.logoUrlLabel')}
-            </Label>
-            <div className="relative">
-              <ImageIcon className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
-                id="club-logo"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                placeholder={t('form.logoUrlPlaceholder')}
-                className="pl-10 h-10 rounded-xl bg-background/50 border-border/70 text-sm"
-              />
-            </div>
-          </div>
+        {/* Club Logo Image Upload */}
+        <div className="flex flex-col gap-1.5">
+          <ImageUploadField
+            id="club-logo"
+            label={t('form.logoUrlLabel')}
+            value={initialData?.logoUrl}
+            aspectRatio="square"
+            disabled={saving}
+            onChange={(file, preview) => {
+              setLogoFile(file);
+              setLogoUrl(preview ?? '');
+              setRemoveLogo(preview === null);
+            }}
+            onRemove={() => {
+              setLogoFile(null);
+              setLogoUrl('');
+              setRemoveLogo(true);
+            }}
+          />
         </div>
 
         {/* Description */}

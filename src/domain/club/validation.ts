@@ -13,7 +13,9 @@ export type ClubErrorKey =
   | 'slugTooLong'
   | 'slugInvalidFormat'
   | 'slugAlreadyTaken'
-  | 'websiteInvalidFormat';
+  | 'websiteInvalidFormat'
+  | 'file_too_large'
+  | 'invalid_file_type';
 
 export const KNOWN_CLUB_ERRORS: Set<string> = new Set<ClubErrorKey>([
   'unauthenticated',
@@ -28,6 +30,8 @@ export const KNOWN_CLUB_ERRORS: Set<string> = new Set<ClubErrorKey>([
   'slugInvalidFormat',
   'slugAlreadyTaken',
   'websiteInvalidFormat',
+  'file_too_large',
+  'invalid_file_type',
 ]);
 
 export function isKnownClubError(error: string): error is ClubErrorKey {

@@ -86,10 +86,10 @@ export async function updatePlayerProfile(
     fullName: data.fullName?.trim(),
     venueName: data.venueName?.trim(),
     phone: data.phone?.trim(),
-    address: data.address !== undefined ? data.address.trim() : undefined,
-    venueImageUrl: data.venueImageUrl !== undefined ? data.venueImageUrl.trim() : undefined,
-    website: data.website !== undefined ? data.website.trim() : undefined,
-    venueDescription: data.venueDescription !== undefined ? data.venueDescription.trim() : undefined,
+    address: data.address !== undefined ? (data.address ? data.address.trim() : null) : undefined,
+    venueImageUrl: data.venueImageUrl !== undefined ? (data.venueImageUrl ? data.venueImageUrl.trim() : null) : undefined,
+    website: data.website !== undefined ? (data.website ? data.website.trim() : null) : undefined,
+    venueDescription: data.venueDescription !== undefined ? (data.venueDescription ? data.venueDescription.trim() : null) : undefined,
   });
 }
 
