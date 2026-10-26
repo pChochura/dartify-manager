@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUserAccess } from "@/infrastructure/supabase/auth-guard";
 import { Button } from "@/components/ui/button";
 import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import {
@@ -18,9 +19,8 @@ import {
 
 export default async function Home() {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const access = await getAuthenticatedUserAccess(supabase);
+  const user = access.user;
 
   const t = await getTranslations("Home");
   const tNav = await getTranslations("Nav");
@@ -74,10 +74,18 @@ export default async function Home() {
   return (
     <AppFrame className="selection:bg-primary/30 selection:text-white">
       {/* Navigation Header */}
-      <AppHeader user={user} showPlayerNav={false}>
+      <AppHeader
+        user={user}
+        showPlayerNav={false}
+        isAuthenticated={Boolean(user)}
+        isOrganizer={access.isApprovedOrganizer}
+        isAdmin={access.isAdmin}
+      >
         {user ? (
           <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">
-            <Link href="/dashboard">{tNav("dashboard")}</Link>
+            <Link href={access.isApprovedOrganizer ? "/dashboard" : "/player"}>
+              {access.isApprovedOrganizer ? tNav("dashboard") : tNav("playerDashboard")}
+            </Link>
           </Button>
         ) : (
           <Button asChild size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold shadow-xs">

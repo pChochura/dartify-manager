@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
+import { useUserAccess } from '@/hooks/useUserAccess';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 export function BrandLink({
@@ -132,10 +133,17 @@ export function AppHeader({
     });
   }, [isAuthenticated, user]);
 
+  // User Access State: provides persistent, reactive organizer and admin privileges across all pages
+  const userAccess = useUserAccess({
+    initialIsOrganizer: isOrganizerProp,
+    initialIsAdmin: isAdminProp,
+    initialIsAuthenticated: isAuthenticated || Boolean(user),
+  });
+
   const isPlayerSection = pathname.startsWith('/player');
-  const isOrganizerUser = isOrganizerProp ?? pathname.startsWith('/dashboard');
-  const isAdminUser = Boolean(isAdminProp);
-  const isLoggedIn = isAuthenticated || Boolean(user) || clientIsAuthenticated;
+  const isOrganizerUser = isOrganizerProp ?? (userAccess.isOrganizer || pathname.startsWith('/dashboard'));
+  const isAdminUser = isAdminProp ?? (userAccess.isAdmin || pathname.startsWith('/admin'));
+  const isLoggedIn = isAuthenticated || Boolean(user) || userAccess.isLoggedIn || clientIsAuthenticated;
 
   const overlayNavItems = [
     ...(isAdminUser
@@ -158,7 +166,7 @@ export function AppHeader({
             fullLabel: tNav('organizerConsole'),
             desc: tNav('organizerConsoleDesc'),
             icon: LayoutDashboard,
-            isActive: pathname === '/dashboard' || pathname.startsWith('/dashboard/tournaments'),
+            isActive: pathname.startsWith('/dashboard'),
           },
         ]
       : []),

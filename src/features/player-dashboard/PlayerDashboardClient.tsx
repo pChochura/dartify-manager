@@ -8,6 +8,7 @@ import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
+import { refreshUserAccess } from '@/hooks/useUserAccess';
 import { subscribeToUserOrganizerApplication } from '@/lib/supabase/realtime';
 import { cn } from '@/lib/utils';
 import { PlayerHeroCard } from './PlayerHeroCard';
@@ -100,6 +101,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           actionLabel: t('organizerSection.goToConsoleBtn'),
         });
         window.localStorage.setItem(storageKey, 'true');
+        refreshUserAccess();
         startTransition(() => {
           router.refresh();
         });
@@ -114,6 +116,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
           actionLabel: t('organizerSection.viewRequestBtn'),
         });
         window.localStorage.setItem(storageKey, 'true');
+        refreshUserAccess();
         startTransition(() => {
           router.refresh();
         });
