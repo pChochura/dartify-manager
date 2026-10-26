@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Radio,
   Zap,
+  ShieldCheck,
 } from '@/components/icons';
 
 export default async function Home() {
@@ -97,28 +98,35 @@ export default async function Home() {
             {t("description")}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Button
-              asChild
-              size="lg"
-              className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-sm"
-            >
-              <Link href={user ? "/dashboard/tournaments/new" : "/auth/login?role=organizer&next=/dashboard/tournaments/new"}>
-                <span>{t("createTournamentBtn")}</span>
-                <ArrowRight className="size-4 ms-2" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
-            >
-              <Link href="/join">
-                <Radio className="size-4 me-2 text-primary" />
-                <span>{t("followLiveBtn")}</span>
-              </Link>
-            </Button>
+          <div className="flex flex-col items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-sm"
+              >
+                <Link href={user ? "/dashboard/tournaments/new" : "/auth/login?role=organizer&next=/dashboard/tournaments/new"}>
+                  <span>{t("createTournamentBtn")}</span>
+                  <ArrowRight className="size-4 ms-2" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
+              >
+                <Link href="/join">
+                  <Radio className="size-4 me-2 text-primary" />
+                  <span>{t("followLiveBtn")}</span>
+                </Link>
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground/80 flex items-center justify-center gap-1.5 pt-1">
+              <ShieldCheck className="size-3.5 text-primary shrink-0" />
+              <span>{t("heroOrganizerNotice")}</span>
+            </p>
           </div>
         </section>
 
@@ -127,6 +135,8 @@ export default async function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {modules.map((module) => {
               const Icon = module.icon;
+              const isOrganizerModule = module.badge === t("modules.dashboardBadge");
+
               return (
                 <Link
                   key={module.title}
@@ -138,7 +148,10 @@ export default async function Home() {
                       <div className="size-11 rounded-xl bg-muted/40 border border-border/50 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                         <Icon className="size-5" />
                       </div>
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground/80 font-semibold px-2.5 py-1 rounded-md bg-muted/30 border border-border/30">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground/80 font-semibold px-2.5 py-1 rounded-md bg-muted/30 border border-border/30 inline-flex items-center gap-1.5">
+                        {isOrganizerModule && (
+                          <ShieldCheck className="size-3 text-primary shrink-0" />
+                        )}
                         {module.badge}
                       </span>
                     </div>
@@ -160,6 +173,73 @@ export default async function Home() {
                 </Link>
               );
             })}
+          </div>
+        </section>
+
+        {/* Verified Organizer Program */}
+        <section className="flex flex-col gap-6 w-full">
+          <div className="flex flex-col gap-1.5 text-left sm:text-center sm:items-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              {t("verifiedSection.tagline")}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              {t("verifiedSection.heading")}
+            </h2>
+            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed sm:text-center">
+              {t("verifiedSection.subheading")}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border/50 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
+                01
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("verifiedSection.step1Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("verifiedSection.step1Desc")}
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
+                02
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("verifiedSection.step2Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("verifiedSection.step2Desc")}
+              </p>
+            </div>
+
+            <div className="p-6 sm:p-8 flex flex-col gap-3">
+              <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
+                03
+              </div>
+              <h3 className="text-base font-bold text-foreground">
+                {t("verifiedSection.step3Title")}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("verifiedSection.step3Desc")}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center pt-1">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-4 text-xs font-semibold shadow-xs"
+            >
+              <Link href={user ? "/player?tab=settings" : "/auth/login?role=organizer&next=/player%3Ftab%3Dsettings"}>
+                <ShieldCheck className="size-3.5 me-2 text-primary" />
+                <span>{t("verifiedSection.ctaBtn")}</span>
+              </Link>
+            </Button>
           </div>
         </section>
 
@@ -274,28 +354,35 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-sm"
-            >
-              <Link href={user ? "/dashboard/tournaments/new" : "/auth/login?role=organizer&next=/dashboard/tournaments/new"}>
-                <span>{t("cta.primaryBtn")}</span>
-                <ArrowRight className="size-4 ms-2" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
-            >
-              <Link href="/join">
-                <Radio className="size-4 me-2 text-primary" />
-                <span>{t("cta.secondaryBtn")}</span>
-              </Link>
-            </Button>
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white ps-7 pe-6 font-bold shadow-sm"
+              >
+                <Link href={user ? "/dashboard/tournaments/new" : "/auth/login?role=organizer&next=/dashboard/tournaments/new"}>
+                  <span>{t("cta.primaryBtn")}</span>
+                  <ArrowRight className="size-4 ms-2" />
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
+              >
+                <Link href="/join">
+                  <Radio className="size-4 me-2 text-primary" />
+                  <span>{t("cta.secondaryBtn")}</span>
+                </Link>
+              </Button>
+            </div>
+
+            <p className="text-xs text-muted-foreground/75 flex items-center justify-center gap-1.5 pt-1">
+              <ShieldCheck className="size-3.5 text-primary shrink-0" />
+              <span>{t("cta.organizerNotice")}</span>
+            </p>
           </div>
         </section>
       </PageContainer>

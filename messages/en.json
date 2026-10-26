@@ -52,10 +52,11 @@
     "description": "Set up knockout brackets or 12-week club leagues in seconds. Players score throws on their phones at the oche without installing an app, while live standings sync to venue TVs.",
     "createTournamentBtn": "Create Tournament",
     "followLiveBtn": "Follow Live Tournaments",
+    "heroOrganizerNotice": "Organizer privileges require one-time admin approval to verify venues.",
     "modules": {
       "dashboardTitle": "Organizer Dashboard",
-      "dashboardDesc": "Set up brackets, group stages, player seeds, and automated board dispatching.",
-      "dashboardBadge": "Organizer",
+      "dashboardDesc": "Set up brackets, group stages, player seeds, and automated board dispatching. Restricted to verified venue hosts.",
+      "dashboardBadge": "Verified Organizers",
       "leaguesTitle": "League Seasons",
       "leaguesDesc": "Multi-week leaderboards with customizable points, dropped worst rounds, and playoff seeds.",
       "leaguesBadge": "Multi-Week",
@@ -71,6 +72,18 @@
       "tvTitle": "Venue TV Display",
       "tvDesc": "16:9 fullscreen scoreboard showing active matches, leg scores, and board calls.",
       "tvBadge": "16:9 Wall Display"
+    },
+    "verifiedSection": {
+      "tagline": "Venue Quality & Integrity",
+      "heading": "Verified Pub & Club Organizers",
+      "subheading": "To prevent ghost tournaments and ensure genuine board availability, tournament hosting privileges are curated for legitimate pub venues and darts clubs.",
+      "step1Title": "1. Create Player Account",
+      "step1Desc": "Instant sign-up without installing an app. Access player statistics and score matches at any venue.",
+      "step2Title": "2. Submit Venue Details",
+      "step2Desc": "Request organizer status with your venue name, city, and active board count from your profile settings.",
+      "step3Title": "3. One-Time Review",
+      "step3Desc": "Admins verify real venues promptly, unlocking full tournament creation, bracket tools, and TV board dispatching.",
+      "ctaBtn": "Apply for Organizer Access"
     },
     "ecosystem": {
       "tagline": "The Darts Ecosystem",
@@ -93,10 +106,11 @@
       "feature3Desc": "Board assignments and next matches update instantly on wall TVs and players' phones the moment a leg finishes."
     },
     "cta": {
-      "heading": "Ready to run your next tournament?",
-      "description": "Start an event in two minutes, or browse active tournaments happening in venues near you.",
-      "primaryBtn": "Create Tournament",
-      "secondaryBtn": "Follow Live Tournaments"
+      "heading": "Ready to host official tournaments?",
+      "description": "Apply for verified organizer privileges to run brackets and manage boards, or follow live games in venues near you.",
+      "primaryBtn": "Get Started as Organizer",
+      "secondaryBtn": "Follow Live Tournaments",
+      "organizerNotice": "Organizer access is activated following manual pub or club verification."
     },
     "footer": "Dartify Tournament Platform • Progressive Web Application"
   },

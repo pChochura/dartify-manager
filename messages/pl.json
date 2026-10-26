@@ -52,10 +52,11 @@
     "description": "Stwórz turniej pucharowy lub 12-tygodniowy sezon ligowy w kilka sekund. Gracze wprowadzają punkty przy tarczy na telefonach bez instalacji aplikacji, a tabele na żywo trafiają na telewizory w lokalu.",
     "createTournamentBtn": "Stwórz turniej",
     "followLiveBtn": "Oglądaj turnieje na żywo",
+    "heroOrganizerNotice": "Uprawnienia organizatora wymagają jednorazowej weryfikacji lokalu przez administratora.",
     "modules": {
       "dashboardTitle": "Panel Organizatora",
-      "dashboardDesc": "Twórz turnieje, konfiguruj tarcze, zarządzaj drabinkami i steruj przebiegiem zawodów.",
-      "dashboardBadge": "Organizator",
+      "dashboardDesc": "Twórz turnieje, konfiguruj tarcze, zarządzaj drabinkami i steruj przebiegiem zawodów. Dostępny dla zweryfikowanych lokali.",
+      "dashboardBadge": "Zweryfikowani organizatorzy",
       "leaguesTitle": "Sezony Ligowe",
       "leaguesDesc": "Wielotygodniowe tabele z konfigurowalną punktacją, odrzucaniem najsłabszych kolejek i play-offami.",
       "leaguesBadge": "Wielotygodniowe",
@@ -71,6 +72,18 @@
       "tvTitle": "Ekran w Lokalu",
       "tvDesc": "Pełnoekranowy widok 16:9 na telewizor z aktualnymi meczami, wynikami i wywołaniami tarcz.",
       "tvBadge": "Ekran 16:9"
+    },
+    "verifiedSection": {
+      "tagline": "Jakość lokali i uczciwa rywalizacja",
+      "heading": "Zweryfikowani organizatorzy pubów i klubów",
+      "subheading": "Aby zapobiec fikcyjnym turniejom i chronić wiarygodność wyników, tworzenie zawodów jest zastrzeżone dla autentycznych lokali i klubów darta.",
+      "step1Title": "1. Utwórz konto gracza",
+      "step1Desc": "Błyskawiczna rejestracja bez instalowania aplikacji. Dostęp do statystyk i liczenia na tarczach.",
+      "step2Title": "2. Zgłoś swój lokal",
+      "step2Desc": "Wypełnij krótki wniosek z nazwą lokalu, miejscowością i liczbą tarcz w ustawieniach profilu.",
+      "step3Title": "3. Jednorazowa weryfikacja",
+      "step3Desc": "Administratorzy sprawnie weryfikują lokale, odblokowując pełny panel turniejowy i widok TV.",
+      "ctaBtn": "Złóż wniosek o dostęp organizatora"
     },
     "ecosystem": {
       "tagline": "Ekosystem Darta",
@@ -93,10 +106,11 @@
       "feature3Desc": "Przypisania tarcz i kolejne mecze pojawiają się automatycznie na telewizorach i telefonach graczy tuż po zakończeniu lega."
     },
     "cta": {
-      "heading": "Gotowy na kolejny turniej?",
-      "description": "Zorganizuj zawody w dwie minuty albo sprawdź aktywne turnieje trwające w Twojej okolicy.",
-      "primaryBtn": "Stwórz turniej",
-      "secondaryBtn": "Oglądaj turnieje na żywo"
+      "heading": "Chcesz organizować oficjalne turnieje?",
+      "description": "Uzyskaj uprawnienia zweryfikowanego organizatora, aby zarządzać drabinkami i tarczami, lub śledź rozgrywki w lokalach w Twojej okolicy.",
+      "primaryBtn": "Rozpocznij jako organizator",
+      "secondaryBtn": "Oglądaj turnieje na żywo",
+      "organizerNotice": "Dostęp organizatora jest aktywowany po weryfikacji lokalu lub klubu."
     },
     "footer": "Dartify Tournament Platform • Progresywna Aplikacja Webowa"
   },
