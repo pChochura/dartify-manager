@@ -148,7 +148,7 @@ export default async function Home() {
                       <div className="size-11 rounded-xl bg-muted/40 border border-border/50 flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                         <Icon className="size-5" />
                       </div>
-                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground/80 font-semibold px-2.5 py-1 rounded-md bg-muted/30 border border-border/30 inline-flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground/80 font-semibold px-2.5 py-1 rounded-md bg-muted/30 border border-border/30 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                         {isOrganizerModule && (
                           <ShieldCheck className="size-3 text-primary shrink-0" />
                         )}

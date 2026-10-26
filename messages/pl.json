@@ -56,7 +56,7 @@
     "modules": {
       "dashboardTitle": "Panel Organizatora",
       "dashboardDesc": "Twórz turnieje, konfiguruj tarcze, zarządzaj drabinkami i steruj przebiegiem zawodów. Dostępny dla zweryfikowanych lokali.",
-      "dashboardBadge": "Zweryfikowani organizatorzy",
+      "dashboardBadge": "Zweryfikowany",
       "leaguesTitle": "Sezony Ligowe",
       "leaguesDesc": "Wielotygodniowe tabele z konfigurowalną punktacją, odrzucaniem najsłabszych kolejek i play-offami.",
       "leaguesBadge": "Wielotygodniowe",
@@ -1473,6 +1473,9 @@
     "luckyLoserBadge": "Lucky Loser",
     "tournamentNotFound": "Nie znaleziono turnieju",
     "tournamentNotFoundDesc": "Link do turnieju jest nieprawidłowy lub turniej został usunięty.",
+    "errorTitle": "Wznawianie transmisji TV...",
+    "errorDesc": "Wystąpił problem z połączeniem lub wyświetlaniem tablicy wyników. Automatyczne wznawianie...",
+    "errorRetry": "Wznów teraz",
     "backToDashboard": "Wróć do panelu",
     "backToTournaments": "Turnieje",
     "fullscreen": "Pełny ekran",

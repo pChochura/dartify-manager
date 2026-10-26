@@ -56,7 +56,7 @@
     "modules": {
       "dashboardTitle": "Organizer Dashboard",
       "dashboardDesc": "Set up brackets, group stages, player seeds, and automated board dispatching. Restricted to verified venue hosts.",
-      "dashboardBadge": "Verified Organizers",
+      "dashboardBadge": "Verified",
       "leaguesTitle": "League Seasons",
       "leaguesDesc": "Multi-week leaderboards with customizable points, dropped worst rounds, and playoff seeds.",
       "leaguesBadge": "Multi-Week",
@@ -1473,6 +1473,9 @@
     "luckyLoserBadge": "Lucky Loser",
     "tournamentNotFound": "Tournament Not Found",
     "tournamentNotFoundDesc": "The tournament URL is invalid or has been deleted.",
+    "errorTitle": "Reconnecting TV Broadcast...",
+    "errorDesc": "A connection or rendering issue occurred. Automatically reconnecting...",
+    "errorRetry": "Reconnect Now",
     "backToDashboard": "Back to Dashboard",
     "backToTournaments": "Tournaments",
     "fullscreen": "Fullscreen",
