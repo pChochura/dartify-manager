@@ -182,7 +182,7 @@ export function TVHeader({
               {/* Clock Display */}
               <div className="h-9 flex items-center gap-2 bg-card/40 border border-border/50 px-3 rounded-xl text-xs sm:text-sm font-mono font-bold text-foreground shadow-xs">
                 <Clock className="size-3.5 text-primary" />
-                <span>{currentTime}</span>
+                <span suppressHydrationWarning>{currentTime}</span>
               </div>
 
               {/* Subtle disconnect button on the casting device */}

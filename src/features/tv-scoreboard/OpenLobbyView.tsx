@@ -25,16 +25,40 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
             <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
               {t('tournamentOpenDesc')}
             </p>
-            {tournament.starts_at && (
+            {(tournament.starts_at || tournament.check_in_deadline) && (
               <div className="flex items-center gap-2 flex-wrap pt-1">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-bold font-mono">
-                  <Calendar className="size-3.5" />
-                  <span>{t('startsAtPrefix', { date: new Date(tournament.starts_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) })}</span>
-                </span>
+                {tournament.starts_at && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-bold font-mono">
+                    <Calendar className="size-3.5" />
+                    <span suppressHydrationWarning>
+                      {t('startsAtPrefix', {
+                        date: (() => {
+                          try {
+                            const d = new Date(tournament.starts_at);
+                            return isNaN(d.getTime()) ? tournament.starts_at : d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+                          } catch {
+                            return tournament.starts_at;
+                          }
+                        })(),
+                      })}
+                    </span>
+                  </span>
+                )}
                 {tournament.check_in_deadline && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/20 border border-border/40 text-muted-foreground text-xs font-semibold font-mono">
                     <Clock className="size-3.5" />
-                    <span>{t('deadlinePrefix', { date: new Date(tournament.check_in_deadline).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) })}</span>
+                    <span suppressHydrationWarning>
+                      {t('deadlinePrefix', {
+                        date: (() => {
+                          try {
+                            const d = new Date(tournament.check_in_deadline);
+                            return isNaN(d.getTime()) ? tournament.check_in_deadline : d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' });
+                          } catch {
+                            return tournament.check_in_deadline;
+                          }
+                        })(),
+                      })}
+                    </span>
                   </span>
                 )}
               </div>

@@ -30,7 +30,7 @@ export function AutoFitContainer({
         className
       )}
     >
-      <div className="w-full flex-1 flex flex-col items-center">
+      <div className="w-full min-h-full flex flex-col items-center shrink-0">
         {children}
       </div>
     </div>

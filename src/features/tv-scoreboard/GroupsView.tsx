@@ -183,14 +183,14 @@ export function GroupsView({ model }: GroupsViewProps) {
                   <div className="flex items-center gap-1.5 font-bold text-primary truncate">
                     <span className="size-2 rounded-full bg-primary shrink-0" />
                     <span className="truncate">
-                      {playerMap.get(activeMatch.player1_id || '')?.nickname || 'TBD'} vs{' '}
-                      {playerMap.get(activeMatch.player2_id || '')?.nickname || 'TBD'}
+                      {playerMap.get(activeMatch.player1_id || '')?.nickname || tBracket('tbd')} {model.t('vs')}{' '}
+                      {playerMap.get(activeMatch.player2_id || '')?.nickname || tBracket('tbd')}
                     </span>
                   </div>
 
                   {activeMatch.board_id && boardMap.get(activeMatch.board_id) && (
                     <Badge className="bg-primary/10 text-primary border border-primary/20 font-mono text-[10px] px-2 py-0.5 rounded-md shrink-0">
-                      T{boardMap.get(activeMatch.board_id)!.board_number}
+                      {model.t('board', { number: boardMap.get(activeMatch.board_id)!.board_number })}
                     </Badge>
                   )}
                 </div>

@@ -30,6 +30,40 @@ interface TVScoreboardClientProps {
   initialAds: AdRow[];
 }
 
+interface ScoreboardErrorBoundaryProps {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+}
+
+interface ScoreboardErrorBoundaryState {
+  hasError: boolean;
+}
+
+class ScoreboardViewErrorBoundary extends React.Component<
+  ScoreboardErrorBoundaryProps,
+  ScoreboardErrorBoundaryState
+> {
+  constructor(props: ScoreboardErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): ScoreboardErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.warn('[ScoreboardViewErrorBoundary] View rendering error, rendering fallback:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
 export function TVScoreboardClient({
   tournament: initialTournament,
   initialPlayers,
@@ -44,18 +78,35 @@ export function TVScoreboardClient({
   // Suppress benign browser ResizeObserver loop notification events from bubbling to Next.js error boundary
   React.useEffect(() => {
     const handleGlobalError = (event: ErrorEvent) => {
+      const msg = event.message || (event.error && event.error.message) || '';
       if (
-        event.message &&
-        (event.message.includes('ResizeObserver loop') ||
-          event.message.includes('ResizeObserver loop completed with undelivered notifications') ||
-          event.message.includes('ResizeObserver loop limit exceeded'))
+        msg.includes('ResizeObserver loop') ||
+        msg.includes('ResizeObserver loop completed with undelivered notifications') ||
+        msg.includes('ResizeObserver loop limit exceeded')
+      ) {
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        return true;
+      }
+    };
+    const handleRejection = (event: PromiseRejectionEvent) => {
+      const msg = (event.reason && (event.reason.message || String(event.reason))) || '';
+      if (
+        msg.includes('ResizeObserver loop') ||
+        msg.includes('ResizeObserver loop completed with undelivered notifications') ||
+        msg.includes('ResizeObserver loop limit exceeded')
       ) {
         event.stopImmediatePropagation();
         event.preventDefault();
       }
     };
-    window.addEventListener('error', handleGlobalError);
-    return () => window.removeEventListener('error', handleGlobalError);
+
+    window.addEventListener('error', handleGlobalError, true);
+    window.addEventListener('unhandledrejection', handleRejection, true);
+    return () => {
+      window.removeEventListener('error', handleGlobalError, true);
+      window.removeEventListener('unhandledrejection', handleRejection, true);
+    };
   }, []);
 
   const { tournament, players, boards, matches, ads, isOffline, settledMatch } = useTournamentLiveData({
@@ -76,6 +127,11 @@ export function TVScoreboardClient({
     [phases, matches]
   );
 
+  const hasBracket = useMemo(
+    () => phases.some((p) => p.format === 'single_elimination' || p.format === 'double_elimination'),
+    [phases]
+  );
+
   const cast = useTvCast(tournament.public_slug || tournament.id);
 
   const presentation = useTvPresentation({
@@ -85,6 +141,7 @@ export function TVScoreboardClient({
     adCount: ads.length,
     fullscreenTarget: containerRef,
     hasGroups,
+    hasBracket,
     onTriggerCast: () => cast.setIsDialogOpen(true),
   });
 
@@ -202,31 +259,43 @@ export function TVScoreboardClient({
       )}
 
       <main className="flex-1 min-h-0 p-3 sm:p-4 md:p-6 flex flex-col min-w-0 overflow-hidden">
-        {tournament.status === 'open' && <OpenLobbyView model={model} />}
+        {tournament.status === 'open' && (
+          <ScoreboardViewErrorBoundary fallback={<div className="p-8 text-center text-muted-foreground">{t('errorTitle')}</div>}>
+            <OpenLobbyView model={model} />
+          </ScoreboardViewErrorBoundary>
+        )}
 
         {tournament.status === 'in_progress' && (
-          <div
+          <ScoreboardViewErrorBoundary
             key={viewMode}
-            className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+            fallback={<BoardsView model={model} />}
           >
-            {viewMode === 'boards' && <BoardsView model={model} />}
-            {viewMode === 'bracket' && <BracketView model={model} />}
-            {viewMode === 'split' && <SplitView model={model} />}
-            {viewMode === 'groups' && <GroupsView model={model} />}
-          </div>
+            <div
+              className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+            >
+              {viewMode === 'boards' && <BoardsView model={model} />}
+              {viewMode === 'bracket' && <BracketView model={model} />}
+              {viewMode === 'split' && <SplitView model={model} />}
+              {viewMode === 'groups' && <GroupsView model={model} />}
+            </div>
+          </ScoreboardViewErrorBoundary>
         )}
 
         {tournament.status === 'completed' && (
-          <div
+          <ScoreboardViewErrorBoundary
             key={presentation.completedViewMode}
-            className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+            fallback={<CompletedView model={model} />}
           >
-            {presentation.completedViewMode === 'podium' ? (
-              <CompletedView model={model} />
-            ) : (
-              <BracketView model={model} />
-            )}
-          </div>
+            <div
+              className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
+            >
+              {presentation.completedViewMode === 'podium' ? (
+                <CompletedView model={model} />
+              ) : (
+                <BracketView model={model} />
+              )}
+            </div>
+          </ScoreboardViewErrorBoundary>
         )}
       </main>
 

@@ -116,12 +116,14 @@ export function subscribeToTournament(tournamentId: string, handlers: Tournament
 
 /** Fetches fresh tournament live data snapshot from the client session for reconciliation. */
 export async function fetchTournamentLiveDataClient(tournamentId: string): Promise<{
+  tournament: TournamentRow | null;
   matches: MatchRow[] | null;
   boards: BoardRow[] | null;
   players: PlayerRow[] | null;
 }> {
   const supabase = createClient();
-  const [{ data: matches }, { data: boards }, { data: players }] = await Promise.all([
+  const [{ data: tournament }, { data: matches }, { data: boards }, { data: players }] = await Promise.all([
+    supabase.from('tournaments').select('*').eq('id', tournamentId).maybeSingle(),
     supabase
       .from('matches')
       .select('*')
@@ -140,7 +142,7 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
       .is('deleted_at', null)
       .order('created_at', { ascending: true }),
   ]);
-  return { matches, boards, players };
+  return { tournament, matches, boards, players };
 }
 
 export interface LobbyRealtimeHandlers {

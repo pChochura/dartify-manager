@@ -88,19 +88,28 @@ export function useBracketConnectorLines({
     if (!container || !isVisible) return;
 
     let resizeObserver: ResizeObserver | null = null;
+    let rafId: number | null = null;
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        updateLines();
+      });
+    };
+
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
-        updateLines();
+        scheduleUpdate();
       });
       resizeObserver.observe(container);
     }
 
-    const onResize = () => updateLines();
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', scheduleUpdate);
 
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', scheduleUpdate);
     };
   }, [isVisible, containerRef, updateLines]);
 

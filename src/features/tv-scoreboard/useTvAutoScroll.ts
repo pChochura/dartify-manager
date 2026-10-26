@@ -43,11 +43,11 @@ export function useTvAutoScroll(
 
     let scrollState: TvScrollState = { ...INITIAL_TV_SCROLL_STATE };
     let animationFrameId: number | null = null;
+    let heartbeatIntervalId: ReturnType<typeof setInterval> | null = null;
     let lastTimestamp: number | null = null;
     let prevOverflowable: boolean | null = null;
     let prevPhase: TvScrollPhase = 'idle_top';
     let isUserInteracting = false;
-    let isProgrammaticScroll = false;
     let resumeTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
     const pauseAndScheduleResume = () => {
@@ -57,7 +57,7 @@ export function useTvAutoScroll(
       // Sync internal scroll tracking with the user's manual scroll position
       scrollState.currentScrollTop = container.scrollTop;
 
-      // Resume auto-scroll after 6 seconds of user inactivity
+      // Resume auto-scroll after 4 seconds of user inactivity
       resumeTimeoutId = setTimeout(() => {
         isUserInteracting = false;
         scrollState.currentScrollTop = container.scrollTop;
@@ -73,26 +73,21 @@ export function useTvAutoScroll(
           scrollState.phase = 'scrolling_down';
         }
         scrollState.dwellElapsedMs = 0;
-      }, 6000);
+      }, 4000);
     };
 
     const handleUserInteraction = () => {
       pauseAndScheduleResume();
     };
 
-    const handleScroll = () => {
-      if (isProgrammaticScroll) {
-        isProgrammaticScroll = false;
-        return;
-      }
-      pauseAndScheduleResume();
-    };
-
+    // Note: We deliberately do NOT listen to container 'scroll' events.
+    // Programmatic scrollTop assignments fire scroll events asynchronously, which
+    // causes false positives and locks auto-scroll indefinitely.
+    // Human interactions are captured via wheel, touch, pointer, and keydown.
     container.addEventListener('wheel', handleUserInteraction, { passive: true });
     container.addEventListener('touchstart', handleUserInteraction, { passive: true });
     container.addEventListener('touchmove', handleUserInteraction, { passive: true });
     container.addEventListener('pointerdown', handleUserInteraction, { passive: true });
-    container.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('keydown', handleUserInteraction, { passive: true });
 
     const tick = (timestamp: number) => {
@@ -119,7 +114,6 @@ export function useTvAutoScroll(
 
         if (!isUserInteracting) {
           scrollState = computeNextScrollState(scrollState, deltaMs, maxScroll, config.current);
-          isProgrammaticScroll = true;
           container.scrollTop = scrollState.currentScrollTop;
 
           if (scrollState.phase !== prevPhase) {
@@ -129,7 +123,6 @@ export function useTvAutoScroll(
         }
       } else {
         if (container.scrollTop !== 0) {
-          isProgrammaticScroll = true;
           container.scrollTop = 0;
         }
         scrollState = { ...INITIAL_TV_SCROLL_STATE };
@@ -144,9 +137,22 @@ export function useTvAutoScroll(
 
     animationFrameId = requestAnimationFrame(tick);
 
+    // Heartbeat fallback: When running inside an iframe on Chromecast (e.g. DashCast),
+    // Chromium throttles or pauses requestAnimationFrame if the frame is unfocused.
+    // The heartbeat guarantees continuous scrolling even under rAF throttling.
+    heartbeatIntervalId = setInterval(() => {
+      const now = performance.now();
+      if (lastTimestamp && now - lastTimestamp > 120) {
+        tick(now);
+      }
+    }, 60);
+
     return () => {
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
+      }
+      if (heartbeatIntervalId !== null) {
+        clearInterval(heartbeatIntervalId);
       }
       if (resumeTimeoutId !== null) {
         clearTimeout(resumeTimeoutId);
@@ -155,7 +161,6 @@ export function useTvAutoScroll(
       container.removeEventListener('touchstart', handleUserInteraction);
       container.removeEventListener('touchmove', handleUserInteraction);
       container.removeEventListener('pointerdown', handleUserInteraction);
-      container.removeEventListener('scroll', handleScroll);
       window.removeEventListener('keydown', handleUserInteraction);
     };
   }, [containerRef, enabled]);

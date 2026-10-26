@@ -45,8 +45,9 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
 
   const reconcileFreshData = useCallback(async () => {
     try {
-      const { matches: freshMatches, boards: freshBoards, players: freshPlayers } =
+      const { tournament: freshTournament, matches: freshMatches, boards: freshBoards, players: freshPlayers } =
         await fetchTournamentLiveDataClient(tournamentId);
+      if (freshTournament) setTournament(freshTournament);
       if (freshMatches) setMatches(freshMatches);
       if (freshBoards) setBoards(freshBoards);
       if (freshPlayers) setPlayers(freshPlayers);
@@ -114,7 +115,7 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const celebrationTimer = useRef<ReturnType<typeof setTimeout>>();
   const announceSettled = useCallback((match: MatchRow) => {
     const winner = playersRef.current.find((p) => p.id === match.winner_id);
-    setSettledMatch({ winnerNickname: winner?.nickname ?? null, matchOrder: match.match_order });
+    setSettledMatch({ winnerNickname: winner?.nickname ?? null, matchOrder: match.match_order ?? 1 });
     clearTimeout(celebrationTimer.current);
     celebrationTimer.current = setTimeout(() => setSettledMatch(null), CELEBRATION_MS);
   }, []);

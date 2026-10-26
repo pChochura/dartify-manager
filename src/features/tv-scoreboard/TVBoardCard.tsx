@@ -128,7 +128,7 @@ export function TVBoardCard({
                       {p1.team_player1_name} & {p1.team_player2_name}
                     </span>
                   )}
-                  {p1Avg != null && p1Avg > 0 && (
+                  {p1Avg != null && !isNaN(p1Avg) && p1Avg > 0 && (
                     <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
                       {t('avgShort')}: {p1Avg.toFixed(1)}
                     </span>
@@ -189,7 +189,7 @@ export function TVBoardCard({
                       {p2.team_player1_name} & {p2.team_player2_name}
                     </span>
                   )}
-                  {p2Avg != null && p2Avg > 0 && (
+                  {p2Avg != null && !isNaN(p2Avg) && p2Avg > 0 && (
                     <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
                       {t('avgShort')}: {p2Avg.toFixed(1)}
                     </span>

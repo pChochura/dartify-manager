@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 export type TVViewMode = 'split' | 'boards' | 'bracket' | 'groups';
 
 const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
+const GROUPS_ROTATION: TVViewMode[] = ['split', 'boards', 'groups', 'bracket'];
+const GROUPS_ONLY_ROTATION: TVViewMode[] = ['split', 'boards', 'groups'];
 const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
@@ -16,6 +18,7 @@ export function useTvPresentation(options: {
   adCount: number;
   fullscreenTarget: RefObject<HTMLElement>;
   hasGroups?: boolean;
+  hasBracket?: boolean;
   onTriggerCast?: () => void;
 }) {
   const {
@@ -25,6 +28,7 @@ export function useTvPresentation(options: {
     adCount,
     fullscreenTarget,
     hasGroups = false,
+    hasBracket = true,
     onTriggerCast,
   } = options;
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
@@ -40,13 +44,12 @@ export function useTvPresentation(options: {
   const onTriggerCastRef = useRef(onTriggerCast);
   onTriggerCastRef.current = onTriggerCast;
 
-  const rotationModes = useMemo(
-    () =>
-      hasGroups
-        ? (['split', 'boards', 'groups', 'bracket'] as TVViewMode[])
-        : DEFAULT_ROTATION,
-    [hasGroups]
-  );
+  const rotationModes = useMemo(() => {
+    if (hasGroups) {
+      return hasBracket ? GROUPS_ROTATION : GROUPS_ONLY_ROTATION;
+    }
+    return DEFAULT_ROTATION;
+  }, [hasGroups, hasBracket]);
 
   // Initialize clock, origin & parse URL flags (?mode=cast, ?autoscroll=true)
   useEffect(() => {
@@ -64,6 +67,11 @@ export function useTvPresentation(options: {
       setIsCastReceiver(true);
       setAutoRotate(true);
       setAutoScroll(true);
+      try {
+        window.focus();
+      } catch {
+        // ignore
+      }
     } else {
       if (params.get('autoscroll') === 'false') {
         setAutoScroll(false);
