@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
+import { useLocale } from 'next-intl';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
 
 export type CastConnectionState = 'idle' | 'connecting' | 'connected' | 'error';
@@ -71,6 +73,12 @@ const DASHCAST_NAMESPACE = 'urn:x-cast:com.madmod.dashcast';
 
 export function useTvCast(tournamentSlugOrId: string) {
   const { effectiveOrigin, lanIp } = useShareOrigin();
+  const { theme, resolvedTheme } = useTheme();
+  const locale = useLocale();
+
+  const activeTheme = resolvedTheme || theme || 'dark';
+  const activeLocale = locale || 'en';
+
   const [connectionState, setConnectionState] = useState<CastConnectionState>('idle');
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -81,8 +89,46 @@ export function useTvCast(tournamentSlugOrId: string) {
 
   const castUrl = useMemo(() => {
     if (!effectiveOrigin) return '';
-    return `${effectiveOrigin}/tv/${tournamentSlugOrId}?mode=cast&autoscroll=true`;
-  }, [effectiveOrigin, tournamentSlugOrId]);
+    const params = new URLSearchParams({
+      mode: 'cast',
+      autoscroll: 'true',
+      autorotate: 'true',
+      theme: activeTheme,
+      lang: activeLocale,
+    });
+    return `${effectiveOrigin}/tv/${tournamentSlugOrId}?${params.toString()}`;
+  }, [effectiveOrigin, tournamentSlugOrId, activeTheme, activeLocale]);
+
+  // Dynamically synchronize theme / language changes with the active Cast session
+  const prevCastUrlRef = useRef(castUrl);
+  useEffect(() => {
+    if (connectionState === 'connected' && castUrl && castUrl !== prevCastUrlRef.current) {
+      prevCastUrlRef.current = castUrl;
+      const win = typeof window !== 'undefined' ? (window as WindowWithCast) : null;
+      if (!win) return;
+
+      if (win.cast?.framework?.CastContext) {
+        try {
+          const session = win.cast.framework.CastContext.getInstance().getCurrentSession();
+          if (session?.sendMessage) {
+            session.sendMessage(DASHCAST_NAMESPACE, JSON.stringify({ url: castUrl, force: true }));
+          }
+        } catch {
+          // ignore
+        }
+      } else if (activePresentationConn.current) {
+        try {
+          (activePresentationConn.current as { send?: (data: string) => void }).send?.(
+            JSON.stringify({ url: castUrl, force: true })
+          );
+        } catch {
+          // ignore
+        }
+      }
+    } else {
+      prevCastUrlRef.current = castUrl;
+    }
+  }, [castUrl, connectionState]);
 
   // Detect platform capabilities and setup Google Cast Web Sender SDK if available
   useEffect(() => {

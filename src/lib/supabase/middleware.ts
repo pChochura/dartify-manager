@@ -3,17 +3,38 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { Database } from '@/types/database';
 
 export async function updateSession(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  const langParam = request.nextUrl.searchParams.get('lang') || request.nextUrl.searchParams.get('locale');
+  const themeParam = request.nextUrl.searchParams.get('theme');
+
+  let chosenLocale: string | null = null;
+  if (langParam && (langParam === 'pl' || langParam === 'en')) {
+    chosenLocale = langParam;
+  } else if (!request.cookies.has('NEXT_LOCALE')) {
+    const acceptLanguage = request.headers.get('accept-language') || '';
+    chosenLocale = acceptLanguage.toLowerCase().includes('pl') ? 'pl' : 'en';
+  }
+
+  if (chosenLocale) {
+    requestHeaders.set('x-next-locale', chosenLocale);
+  }
+
   let response = NextResponse.next({
     request: {
-      headers: request.headers,
+      headers: requestHeaders,
     },
   });
 
-  // Automatic browser/system language detection on first visit
-  if (!request.cookies.has('NEXT_LOCALE')) {
-    const acceptLanguage = request.headers.get('accept-language') || '';
-    const detected = acceptLanguage.toLowerCase().includes('pl') ? 'pl' : 'en';
-    response.cookies.set('NEXT_LOCALE', detected, {
+  if (chosenLocale) {
+    response.cookies.set('NEXT_LOCALE', chosenLocale, {
+      path: '/',
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: 'lax',
+    });
+  }
+
+  if (themeParam === 'dark' || themeParam === 'light') {
+    response.cookies.set('theme', themeParam, {
       path: '/',
       maxAge: 60 * 60 * 24 * 365,
       sameSite: 'lax',
@@ -36,7 +57,7 @@ export async function updateSession(request: NextRequest) {
           });
           response = NextResponse.next({
             request: {
-              headers: request.headers,
+              headers: requestHeaders,
             },
           });
           response.cookies.set({
@@ -44,6 +65,20 @@ export async function updateSession(request: NextRequest) {
             value,
             ...options,
           });
+          if (chosenLocale) {
+            response.cookies.set('NEXT_LOCALE', chosenLocale, {
+              path: '/',
+              maxAge: 60 * 60 * 24 * 365,
+              sameSite: 'lax',
+            });
+          }
+          if (themeParam === 'dark' || themeParam === 'light') {
+            response.cookies.set('theme', themeParam, {
+              path: '/',
+              maxAge: 60 * 60 * 24 * 365,
+              sameSite: 'lax',
+            });
+          }
         },
         remove(name: string, options: CookieOptions) {
           request.cookies.set({
@@ -53,7 +88,7 @@ export async function updateSession(request: NextRequest) {
           });
           response = NextResponse.next({
             request: {
-              headers: request.headers,
+              headers: requestHeaders,
             },
           });
           response.cookies.set({
@@ -61,6 +96,20 @@ export async function updateSession(request: NextRequest) {
             value: '',
             ...options,
           });
+          if (chosenLocale) {
+            response.cookies.set('NEXT_LOCALE', chosenLocale, {
+              path: '/',
+              maxAge: 60 * 60 * 24 * 365,
+              sameSite: 'lax',
+            });
+          }
+          if (themeParam === 'dark' || themeParam === 'light') {
+            response.cookies.set('theme', themeParam, {
+              path: '/',
+              maxAge: 60 * 60 * 24 * 365,
+              sameSite: 'lax',
+            });
+          }
         },
       },
     }

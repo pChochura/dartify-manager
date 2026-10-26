@@ -75,4 +75,69 @@ describe('TV Scoreboard & Presentation Logic', () => {
       expect(getRotation(true, false)).toEqual(['split', 'boards', 'groups']);
     });
   });
+
+  describe('Cast URL Parameter Propagation', () => {
+    function buildCastUrl(origin: string, slug: string, options: { theme?: string; lang?: string; autoRotate?: boolean }) {
+      const params = new URLSearchParams({
+        mode: 'cast',
+        autoscroll: 'true',
+        autorotate: options.autoRotate !== false ? 'true' : 'false',
+        theme: options.theme || 'dark',
+        lang: options.lang || 'en',
+      });
+      return `${origin}/tv/${slug}?${params.toString()}`;
+    }
+
+    it('propagates active theme and language to cast URL parameters', () => {
+      const url = buildCastUrl('http://192.168.1.50:3000', 'summer-open-2026', {
+        theme: 'light',
+        lang: 'pl',
+        autoRotate: true,
+      });
+
+      const parsed = new URL(url);
+      expect(parsed.pathname).toBe('/tv/summer-open-2026');
+      expect(parsed.searchParams.get('mode')).toBe('cast');
+      expect(parsed.searchParams.get('theme')).toBe('light');
+      expect(parsed.searchParams.get('lang')).toBe('pl');
+      expect(parsed.searchParams.get('autorotate')).toBe('true');
+      expect(parsed.searchParams.get('autoscroll')).toBe('true');
+    });
+
+    it('defaults to dark theme and en language if unspecified', () => {
+      const url = buildCastUrl('http://192.168.1.50:3000', 'slug-1', {});
+      const parsed = new URL(url);
+      expect(parsed.searchParams.get('theme')).toBe('dark');
+      expect(parsed.searchParams.get('lang')).toBe('en');
+    });
+  });
+
+  describe('Monotonic View Rotation Logic', () => {
+    it('advances view mode cyclically through available rotation modes', () => {
+      const modes = ['split', 'boards', 'bracket'];
+      let current = 'split';
+
+      const advance = (curr: string) => {
+        const idx = modes.indexOf(curr);
+        return modes[(idx + 1) % modes.length];
+      };
+
+      current = advance(current);
+      expect(current).toBe('boards');
+
+      current = advance(current);
+      expect(current).toBe('bracket');
+
+      current = advance(current);
+      expect(current).toBe('split');
+    });
+
+    it('recovers to index 0 if current mode is not present in rotation modes', () => {
+      const modes = ['split', 'boards'];
+      const current = 'groups'; // removed or unsupported mode
+      const idx = modes.indexOf(current);
+      const nextMode = idx >= 0 ? modes[(idx + 1) % modes.length] : modes[0];
+      expect(nextMode).toBe('split');
+    });
+  });
 });

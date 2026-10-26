@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useTheme } from 'next-themes';
 
 export type TVViewMode = 'split' | 'boards' | 'bracket' | 'groups';
 
@@ -9,6 +10,68 @@ const GROUPS_ROTATION: TVViewMode[] = ['split', 'boards', 'groups', 'bracket'];
 const GROUPS_ONLY_ROTATION: TVViewMode[] = ['split', 'boards', 'groups'];
 const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
+
+/**
+ * Creates an unthrottled Web Worker heartbeat timer that bypasses Chromium's
+ * aggressive timer clamping in backgrounded contexts and Chromecast iframes (e.g. DashCast).
+ */
+function createResilientHeartbeat(callback: () => void, intervalMs: number): () => void {
+  if (typeof window === 'undefined') return () => {};
+
+  let worker: Worker | null = null;
+  let objectUrl: string | null = null;
+  let fallbackId: ReturnType<typeof setInterval> | null = null;
+
+  try {
+    const workerScript = `
+      let timer = null;
+      self.onmessage = function(e) {
+        if (e.data === 'start') {
+          if (timer) clearInterval(timer);
+          timer = setInterval(function() {
+            self.postMessage('tick');
+          }, ${intervalMs});
+        } else if (e.data === 'stop') {
+          if (timer) clearInterval(timer);
+          timer = null;
+        }
+      };
+    `;
+    const blob = new Blob([workerScript], { type: 'application/javascript' });
+    objectUrl = URL.createObjectURL(blob);
+    worker = new Worker(objectUrl);
+    worker.onmessage = (e) => {
+      if (e.data === 'tick') {
+        callback();
+      }
+    };
+    worker.postMessage('start');
+  } catch {
+    // If Web Worker or Blob URL creation is blocked, fallback safely to standard setInterval
+    fallbackId = setInterval(callback, intervalMs);
+  }
+
+  return () => {
+    if (fallbackId != null) {
+      clearInterval(fallbackId);
+    }
+    if (worker) {
+      try {
+        worker.postMessage('stop');
+        worker.terminate();
+      } catch {
+        // ignore
+      }
+    }
+    if (objectUrl) {
+      try {
+        URL.revokeObjectURL(objectUrl);
+      } catch {
+        // ignore
+      }
+    }
+  };
+}
 
 /** Presentation-only state: view rotation, auto-scroll, clock, fullscreen, ad cycling, cast detection and keyboard shortcuts. */
 export function useTvPresentation(options: {
@@ -31,6 +94,8 @@ export function useTvPresentation(options: {
     hasBracket = true,
     onTriggerCast,
   } = options;
+  const { setTheme } = useTheme();
+
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
   const [completedViewMode, setCompletedViewMode] = useState<'podium' | 'bracket'>('podium');
   const [autoRotate, setAutoRotate] = useState(true);
@@ -40,9 +105,19 @@ export function useTvPresentation(options: {
   const [currentTime, setCurrentTime] = useState('');
   const [currentAdIndex, setCurrentAdIndex] = useState(0);
   const [origin, setOrigin] = useState('');
+  const [rotateIntervalMs, setRotateIntervalMs] = useState(ROTATE_EVERY_MS);
 
   const onTriggerCastRef = useRef(onTriggerCast);
   onTriggerCastRef.current = onTriggerCast;
+
+  const autoRotateRef = useRef(autoRotate);
+  autoRotateRef.current = autoRotate;
+
+  const isInProgressRef = useRef(isInProgress);
+  isInProgressRef.current = isInProgress;
+
+  const isCompletedRef = useRef(isCompleted);
+  isCompletedRef.current = isCompleted;
 
   const rotationModes = useMemo(() => {
     if (hasGroups) {
@@ -51,7 +126,16 @@ export function useTvPresentation(options: {
     return DEFAULT_ROTATION;
   }, [hasGroups, hasBracket]);
 
-  // Initialize clock, origin & parse URL flags (?mode=cast, ?autoscroll=true)
+  const rotationModesRef = useRef(rotationModes);
+  rotationModesRef.current = rotationModes;
+
+  const adCountRef = useRef(adCount);
+  adCountRef.current = adCount;
+
+  const lastViewRotationTimeRef = useRef(Date.now());
+  const lastAdRotationTimeRef = useRef(Date.now());
+
+  // Initialize clock, origin & parse URL flags (?mode=cast, ?autoscroll=true, ?autorotate=true, ?theme=..., ?lang=...)
   useEffect(() => {
     setOrigin(window.location.origin);
 
@@ -60,6 +144,7 @@ export function useTvPresentation(options: {
       params.get('mode') === 'cast' ||
       params.get('cast') === 'true' ||
       params.get('autoscroll') === 'true' ||
+      params.get('autorotate') === 'true' ||
       window.self !== window.top ||
       /CrKey|Chromecast|GoogleTV|SmartTV|Tizen|WebOS|Android TV/i.test(navigator.userAgent);
 
@@ -78,24 +163,59 @@ export function useTvPresentation(options: {
       } else if (params.get('autoscroll') === 'true') {
         setAutoScroll(true);
       }
+
+      if (params.get('autorotate') === 'false') {
+        setAutoRotate(false);
+      } else if (params.get('autorotate') === 'true') {
+        setAutoRotate(true);
+      }
     }
 
-    const tick = () => {
-      const d = new Date();
-      const pad = (n: number) => (n < 10 ? '0' + n : String(n));
-      setCurrentTime(`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
-    };
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, []);
+    // Custom rotation interval override if specified (e.g. ?interval=16)
+    const rawInterval = params.get('interval') || params.get('rotate_interval');
+    if (rawInterval) {
+      const parsed = Number(rawInterval);
+      if (parsed > 0) {
+        setRotateIntervalMs(parsed < 1000 ? parsed * 1000 : parsed);
+      }
+    }
 
-  // When active casting is triggered, automatically engage TV mode, auto-scroll and rotation
+    // Synchronize theme from URL query param if present
+    const themeParam = params.get('theme');
+    if (themeParam === 'dark' || themeParam === 'light') {
+      try {
+        setTheme(themeParam);
+        localStorage.setItem('theme', themeParam);
+      } catch {
+        // ignore
+      }
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(themeParam);
+      document.documentElement.style.colorScheme = themeParam;
+    }
+
+    // Synchronize language cookie if present in URL
+    const langParam = params.get('lang') || params.get('locale');
+    if (langParam === 'pl' || langParam === 'en') {
+      try {
+        document.cookie = `NEXT_LOCALE=${langParam}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+      } catch {
+        // ignore
+      }
+    }
+
+    // Reset rotation clock baseline on initial load
+    lastViewRotationTimeRef.current = Date.now();
+    lastAdRotationTimeRef.current = Date.now();
+  }, [setTheme]);
+
+  // When active casting is triggered from the local device, automatically engage TV mode, auto-scroll and rotation
   useEffect(() => {
     if (isCasting) {
       setIsCastReceiver(true);
       setAutoRotate(true);
       setAutoScroll(true);
+      lastViewRotationTimeRef.current = Date.now();
     }
   }, [isCasting]);
 
@@ -105,29 +225,55 @@ export function useTvPresentation(options: {
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
 
-  // Cycle views for in-progress tournaments
+  // Resilient 1000ms tick heartbeat driven by Web Worker:
+  // Operates monotonically using Date.now() elapsed calculation so view cycling NEVER freezes or
+  // restarts to 0 on component re-renders, poll cycles, or background iframe throttling.
   useEffect(() => {
-    if (!autoRotate || !isInProgress) return;
-    const timer = setInterval(() => {
-      setViewMode((current) => rotationModes[(rotationModes.indexOf(current) + 1) % rotationModes.length]);
-    }, ROTATE_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [autoRotate, isInProgress, rotationModes]);
+    const formatTime = () => {
+      const d = new Date();
+      const pad = (n: number) => (n < 10 ? '0' + n : String(n));
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    };
+    setCurrentTime(formatTime());
 
-  // Cycle podium & bracket for completed tournaments
-  useEffect(() => {
-    if (!autoRotate || !isCompleted) return;
-    const timer = setInterval(() => {
-      setCompletedViewMode((prev) => (prev === 'podium' ? 'bracket' : 'podium'));
-    }, ROTATE_EVERY_MS);
-    return () => clearInterval(timer);
-  }, [autoRotate, isCompleted]);
+    const tick = () => {
+      const now = Date.now();
+      setCurrentTime(formatTime());
 
-  useEffect(() => {
-    if (adCount <= 1) return;
-    const interval = setInterval(() => setCurrentAdIndex((prev) => (prev + 1) % adCount), AD_ROTATE_EVERY_MS);
-    return () => clearInterval(interval);
-  }, [adCount]);
+      // 1. View rotation (immune to re-renders & timer cancellation)
+      if (autoRotateRef.current) {
+        if (isInProgressRef.current) {
+          if (now - lastViewRotationTimeRef.current >= rotateIntervalMs) {
+            lastViewRotationTimeRef.current = now;
+            const modes = rotationModesRef.current;
+            if (modes.length > 0) {
+              setViewMode((current) => {
+                const idx = modes.indexOf(current);
+                const nextIdx = idx >= 0 ? (idx + 1) % modes.length : 0;
+                return modes[nextIdx];
+              });
+            }
+          }
+        } else if (isCompletedRef.current) {
+          if (now - lastViewRotationTimeRef.current >= rotateIntervalMs) {
+            lastViewRotationTimeRef.current = now;
+            setCompletedViewMode((prev) => (prev === 'podium' ? 'bracket' : 'podium'));
+          }
+        }
+      }
+
+      // 2. Ad rotation
+      if (adCountRef.current > 1) {
+        if (now - lastAdRotationTimeRef.current >= AD_ROTATE_EVERY_MS) {
+          lastAdRotationTimeRef.current = now;
+          setCurrentAdIndex((prev) => (prev + 1) % adCountRef.current);
+        }
+      }
+    };
+
+    const cleanupHeartbeat = createResilientHeartbeat(tick, 1000);
+    return () => cleanupHeartbeat();
+  }, [rotateIntervalMs]);
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -151,7 +297,11 @@ export function useTvPresentation(options: {
         toggleFullscreenRef.current();
       } else if (e.key === ' ') {
         e.preventDefault();
-        setAutoRotate((prev) => !prev);
+        setAutoRotate((prev) => {
+          const next = !prev;
+          if (next) lastViewRotationTimeRef.current = Date.now();
+          return next;
+        });
       } else if (e.key === 's' || e.key === 'S') {
         setAutoScroll((prev) => !prev);
       } else if (e.key === 'c' || e.key === 'C') {
@@ -166,9 +316,17 @@ export function useTvPresentation(options: {
   const selectView = useCallback((mode: TVViewMode) => {
     setViewMode(mode);
     setAutoRotate(false);
+    lastViewRotationTimeRef.current = Date.now();
   }, []);
 
-  const toggleAutoRotate = useCallback(() => setAutoRotate((prev) => !prev), []);
+  const toggleAutoRotate = useCallback(() => {
+    setAutoRotate((prev) => {
+      const next = !prev;
+      if (next) lastViewRotationTimeRef.current = Date.now();
+      return next;
+    });
+  }, []);
+
   const toggleAutoScroll = useCallback(() => setAutoScroll((prev) => !prev), []);
 
   return {

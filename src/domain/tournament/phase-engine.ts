@@ -436,10 +436,10 @@ export function getGroupStandings(
       p2.played++;
       if (match.winner_id === match.player1_id) p1.wins++;
       if (match.winner_id === match.player2_id) p2.wins++;
-      p1.legsFor += match.player1_legs_won;
-      p1.legsAgainst += match.player2_legs_won;
-      p2.legsFor += match.player2_legs_won;
-      p2.legsAgainst += match.player1_legs_won;
+      p1.legsFor += match.player1_legs_won ?? 0;
+      p1.legsAgainst += match.player2_legs_won ?? 0;
+      p2.legsFor += match.player2_legs_won ?? 0;
+      p2.legsAgainst += match.player1_legs_won ?? 0;
     }
 
     const groupStandings = Array.from(standings.entries())
