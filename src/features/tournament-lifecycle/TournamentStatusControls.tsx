@@ -238,6 +238,7 @@ export function TournamentStatusControls({
   const [customGroups, setCustomGroups] = useState<GroupDraft[]>([]);
 
   useEffect(() => {
+    if (draftContext) return;
     if (confirmedPlayers.length > 0) {
       const initial = generateOrderedPlayers(confirmedPlayers as PlayerRow[], draftMode);
       setOrderedPlayers(initial);
@@ -251,7 +252,7 @@ export function TournamentStatusControls({
       setOrderedPlayers([]);
       setCustomGroups([]);
     }
-  }, [confirmedPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
+  }, [draftContext, confirmedPlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
   const handleStartWithDraft = async () => {
     const effectiveOrdered = draftContext ? draftContext.orderedPlayers : orderedPlayers;

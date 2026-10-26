@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import {
   type TournamentPhaseFormat,
 } from '@/domain/tournament/phases';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import { parseDraftGenerationMode, type DraftGenerationMode } from '@/domain/tournament/seeding';
 import { Tv, Lock } from '@/components/icons';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
@@ -77,6 +79,10 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
         tournament.max_players
       );
 
+  const cookieStore = cookies();
+  const savedDraftModeCookie = cookieStore.get(`dartify_draft_mode_${tournament.id}`)?.value;
+  const initialDraftMode: DraftGenerationMode = parseDraftGenerationMode(savedDraftModeCookie) ?? 'seeded';
+
   return (
     <AppFrame>
       <AppHeader
@@ -113,6 +119,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
           phases={tournament.phases}
           initialPlayers={playersList}
           teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
+          initialDraftMode={initialDraftMode}
         >
           {/* Header Command Bar */}
           <TournamentStatusControls

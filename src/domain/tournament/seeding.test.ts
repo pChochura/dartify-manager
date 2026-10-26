@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   generateOrderedPlayers,
+  generateFreshOrderedPlayers,
+  parseDraftGenerationMode,
+  shouldApplyDraftModeSelection,
   buildBracketDraftMatches,
   buildBracketDraftView,
   buildGroupDraft,
@@ -74,6 +77,49 @@ describe('seeding and draft domain', () => {
       const mockRandom = () => 0;
       const result = generateOrderedPlayers([p1, p2, p3], 'random', mockRandom);
       expect(result.length).toBe(3);
+    });
+  });
+
+  describe('parseDraftGenerationMode', () => {
+    it('returns valid modes and null for unknown values', () => {
+      expect(parseDraftGenerationMode('seeded')).toBe('seeded');
+      expect(parseDraftGenerationMode('random')).toBe('random');
+      expect(parseDraftGenerationMode('registration')).toBe('registration');
+      expect(parseDraftGenerationMode('invalid')).toBeNull();
+      expect(parseDraftGenerationMode(undefined)).toBeNull();
+      expect(parseDraftGenerationMode(null)).toBeNull();
+    });
+  });
+
+  describe('shouldApplyDraftModeSelection', () => {
+    it('always allows applying random mode even when already in random mode', () => {
+      expect(shouldApplyDraftModeSelection('random', 'random', false)).toBe(true);
+      expect(shouldApplyDraftModeSelection('seeded', 'random', false)).toBe(true);
+      expect(shouldApplyDraftModeSelection('registration', 'random', false)).toBe(true);
+    });
+
+    it('ignores clicking the same non-random mode when there is no manual customization', () => {
+      expect(shouldApplyDraftModeSelection('seeded', 'seeded', false)).toBe(false);
+      expect(shouldApplyDraftModeSelection('registration', 'registration', false)).toBe(false);
+    });
+
+    it('allows re-applying the same mode when manual customization exists', () => {
+      expect(shouldApplyDraftModeSelection('seeded', 'seeded', true)).toBe(true);
+      expect(shouldApplyDraftModeSelection('registration', 'registration', true)).toBe(true);
+    });
+  });
+
+  describe('generateFreshOrderedPlayers', () => {
+    it('retries random shuffle if the first permutation matches currentOrderedIds', () => {
+      // First call to random produces ['p1', 'p2'] (with random returning 0.99), second produces ['p2', 'p1'] (with random returning 0)
+      let callCount = 0;
+      const seqRandom = () => {
+        callCount++;
+        return callCount === 1 ? 0.99 : 0;
+      };
+      const result = generateFreshOrderedPlayers([p1, p2], 'random', ['p1', 'p2'], seqRandom);
+      expect(result.map((p) => p.id)).toEqual(['p2', 'p1']);
+      expect(callCount).toBe(2);
     });
   });
 

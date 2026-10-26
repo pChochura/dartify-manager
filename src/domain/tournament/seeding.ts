@@ -24,6 +24,30 @@ export interface GroupDraft {
 }
 
 /**
+ * Validates and parses a raw value into a DraftGenerationMode, or returns null.
+ */
+export function parseDraftGenerationMode(value: unknown): DraftGenerationMode | null {
+  if (value === 'seeded' || value === 'random' || value === 'registration') {
+    return value;
+  }
+  return null;
+}
+
+/**
+ * Determines whether clicking a draft mode button should trigger an update/regeneration.
+ * Clicking 'random' always triggers a fresh shuffle even when already in 'random' mode.
+ */
+export function shouldApplyDraftModeSelection(
+  currentMode: DraftGenerationMode,
+  requestedMode: DraftGenerationMode,
+  hasManualCustomization: boolean
+): boolean {
+  if (requestedMode === 'random') return true;
+  if (hasManualCustomization) return true;
+  return requestedMode !== currentMode;
+}
+
+/**
  * Generates an initial ordered list of players based on the selected generation mode.
  */
 export function generateOrderedPlayers(
@@ -47,6 +71,32 @@ export function generateOrderedPlayers(
 
   // 'seeded': Sort by explicit seed_number asc, unseeded players last (ordered by registration)
   return orderPlayersBySeed(players);
+}
+
+/**
+ * Generates a fresh ordering of players for the requested mode.
+ * When mode is 'random' and there are multiple players, retries up to 5 times
+ * to avoid producing the exact same order as `currentOrderedIds`.
+ */
+export function generateFreshOrderedPlayers(
+  players: PlayerRow[],
+  mode: DraftGenerationMode,
+  currentOrderedIds: string[] = [],
+  random: () => number = Math.random
+): PlayerRow[] {
+  let generated = generateOrderedPlayers(players, mode, random);
+  if (mode === 'random' && players.length > 1 && currentOrderedIds.length === players.length) {
+    let attempts = 0;
+    while (
+      attempts < 5 &&
+      generated.length === currentOrderedIds.length &&
+      generated.every((p, idx) => p.id === currentOrderedIds[idx])
+    ) {
+      generated = generateOrderedPlayers(players, mode, random);
+      attempts++;
+    }
+  }
+  return generated;
 }
 
 /**

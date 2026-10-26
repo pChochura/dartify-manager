@@ -6,6 +6,8 @@ import type { RosterPlayer } from '@/features/roster-manager/model';
 import type { Json } from '@/types/database';
 import {
   generateOrderedPlayers,
+  generateFreshOrderedPlayers,
+  parseDraftGenerationMode,
   buildGroupDraft,
   type DraftGenerationMode,
   type GroupDraft,
@@ -48,6 +50,7 @@ export function TournamentDraftProvider({
   phases: rawPhases,
   initialPlayers = [],
   teamFormat = 'singles',
+  initialDraftMode,
   children,
 }: {
   tournamentId: string;
@@ -56,6 +59,7 @@ export function TournamentDraftProvider({
   phases?: Json | null;
   initialPlayers?: RosterPlayer[];
   teamFormat?: 'singles' | 'doubles';
+  initialDraftMode?: DraftGenerationMode;
   children: React.ReactNode;
 }) {
   const isDoubles = teamFormat === 'doubles';
@@ -74,12 +78,7 @@ export function TournamentDraftProvider({
     [localPlayers, filterEligible]
   );
 
-  const lastSavedIdsRef = useRef<string[]>(
-    eligiblePlayers && eligiblePlayers.length > 0
-      ? generateOrderedPlayers(eligiblePlayers as PlayerRow[], 'seeded').map((p) => p.id)
-      : []
-  );
-  const [draftMode, setDraftMode] = useState<DraftGenerationMode>('seeded');
+  const [draftMode, setDraftMode] = useState<DraftGenerationMode>(initialDraftMode || 'seeded');
   const [orderedPlayers, setOrderedPlayers] = useState<PlayerRow[]>(() => {
     const initialEligible = (initialPlayers || []).filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired));
     return initialEligible.length > 0
@@ -105,8 +104,9 @@ export function TournamentDraftProvider({
     return buildGroupDraft(grpCount, ordered);
   });
 
-  const orderedPlayersRef = useRef<PlayerRow[]>([]);
-  const customGroupsRef = useRef<GroupDraft[]>([]);
+  const lastSavedIdsRef = useRef<string[]>(orderedPlayers.map((p) => p.id));
+  const orderedPlayersRef = useRef<PlayerRow[]>(orderedPlayers);
+  const customGroupsRef = useRef<GroupDraft[]>(customGroups);
   const prevDraftModeRef = useRef<DraftGenerationMode>(draftMode);
 
   useEffect(() => {
@@ -161,6 +161,86 @@ export function TournamentDraftProvider({
     bracketType === 'groups' ||
     bracketType === 'round_robin';
 
+  const saveSeedingToDatabase = useCallback(
+    async (ids: string[]) => {
+      if (!isOpen || ids.length === 0) return;
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+      }
+      setIsSavingSeeding(true);
+      try {
+        const result = await updateTournamentSeedingAction(tournamentId, ids);
+        if (result.success) {
+          lastSavedIdsRef.current = ids;
+        }
+      } catch (err) {
+        console.error('Failed to save tournament seeding:', err);
+      } finally {
+        setIsSavingSeeding(false);
+      }
+    },
+    [tournamentId, isOpen]
+  );
+
+  const handleSetDraftMode = useCallback(
+    (mode: DraftGenerationMode) => {
+      setDraftMode(mode);
+      prevDraftModeRef.current = mode;
+
+      if (typeof window !== 'undefined') {
+        try {
+          document.cookie = `dartify_draft_mode_${tournamentId}=${mode}; path=/; max-age=31536000; SameSite=Lax`;
+        } catch {
+          // ignore
+        }
+      }
+
+      if (eligiblePlayers.length > 0) {
+        const currentIds = orderedPlayersRef.current.map((p) => p.id);
+        const generated = generateFreshOrderedPlayers(
+          eligiblePlayers as PlayerRow[],
+          mode,
+          currentIds
+        );
+
+        setOrderedPlayers(generated);
+        orderedPlayersRef.current = generated;
+
+        let groups: GroupDraft[] = [];
+        if (isGroupStage) {
+          const groupCount =
+            firstPhase?.format === 'round_robin' || bracketType === 'round_robin'
+              ? 1
+              : firstPhase?.groupCount || recommendGroupCount(eligiblePlayers.length);
+          groups = buildGroupDraft(groupCount, generated);
+          setCustomGroups(groups);
+          customGroupsRef.current = groups;
+        } else {
+          setCustomGroups([]);
+          customGroupsRef.current = [];
+        }
+
+        const newIds = generated.map((p) => p.id);
+        saveSeedingToDatabase(newIds);
+
+        if (typeof window !== 'undefined') {
+          try {
+            const key = `dartify_draft_${tournamentId}`;
+            const payload = {
+              draftMode: mode,
+              customGroupIds: groups.map((g) => g.players.map((p) => p.id)),
+              orderedPlayerIds: newIds,
+            };
+            localStorage.setItem(key, JSON.stringify(payload));
+          } catch {
+            // ignore
+          }
+        }
+      }
+    },
+    [tournamentId, eligiblePlayers, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType, saveSeedingToDatabase]
+  );
+
   // Reactively order ALL eligible players as they join/change
   useEffect(() => {
     const isModeChanged = prevDraftModeRef.current !== draftMode;
@@ -191,23 +271,29 @@ export function TournamentDraftProvider({
       } else {
         const generated = generateOrderedPlayers(eligiblePlayers as PlayerRow[], draftMode);
         setOrderedPlayers(generated);
+        orderedPlayersRef.current = generated;
         if (isGroupStage) {
           const groupCount =
             firstPhase?.format === 'round_robin' || bracketType === 'round_robin'
               ? 1
               : firstPhase?.groupCount || recommendGroupCount(eligiblePlayers.length);
-          setCustomGroups(buildGroupDraft(groupCount, generated));
+          const groups = buildGroupDraft(groupCount, generated);
+          setCustomGroups(groups);
+          customGroupsRef.current = groups;
         } else {
           setCustomGroups([]);
+          customGroupsRef.current = [];
         }
       }
     } else {
       setOrderedPlayers([]);
+      orderedPlayersRef.current = [];
       setCustomGroups([]);
+      customGroupsRef.current = [];
     }
   }, [eligiblePlayers, draftMode, isGroupStage, firstPhase?.format, firstPhase?.groupCount, bracketType]);
 
-  // Auto-save seeding when orderedPlayers array changes
+  // Auto-save seeding when orderedPlayers array changes via manual drag/swap
   useEffect(() => {
     if (!isOpen || orderedPlayers.length === 0) return;
 
@@ -245,32 +331,35 @@ export function TournamentDraftProvider({
     };
   }, [tournamentId, isOpen, orderedPlayers]);
 
-  // Mirror custom groups and draftMode to localStorage for fast hydration
+  // Mirror custom groups, ordered players, and draftMode to localStorage for fast hydration
   useEffect(() => {
-    if (!isOpen || typeof window === 'undefined') return;
+    if (!isOpen || !hasHydratedStorageRef.current || typeof window === 'undefined') return;
     try {
       const key = `dartify_draft_${tournamentId}`;
       const payload = {
         draftMode,
         customGroupIds: customGroups.map((g) => g.players.map((p) => p.id)),
+        orderedPlayerIds: orderedPlayers.map((p) => p.id),
       };
       localStorage.setItem(key, JSON.stringify(payload));
+      document.cookie = `dartify_draft_mode_${tournamentId}=${draftMode}; path=/; max-age=31536000; SameSite=Lax`;
     } catch {
       // ignore
     }
-  }, [tournamentId, isOpen, draftMode, customGroups]);
+  }, [tournamentId, isOpen, draftMode, customGroups, orderedPlayers]);
 
   // Clear draft cache once tournament leaves open state
   useEffect(() => {
     if (isOpen || typeof window === 'undefined') return;
     try {
       localStorage.removeItem(`dartify_draft_${tournamentId}`);
+      document.cookie = `dartify_draft_mode_${tournamentId}=; path=/; max-age=0; SameSite=Lax`;
     } catch {
       // ignore
     }
   }, [tournamentId, isOpen]);
 
-  // Hydrate custom groups from localStorage on mount if available
+  // Hydrate custom groups, ordered players, and draftMode from localStorage on mount if available
   const hasHydratedStorageRef = useRef(false);
   useEffect(() => {
     if (!isOpen || hasHydratedStorageRef.current || typeof window === 'undefined') return;
@@ -278,16 +367,43 @@ export function TournamentDraftProvider({
     try {
       const key = `dartify_draft_${tournamentId}`;
       const raw = localStorage.getItem(key);
-      if (!raw) return;
-      const data = JSON.parse(raw);
-      if (data.draftMode && data.draftMode !== draftMode) {
-        setDraftMode(data.draftMode);
+      if (!raw) {
+        const payload = {
+          draftMode,
+          customGroupIds: customGroups.map((g) => g.players.map((p) => p.id)),
+          orderedPlayerIds: orderedPlayers.map((p) => p.id),
+        };
+        localStorage.setItem(key, JSON.stringify(payload));
+        return;
       }
+      const data = JSON.parse(raw);
+      const parsedMode = parseDraftGenerationMode(data.draftMode);
+      if (parsedMode && parsedMode !== draftMode) {
+        prevDraftModeRef.current = parsedMode;
+        setDraftMode(parsedMode);
+      }
+
+      const playerMap = new Map(localPlayersRef.current.map((p) => [p.id, p]));
+      const currentEligibleIds = localPlayersRef.current
+        .filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired))
+        .map((p) => p.id);
+
+      if (Array.isArray(data.orderedPlayerIds) && data.orderedPlayerIds.length > 0) {
+        const storedIds: string[] = data.orderedPlayerIds;
+        const hasAllPlayers =
+          storedIds.length === currentEligibleIds.length &&
+          storedIds.every((id: string) => playerMap.has(id));
+        if (hasAllPlayers) {
+          const restored = storedIds.map((id) => playerMap.get(id) as PlayerRow);
+          setOrderedPlayers(restored);
+          orderedPlayersRef.current = restored;
+        }
+      }
+
       if (isGroupStage && Array.isArray(data.customGroupIds) && data.customGroupIds.length > 0) {
-        const playerMap = new Map(localPlayersRef.current.map((p) => [p.id, p]));
         const allStoredIds: string[] = data.customGroupIds.flat();
         const hasAllPlayers =
-          allStoredIds.length === localPlayersRef.current.length &&
+          allStoredIds.length === currentEligibleIds.length &&
           allStoredIds.every((id: string) => playerMap.has(id));
         if (hasAllPlayers) {
           const restoredGroups: GroupDraft[] = data.customGroupIds.map((ids: string[], idx: number) => ({
@@ -296,12 +412,13 @@ export function TournamentDraftProvider({
             players: ids.map((id) => playerMap.get(id) as PlayerRow),
           }));
           setCustomGroups(restoredGroups);
+          customGroupsRef.current = restoredGroups;
         }
       }
     } catch {
       // ignore
     }
-  }, [isOpen, tournamentId, isGroupStage, draftMode]);
+  }, [isOpen, tournamentId, isGroupStage, draftMode, isDoubles, customGroups, orderedPlayers]);
 
   const handleConfirmAll = async () => {
     setIsConfirmingAll(true);
@@ -331,7 +448,7 @@ export function TournamentDraftProvider({
     unconfirmedCount,
     canStart,
     draftMode,
-    setDraftMode,
+    setDraftMode: handleSetDraftMode,
     orderedPlayers,
     setOrderedPlayers,
     customGroups,

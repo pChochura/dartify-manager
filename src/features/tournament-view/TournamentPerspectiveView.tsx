@@ -145,6 +145,14 @@ export function TournamentPerspectiveView({
   const [fallbackDraftMode, setFallbackDraftMode] = useState<DraftGenerationMode>('seeded');
   const [fallbackGroups, setFallbackGroups] = useState<GroupDraft[]>([]);
 
+  const handleFallbackSetDraftMode = (newMode: DraftGenerationMode) => {
+    setFallbackDraftMode(newMode);
+    if (eligiblePlayers.length > 0) {
+      const generated = generateOrderedPlayers(eligiblePlayers, newMode);
+      setFallbackOrderedPlayers(generated);
+    }
+  };
+
   const effectivePlayers = draftContext ? (draftContext.players as PlayerRow[]) : eligiblePlayers;
   const effectiveConfirmedPlayers = draftContext
     ? (draftContext.confirmedPlayers as PlayerRow[])
@@ -158,7 +166,7 @@ export function TournamentPerspectiveView({
   const effectiveOrderedPlayers = draftContext ? draftContext.orderedPlayers : fallbackOrderedPlayers;
   const setOrderedPlayers = draftContext ? draftContext.setOrderedPlayers : setFallbackOrderedPlayers;
   const effectiveDraftMode = draftContext ? draftContext.draftMode : fallbackDraftMode;
-  const setDraftMode = draftContext ? draftContext.setDraftMode : setFallbackDraftMode;
+  const setDraftMode = draftContext ? draftContext.setDraftMode : handleFallbackSetDraftMode;
   const effectiveGroups = draftContext ? draftContext.customGroups : fallbackGroups;
   const setGroups = draftContext ? draftContext.setCustomGroups : setFallbackGroups;
 

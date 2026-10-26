@@ -32,6 +32,7 @@ import {
   buildGroupDraft,
   groupDraftToSnakeOrderedPlayers,
   movePlayerToGroup,
+  shouldApplyDraftModeSelection,
   swapDraftPlayers,
   type DraftGenerationMode,
   type GroupDraft,
@@ -111,10 +112,11 @@ export function StartTournamentDraftCanvas({
   const [mounted, setMounted] = useState(false);
 
   const handleRequestDraftMode = (newMode: DraftGenerationMode) => {
-    if (newMode === draftMode) return;
+    if (!shouldApplyDraftModeSelection(draftMode, newMode, hasManualCustomization)) return;
     if (hasManualCustomization) {
       setPendingMode(newMode);
     } else {
+      setHasManualCustomization(false);
       onDraftModeChange(newMode);
     }
   };
