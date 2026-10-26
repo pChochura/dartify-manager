@@ -22,7 +22,27 @@ interface Props {
 
 export function PlayerLeagueCard({ league }: Props) {
   const t = useTranslations('PlayerDashboard.leagues');
+  const tTourn = useTranslations('PlayerDashboard.tournaments');
   const [expanded, setExpanded] = useState(false);
+
+  const getPlacementLabel = (key: string) => {
+    switch (key) {
+      case 'winner':
+        return tTourn('winner');
+      case 'runner_up':
+        return tTourn('runnerUp');
+      case 'semifinals':
+        return tTourn('semifinals');
+      case 'quarterfinals':
+        return tTourn('quarterfinals');
+      case 'round_of_16':
+        return tTourn('roundOf16');
+      case 'group_stage':
+        return tTourn('groupStage');
+      default:
+        return tTourn('participant');
+    }
+  };
 
   const isLive = league.seasonStatus === 'in_progress';
   const statusLabel = isLive ? t('inProgress') : t('completed');
@@ -189,8 +209,8 @@ export function PlayerLeagueCard({ league }: Props) {
                     >
                       <td className="py-2 px-3 font-mono font-bold">R{r.roundNumber}</td>
                       <td className="py-2 px-3 font-medium text-foreground">{r.tournamentName}</td>
-                      <td className="py-2 px-3 capitalize text-muted-foreground">
-                        {r.placementKey.replace('_', ' ')}
+                      <td className="py-2 px-3 text-muted-foreground">
+                        {getPlacementLabel(r.placementKey)}
                       </td>
                       <td className="py-2 px-3 text-right font-mono">{r.basePoints}</td>
                       <td className="py-2 px-3 text-right font-mono text-emerald-800 dark:text-emerald-400">

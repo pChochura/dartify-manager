@@ -384,7 +384,7 @@ export function RegistrationView({
                     <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/20 text-foreground text-xs flex items-center gap-2.5">
                       <Users className="size-4 shrink-0 text-muted-foreground" />
                       <span className="leading-relaxed">
-                        {t('doublesRegModeIndividualsDesc') || 'Rejestracja indywidualna: Wszyscy gracze zostaną połączeni w pary deblowe przed rozpoczęciem turnieju.'}
+                        {t('doublesRegModeIndividualsDesc')}
                       </span>
                     </div>
 

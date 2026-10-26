@@ -180,4 +180,46 @@ describe('i18n message interpolation', () => {
     expect(missingInPl, 'Keys present in en.json but missing in pl.json').toEqual([]);
     expect(missingInEn, 'Keys present in pl.json but missing in en.json').toEqual([]);
   });
+
+  it('correctly translates newly resolved keys with proper pluralization', () => {
+    // Tournament.startDialog.groupPlayerCount
+    const mfEnCount = new IntlMessageFormat(enMessages.Tournament.startDialog.groupPlayerCount, 'en');
+    expect(mfEnCount.format({ count: 1 })).toBe('1 player');
+    expect(mfEnCount.format({ count: 4 })).toBe('4 players');
+
+    const mfPlCount = new IntlMessageFormat(plMessages.Tournament.startDialog.groupPlayerCount, 'pl');
+    expect(mfPlCount.format({ count: 1 })).toBe('1 gracz');
+    expect(mfPlCount.format({ count: 2 })).toBe('2 gracze');
+    expect(mfPlCount.format({ count: 4 })).toBe('4 gracze');
+    expect(mfPlCount.format({ count: 5 })).toBe('5 graczy');
+    expect(mfPlCount.format({ count: 22 })).toBe('22 gracze');
+
+    // Common keys
+    expect(enMessages.Common.clear).toBe('Clear');
+    expect(plMessages.Common.clear).toBe('Wyczyść');
+    expect(enMessages.Common.saving).toBe('Saving...');
+    expect(plMessages.Common.saving).toBe('Zapisywanie...');
+
+    // Tournament.selectOption & clearSeed
+    expect(enMessages.Tournament.selectOption).toBe('Select an option');
+    expect(plMessages.Tournament.selectOption).toBe('Wybierz opcję');
+    expect(enMessages.Tournament.playerDetails.clearSeed).toBe('Clear seed');
+    expect(plMessages.Tournament.playerDetails.clearSeed).toBe('Wyczyść rozstawienie');
+
+    // ScorerHub pairStation keys
+    expect(enMessages.ScorerHub.pairStationCodePlaceholder).toBe('e.g. 4X8K');
+    expect(plMessages.ScorerHub.pairStationCodePlaceholder).toBe('np. 4X8K');
+    expect(enMessages.ScorerHub.pairStationFailed).toBe('Failed to pair station.');
+    expect(plMessages.ScorerHub.pairStationFailed).toBe('Nie udało się sparować stacji.');
+    expect(enMessages.ScorerHub.pairStationConnectionError).toBe('Connection error while pairing station.');
+    expect(plMessages.ScorerHub.pairStationConnectionError).toBe('Błąd połączenia podczas parowania stacji.');
+
+    // PlayerJoin & PlayerInPlay keys
+    expect(enMessages.PlayerJoin.doublesRegModeIndividualsDesc).toContain('Individual registration:');
+    expect(plMessages.PlayerJoin.doublesRegModeIndividualsDesc).toContain('Rejestracja indywidualna:');
+    expect(enMessages.PlayerInPlay.refereeDutyBadge).toBe('Referee Duty');
+    expect(plMessages.PlayerInPlay.refereeDutyBadge).toBe('Dyżur sędziowski');
+    expect(enMessages.PlayerInPlay.refereeDuty).toBe('Officiate Match');
+    expect(plMessages.PlayerInPlay.refereeDuty).toBe('Sędziuj mecz');
+  });
 });

@@ -238,7 +238,7 @@ export function PlayerDetailsDialog({
                           type="button"
                           onClick={() => setSeedNumber(null)}
                           className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
-                          title={t('playerDetails.clearSeed') || 'Wyczyść'}
+                          title={t('playerDetails.clearSeed')}
                         >
                           ✕
                         </button>
@@ -311,7 +311,7 @@ export function PlayerDetailsDialog({
                         type="button"
                         onClick={() => setSeedNumber(null)}
                         className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
-                        title={t('playerDetails.clearSeed') || 'Wyczyść'}
+                        title={t('playerDetails.clearSeed')}
                       >
                         ✕
                       </button>
@@ -459,7 +459,7 @@ export function PlayerDetailsDialog({
                             onChange={(e) => handleFieldChange(field.id, e.target.value)}
                             className="h-10 px-3 rounded-xl border border-border/60 bg-background text-sm"
                           >
-                            <option value="">-- {field.placeholder || t('selectOption') || 'Wybierz'} --</option>
+                            <option value="">-- {field.placeholder || t('selectOption')} --</option>
                             {field.options?.map((opt) => (
                               <option key={opt} value={opt}>
                                 {opt}
