@@ -80,7 +80,7 @@ export function LegScoreGrid({
     <div
       className={`h-full min-h-0 flex flex-col rounded-2xl border transition-colors bg-card/20 backdrop-blur-[2px] p-2.5 sm:p-3 overflow-hidden select-none ${
         isActive && isCurrentLeg
-          ? 'border-primary/40 shadow-xs'
+          ? 'border-primary/40'
           : 'border-border/40'
       } ${className}`}
     >
@@ -121,7 +121,7 @@ export function LegScoreGrid({
                 onClick={() => onSelectLeg(legNum)}
                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-all shrink-0 border ${
                   isSelected
-                    ? 'bg-card text-foreground border-border/50 shadow-2xs'
+                    ? 'bg-card text-foreground border-border/50'
                     : 'border-transparent text-muted-foreground/60 hover:text-foreground hover:bg-muted/25'
                 }`}
               >

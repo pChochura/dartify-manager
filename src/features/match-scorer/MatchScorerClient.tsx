@@ -271,11 +271,11 @@ export function MatchScorerClient({
   const quickScorePresets = [26, 41, 45, 60, 81, 85, 100, 140, 180, 0];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe">
+    <div className="h-[100dvh] max-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
       {/* FLOATING FIXED BUST NOTIFICATION (ZERO LAYOUT DISPLACEMENT) */}
       {bustAlert && (
         <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" />
             <span>
               {t('bustTitle')} {t('bustAlert', { score: bustAlert.restoredScore })}
@@ -287,7 +287,7 @@ export function MatchScorerClient({
       {/* FLOATING FIXED ERROR ALERT */}
       {errorMessage && !bustAlert && (
         <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -391,7 +391,7 @@ export function MatchScorerClient({
               size="sm"
               onClick={handleStartMatch}
               disabled={isStartingMatch}
-              className="h-9 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] transition-all shrink-0 cursor-pointer animate-pulse"
+              className="h-9 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 enabled:active:scale-[0.96] transition-all shrink-0 cursor-pointer animate-pulse"
             >
               {isStartingMatch ? (
                 <Loader2 className="size-3.5 animate-spin" />
@@ -468,7 +468,7 @@ export function MatchScorerClient({
             variant="outline"
             size="icon"
             onClick={() => setMobileMenuOpen(true)}
-            className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs text-foreground"
+            className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 text-foreground"
             aria-label={t('menu')}
           >
             <Menu className="size-4" />
@@ -507,7 +507,7 @@ export function MatchScorerClient({
             role="dialog"
             aria-modal="true"
             aria-label={t('menu')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[420px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[420px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -785,7 +785,7 @@ export function MatchScorerClient({
 
           {/* Input Display & Real-Time Projection */}
           <section className="px-3 sm:px-4 shrink-0 w-full">
-            <div className="h-11 sm:h-14 md:h-16 px-3.5 sm:px-5 rounded-2xl bg-card/25 backdrop-blur-[2px] border border-border/60 flex items-center justify-between gap-3 shadow-xs">
+            <div className="h-11 sm:h-14 md:h-16 px-3.5 sm:px-5 rounded-2xl bg-card/25 backdrop-blur-[2px] border border-border/60 flex items-center justify-between gap-3">
               {/* Current entered digits */}
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <span className="font-mono font-black text-xl sm:text-3xl md:text-4xl text-primary tracking-wide">
@@ -845,7 +845,7 @@ export function MatchScorerClient({
                   onClick={() => handleQuickScore(val)}
                   className={`h-8 sm:h-10 md:h-12 rounded-xl sm:rounded-2xl text-xs sm:text-sm md:text-base font-mono font-bold border flex items-center justify-center enabled:active:scale-[0.96] transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary ${
                     inputScore === val.toString()
-                      ? 'border-primary bg-primary text-white shadow-xs'
+                      ? 'border-primary bg-primary text-white'
                       : 'border-border/60 bg-card/25 hover:bg-card/45 text-foreground'
                   }`}
                 >
@@ -864,7 +864,7 @@ export function MatchScorerClient({
                   key={digit}
                   type="button"
                   onClick={() => handleDigitPress(digit)}
-                  className="h-full min-h-[38px] sm:min-h-[48px] md:min-h-[58px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-lg sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
+                  className="h-full min-h-[38px] sm:min-h-[48px] md:min-h-[58px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-lg sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
                 >
                   {digit}
                 </button>
@@ -883,7 +883,7 @@ export function MatchScorerClient({
               <button
                 type="button"
                 onClick={() => handleDigitPress('0')}
-                className="h-full min-h-[38px] sm:min-h-[48px] md:min-h-[58px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-lg sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
+                className="h-full min-h-[38px] sm:min-h-[48px] md:min-h-[58px] rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 enabled:active:scale-[0.96] border border-border/60 font-mono font-bold text-lg sm:text-2xl md:text-3xl text-foreground flex items-center justify-center transition-all duration-150 ease-out focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
               >
                 0
               </button>
@@ -909,7 +909,7 @@ export function MatchScorerClient({
                 onClick={handleUndo}
                 aria-label={t('undo')}
                 title={`${t('undo')} (U / Ctrl+Z)`}
-                className="h-10 sm:h-12 md:h-14 px-3 sm:px-4 md:px-5 rounded-xl sm:rounded-2xl border-border/60 bg-card/30 hover:bg-card/50 text-foreground font-bold flex items-center justify-center gap-2 shrink-0 enabled:active:scale-[0.96] transition-all duration-150 ease-out disabled:opacity-40 shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 text-xs sm:text-sm"
+                className="h-10 sm:h-12 md:h-14 px-3 sm:px-4 md:px-5 rounded-xl sm:rounded-2xl border-border/60 bg-card/30 hover:bg-card/50 text-foreground font-bold flex items-center justify-center gap-2 shrink-0 enabled:active:scale-[0.96] transition-all duration-150 ease-out disabled:opacity-40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 text-xs sm:text-sm"
               >
                 {isUndoing ? (
                   <Loader2 className="size-4 sm:size-5 animate-spin" />
@@ -929,7 +929,7 @@ export function MatchScorerClient({
                 disabled={inputScore === ''}
                 onClick={handleSubmitScore}
                 title={`${t('submitScore')} (Enter)`}
-                className="flex-1 h-10 sm:h-12 md:h-14 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-xs sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all duration-150 ease-out shadow-sm disabled:opacity-40"
+                className="flex-1 h-10 sm:h-12 md:h-14 rounded-xl sm:rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-xs sm:text-base md:text-lg uppercase tracking-wider flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all duration-150 ease-out disabled:opacity-40"
               >
                 <Check className="size-4 sm:size-5" />
                 <span>{t('submitScore')}</span>
@@ -961,7 +961,7 @@ export function MatchScorerClient({
       {/* 6. LEG WON MODAL (CALM & INTENTIONAL) */}
       {legWonData && !matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="max-w-xs w-full p-6 rounded-2xl bg-card/45 backdrop-blur-xl border border-primary/30 shadow-2xl flex flex-col items-center text-center gap-4">
+          <div className="max-w-xs w-full p-6 rounded-2xl bg-card/45 backdrop-blur-xl border border-primary/30 flex flex-col items-center text-center gap-4">
             <Check className="size-10 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
@@ -983,7 +983,7 @@ export function MatchScorerClient({
             <Button
               type="button"
               onClick={() => setLegWonData(null)}
-              className="w-full h-11 sm:h-12 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-white gap-2 shadow-sm enabled:active:scale-[0.96] transition-all"
+              className="w-full h-11 sm:h-12 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-white gap-2 enabled:active:scale-[0.96] transition-all"
             >
               <span>{t('nextLegBtn')}</span>
               <ChevronRight className="size-4 rtl:-scale-x-100" />
@@ -995,7 +995,7 @@ export function MatchScorerClient({
       {/* 7. MATCH VICTORY OVERLAY & FINALIZE */}
       {matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 shadow-2xl flex flex-col items-center text-center gap-4">
+          <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 flex flex-col items-center text-center gap-4">
             <Trophy className="size-14 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
@@ -1045,7 +1045,7 @@ export function MatchScorerClient({
                   type="button"
                   disabled={isFinalizing}
                   onClick={handleFinalizeMatch}
-                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 shadow-sm enabled:active:scale-[0.96] transition-all"
+                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all"
                 >
                   {isFinalizing ? (
                     <>
@@ -1085,7 +1085,7 @@ export function MatchScorerClient({
                   type="button"
                   disabled={isFinalizing}
                   onClick={handleFinalizeMatch}
-                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 shadow-sm enabled:active:scale-[0.96] transition-all"
+                  className="w-full h-12 sm:h-13 rounded-xl font-bold text-sm sm:text-base bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 enabled:active:scale-[0.96] transition-all"
                 >
                   {isFinalizing ? (
                     <>
@@ -1284,7 +1284,7 @@ export function MatchScorerClient({
               size="sm"
               disabled={isResettingMatch}
               onClick={handleResetMatch}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
             >
               {isResettingMatch ? (
                 <>
@@ -1305,7 +1305,7 @@ export function MatchScorerClient({
       {/* 12. WHO STARTS RESOLVER OVERLAY (BULL-OFF / CLOSER TO CENTER) */}
       {showStarterResolver && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-border/70 shadow-2xl flex flex-col items-center text-center gap-5">
+          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-border/70 flex flex-col items-center text-center gap-5">
             <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
               <Target className="size-6" />
             </div>
@@ -1360,7 +1360,7 @@ export function MatchScorerClient({
       {/* 13. LEG DRAW TIEBREAKER OVERLAY */}
       {drawTiebreakerData && (
         <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 shadow-2xl flex flex-col items-center text-center gap-5">
+          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 flex flex-col items-center text-center gap-5">
             <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
               <Target className="size-6" />
             </div>

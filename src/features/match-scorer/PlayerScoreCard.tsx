@@ -46,7 +46,7 @@ export function PlayerScoreCard({
     <div
       className={`rounded-2xl p-2.5 sm:p-3.5 md:p-4 flex flex-col justify-between transition-all border min-w-0 ${
         isActive
-          ? 'border-primary/70 bg-primary/10 shadow-xs'
+          ? 'border-primary/70 bg-primary/10'
           : 'border-border/50 bg-card/25'
       }`}
     >
@@ -92,7 +92,7 @@ export function PlayerScoreCard({
             className={cn(
               'px-1.5 py-0.5 rounded-md truncate max-w-[110px] text-[10px] transition-colors',
               isActive && activeSlot === 1
-                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold shadow-xs'
+                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold'
                 : 'text-muted-foreground bg-muted/20 border border-transparent'
             )}
             title={leadPlayerName}
@@ -103,7 +103,7 @@ export function PlayerScoreCard({
             className={cn(
               'px-1.5 py-0.5 rounded-md truncate max-w-[110px] text-[10px] transition-colors',
               isActive && activeSlot === 2
-                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold shadow-xs'
+                ? 'bg-primary/25 border border-primary/50 text-foreground font-bold'
                 : 'text-muted-foreground bg-muted/20 border border-transparent'
             )}
             title={secondPlayerName}
