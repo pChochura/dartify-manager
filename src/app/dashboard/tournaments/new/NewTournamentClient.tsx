@@ -42,17 +42,21 @@ import {
   TournamentLeagueSelector,
   type LeagueWithSeasonsOption,
 } from '@/components/TournamentLeagueSelector';
+import { TournamentClubSelector } from '@/components/TournamentClubSelector';
+import type { Club } from '@/domain/club/types';
 
 interface NewTournamentClientProps {
   venueBoardsCount: number;
   allocatedBoards: AllocatedBoardInfo[];
   leaguesWithSeasons?: LeagueWithSeasonsOption[];
+  clubs?: Club[];
 }
 
 export function NewTournamentClient({
   venueBoardsCount,
   allocatedBoards,
   leaguesWithSeasons = [],
+  clubs = [],
 }: NewTournamentClientProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -89,6 +93,7 @@ export function NewTournamentClient({
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
   const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(null);
+  const [clubId, setClubId] = useState<string | null>(() => (clubs.length === 1 ? clubs[0].id : null));
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
   const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);
   const [whoStartsResolver, setWhoStartsResolver] = useState<boolean>(false);
@@ -395,6 +400,7 @@ export function NewTournamentClient({
         formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
       }
     }
+    if (clubId) formData.append('club_id', clubId);
     if (leagueSeasonId) {
       formData.append('league_season_id', leagueSeasonId);
       if (roundNumber) {
@@ -550,6 +556,8 @@ export function NewTournamentClient({
                 t={t}
               />
             </div>
+
+            <TournamentClubSelector clubs={clubs} clubId={clubId} setClubId={setClubId} />
 
             {/* Card: League Affiliation */}
             <TournamentLeagueSelector

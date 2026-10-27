@@ -12,7 +12,6 @@ import {
   Users,
   Target,
   Flame,
-  Tv,
   Trophy,
   Plus,
   Clock,
@@ -127,7 +126,7 @@ export function RegistrationView({
   return (
     <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 backdrop-blur-[2px] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12">
       {/* Left Column (md:col-span-5): Tournament Info, Specs & Lobby Teaser */}
-      <div className="md:col-span-5 border-b md:border-b-0 md:border-r border-border/40 bg-card/10 p-4 sm:p-6 flex flex-col justify-between gap-6">
+      <div className="order-2 md:order-1 border-t md:border-t-0 md:col-span-5 md:border-b-0 md:border-r border-border/40 bg-card/10 p-4 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-6">
           {/* Header */}
           <div className="flex flex-col gap-1">
@@ -179,20 +178,8 @@ export function RegistrationView({
               </div>
             </div>
 
-            {/* Venue Boards */}
-            <div className="py-3.5 flex items-center gap-3.5">
-              <Tv className="size-5 text-muted-foreground shrink-0" />
-              <div className="flex flex-col min-w-0">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t('boardsLabel')}
-                </span>
-                <span className="text-sm sm:text-base font-bold text-foreground truncate">
-                  {t('boards', { count: tournament.boards_count })}
-                </span>
-              </div>
-            </div>
-
             {/* Entry Fee */}
+            {(tournament.requires_fee ?? true) && (
             <div className="py-3.5 flex items-center gap-3.5">
               <Banknote className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
@@ -200,42 +187,10 @@ export function RegistrationView({
                   {t('entryFeeLabel')}
                 </span>
                 <span className="text-sm sm:text-base font-bold text-foreground truncate">
-                  {!(tournament.requires_fee ?? true)
-                    ? t('freeEntry')
-                    : tournament.entry_fee_amount?.trim()
-                      ? tournament.entry_fee_amount.trim()
-                      : t('feeRequired')}
+                  {tournament.entry_fee_amount?.trim() || t('feeRequired')}
                 </span>
               </div>
             </div>
-
-            {/* Group Refereeing (if enabled) */}
-            {tournament.has_group_referees && (
-              <div className="py-3.5 flex items-center gap-3.5">
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t('groupRefereeing')}
-                  </span>
-                  <span className="text-sm sm:text-base font-bold text-primary truncate">
-                    {t('groupRefereeingActive')}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Entry Protection (if required) */}
-            {requiresPassword && (
-              <div className="py-3.5 last:pb-0 flex items-center gap-3.5">
-                <Lock className="size-5 text-muted-foreground shrink-0" />
-                <div className="flex flex-col min-w-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {t('tournamentPasswordLabel')}
-                  </span>
-                  <span className="text-sm sm:text-base font-bold text-foreground truncate">
-                    {t('passwordProtected')}
-                  </span>
-                </div>
-              </div>
             )}
 
             {/* Check-in Deadline (if set) */}
@@ -254,39 +209,10 @@ export function RegistrationView({
             )}
           </div>
         </div>
-
-        {/* Players in Lobby Teaser */}
-        {players.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('otherPlayers')}
-              </span>
-              <span className="font-mono text-xs font-semibold text-muted-foreground">
-                {players.length}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-1.5 max-h-[160px] overflow-y-auto stylized-scrollbar pr-1">
-              {players.map((p, idx) => (
-                <Link
-                  key={p.id}
-                  href={`/player/${p.user_id || p.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-primary/50 text-xs font-medium text-foreground hover:text-primary transition-all group"
-                  title={p.nickname}
-                >
-                  <span className="text-[10px] text-muted-foreground font-mono">#{idx + 1}</span>
-                  <span className="truncate max-w-[130px] group-hover:underline">{p.nickname}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Right Column (md:col-span-7): Check-in Form */}
-      <div className="md:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-6">
+      <div className="order-1 md:order-2 md:col-span-7 p-4 sm:p-6 flex flex-col justify-between gap-6">
         <div className="flex flex-col gap-5">
           {/* Form Header */}
           <div className="flex flex-col gap-1">
@@ -719,6 +645,43 @@ export function RegistrationView({
           </div>
         )}
       </div>
+      {players.length > 0 && (
+        <div className="order-3 md:col-span-12 border-t border-border/40 flex flex-col">
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border/40">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {t('otherPlayers')}
+            </span>
+            <span className="font-mono text-xs font-semibold text-muted-foreground">{players.length}</span>
+          </div>
+          <div className="max-h-[320px] overflow-y-auto stylized-scrollbar">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground border-b border-border/30">
+                  <th className="w-14 px-4 sm:px-6 py-2 font-semibold">#</th>
+                  <th className="px-2 py-2 font-semibold">{t('playerColumn')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/30">
+                {players.map((p, idx) => (
+                  <tr key={p.id} className="hover:bg-muted/20 transition-colors">
+                    <td className="px-4 sm:px-6 py-2 font-mono text-xs text-muted-foreground">{idx + 1}</td>
+                    <td className="px-2 py-0">
+                      <Link
+                        href={`/player/${p.user_id || p.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block py-2 font-medium text-foreground hover:text-primary hover:underline truncate"
+                      >
+                        {p.nickname}
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

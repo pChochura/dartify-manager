@@ -9,6 +9,7 @@ import {
   loadActiveAds,
   loadTournamentLiveData,
   loadOrganizerVenueProfile,
+  loadClubRefs,
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import { PublicTournamentClient } from '@/features/tournament-public/PublicTournamentClient';
 
@@ -74,11 +75,13 @@ export default async function TournamentPublicPage({
   }
 
   const organizerId = tournament.organizer_id;
-  const [{ players, boards, matches }, ads, organizerProfile] = await Promise.all([
+  const [{ players, boards, matches }, ads, organizerProfile, clubRefs] = await Promise.all([
     loadTournamentLiveData(supabase, tournament),
     loadActiveAds(supabase, tournament.id),
     loadOrganizerVenueProfile(supabase, organizerId),
+    loadClubRefs(supabase, [tournament.club_id]),
   ]);
+  const club = tournament.club_id ? clubRefs.get(tournament.club_id) : undefined;
 
   return (
     <PublicTournamentClient
@@ -88,6 +91,8 @@ export default async function TournamentPublicPage({
       initialMatches={matches}
       initialAds={ads}
       venueName={organizerProfile?.venue_name || organizerProfile?.full_name || null}
+      clubName={club?.name ?? null}
+      clubSlug={club?.slug ?? null}
       venueAddress={organizerProfile?.address || null}
     />
   );

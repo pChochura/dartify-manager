@@ -1406,6 +1406,7 @@
     "firstNamePlaceholder": "e.g. John",
     "lastNameLabel": "Last name",
     "lastNamePlaceholder": "e.g. Smith",
+    "playerColumn": "Player",
     "nicknameOptionalLabel": "Nickname (optional)",
     "nicknameHandlePlaceholder": "e.g. Bullseye",
     "nicknameHandleHelp": "Your name appears on the scoreboard. The nickname is shown on your profile as @nickname.",
@@ -2266,6 +2267,11 @@
     "testNotificationAction": "View Settings"
   },
   "Clubs": {
+    "tournamentClubSectionTitle": "Club",
+    "tournamentClubLabel": "Hosting club",
+    "tournamentClubNone": "No club",
+    "tournamentClubDesc": "The club is shown under the tournament title and links to its page.",
+    "tournamentClubEmpty": "Create a club in your dashboard to link tournaments to it.",
     "title": "Darts Clubs",
     "subtitle": "Discover local clubs, team rosters, and join player communities",
     "allClubs": "All Clubs",

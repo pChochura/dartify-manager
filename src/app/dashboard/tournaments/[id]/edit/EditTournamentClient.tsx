@@ -66,6 +66,8 @@ import {
   TournamentLeagueSelector,
   type LeagueWithSeasonsOption,
 } from '@/components/TournamentLeagueSelector';
+import { TournamentClubSelector } from '@/components/TournamentClubSelector';
+import type { Club } from '@/domain/club/types';
 
 interface EditTournamentClientProps {
   tournament: TournamentRow;
@@ -77,6 +79,7 @@ interface EditTournamentClientProps {
   hasPlayedMatches?: boolean;
   currentPhaseIndex?: number;
   leaguesWithSeasons?: LeagueWithSeasonsOption[];
+  clubs?: Club[];
   isClone?: boolean;
   clonedFromName?: string | null;
 }
@@ -91,6 +94,7 @@ export function EditTournamentClient({
   hasPlayedMatches = false,
   currentPhaseIndex = 0,
   leaguesWithSeasons = [],
+  clubs = [],
   isClone = false,
   clonedFromName = null,
 }: EditTournamentClientProps) {
@@ -128,6 +132,7 @@ export function EditTournamentClient({
     () => tournament.allow_late_registration ?? false
   );
 
+  const [clubId, setClubId] = useState<string | null>(() => tournament.club_id ?? null);
   const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(
     tournament.league_season_id || null
   );
@@ -392,6 +397,8 @@ export function EditTournamentClient({
       formData.append('allow_late_registration', allowLateRegistration ? 'true' : 'false');
     }
 
+    formData.append('club_id', clubId ?? '');
+
     if (leagueSeasonId) {
       formData.append('league_season_id', leagueSeasonId);
       if (roundNumber) {
@@ -608,6 +615,8 @@ export function EditTournamentClient({
               t={t}
             />
           </div>
+
+          <TournamentClubSelector clubs={clubs} clubId={clubId} setClubId={setClubId} />
 
           {/* Card: League Affiliation */}
           <TournamentLeagueSelector

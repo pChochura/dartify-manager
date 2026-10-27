@@ -1,30 +1,31 @@
-'use client';
+"use client";
 
-import React, { useMemo } from 'react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
-import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
-import { Button } from '@/components/ui/button';
-import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
-import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
-import {
-  Building2,
-  Calendar,
-  MapPin,
-  Users,
-  Trophy,
-} from '@/components/icons';
-import { JoinedLobbyView } from './JoinedLobbyView';
-import { PlayerInPlayView } from './PlayerInPlayView';
-import { LobbyDialogs } from './LobbyDialogs';
-import { RegistrationView } from './RegistrationView';
-import type { Translator } from './model';
-import { usePlayerLobby } from './usePlayerLobby';
-import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
-import { useTournamentNotifications } from '@/hooks/useTournamentNotifications';
-import { cn } from '@/lib/utils';
-import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
-import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import { TournamentVenueInfo } from "@/components/TournamentVenueInfo";
+import React, { useMemo } from "react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
+import { Button } from "@/components/ui/button";
+import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
+import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
+import { Calendar, Users, Trophy } from "@/components/icons";
+import { JoinedLobbyView } from "./JoinedLobbyView";
+import { PlayerInPlayView } from "./PlayerInPlayView";
+import { LobbyDialogs } from "./LobbyDialogs";
+import { RegistrationView } from "./RegistrationView";
+import type { Translator } from "./model";
+import { usePlayerLobby } from "./usePlayerLobby";
+import { getCheckInWindowStatus } from "@/domain/tournament/schedule";
+import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
+import { useTournamentNotifications } from "@/hooks/useTournamentNotifications";
+import { cn } from "@/lib/utils";
+import { resolveDivisionSemanticKey } from "@/domain/tournament/divisions";
+import type {
+  BoardRow,
+  MatchRow,
+  PlayerRow,
+  TournamentRow,
+} from "@/types/rows";
 
 export interface SiblingDivisionItem {
   id: string;
@@ -40,13 +41,19 @@ interface PlayerJoinClientProps {
   players: PlayerRow[];
   boards?: BoardRow[];
   matches?: MatchRow[];
-  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
+  currentUser?: {
+    id: string;
+    nickname?: string | null;
+    fullName?: string | null;
+  } | null;
   divisions?: SiblingDivisionItem[];
   venueName?: string | null;
   venueAddress?: string | null;
+  clubName?: string | null;
+  clubSlug?: string | null;
 }
 
-const KNOWN_MODES = ['501', '301', '701', 'cricket'];
+const KNOWN_MODES = ["501", "301", "701", "cricket"];
 
 export function PlayerJoinClient({
   tournament,
@@ -57,18 +64,20 @@ export function PlayerJoinClient({
   divisions = [],
   venueName,
   venueAddress,
+  clubName,
+  clubSlug,
 }: PlayerJoinClientProps) {
-  const t = useTranslations('PlayerJoin') as unknown as Translator;
-  const tTourn = useTranslations('Tournament') as unknown as Translator;
-  const tCommon = useTranslations('Common') as unknown as Translator;
+  const t = useTranslations("PlayerJoin") as unknown as Translator;
+  const tTourn = useTranslations("Tournament") as unknown as Translator;
+  const tCommon = useTranslations("Common") as unknown as Translator;
   const locale = useLocale();
 
   const dateFormatter = useMemo(() => {
-    return new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+    return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   }, [locale]);
 
@@ -79,7 +88,7 @@ export function PlayerJoinClient({
   const { boards, matches } = useLiveBoardsAndMatches(
     tournament.id,
     initialBoards,
-    initialMatches
+    initialMatches,
   );
 
   const lobby = usePlayerLobby({
@@ -88,6 +97,9 @@ export function PlayerJoinClient({
     currentUser,
     translateError: (code) => t(`errors.${code}`),
   });
+
+  const isRegistrationClosed =
+    !lobby.isOpen || getCheckInWindowStatus(tournament) === "closed";
 
   useTournamentNotifications({
     tournament,
@@ -111,28 +123,27 @@ export function PlayerJoinClient({
             {divisions.map((div) => {
               const isActive = div.id === tournament.id;
               const semanticKey = resolveDivisionSemanticKey(div.division_name);
-              const displayName =
-                div.is_consolation
-                  ? tTourn('divisions.divisionLuckyLoser')
-                  : semanticKey === 'open'
-                  ? tTourn('divisions.divisionOpen')
-                  : semanticKey === 'women'
-                  ? tTourn('divisions.divisionWomen')
-                  : semanticKey === 'juniors'
-                  ? tTourn('divisions.divisionJuniors')
-                  : semanticKey === 'lucky_loser'
-                  ? tTourn('divisions.divisionLuckyLoser')
-                  : div.division_name || div.name;
+              const displayName = div.is_consolation
+                ? tTourn("divisions.divisionLuckyLoser")
+                : semanticKey === "open"
+                  ? tTourn("divisions.divisionOpen")
+                  : semanticKey === "women"
+                    ? tTourn("divisions.divisionWomen")
+                    : semanticKey === "juniors"
+                      ? tTourn("divisions.divisionJuniors")
+                      : semanticKey === "lucky_loser"
+                        ? tTourn("divisions.divisionLuckyLoser")
+                        : div.division_name || div.name;
 
               return (
                 <Link
                   key={div.id}
                   href={`/join/${div.public_slug}`}
                   className={cn(
-                    'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0',
+                    "h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0",
                     isActive
-                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      ? "bg-card text-foreground font-semibold shadow-xs border border-border/60"
+                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60",
                   )}
                 >
                   <span>{displayName}</span>
@@ -152,16 +163,16 @@ export function PlayerJoinClient({
                 live={lobby.isInProgress}
               >
                 {lobby.isOpen
-                  ? tTourn('status.open')
+                  ? tTourn("status.open")
                   : lobby.isInProgress
-                  ? tTourn('status.in_progress')
-                  : tTourn('status.completed')}
+                    ? tTourn("status.in_progress")
+                    : tTourn("status.completed")}
               </StatusBadge>
 
-              {tournament.team_format === 'doubles' && (
+              {tournament.team_format === "doubles" && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                   <Users className="size-3" />
-                  <span>{t('formatDoublesBadge') || 'Debel (2v2)'}</span>
+                  <span>{t("formatDoublesBadge") || "Debel (2v2)"}</span>
                 </span>
               )}
             </div>
@@ -181,30 +192,19 @@ export function PlayerJoinClient({
               </h1>
 
               <div className="flex flex-col gap-2 min-w-0">
-                {(venueName || venueAddress) && (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                    {venueName && (
-                      <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
-                        <Building2 className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">{venueName}</span>
-                      </span>
-                    )}
-                    {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-                    {venueAddress && (
-                      <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                        <MapPin className="size-3 text-muted-foreground shrink-0" />
-                        <span className="truncate">{venueAddress}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
+                <TournamentVenueInfo
+                  venueName={venueName}
+                  venueAddress={venueAddress}
+                  clubName={clubName}
+                  clubSlug={clubSlug}
+                />
 
                 {formattedDate ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
                     <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
                     <span>
                       {lobby.isOpen
-                        ? tTourn('scheduledShortBadge', { date: formattedDate })
+                        ? tTourn("scheduledShortBadge", { date: formattedDate })
                         : formattedDate}
                     </span>
                   </span>
@@ -213,7 +213,7 @@ export function PlayerJoinClient({
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                   <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
                   <span>
-                    {t('livePlayersCount', {
+                    {t("livePlayersCount", {
                       count: players.length,
                       max: tournament.max_players,
                     })}
@@ -222,12 +222,17 @@ export function PlayerJoinClient({
               </div>
             </div>
 
-            {tournament.public_slug && (
+            {tournament.public_slug && isRegistrationClosed && (
               <div className="shrink-0 flex items-center w-full sm:w-auto">
-                <Button asChild variant="outline" size="sm" className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 w-full sm:w-auto">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-9 px-4 rounded-xl font-semibold border-border/60 hover:bg-muted/30 gap-1.5 w-full sm:w-auto"
+                >
                   <Link href={`/tournaments/${tournament.public_slug}`}>
                     <Trophy className="size-4 text-primary shrink-0" />
-                    <span>{t('viewLiveTournamentBtn')}</span>
+                    <span>{t("viewLiveTournamentBtn")}</span>
                   </Link>
                 </Button>
               </div>

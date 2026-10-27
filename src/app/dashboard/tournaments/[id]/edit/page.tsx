@@ -10,6 +10,7 @@ import {
   createSupabaseLeagueRepository,
   createSupabaseLeagueSeasonRepository,
 } from '@/infrastructure/supabase/league-repositories';
+import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import type { LeagueWithSeasonsOption } from '@/components/TournamentLeagueSelector';
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -91,6 +92,7 @@ export default async function EditTournamentPage({ params, searchParams }: EditT
   const leagueRepo = createSupabaseLeagueRepository(supabase);
   const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
   const myLeagues = await leagueRepo.listByOrganizer(user.id);
+  const myClubs = await createSupabaseClubRepository(supabase).listByOwner(user.id);
   const leaguesWithSeasons: LeagueWithSeasonsOption[] = await Promise.all(
     myLeagues.map(async (league) => {
       const seasons = await seasonRepo.listByLeague(league.id);
@@ -138,6 +140,7 @@ export default async function EditTournamentPage({ params, searchParams }: EditT
             hasPlayedMatches={hasPlayedMatches}
             currentPhaseIndex={currentPhaseIndex}
             leaguesWithSeasons={leaguesWithSeasons}
+            clubs={myClubs.map(({ club }) => club)}
             isClone={isClone}
             clonedFromName={clonedFromName}
           />

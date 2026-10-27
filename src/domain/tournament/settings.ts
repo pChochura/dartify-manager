@@ -36,6 +36,7 @@ export interface TournamentSettingsInput {
   doublesRegistrationMode?: 'pairs_only' | 'open_individuals' | string | null;
   doublesRotationMode?: 'leg_reset' | 'continuous' | string | null;
   clonedFromId?: string | null;
+  clubId?: string | null;
   isDraft?: boolean | string | null;
 }
 
@@ -68,6 +69,7 @@ export interface TournamentSettings {
   doublesRegistrationMode: 'pairs_only' | 'open_individuals';
   doublesRotationMode: 'leg_reset' | 'continuous';
   clonedFromId?: string | null;
+  clubId?: string | null;
   isDraft?: boolean;
 }
 
@@ -237,6 +239,7 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
       input.doublesRegistrationMode === 'open_individuals' ? 'open_individuals' : 'pairs_only',
     doublesRotationMode: input.doublesRotationMode === 'continuous' ? 'continuous' : 'leg_reset',
     clonedFromId: typeof input.clonedFromId === 'string' && input.clonedFromId.trim() ? input.clonedFromId.trim() : null,
+    clubId: typeof input.clubId === 'string' && input.clubId.trim() ? input.clubId.trim() : null,
     isDraft: input.isDraft === true || input.isDraft === 'true',
   });
 }

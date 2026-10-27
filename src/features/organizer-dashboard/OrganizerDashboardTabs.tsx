@@ -148,12 +148,18 @@ export function OrganizerDashboardTabs({
     const playerCount =
       (tournament.players as unknown as { count: number }[])?.[0]?.count ?? 0;
 
+    const tournamentClub = tournament.club_id
+      ? myClubs.find(({ club }) => club.id === tournament.club_id)?.club
+      : undefined;
+
     return (
       <TournamentCard
         key={tournament.id}
         href={`/dashboard/tournaments/${tournament.id}`}
         image={profile?.venue_image_url || profile?.avatar_url}
         venueName={profile?.venue_name || profile?.full_name}
+        clubName={tournamentClub?.name}
+        clubSlug={tournamentClub?.slug}
         venueAddress={profile?.address}
         title={tournament.name}
         status={

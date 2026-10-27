@@ -7,6 +7,7 @@ import {
   findTournamentDivisions,
   loadTournamentLiveData,
   loadOrganizerVenueProfile,
+  loadClubRefs,
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
@@ -124,11 +125,14 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
     { players, boards, matches },
     siblingDivisions,
     organizerProfile,
+    clubRefs,
   ] = await Promise.all([
     loadTournamentLiveData(supabase, tournament),
     findTournamentDivisions(supabase, tournament),
     loadOrganizerVenueProfile(supabase, tournament.organizer_id),
+    loadClubRefs(supabase, [tournament.club_id]),
   ]);
+  const club = tournament.club_id ? clubRefs.get(tournament.club_id) : undefined;
 
   let currentUser: { id: string; nickname?: string | null; fullName?: string | null } | null = null;
   if (user) {
@@ -149,6 +153,8 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
       currentUser={currentUser}
       divisions={siblingDivisions || []}
       venueName={organizerProfile?.venue_name || organizerProfile?.full_name || null}
+      clubName={club?.name ?? null}
+      clubSlug={club?.slug ?? null}
       venueAddress={organizerProfile?.address || null}
     />
   );

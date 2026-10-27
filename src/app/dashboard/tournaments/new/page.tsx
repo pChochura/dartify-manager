@@ -6,6 +6,7 @@ import {
   createSupabaseLeagueRepository,
   createSupabaseLeagueSeasonRepository,
 } from '@/infrastructure/supabase/league-repositories';
+import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import type { LeagueWithSeasonsOption } from '@/components/TournamentLeagueSelector';
 
 export default async function NewTournamentPage() {
@@ -16,9 +17,10 @@ export default async function NewTournamentPage() {
   const leagueRepo = createSupabaseLeagueRepository(supabase);
   const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
 
-  const [allocatedBoards, myLeagues] = await Promise.all([
+  const [allocatedBoards, myLeagues, myClubs] = await Promise.all([
     loadAllocatedBoardsForOrganizer(supabase, user.id),
     leagueRepo.listByOrganizer(user.id),
+    createSupabaseClubRepository(supabase).listByOwner(user.id),
   ]);
 
   const leaguesWithSeasons: LeagueWithSeasonsOption[] = await Promise.all(
@@ -33,6 +35,7 @@ export default async function NewTournamentPage() {
       venueBoardsCount={venueBoardsCount}
       allocatedBoards={allocatedBoards}
       leaguesWithSeasons={leaguesWithSeasons}
+      clubs={myClubs.map(({ club }) => club)}
     />
   );
 }

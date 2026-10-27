@@ -1,25 +1,33 @@
-'use client';
+"use client";
 
-import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { TournamentVenueInfo } from "@/components/TournamentVenueInfo";
+import React, { useState, useMemo } from "react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Share2,
   Check,
   UserCheck,
-  Building2,
   Calendar,
-  MapPin,
   Users,
-} from '@/components/icons';
-import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
-import { Button } from '@/components/ui/button';
-import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
-import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
-import { TournamentBracket } from '@/features/tournament-bracket/TournamentBracket';
-import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
-import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
-import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+} from "@/components/icons";
+import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
+import { Button } from "@/components/ui/button";
+import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
+import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
+import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
+import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
+import {
+  parseTournamentPhases,
+  createDefaultTournamentPhases,
+} from "@/domain/tournament/phases";
+import type {
+  AdRow,
+  BoardRow,
+  MatchRow,
+  PlayerRow,
+  TournamentRow,
+} from "@/types/rows";
 
 interface PublicTournamentClientProps {
   tournament: TournamentRow;
@@ -29,6 +37,8 @@ interface PublicTournamentClientProps {
   initialAds?: AdRow[];
   venueName?: string | null;
   venueAddress?: string | null;
+  clubName?: string | null;
+  clubSlug?: string | null;
 }
 
 export function PublicTournamentClient({
@@ -38,19 +48,21 @@ export function PublicTournamentClient({
   initialMatches,
   venueName,
   venueAddress,
+  clubName,
+  clubSlug,
 }: PublicTournamentClientProps) {
-  const t = useTranslations('Tournament.publicView');
-  const tTourn = useTranslations('Tournament');
-  const tJoin = useTranslations('PlayerJoin');
+  const t = useTranslations("Tournament.publicView");
+  const tTourn = useTranslations("Tournament");
+  const tJoin = useTranslations("PlayerJoin");
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
 
   const dateFormatter = useMemo(() => {
-    return new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+    return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   }, [locale]);
 
@@ -61,20 +73,21 @@ export function PublicTournamentClient({
   const { boards, matches } = useLiveBoardsAndMatches(
     tournament.id,
     initialBoards,
-    initialMatches
+    initialMatches,
   );
 
   const configuredPhases = useMemo(() => {
     const parsed = parseTournamentPhases(tournament.phases);
     if (parsed.length > 0) return parsed;
     const format =
-      tournament.bracket_type === 'double_elimination'
-        ? 'double_elimination'
-        : tournament.bracket_type === 'round_robin'
-        ? 'round_robin'
-        : tournament.bracket_type === 'groups_playoffs' || tournament.bracket_type === 'groups'
-        ? 'groups'
-        : 'single_elimination';
+      tournament.bracket_type === "double_elimination"
+        ? "double_elimination"
+        : tournament.bracket_type === "round_robin"
+          ? "round_robin"
+          : tournament.bracket_type === "groups_playoffs" ||
+              tournament.bracket_type === "groups"
+            ? "groups"
+            : "single_elimination";
     return createDefaultTournamentPhases(format, tournament.max_players);
   }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
 
@@ -88,8 +101,8 @@ export function PublicTournamentClient({
     }
   };
 
-  const isOpen = tournament.status === 'open';
-  const isInProgress = tournament.status === 'in_progress';
+  const isOpen = tournament.status === "open";
+  const isInProgress = tournament.status === "in_progress";
 
   return (
     <AppFrame>
@@ -100,17 +113,19 @@ export function PublicTournamentClient({
           size="sm"
           onClick={handleShare}
           className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
-          title={t('copyShareLink')}
+          title={t("copyShareLink")}
         >
           {copied ? (
             <>
               <Check className="size-3.5 text-emerald-400" />
-              <span className="text-emerald-400 hidden sm:inline">{t('linkCopied')}</span>
+              <span className="text-emerald-400 hidden sm:inline">
+                {t("linkCopied")}
+              </span>
             </>
           ) : (
             <>
               <Share2 className="size-3.5 text-muted-foreground" />
-              <span className="hidden sm:inline">{t('copyShareLink')}</span>
+              <span className="hidden sm:inline">{t("copyShareLink")}</span>
             </>
           )}
         </Button>
@@ -121,12 +136,15 @@ export function PublicTournamentClient({
         <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col gap-4 sm:gap-5">
           {/* Card Top Row: Status badge on left, Slug identifier button in top right corner */}
           <div className="flex items-center justify-between gap-3 w-full">
-            <StatusBadge tone={getTournamentStatusTone(tournament.status)} live={isInProgress}>
+            <StatusBadge
+              tone={getTournamentStatusTone(tournament.status)}
+              live={isInProgress}
+            >
               {isOpen
-                ? tTourn('status.open')
+                ? tTourn("status.open")
                 : isInProgress
-                ? tTourn('status.in_progress')
-                : tTourn('status.completed')}
+                  ? tTourn("status.in_progress")
+                  : tTourn("status.completed")}
             </StatusBadge>
 
             {tournament.public_slug && (
@@ -144,30 +162,19 @@ export function PublicTournamentClient({
               </h1>
 
               <div className="flex flex-col gap-2 min-w-0">
-                {(venueName || venueAddress) && (
-                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                    {venueName && (
-                      <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
-                        <Building2 className="size-3.5 text-primary shrink-0" />
-                        <span className="truncate">{venueName}</span>
-                      </span>
-                    )}
-                    {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-                    {venueAddress && (
-                      <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                        <MapPin className="size-3 text-muted-foreground shrink-0" />
-                        <span className="truncate">{venueAddress}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
+                <TournamentVenueInfo
+                  venueName={venueName}
+                  venueAddress={venueAddress}
+                  clubName={clubName}
+                  clubSlug={clubSlug}
+                />
 
                 {formattedDate ? (
                   <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
                     <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
                     <span>
                       {isOpen
-                        ? tTourn('scheduledShortBadge', { date: formattedDate })
+                        ? tTourn("scheduledShortBadge", { date: formattedDate })
                         : formattedDate}
                     </span>
                   </span>
@@ -176,7 +183,7 @@ export function PublicTournamentClient({
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                   <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
                   <span>
-                    {tJoin('livePlayersCount', {
+                    {tJoin("livePlayersCount", {
                       count: initialPlayers.length,
                       max: tournament.max_players,
                     })}
@@ -194,7 +201,7 @@ export function PublicTournamentClient({
                 >
                   <Link href={`/join/${tournament.public_slug}`}>
                     <UserCheck className="size-4" />
-                    <span>{t('openLobbyLink')}</span>
+                    <span>{t("openLobbyLink")}</span>
                   </Link>
                 </Button>
               </div>

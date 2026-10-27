@@ -250,3 +250,16 @@ export async function loadOrganizerVenueProfile(
   return (data as OrganizerVenueProfile) ?? null;
 }
 
+
+export interface ClubRef {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export async function loadClubRefs(db: Db, clubIds: (string | null | undefined)[]): Promise<Map<string, ClubRef>> {
+  const ids = Array.from(new Set(clubIds.filter((id): id is string => Boolean(id))));
+  if (ids.length === 0) return new Map();
+  const { data } = await db.from('clubs').select('id, name, slug').in('id', ids);
+  return new Map((data ?? []).map((club) => [club.id, club as ClubRef]));
+}

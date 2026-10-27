@@ -135,8 +135,20 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     teamFormat,
     doublesRegistrationMode,
     doublesRotationMode,
+    clubId: text('club_id'),
     isDraft,
   };
+}
+
+/** Rejects a club the organizer does not own so a tournament can't be attached to someone else's club. */
+async function ownedClubError(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  clubId: string | null | undefined
+): Promise<string | null> {
+  if (!clubId) return null;
+  const { data } = await supabase.from('clubs').select('id').eq('id', clubId).eq('owner_id', userId).maybeSingle();
+  return data ? null : 'Selected club was not found.';
 }
 
 /** Resolves the signed-in organizer and the dependencies bound to their session. */
@@ -248,6 +260,7 @@ export async function addTournamentDivisionAction(
       (parent.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only',
     doublesRotationMode:
       (parent.doubles_rotation_mode as 'leg_reset' | 'continuous') ?? 'leg_reset',
+    clubId: parent.club_id ?? null,
   });
 
   if (!created.ok) return { error: created.error.message };
@@ -290,6 +303,9 @@ export async function createTournamentAction(formData: FormData): Promise<Create
 
   const validated = validateTournamentSettings(settings);
   if (!validated.ok) return { error: validated.error.message };
+
+  const clubError = await ownedClubError(supabase, user.id, validated.value.clubId);
+  if (clubError) return { error: clubError };
 
   if (validated.value.boardNumbers && validated.value.boardNumbers.length > 0) {
     const { data: activeTournaments } = await supabase
@@ -392,6 +408,9 @@ export async function updateTournamentAction(
   const settings = settingsFromForm(formData);
   const validated = validateTournamentSettings(settings);
   if (!validated.ok) return { error: validated.error.message };
+
+  const clubError = await ownedClubError(supabase, user.id, validated.value.clubId);
+  if (clubError) return { error: clubError };
 
   if (validated.value.boardNumbers && validated.value.boardNumbers.length > 0) {
     // Resolve family root to allow sharing boards across divisions of the same tournament
@@ -532,6 +551,11 @@ export async function updateTournamentAction(
       })
       .eq('id', rootTournamentId);
   }
+
+  await supabase
+    .from('tournaments')
+    .update({ club_id: validated.value.clubId ?? null })
+    .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`);
 
   revalidateTournament(tournamentId, true);
   redirect(`/dashboard/tournaments/${tournamentId}`);

@@ -94,6 +94,7 @@ export async function cloneTournament(
     startsAt: opts.startsAt !== undefined ? opts.startsAt : null,
     checkInDeadline: opts.checkInDeadline !== undefined ? opts.checkInDeadline : null,
     clonedFromId: sourceTournamentId,
+    clubId: source.clubId ?? null,
     isDraft: true,
   });
 

@@ -1,5 +1,6 @@
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
+import { loadClubRefs } from './tournament-views';
 
 export type TournamentWithPlayerCount = TournamentRow & {
   players: { count: number }[];
@@ -7,6 +8,8 @@ export type TournamentWithPlayerCount = TournamentRow & {
   venue_address?: string | null;
   venue_image_url?: string | null;
   venue_website?: string | null;
+  club_name?: string | null;
+  club_slug?: string | null;
 };
 export type PublicHubTournament = TournamentWithPlayerCount;
 
@@ -36,15 +39,19 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
     : { data: [] };
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const clubMap = await loadClubRefs(db, tournaments.map((t) => t.club_id));
 
   return tournaments.map((t) => {
     const prof = profileMap.get(t.organizer_id);
+    const club = t.club_id ? clubMap.get(t.club_id) : undefined;
     return {
       ...t,
       venue_name: prof?.venue_name || prof?.full_name || null,
       venue_address: prof?.address || null,
       venue_image_url: prof?.venue_image_url || prof?.avatar_url || null,
       venue_website: prof?.website || null,
+      club_name: club?.name ?? null,
+      club_slug: club?.slug ?? null,
     };
   }) as PublicHubTournament[];
 }

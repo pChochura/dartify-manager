@@ -253,6 +253,8 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   title={tourn.name}
                   image={tourn.venue_image_url}
                   venueName={tourn.venue_name}
+                  clubName={tourn.club_name}
+                  clubSlug={tourn.club_slug}
                   venueAddress={tourn.venue_address}
                   status={
                     <StatusBadge

@@ -13,6 +13,7 @@ import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/do
 import { err, ok } from '@/lib/result';
 import type { Database } from '@/types/database';
 import type { Db } from './match-mappers';
+import { loadClubRefs } from './read-models/tournament-views';
 
 interface ParticipationSeasonJoined {
   id: string;
@@ -180,6 +181,10 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         : { data: [] };
 
       const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+      const clubMap = await loadClubRefs(
+        db,
+        playerEntries.map((e) => (e.tournaments as unknown as { club_id?: string | null } | null)?.club_id)
+      );
 
       const tournamentSummaries: PlayerTournamentSummary[] = [];
 
@@ -194,6 +199,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           team_format?: string | null;
           starts_at?: string | null;
           organizer_id?: string;
+          club_id?: string | null;
           max_players?: number;
           players?: { count: number }[];
         } | null;
@@ -284,6 +290,8 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           partnerUserId,
           venueName: prof?.venue_name || prof?.full_name || null,
           venueAddress: prof?.address || null,
+          clubName: clubMap.get(tournament.club_id ?? '')?.name ?? null,
+          clubSlug: clubMap.get(tournament.club_id ?? '')?.slug ?? null,
           playerCount,
           maxPlayers: tournament.max_players ?? null,
           startsAt: tournament.starts_at || null,

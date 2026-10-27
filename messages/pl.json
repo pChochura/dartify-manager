@@ -1406,6 +1406,7 @@
     "firstNamePlaceholder": "np. Jan",
     "lastNameLabel": "Nazwisko",
     "lastNamePlaceholder": "np. Kowalski",
+    "playerColumn": "Gracz",
     "nicknameOptionalLabel": "Pseudonim (opcjonalnie)",
     "nicknameHandlePlaceholder": "np. Snajper",
     "nicknameHandleHelp": "Imię i nazwisko widać na tablicy wyników. Pseudonim jest widoczny w profilu jako @pseudonim.",
@@ -2266,6 +2267,11 @@
     "testNotificationAction": "Zobacz ustawienia"
   },
   "Clubs": {
+    "tournamentClubSectionTitle": "Klub",
+    "tournamentClubLabel": "Klub organizujący",
+    "tournamentClubNone": "Bez klubu",
+    "tournamentClubDesc": "Klub jest wyświetlany pod tytułem turnieju i prowadzi do jego strony.",
+    "tournamentClubEmpty": "Utwórz klub w panelu, aby powiązać z nim turnieje.",
     "title": "Kluby Darta",
     "subtitle": "Odkrywaj lokalne kluby, składy drużyn i dołączaj do społeczności graczy",
     "allClubs": "Wszystkie kluby",

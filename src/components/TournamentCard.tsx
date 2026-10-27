@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { Building2, MapPin } from '@/components/icons';
+import { TournamentVenueInfo } from '@/components/TournamentVenueInfo';
 import { cn } from '@/lib/utils';
 
 export function TournamentCard({
@@ -20,6 +20,8 @@ export function TournamentCard({
   image,
   venueName,
   venueAddress,
+  clubName,
+  clubSlug,
 }: {
   title: ReactNode;
   status?: ReactNode;
@@ -35,6 +37,8 @@ export function TournamentCard({
   image?: string | null;
   venueName?: string | null;
   venueAddress?: string | null;
+  clubName?: string | null;
+  clubSlug?: string | null;
 }) {
   const router = useRouter();
   const isClickable = Boolean(href || onClick);
@@ -133,24 +137,12 @@ export function TournamentCard({
             {title}
           </h3>
 
-          {/* Venue Information (Name and Address) */}
-          {(venueName || venueAddress) && (
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-              {venueName && (
-                <span className="flex items-center gap-1.5 font-medium text-foreground/90 truncate shrink-0">
-                  <Building2 className="size-3.5 text-primary shrink-0" />
-                  <span className="truncate">{venueName}</span>
-                </span>
-              )}
-              {venueName && venueAddress && <span className="text-border/60 select-none">•</span>}
-              {venueAddress && (
-                <span className="flex items-center gap-1 truncate text-muted-foreground min-w-0">
-                  <MapPin className="size-3 text-muted-foreground shrink-0" />
-                  <span className="truncate">{venueAddress}</span>
-                </span>
-              )}
-            </div>
-          )}
+          <TournamentVenueInfo
+            venueName={venueName}
+            venueAddress={venueAddress}
+            clubName={clubName}
+            clubSlug={clubSlug}
+          />
 
           {metadata ? (
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-mono font-medium">

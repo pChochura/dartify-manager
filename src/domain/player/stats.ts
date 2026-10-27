@@ -86,6 +86,8 @@ export interface PlayerTournamentSummary {
   partnerUserId?: string | null;
   venueName?: string | null;
   venueAddress?: string | null;
+  clubName?: string | null;
+  clubSlug?: string | null;
   playerCount?: number | null;
   maxPlayers?: number | null;
   startsAt?: string | null;

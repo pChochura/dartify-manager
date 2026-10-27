@@ -830,6 +830,7 @@ export type Database = {
           max_turns_per_leg: number | null
           who_starts_resolver: boolean
           league_season_id: string | null
+          club_id?: string | null
           round_number: number | null
           team_format?: string
           doubles_registration_mode?: string
@@ -873,6 +874,7 @@ export type Database = {
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
           league_season_id?: string | null
+          club_id?: string | null
           round_number?: number | null
           team_format?: string
           doubles_registration_mode?: string
@@ -916,6 +918,7 @@ export type Database = {
           max_turns_per_leg?: number | null
           who_starts_resolver?: boolean
           league_season_id?: string | null
+          club_id?: string | null
           round_number?: number | null
           team_format?: string
           doubles_registration_mode?: string
