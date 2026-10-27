@@ -27,6 +27,7 @@ import {
 } from '@/components/ui/dialog';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
+import { lockPageScroll } from '@/lib/browser/scroll-lock';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { StationNextMatchStrip } from '@/features/board-station/StationNextMatchStrip';
 import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
@@ -110,11 +111,10 @@ export function MatchScorerClient({
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockPageScroll();
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
+      unlockScroll();
     };
   }, [mobileMenuOpen]);
 

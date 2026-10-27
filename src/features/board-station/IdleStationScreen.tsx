@@ -12,6 +12,7 @@ import type { Translator } from './model';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { StationNextMatchStrip } from './StationNextMatchStrip';
+import { lockPageScroll } from '@/lib/browser/scroll-lock';
 
 interface Props {
   t: Translator;
@@ -52,11 +53,10 @@ export function IdleStationScreen({
       if (e.key === 'Escape') setMobileMenuOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockPageScroll();
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
+      unlockScroll();
     };
   }, [mobileMenuOpen]);
 

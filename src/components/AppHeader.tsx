@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { useUserAccess } from '@/hooks/useUserAccess';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { lockPageScroll } from '@/lib/browser/scroll-lock';
 
 export function BrandLink({
   href = '/',
@@ -108,11 +109,10 @@ export function AppHeader({
       if (e.key === 'Escape') setMobileOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockPageScroll();
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
+      unlockScroll();
     };
   }, [mobileOpen]);
 
