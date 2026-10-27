@@ -255,6 +255,8 @@ export function TVScoreboardClient({
         <VictoryToast
           title={settledMatch.winnerNickname ?? t('tournamentFinished')}
           subtitle={t('match', { order: settledMatch.matchOrder })}
+          players={settledMatch.players}
+          avgLabel={t('avgShort')}
         />
       )}
 

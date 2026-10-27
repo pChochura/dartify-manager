@@ -16,6 +16,7 @@ export interface TournamentSnapshot {
 export interface SettledMatch {
   winnerNickname: string | null;
   matchOrder: number;
+  players: Array<{ name: string; legs: number; average: number | null; isWinner: boolean }>;
 }
 
 const CELEBRATION_MS = 6000;
@@ -115,7 +116,23 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const celebrationTimer = useRef<ReturnType<typeof setTimeout>>();
   const announceSettled = useCallback((match: MatchRow) => {
     const winner = playersRef.current.find((p) => p.id === match.winner_id);
-    setSettledMatch({ winnerNickname: winner?.nickname ?? null, matchOrder: match.match_order ?? 1 });
+    const side = (playerId: string | null, legs: number | null, average: number | string | null | undefined) => {
+      const player = playersRef.current.find((p) => p.id === playerId);
+      return {
+        name: player?.team_name || player?.nickname || '—',
+        legs: legs ?? 0,
+        average: average != null && Number(average) > 0 ? Number(average) : null,
+        isWinner: playerId != null && playerId === match.winner_id,
+      };
+    };
+    setSettledMatch({
+      winnerNickname: winner?.nickname ?? null,
+      matchOrder: match.match_order ?? 1,
+      players: [
+        side(match.player1_id, match.player1_legs_won, match.player1_average),
+        side(match.player2_id, match.player2_legs_won, match.player2_average),
+      ],
+    });
     clearTimeout(celebrationTimer.current);
     celebrationTimer.current = setTimeout(() => setSettledMatch(null), CELEBRATION_MS);
   }, []);

@@ -995,7 +995,7 @@ export function MatchScorerClient({
       {/* 7. MATCH VICTORY OVERLAY & FINALIZE */}
       {matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 flex flex-col items-center text-center gap-4 max-h-[90dvh] overflow-y-auto">
+          <div className="max-w-md w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 flex flex-col items-center text-center gap-4 max-h-[90dvh] overflow-y-auto">
             <Trophy className="size-14 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
@@ -1013,28 +1013,49 @@ export function MatchScorerClient({
               </p>
             </div>
 
-            {/* Match Stats Summary */}
-            <div className="grid grid-cols-2 gap-2.5 w-full pt-1">
-              <div className="p-3 rounded-xl bg-background/40 border border-border/60 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                  {t('totalDarts')}
+            {/* Match Stats Comparison */}
+            <div className="w-full rounded-xl border border-border/60 bg-background/40 overflow-hidden">
+              <div className="grid grid-cols-[1fr_auto_1fr] gap-2 px-3 py-2 border-b border-border/40 bg-muted/5 text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                <span className="text-left truncate">{player1?.nickname ?? '—'}</span>
+                <span className="font-mono text-foreground">
+                  {matchWonData.p1Legs} : {matchWonData.p2Legs}
                 </span>
-                <span className="font-mono font-black text-base text-foreground mt-0.5">
-                  {throws.length * 3}
-                </span>
+                <span className="text-right truncate">{player2?.nickname ?? '—'}</span>
               </div>
-              <div className="p-3 rounded-xl bg-background/40 border border-border/60 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground">
-                  {t('avgPerTurn')}
-                </span>
-                <span className="font-mono font-black text-base text-primary mt-0.5">
-                  {throws.length > 0
-                    ? (
-                        throws.reduce((acc, th) => acc + (th.points_scored || 0), 0) /
-                        throws.length
-                      ).toFixed(1)
-                    : '0.0'}
-                </span>
+              <div className="divide-y divide-border/30">
+                {[
+                  { label: t('avgPerTurn'), v1: p1Stats.threeDartAvg.toFixed(1), v2: p2Stats.threeDartAvg.toFixed(1), w1: p1Stats.threeDartAvg > p2Stats.threeDartAvg, w2: p2Stats.threeDartAvg > p1Stats.threeDartAvg },
+                  { label: t('totalDarts'), v1: String(p1Stats.dartsThrown), v2: String(p2Stats.dartsThrown), w1: false, w2: false },
+                  { label: t('tons'), v1: String(p1Stats.tons), v2: String(p2Stats.tons), w1: p1Stats.tons > p2Stats.tons, w2: p2Stats.tons > p1Stats.tons },
+                  { label: t('highTons'), v1: String(p1Stats.highTons), v2: String(p2Stats.highTons), w1: p1Stats.highTons > p2Stats.highTons, w2: p2Stats.highTons > p1Stats.highTons },
+                  { label: t('maxes'), v1: String(p1Stats.maxes), v2: String(p2Stats.maxes), w1: p1Stats.maxes > p2Stats.maxes, w2: p2Stats.maxes > p1Stats.maxes },
+                  {
+                    label: t('highestCheckout'),
+                    v1: p1Stats.highestCheckout > 0 ? String(p1Stats.highestCheckout) : '—',
+                    v2: p2Stats.highestCheckout > 0 ? String(p2Stats.highestCheckout) : '—',
+                    w1: p1Stats.highestCheckout > p2Stats.highestCheckout,
+                    w2: p2Stats.highestCheckout > p1Stats.highestCheckout,
+                  },
+                  {
+                    label: t('bestLeg'),
+                    v1: p1Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p1Stats.bestLegDarts }) : '—',
+                    v2: p2Stats.bestLegDarts !== null ? t('bestLegDarts', { count: p2Stats.bestLegDarts }) : '—',
+                    w1: p1Stats.bestLegDarts !== null && (p2Stats.bestLegDarts === null || p1Stats.bestLegDarts < p2Stats.bestLegDarts),
+                    w2: p2Stats.bestLegDarts !== null && (p1Stats.bestLegDarts === null || p2Stats.bestLegDarts < p1Stats.bestLegDarts),
+                  },
+                ].map((row) => (
+                  <div key={row.label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2">
+                    <span className={`text-left font-mono text-sm font-bold truncate ${row.w1 ? 'text-primary' : 'text-foreground/90'}`}>
+                      {row.v1}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider font-medium text-muted-foreground/80 text-center">
+                      {row.label}
+                    </span>
+                    <span className={`text-right font-mono text-sm font-bold truncate ${row.w2 ? 'text-primary' : 'text-foreground/90'}`}>
+                      {row.v2}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
