@@ -1,5 +1,5 @@
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
-import { isBoardAssignedToGroup, previewNextQueue, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { isBoardNumberAssignedToGroup, previewNextQueue, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 
 export interface NextStationMatchResult {
   matchId: string;
@@ -19,6 +19,8 @@ export interface NextStationMatchResult {
 export interface ResolveNextStationMatchOptions {
   dispatchMode?: BoardDispatchMode;
   totalBoardsCount?: number;
+  /** Numbers of all tournament boards; keeps group-board mapping stable. */
+  allBoardNumbers?: number[];
   customGroupAssignments?: Record<number, number>;
   now?: Date;
   restTimeSeconds?: number;
@@ -67,19 +69,16 @@ export function resolveNextStationMatch(
       }
     }
     const totalGroups = distinctGroups.size;
-    const totalBoards = options.totalBoardsCount ?? Math.max(totalGroups, 1);
 
     const eligibleGroupMatches = allMatches
       .filter((m) => {
         if (m.status !== 'pending' || m.id === currentMatchId || m.board_id) return false;
         if (m.group_number === null || m.group_number === undefined) return false;
-        return isBoardAssignedToGroup(
-          board.board_number,
-          m.group_number,
-          totalBoards,
-          totalGroups,
-          options.customGroupAssignments
-        );
+        return isBoardNumberAssignedToGroup(board.board_number, m.group_number, totalGroups, {
+          allBoardNumbers: options.allBoardNumbers,
+          totalBoardsCount: options.totalBoardsCount,
+          customGroupAssignments: options.customGroupAssignments,
+        });
       })
       .sort((a, b) => a.round - b.round || a.match_order - b.match_order);
 
@@ -96,6 +95,7 @@ export function resolveNextStationMatch(
       now,
       dispatchMode,
       totalBoardsCount: options.totalBoardsCount,
+      allBoardNumbers: options.allBoardNumbers,
       customGroupAssignments: options.customGroupAssignments,
     });
 

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { calculateBracketDimensions } from '@/domain/tournament/bracket-utils';
 import { planAutomaticByeAdvancement } from '@/domain/tournament/bye-advancement';
-import { planBoardAllocations, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { planBoardAllocations, resolveDispatchMode, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { planMatchResolution, type MatchResolution } from '@/domain/tournament/match-resolution';
 import { buildTournamentPhaseMatches, getGroupStandings, rankWildcardCandidates } from '@/domain/tournament/phase-engine';
 import {
@@ -47,6 +47,19 @@ export interface AssignBoardsOptions {
 const errorMessage = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
 /** Calls queued playable matches to idle boards using the smart allocator. */
+/** Parses the persisted board-number -> group-number mapping, ignoring malformed entries. */
+function parseBoardGroupAssignments(value: unknown): Record<number, number> {
+  const result: Record<number, number> = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+  for (const [board, group] of Object.entries(value as Record<string, unknown>)) {
+    const boardNumber = Number(board);
+    if (Number.isInteger(boardNumber) && typeof group === 'number' && Number.isInteger(group)) {
+      result[boardNumber] = group;
+    }
+  }
+  return result;
+}
+
 export async function assignIdleBoardsToQueuedMatches(
   supabase: Db,
   tournamentId: string,
@@ -54,7 +67,9 @@ export async function assignIdleBoardsToQueuedMatches(
 ) {
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('auto_assign_boards, board_dispatch_mode, has_group_referees, boards_count, assigned_boards')
+    .select(
+      'auto_assign_boards, board_dispatch_mode, has_group_referees, boards_count, assigned_boards, board_group_assignments'
+    )
     .eq('id', tournamentId)
     .single();
 
@@ -83,16 +98,23 @@ export async function assignIdleBoardsToQueuedMatches(
   const { data: allMatches } = await supabase.from('matches').select('*').eq('tournament_id', tournamentId);
   if (!allMatches || allMatches.length === 0) return { assigned: 0, allocations: [] };
 
-  const effectiveDispatchMode =
-    options?.dispatchMode ??
-    (tournament?.board_dispatch_mode === 'manual'
-      ? 'dynamic'
-      : ((tournament?.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'));
+  // Group-to-board mapping must be derived from ALL boards of the tournament, not just
+  // the idle ones, otherwise it shifts as boards get busy.
+  let allBoardsQuery = supabase.from('boards').select('board_number').eq('tournament_id', tournamentId);
+  if (tournament?.assigned_boards && tournament.assigned_boards.length > 0) {
+    allBoardsQuery = allBoardsQuery.in('board_number', tournament.assigned_boards);
+  }
+  const { data: allBoards } = await allBoardsQuery;
+  const allBoardNumbers = (allBoards ?? []).map((b) => b.board_number);
+
+  const effectiveDispatchMode = resolveDispatchMode(options?.dispatchMode ?? tournament?.board_dispatch_mode);
 
   const allocations = planBoardAllocations(boards, allMatches, {
     dispatchMode: effectiveDispatchMode,
     checkRefereeAvailability: tournament?.has_group_referees ?? true,
-    totalBoardsCount: tournament?.boards_count,
+    totalBoardsCount: allBoardNumbers.length > 0 ? allBoardNumbers.length : tournament?.boards_count,
+    allBoardNumbers,
+    customGroupAssignments: parseBoardGroupAssignments(tournament?.board_group_assignments),
   });
   const now = new Date().toISOString();
 

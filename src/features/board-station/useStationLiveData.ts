@@ -47,6 +47,7 @@ export function useStationLiveData({
 
   const refresh = () => startTransition(() => router.refresh());
 
+  const hasConnectedRef = useRef(false);
   const handlersRef = useRef({ onBoardUpdated, currentMatchId: currentMatch?.id, refresh });
   useEffect(() => {
     handlersRef.current = { onBoardUpdated, currentMatchId: currentMatch?.id, refresh };
@@ -61,14 +62,41 @@ export function useStationLiveData({
         setBoard(updated);
         const h = handlersRef.current;
         if (h.onBoardUpdated && h.onBoardUpdated(updated)) return;
-        // Refresh only when a new match is assigned to an idle station
-        if (!h.currentMatchId && updated.current_match_id) h.refresh();
+        // Refresh whenever the board points at a match this screen isn't showing
+        // (idle station, or a stale finished match still on screen).
+        if (updated.current_match_id && updated.current_match_id !== h.currentMatchId) h.refresh();
       },
       onMatchUpdate: (updated) => {
         setCurrentMatch(updated);
       },
+      onConnectionChange: (connected) => {
+        // Events may have been missed while disconnected: resync on every (re)connect.
+        if (connected && hasConnectedRef.current) handlersRef.current.refresh();
+        if (connected) hasConnectedRef.current = true;
+      },
     });
   }, [boardId, currentMatchId]);
+
+  // Safety net: resync when the tab/device wakes up or regains network, and poll
+  // slowly while no match is active so a missed realtime event can never strand the screen.
+  useEffect(() => {
+    const resync = () => handlersRef.current.refresh();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') resync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', resync);
+    window.addEventListener('focus', resync);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && !handlersRef.current.currentMatchId) resync();
+    }, 15_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', resync);
+      window.removeEventListener('focus', resync);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const startMatch = async () => {
     if (!currentMatch || isStartingMatch) return;

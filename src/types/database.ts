@@ -797,6 +797,7 @@ export type Database = {
         Row: {
           auto_assign_boards: boolean
           board_dispatch_mode: string
+          board_group_assignments: Json
           boards_count: number
           bracket_type: string
           created_at: string | null
@@ -839,6 +840,7 @@ export type Database = {
         Insert: {
           auto_assign_boards?: boolean
           board_dispatch_mode?: string
+          board_group_assignments?: Json
           boards_count?: number
           bracket_type?: string
           created_at?: string | null
@@ -881,6 +883,7 @@ export type Database = {
         Update: {
           auto_assign_boards?: boolean
           board_dispatch_mode?: string
+          board_group_assignments?: Json
           boards_count?: number
           bracket_type?: string
           created_at?: string | null

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MatchScorerClient } from './MatchScorerClient';
 import {
@@ -9,6 +9,8 @@ import {
   useMatchIntentGuard,
 } from '@/features/match-intent-guard';
 import { startMatchAction, type ThrowRow } from '@/app/match/actions';
+import { useLiveTournamentContext } from '@/hooks/useLiveTournamentContext';
+import { fetchMatchSnapshotClient, subscribeToMatch } from '@/lib/supabase/realtime';
 import { forgetMatchConfirmedInSession } from '@/lib/browser/tournament-auth-storage';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -45,12 +47,46 @@ export function MatchScorerPageClient({
   isInitiallyAuthorized = false,
   isOrganizer = false,
 }: MatchScorerPageClientProps) {
+  // Keep the match header data (status, scores) live even before the scorer mounts,
+  // so a match that is called/started elsewhere is reflected immediately.
+  const [liveMatch, setLiveMatch] = useState(initialMatch);
+  useEffect(() => setLiveMatch(initialMatch), [initialMatch]);
+  useEffect(() => {
+    let hasConnected = false;
+    const resync = async () => {
+      const { match } = await fetchMatchSnapshotClient(initialMatch.id);
+      if (match) setLiveMatch(match);
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void resync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    const unsubscribe = subscribeToMatch(initialMatch.id, {
+      onMatchUpdate: setLiveMatch,
+      onThrowInserted: () => {},
+      onThrowDeleted: () => {},
+      onConnectionChange: (connected) => {
+        if (connected && hasConnected) void resync();
+        if (connected) hasConnected = true;
+      },
+    });
+    return () => {
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
+    };
+  }, [initialMatch.id]);
+
+  const ctx = useLiveTournamentContext(tournament.id, tournamentMatches, tournamentPlayers);
+  const shownMatch = ctx.withGroup(liveMatch);
+
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
     tournamentPassword: tournament.password,
     isOrganizer,
     matchId: initialMatch.id,
-    matchStatus: initialMatch.status,
+    matchStatus: liveMatch.status,
     isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,
     hasTournamentPassword: Boolean(tournament.password),
     onStartMatch: async () => {
@@ -89,12 +125,12 @@ export function MatchScorerPageClient({
     return (
       <MatchIntentGuardScreen
         tournament={tournament}
-        match={initialMatch}
+        match={shownMatch}
         player1={player1}
         player2={player2}
         board={board}
-        tournamentMatches={tournamentMatches}
-        tournamentPlayers={tournamentPlayers}
+        tournamentMatches={ctx.matches}
+        tournamentPlayers={ctx.players}
         tournamentBoards={tournamentBoards}
         isStarting={guard.isStarting}
         onConfirmAndEnter={guard.confirmAndEnter}
@@ -106,15 +142,15 @@ export function MatchScorerPageClient({
   return (
     <MatchScorerClient
       key={initialMatch.id}
-      initialMatch={initialMatch}
+      initialMatch={shownMatch}
       tournament={tournament}
       player1={player1}
       player2={player2}
       referee={referee}
       board={board}
       initialThrows={initialThrows}
-      tournamentMatches={tournamentMatches}
-      tournamentPlayers={tournamentPlayers}
+      tournamentMatches={ctx.matches}
+      tournamentPlayers={ctx.players}
       tournamentBoards={tournamentBoards}
       backHref={backHref}
       returnHref={returnHref}

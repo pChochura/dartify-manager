@@ -41,11 +41,13 @@ import type { TournamentPhase } from '@/domain/tournament/phases';
 import {
   previewNextQueue,
   getCallingMatchStatus,
-  isBoardAssignedToGroup,
+  isBoardNumberAssignedToGroup,
+  resolveDispatchMode,
   type BoardDispatchMode,
 } from '@/domain/tournament/board-allocation';
 import {
   updateBoardDispatchSettingsAction,
+  updateBoardGroupAssignmentsAction,
   dispatchReadyMatchesAction,
   recallCallingMatchAction,
   callMatchToBoardAction,
@@ -69,6 +71,8 @@ interface BoardMonitorProps {
   legsToWin: number;
   initialAutoAssignBoards?: boolean;
   initialBoardDispatchMode?: BoardDispatchMode;
+  /** Persisted board number -> group number mapping (shared with server dispatch and stations). */
+  initialGroupAssignments?: Record<number, number>;
 }
 
 export function BoardMonitor({
@@ -84,6 +88,7 @@ export function BoardMonitor({
   legsToWin,
   initialAutoAssignBoards = true,
   initialBoardDispatchMode = 'group_pinned',
+  initialGroupAssignments,
 }: BoardMonitorProps) {
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
@@ -107,30 +112,38 @@ export function BoardMonitor({
   }, [localMatches]);
   const totalGroups = distinctGroups.length;
 
-  const [customGroupAssignments, setCustomGroupAssignments] = useState<Record<number, number>>({});
-
+  const [customGroupAssignments, setCustomGroupAssignments] = useState<Record<number, number>>(
+    initialGroupAssignments ?? {}
+  );
   useEffect(() => {
+    if (initialGroupAssignments) setCustomGroupAssignments(initialGroupAssignments);
+  }, [initialGroupAssignments]);
+
+  // One-time migration of assignments that were previously kept only in this browser.
+  useEffect(() => {
+    if (initialGroupAssignments && Object.keys(initialGroupAssignments).length > 0) return;
     try {
-      const saved = localStorage.getItem(`dartify_board_groups_${tournamentId}`);
-      if (saved) setCustomGroupAssignments(JSON.parse(saved));
+      const key = `dartify_board_groups_${tournamentId}`;
+      const saved = localStorage.getItem(key);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as Record<number, number>;
+      if (Object.keys(parsed).length === 0) return;
+      setCustomGroupAssignments(parsed);
+      void updateBoardGroupAssignmentsAction(tournamentId, parsed).then((res) => {
+        if (res && 'success' in res) localStorage.removeItem(key);
+      });
     } catch {}
-  }, [tournamentId]);
+  }, [tournamentId, initialGroupAssignments]);
 
   const handleAssignStationToGroup = (boardNumber: number, groupNumber: number) => {
-    setCustomGroupAssignments((prev) => {
-      const next = { ...prev, [boardNumber]: groupNumber };
-      try {
-        localStorage.setItem(`dartify_board_groups_${tournamentId}`, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    const next = { ...customGroupAssignments, [boardNumber]: groupNumber };
+    setCustomGroupAssignments(next);
+    void updateBoardGroupAssignmentsAction(tournamentId, next);
   };
 
   // Dispatch Settings State
   const [autoAssignBoards, setAutoAssignBoards] = useState(initialAutoAssignBoards);
-  const [boardDispatchMode] = useState<BoardDispatchMode>(
-    initialBoardDispatchMode === 'dynamic' ? 'group_pinned' : initialBoardDispatchMode
-  );
+  const [boardDispatchMode] = useState<BoardDispatchMode>(resolveDispatchMode(initialBoardDispatchMode));
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
   const [isDispatching, setIsDispatching] = useState(false);
   const [recallingBoardId, setRecallingBoardId] = useState<string | null>(null);
@@ -162,6 +175,7 @@ export function BoardMonitor({
     dispatchMode: boardDispatchMode,
     now: currentTime,
     totalBoardsCount: localBoards.length,
+    allBoardNumbers: localBoards.map((b) => b.board_number),
     customGroupAssignments,
   });
   const readyMatchesCount = queue.filter((q) => q.status === 'ready').length;
@@ -492,11 +506,14 @@ export function BoardMonitor({
           const callingStatus = currentMatch ? getCallingMatchStatus(currentMatch, 180, currentTime) : null;
 
           // Assigned group for this board
-          const distinctBoardNumbers = Array.from(new Set(localBoards.map((b) => b.board_number))).sort((a, b) => a - b);
-          const rank = distinctBoardNumbers.indexOf(board.board_number) + 1;
           const assignedGroupNumber =
             customGroupAssignments[board.board_number] ??
-            distinctGroups.find((g) => isBoardAssignedToGroup(rank > 0 ? rank : board.board_number, g, localBoards.length, distinctGroups.length)) ??
+            distinctGroups.find((g) =>
+              isBoardNumberAssignedToGroup(board.board_number, g, distinctGroups.length, {
+                allBoardNumbers: localBoards.map((b) => b.board_number),
+                totalBoardsCount: localBoards.length,
+              })
+            ) ??
             (distinctGroups.length > 0 ? distinctGroups[0] : null);
 
           return (

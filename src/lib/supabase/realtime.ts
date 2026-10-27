@@ -11,10 +11,19 @@ function createUniqueChannelName(prefix: string): string {
   return `${prefix}_${Date.now()}_${channelSequence}_${rand}`;
 }
 
+/** Maps a channel status to a connected flag; returns null for transitional statuses. */
+function toConnected(status: string): boolean | null {
+  if (status === 'SUBSCRIBED') return true;
+  if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') return false;
+  return null;
+}
+
 export interface MatchRealtimeHandlers {
   onMatchUpdate: (match: MatchRow) => void;
   onThrowInserted: (newThrow: ThrowRow) => void;
   onThrowDeleted: (throwId: string) => void;
+  /** Fired whenever the realtime connection becomes (un)available. */
+  onConnectionChange?: (connected: boolean) => void;
 }
 
 /** Subscribes to live match and throw changes; returns an unsubscribe function. */
@@ -37,11 +46,28 @@ export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandler
         else if (payload.eventType === 'DELETE') handlers.onThrowDeleted((payload.old as { id: string }).id);
       }
     )
-    .subscribe();
+    .subscribe((status) => {
+      const connected = toConnected(status);
+      if (connected !== null) handlers.onConnectionChange?.(connected);
+    });
 
   return () => {
     supabase.removeChannel(channel);
   };
+}
+
+/** Fetches the latest match row and its throws (newest first) to reconcile after a realtime gap. */
+export async function fetchMatchSnapshotClient(
+  matchId: string
+): Promise<{ match: MatchRow | null; throws: ThrowRow[] | null }> {
+  const supabase = createClient();
+  const [{ data: match }, { data: throws }] = await Promise.all([
+    supabase.from('matches').select('*').eq('id', matchId).maybeSingle(),
+    supabase.from('throws').select('*').eq('match_id', matchId).order('leg_number', { ascending: false })
+      .order('round_number', { ascending: false })
+      .order('created_at', { ascending: false }),
+  ]);
+  return { match: (match as MatchRow | null) ?? null, throws: (throws as ThrowRow[] | null) ?? null };
 }
 
 export interface TournamentRealtimeHandlers {
@@ -195,6 +221,8 @@ export function subscribeToLobby(
 export interface StationRealtimeHandlers {
   onBoardUpdate: (board: BoardRow) => void;
   onMatchUpdate: (match: MatchRow) => void;
+  /** Fired whenever the realtime connection becomes (un)available. */
+  onConnectionChange?: (connected: boolean) => void;
 }
 
 /** Subscribes to a referee station's board and (optionally) its current match. */
@@ -213,7 +241,10 @@ export function subscribeToStation(
         if (payload.eventType === 'UPDATE') handlers.onBoardUpdate(payload.new as BoardRow);
       }
     )
-    .subscribe();
+    .subscribe((status) => {
+      const connected = toConnected(status);
+      if (connected !== null) handlers.onConnectionChange?.(connected);
+    });
 
   const matchChannel = matchId
     ? supabase

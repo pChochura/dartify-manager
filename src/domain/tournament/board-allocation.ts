@@ -17,6 +17,12 @@ export interface PlanBoardAllocationsOptions {
   streamBoardNumber?: number;
   now?: Date;
   customGroupAssignments?: Record<number, number>;
+  /**
+   * Numbers of ALL boards available to the tournament (not only idle ones).
+   * Group-to-board mapping must be derived from the full set, otherwise it shifts
+   * whenever boards become busy and groups land on boards not meant for them.
+   */
+  allBoardNumbers?: number[];
 }
 
 export interface QueueItem {
@@ -78,23 +84,55 @@ export function isBoardAssignedToGroup(
   return boardNumber === targetBoard;
 }
 
+/** Dispatch mode as applied everywhere: legacy 'dynamic' honours group board pinning. */
+export function resolveDispatchMode(mode: string | null | undefined): BoardDispatchMode {
+  if (mode === 'manual') return 'manual';
+  return 'group_pinned';
+}
+
+interface GroupBoardContext {
+  allBoardNumbers?: number[];
+  totalBoardsCount?: number;
+  customGroupAssignments?: Record<number, number>;
+}
+
+/**
+ * Single source of truth for "is this physical board dedicated to this group?".
+ * Custom assignments are keyed by board number; the default layout is derived from the
+ * stable, sorted list of all tournament boards so the result never depends on which
+ * boards happen to be idle.
+ */
+export function isBoardNumberAssignedToGroup(
+  boardNumber: number,
+  groupNumber: number,
+  totalGroups: number,
+  ctx: GroupBoardContext
+): boolean {
+  const custom = ctx.customGroupAssignments;
+  if (custom && custom[boardNumber] !== undefined) return custom[boardNumber] === groupNumber;
+
+  const numbers =
+    ctx.allBoardNumbers && ctx.allBoardNumbers.length > 0
+      ? Array.from(new Set(ctx.allBoardNumbers)).sort((a, b) => a - b)
+      : Array.from({ length: Math.max(ctx.totalBoardsCount ?? totalGroups, 1) }, (_, i) => i + 1);
+  const idx = numbers.indexOf(boardNumber);
+  const rank = idx >= 0 ? idx + 1 : boardNumber;
+  return isBoardAssignedToGroup(rank, groupNumber, numbers.length, totalGroups);
+}
+
 /** Checks whether any eligible match belongs to a group dedicated to this board. */
 function hasDedicatedMatchesWaitingForBoard(
-  boardRank: number,
+  boardNumber: number,
   candidates: AllocatorCandidate[],
-  totalBoards: number,
   totalGroups: number,
-  actualBoardNumber?: number,
-  customGroupAssignments?: Record<number, number>
+  ctx: GroupBoardContext
 ): boolean {
   return candidates.some(
     (c) =>
       c.isEligible &&
       c.match.group_number !== null &&
       c.match.group_number !== undefined &&
-      (isBoardAssignedToGroup(boardRank, c.match.group_number, totalBoards, totalGroups, customGroupAssignments) ||
-        (actualBoardNumber !== undefined &&
-          isBoardAssignedToGroup(actualBoardNumber, c.match.group_number, totalBoards, totalGroups, customGroupAssignments)))
+      isBoardNumberAssignedToGroup(boardNumber, c.match.group_number, totalGroups, ctx)
   );
 }
 
@@ -188,16 +226,11 @@ export function planBoardAllocations(
   }
   const totalGroups = distinctGroups.size;
 
-  const distinctBoardNumbers = Array.from(
-    new Set(idleBoards.map((b) => b.board_number))
-  ).sort((a, b) => a - b);
-  const getBoardRank = (num: number) => {
-    const idx = distinctBoardNumbers.indexOf(num);
-    return idx >= 0 ? idx + 1 : num;
+  const groupCtx: GroupBoardContext = {
+    allBoardNumbers: optionsObj.allBoardNumbers ?? idleBoards.map((b) => b.board_number),
+    totalBoardsCount: optionsObj.totalBoardsCount,
+    customGroupAssignments: optionsObj.customGroupAssignments,
   };
-
-  const totalBoards =
-    optionsObj.totalBoardsCount ?? Math.max(distinctBoardNumbers.length, totalGroups, 1);
 
   const canAssignBoardToMatch = (board: StationBoard, match: TournamentMatchNode): boolean => {
     // Feature / Stream board reservation (e.g. Board 1)
@@ -210,20 +243,14 @@ export function planBoardAllocations(
 
     // Group-pinned allocation mode
     if (dispatchMode === 'group_pinned' && totalGroups > 0 && match.group_number !== null && match.group_number !== undefined) {
-      const boardRank = getBoardRank(board.board_number);
       const hasDedicatedMatchesWaiting = hasDedicatedMatchesWaitingForBoard(
-        boardRank,
-        candidates,
-        totalBoards,
-        totalGroups,
         board.board_number,
-        optionsObj.customGroupAssignments
+        candidates,
+        totalGroups,
+        groupCtx
       );
       if (hasDedicatedMatchesWaiting) {
-        return (
-          isBoardAssignedToGroup(boardRank, match.group_number, totalBoards, totalGroups, optionsObj.customGroupAssignments) ||
-          isBoardAssignedToGroup(board.board_number, match.group_number, totalBoards, totalGroups, optionsObj.customGroupAssignments)
-        );
+        return isBoardNumberAssignedToGroup(board.board_number, match.group_number, totalGroups, groupCtx);
       }
       // Spillover: If this board has no dedicated eligible matches ready, it can accept any ready group match
       return true;
@@ -272,15 +299,12 @@ export function previewNextQueue(
   }
   const totalGroups = distinctGroups.size;
 
-  const distinctBoardNumbers = Array.from(
-    new Set(idleBoards.map((b) => b.board_number))
-  ).sort((a, b) => a - b);
-  const getBoardRank = (num: number) => {
-    const idx = distinctBoardNumbers.indexOf(num);
-    return idx >= 0 ? idx + 1 : num;
+  const groupCtx: GroupBoardContext = {
+    allBoardNumbers: options.allBoardNumbers ?? idleBoards.map((b) => b.board_number),
+    totalBoardsCount: options.totalBoardsCount,
+    customGroupAssignments: options.customGroupAssignments,
   };
-
-  const totalBoards = options.totalBoardsCount ?? Math.max(distinctBoardNumbers.length, totalGroups, 1);
+  const allNumbersSorted = Array.from(new Set(groupCtx.allBoardNumbers ?? [])).sort((a, b) => a - b);
 
   return pending
     .map((m): QueueItem => {
@@ -309,19 +333,19 @@ export function previewNextQueue(
       if (options.dispatchMode === 'group_pinned' && m.group_number && totalGroups > 0) {
         if (idleBoards.length > 0) {
           for (const b of idleBoards) {
-            const rank = getBoardRank(b.board_number);
-            if (
-              isBoardAssignedToGroup(rank, m.group_number, totalBoards, totalGroups, options.customGroupAssignments) ||
-              isBoardAssignedToGroup(b.board_number, m.group_number, totalBoards, totalGroups, options.customGroupAssignments)
-            ) {
+            if (isBoardNumberAssignedToGroup(b.board_number, m.group_number, totalGroups, groupCtx)) {
               suggestedBoardNumber = b.board_number;
               break;
             }
           }
         }
         if (!suggestedBoardNumber) {
-          for (let b = 1; b <= totalBoards; b++) {
-            if (isBoardAssignedToGroup(b, m.group_number, totalBoards, totalGroups, options.customGroupAssignments)) {
+          const pool =
+            options.allBoardNumbers && options.allBoardNumbers.length > 0
+              ? allNumbersSorted
+              : Array.from({ length: options.totalBoardsCount ?? 0 }, (_, i) => i + 1);
+          for (const b of pool) {
+            if (isBoardNumberAssignedToGroup(b, m.group_number, totalGroups, groupCtx)) {
               suggestedBoardNumber = b;
               break;
             }

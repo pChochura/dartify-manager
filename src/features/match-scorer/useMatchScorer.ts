@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { subscribeToMatch } from '@/lib/supabase/realtime';
+import { fetchMatchSnapshotClient, subscribeToMatch } from '@/lib/supabase/realtime';
 import {
   recordThrowAction,
   undoLastThrowAction,
@@ -212,6 +212,15 @@ export function useMatchScorer({
   const activeThrowerName = doublesTurn ? doublesTurn.activePlayerName : activePlayer?.nickname || 'Player';
   const activeThrowerSlot: 1 | 2 = doublesTurn ? doublesTurn.activeSlot : ((match.current_thrower_slot as 1 | 2) ?? 1);
 
+  const hasConnectedRef = useRef(false);
+  const resyncFromServer = async () => {
+    // Never clobber optimistic, not-yet-synced throws.
+    if (loadOfflineQueue(match.id).length > 0) return;
+    const snapshot = await fetchMatchSnapshotClient(match.id);
+    if (snapshot.match) setMatch(snapshot.match);
+    if (snapshot.throws) setThrows(snapshot.throws as unknown as ThrowRow[]);
+  };
+
   useEffect(() => {
     return subscribeToMatch(match.id, {
       onMatchUpdate: (updated) => {
@@ -246,8 +255,26 @@ export function useMatchScorer({
           ),
         ]),
       onThrowDeleted: (id) => setThrows((prev) => prev.filter((th) => th.id !== id)),
+      onConnectionChange: (connected) => {
+        if (!connected) return;
+        if (hasConnectedRef.current) void resyncFromServer();
+        hasConnectedRef.current = true;
+      },
     });
   }, [match.id, player1, player2]);
+
+  // Reconcile with the server after realtime gaps (reconnect, tab wake-up, network back).
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void resyncFromServer();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
+    };
+  }, [match.id]);
 
   // Network connectivity listener
   useEffect(() => {

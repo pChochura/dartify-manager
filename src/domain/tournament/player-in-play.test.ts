@@ -19,6 +19,7 @@ const mockTournament: TournamentRow = {
   has_group_referees: true,
   auto_assign_boards: true,
   board_dispatch_mode: 'dynamic',
+  board_group_assignments: {},
   is_private: false,
   password: null,
   registration_fields: null,

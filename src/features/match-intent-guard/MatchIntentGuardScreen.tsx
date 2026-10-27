@@ -106,6 +106,8 @@ export function MatchIntentGuardScreen({
             tournamentPlayers={tournamentPlayers}
             dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
             totalBoardsCount={tournamentBoards?.length}
+            allBoardNumbers={tournamentBoards?.map((b) => b.board_number)}
+            customGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
             className="rounded-xl border border-border/40 bg-card/30"
           />
         </div>

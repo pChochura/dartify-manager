@@ -749,6 +749,7 @@ export function TournamentPerspectiveView({
                   legsToWin={tournament.legs_to_win}
                   initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
                   initialBoardDispatchMode={(tournament.board_dispatch_mode as BoardDispatchMode) ?? 'dynamic'}
+                  initialGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
                 />
               )}
             </section>

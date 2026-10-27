@@ -20,6 +20,7 @@ interface Props {
   currentMatch: MatchRow | null;
   tournamentMatches?: MatchRow[];
   tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
   onLock: () => void;
 }
 
@@ -31,6 +32,7 @@ export function IdleStationScreen({
   currentMatch,
   tournamentMatches = [],
   tournamentPlayers = [],
+  tournamentBoards,
   onLock: handleLockStation,
 }: Props) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -115,6 +117,9 @@ export function IdleStationScreen({
           allMatches={tournamentMatches}
           tournamentPlayers={tournamentPlayers}
           dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+          totalBoardsCount={tournamentBoards?.length}
+          allBoardNumbers={tournamentBoards?.map((b) => b.board_number)}
+          customGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
           className="rounded-xl border border-border/40 bg-card/30"
         />
       </div>
@@ -231,6 +236,9 @@ export function IdleStationScreen({
               allMatches={tournamentMatches}
               tournamentPlayers={tournamentPlayers}
               dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
+              totalBoardsCount={tournamentBoards?.length}
+              allBoardNumbers={tournamentBoards?.map((b) => b.board_number)}
+              customGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
               className="rounded-xl border border-border/50 bg-card/40"
             />
           </div>

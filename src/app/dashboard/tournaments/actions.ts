@@ -1248,6 +1248,32 @@ export async function updateBoardDispatchSettingsAction(
   return { success: true };
 }
 
+export async function updateBoardGroupAssignmentsAction(
+  tournamentId: string,
+  assignments: Record<number, number>
+) {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const clean: Record<string, number> = {};
+  for (const [board, group] of Object.entries(assignments)) {
+    const boardNumber = Number(board);
+    if (Number.isInteger(boardNumber) && boardNumber > 0 && Number.isInteger(group) && group > 0) {
+      clean[String(boardNumber)] = group;
+    }
+  }
+
+  const { error } = await supabase
+    .from('tournaments')
+    .update({ board_group_assignments: clean, updated_at: new Date().toISOString() })
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id);
+  if (error) return { error: error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
 export async function dispatchReadyMatchesAction(
   tournamentId: string,
   dispatchMode?: BoardDispatchMode

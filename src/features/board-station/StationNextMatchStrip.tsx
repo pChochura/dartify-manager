@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { resolveNextStationMatch } from '@/domain/board/station-queue';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
-import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
+import { resolveDispatchMode, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface StationNextMatchStripProps {
@@ -17,6 +17,8 @@ interface StationNextMatchStripProps {
   tournamentPlayers?: PlayerRow[];
   dispatchMode?: BoardDispatchMode;
   totalBoardsCount?: number;
+  allBoardNumbers?: number[];
+  customGroupAssignments?: Record<number, number>;
   isCalling?: boolean;
   isStartingMatch?: boolean;
   onStartMatch?: () => void;
@@ -31,6 +33,8 @@ export function StationNextMatchStrip({
   tournamentPlayers = [],
   dispatchMode = 'dynamic',
   totalBoardsCount,
+  allBoardNumbers,
+  customGroupAssignments,
   isCalling = false,
   isStartingMatch = false,
   onStartMatch,
@@ -51,10 +55,12 @@ export function StationNextMatchStrip({
   const nextMatch = useMemo(() => {
     if (!board || allMatches.length === 0) return null;
     return resolveNextStationMatch(board, currentMatchId, allMatches, playerMap, {
-      dispatchMode,
+      dispatchMode: resolveDispatchMode(dispatchMode),
       totalBoardsCount,
+      allBoardNumbers,
+      customGroupAssignments,
     });
-  }, [board, currentMatchId, allMatches, playerMap, dispatchMode, totalBoardsCount]);
+  }, [board, currentMatchId, allMatches, playerMap, dispatchMode, totalBoardsCount, allBoardNumbers, customGroupAssignments]);
 
   const boardNumber = board?.board_number;
 

@@ -461,6 +461,8 @@ export function MatchScorerClient({
         tournamentPlayers={tournamentPlayers}
         dispatchMode={tournament.board_dispatch_mode as BoardDispatchMode}
         totalBoardsCount={tournamentBoards?.length}
+        allBoardNumbers={tournamentBoards?.map((b) => b.board_number)}
+        customGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
         isCalling={match.status === 'calling'}
         isStartingMatch={isStartingMatch}
         onStartMatch={handleStartMatch}

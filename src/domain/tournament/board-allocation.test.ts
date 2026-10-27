@@ -4,6 +4,7 @@ import {
   isBoardAssignedToGroup,
   previewNextQueue,
   getCallingMatchStatus,
+  resolveDispatchMode,
 } from './board-allocation';
 import { boardRow, matchRow } from './test-fixtures';
 
@@ -169,5 +170,48 @@ describe('getCallingMatchStatus', () => {
   it('returns null for non-calling match', () => {
     const match = matchRow({ id: 'm1', status: 'in_progress' });
     expect(getCallingMatchStatus(match)).toBeNull();
+  });
+});
+
+describe('group-pinned board mapping stays stable', () => {
+  // 4 boards, 2 groups -> boards 1-2 serve group 1, boards 3-4 serve group 2.
+  const groupMatches = [
+    matchRow({ id: 'g1', group_number: 1, player1_id: 'a', player2_id: 'b', next_match_id: 'x' }),
+    matchRow({ id: 'g2', group_number: 2, player1_id: 'c', player2_id: 'd', next_match_id: 'x' }),
+  ];
+
+  it('does not move a group onto another group\'s board when only some boards are idle', () => {
+    // Only board 3 is idle (boards 1, 2, 4 busy). Idle-only ranking used to make board 3 look
+    // like board #1 and hand it group 1; it must stay dedicated to group 2.
+    const result = planBoardAllocations([boardRow('b3', 3)], groupMatches, {
+      dispatchMode: 'group_pinned',
+      allBoardNumbers: [1, 2, 3, 4],
+    });
+    expect(result).toEqual([{ boardId: 'b3', matchId: 'g2' }]);
+  });
+
+  it('respects custom assignments keyed by board number', () => {
+    const result = planBoardAllocations([boardRow('b1', 1)], groupMatches, {
+      dispatchMode: 'group_pinned',
+      allBoardNumbers: [1, 2, 3, 4],
+      customGroupAssignments: { 1: 2 },
+    });
+    expect(result).toEqual([{ boardId: 'b1', matchId: 'g2' }]);
+  });
+
+  it('suggests boards from the full board list in the queue preview', () => {
+    const queue = previewNextQueue(groupMatches, [boardRow('b3', 3)], {
+      dispatchMode: 'group_pinned',
+      allBoardNumbers: [1, 2, 3, 4],
+    });
+    expect(queue.find((q) => q.matchId === 'g1')?.suggestedBoardNumber).toBe(1);
+    expect(queue.find((q) => q.matchId === 'g2')?.suggestedBoardNumber).toBe(3);
+  });
+
+  it('treats the legacy dynamic mode as group-pinned', () => {
+    expect(resolveDispatchMode('dynamic')).toBe('group_pinned');
+    expect(resolveDispatchMode('group_pinned')).toBe('group_pinned');
+    expect(resolveDispatchMode('manual')).toBe('manual');
+    expect(resolveDispatchMode(undefined)).toBe('group_pinned');
   });
 });

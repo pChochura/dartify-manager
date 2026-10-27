@@ -11,6 +11,7 @@ import {
   useMatchIntentGuard,
 } from '@/features/match-intent-guard';
 import type { Translator } from './model';
+import { useLiveTournamentContext } from '@/hooks/useLiveTournamentContext';
 import { useStationLiveData } from './useStationLiveData';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -55,7 +56,12 @@ export function BoardPanelClient({
     initialThrows,
   });
 
-  const { currentMatch } = live;
+  const ctx = useLiveTournamentContext(tournament.id, tournamentMatches, tournamentPlayers);
+  const currentMatch = ctx.withGroup(live.currentMatch);
+  const findPlayer = (id: string | null | undefined, fallback: PlayerRow | null) =>
+    (id ? ctx.players?.find((p) => p.id === id) : undefined) ?? fallback;
+  const player1 = findPlayer(currentMatch?.player1_id, live.player1);
+  const player2 = findPlayer(currentMatch?.player2_id, live.player2);
 
   const [finalizedMatchId, setFinalizedMatchId] = useState<string | null>(null);
 
@@ -100,11 +106,11 @@ export function BoardPanelClient({
         <MatchIntentGuardScreen
           tournament={tournament}
           match={currentMatch}
-          player1={live.player1}
-          player2={live.player2}
+          player1={player1}
+          player2={player2}
           board={live.board}
-          tournamentMatches={tournamentMatches}
-          tournamentPlayers={tournamentPlayers}
+          tournamentMatches={ctx.matches}
+          tournamentPlayers={ctx.players}
           tournamentBoards={tournamentBoards}
           isStarting={guard.isStarting}
           onConfirmAndEnter={guard.confirmAndEnter}
@@ -118,12 +124,12 @@ export function BoardPanelClient({
         board={live.board}
         tournament={tournament}
         match={currentMatch}
-        player1={live.player1}
-        player2={live.player2}
+        player1={player1}
+        player2={player2}
         referee={live.referee}
         throws={live.throws}
-        tournamentMatches={tournamentMatches}
-        tournamentPlayers={tournamentPlayers}
+        tournamentMatches={ctx.matches}
+        tournamentPlayers={ctx.players}
         tournamentBoards={tournamentBoards}
         isStartingMatch={live.isStartingMatch}
         onStartMatch={live.startMatch}
@@ -138,8 +144,9 @@ export function BoardPanelClient({
       board={live.board}
       tournament={tournament}
       currentMatch={currentMatch}
-      tournamentMatches={tournamentMatches}
-      tournamentPlayers={tournamentPlayers}
+      tournamentMatches={ctx.matches}
+      tournamentPlayers={ctx.players}
+      tournamentBoards={tournamentBoards}
       onLock={guard.revokeAuthorization}
     />
   );
