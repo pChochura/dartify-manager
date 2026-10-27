@@ -71,7 +71,7 @@ export function SubstitutePlayerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-md overflow-hidden">
+      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-md">
         <DialogHeader onClose={() => onOpenChange(false)}>
           <DialogTitle className="flex items-center gap-2.5 text-foreground">
             <ArrowLeftRight className="size-5 text-primary shrink-0" />

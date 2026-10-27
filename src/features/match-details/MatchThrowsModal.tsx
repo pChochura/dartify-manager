@@ -237,7 +237,7 @@ export function MatchThrowsModal({
   if (!currentMatch) {
     return (
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl overflow-hidden">
+        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl">
           {/* Top Bar Skeleton */}
           <DialogHeader onClose={onClose}>
             <div className="flex items-center gap-2.5 min-w-0">
@@ -336,7 +336,7 @@ export function MatchThrowsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl overflow-hidden">
+      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl">
         {/* 1. Top Bar */}
         <DialogHeader showCloseButton={false}>
           <div className="flex items-center justify-between gap-2 w-full min-w-0">

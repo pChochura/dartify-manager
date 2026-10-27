@@ -112,7 +112,7 @@ function DialogContent({
           onClick?.(e);
         }}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-2xl transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-hidden box-border",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-2xl transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
           className
         )}
         {...props}
@@ -196,7 +196,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar p-5 flex flex-col gap-4",
+        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar p-5 flex flex-col gap-4 [&>*]:shrink-0",
         className
       )}
       {...props}

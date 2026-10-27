@@ -961,7 +961,7 @@ export function MatchScorerClient({
       {/* 6. LEG WON MODAL (CALM & INTENTIONAL) */}
       {legWonData && !matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="max-w-xs w-full p-6 rounded-2xl bg-card/45 backdrop-blur-xl border border-primary/30 flex flex-col items-center text-center gap-4">
+          <div className="max-w-xs w-full p-6 rounded-2xl bg-card/45 backdrop-blur-xl border border-primary/30 flex flex-col items-center text-center gap-4 max-h-[90dvh] overflow-y-auto">
             <Check className="size-10 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
@@ -995,7 +995,7 @@ export function MatchScorerClient({
       {/* 7. MATCH VICTORY OVERLAY & FINALIZE */}
       {matchWonData && (
         <div className="fixed inset-0 z-50 bg-background/50 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 flex flex-col items-center text-center gap-4">
+          <div className="max-w-sm w-full p-6 sm:p-7 rounded-2xl sm:rounded-3xl bg-card/45 backdrop-blur-xl border border-primary/40 flex flex-col items-center text-center gap-4 max-h-[90dvh] overflow-y-auto">
             <Trophy className="size-14 text-muted-foreground" />
 
             <div className="flex flex-col gap-1">
@@ -1305,7 +1305,7 @@ export function MatchScorerClient({
       {/* 12. WHO STARTS RESOLVER OVERLAY (BULL-OFF / CLOSER TO CENTER) */}
       {showStarterResolver && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-border/70 flex flex-col items-center text-center gap-5">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 rounded-2xl bg-card border border-border/70 flex flex-col items-center text-center gap-5">
             <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
               <Target className="size-6" />
             </div>
@@ -1360,7 +1360,7 @@ export function MatchScorerClient({
       {/* 13. LEG DRAW TIEBREAKER OVERLAY */}
       {drawTiebreakerData && (
         <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 flex flex-col items-center text-center gap-5">
+          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 flex flex-col items-center text-center gap-5">
             <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
               <Target className="size-6" />
             </div>

@@ -62,7 +62,7 @@ export function ManageMatchModal({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-2xl overflow-hidden">
+        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-2xl">
           <ManageMatchHeader
             tModal={tModal}
             match={match}
