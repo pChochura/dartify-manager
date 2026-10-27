@@ -40,7 +40,7 @@ interface PlayerJoinClientProps {
   players: PlayerRow[];
   boards?: BoardRow[];
   matches?: MatchRow[];
-  currentUser?: { id: string; nickname?: string | null } | null;
+  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
   divisions?: SiblingDivisionItem[];
   venueName?: string | null;
   venueAddress?: string | null;
@@ -85,7 +85,6 @@ export function PlayerJoinClient({
   const lobby = usePlayerLobby({
     tournament,
     players,
-    initialNickname: currentUser?.nickname,
     currentUser,
     translateError: (code) => t(`errors.${code}`),
   });
@@ -265,7 +264,6 @@ export function PlayerJoinClient({
             tournament={tournament}
             players={players}
             modeLabel={modeLabel}
-            nickname={lobby.nickname}
             password={lobby.password}
             requiresPassword={lobby.requiresPassword}
             isJoining={lobby.isJoining}
@@ -287,7 +285,10 @@ export function PlayerJoinClient({
             teamPlayer2Name={lobby.teamPlayer2Name}
             onTeamPlayer2NameChange={lobby.setTeamPlayer2Name}
             onRegistrationFieldChange={lobby.changeRegistrationField}
-            onNicknameChange={lobby.changeNickname}
+            firstName={lobby.firstName}
+            lastName={lobby.lastName}
+            nicknameHandle={lobby.nicknameHandle}
+            onIdentityChange={lobby.changeIdentity}
             onPasswordChange={lobby.changePassword}
             onSubmit={lobby.join}
             onDismissRemovedNotice={lobby.dismissRemovedNotice}

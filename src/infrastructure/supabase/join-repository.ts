@@ -111,6 +111,13 @@ export function createJoinRepository(db: Db): JoinRepository {
       });
     },
 
+    async syncProfileIdentity(userId, identity) {
+      await db
+        .from('profiles')
+        .update({ full_name: identity.fullName, nickname: identity.nickname ?? identity.fullName })
+        .eq('id', userId);
+    },
+
     async updatePlayer(tournamentId, playerId, nickname, registrationData, extra) {
       const updates: PlayerUpdate = { nickname };
       if (registrationData !== undefined) updates.registration_data = registrationData as Json;

@@ -130,12 +130,13 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
     loadOrganizerVenueProfile(supabase, tournament.organizer_id),
   ]);
 
-  let currentUser: { id: string; nickname?: string | null } | null = null;
+  let currentUser: { id: string; nickname?: string | null; fullName?: string | null } | null = null;
   if (user) {
     const profile = await findUserProfile(supabase, user.id);
     currentUser = {
       id: user.id,
       nickname: profile?.nickname || profile?.full_name || null,
+      fullName: profile?.full_name || null,
     };
   }
 

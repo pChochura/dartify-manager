@@ -1,3 +1,4 @@
+import { mergePlayerName, normalizeNickname, type PlayerIdentity } from '@/domain/player/identity';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { canLeave, planJoin, validateJoinNickname, verifyTournamentPassword } from '@/domain/tournament/join';
 import { validatePlayerRegistrationData } from '@/domain/tournament/registration-fields';
@@ -11,7 +12,8 @@ export async function joinTournament(
   password?: string | null,
   registrationData?: Record<string, unknown>,
   userId?: string | null,
-  extra?: JoinPlayerExtra
+  extra?: JoinPlayerExtra,
+  identity?: PlayerIdentity
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
   let effectiveNickname = nickname;
   if (extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired) {
@@ -66,6 +68,17 @@ export async function joinTournament(
     extra
   );
   if (!player.ok) return player;
+
+  if (userId && identity) {
+    const fullName = mergePlayerName(identity.firstName, identity.lastName);
+    if (fullName) {
+      await repo.syncProfileIdentity(userId, {
+        fullName,
+        nickname: normalizeNickname(identity.nickname) || null,
+      });
+    }
+  }
+
   return ok({ player: player.value, tournamentId: tournament.id });
 }
 

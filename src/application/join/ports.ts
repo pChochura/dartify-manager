@@ -28,6 +28,11 @@ export interface JoinPlayerExtra {
   isUnpaired?: boolean;
 }
 
+export interface JoinProfileIdentity {
+  fullName: string;
+  nickname: string | null;
+}
+
 export interface JoinRepository {
   findBySlug(slug: string): Promise<JoinableTournament | null>;
   countPlayers(tournamentId: string, filterMode?: 'all' | 'complete_only'): Promise<number>;
@@ -48,4 +53,5 @@ export interface JoinRepository {
     extra?: Partial<JoinPlayerExtra>
   ): Promise<Result<JoinedPlayer>>;
   removePlayer(tournamentId: string, playerId: string): Promise<Result<true>>;
+  syncProfileIdentity(userId: string, identity: JoinProfileIdentity): Promise<void>;
 }

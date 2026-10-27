@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { mergePlayerName } from '@/domain/player/identity';
+import { PlayerIdentityFields } from './PlayerIdentityFields';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import { getCheckInWindowStatus } from '@/domain/tournament/schedule';
 import type { Translator } from './model';
@@ -33,7 +35,9 @@ interface Props {
   tournament: TournamentRow;
   players: PlayerRow[];
   modeLabel: string;
-  nickname: string;
+  firstName: string;
+  lastName: string;
+  nicknameHandle: string;
   password?: string;
   requiresPassword?: boolean;
   registrationData?: Record<string, string | number | boolean>;
@@ -43,7 +47,7 @@ interface Props {
   isInProgress: boolean;
   isCapacityFull: boolean;
   removedNotice: string | null;
-  currentUser?: { id: string; nickname?: string | null } | null;
+  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
   isDoubles?: boolean;
   doublesRegMode?: 'pairs_only' | 'open_individuals';
   isSoloFreeAgent?: boolean;
@@ -54,7 +58,7 @@ interface Props {
   onTeamPlayer1NameChange?: (value: string) => void;
   teamPlayer2Name?: string;
   onTeamPlayer2NameChange?: (value: string) => void;
-  onNicknameChange: (value: string) => void;
+  onIdentityChange: (field: 'firstName' | 'lastName' | 'nickname', value: string) => void;
   onPasswordChange?: (value: string) => void;
   onRegistrationFieldChange?: (fieldId: string, value: string | number | boolean) => void;
   onSubmit: () => void;
@@ -67,7 +71,9 @@ export function RegistrationView({
   tournament,
   players,
   modeLabel,
-  nickname,
+  firstName,
+  lastName,
+  nicknameHandle,
   password = '',
   requiresPassword = false,
   registrationData = {},
@@ -88,7 +94,7 @@ export function RegistrationView({
   onTeamPlayer1NameChange,
   teamPlayer2Name = '',
   onTeamPlayer2NameChange,
-  onNicknameChange,
+  onIdentityChange,
   onPasswordChange,
   onRegistrationFieldChange,
   onSubmit,
@@ -98,11 +104,12 @@ export function RegistrationView({
   const isCheckInClosed = checkInStatus === 'closed';
   const isLateAllowed = checkInStatus === 'late_allowed';
 
+  const hasIdentityName = firstName.trim().length >= 1 && lastName.trim().length >= 1 && mergePlayerName(firstName, lastName).length >= 2;
   const isNameValid = isDoubles
     ? isSoloFreeAgent
-      ? (teamPlayer1Name || nickname).trim().length >= 2
+      ? hasIdentityName
       : teamPlayer1Name.trim().length >= 2 && teamPlayer2Name.trim().length >= 2
-    : nickname.trim().length >= 2;
+    : hasIdentityName;
 
   const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
   const hasMissingRequiredField = registrationFields.some((f) => {
@@ -368,7 +375,7 @@ export function RegistrationView({
                     <User className="size-4 text-muted-foreground shrink-0" />
                     <div className="flex flex-col">
                       <span className="font-bold text-foreground">
-                        {t('loggedInAs', { name: currentUser.nickname || t('account') })}
+                        {t('loggedInAs', { name: currentUser.fullName || currentUser.nickname || t('account') })}
                       </span>
                       <span className="text-[11px] text-muted-foreground">
                         {t('statsLinkedNotice')}
@@ -388,27 +395,14 @@ export function RegistrationView({
                       </span>
                     </div>
 
-                    <div className="flex flex-col gap-2">
-                      <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-                        {t('nicknameLabel')} <span className="text-destructive">*</span>
-                      </label>
-                      <Input
-                        id="nickname"
-                        value={teamPlayer1Name || nickname}
-                        onChange={(e) => {
-                          onNicknameChange(e.target.value);
-                          onTeamPlayer1NameChange?.(e.target.value);
-                        }}
-                        placeholder={t('nicknamePlaceholder')}
-                        maxLength={30}
-                        autoFocus
-                        disabled={isJoining}
-                        className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
-                      />
-                      <span className="text-[11px] text-muted-foreground leading-normal">
-                        {t('nicknameHelp')}
-                      </span>
-                    </div>
+                    <PlayerIdentityFields
+  t={t}
+  firstName={firstName}
+  lastName={lastName}
+  nickname={nicknameHandle}
+  disabled={isJoining}
+  onChange={onIdentityChange}
+/>
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3.5">
@@ -451,27 +445,14 @@ export function RegistrationView({
                           </span>
                         </div>
 
-                        <div className="flex flex-col gap-2">
-                          <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-                            {t('nicknameLabel')} <span className="text-destructive">*</span>
-                          </label>
-                          <Input
-                            id="nickname"
-                            value={teamPlayer1Name || nickname}
-                            onChange={(e) => {
-                              onNicknameChange(e.target.value);
-                              onTeamPlayer1NameChange?.(e.target.value);
-                            }}
-                            placeholder={t('nicknamePlaceholder')}
-                            maxLength={30}
-                            autoFocus
-                            disabled={isJoining}
-                            className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
-                          />
-                          <span className="text-[11px] text-muted-foreground leading-normal">
-                            {t('nicknameHelp')}
-                          </span>
-                        </div>
+                        <PlayerIdentityFields
+  t={t}
+  firstName={firstName}
+  lastName={lastName}
+  nickname={nicknameHandle}
+  disabled={isJoining}
+  onChange={onIdentityChange}
+/>
                       </div>
                     ) : (
                       <div className="flex flex-col gap-3">
@@ -500,7 +481,6 @@ export function RegistrationView({
                               value={teamPlayer1Name}
                               onChange={(e) => {
                                 onTeamPlayer1NameChange?.(e.target.value);
-                                onNicknameChange(e.target.value);
                               }}
                               placeholder={t('nicknamePlaceholder')}
                               maxLength={30}
@@ -531,24 +511,14 @@ export function RegistrationView({
                   </div>
                 )
               ) : (
-                <div className="flex flex-col gap-2">
-                  <label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-                    {t('nicknameLabel')} <span className="text-destructive">*</span>
-                  </label>
-                  <Input
-                    id="nickname"
-                    value={nickname}
-                    onChange={(e) => onNicknameChange(e.target.value)}
-                    placeholder={t('nicknamePlaceholder')}
-                    maxLength={30}
-                    autoFocus
-                    disabled={isJoining}
-                    className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
-                  />
-                  <span className="text-[11px] text-muted-foreground leading-normal">
-                    {t('nicknameHelp')}
-                  </span>
-                </div>
+                <PlayerIdentityFields
+  t={t}
+  firstName={firstName}
+  lastName={lastName}
+  nickname={nicknameHandle}
+  disabled={isJoining}
+  onChange={onIdentityChange}
+/>
               )}
 
               {requiresPassword && (

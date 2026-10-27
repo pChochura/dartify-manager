@@ -7,6 +7,7 @@ import type { JoinPlayerExtra } from '@/application/join/ports';
 import { claimPlayerEntry } from '@/application/player/player-use-cases';
 import { createJoinRepository } from '@/infrastructure/supabase/join-repository';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
+import type { PlayerIdentity } from '@/domain/player/identity';
 import { createClient } from '@/lib/supabase/server';
 
 export interface JoinResult {
@@ -40,7 +41,8 @@ export async function joinTournamentBySlugAction(
   nickname: string,
   password?: string,
   registrationData?: Record<string, unknown>,
-  extra?: JoinPlayerExtra
+  extra?: JoinPlayerExtra,
+  identity?: PlayerIdentity
 ): Promise<JoinResult> {
   const supabase = createClient();
   const {
@@ -54,7 +56,8 @@ export async function joinTournamentBySlugAction(
     password,
     registrationData,
     user?.id,
-    extra
+    extra,
+    identity
   );
   if (!result.ok) return { error: result.error.message };
 

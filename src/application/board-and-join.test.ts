@@ -115,12 +115,22 @@ describe('join rules', () => {
     addPlayer: async (t, nickname, seed) => ok({ id: 'p', nickname, seed_number: seed, tournament_id: t }),
     updatePlayer: async (t, id, nickname) => ok({ id, nickname, seed_number: 1, tournament_id: t }),
     removePlayer: async () => ok(true as const),
+    syncProfileIdentity: async () => {},
     ...overrides,
   });
 
   it('joins and leaves', async () => {
     expect(await joinTournament(repo(), 's', ' Ann ')).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'Ann', seed_number: 1 } } });
     expect(await leaveTournament(repo(), 's', 'p')).toEqual(ok({ tournamentId: 't' }));
+  });
+
+  it('syncs the merged name and nickname to the profile of a logged-in user', async () => {
+    const synced: unknown[] = [];
+    const r = repo({ syncProfileIdentity: async (id, identity) => void synced.push([id, identity]) });
+    const identity = { firstName: 'Ann', lastName: 'Lee', nickname: '@Viper' };
+    await joinTournament(r, 's', 'Ann Lee', null, undefined, 'u1', undefined, identity);
+    await joinTournament(r, 's', 'Ann Lee', null, undefined, null, undefined, identity);
+    expect(synced).toEqual([['u1', { fullName: 'Ann Lee', nickname: 'Viper' }]]);
   });
 
   it('updates player registration without leaving', async () => {

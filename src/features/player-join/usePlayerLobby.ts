@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { mergePlayerName, normalizeNickname, resolveProfileIdentity } from '@/domain/player/identity';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
@@ -28,18 +29,21 @@ const POLL_INTERVAL_MS = 12000;
 interface Options {
   tournament: TournamentRow;
   players: PlayerRow[];
-  initialNickname?: string | null;
-  currentUser?: { id: string; nickname?: string | null } | null;
+  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
   /** Translates validation error codes into display text. */
   translateError: (code: JoinValidationError) => string;
 }
 
 /** Owns the lobby session: the locally remembered player, join/leave, and live roster refresh. */
-export function usePlayerLobby({ tournament, players, initialNickname, currentUser, translateError }: Options) {
+export function usePlayerLobby({ tournament, players, currentUser, translateError }: Options) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  const [nickname, setNickname] = useState(initialNickname || '');
+  const [initialIdentity] = useState(() => resolveProfileIdentity(currentUser));
+  const [firstName, setFirstName] = useState(initialIdentity.firstName);
+  const [lastName, setLastName] = useState(initialIdentity.lastName);
+  const [nicknameHandle, setNicknameHandle] = useState(initialIdentity.nickname);
+  const nickname = mergePlayerName(firstName, lastName);
   const [password, setPassword] = useState('');
   const [registrationData, setRegistrationData] = useState<Record<string, string | number | boolean>>({});
   const [isJoining, setIsJoining] = useState(false);
@@ -53,7 +57,7 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
   const doublesRegMode = (tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals') || 'pairs_only';
   const [isSoloFreeAgent, setIsSoloFreeAgent] = useState(doublesRegMode === 'open_individuals');
   const [teamName, setTeamName] = useState('');
-  const [teamPlayer1Name, setTeamPlayer1Name] = useState(initialNickname || '');
+  const [teamPlayer1Name, setTeamPlayer1Name] = useState(() => mergePlayerName(initialIdentity.firstName, initialIdentity.lastName));
   const [teamPlayer2Name, setTeamPlayer2Name] = useState('');
 
   const storageKey = `dartify_player_${tournament.id}`;
@@ -145,8 +149,10 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
   const remainingSlots = Math.max(0, tournament.max_players - completeTeams.length);
   const isCapacityFull = completeTeams.length >= tournament.max_players;
 
-  const changeNickname = (value: string) => {
-    setNickname(value);
+  const changeIdentity = (field: 'firstName' | 'lastName' | 'nickname', value: string) => {
+    if (field === 'firstName') setFirstName(value);
+    else if (field === 'lastName') setLastName(value);
+    else setNicknameHandle(value);
     if (joinError) setJoinError(null);
   };
 
@@ -169,7 +175,7 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
 
     if (isDoubles) {
       if (isSolo) {
-        p1 = (teamPlayer1Name || nickname).trim();
+        p1 = nickname;
         if (!p1) return;
         if (p1.length < 2) return setJoinError(translateError('tooShort'));
         if (p1.length > 30) return setJoinError(translateError('tooLong'));
@@ -210,7 +216,8 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
         joinNickname,
         password.trim() || undefined,
         registrationData,
-        extra
+        extra,
+        { firstName, lastName, nickname: normalizeNickname(nicknameHandle) }
       );
       if (res?.error) {
         setJoinError(res.error);
@@ -222,7 +229,9 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
           localStorage.setItem(`dartify_player_id_${tournament.public_slug}`, res.player.id);
         }
         setStoredPlayer(res.player);
-        setNickname('');
+        setFirstName('');
+        setLastName('');
+        setNicknameHandle('');
         setTeamName('');
         setTeamPlayer1Name('');
         setTeamPlayer2Name('');
@@ -313,7 +322,10 @@ export function usePlayerLobby({ tournament, players, initialNickname, currentUs
 
   return {
     nickname,
-    changeNickname,
+    firstName,
+    lastName,
+    nicknameHandle,
+    changeIdentity,
     password,
     changePassword,
     registrationData,
