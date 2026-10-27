@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Flame, Target, Calendar, ExternalLink, Eye, Spinner, Users } from '@/components/icons';
+import { Flame, Target, Calendar, Eye, Spinner, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
@@ -32,7 +32,6 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
       <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
         {matches.map((m) => {
           const tournamentHref = `/tournaments/${m.tournamentSlug || m.tournamentId}`;
-          const matchPublicHref = `/match/${m.id}?from=/player`;
 
           return (
             <div
@@ -145,7 +144,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                   </span>
                 </div>
 
-                {/* Action Buttons: Modal Inspect & Link to Page */}
+                {/* Action Button: Modal Inspect */}
                 <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                   <Button
                     type="button"
@@ -161,19 +160,6 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                       <Eye className="size-3.5 text-muted-foreground" />
                     )}
                     <span className="hidden sm:inline">{t('matches.viewMatch')}</span>
-                  </Button>
-
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="ghost"
-                    className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground shrink-0 border border-border/30 hover:border-border/60"
-                    title={t('matches.openScorer')}
-                  >
-                    <Link href={matchPublicHref}>
-                      <ExternalLink className="size-3.5" />
-                      <span className="sr-only">{t('matches.openScorer')}</span>
-                    </Link>
                   </Button>
                 </div>
               </div>

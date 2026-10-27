@@ -10,7 +10,6 @@ import {
   Radio,
   Swords,
   TrendingUp,
-  ExternalLink,
 } from '@/components/icons';
 import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -379,20 +378,6 @@ export function MatchThrowsModal({
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
-              {currentMatch && (
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0 border-0 shadow-none"
-                  title={t('viewPublicPage')}
-                >
-                  <Link href={`/match/${currentMatch.id}`}>
-                    <ExternalLink className="size-4" />
-                    <span className="sr-only">{t('viewPublicPage')}</span>
-                  </Link>
-                </Button>
-              )}
               <Button
                 type="button"
                 variant="ghost"

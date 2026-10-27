@@ -1945,7 +1945,6 @@
       "avgShort": "Średnia",
       "highCheckout": "Najwyższy checkout",
       "checkoutShort": "Najw. finisz",
-      "openScorer": "Otwórz mecz",
       "viewMatch": "Szczegóły",
       "partnerWith": "Partner: {name}",
       "doublesMatch": "Debel"
@@ -2193,7 +2192,6 @@
     "backToTournament": "Powrót do turnieju",
     "shareMatch": "Udostępnij mecz",
     "linkCopied": "Skopiowano link!",
-    "viewPublicPage": "Otwórz stronę meczu",
     "winner": "Zwycięzca",
     "matchResult": "Wynik meczu",
     "totalDartsThrown": "Łącznie: {count}",

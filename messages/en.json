@@ -1945,7 +1945,6 @@
       "avgShort": "Avg",
       "highCheckout": "Highest Checkout",
       "checkoutShort": "High Checkout",
-      "openScorer": "Open Match",
       "viewMatch": "Details",
       "partnerWith": "Partner: {name}",
       "doublesMatch": "Doubles"
@@ -2193,7 +2192,6 @@
     "backToTournament": "Back to Tournament",
     "shareMatch": "Share Match",
     "linkCopied": "Link Copied!",
-    "viewPublicPage": "Open Match Page",
     "winner": "Winner",
     "matchResult": "Match Result",
     "totalDartsThrown": "Total: {count}",
