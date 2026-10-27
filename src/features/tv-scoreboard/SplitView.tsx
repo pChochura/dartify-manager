@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { QrCode, Trophy, Crown, CheckCircle2 } from '@/components/icons';
 import { QRCodeSVG } from 'qrcode.react';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVBoardCard } from './TVBoardCard';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
@@ -93,7 +94,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-3.5', sortedBoards.length > 8 && '2xl:grid-cols-3')}>
             {sortedBoards.map((board) => {
               const match = matches.find((m) => m.board_id === board.id);
               const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
@@ -132,8 +133,8 @@ export function SplitView({ model }: { model: TvViewModel }) {
                 </Badge>
               </div>
 
-              <div className="flex flex-col gap-3">
-                {allGroupStandings.slice(0, 2).map((standings, idx) => {
+              <div className={cn('grid gap-3 grid-cols-1', allGroupStandings.length > 2 && '2xl:grid-cols-2')}>
+                {allGroupStandings.map((standings, idx) => {
                   const groupNumber = idx + 1;
                   return (
                     <div
@@ -161,7 +162,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-border/25">
-                            {standings.slice(0, 4).map((st, pos) => {
+                            {standings.map((st, pos) => {
                               const rank = pos + 1;
                               const isQualifying = rank <= qualifiersPerGroup;
                               const isWildcard = !isQualifying && wildcardPlayerIds.has(st.player.id);
@@ -188,7 +189,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                                       {rank}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 px-2 font-semibold text-foreground truncate max-w-[120px]">
+                                  <td className="py-1.5 px-2 font-semibold text-foreground truncate max-w-[120px] 2xl:max-w-none">
                                     {st.player.nickname}
                                   </td>
                                   <td className="py-1.5 px-1 text-center font-mono text-muted-foreground">
