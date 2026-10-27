@@ -327,6 +327,25 @@ export function subscribeToPlayers<T extends { id: string; tournament_id?: strin
 export interface BoardsAndMatchesHandlers {
   onBoards: (event: ChangeEvent<BoardRow>) => void;
   onMatches: (event: ChangeEvent<MatchRow>) => void;
+  /** Fired when the channel (re)subscribes, so callers can reconcile events missed during a gap. */
+  onSubscribed?: () => void;
+}
+
+/** Fetches the latest boards and matches of a tournament to reconcile after a realtime gap. */
+export async function fetchBoardsAndMatchesClient(
+  tournamentId: string
+): Promise<{ boards: BoardRow[] | null; matches: MatchRow[] | null }> {
+  const supabase = createClient();
+  const [{ data: boards }, { data: matches }] = await Promise.all([
+    supabase.from('boards').select('*').eq('tournament_id', tournamentId).order('board_number', { ascending: true }),
+    supabase
+      .from('matches')
+      .select('*')
+      .eq('tournament_id', tournamentId)
+      .order('round', { ascending: true })
+      .order('match_order', { ascending: true }),
+  ]);
+  return { boards: (boards as BoardRow[] | null) ?? null, matches: (matches as MatchRow[] | null) ?? null };
 }
 
 /** Streams the organizer-facing board and match changes of one tournament. */
@@ -351,7 +370,9 @@ export function subscribeToBoardsAndMatches(tournamentId: string, handlers: Boar
       { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
       forward<MatchRow>(handlers.onMatches)
     )
-    .subscribe();
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') handlers.onSubscribed?.();
+    });
 
   return () => {
     supabase.removeChannel(channel);
