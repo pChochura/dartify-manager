@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { recordThrow } from '@/application/match/record-throw';
 import { undoLastThrow } from '@/application/match/undo-last-throw';
+import { editThrow } from '@/application/match/edit-throw';
 import { finalizeMatch, startMatch } from '@/application/match/match-lifecycle';
 import { setMatchStarter } from '@/application/match/set-match-starter';
 import { resolveLegDraw } from '@/application/match/resolve-leg-draw';
@@ -136,6 +137,29 @@ export async function undoLastThrowAction(matchId: string): Promise<UndoThrowRes
     success: true,
     updatedMatch: result.value.match ? matchToRow(result.value.match) : undefined,
     undoneThrowId: result.value.undoneThrowId,
+  };
+}
+
+export interface EditThrowResult {
+  error?: string;
+  success?: boolean;
+  updatedMatch?: MatchRow;
+  throws?: ThrowRow[];
+}
+
+export async function editThrowAction(
+  matchId: string,
+  throwId: string,
+  pointsScored: number
+): Promise<EditThrowResult> {
+  const result = await editThrow(createMatchDeps(createClient()), { matchId, throwId, pointsScored });
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateMatchPaths(matchId, result.value.tournamentId);
+  return {
+    success: true,
+    updatedMatch: result.value.match ? matchToRow(result.value.match) : undefined,
+    throws: result.value.throws.map(throwToRow),
   };
 }
 

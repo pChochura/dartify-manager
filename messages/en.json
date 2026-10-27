@@ -1842,7 +1842,13 @@
     "bestLegDarts": "{count} darts",
     "noCheckoutsYet": "None",
     "menu": "Match Scorer Menu",
-    "tvLink": "TV Scoreboard"
+    "tvLink": "TV Scoreboard",
+    "simpleView": "Switch to simple view",
+    "classicView": "Switch to keypad view",
+    "keyboardHint": "Type the score and press Enter",
+    "undoShort": "Undo",
+    "editScore": "Click to edit this score",
+    "bustShort": "Bust"
   },
   "PlayerDashboard": {
     "title": "Player Dashboard",

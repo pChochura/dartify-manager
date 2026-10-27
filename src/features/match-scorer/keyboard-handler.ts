@@ -5,6 +5,7 @@ export type ScorerAction =
   | { type: 'submit' }
   | { type: 'bust' }
   | { type: 'undo' }
+  | { type: 'undo_to_input' }
   | { type: 'dismiss_leg_won' };
 
 export interface ScorerKeyboardState {
@@ -94,11 +95,12 @@ export function resolveScorerKeyAction(
     return null;
   }
 
-  // Backspace deletes the last entered digit
+  // Backspace deletes the last entered digit; with an empty input it undoes
+  // the last throw and moves its score back into the input
   if (event.key === 'Backspace') {
-    if (!state.isSubmitting && state.inputScore !== '') {
-      return { type: 'backspace' };
-    }
+    if (state.isSubmitting) return null;
+    if (state.inputScore !== '') return { type: 'backspace' };
+    if (state.canUndo && !state.isUndoing) return { type: 'undo_to_input' };
     return null;
   }
 

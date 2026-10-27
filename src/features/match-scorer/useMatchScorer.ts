@@ -4,6 +4,7 @@ import { fetchMatchSnapshotClient, subscribeToMatch } from '@/lib/supabase/realt
 import {
   recordThrowAction,
   undoLastThrowAction,
+  editThrowAction,
   finalizeMatchScorerAction,
   reopenMatchScorerAction,
   resetMatchScorerAction,
@@ -59,7 +60,13 @@ export function useMatchScorer({
   const legsToWin = match.legs_to_win ?? tournament.legs_to_win;
 
   // Input state
-  const [inputScore, setInputScore] = useState<string>('');
+  const [inputScore, setInputScoreState] = useState<string>('');
+  // True while the input holds a score restored by undo; the next digit replaces it
+  const inputIsRestoredRef = useRef(false);
+  const setInputScore: typeof setInputScoreState = (value) => {
+    inputIsRestoredRef.current = false;
+    setInputScoreState(value);
+  };
   const isSubmitting = false;
   const [isUndoing, setIsUndoing] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
@@ -254,6 +261,8 @@ export function useMatchScorer({
               )
           ),
         ]),
+      onThrowUpdated: (updated) =>
+        setThrows((prev) => prev.map((th) => (th.id === updated.id ? updated : th))),
       onThrowDeleted: (id) => setThrows((prev) => prev.filter((th) => th.id !== id)),
       onConnectionChange: (connected) => {
         if (!connected) return;
@@ -396,7 +405,8 @@ export function useMatchScorer({
   const handleDigitPress = (digit: string) => {
     triggerHaptic(10);
     setErrorMessage(null);
-    setInputScore(appendScoreDigit(inputScore, digit));
+    const base = inputIsRestoredRef.current ? '' : inputScore;
+    setInputScore(appendScoreDigit(base, digit));
   };
 
   const handleClear = () => {
@@ -771,8 +781,18 @@ export function useMatchScorer({
   };
 
   // Undo Handler
-  const handleUndo = async () => {
+  const handleUndo = async (restoreToInput?: boolean | unknown) => {
     if (isUndoing || throws.length === 0) return;
+    const applyRestoredInput = (value: string) => {
+      setInputScore(value);
+      inputIsRestoredRef.current = value !== '';
+    };
+    const restoreFor = (id: string | undefined) => {
+      const undone = id ? throws.find((th) => th.id === id) : undefined;
+      return restoreToInput === true && undone && !undone.is_bust && undone.points_scored > 0
+        ? String(undone.points_scored)
+        : '';
+    };
     setIsUndoing(true);
     setErrorMessage(null);
     triggerHaptic(20);
@@ -787,7 +807,7 @@ export function useMatchScorer({
       setMatchWonData(null);
       setDrawTiebreakerData(null);
       setBustAlert(null);
-      setInputScore('');
+      applyRestoredInput(restoreFor(lastItem.id));
       setIsUndoing(false);
       return;
     }
@@ -807,12 +827,35 @@ export function useMatchScorer({
         setMatchWonData(null);
         setDrawTiebreakerData(null);
         setBustAlert(null);
-        setInputScore('');
+        applyRestoredInput(restoreFor(res.undoneThrowId));
       }
     } catch {
       setErrorMessage('Failed to undo last throw.');
     } finally {
       setIsUndoing(false);
+    }
+  };
+
+  // Edit a recorded throw in the live leg; returns true when the edit was applied
+  const handleEditThrow = async (throwId: string, points: number): Promise<boolean> => {
+    if (isOffline || offlineQueue.length > 0) {
+      setErrorMessage('Reconnect and sync pending throws before editing.');
+      return false;
+    }
+    setErrorMessage(null);
+    try {
+      const res = await editThrowAction(match.id, throwId, points);
+      if (res.error || !res.throws) {
+        setErrorMessage(res.error || 'Failed to edit throw.');
+        triggerHaptic(50);
+        return false;
+      }
+      if (res.updatedMatch) setMatch(res.updatedMatch);
+      setThrows(res.throws);
+      return true;
+    } catch {
+      setErrorMessage('Failed to edit throw.');
+      return false;
     }
   };
 
@@ -1027,7 +1070,7 @@ export function useMatchScorer({
     p2AStats: matchStats.player2A, p2BStats: matchStats.player2B,
     activePlayerId, isP1Active, activePlayer, activeScore, previewCalculation, enteredNum,
     p1Checkout, p2Checkout, handleDigitPress, handleClear, handleBackspace, handleQuickScore,
-    handleSubmitScore, handleManualBust, handleUndo, handleStartMatch, handleFinalizeMatch, handleReopenMatch,
+    handleSubmitScore, handleManualBust, handleUndo, handleEditThrow, handleStartMatch, handleFinalizeMatch, handleReopenMatch,
     maxTurnsPerLeg, currentRoundNumber, showStarterResolver, isSettingStarter, handleSetStarter,
     drawTiebreakerData, isResolvingTiebreaker, handleResolveDraw,
   };

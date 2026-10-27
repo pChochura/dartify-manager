@@ -102,6 +102,21 @@ export function createThrowRepository(db: Db): ThrowRepository {
       return data ? throwFromRow(data) : null;
     },
 
+    async update(throwId, patch) {
+      const { data, error } = await db
+        .from('throws')
+        .update({
+          score_before: patch.scoreBefore,
+          points_scored: patch.pointsScored,
+          score_after: patch.scoreAfter,
+        })
+        .eq('id', throwId)
+        .select('id');
+      if (error) throw new Error(error.message);
+      // RLS rejects updates silently by returning no rows
+      if (!data || data.length === 0) throw new Error('Could not update the throw.');
+    },
+
     async delete(throwId) {
       await db.from('throws').delete().eq('id', throwId);
     },

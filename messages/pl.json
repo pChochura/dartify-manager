@@ -1842,7 +1842,13 @@
     "bestLegDarts": "{count} lotek",
     "noCheckoutsYet": "Brak",
     "menu": "Menu protokołu meczu",
-    "tvLink": "Tablica TV"
+    "tvLink": "Tablica TV",
+    "simpleView": "Przełącz na widok uproszczony",
+    "classicView": "Przełącz na widok z klawiaturą ekranową",
+    "keyboardHint": "Wpisz wynik i naciśnij Enter",
+    "undoShort": "Cofnij",
+    "editScore": "Kliknij, aby edytować wynik",
+    "bustShort": "Bust"
   },
   "PlayerDashboard": {
     "title": "Panel Gracza",

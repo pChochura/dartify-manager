@@ -10,6 +10,8 @@ import { LegScoreGrid } from '@/features/match-scorer/LegScoreGrid';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
+import { SimpleScorerView } from '@/features/match-scorer/SimpleScorerView';
+import { useScorerViewMode } from '@/features/match-scorer/useScorerViewMode';
 import type { ThrowRow } from '@/app/match/actions';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -48,6 +50,7 @@ import {
   BarChart2,
   Play,
   Menu,
+  LayoutGrid,
   Tv,
   Undo2,
   WifiOff,
@@ -91,6 +94,8 @@ export function MatchScorerClient({
   const tCommon = useTranslations('Common');
   const [showGroupStandings, setShowGroupStandings] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const { mode: viewMode, isMobile, setPreference } = useScorerViewMode();
+  const isSimpleView = viewMode === 'simple';
 
   // Close menu sheet on back button / swipe gesture
   useDismissOnBack({
@@ -210,6 +215,7 @@ export function MatchScorerClient({
     handleSubmitScore,
     handleManualBust,
     handleUndo,
+    handleEditThrow,
     handleStartMatch,
     handleFinalizeMatch,
     handleReopenMatch,
@@ -247,7 +253,8 @@ export function MatchScorerClient({
     onClear: handleClear,
     onSubmitScore: handleSubmitScore,
     onManualBust: handleManualBust,
-    onUndo: handleUndo,
+    onUndo: () => handleUndo(),
+    onUndoToInput: () => handleUndo(true),
     onDismissLegWon: () => setLegWonData(null),
   });
 
@@ -439,6 +446,22 @@ export function MatchScorerClient({
             </Button>
           </TooltipGuide>
 
+          {!isMobile && (
+            <TooltipGuide content={isSimpleView ? t('classicView') : t('simpleView')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => setPreference(isSimpleView ? 'classic' : 'simple')}
+                aria-label={isSimpleView ? t('classicView') : t('simpleView')}
+                aria-pressed={isSimpleView}
+                className="h-9 w-9 rounded-xl border-border/60 bg-card/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96]"
+              >
+                <LayoutGrid className="size-4" />
+              </Button>
+            </TooltipGuide>
+          )}
+
           {/* Menu Button (All Screen Sizes) */}
           <Button
             type="button"
@@ -555,6 +578,22 @@ export function MatchScorerClient({
                 </button>
               )}
 
+              {!isMobile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setPreference(isSimpleView ? 'classic' : 'simple');
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <LayoutGrid className="size-4 text-primary" />
+                    <span>{isSimpleView ? t('classicView') : t('simpleView')}</span>
+                  </div>
+                </button>
+              )}
+
               {/* Match Stats */}
               <button
                 type="button"
@@ -659,7 +698,34 @@ export function MatchScorerClient({
       )}
 
       {/* 2. MAIN SCORER LAYOUT (3-COLUMN ON WIDE SCREENS, CENTERED KEYPAD ON MOBILE) */}
-      <main className="flex-1 min-h-0 w-full flex flex-col lg:flex-row justify-center items-stretch max-w-7xl mx-auto px-0 lg:px-4 xl:px-6 py-0 lg:py-2.5 gap-0 lg:gap-3 xl:gap-4 overflow-hidden">
+      <main className={cn('flex-1 min-h-0 w-full flex flex-col lg:flex-row justify-center items-stretch mx-auto overflow-hidden', !isSimpleView && 'max-w-7xl px-0 lg:px-4 xl:px-6 py-0 lg:py-2.5 gap-0 lg:gap-3 xl:gap-4')}>
+        {isSimpleView ? (
+          <SimpleScorerView
+            player1={player1}
+            player2={player2}
+            p1Score={match.player1_score}
+            p2Score={match.player2_score}
+            p1LegsWon={match.player1_legs_won}
+            p2LegsWon={match.player2_legs_won}
+            isP1Active={isP1Active}
+            throws={throws}
+            currentLeg={match.current_leg}
+            selectedLeg={selectedLeg}
+            onSelectLeg={setSelectedLeg}
+            inputScore={inputScore}
+            previewCalculation={previewCalculation}
+            p1Checkout={p1Checkout}
+            p2Checkout={p2Checkout}
+            isUndoing={isUndoing}
+            canUndo={throws.length > 0}
+            canEdit={match.status === 'in_progress'}
+            onEditThrow={handleEditThrow}
+            maxTurnsPerLeg={maxTurnsPerLeg}
+            onUndo={handleUndo}
+            onManualBust={handleManualBust}
+          />
+        ) : (
+        <>
         {/* Left Column: Player 1 Leg Grid */}
         <aside className="hidden lg:flex w-52 xl:w-60 shrink-0 flex-col min-h-0">
           <LegScoreGrid
@@ -888,6 +954,8 @@ export function MatchScorerClient({
             previewCalculation={!isP1Active ? previewCalculation : undefined}
           />
         </aside>
+        </>
+        )}
       </main>
 
       {/* 6. LEG WON MODAL (CALM & INTENTIONAL) */}

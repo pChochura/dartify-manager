@@ -22,6 +22,7 @@ export interface MatchRealtimeHandlers {
   onMatchUpdate: (match: MatchRow) => void;
   onThrowInserted: (newThrow: ThrowRow) => void;
   onThrowDeleted: (throwId: string) => void;
+  onThrowUpdated?: (updatedThrow: ThrowRow) => void;
   /** Fired whenever the realtime connection becomes (un)available. */
   onConnectionChange?: (connected: boolean) => void;
 }
@@ -43,6 +44,7 @@ export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandler
       { event: '*', schema: 'public', table: 'throws', filter: `match_id=eq.${matchId}` },
       (payload) => {
         if (payload.eventType === 'INSERT') handlers.onThrowInserted(payload.new as ThrowRow);
+        else if (payload.eventType === 'UPDATE') handlers.onThrowUpdated?.(payload.new as ThrowRow);
         else if (payload.eventType === 'DELETE') handlers.onThrowDeleted((payload.old as { id: string }).id);
       }
     )

@@ -3,6 +3,8 @@ import type { Match, MatchPatch, NewThrow, Throw } from '@/domain/match/types';
 import type { MatchDeps } from './ports';
 import { recordThrow } from './record-throw';
 import { undoLastThrow } from './undo-last-throw';
+import { editThrow } from './edit-throw';
+import { planThrowEdit } from '@/domain/match/scoring';
 import { finalizeMatch, startMatch } from './match-lifecycle';
 import { setMatchStarter } from './set-match-starter';
 import { resolveLegDraw } from './resolve-leg-draw';
@@ -68,6 +70,10 @@ function createFakes(initial: Match) {
         const t = { ...n, id: `t${throwList.length + 1}`, createdAt: null };
         throwList.push(t);
         return t;
+      },
+      update: async (id, patch) => {
+        const i = throwList.findIndex((t) => t.id === id);
+        throwList[i] = { ...throwList[i], ...patch };
       },
       delete: async (id) => {
         throwList.splice(throwList.findIndex((t) => t.id === id), 1);
@@ -329,5 +335,51 @@ describe('resolveLegDraw', () => {
       winnerId: 'p2',
     });
     expect(completions).toHaveLength(1);
+  });
+});
+
+describe('editThrow', () => {
+  async function seed() {
+    const fakes = createFakes(createMatch());
+    for (const [p, pts] of [['p1', 60], ['p2', 45], ['p1', 100], ['p2', 26], ['p1', 41]] as const) {
+      await recordThrow(fakes.deps, { matchId: 'm1', playerId: p, pointsScored: pts });
+    }
+    return fakes;
+  }
+
+  it('re-scores later throws and the live score', async () => {
+    const { deps, throwList, getMatch } = await seed();
+    const res = await editThrow(deps, { matchId: 'm1', throwId: throwList[0].id, pointsScored: 80 });
+    expect(res.ok).toBe(true);
+    const p1 = throwList.filter((t) => t.playerId === 'p1');
+    expect(p1.map((t) => t.scoreAfter)).toEqual([421, 321, 280]);
+    expect(p1.map((t) => t.scoreBefore)).toEqual([501, 421, 321]);
+    expect(getMatch().player1Score).toBe(280);
+    expect(getMatch().player2Score).toBe(430);
+  });
+
+  it('rejects impossible scores and unknown throws', async () => {
+    const { deps, throwList } = await seed();
+    expect(await editThrow(deps, { matchId: 'm1', throwId: throwList[0].id, pointsScored: 179 })).toMatchObject({
+      ok: false,
+      error: { code: 'invalid_input' },
+    });
+    expect(await editThrow(deps, { matchId: 'm1', throwId: 'nope', pointsScored: 60 })).toMatchObject({
+      ok: false,
+      error: { code: 'not_found' },
+    });
+  });
+
+  it('rejects edits that would change how the leg ends', () => {
+    const mk = (id: string, pts: number, bust = false): Throw => ({
+      id, matchId: 'm1', playerId: 'p1', legNumber: 1, roundNumber: 1,
+      scoreBefore: 0, pointsScored: pts, scoreAfter: 0, isBust: bust, createdAt: null,
+    });
+    const base = { startingScore: 501, throwId: 'a' };
+    const chain = [mk('a', 60), mk('b', 180), mk('c', 180), mk('d', 60)];
+    expect(planThrowEdit({ ...base, playerLegThrows: chain, pointsScored: 0 })).toMatchObject({ kind: 'ok' });
+    expect(planThrowEdit({ ...base, playerLegThrows: chain, pointsScored: 100 })).toMatchObject({ kind: 'invalid' });
+    const withBust = [mk('a', 60), mk('b', 0, true)];
+    expect(planThrowEdit({ ...base, playerLegThrows: withBust, pointsScored: 100 })).toMatchObject({ kind: 'ok' });
   });
 });

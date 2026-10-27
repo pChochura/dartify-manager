@@ -23,6 +23,7 @@ export interface ThrowRepository {
   findLastScoreAfterInLeg(matchId: string, legNumber: number, playerId: string): Promise<number | null>;
   listByMatch(matchId: string): Promise<Throw[]>;
   insert(newThrow: NewThrow): Promise<Throw | null>;
+  update(throwId: string, patch: Pick<Throw, 'scoreBefore' | 'pointsScored' | 'scoreAfter'>): Promise<void>;
   delete(throwId: string): Promise<void>;
 }
 

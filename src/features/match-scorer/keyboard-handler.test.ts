@@ -39,12 +39,29 @@ describe('resolveScorerKeyAction', () => {
     expect(action).toEqual({ type: 'backspace' });
   });
 
-  it('ignores Backspace when inputScore is empty', () => {
+  it('ignores Backspace when inputScore is empty and nothing can be undone', () => {
     const action = resolveScorerKeyAction(
       { key: 'Backspace' },
-      { ...defaultState, inputScore: '' }
+      { ...defaultState, inputScore: '', canUndo: false }
     );
     expect(action).toBeNull();
+  });
+
+  it('resolves Backspace to undo_to_input when input is empty and undo is possible', () => {
+    const action = resolveScorerKeyAction(
+      { key: 'Backspace' },
+      { ...defaultState, inputScore: '', canUndo: true }
+    );
+    expect(action).toEqual({ type: 'undo_to_input' });
+  });
+
+  it('blocks Backspace undo while undoing or submitting', () => {
+    expect(
+      resolveScorerKeyAction({ key: 'Backspace' }, { ...defaultState, inputScore: '', canUndo: true, isUndoing: true })
+    ).toBeNull();
+    expect(
+      resolveScorerKeyAction({ key: 'Backspace' }, { ...defaultState, inputScore: '', canUndo: true, isSubmitting: true })
+    ).toBeNull();
   });
 
   it('resolves Enter and NumpadEnter when inputScore is present', () => {

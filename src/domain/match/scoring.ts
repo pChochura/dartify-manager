@@ -300,3 +300,55 @@ export function planUndo({ match, lastThrow, opponentScoreAfterInLeg, startingSc
     ...(lastThrow.throwerSlot ? { currentThrowerSlot: lastThrow.throwerSlot } : {}),
   };
 }
+
+export interface ThrowEditUpdate {
+  id: string;
+  scoreBefore: number;
+  pointsScored: number;
+  scoreAfter: number;
+}
+
+export type ThrowEditPlan =
+  | { kind: 'invalid'; reason: string }
+  | { kind: 'ok'; updates: ThrowEditUpdate[]; finalScore: number };
+
+/**
+ * Re-scores one player's throws in a leg after correcting a single throw.
+ * Later throws keep their points and the remaining score is recomputed; the
+ * edit is rejected if it would turn a later throw into a bust or checkout.
+ */
+export function planThrowEdit(input: {
+  playerLegThrows: Throw[];
+  throwId: string;
+  pointsScored: number;
+  startingScore: number;
+}): ThrowEditPlan {
+  const { playerLegThrows, throwId, pointsScored, startingScore } = input;
+  const targetIndex = playerLegThrows.findIndex((th) => th.id === throwId);
+  if (targetIndex === -1) return { kind: 'invalid', reason: 'Throw not found.' };
+
+  const updates: ThrowEditUpdate[] = [];
+  let running = startingScore;
+
+  for (let i = 0; i < playerLegThrows.length; i++) {
+    const th = playerLegThrows[i];
+    const isTarget = i === targetIndex;
+
+    if (!isTarget && th.isBust) {
+      updates.push({ id: th.id, scoreBefore: running, pointsScored: 0, scoreAfter: running });
+      continue;
+    }
+
+    const points = isTarget ? pointsScored : th.pointsScored;
+    const validation = validateDartThrow(running, points, false);
+    if (!validation.isValid) return { kind: 'invalid', reason: validation.reason || 'Invalid score entered.' };
+    if (validation.isBust || validation.isWinningCheckout) {
+      return { kind: 'invalid', reason: 'This change would alter how the leg ends.' };
+    }
+
+    updates.push({ id: th.id, scoreBefore: running, pointsScored: points, scoreAfter: validation.scoreAfter });
+    running = validation.scoreAfter;
+  }
+
+  return { kind: 'ok', updates, finalScore: running };
+}

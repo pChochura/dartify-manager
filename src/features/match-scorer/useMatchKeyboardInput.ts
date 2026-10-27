@@ -11,6 +11,7 @@ export interface UseMatchKeyboardInputOptions extends ScorerKeyboardState {
   onSubmitScore: () => void;
   onManualBust: () => void;
   onUndo: () => void;
+  onUndoToInput: () => void;
   onDismissLegWon?: () => void;
 }
 
@@ -31,6 +32,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onSubmitScore,
     onManualBust,
     onUndo,
+    onUndoToInput,
     onDismissLegWon,
   } = options;
 
@@ -85,6 +87,9 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
         case 'undo':
           onUndo();
           break;
+        case 'undo_to_input':
+          onUndoToInput();
+          break;
         case 'dismiss_leg_won':
           onDismissLegWon?.();
           break;
@@ -111,6 +116,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onSubmitScore,
     onManualBust,
     onUndo,
+    onUndoToInput,
     onDismissLegWon,
   ]);
 }
