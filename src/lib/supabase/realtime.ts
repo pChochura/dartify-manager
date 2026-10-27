@@ -175,48 +175,76 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
 }
 
 export interface LobbyRealtimeHandlers {
-  /** `removedPlayerId` is set when a player row was deleted. */
-  onPlayersChange: (change: { eventType: string; removedPlayerId?: string; removedNickname?: string }) => void;
-  onTournamentUpdate: () => void;
+  onPlayerChange: (event: ChangeEvent<PlayerRow>) => void;
+  onTournamentUpdate: (tournament: TournamentRow) => void;
+  /** Fired after the channel recovers from a drop, so callers can reconcile events missed meanwhile. */
+  onReconnected: () => void;
 }
+
+const RECONNECT_BASE_DELAY_MS = 1000;
+const RECONNECT_MAX_DELAY_MS = 15000;
 
 /**
  * Subscribes to player roster and tournament changes for the join lobby.
- * `isRelevantPlayer` lets the caller also accept events for rows it knows about
- * (DELETE payloads may lack the tournament id).
+ * The channel is re-created with exponential backoff whenever it errors, times out or closes.
  */
-export function subscribeToLobby(
-  tournamentId: string,
-  isRelevantPlayer: (playerId: string) => boolean,
-  handlers: LobbyRealtimeHandlers
-): () => void {
+export function subscribeToLobby(tournamentId: string, handlers: LobbyRealtimeHandlers): () => void {
   const supabase = createClient();
-  const channel = supabase
-    .channel(createUniqueChannelName(`player_lobby_${tournamentId}`))
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
-      const oldRow = payload.old as { id?: string; tournament_id?: string; nickname?: string } | undefined;
-      const newRow = payload.new as { tournament_id?: string } | undefined;
-      const relevant =
-        newRow?.tournament_id === tournamentId ||
-        oldRow?.tournament_id === tournamentId ||
-        Boolean(oldRow?.id && isRelevantPlayer(oldRow.id));
-      if (!relevant) return;
+  let channel: ReturnType<typeof supabase.channel> | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let attempt = 0;
+  let disposed = false;
+  let wasDisconnected = false;
 
-      handlers.onPlayersChange({
-        eventType: payload.eventType,
-        removedPlayerId: payload.eventType === 'DELETE' ? oldRow?.id : undefined,
-        removedNickname: oldRow?.nickname,
+  const connect = () => {
+    if (disposed) return;
+    const current = supabase
+      .channel(createUniqueChannelName(`player_lobby_${tournamentId}`))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, (payload) => {
+        const oldRow = payload.old as Partial<PlayerRow> | undefined;
+        const newRow = payload.new as PlayerRow | undefined;
+        if (payload.eventType === 'DELETE') {
+          // DELETE payloads may lack the tournament id; removing an unknown id is a no-op
+          if (oldRow?.id) handlers.onPlayerChange({ type: 'DELETE', id: oldRow.id });
+        } else if (newRow?.tournament_id === tournamentId) {
+          handlers.onPlayerChange({ type: payload.eventType, row: newRow });
+        }
+      })
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+        (payload) => handlers.onTournamentUpdate(payload.new as TournamentRow)
+      )
+      .subscribe((status) => {
+        if (disposed || channel !== current) return;
+        if (status === 'SUBSCRIBED') {
+          attempt = 0;
+          if (wasDisconnected) {
+            wasDisconnected = false;
+            handlers.onReconnected();
+          }
+        } else if (toConnected(status) === false) {
+          wasDisconnected = true;
+          supabase.removeChannel(current);
+          channel = null;
+          if (retryTimer) return;
+          const delay = Math.min(RECONNECT_BASE_DELAY_MS * 2 ** attempt, RECONNECT_MAX_DELAY_MS);
+          attempt += 1;
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            connect();
+          }, delay);
+        }
       });
-    })
-    .on(
-      'postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
-      () => handlers.onTournamentUpdate()
-    )
-    .subscribe();
+    channel = current;
+  };
+
+  connect();
 
   return () => {
-    supabase.removeChannel(channel);
+    disposed = true;
+    if (retryTimer) clearTimeout(retryTimer);
+    if (channel) supabase.removeChannel(channel);
   };
 }
 

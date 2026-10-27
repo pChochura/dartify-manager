@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { mergePlayerName, normalizeNickname, resolveProfileIdentity } from '@/domain/player/identity';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
-import { subscribeToLobby } from '@/lib/supabase/realtime';
+import { applyChange } from '@/domain/tournament/live-state';
+import { fetchTournamentLiveDataClient, subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -24,8 +24,6 @@ export interface StoredPlayer {
 
 type JoinValidationError = 'tooShort' | 'tooLong' | 'full' | 'passwordRequired';
 
-const POLL_INTERVAL_MS = 12000;
-
 interface Options {
   tournament: TournamentRow;
   players: PlayerRow[];
@@ -35,9 +33,14 @@ interface Options {
 }
 
 /** Owns the lobby session: the locally remembered player, join/leave, and live roster refresh. */
-export function usePlayerLobby({ tournament, players, currentUser, translateError }: Options) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
+export function usePlayerLobby({
+  tournament: initialTournament,
+  players: initialPlayers,
+  currentUser,
+  translateError,
+}: Options) {
+  const [tournament, setTournament] = useState(initialTournament);
+  const [players, setPlayers] = useState(initialPlayers);
 
   const [initialIdentity] = useState(() => resolveProfileIdentity(currentUser));
   const [firstName, setFirstName] = useState(initialIdentity.firstName);
@@ -79,12 +82,6 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
     }
   }, [currentUser, tournament.public_slug]);
 
-  const refresh = useCallback(() => {
-    startTransition(() => {
-      router.refresh();
-    });
-  }, [router]);
-
   // Restore the remembered player and detect removal or status updates by organizer
   useEffect(() => {
     try {
@@ -117,30 +114,16 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
   }, [players, storageKey]);
 
   useEffect(() => {
-    const unsubscribe = subscribeToLobby(
-      tournament.id,
-      (playerId) => storedPlayerRef.current?.id === playerId,
-      {
-        onPlayersChange: ({ removedPlayerId, removedNickname }) => {
-          const me = storedPlayerRef.current;
-          if (removedPlayerId && !userInitiatedLeave.current && me && me.id === removedPlayerId) {
-            localStorage.removeItem(storageKey);
-            setStoredPlayer(null);
-            setRemovedNotice(me.nickname || removedNickname || 'Player');
-          }
-          refresh();
-        },
-        onTournamentUpdate: refresh,
-      }
-    );
-
-    // Fallback polling in case WebSockets drop
-    const poll = setInterval(refresh, POLL_INTERVAL_MS);
-    return () => {
-      unsubscribe();
-      clearInterval(poll);
-    };
-  }, [tournament.id, storageKey, refresh]);
+    return subscribeToLobby(tournament.id, {
+      onPlayerChange: (event) => setPlayers((prev) => applyChange(prev, event)),
+      onTournamentUpdate: (row) => setTournament((prev) => ({ ...prev, ...row })),
+      onReconnected: async () => {
+        const snapshot = await fetchTournamentLiveDataClient(tournament.id);
+        if (snapshot.players) setPlayers(snapshot.players);
+        if (snapshot.tournament) setTournament(snapshot.tournament);
+      },
+    });
+  }, [tournament.id]);
 
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
@@ -237,7 +220,7 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
         setTeamPlayer2Name('');
         setPassword('');
         setRegistrationData({});
-        refresh();
+        setPlayers((prev) => applyChange(prev, { type: 'INSERT', row: res.player as PlayerRow }));
       }
     } catch {
       setJoinError('Failed to join tournament. Please try again.');
@@ -252,7 +235,7 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
     setIsLeaving(true);
     try {
       await leaveTournamentAction(tournament.public_slug, storedPlayer.id);
-      refresh();
+      setPlayers((prev) => applyChange(prev, { type: 'DELETE', id: storedPlayer.id }));
     } catch {
       // Clean up locally regardless of the server outcome
     } finally {
@@ -307,7 +290,21 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
         };
         localStorage.setItem(storageKey, JSON.stringify(updated));
         setStoredPlayer(updated);
-        refresh();
+        setPlayers((prev) =>
+          prev.map((p) =>
+            p.id === updated.id
+              ? {
+                  ...p,
+                  nickname: updated.nickname,
+                  registration_data: updated.registration_data ?? p.registration_data,
+                  team_name: updated.team_name,
+                  team_player1_name: updated.team_player1_name,
+                  team_player2_name: updated.team_player2_name,
+                  is_unpaired: updated.is_unpaired ?? p.is_unpaired,
+                }
+              : p
+          )
+        );
         return { ok: true };
       }
       return { ok: false, error: 'Failed to update.' };
@@ -321,6 +318,8 @@ export function usePlayerLobby({ tournament, players, currentUser, translateErro
   };
 
   return {
+    tournament,
+    players,
     nickname,
     firstName,
     lastName,
