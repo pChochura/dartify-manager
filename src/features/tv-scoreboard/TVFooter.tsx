@@ -46,7 +46,7 @@ export function TVFooter({
       </div>
 
       {/* Right: Quick Join Slug */}
-      <span className="px-2.5 py-1 rounded-xl bg-card/40 border border-border/50 text-foreground font-mono font-bold text-xs shrink-0 shadow-xs">
+      <span className="px-2.5 py-1 rounded-xl bg-card/40 border border-border/50 text-foreground font-mono font-bold text-xs shrink-0">
         /{tournament.public_slug}
       </span>
     </footer>

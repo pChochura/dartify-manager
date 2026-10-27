@@ -145,7 +145,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                           key={match.id}
                           data-bracket-match={match.id}
                           className={cn(
-                            "relative z-10 flex flex-col justify-between overflow-hidden rounded-xl border shadow-xs backdrop-blur-[2px] transition-colors",
+                            "relative z-10 flex flex-col justify-between overflow-hidden rounded-xl border backdrop-blur-[2px] transition-colors",
                             isCalling
                               ? 'border-amber-500/50 bg-card/40 ring-1 ring-amber-500/20'
                               : isLive
@@ -277,7 +277,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                     className={cn(
                       "relative z-10 w-full flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border text-center transition-all duration-300 backdrop-blur-sm",
                       champion
-                        ? "bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent border-amber-500/40 shadow-lg shadow-amber-500/10"
+                        ? "bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent border-amber-500/40"
                         : "border-dashed border-border/40 bg-card/20 opacity-60"
                     )}
                   >

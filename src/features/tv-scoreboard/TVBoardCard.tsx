@@ -45,9 +45,9 @@ export function TVBoardCard({
 
   return (
     <div
-      className={`rounded-2xl border transition-all flex flex-col justify-between shadow-xs select-none backdrop-blur-[2px] overflow-hidden min-h-[160px] sm:min-h-[176px] ${
+      className={`rounded-2xl border transition-all flex flex-col justify-between select-none backdrop-blur-[2px] overflow-hidden min-h-[160px] sm:min-h-[176px] ${
         isCalling
-          ? 'bg-card/40 border-amber-500/50 ring-1 ring-amber-500/20 shadow-amber-950/20'
+          ? 'bg-card/40 border-amber-500/50 ring-1 ring-amber-500/20'
           : isActive
           ? 'bg-card/30 border-border/70 hover:border-border/90'
           : 'bg-card/15 border-border/40'
@@ -66,11 +66,6 @@ export function TVBoardCard({
             } ${isLarge ? 'text-xs sm:text-sm' : 'text-xs'}`}
           >
             {t('board', { number: board.board_number })}
-            {isCalling ? (
-              <span className="size-2 rounded-full bg-amber-400 shrink-0 animate-ping" />
-            ) : isActive ? (
-              <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
-            ) : null}
           </span>
         </div>
 
@@ -108,11 +103,6 @@ export function TVBoardCard({
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0 max-w-[65%]">
-              {isP1Active ? (
-                <span className="size-2.5 rounded-full bg-primary shrink-0 animate-pulse shadow-xs shadow-primary" />
-              ) : (
-                <span className="size-2.5 rounded-full bg-transparent shrink-0" />
-              )}
               <div className="flex flex-col min-w-0">
                 <span
                   className={`font-extrabold text-foreground truncate ${
@@ -121,16 +111,16 @@ export function TVBoardCard({
                   title={p1?.team_name || p1?.nickname}
                 >
                   {p1?.team_name || p1?.nickname || '—'}
+                  {p1Avg != null && !isNaN(p1Avg) && p1Avg > 0 && (
+                    <span className="ml-1.5 font-mono font-semibold text-muted-foreground">
+                      ({p1Avg.toFixed(1)})
+                    </span>
+                  )}
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   {p1?.team_name && p1?.team_player1_name && p1?.team_player2_name && (
                     <span className="text-[10px] text-muted-foreground truncate">
                       {p1.team_player1_name} & {p1.team_player2_name}
-                    </span>
-                  )}
-                  {p1Avg != null && !isNaN(p1Avg) && p1Avg > 0 && (
-                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
-                      {t('avgShort')}: {p1Avg.toFixed(1)}
                     </span>
                   )}
                 </div>
@@ -169,11 +159,6 @@ export function TVBoardCard({
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0 max-w-[65%]">
-              {isP2Active ? (
-                <span className="size-2.5 rounded-full bg-primary shrink-0 animate-pulse shadow-xs shadow-primary" />
-              ) : (
-                <span className="size-2.5 rounded-full bg-transparent shrink-0" />
-              )}
               <div className="flex flex-col min-w-0">
                 <span
                   className={`font-extrabold text-foreground truncate ${
@@ -182,16 +167,16 @@ export function TVBoardCard({
                   title={p2?.team_name || p2?.nickname}
                 >
                   {p2?.team_name || p2?.nickname || '—'}
+                  {p2Avg != null && !isNaN(p2Avg) && p2Avg > 0 && (
+                    <span className="ml-1.5 font-mono font-semibold text-muted-foreground">
+                      ({p2Avg.toFixed(1)})
+                    </span>
+                  )}
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   {p2?.team_name && p2?.team_player1_name && p2?.team_player2_name && (
                     <span className="text-[10px] text-muted-foreground truncate">
                       {p2.team_player1_name} & {p2.team_player2_name}
-                    </span>
-                  )}
-                  {p2Avg != null && !isNaN(p2Avg) && p2Avg > 0 && (
-                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground px-1.5 py-0.2 rounded bg-muted/20 border border-border/40 shrink-0">
-                      {t('avgShort')}: {p2Avg.toFixed(1)}
                     </span>
                   )}
                 </div>

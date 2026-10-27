@@ -84,7 +84,7 @@ export function GroupsView({ model }: GroupsViewProps) {
           return (
             <div
               key={groupNumber}
-              className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 shadow-xs flex flex-col gap-4 overflow-hidden"
+              className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 flex flex-col gap-4 overflow-hidden"
             >
               {/* Group Header */}
               <div className="flex items-center justify-between border-b border-border/40 pb-3">
@@ -205,7 +205,6 @@ export function GroupsView({ model }: GroupsViewProps) {
               {activeMatch && (
                 <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-primary truncate">
-                    <span className="size-2 rounded-full bg-primary shrink-0" />
                     <span className="truncate">
                       {playerMap.get(activeMatch.player1_id || '')?.nickname || tBracket('tbd')} {model.t('vs')}{' '}
                       {playerMap.get(activeMatch.player2_id || '')?.nickname || tBracket('tbd')}

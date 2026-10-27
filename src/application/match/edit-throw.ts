@@ -1,5 +1,4 @@
 import { planThrowEdit } from '@/domain/match/scoring';
-import { calculateMatchLiveStats } from '@/domain/match/stats';
 import type { Match, Throw } from '@/domain/match/types';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { err, ok, type Result } from '@/lib/result';
@@ -60,14 +59,11 @@ export async function editThrow(deps: MatchDeps, command: EditThrowCommand): Pro
   }
 
   const updatedThrows = await throws.listByMatch(matchId);
-  const liveStats = calculateMatchLiveStats(match.player1Id, match.player2Id, updatedThrows, match.currentLeg);
   const scorePatch =
     target.playerId === match.player1Id ? { player1Score: plan.finalScore } : { player2Score: plan.finalScore };
 
   const updated = await matches.update(matchId, {
     ...scorePatch,
-    player1Average: liveStats.player1.threeDartAvg,
-    player2Average: liveStats.player2.threeDartAvg,
     updatedAt: clock.now(),
   });
 

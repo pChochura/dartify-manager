@@ -93,7 +93,6 @@ export function CastDialog({
           {isCasting ? (
             <div className="py-3.5 px-5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="size-2.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
                 <div className="min-w-0">
                   <span className="text-xs font-bold text-foreground block truncate">
                     {t('connectedTo', { device: deviceName || 'Chromecast' })}
@@ -134,9 +133,9 @@ export function CastDialog({
                   onStartCast();
                 }}
                 disabled={connectionState === 'connecting'}
-                className="h-10 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98] shadow-sm cursor-pointer disabled:opacity-70"
+                className="h-10 w-full rounded-xl text-xs font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 enabled:active:scale-[0.98] cursor-pointer disabled:opacity-70"
               >
-                <Cast className={`size-4 ${connectionState === 'connecting' ? 'animate-pulse' : ''}`} />
+                <Cast className={`size-4 `} />
                 <span>
                   {connectionState === 'connecting' ? t('connecting') : t('searchDevices')}
                 </span>
@@ -184,7 +183,7 @@ export function CastDialog({
 
           {/* Section 2: Smart TV / Google TV Direct Browser Display */}
           <div className="py-4 px-5 flex items-center gap-4">
-            <div className="p-2 bg-white rounded-xl shadow-xs shrink-0">
+            <div className="p-2 bg-white rounded-xl shrink-0">
               {castUrl ? (
                 <QRCodeSVG value={castUrl} size={80} level="M" />
               ) : (

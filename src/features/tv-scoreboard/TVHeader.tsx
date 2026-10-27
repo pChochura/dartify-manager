@@ -107,7 +107,7 @@ export function TVHeader({
             asChild
             variant="outline"
             size="sm"
-            className="h-9 px-2.5 sm:px-3 rounded-xl border-border/60 bg-card/40 hover:bg-card/70 text-foreground shadow-xs shrink-0"
+            className="h-9 px-2.5 sm:px-3 rounded-xl border-border/60 bg-card/40 hover:bg-card/70 text-foreground shrink-0"
           >
             <Link href="/tv" className="flex items-center gap-1.5" aria-label={t('backToTournaments')}>
               <ArrowLeft className="size-4 shrink-0" />
@@ -159,7 +159,7 @@ export function TVHeader({
           {/* In Cast Receiver Kiosk mode or when casting, present a clean non-interactive broadcast header */}
           {(isCastReceiver || isCasting) ? (
             <div className="flex items-center gap-2">
-              <div className="h-9 flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold shadow-xs">
+              <div className="h-9 flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold">
                 <Tv className="size-3.5" />
                 <span className="uppercase tracking-wider">
                   {isCasting
@@ -171,7 +171,7 @@ export function TVHeader({
               {/* Offline Resiliency Status Indicator */}
               {isOffline && (
                 <div
-                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black shadow-inner"
+                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black"
                   title={t('offlineCacheTooltip')}
                 >
                   <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -180,7 +180,7 @@ export function TVHeader({
               )}
 
               {/* Clock Display */}
-              <div className="h-9 flex items-center gap-2 bg-card/40 border border-border/50 px-3 rounded-xl text-xs sm:text-sm font-mono font-bold text-foreground shadow-xs">
+              <div className="h-9 flex items-center gap-2 bg-card/40 border border-border/50 px-3 rounded-xl text-xs sm:text-sm font-mono font-bold text-foreground">
                 <Clock className="size-3.5 text-primary" />
                 <span suppressHydrationWarning>{currentTime}</span>
               </div>
@@ -250,9 +250,9 @@ export function TVHeader({
                     aria-label={t('castToTv')}
                     className={`h-9 w-9 rounded-xl border-border/60 transition-colors enabled:active:scale-[0.96] ${
                       isCasting
-                        ? 'bg-primary/15 border-primary/40 text-primary font-semibold shadow-xs'
+                        ? 'bg-primary/15 border-primary/40 text-primary font-semibold'
                         : isCastConnecting
-                        ? 'bg-primary/10 border-primary/30 text-primary animate-pulse'
+                        ? 'bg-primary/10 border-primary/30 text-primary'
                         : 'bg-card/40 text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -267,7 +267,7 @@ export function TVHeader({
                 variant="outline"
                 size="icon"
                 onClick={() => setMobileMenuOpen(true)}
-                className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 shadow-xs text-foreground"
+                className="h-9 w-9 rounded-xl border-border/60 bg-card/30 hover:bg-card/70 text-foreground"
                 aria-label={t('tvMenu')}
               >
                 <Menu className="size-4" />
@@ -292,7 +292,7 @@ export function TVHeader({
             role="dialog"
             aria-modal="true"
             aria-label={t('tvMenu')}
-            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 shadow-2xl backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:w-[420px] max-h-[calc(100dvh-1.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 pb-6 backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
@@ -313,7 +313,7 @@ export function TVHeader({
                 variant="ghost"
                 size="sm"
                 onClick={() => setMobileMenuOpen(false)}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0"
                 aria-label={tNav('closeMenu')}
               >
                 <X className="size-4" />
@@ -337,14 +337,11 @@ export function TVHeader({
                       }}
                       className={`h-11 px-3.5 rounded-xl text-xs font-bold tracking-wide flex items-center justify-between border transition-all enabled:active:scale-[0.97] ${
                         viewMode === mode
-                          ? 'bg-card text-foreground font-semibold shadow-xs border-border/50'
+                          ? 'bg-card text-foreground font-semibold border-border/50'
                           : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/30'
                       }`}
                     >
                       <span className="truncate">{t(`views.${mode}`)}</span>
-                      {viewMode === mode && (
-                        <span className="size-2 rounded-full bg-primary shrink-0 ml-1.5" />
-                      )}
                     </button>
                   ))}
                 </div>
@@ -420,7 +417,6 @@ export function TVHeader({
                       <Cast className="size-4" />
                       <span>{isCasting ? deviceName || t('cast') : t('castToTv')}</span>
                     </div>
-                    {isCasting && <span className="size-2 rounded-full bg-emerald-400" />}
                   </button>
                 )}
 

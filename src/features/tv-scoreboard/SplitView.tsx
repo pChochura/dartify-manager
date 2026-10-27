@@ -139,7 +139,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                   return (
                     <div
                       key={groupNumber}
-                      className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-3.5 shadow-xs flex flex-col gap-2 overflow-hidden"
+                      className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-3.5 flex flex-col gap-2 overflow-hidden"
                     >
                       <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
                         <span className="font-extrabold text-sm text-foreground">
@@ -254,7 +254,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                     {tBracket('noMatchesInRound')}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] divide-y divide-border/40 overflow-hidden shadow-xs">
+                  <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] divide-y divide-border/40 overflow-hidden">
                     {recentCompletedMatches.map((rcm) => {
                       const p1 = rcm.player1_id ? playerMap.get(rcm.player1_id) : null;
                       const p2 = rcm.player2_id ? playerMap.get(rcm.player2_id) : null;
@@ -292,7 +292,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
 
           {/* Compact Mobile Follow Companion Card */}
           <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex items-center gap-3.5 shrink-0 mt-auto">
-            <div className="p-2 bg-white rounded-xl shrink-0 shadow-xs">
+            <div className="p-2 bg-white rounded-xl shrink-0">
               <QRCodeSVG value={joinUrl} size={76} level="M" />
             </div>
 

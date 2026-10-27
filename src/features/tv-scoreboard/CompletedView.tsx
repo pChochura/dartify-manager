@@ -27,7 +27,7 @@ export function CompletedView({ model }: { model: TvViewModel }) {
         </div>
 
         {finalMatch && (
-          <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono shadow-xl overflow-hidden max-w-xl w-full">
+          <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono overflow-hidden max-w-xl w-full">
             <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-right truncate">
               {playerMap.get(finalMatch.player1_id || '')?.nickname || '—'}
             </span>
