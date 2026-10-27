@@ -73,7 +73,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
           </div>
 
           {champion && (
-            <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-black">
+            <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-black">
               <Crown className="size-3.5" />
               <span>{t('champion')}: {champion.nickname}</span>
             </div>
@@ -178,9 +178,9 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                   className={cn(
                                     "font-mono font-bold",
                                     isCalling
-                                      ? 'text-amber-300'
+                                      ? 'text-amber-700 dark:text-amber-300'
                                       : isLive
-                                      ? 'text-emerald-300'
+                                      ? 'text-emerald-700 dark:text-emerald-300'
                                       : 'text-muted-foreground'
                                   )}
                                 >
@@ -192,9 +192,9 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                 className={cn(
                                   "font-bold uppercase tracking-wider",
                                   isCalling
-                                    ? 'text-amber-300'
+                                    ? 'text-amber-700 dark:text-amber-300'
                                     : isLive
-                                    ? 'text-emerald-300'
+                                    ? 'text-emerald-700 dark:text-emerald-300'
                                     : isCompleted
                                     ? 'text-muted-foreground'
                                     : 'text-muted-foreground/60'
@@ -284,7 +284,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                     <div
                       className={cn(
                         "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 sm:mb-3",
-                        champion ? "bg-amber-500/20 text-amber-400 ring-2 ring-amber-500/30" : "bg-muted/40 text-muted-foreground"
+                        champion ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 ring-2 ring-amber-500/30" : "bg-muted/40 text-muted-foreground"
                       )}
                     >
                       <Crown className="w-5 h-5 sm:w-6 sm:h-6" />

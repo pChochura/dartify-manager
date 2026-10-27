@@ -231,7 +231,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                   <span>{t('views.bracket')}</span>
                 </h2>
                 {championPlayer ? (
-                  <div className="flex items-center gap-1 text-xs font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">
+                  <div className="flex items-center gap-1 text-xs font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">
                     <Crown className="size-3" />
                     <span>{championPlayer.nickname}</span>
                   </div>

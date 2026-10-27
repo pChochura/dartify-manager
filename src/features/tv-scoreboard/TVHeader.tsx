@@ -171,7 +171,7 @@ export function TVHeader({
               {/* Offline Resiliency Status Indicator */}
               {isOffline && (
                 <div
-                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-300 text-xs font-black"
+                  className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-700 dark:text-amber-300 text-xs font-black"
                   title={t('offlineCacheTooltip')}
                 >
                   <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -443,7 +443,7 @@ export function TVHeader({
                 <Clock className="size-3.5 text-primary" />
                 <span>{currentTime}</span>
                 {isOffline && (
-                  <span className="text-[10px] text-amber-400 font-bold ml-1.5">
+                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold ml-1.5">
                     {t('offline')}
                   </span>
                 )}

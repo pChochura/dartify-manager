@@ -59,9 +59,9 @@ export function TVBoardCard({
           <span
             className={`px-2.5 py-0.5 rounded-lg font-black tracking-tight whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
               isCalling
-                ? 'bg-amber-500/15 border border-amber-500/40 text-amber-300'
+                ? 'bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300'
                 : isActive
-                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
                 : 'bg-muted/30 border border-border/40 text-muted-foreground'
             } ${isLarge ? 'text-xs sm:text-sm' : 'text-xs'}`}
           >
@@ -72,7 +72,7 @@ export function TVBoardCard({
         {/* Round Badge or Calling or Waiting status on the right */}
         {isCalling ? (
           <span
-            className={`font-black uppercase tracking-wider text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
+            className={`font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
               isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
             }`}
           >
@@ -142,7 +142,7 @@ export function TVBoardCard({
               <span
                 className={`font-mono tabular-nums font-bold px-2 py-0.5 rounded-lg text-xs sm:text-sm border text-center min-w-7 shrink-0 ${
                   isP1Leading
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-extrabold'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold'
                     : 'bg-muted/30 border-border/50 text-muted-foreground'
                 }`}
                 title={t('legs')}
@@ -198,7 +198,7 @@ export function TVBoardCard({
               <span
                 className={`font-mono tabular-nums font-bold px-2 py-0.5 rounded-lg text-xs sm:text-sm border text-center min-w-7 shrink-0 ${
                   isP2Leading
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 font-extrabold'
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold'
                     : 'bg-muted/30 border-border/50 text-muted-foreground'
                 }`}
                 title={t('legs')}

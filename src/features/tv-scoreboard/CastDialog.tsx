@@ -144,11 +144,11 @@ export function CastDialog({
                 {t('searchHint')}
               </p>
               {isInsecureContext ? (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed">
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed">
                   {t('insecureContextHint')}
                 </div>
               ) : connectionState === 'error' ? (
-                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] leading-relaxed">
+                <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-[11px] leading-relaxed">
                   {t('castErrorHint')}
                 </div>
               ) : null}
