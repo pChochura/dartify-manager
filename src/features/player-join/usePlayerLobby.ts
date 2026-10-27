@@ -127,6 +127,7 @@ export function usePlayerLobby({
 
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
+  const isCompleted = tournament.status === 'completed';
   const isPairsOnly = isDoubles && tournament.doubles_registration_mode === 'pairs_only';
   const completeTeams = isPairsOnly ? players.filter((p) => !p.is_unpaired) : players;
   const remainingSlots = Math.max(0, tournament.max_players - completeTeams.length);
@@ -350,6 +351,7 @@ export function usePlayerLobby({
     dismissRemovedNotice: () => setRemovedNotice(null),
     isOpen,
     isInProgress,
+    isCompleted,
     remainingSlots,
     isCapacityFull,
     completeTeamsCount: isDoubles ? players.filter((p) => !p.is_unpaired).length : players.length,

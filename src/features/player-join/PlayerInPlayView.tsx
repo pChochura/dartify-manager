@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
+import { buildBracketView } from '@/domain/tournament/bracket-view';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
@@ -57,6 +58,10 @@ export function PlayerInPlayView({
     phases
   );
 
+  const championId = buildBracketView(matches, players, phases).championId;
+  const isChampion = championId === storedPlayer.id;
+  const champion = championId ? players.find((p) => p.id === championId) ?? null : null;
+
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const boardMap = new Map(boards.map((b) => [b.id, b]));
 
@@ -78,7 +83,32 @@ export function PlayerInPlayView({
   return (
     <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
       {/* 1. HERO PERSPECTIVE CARD: Active Match OR Active Referee OR Next Match */}
-      {activeMatch ? (
+      {isChampion ? (
+        <div className="rounded-2xl border-2 border-amber-500/50 bg-gradient-to-b from-amber-500/15 via-card/30 to-card/20 backdrop-blur-md p-6 sm:p-8 shadow-lg flex flex-col items-center text-center gap-3">
+          <div className="size-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center">
+            <Trophy className="size-8 text-amber-400" />
+          </div>
+          <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+            {tPlay('championBadge')}
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-black text-foreground break-words max-w-full">
+            {tPlay('championTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {tPlay('championDesc', { name: tournament.name })}
+          </p>
+        </div>
+      ) : champion ? (
+        <div className="rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-6 text-center flex flex-col items-center gap-2 shadow-xs">
+          <Trophy className="size-8 text-amber-400" />
+          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            {tPlay('tournamentFinished')}
+          </span>
+          <h3 className="text-lg font-bold text-foreground break-words max-w-full">
+            {tPlay('championIs', { name: champion.nickname })}
+          </h3>
+        </div>
+      ) : activeMatch ? (
         <div className="rounded-2xl border-2 border-primary/40 bg-gradient-to-b from-primary/10 via-card/30 to-card/20 backdrop-blur-md p-4 sm:p-6 shadow-lg flex flex-col gap-4 sm:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">

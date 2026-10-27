@@ -242,7 +242,7 @@ export function PlayerJoinClient({
           </div>
         </div>
         {lobby.storedPlayer ? (
-          lobby.isInProgress ? (
+          lobby.isInProgress || lobby.isCompleted ? (
             <PlayerInPlayView
               tournament={tournament}
               players={players}

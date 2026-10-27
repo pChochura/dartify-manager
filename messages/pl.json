@@ -2145,7 +2145,12 @@
     "myCompletedMatches": "Historia meczów",
     "noCompletedMatches": "Brak rozegranych meczów w tym etapie.",
     "winBadge": "WYGRANA",
-    "lossBadge": "PORAŻKA"
+    "lossBadge": "PORAŻKA",
+    "championBadge": "Mistrz",
+    "championTitle": "Wygrywasz turniej!",
+    "championDesc": "Gratulacje! Jesteś mistrzem turnieju {name}.",
+    "tournamentFinished": "Turniej zakończony",
+    "championIs": "Mistrz: {name}"
   },
   "MatchDetails": {
     "title": "Szczegóły meczu i historia rzutów",

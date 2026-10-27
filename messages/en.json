@@ -2145,7 +2145,12 @@
     "myCompletedMatches": "Match History",
     "noCompletedMatches": "No matches completed yet in this stage.",
     "winBadge": "WIN",
-    "lossBadge": "LOSS"
+    "lossBadge": "LOSS",
+    "championBadge": "Champion",
+    "championTitle": "You won the tournament!",
+    "championDesc": "Congratulations! You are the champion of {name}.",
+    "tournamentFinished": "Tournament finished",
+    "championIs": "Champion: {name}"
   },
   "MatchDetails": {
     "title": "Match Details & Throw History",
