@@ -173,9 +173,15 @@ export async function finalizeMatchScorerAction(matchId: string, winnerId: strin
 
 export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
 
+/**
+ * The scorer UI can be authorized by a remembered device token, a station link
+ * or the password screen, not only by the HTTP-only cookie. Accepting the
+ * client's token keeps the server check in line with what the UI allowed.
+ */
 async function verifyScorerTournamentAccess(
   supabase: ReturnType<typeof createClient>,
-  tournamentId: string
+  tournamentId: string,
+  clientAuthToken?: string
 ): Promise<{ authorized: boolean; error?: string }> {
   const { data: tournament } = await supabase
     .from('tournaments')
@@ -200,10 +206,27 @@ async function verifyScorerTournamentAccess(
     return { authorized: true };
   }
 
+  if (clientAuthToken && clientAuthToken === expectedToken) {
+    try {
+      cookies().set(tournamentAuthCookie(tournament.id), expectedToken, {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      });
+    } catch {
+      // cookies can only be written from actions; authorization still stands
+    }
+    return { authorized: true };
+  }
+
   return { authorized: false, error: 'Unauthorized: Tournament password required.' };
 }
 
-export async function reopenMatchScorerAction(matchId: string): Promise<{ success: boolean; error?: string }> {
+export async function reopenMatchScorerAction(
+  matchId: string,
+  authToken?: string
+): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient();
   const { data: match, error: matchError } = await supabase
     .from('matches')
@@ -213,7 +236,7 @@ export async function reopenMatchScorerAction(matchId: string): Promise<{ succes
 
   if (matchError || !match) return { success: false, error: 'Match not found.' };
 
-  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id);
+  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id, authToken);
   if (!authCheck.authorized) return { success: false, error: authCheck.error };
 
   const result = await reopenMatchResult(supabase, match.tournament_id, matchId);
@@ -223,7 +246,10 @@ export async function reopenMatchScorerAction(matchId: string): Promise<{ succes
   return { success: true };
 }
 
-export async function resetMatchScorerAction(matchId: string): Promise<{ success: boolean; error?: string }> {
+export async function resetMatchScorerAction(
+  matchId: string,
+  authToken?: string
+): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient();
   const { data: match, error: matchError } = await supabase
     .from('matches')
@@ -233,7 +259,7 @@ export async function resetMatchScorerAction(matchId: string): Promise<{ success
 
   if (matchError || !match) return { success: false, error: 'Match not found.' };
 
-  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id);
+  const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id, authToken);
   if (!authCheck.authorized) return { success: false, error: authCheck.error };
 
   const result = await resetMatchResult(supabase, match.tournament_id, matchId);

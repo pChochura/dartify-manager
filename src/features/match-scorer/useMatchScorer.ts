@@ -15,6 +15,7 @@ import {
 } from '@/app/match/actions';
 import { appendScoreDigit } from '@/domain/match/keypad';
 import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { getDoublesActiveTurn } from '@/domain/match/doubles-rotation';
 import {
@@ -905,7 +906,7 @@ export function useMatchScorer({
     triggerHaptic(20);
 
     try {
-      const res = await reopenMatchScorerAction(match.id);
+      const res = await reopenMatchScorerAction(match.id, scorerAuthToken);
       if (res.error) {
         setErrorMessage(res.error);
         triggerHaptic(50);
@@ -930,6 +931,10 @@ export function useMatchScorer({
   const [isResettingMatch, setIsResettingMatch] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
 
+  const scorerAuthToken = tournament.password
+    ? createTournamentAuthToken(tournament.id, tournament.password)
+    : undefined;
+
   const handleResetMatch = async () => {
     if (isResettingMatch) return;
     setIsResettingMatch(true);
@@ -937,7 +942,7 @@ export function useMatchScorer({
     triggerHaptic(20);
 
     try {
-      const res = await resetMatchScorerAction(match.id);
+      const res = await resetMatchScorerAction(match.id, scorerAuthToken);
       if (res?.error) {
         setErrorMessage(res.error);
         triggerHaptic(50);
