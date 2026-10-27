@@ -104,51 +104,13 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
 
   if (validation.isBust) {
     if (isMaxTurnsReached) {
-      // Round completed on a bust at max turns: compare scores
-      const currentFinalScore = scoreBefore; // score reverted on bust
-      const opponentScore = player1Throws ? match.player2Score : match.player1Score;
-
-      if (currentFinalScore === opponentScore) {
-        return {
-          kind: 'leg_draw',
-          newThrow,
-          matchPatch: { currentTurnPlayerId: opponentId, ...doublesTurnPatch },
-          tiedScore: currentFinalScore,
-          roundNumber: currentRoundNumber,
-        };
-      }
-
-      const legWinnerId = currentFinalScore < opponentScore ? playerId : opponentId!;
-      const winnerIsP1 = legWinnerId === match.player1Id;
-      const player1LegsWon = winnerIsP1 ? match.player1LegsWon + 1 : match.player1LegsWon;
-      const player2LegsWon = winnerIsP1 ? match.player2LegsWon : match.player2LegsWon + 1;
-      const winnerLegs = winnerIsP1 ? player1LegsWon : player2LegsWon;
-
-      if (winnerLegs >= config.legsToWin) {
-        return { kind: 'match_won', newThrow, winnerId: legWinnerId, player1LegsWon, player2LegsWon, wonByMaxTurns: true };
-      }
-
-      const nextLeg = match.currentLeg + 1;
-      const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
-
+      // Round limit reached: players always decide the leg with a bull throw
       return {
-        kind: 'leg_won',
+        kind: 'leg_draw',
         newThrow,
-        winnerId: legWinnerId,
-        matchPatch: {
-          player1LegsWon,
-          player2LegsWon,
-          currentLeg: nextLeg,
-          player1Score: config.startingScore,
-          player2Score: config.startingScore,
-          currentTurnPlayerId: nextTurnPlayerId,
-          ...doublesNextLegPatch,
-        },
-        nextLeg,
-        nextTurnPlayerId,
-        player1LegsWon,
-        player2LegsWon,
-        wonByMaxTurns: true,
+        matchPatch: { currentTurnPlayerId: opponentId, ...doublesTurnPatch },
+        tiedScore: scoreBefore,
+        roundNumber: currentRoundNumber,
       };
     }
 
@@ -163,54 +125,16 @@ export function planThrow(input: PlanThrowInput): ThrowPlan {
 
   if (!validation.isWinningCheckout) {
     if (isMaxTurnsReached) {
-      const currentFinalScore = validation.scoreAfter;
-      const opponentScore = player1Throws ? match.player2Score : match.player1Score;
-
-      if (currentFinalScore === opponentScore) {
-        return {
-          kind: 'leg_draw',
-          newThrow,
-          matchPatch: {
-            ...(player1Throws ? { player1Score: validation.scoreAfter } : { player2Score: validation.scoreAfter }),
-            currentTurnPlayerId: opponentId,
-            ...doublesTurnPatch,
-          },
-          tiedScore: currentFinalScore,
-          roundNumber: currentRoundNumber,
-        };
-      }
-
-      const legWinnerId = currentFinalScore < opponentScore ? playerId : opponentId!;
-      const winnerIsP1 = legWinnerId === match.player1Id;
-      const player1LegsWon = winnerIsP1 ? match.player1LegsWon + 1 : match.player1LegsWon;
-      const player2LegsWon = winnerIsP1 ? match.player2LegsWon : match.player2LegsWon + 1;
-      const winnerLegs = winnerIsP1 ? player1LegsWon : player2LegsWon;
-
-      if (winnerLegs >= config.legsToWin) {
-        return { kind: 'match_won', newThrow, winnerId: legWinnerId, player1LegsWon, player2LegsWon, wonByMaxTurns: true };
-      }
-
-      const nextLeg = match.currentLeg + 1;
-      const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
-
       return {
-        kind: 'leg_won',
+        kind: 'leg_draw',
         newThrow,
-        winnerId: legWinnerId,
         matchPatch: {
-          player1LegsWon,
-          player2LegsWon,
-          currentLeg: nextLeg,
-          player1Score: config.startingScore,
-          player2Score: config.startingScore,
-          currentTurnPlayerId: nextTurnPlayerId,
-          ...doublesNextLegPatch,
+          ...(player1Throws ? { player1Score: validation.scoreAfter } : { player2Score: validation.scoreAfter }),
+          currentTurnPlayerId: opponentId,
+          ...doublesTurnPatch,
         },
-        nextLeg,
-        nextTurnPlayerId,
-        player1LegsWon,
-        player2LegsWon,
-        wonByMaxTurns: true,
+        tiedScore: validation.scoreAfter,
+        roundNumber: currentRoundNumber,
       };
     }
 

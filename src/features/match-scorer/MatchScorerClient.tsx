@@ -1369,7 +1369,7 @@ export function MatchScorerClient({
                 {t('legDrawTitle')}
               </h2>
               <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('legDrawSubtitle', { score: drawTiebreakerData.tiedScore })}
+                {t('legDrawSubtitle')}
               </p>
             </div>
 

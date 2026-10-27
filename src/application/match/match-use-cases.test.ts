@@ -197,38 +197,27 @@ describe('undoLastThrow', () => {
     });
   });
 
-  it('restores opponent score correctly when undoing a leg completed by max turns', async () => {
-    // 5-turn max per leg
+  it('keeps the leg open for a bull throw at max turns and restores scores on undo', async () => {
     const { deps, getMatch } = createFakes(
       createMatch({ maxTurnsPerLeg: 5, player1Score: 501, player2Score: 501 })
     );
 
-    // 4 rounds of normal throws (8 throws total)
     for (let i = 0; i < 4; i++) {
       await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 50 });
       await recordThrow(deps, { matchId: 'm1', playerId: 'p2', pointsScored: 50 });
     }
-    // Round 5 (throws 9 and 10)
-    // P1 throws 50 (leaves 251)
     await recordThrow(deps, { matchId: 'm1', playerId: 'p1', pointsScored: 50 });
-    // P2 throws 100 (leaves 201) -> P2 has lower score (201 < 251), so P2 wins Leg 1!
-    await recordThrow(deps, { matchId: 'm1', playerId: 'p2', pointsScored: 100 });
+    const last = await recordThrow(deps, { matchId: 'm1', playerId: 'p2', pointsScored: 100 });
 
-    expect(getMatch().currentLeg).toBe(2);
-    expect(getMatch().player2LegsWon).toBe(1);
-    expect(getMatch().player1Score).toBe(501);
-    expect(getMatch().player2Score).toBe(501);
+    expect(last).toMatchObject({ ok: true, value: { kind: 'leg_draw' } });
+    expect(getMatch().currentLeg).toBe(1);
+    expect(getMatch().player2Score).toBe(201);
 
-    // Now undo the leg-ending throw
     const undoRes = await undoLastThrow(deps, 'm1');
     expect(undoRes.ok).toBe(true);
 
     const reverted = getMatch();
-    expect(reverted.currentLeg).toBe(1);
-    expect(reverted.player2LegsWon).toBe(0);
-    // Opponent (P1) score must be restored to 251, NOT reset to 501!
     expect(reverted.player1Score).toBe(251);
-    // Thrower (P2) score must be restored to score before last throw (301)
     expect(reverted.player2Score).toBe(301);
     expect(reverted.currentTurnPlayerId).toBe('p2');
   });

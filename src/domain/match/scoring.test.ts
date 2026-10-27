@@ -124,10 +124,7 @@ describe('planThrow', () => {
     });
   });
 
-  it('awards leg to lower score when max rounds per leg is reached', () => {
-    // 15 rounds max = 30 total throws. P2 throws the 30th throw (throwsInCurrentLeg = 29)
-    // P1's remaining score is 120. P2 has 100 and scores 40 -> remaining 60.
-    // 60 < 120 -> P2 wins the leg!
+  it('always asks for a bull throw at the max rounds limit, even with different scores', () => {
     const result = plan({
       playerId: 'p2',
       pointsScored: 40,
@@ -136,33 +133,7 @@ describe('planThrow', () => {
       match: { player1Score: 120, player2Score: 100 },
     });
 
-    expect(result).toMatchObject({
-      kind: 'leg_won',
-      winnerId: 'p2',
-      player2LegsWon: 1,
-      wonByMaxTurns: true,
-      nextLeg: 2,
-    });
-  });
-
-  it('awards leg to opponent if current thrower has higher score at max rounds', () => {
-    // P1's remaining score is 50. P2 has 120 and scores 20 -> remaining 100.
-    // 50 < 100 -> P1 wins the leg!
-    const result = plan({
-      playerId: 'p2',
-      pointsScored: 20,
-      throwsInCurrentLeg: 29,
-      config: { ...config, maxTurnsPerLeg: 15 },
-      match: { player1Score: 50, player2Score: 120 },
-    });
-
-    expect(result).toMatchObject({
-      kind: 'leg_won',
-      winnerId: 'p1',
-      player1LegsWon: 1,
-      wonByMaxTurns: true,
-      nextLeg: 2,
-    });
+    expect(result).toMatchObject({ kind: 'leg_draw', tiedScore: 60 });
   });
 
   it('returns leg_draw when scores are equal at max rounds limit', () => {
