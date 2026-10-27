@@ -460,6 +460,15 @@ export function getGroupStandings(
   return groups;
 }
 
+export function getGroupStandingsForGroup(
+  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
+    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  players: PlayerRow[],
+  groupNumber: number
+): GroupStanding[] {
+  return getGroupStandings(matches, players, groupNumber)[groupNumber - 1] ?? [];
+}
+
 export function rankGroupPlayers(
   matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
     'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,

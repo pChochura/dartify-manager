@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Trophy } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { buildGroupMatrix } from '@/domain/tournament/group-matrix';
-import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import { getGroupStandingsForGroup } from '@/domain/tournament/phase-engine';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { MatchRow, PlayerRow } from '@/types/rows';
 
@@ -44,8 +44,7 @@ export function PreMatchGroupStandings({
     if (groupPlayers.length === 0) return null;
 
     // Build standings for this group
-    const standingsByGroup = getGroupStandings(groupMatches, groupPlayers, 1);
-    const standings = standingsByGroup[0] ?? [];
+    const standings = getGroupStandingsForGroup(groupMatches, groupPlayers, groupNumber);
 
     return buildGroupMatrix(standings, groupMatches, qualifiersPerGroup);
   }, [groupNumber, matches, players, qualifiersPerGroup]);

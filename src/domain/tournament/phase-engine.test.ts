@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildTournamentPhaseMatches,
   getGroupStandings,
+  getGroupStandingsForGroup,
   rankGroupPlayers,
   rankWildcardCandidates,
   resolveWildcardPlayerIds,
@@ -12,6 +13,28 @@ import type { TournamentRow } from '@/types/rows';
 
 const tournament = { id: 't1', game_mode: '501', legs_to_win: 2 } as TournamentRow;
 const players = (n: number) => Array.from({ length: n }, (_, i) => playerRow(`p${i + 1}`, { seed_number: i + 1 }));
+
+describe('getGroupStandingsForGroup', () => {
+  it('returns standings for a group after the first group', () => {
+    const groupPlayers = players(2);
+    const groupMatches = [
+      {
+        group_number: 2,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: 'p1',
+        player1_legs_won: 2,
+        player2_legs_won: 1,
+        status: 'completed',
+      },
+    ];
+
+    expect(getGroupStandingsForGroup(groupMatches, groupPlayers, 2).map(({ player }) => player.id)).toEqual([
+      'p1',
+      'p2',
+    ]);
+  });
+});
 
 describe('buildTournamentPhaseMatches', () => {
   it('builds a full single-elimination tree', () => {
