@@ -24,8 +24,9 @@ import {
 } from '@/domain/tournament/phases';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { parseDraftGenerationMode, type DraftGenerationMode } from '@/domain/tournament/seeding';
-import { Tv, Lock } from '@/components/icons';
+import { Tv } from '@/components/icons';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
+import { TournamentVisibilityBadgeToggle } from '@/features/tournament-details/TournamentVisibilityBadgeToggle';
 import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
 
 interface TournamentDetailPageProps {
@@ -163,12 +164,10 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                     })()}
                   </Badge>
                 )}
-                {tournament.is_private && (
-                  <Badge variant="outline" className="text-xs border-amber-500/30 bg-amber-500/10 text-amber-400 gap-1.5 px-2.5 py-0.5 rounded-lg font-mono inline-flex items-center shrink-0">
-                    <Lock className="size-3 shrink-0" />
-                    <span className="whitespace-nowrap">{t('visibilityPrivate')}</span>
-                  </Badge>
-                )}
+                <TournamentVisibilityBadgeToggle
+                  tournamentId={tournament.id}
+                  isPrivate={Boolean(tournament.is_private)}
+                />
               </div>
 
               <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl text-foreground">

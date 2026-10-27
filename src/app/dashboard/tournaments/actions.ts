@@ -1365,6 +1365,29 @@ export async function callMatchToBoardAction(
   return { success: true };
 }
 
+export async function updateTournamentVisibilityAction(
+  tournamentId: string,
+  isPrivate: boolean
+): Promise<{ success: boolean; isPrivate?: boolean; error?: string }> {
+  const { user, supabase } = await organizerContext();
+  if (!user) return { success: false, error: UNAUTHORIZED };
+
+  const { data, error } = await supabase
+    .from('tournaments')
+    .update({ is_private: isPrivate })
+    .eq('id', tournamentId)
+    .eq('organizer_id', user.id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) return { success: false, error: error.message };
+  if (!data) return { success: false, error: 'Unauthorized to modify tournament visibility.' };
+
+  revalidateTournament(tournamentId, true);
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  return { success: true, isPrivate };
+}
+
 export async function updateTournamentPasswordAction(
   tournamentId: string,
   newPassword: string

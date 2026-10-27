@@ -14,6 +14,8 @@ import {
   Copy,
   Check,
   ArrowRight,
+  Loader2,
+  Trash2,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
@@ -25,6 +27,8 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { deleteTournamentAction } from '@/app/dashboard/tournaments/actions';
+import { TournamentVisibilityControl } from './TournamentVisibilityControl';
 import type { TournamentRow } from '@/types/rows';
 
 interface TournamentDetailsOverlayProps {
@@ -45,6 +49,30 @@ export function TournamentDetailsOverlay({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedPublic, setCopiedPublic] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(Boolean(tournament.is_private));
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const tCommon = useTranslations('Common');
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await deleteTournamentAction(tournament.id);
+      if (res?.error) {
+        setDeleteError(res.error);
+        setIsDeleting(false);
+        return;
+      }
+      setConfirmDeleteOpen(false);
+      setOpen(false);
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;
+      setDeleteError(tTourn('deleteFailed'));
+      setIsDeleting(false);
+    }
+  };
 
   const handleCopyLink = async () => {
     if (!tournament.public_slug) return;
@@ -120,7 +148,7 @@ export function TournamentDetailsOverlay({
               >
                 {getStatusLabel(tournament.status)}
               </StatusBadge>
-              {tournament.is_private ? (
+              {isPrivate ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
                   <Lock className="size-3 shrink-0" />
                   <span>{tTourn('visibilityPrivate')}</span>
@@ -322,6 +350,32 @@ export function TournamentDetailsOverlay({
                 </div>
               </div>
             )}
+
+            {/* 4. Manage: visibility and removal */}
+            <div className="shrink-0 rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
+              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
+                  {isPrivate ? <Lock className="size-4 shrink-0 text-muted-foreground/70" /> : <Globe className="size-4 shrink-0 text-muted-foreground/70" />}
+                  <span className="font-medium text-foreground">{tTourn('visibilityLabel')}</span>
+                </div>
+                <TournamentVisibilityControl
+                  tournamentId={tournament.id}
+                  isPrivate={isPrivate}
+                  onChange={setIsPrivate}
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null);
+                  setConfirmDeleteOpen(true);
+                }}
+                className="w-full p-3 sm:px-4 sm:py-3 flex items-center gap-2 text-destructive font-medium hover:bg-destructive/10 transition-colors cursor-pointer text-left"
+              >
+                <Trash2 className="size-4 shrink-0" />
+                <span>{tTourn('deleteTournament')}</span>
+              </button>
+            </div>
           </DialogBody>
 
           {/* Footer */}
@@ -340,6 +394,48 @@ export function TournamentDetailsOverlay({
                 <span>{t('manageBracket')}</span>
                 <ArrowRight className="size-4 rtl:-scale-x-100" />
               </Link>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={confirmDeleteOpen} onOpenChange={(next) => !isDeleting && setConfirmDeleteOpen(next)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => setConfirmDeleteOpen(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <Trash2 className="size-5 text-destructive shrink-0" />
+              <span>{tTourn('deleteTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {tTourn('deleteDesc', { name: tournament.name })}
+            </p>
+            {deleteError && (
+              <p role="alert" className="text-xs text-destructive">{deleteError}</p>
+            )}
+          </DialogBody>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isDeleting}
+              onClick={() => setConfirmDeleteOpen(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={isDeleting}
+              onClick={handleDelete}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+            >
+              {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+              <span>{isDeleting ? tTourn('deletingTournament') : tTourn('deleteConfirm')}</span>
             </Button>
           </DialogFooter>
         </DialogContent>

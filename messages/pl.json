@@ -703,6 +703,8 @@
     "deleteDesc": "Czy na pewno chcesz przenieść turniej \"{name}\" do kosza? Będzie przechowywany przez 30 dni i możesz go w każdej chwili przywrócić z panelu organizatora.",
     "deleteConfirm": "Przenieś do kosza",
     "deletingTournament": "Przenoszenie...",
+    "deleteFailed": "Nie udało się przenieść turnieju do kosza.",
+    "visibilityUpdateFailed": "Nie udało się zmienić widoczności turnieju.",
     "dangerZone": "Strefa niebezpieczna",
     "dangerZoneDesc": "Przeniesienie turnieju do kosza lub zarządzanie archiwizacją",
     "reopenSetup": "Wznów konfigurację",

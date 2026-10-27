@@ -703,6 +703,8 @@
     "deleteDesc": "Are you sure you want to move \"{name}\" to trash? It will be archived for 30 days and can be restored at any time from your Organizer Dashboard.",
     "deleteConfirm": "Move to Trash",
     "deletingTournament": "Moving to Trash...",
+    "deleteFailed": "Failed to move the tournament to trash.",
+    "visibilityUpdateFailed": "Could not update the tournament visibility.",
     "dangerZone": "Danger Zone",
     "dangerZoneDesc": "Move this tournament to trash or manage archiving",
     "reopenSetup": "Reopen Setup",
