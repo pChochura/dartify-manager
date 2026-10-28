@@ -16,7 +16,7 @@ export type PublicHubTournament = TournamentWithPlayerCount;
 export async function listJoinableTournaments(db: Db, limit = 50): Promise<PublicHubTournament[]> {
   const { data: tournaments } = await db
     .from('tournaments')
-    .select('*, players(count)')
+    .select('*, players(deleted_at, is_unpaired)')
     .eq('is_private', false)
     .is('deleted_at', null)
     .in('status', ['open', 'in_progress', 'completed'])
@@ -44,8 +44,12 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
   return tournaments.map((t) => {
     const prof = profileMap.get(t.organizer_id);
     const club = t.club_id ? clubMap.get(t.club_id) : undefined;
+    const activePlayers = (t.players as unknown as { deleted_at: string | null; is_unpaired: boolean | null }[]) ?? [];
+    const isDoubles = t.team_format === 'doubles';
+    const playerCount = activePlayers.filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired)).length;
     return {
       ...t,
+      players: [{ count: playerCount }],
       venue_name: prof?.venue_name || prof?.full_name || null,
       venue_address: prof?.address || null,
       venue_image_url: prof?.venue_image_url || prof?.avatar_url || null,
