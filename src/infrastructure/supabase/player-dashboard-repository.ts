@@ -1,4 +1,5 @@
 import type { PlayerDashboardRepository } from '@/application/player/ports';
+import { withActivePlayerCount } from './read-models/listing-views';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   calculateTurnStats,
@@ -157,7 +158,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       // 1. Get all players entries for this user (by user_id, player id, or doubles partner user_id)
       const { data: playerEntries } = await db
         .from('players')
-        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, tournaments(*, players(count))')
+        .select('id, tournament_id, nickname, check_in_status, fee_paid, created_at, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id, tournaments(*, players(deleted_at, is_unpaired))')
         .or(`user_id.eq.${userId},id.eq.${userId},team_player1_user_id.eq.${userId},team_player2_user_id.eq.${userId}`)
         .order('created_at', { ascending: false });
 
@@ -228,7 +229,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         }
 
         const prof = tournament.organizer_id ? profileMap.get(tournament.organizer_id) : null;
-        const playerCount = tournament.players?.[0]?.count ?? null;
+        const playerCount = withActivePlayerCount(tournament).players[0].count;
 
         // Fetch tournament matches to determine placement and score records
         const { data: matches } = await db

@@ -13,6 +13,20 @@ export type TournamentWithPlayerCount = TournamentRow & {
 };
 export type PublicHubTournament = TournamentWithPlayerCount;
 
+export const TOURNAMENT_PLAYERS_SELECT = 'players(deleted_at, is_unpaired)';
+
+type PlayerCountRow = { deleted_at: string | null; is_unpaired: boolean | null };
+
+// Counts only active roster entries, matching the tournament detail view.
+export function withActivePlayerCount<T extends { team_format?: string | null }>(
+  tournament: T
+): Omit<T, 'players'> & { players: { count: number }[] } {
+  const rows = ((tournament as unknown as { players?: PlayerCountRow[] }).players ?? []);
+  const isDoubles = tournament.team_format === 'doubles';
+  const count = rows.filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired)).length;
+  return { ...tournament, players: [{ count }] };
+}
+
 export async function listJoinableTournaments(db: Db, limit = 50): Promise<PublicHubTournament[]> {
   const { data: tournaments } = await db
     .from('tournaments')
@@ -44,12 +58,8 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
   return tournaments.map((t) => {
     const prof = profileMap.get(t.organizer_id);
     const club = t.club_id ? clubMap.get(t.club_id) : undefined;
-    const activePlayers = (t.players as unknown as { deleted_at: string | null; is_unpaired: boolean | null }[]) ?? [];
-    const isDoubles = t.team_format === 'doubles';
-    const playerCount = activePlayers.filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired)).length;
     return {
-      ...t,
-      players: [{ count: playerCount }],
+      ...withActivePlayerCount(t),
       venue_name: prof?.venue_name || prof?.full_name || null,
       venue_address: prof?.address || null,
       venue_image_url: prof?.venue_image_url || prof?.avatar_url || null,
@@ -63,12 +73,12 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
 export async function listRecentTournaments(db: Db, limit = 24): Promise<TournamentWithPlayerCount[]> {
   const { data } = await db
     .from('tournaments')
-    .select('*, players(count)')
+    .select(`*, ${TOURNAMENT_PLAYERS_SELECT}`)
     .eq('is_private', false)
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .limit(limit);
-  return (data ?? []) as TournamentWithPlayerCount[];
+  return (data ?? []).map(withActivePlayerCount) as unknown as TournamentWithPlayerCount[];
 }
 
 
@@ -106,13 +116,13 @@ export async function loadOrganizerDashboard(db: Db, organizerId: string) {
   const { data: profile } = await db.from('profiles').select('*').eq('id', organizerId).single();
   const { data: allTournaments } = await db
     .from('tournaments')
-    .select('*, players(count)')
+    .select(`*, ${TOURNAMENT_PLAYERS_SELECT}`)
     .eq('organizer_id', organizerId)
     .order('created_at', { ascending: false });
 
   const rawList = allTournaments ?? [];
-  const tournaments = rawList.filter((t) => !t.deleted_at);
-  const archivedTournaments = rawList.filter((t) => Boolean(t.deleted_at));
+  const tournaments = rawList.filter((t) => !t.deleted_at).map(withActivePlayerCount);
+  const archivedTournaments = rawList.filter((t) => Boolean(t.deleted_at)).map(withActivePlayerCount);
 
   return {
     profile: profile ?? null,
