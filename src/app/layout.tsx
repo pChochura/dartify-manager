@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { FocusModalityManager } from "@/components/FocusModalityManager";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,7 @@ export default async function RootLayout({
             </TooltipProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
