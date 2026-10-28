@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "emails:build": "node scripts/build-email-templates.mjs",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "audit:ui": "node .agents/skills/component-consistency-audit/scripts/audit-ui-consistency.mjs",
