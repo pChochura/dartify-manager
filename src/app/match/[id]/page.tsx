@@ -1,12 +1,13 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { MatchScorerPageClient } from '@/features/match-scorer/MatchScorerPageClient';
 import { PublicMatchView } from '@/features/match-details/PublicMatchView';
-import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Smartphone, ArrowLeft } from '@/components/icons';
@@ -73,10 +74,7 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     data: { user },
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
-  const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
-  const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
-  const isInitiallyAuthorized =
-    !tournament.password || isOrganizer || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
+  const isInitiallyAuthorized = !tournament.password || isOrganizer;
 
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';

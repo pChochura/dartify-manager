@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { startMatchAction, type ThrowRow } from '@/app/match/actions';
+import { claimBoardStationAction } from '@/app/scorer/actions';
+import { getStationDeviceToken, getStationDeviceName } from '@/lib/browser/station-storage';
 import { subscribeToStation } from '@/lib/supabase/realtime';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
@@ -37,6 +39,24 @@ export function useStationLiveData({
   const [referee, setReferee] = useState(initialReferee);
   const [throws, setThrows] = useState(initialThrows);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
+  const [isEvicted, setIsEvicted] = useState(false);
+  const [displacingDeviceName, setDisplacingDeviceName] = useState<string | null>(null);
+
+  // Claim board with this physical device's token on mount
+  useEffect(() => {
+    const token = getStationDeviceToken();
+    if (!initialBoard.active_device_token || initialBoard.active_device_token === token) {
+      void claimBoardStationAction({
+        boardId: initialBoard.id,
+        tournamentId: initialBoard.tournament_id,
+        deviceToken: token,
+        deviceName: getStationDeviceName(),
+      });
+    } else if (initialBoard.active_device_token && initialBoard.active_device_token !== token) {
+      setIsEvicted(true);
+      setDisplacingDeviceName(initialBoard.active_device_name || null);
+    }
+  }, [initialBoard.id, initialBoard.tournament_id, initialBoard.active_device_token, initialBoard.active_device_name]);
 
   useEffect(() => setBoard(initialBoard), [initialBoard]);
   useEffect(() => setCurrentMatch(initialMatch), [initialMatch]);
@@ -60,6 +80,15 @@ export function useStationLiveData({
     return subscribeToStation(boardId, currentMatchId, {
       onBoardUpdate: (updated) => {
         setBoard(updated);
+        const myToken = getStationDeviceToken();
+        if (updated.active_device_token && updated.active_device_token !== myToken) {
+          setIsEvicted(true);
+          setDisplacingDeviceName(updated.active_device_name || null);
+          return;
+        } else {
+          setIsEvicted(false);
+        }
+
         const h = handlersRef.current;
         if (h.onBoardUpdated && h.onBoardUpdated(updated)) return;
         // Refresh whenever the board points at a match this screen isn't showing
@@ -67,11 +96,24 @@ export function useStationLiveData({
         if (updated.current_match_id && updated.current_match_id !== h.currentMatchId) h.refresh();
       },
       onMatchUpdate: (updated) => {
-        setCurrentMatch(updated);
+        // While a match is actively being scored on this station, the inner MatchScorerClient manages live mutations.
+        // Only update currentMatch if the match changed, was completed, or was reset.
+        const h = handlersRef.current;
+        if (
+          !h.currentMatchId ||
+          updated.id !== h.currentMatchId ||
+          updated.status === 'completed' ||
+          updated.status === 'walkover' ||
+          updated.status === 'pending'
+        ) {
+          setCurrentMatch(updated);
+        }
       },
       onConnectionChange: (connected) => {
-        // Events may have been missed while disconnected: resync on every (re)connect.
-        if (connected && hasConnectedRef.current) handlersRef.current.refresh();
+        // Events may have been missed while disconnected: resync on every (re)connect when idle.
+        if (connected && hasConnectedRef.current && !handlersRef.current.currentMatchId) {
+          handlersRef.current.refresh();
+        }
         if (connected) hasConnectedRef.current = true;
       },
     });
@@ -80,7 +122,11 @@ export function useStationLiveData({
   // Safety net: resync when the tab/device wakes up or regains network, and poll
   // slowly while no match is active so a missed realtime event can never strand the screen.
   useEffect(() => {
-    const resync = () => handlersRef.current.refresh();
+    const resync = () => {
+      // While a match is active, the scorer client controls match state; do not disrupt the scorer with route refreshes
+      if (handlersRef.current.currentMatchId) return;
+      handlersRef.current.refresh();
+    };
     const onVisible = () => {
       if (document.visibilityState === 'visible') resync();
     };
@@ -117,5 +163,18 @@ export function useStationLiveData({
     refresh();
   };
 
-  return { board, currentMatch, player1, player2, referee, throws, isStartingMatch, startMatch, finalizeMatch };
+  return {
+    board,
+    currentMatch,
+    player1,
+    player2,
+    referee,
+    throws,
+    isStartingMatch,
+    isEvicted,
+    displacingDeviceName,
+    resetEviction: () => setIsEvicted(false),
+    startMatch,
+    finalizeMatch,
+  };
 }

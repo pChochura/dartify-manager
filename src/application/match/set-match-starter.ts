@@ -34,7 +34,7 @@ export async function setMatchStarter(
   const nextStatus = match.status === 'calling' ? 'in_progress' : match.status;
 
   if (match.status === 'calling' && match.boardId) {
-    await matches.activateBoard(match.boardId);
+    await matches.activateBoard(match.boardId, matchId);
   }
 
   const updated = await matches.update(matchId, {

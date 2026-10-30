@@ -1,3 +1,6 @@
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 import { createClient } from '@/lib/supabase/server';
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
@@ -126,11 +129,9 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
       const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
       const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
-      const tournAuthCookie = cookieStore.get(`dartify_tourn_auth_${tournament.id}`)?.value;
       const isInitiallyAuthorized =
         !tournament.password ||
         isOrganizer ||
-        (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken) ||
         (Boolean(queryKey) && queryKey === expectedToken);
 
       const sanitizedBoard = {

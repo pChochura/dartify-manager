@@ -45,3 +45,6 @@ next-env.d.ts
 .impeccable/*.local.json
 .impeccable/*.cache.json
 
+# supabase local seed dumps
+supabase/seed.sql
+

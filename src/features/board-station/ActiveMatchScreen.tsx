@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { MatchScorerClient } from '@/features/match-scorer/MatchScorerClient';
 import type { ThrowRow } from '@/app/match/actions';
 import type { Translator } from './model';
@@ -36,19 +37,27 @@ export function ActiveMatchScreen({
   tournamentBoards,
   onMatchFinalized,
 }: Props) {
+  const initialMatchRef = React.useRef(currentMatch);
+  const initialThrowsRef = React.useRef(throws);
+
+  if (currentMatch.id !== initialMatchRef.current.id) {
+    initialMatchRef.current = currentMatch;
+    initialThrowsRef.current = throws;
+  }
+
   return (
     <div className="relative min-h-[100dvh] flex flex-col bg-transparent text-foreground z-10">
       {/* Render standard MatchScorerClient embedded with back to this station */}
       <div className="flex-1">
         <MatchScorerClient
-          key={currentMatch.id}
-          initialMatch={currentMatch}
+          key={initialMatchRef.current.id}
+          initialMatch={initialMatchRef.current}
           tournament={tournament}
           player1={player1}
           player2={player2}
           referee={referee}
           board={board}
-          initialThrows={throws}
+          initialThrows={initialThrowsRef.current}
           tournamentMatches={tournamentMatches}
           tournamentPlayers={tournamentPlayers}
           tournamentBoards={tournamentBoards}

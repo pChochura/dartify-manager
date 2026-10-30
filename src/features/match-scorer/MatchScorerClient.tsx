@@ -55,7 +55,9 @@ import {
   Tv,
   Undo2,
   WifiOff,
+  Eye,
 } from '@/components/icons';
+import { TakeOverScoringDialog } from '@/features/match-scorer/TakeOverScoringDialog';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface MatchScorerClientProps {
@@ -227,6 +229,12 @@ export function MatchScorerClient({
     drawTiebreakerData,
     isResolvingTiebreaker,
     handleResolveDraw,
+    isViewerMode,
+    activeStationName,
+    showTakeOverDialog,
+    setShowTakeOverDialog,
+    isTakingOver,
+    handleTakeOverScoring,
   } = useMatchScorer({
     initialMatch,
     tournament,
@@ -476,6 +484,26 @@ export function MatchScorerClient({
         </div>
       </header>
 
+      {/* Viewer / Spectator Mode Banner */}
+      {isViewerMode && (
+        <div className="bg-amber-500/10 border-b border-amber-500/25 px-3 sm:px-4 py-2 flex items-center justify-between gap-3 text-xs shrink-0 select-none animate-in fade-in-0 duration-150">
+          <div className="flex items-center gap-2 min-w-0">
+            <Eye className="size-4 text-amber-500 shrink-0" />
+            <span className="text-foreground truncate font-medium">
+              {t('viewerModeBanner', { stationName: activeStationName || t('anotherDevice') })}
+            </span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => setShowTakeOverDialog(true)}
+            className="h-7 px-3 text-xs font-bold rounded-lg shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs cursor-pointer enabled:active:scale-[0.97]"
+          >
+            {t('takeOver')}
+          </Button>
+        </div>
+      )}
+
       {/* 2. ALWAYS-VISIBLE STATION NEXT MATCH STRIP (RESERVED ZERO-SHIFT SLOT) */}
       <StationNextMatchStrip
         board={board}
@@ -723,6 +751,7 @@ export function MatchScorerClient({
             maxTurnsPerLeg={maxTurnsPerLeg}
             onUndo={handleUndo}
             onManualBust={handleManualBust}
+            isViewerMode={isViewerMode}
           />
         ) : (
         <>
@@ -1443,6 +1472,15 @@ export function MatchScorerClient({
           </div>
         </div>
       )}
+
+      {/* Take Over Scoring Dialog */}
+      <TakeOverScoringDialog
+        isOpen={showTakeOverDialog}
+        onClose={() => setShowTakeOverDialog(false)}
+        onConfirm={handleTakeOverScoring}
+        isTakingOver={isTakingOver}
+        activeStationName={activeStationName}
+      />
     </div>
   );
 }

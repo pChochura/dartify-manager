@@ -129,7 +129,7 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
     const { data } = await db.from('matches').select('*').eq('id', board.current_match_id).single();
     match = data ?? null;
   }
-  if (!match) {
+  if (!match || (match.status !== 'in_progress' && match.status !== 'calling')) {
     const { data } = await db
       .from('matches')
       .select('*')
@@ -138,7 +138,68 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle();
-    match = data ?? null;
+    if (data) {
+      match = data;
+    }
+  }
+
+  // Fallback to active/calling match in already-fetched tournamentMatches
+  if (!match && tournamentMatches.length > 0) {
+    match =
+      tournamentMatches.find(
+        (m) =>
+          (m.id === board.current_match_id || m.board_id === board.id) &&
+          (m.status === 'calling' || m.status === 'in_progress')
+      ) ?? null;
+  }
+
+  // Fallback for multi-division tournaments sharing physical board numbers
+  if (!match) {
+    const rootId = tournament.parent_tournament_id || tournament.id;
+    const { data: familyTournaments } = await db
+      .from('tournaments')
+      .select('id')
+      .or(`id.eq.${rootId},parent_tournament_id.eq.${rootId}`);
+
+    if (familyTournaments && familyTournaments.length > 0) {
+      const familyIds = familyTournaments.map((t) => t.id);
+      const { data: sisterBoards } = await db
+        .from('boards')
+        .select('id, current_match_id')
+        .in('tournament_id', familyIds)
+        .eq('board_number', board.board_number);
+
+      if (sisterBoards && sisterBoards.length > 0) {
+        const sisterMatchIds = sisterBoards
+          .map((b) => b.current_match_id)
+          .filter((id): id is string => Boolean(id));
+
+        if (sisterMatchIds.length > 0) {
+          const { data: sisterMatch } = await db
+            .from('matches')
+            .select('*')
+            .in('id', sisterMatchIds)
+            .in('status', ['calling', 'in_progress'])
+            .order('updated_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (sisterMatch) match = sisterMatch;
+        }
+
+        if (!match) {
+          const sisterBoardIds = sisterBoards.map((b) => b.id);
+          const { data: sisterMatch } = await db
+            .from('matches')
+            .select('*')
+            .in('board_id', sisterBoardIds)
+            .in('status', ['calling', 'in_progress'])
+            .order('updated_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (sisterMatch) match = sisterMatch;
+        }
+      }
+    }
   }
 
   if (!match) {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslations, useLocale } from 'next-intl';
 import {
@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
+import { subscribeToMatch } from '@/lib/supabase/realtime';
+import { getMatchThrowsAction } from '@/app/match/actions';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface PublicMatchViewProps {
@@ -33,19 +35,58 @@ export interface PublicMatchViewProps {
 }
 
 export function PublicMatchView({
-  match,
+  match: initialMatch,
   tournament,
   player1,
   player2,
   referee,
   board,
-  throws,
+  throws: initialThrows,
   backHref,
 }: PublicMatchViewProps) {
   const t = useTranslations('MatchDetails');
   const tScorer = useTranslations('MatchScorer');
   const tBracket = useTranslations('Tournament.bracket');
   const locale = useLocale();
+
+  const [match, setMatch] = useState<MatchRow>(initialMatch);
+  const [throws, setThrows] = useState<ThrowRow[]>(initialThrows);
+
+  useEffect(() => {
+    setMatch(initialMatch);
+  }, [initialMatch]);
+
+  useEffect(() => {
+    setThrows(initialThrows);
+  }, [initialThrows]);
+
+  useEffect(() => {
+    return subscribeToMatch(initialMatch.id, {
+      onMatchUpdate: (updatedMatch) => {
+        setMatch(updatedMatch);
+        void getMatchThrowsAction(updatedMatch.id).then((fresh) => {
+          if (fresh) setThrows(fresh);
+        });
+      },
+      onThrowInserted: (newThrow) => {
+        setThrows((prev) => {
+          const idx = prev.findIndex((th) => th.id === newThrow.id);
+          if (idx >= 0) {
+            const next = [...prev];
+            next[idx] = newThrow;
+            return next;
+          }
+          return [...prev, newThrow];
+        });
+      },
+      onThrowUpdated: (updatedThrow) => {
+        setThrows((prev) => prev.map((th) => (th.id === updatedThrow.id ? updatedThrow : th)));
+      },
+      onThrowDeleted: (throwId) => {
+        setThrows((prev) => prev.filter((th) => th.id !== throwId));
+      },
+    });
+  }, [initialMatch.id]);
 
   const [copied, setCopied] = useState(false);
 

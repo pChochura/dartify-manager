@@ -39,7 +39,10 @@ export function BoardsView({ model }: { model: TvViewModel }) {
           }`}
         >
           {sortedBoards.map((board) => {
-            const match = matches.find((m) => m.board_id === board.id);
+            const match = board.current_match_id
+              ? matches.find((m) => m.id === board.current_match_id)
+              : matches.find((m) => m.board_id === board.id && m.status !== 'completed' && m.status !== 'walkover') ||
+                matches.find((m) => m.board_id === board.id);
             const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
             const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
             const referee = match?.referee_id ? playerMap.get(match.referee_id) : null;

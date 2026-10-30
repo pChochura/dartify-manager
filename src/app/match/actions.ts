@@ -6,18 +6,22 @@ import { cookies } from 'next/headers';
 import { recordThrow } from '@/application/match/record-throw';
 import { undoLastThrow } from '@/application/match/undo-last-throw';
 import { editThrow } from '@/application/match/edit-throw';
+import { syncMatchSnapshot, type MatchSnapshotSyncCommand } from '@/application/match/sync-match-snapshot';
+import { claimMatchScoring } from '@/application/match/claim-match-scoring';
 import { finalizeMatch, startMatch } from '@/application/match/match-lifecycle';
 import { setMatchStarter } from '@/application/match/set-match-starter';
 import { resolveLegDraw } from '@/application/match/resolve-leg-draw';
 import { regenerateBoardPin, verifyBoardPin } from '@/application/board/board-access';
 import { createBoardAccessDeps } from '@/infrastructure/supabase/board-access-repository';
 import { createMatchDeps } from '@/infrastructure/supabase/match-repositories';
-import { matchToRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
+import { matchToRow, throwFromRow, throwToRow } from '@/infrastructure/supabase/match-mappers';
 import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-models/match-views';
 import { verifyTournamentPassword } from '@/domain/tournament/join';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { reopenMatchResult, resetMatchResult } from '@/infrastructure/supabase/tournament-engine';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
+
+export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
 
 export type { ThrowRow, MatchRow, PlayerRow, BoardRow, TournamentRow };
 
@@ -51,6 +55,8 @@ export interface UndoThrowResult {
 function revalidateMatchPaths(matchId: string, tournamentId: string) {
   revalidatePath(`/match/${matchId}`);
   revalidatePath(`/tv/${tournamentId}`);
+  revalidatePath('/scorer');
+  revalidatePath('/');
 }
 
 export async function recordThrowAction(
@@ -171,7 +177,126 @@ export async function finalizeMatchScorerAction(matchId: string, winnerId: strin
   return { success: true };
 }
 
-export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
+export interface SyncSnapshotPayload {
+  matchId: string;
+  tournamentId: string;
+  stationSessionId: string;
+  stationVersion: number;
+  leaseEpoch: number;
+  stationName?: string;
+  status: 'pending' | 'calling' | 'in_progress' | 'completed' | 'walkover';
+  winnerId: string | null;
+  currentLeg: number;
+  currentTurnPlayerId: string | null;
+  currentThrowerSlot: 1 | 2 | null;
+  player1Score: number;
+  player2Score: number;
+  player1LegsWon: number;
+  player2LegsWon: number;
+  starterPlayerId: string | null;
+  throws: ThrowRow[];
+  isCompleted?: boolean;
+}
+
+export interface SyncSnapshotActionResult {
+  success: boolean;
+  code?: 'SYNCED' | 'LEASE_SUPERSEDED' | 'OUTDATED_VERSION' | 'ERROR';
+  currentServerEpoch?: number;
+  currentStationName?: string | null;
+  currentServerVersion?: number;
+  updatedMatch?: MatchRow;
+  error?: string;
+}
+
+export async function syncMatchSnapshotAction(
+  payload: SyncSnapshotPayload
+): Promise<SyncSnapshotActionResult> {
+  const supabase = createClient();
+  const domainThrows = payload.throws.map(throwFromRow);
+
+  const command: MatchSnapshotSyncCommand = {
+    ...payload,
+    throws: domainThrows,
+  };
+
+  const result = await syncMatchSnapshot(createMatchDeps(supabase), command);
+  if (!result.ok) {
+    return { success: false, code: 'ERROR', error: result.error.message };
+  }
+
+  const { value } = result;
+  switch (value.kind) {
+    case 'lease_superseded':
+      return {
+        success: false,
+        code: 'LEASE_SUPERSEDED',
+        currentServerEpoch: value.currentServerEpoch,
+        currentStationName: value.currentStationName,
+      };
+
+    case 'ignored_outdated':
+      return {
+        success: true,
+        code: 'OUTDATED_VERSION',
+        currentServerVersion: value.currentServerVersion,
+      };
+
+    case 'synced':
+      revalidateMatchPaths(payload.matchId, payload.tournamentId);
+      return {
+        success: true,
+        code: 'SYNCED',
+        updatedMatch: matchToRow(value.match),
+      };
+  }
+}
+
+export async function claimMatchScoringAction(
+  matchId: string,
+  stationSessionId: string,
+  stationName: string,
+  forceTakeover = false
+): Promise<{
+  success: boolean;
+  status?: 'granted' | 'claimed_by_other';
+  leaseEpoch?: number;
+  currentStationName?: string | null;
+  currentStationSessionId?: string | null;
+  currentLeaseEpoch?: number;
+  updatedMatch?: MatchRow;
+  error?: string;
+}> {
+  const supabase = createClient();
+  const result = await claimMatchScoring(createMatchDeps(supabase), {
+    matchId,
+    stationSessionId,
+    stationName,
+    forceTakeover,
+  });
+
+  if (!result.ok) {
+    return { success: false, error: result.error.message };
+  }
+
+  if (result.value.status === 'claimed_by_other') {
+    return {
+      success: true,
+      status: 'claimed_by_other',
+      currentStationName: result.value.currentStationName,
+      currentStationSessionId: result.value.currentStationSessionId,
+      currentLeaseEpoch: result.value.currentLeaseEpoch,
+    };
+  }
+
+  revalidateMatchPaths(matchId, result.value.match.tournamentId);
+
+  return {
+    success: true,
+    status: 'granted',
+    leaseEpoch: result.value.leaseEpoch,
+    updatedMatch: matchToRow(result.value.match),
+  };
+}
 
 /**
  * The scorer UI can be authorized by a remembered device token, a station link

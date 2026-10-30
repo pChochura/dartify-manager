@@ -178,12 +178,10 @@ describe('resolveStationBinding', () => {
 });
 
 describe('station pairing codes', () => {
-  it('generates a clean 4-character pairing code without SC- prefix', () => {
+  it('generates a clean 4-digit numeric pairing code without SC- prefix', () => {
     const code = generateStationPairingCode();
-    expect(code).toMatch(/^[2-9A-Z]{4}$/);
+    expect(code).toMatch(/^\d{4}$/);
     expect(isStationPairingCodeValid(code)).toBe(true);
-    // Verifies no ambiguous characters (0, O, 1, I)
-    expect(code).not.toMatch(/[01OI]/);
   });
 
   it('cleans and canonicalizes station pairing codes', () => {
@@ -191,12 +189,16 @@ describe('station pairing codes', () => {
     expect(cleanStationPairingCode('4X8K')).toBe('4X8K');
     expect(cleanStationPairingCode('  sc - 4x 8k ')).toBe('4X8K');
     expect(cleanStationPairingCode('4x8k')).toBe('4X8K');
+    expect(cleanStationPairingCode('7492')).toBe('7492');
+    expect(cleanStationPairingCode('sc-7492')).toBe('7492');
   });
 
   it('validates pairing code format accurately', () => {
     expect(isStationPairingCodeValid('SC-4X8K')).toBe(true);
     expect(isStationPairingCodeValid('4X8K')).toBe(true);
     expect(isStationPairingCodeValid('sc-4x8k')).toBe(true);
+    expect(isStationPairingCodeValid('7492')).toBe(true);
+    expect(isStationPairingCodeValid('sc-7492')).toBe(true);
     expect(isStationPairingCodeValid('12')).toBe(false);
     expect(isStationPairingCodeValid('12345')).toBe(false);
     expect(isStationPairingCodeValid('')).toBe(false);

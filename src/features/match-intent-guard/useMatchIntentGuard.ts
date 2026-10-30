@@ -52,6 +52,18 @@ export function useMatchIntentGuard({
     return isTournamentDeviceAuthorized(tournamentId, expectedToken);
   });
 
+  // On client mount, re-verify authorization from browser storage
+  useEffect(() => {
+    if (isOrganizer || isAuthorized) return;
+    if (!hasPassword && !hasTournamentPassword) {
+      setIsAuthorized(true);
+      return;
+    }
+    if (isTournamentDeviceAuthorized(tournamentId, expectedToken)) {
+      setIsAuthorized(true);
+    }
+  }, [tournamentId, expectedToken, isOrganizer, hasPassword, hasTournamentPassword, isAuthorized]);
+
   // Listen for real-time tournament password updates to immediately revoke connected devices
   useEffect(() => {
     return subscribeToTournamentPassword(tournamentId, (newPassword) => {
@@ -72,6 +84,8 @@ export function useMatchIntentGuard({
   }, [tournamentId, isOrganizer]);
 
   const [isMatchConfirmed, setIsMatchConfirmed] = useState<boolean>(() => {
+    if (isOrganizer) return true;
+    if (matchStatus === 'in_progress') return true;
     if (!matchId) return false;
     return isMatchConfirmedInSession(matchId);
   });
@@ -91,8 +105,14 @@ export function useMatchIntentGuard({
       return;
     }
 
+    if (isOrganizer || matchStatus === 'in_progress') {
+      rememberMatchConfirmedInSession(matchId);
+      setIsMatchConfirmed(true);
+      return;
+    }
+
     setIsMatchConfirmed(isMatchConfirmedInSession(matchId));
-  }, [matchId, matchStatus]);
+  }, [matchId, matchStatus, isOrganizer]);
 
   const confirmAndEnter = useCallback(async () => {
     if (!matchId) return;

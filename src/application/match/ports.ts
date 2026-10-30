@@ -14,7 +14,7 @@ export interface MatchRepository {
   findWithTournamentDefaults(matchId: string): Promise<MatchWithDefaults | null>;
   findById(matchId: string): Promise<Match | null>;
   update(matchId: string, patch: MatchPatch): Promise<Match | null>;
-  activateBoard(boardId: string): Promise<void>;
+  activateBoard(boardId: string, currentMatchId?: string): Promise<void>;
 }
 
 export interface ThrowRepository {
@@ -25,6 +25,7 @@ export interface ThrowRepository {
   insert(newThrow: NewThrow): Promise<Throw | null>;
   update(throwId: string, patch: Pick<Throw, 'scoreBefore' | 'pointsScored' | 'scoreAfter'>): Promise<void>;
   delete(throwId: string): Promise<void>;
+  bulkSync(matchId: string, throws: Throw[]): Promise<void>;
 }
 
 export interface MatchCompletionInput {

@@ -58,7 +58,7 @@ export async function recordThrow(
   const now = clock.now();
   const isCalling = match.status === 'calling';
   if (isCalling && match.boardId) {
-    await matches.activateBoard(match.boardId);
+    await matches.activateBoard(match.boardId, matchId);
   }
 
   const newThrow = await throws.insert(plan.newThrow);

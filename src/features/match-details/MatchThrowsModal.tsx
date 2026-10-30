@@ -109,28 +109,41 @@ export function MatchThrowsModal({
     };
   }, [match, matchId, isOpen]);
 
+  const effectiveMatchId = match?.id || matchId;
   const currentMatch = liveMatch || match || fetchedData?.match || null;
 
-  // Realtime subscription for in-progress or calling matches
+  // Realtime subscription for match and throw changes
   useEffect(() => {
-    if (!currentMatch || !isOpen) return;
-    if (currentMatch.status !== 'in_progress' && currentMatch.status !== 'calling') return;
+    if (!effectiveMatchId || !isOpen) return;
 
-    const unsubscribe = subscribeToMatch(currentMatch.id, {
+    const unsubscribe = subscribeToMatch(effectiveMatchId, {
       onMatchUpdate: (updatedMatch) => {
         setLiveMatch(updatedMatch);
         if (updatedMatch.current_leg) {
           setSelectedLeg((curr) => Math.max(curr, updatedMatch.current_leg));
         }
+        void getMatchThrowsAction(updatedMatch.id).then((data) => {
+          if (data) {
+            setThrows(data);
+          }
+        });
       },
       onThrowInserted: (newThrow) => {
         setThrows((prev) => {
-          if (prev.some((th) => th.id === newThrow.id)) return prev;
+          const index = prev.findIndex((th) => th.id === newThrow.id);
+          if (index >= 0) {
+            const next = [...prev];
+            next[index] = newThrow;
+            return next;
+          }
           return [...prev, newThrow];
         });
         if (newThrow.leg_number) {
           setSelectedLeg((curr) => Math.max(curr, newThrow.leg_number));
         }
+      },
+      onThrowUpdated: (updatedThrow) => {
+        setThrows((prev) => prev.map((th) => (th.id === updatedThrow.id ? updatedThrow : th)));
       },
       onThrowDeleted: (throwId) => {
         setThrows((prev) => prev.filter((th) => th.id !== throwId));
@@ -140,7 +153,7 @@ export function MatchThrowsModal({
     return () => {
       unsubscribe();
     };
-  }, [currentMatch, isOpen]);
+  }, [effectiveMatchId, isOpen]);
 
   const effectivePlayers = useMemo(() => {
     if (players && players.length > 0) return players;

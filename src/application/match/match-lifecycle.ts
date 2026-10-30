@@ -8,7 +8,7 @@ export async function startMatch(deps: MatchDeps, matchId: string): Promise<Resu
 
   const now = clock.now();
   await matches.update(matchId, { status: 'in_progress', startedAt: match.startedAt || now, updatedAt: now });
-  if (match.boardId) await matches.activateBoard(match.boardId);
+  if (match.boardId) await matches.activateBoard(match.boardId, matchId);
 
   return ok({ tournamentId: match.tournamentId });
 }

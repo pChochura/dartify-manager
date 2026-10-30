@@ -30,6 +30,11 @@ export interface Match {
   currentThrowerSlot?: number | null;
   player1Average?: number | null;
   player2Average?: number | null;
+  stationSessionId?: string | null;
+  stationVersion?: number;
+  stationLeaseEpoch?: number;
+  activeStationName?: string | null;
+  leaseUpdatedAt?: string | null;
   startedAt: string | null;
   endedAt: string | null;
   updatedAt: string | null;

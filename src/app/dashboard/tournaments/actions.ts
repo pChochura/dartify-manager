@@ -6,7 +6,10 @@ import { cookies } from 'next/headers';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { planPairSoloPlayers, planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
 import { tournamentAuthCookie } from '@/app/match/actions';
-import { createTournamentAuthToken, isValidTournamentPassword } from '@/domain/tournament/password';
+import {
+  createTournamentAuthToken,
+  isValidTournamentPassword,
+} from '@/domain/tournament/password';
 import {
   addPlayer,
   bulkAddPlayers,

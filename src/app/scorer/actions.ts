@@ -246,3 +246,87 @@ export async function lookupTournamentBySlugAction(
     status: tournament.status,
   };
 }
+
+export async function claimBoardStationAction(params: {
+  boardId: string;
+  tournamentId: string;
+  deviceToken: string;
+  deviceName?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  const { boardId, tournamentId, deviceToken, deviceName } = params;
+  const supabase = createClient();
+
+  const { error } = await supabase
+    .from('boards')
+    .update({
+      active_device_token: deviceToken,
+      active_device_name: deviceName || null,
+      device_assigned_at: new Date().toISOString(),
+    })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+
+  if (error) {
+    console.error('Failed to claim board station:', error);
+    return { success: false, error: error.message };
+  }
+
+  return { success: true };
+}
+
+export async function switchBoardStationAction(params: {
+  tournamentId: string;
+  targetBoardNumber: number;
+  deviceToken: string;
+  deviceName?: string;
+  authToken?: string;
+}): Promise<{ success: boolean; targetBoardId?: string; error?: string }> {
+  const { tournamentId, targetBoardNumber, deviceToken, deviceName, authToken } = params;
+  const supabase = createClient();
+
+  const { data: targetBoard, error: boardError } = await supabase
+    .from('boards')
+    .select('id, board_number')
+    .eq('tournament_id', tournamentId)
+    .eq('board_number', targetBoardNumber)
+    .maybeSingle();
+
+  if (boardError || !targetBoard) {
+    return { success: false, error: 'Target board not found.' };
+  }
+
+  const { error: updateError } = await supabase
+    .from('boards')
+    .update({
+      active_device_token: deviceToken,
+      active_device_name: deviceName || null,
+      device_assigned_at: new Date().toISOString(),
+    })
+    .eq('id', targetBoard.id);
+
+  if (updateError) {
+    return { success: false, error: updateError.message };
+  }
+
+  try {
+    const oneYear = 60 * 60 * 24 * 365;
+    cookies().set(STATION_BOARD_KEY, String(targetBoardNumber), {
+      path: '/',
+      maxAge: oneYear,
+      sameSite: 'lax',
+      httpOnly: false,
+    });
+    if (authToken) {
+      cookies().set(`dartify_tourn_auth_${tournamentId}`, authToken, {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+        sameSite: 'lax',
+        httpOnly: true,
+      });
+    }
+  } catch (err) {
+    console.error('Failed to set station board cookie:', err);
+  }
+
+  return { success: true, targetBoardId: targetBoard.id };
+}

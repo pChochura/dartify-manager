@@ -37,6 +37,7 @@ interface SimpleScorerViewProps {
   canUndo: boolean;
   onUndo: () => void;
   onManualBust: () => void;
+  isViewerMode?: boolean;
 }
 
 function sortThrows(throws: ThrowRow[], leg: number, playerId?: string) {
@@ -158,6 +159,7 @@ export function SimpleScorerView({
   canUndo,
   onUndo,
   onManualBust,
+  isViewerMode = false,
 }: SimpleScorerViewProps) {
   const t = useTranslations('MatchScorer');
   const endRef = React.useRef<HTMLDivElement>(null);
@@ -167,7 +169,7 @@ export function SimpleScorerView({
   const p2Throws = React.useMemo(() => sortThrows(throws, selectedLeg, player2?.id), [throws, selectedLeg, player2?.id]);
 
   const isCurrentLeg = selectedLeg === currentLeg;
-  const editable = canEdit && isCurrentLeg && Boolean(onEditThrow);
+  const editable = !isViewerMode && canEdit && isCurrentLeg && Boolean(onEditThrow);
   React.useEffect(() => setEditingId(null), [selectedLeg]);
   const pendingRow = isCurrentLeg ? (isP1Active ? p1Throws.length : p2Throws.length) : -1;
   const rowCount = Math.max(p1Throws.length, p2Throws.length, pendingRow + 1);
@@ -346,14 +348,18 @@ export function SimpleScorerView({
               ? 'text-destructive font-bold'
               : previewCalculation?.isWinningCheckout
                 ? 'text-primary font-bold'
-                : 'text-muted-foreground',
+                : isViewerMode
+                  ? 'text-amber-500 font-semibold'
+                  : 'text-muted-foreground',
           )}
         >
           {previewCalculation?.isBust
             ? t('bustTitle')
             : previewCalculation?.isWinningCheckout
               ? 'Checkout!'
-              : t('keyboardHint')}
+              : isViewerMode
+                ? t('viewerModeShort')
+                : t('keyboardHint')}
         </span>
 
         <Button

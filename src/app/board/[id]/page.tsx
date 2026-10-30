@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Target, ArrowLeft } from '@/components/icons';
@@ -63,12 +62,11 @@ export default async function BoardStationPage({ params, searchParams }: BoardPa
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
-  // Verify tournament session from HTTP-only cookie or pre-authorized URL key
+  // Verify tournament session from pre-authorized URL key or organizer
   const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
-  const tournAuthCookie = cookies().get(`dartify_tourn_auth_${tournament.id}`)?.value;
   const isKeyAuthorized = Boolean(searchParams?.key) && searchParams?.key === expectedToken;
   const isInitiallyAuthorized =
-    !tournament.password || isOrganizer || isKeyAuthorized || (Boolean(tournAuthCookie) && tournAuthCookie === expectedToken);
+    !tournament.password || isOrganizer || isKeyAuthorized;
 
   // Sanitize board object so secret pin and session token are never exposed in client props
   const sanitizedBoard = {

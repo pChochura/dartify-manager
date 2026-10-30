@@ -5,6 +5,7 @@ import {
   matchPatchToRow,
   newThrowToInsert,
   throwFromRow,
+  throwToRow,
   type Db,
 } from './match-mappers';
 
@@ -39,12 +40,27 @@ export function createMatchRepository(db: Db): MatchRepository {
     },
 
     async update(matchId, patch) {
-      const { data } = await db.from('matches').update(matchPatchToRow(patch)).eq('id', matchId).select('*').single();
+      const { data, error } = await db.from('matches').update(matchPatchToRow(patch)).eq('id', matchId).select('*').single();
+      if (error) {
+        console.error('Failed to update match in Supabase:', error);
+        throw new Error(`Match update failed: ${error.message}`);
+      }
       return data ? matchFromRow(data) : null;
     },
 
-    async activateBoard(boardId) {
-      await db.from('boards').update({ status: 'active', updated_at: new Date().toISOString() }).eq('id', boardId);
+    async activateBoard(boardId, currentMatchId) {
+      const payload: { status: string; updated_at: string; current_match_id?: string } = {
+        status: 'active',
+        updated_at: new Date().toISOString(),
+      };
+      if (currentMatchId) {
+        payload.current_match_id = currentMatchId;
+      }
+      const { error } = await db.from('boards').update(payload).eq('id', boardId);
+      if (error) {
+        console.error('Failed to activate board in Supabase:', error);
+        throw new Error(`Board activation failed: ${error.message}`);
+      }
     },
   };
 }
@@ -119,6 +135,34 @@ export function createThrowRepository(db: Db): ThrowRepository {
 
     async delete(throwId) {
       await db.from('throws').delete().eq('id', throwId);
+    },
+
+    async bulkSync(matchId, throws) {
+      if (throws.length === 0) {
+        await db.from('throws').delete().eq('match_id', matchId);
+        return;
+      }
+
+      const rows = throws.map(throwToRow);
+      const { error: upsertError } = await db.from('throws').upsert(rows);
+      if (upsertError) {
+        console.error('Error in bulkSync throws upsert:', upsertError);
+        throw new Error(upsertError.message);
+      }
+
+      const keepIds = throws.map((t) => t.id);
+      if (keepIds.length > 0) {
+        // Prune any throws belonging to this match that were deleted/undone on the station
+        const { error: deleteError } = await db
+          .from('throws')
+          .delete()
+          .eq('match_id', matchId)
+          .not('id', 'in', `(${keepIds.join(',')})`);
+        if (deleteError) {
+          console.error('Error in bulkSync throws prune:', deleteError);
+          throw new Error(deleteError.message);
+        }
+      }
     },
   };
 }

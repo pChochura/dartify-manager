@@ -14,20 +14,19 @@ export function validateBoardNumber(value: unknown): number | null {
 }
 
 /**
- * Generates an ephemeral 4-character pairing code for a board station.
- * Uses unambiguous uppercase alphanumeric characters (excluding confusing 0, O, 1, I).
+ * Generates an ephemeral 4-digit numeric pairing code for a board station.
+ * Uses digits only (0-9) to enable dedicated numeric keypad input on touchscreens.
  */
 export function generateStationPairingCode(random: () => number = Math.random): string {
-  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   let randomStr = '';
   for (let i = 0; i < 4; i++) {
-    randomStr += chars.charAt(Math.floor(random() * chars.length));
+    randomStr += Math.floor(random() * 10).toString();
   }
   return randomStr;
 }
 
 /**
- * Cleans and formats a station pairing code into 4 uppercase characters.
+ * Cleans and formats a station pairing code into 4 uppercase characters/digits.
  * Tolerates legacy "SC-" prefix or random whitespace/hyphens if pasted.
  */
 export function cleanStationPairingCode(code: string): string {
@@ -35,16 +34,16 @@ export function cleanStationPairingCode(code: string): string {
   if (raw.startsWith('SC') && raw.length === 6) {
     return raw.slice(2);
   }
-  return raw.slice(0, 4);
+  return raw;
 }
 
 /**
- * Validates whether a pairing code matches the expected station pairing format (4 characters).
+ * Validates whether a pairing code matches the expected station pairing format (4 digits/characters).
  */
 export function isStationPairingCodeValid(code: unknown): boolean {
   if (typeof code !== 'string') return false;
   const cleaned = cleanStationPairingCode(code);
-  return /^[2-9A-Z]{4}$/.test(cleaned);
+  return /^[0-9A-Z]{4}$/.test(cleaned);
 }
 
 export interface StationPairingPayload {

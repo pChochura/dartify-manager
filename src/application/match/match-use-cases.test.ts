@@ -78,6 +78,10 @@ function createFakes(initial: Match) {
       delete: async (id) => {
         throwList.splice(throwList.findIndex((t) => t.id === id), 1);
       },
+      bulkSync: async (_m, incoming) => {
+        throwList.length = 0;
+        throwList.push(...incoming);
+      },
     },
     completion: {
       complete: async (input) => {

@@ -66,6 +66,9 @@ export type Database = {
           status: string
           tournament_id: string
           updated_at: string | null
+          active_device_token?: string | null
+          active_device_name?: string | null
+          device_assigned_at?: string | null
         }
         Insert: {
           board_number: number
@@ -77,6 +80,9 @@ export type Database = {
           status?: string
           tournament_id: string
           updated_at?: string | null
+          active_device_token?: string | null
+          active_device_name?: string | null
+          device_assigned_at?: string | null
         }
         Update: {
           board_number?: number
@@ -88,6 +94,9 @@ export type Database = {
           status?: string
           tournament_id?: string
           updated_at?: string | null
+          active_device_token?: string | null
+          active_device_name?: string | null
+          device_assigned_at?: string | null
         }
         Relationships: [
           {
@@ -414,6 +423,11 @@ export type Database = {
           current_thrower_slot?: number | null
           player1_average?: number | null
           player2_average?: number | null
+          station_session_id?: string | null
+          station_version?: number
+          station_lease_epoch?: number
+          active_station_name?: string | null
+          lease_updated_at?: string | null
         }
         Insert: {
           board_id?: string | null
@@ -448,6 +462,11 @@ export type Database = {
           current_thrower_slot?: number
           player1_average?: number | null
           player2_average?: number | null
+          station_session_id?: string | null
+          station_version?: number
+          station_lease_epoch?: number
+          active_station_name?: string | null
+          lease_updated_at?: string | null
         }
         Update: {
           board_id?: string | null
@@ -482,6 +501,11 @@ export type Database = {
           current_thrower_slot?: number | null
           player1_average?: number | null
           player2_average?: number | null
+          station_session_id?: string | null
+          station_version?: number
+          station_lease_epoch?: number
+          active_station_name?: string | null
+          lease_updated_at?: string | null
         }
         Relationships: [
           {

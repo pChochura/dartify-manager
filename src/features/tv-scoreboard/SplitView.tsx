@@ -96,7 +96,10 @@ export function SplitView({ model }: { model: TvViewModel }) {
 
           <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-3.5', sortedBoards.length > 8 && '2xl:grid-cols-3')}>
             {sortedBoards.map((board) => {
-              const match = matches.find((m) => m.board_id === board.id);
+              const match = board.current_match_id
+                ? matches.find((m) => m.id === board.current_match_id)
+                : matches.find((m) => m.board_id === board.id && m.status !== 'completed' && m.status !== 'walkover') ||
+                  matches.find((m) => m.board_id === board.id);
               const p1 = match?.player1_id ? playerMap.get(match.player1_id) : null;
               const p2 = match?.player2_id ? playerMap.get(match.player2_id) : null;
               const referee = match?.referee_id ? playerMap.get(match.referee_id) : null;
