@@ -105,15 +105,15 @@ function EditableScoredCell({
         onBlur={() => {
           if (!saving) onCancel();
         }}
-        className="h-11 sm:h-12 w-24 sm:w-28 mx-auto rounded-md border-2 border-primary bg-card text-center font-mono font-black text-2xl sm:text-3xl text-foreground p-0 shadow-sm focus-visible:ring-0"
+        className="h-14 sm:h-16 lg:h-18 w-28 sm:w-36 mx-auto rounded-xl border-2 border-primary bg-card text-center font-mono font-black text-3xl sm:text-4xl lg:text-5xl text-foreground p-0 shadow-sm focus-visible:ring-0"
       />
     );
   }
 
   const content = th.is_bust ? (
-    <span className="text-muted-foreground font-black text-2xl sm:text-3xl font-mono">{t('bustShort')}</span>
+    <span className="text-muted-foreground font-black text-3xl sm:text-4xl lg:text-5xl font-mono">{t('bustShort')}</span>
   ) : (
-    <span className={cn('font-black text-2xl sm:text-3xl font-mono', th.points_scored === 180 ? 'text-primary' : 'text-foreground')}>
+    <span className={cn('font-black text-3xl sm:text-4xl lg:text-5xl font-mono', th.points_scored === 180 ? 'text-primary' : 'text-foreground')}>
       {th.points_scored}
     </span>
   );
@@ -177,7 +177,7 @@ export function ChalkboardHistoryTable({
       : p2Throws.length
     : -1;
 
-  const totalTurns = Math.max(p1Throws.length, p2Throws.length, pendingRowIndex + 1, 6);
+  const totalTurns = Math.max(p1Throws.length, p2Throws.length, pendingRowIndex + 1, 4);
   const rows = Array.from({ length: totalTurns }, (_, i) => i);
 
   useEffect(() => {
@@ -187,7 +187,7 @@ export function ChalkboardHistoryTable({
   return (
     <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-background">
       {/* 5-Column Table Header */}
-      <div className="grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] border-b border-border/40 bg-muted/5 text-[11px] sm:text-xs uppercase font-bold tracking-wider text-muted-foreground text-center py-2 shrink-0">
+      <div className="grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] border-b border-border/40 bg-muted/5 text-xs sm:text-sm uppercase font-bold tracking-wider text-muted-foreground text-center py-2 sm:py-2.5 shrink-0">
         <div>{t('scored')}</div>
         <div>{t('toGo')}</div>
         <div className="text-foreground/80">{t('dartsShort')}</div>
@@ -200,15 +200,15 @@ export function ChalkboardHistoryTable({
         ref={scrollRef}
         className="flex-1 min-h-0 overflow-y-auto stylized-scrollbar select-none divide-y divide-border/30"
       >
-        {/* Row 0: Starting score (Lotki: 3) */}
-        <div className="grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] items-center text-center py-2 sm:py-2.5 text-sm sm:text-base font-mono">
-          <div className="h-11 sm:h-12" />
-          <div className="text-2xl sm:text-3xl font-black text-foreground/80 h-11 sm:h-12 flex items-center justify-center">
+        {/* Row 0: Starting score (Darts column empty) */}
+        <div className="grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] items-center text-center py-1 sm:py-1.5 font-mono">
+          <div className="h-16 sm:h-20 lg:h-22" />
+          <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground/80 h-16 sm:h-20 lg:h-22 flex items-center justify-center">
             {startingScore}
           </div>
-          <div className="text-base sm:text-lg font-bold text-muted-foreground h-11 sm:h-12 flex items-center justify-center">3</div>
-          <div className="h-11 sm:h-12" />
-          <div className="text-2xl sm:text-3xl font-black text-foreground/80 h-11 sm:h-12 flex items-center justify-center">
+          <div className="h-16 sm:h-20 lg:h-22" />
+          <div className="h-16 sm:h-20 lg:h-22" />
+          <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground/80 h-16 sm:h-20 lg:h-22 flex items-center justify-center">
             {startingScore}
           </div>
         </div>
@@ -220,36 +220,36 @@ export function ChalkboardHistoryTable({
           const isP1Pending = pendingRowIndex === i && isP1Active;
           const isP2Pending = pendingRowIndex === i && !isP1Active;
           const isRowActive = isP1Pending || isP2Pending;
-          const dartsCount = (i + 2) * 3;
+          const dartsCount = (i + 1) * 3;
 
           return (
             <div
               key={i}
               ref={isRowActive ? activeRowRef : undefined}
               className={cn(
-                'grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] items-center text-center py-2 sm:py-2.5 text-sm sm:text-base font-mono transition-colors',
+                'grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] items-center text-center py-1 sm:py-1.5 font-mono transition-colors',
                 isRowActive && 'bg-muted/15',
                 maxTurnsPerLeg && i + 1 > maxTurnsPerLeg - 3 && 'bg-amber-500/10'
               )}
             >
               {/* Player 1 Scored */}
-              <div className="flex items-center justify-center h-11 sm:h-12">
+              <div className="flex items-center justify-center h-16 sm:h-20 lg:h-22">
                 {isP1Pending ? (
-                  <div className="inline-flex items-center justify-center h-11 sm:h-12 w-24 sm:w-28 rounded-md border-2 border-primary bg-card text-foreground font-black text-2xl sm:text-3xl font-mono shadow-sm">
+                  <div className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border-2 border-primary bg-card text-foreground font-black text-3xl sm:text-4xl lg:text-5xl font-mono shadow-sm">
                     {inputScore !== '' && <span>{inputScore}</span>}
-                    <span className="inline-block w-[3px] h-6 sm:h-7 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
+                    <span className="inline-block w-[3.5px] h-7 sm:h-8 lg:h-9 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
                   </div>
                 ) : canChangeStarter && i === 0 && player1 ? (
                   <button
                     type="button"
                     onClick={() => onSelectStarter?.(player1.id)}
-                    className="inline-flex items-center justify-center h-11 sm:h-12 w-24 sm:w-28 rounded-md border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
                   </button>
                 ) : (
-                  <div className="h-11 sm:h-12 flex items-center justify-center text-2xl sm:text-3xl font-mono">
+                  <div className="h-16 sm:h-20 lg:h-22 flex items-center justify-center text-3xl sm:text-4xl lg:text-5xl font-mono">
                     <EditableScoredCell
                       th={a}
                       editable={editable}
@@ -265,7 +265,7 @@ export function ChalkboardHistoryTable({
               {/* Player 1 Remaining */}
               <div
                 className={cn(
-                  'text-2xl sm:text-3xl font-black tracking-tight h-11 sm:h-12 flex items-center justify-center',
+                  'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight h-16 sm:h-20 lg:h-22 flex items-center justify-center',
                   a?.score_after === 0 ? 'text-primary' : 'text-foreground/90'
                 )}
               >
@@ -277,28 +277,28 @@ export function ChalkboardHistoryTable({
               </div>
 
               {/* Darts Count (Center) */}
-              <div className="text-base sm:text-lg font-bold text-muted-foreground h-11 sm:h-12 flex items-center justify-center">
+              <div className="text-lg sm:text-xl lg:text-2xl font-bold text-muted-foreground h-16 sm:h-20 lg:h-22 flex items-center justify-center">
                 {dartsCount}
               </div>
 
               {/* Player 2 Scored */}
-              <div className="flex items-center justify-center h-11 sm:h-12">
+              <div className="flex items-center justify-center h-16 sm:h-20 lg:h-22">
                 {isP2Pending ? (
-                  <div className="inline-flex items-center justify-center h-11 sm:h-12 w-24 sm:w-28 rounded-md border-2 border-primary bg-card text-foreground font-black text-2xl sm:text-3xl font-mono shadow-sm">
+                  <div className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border-2 border-primary bg-card text-foreground font-black text-3xl sm:text-4xl lg:text-5xl font-mono shadow-sm">
                     {inputScore !== '' && <span>{inputScore}</span>}
-                    <span className="inline-block w-[3px] h-6 sm:h-7 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
+                    <span className="inline-block w-[3.5px] h-7 sm:h-8 lg:h-9 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
                   </div>
                 ) : canChangeStarter && i === 0 && player2 ? (
                   <button
                     type="button"
                     onClick={() => onSelectStarter?.(player2.id)}
-                    className="inline-flex items-center justify-center h-11 sm:h-12 w-24 sm:w-28 rounded-md border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
                   </button>
                 ) : (
-                  <div className="h-11 sm:h-12 flex items-center justify-center text-2xl sm:text-3xl font-mono">
+                  <div className="h-16 sm:h-20 lg:h-22 flex items-center justify-center text-3xl sm:text-4xl lg:text-5xl font-mono">
                     <EditableScoredCell
                       th={b}
                       editable={editable}
@@ -314,7 +314,7 @@ export function ChalkboardHistoryTable({
               {/* Player 2 Remaining */}
               <div
                 className={cn(
-                  'text-2xl sm:text-3xl font-black tracking-tight h-11 sm:h-12 flex items-center justify-center',
+                  'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight h-16 sm:h-20 lg:h-22 flex items-center justify-center',
                   b?.score_after === 0 ? 'text-primary' : 'text-foreground/90'
                 )}
               >

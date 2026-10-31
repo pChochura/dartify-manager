@@ -48,29 +48,29 @@ export function ChalkboardBottomScoreboard({
           }
         }}
         className={cn(
-          'p-4 sm:p-6 lg:p-8 border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
-          isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent opacity-75',
+          'p-3 sm:p-5 lg:p-6 border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-card/25 border-t-transparent',
           canChangeStarter && !isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             {isP1Active && (
               <span
-                className="size-3 sm:size-3.5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
             <span
               className={cn(
-                'text-xl sm:text-2xl lg:text-3xl font-bold truncate transition-colors',
-                isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+                'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black truncate transition-colors leading-tight tracking-tight',
+                isP1Active ? 'text-foreground' : 'text-foreground/80'
               )}
             >
               {player1?.nickname || 'Player 1'}
             </span>
             {canChangeStarter && !isP1Active && (
-              <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 hidden sm:inline-block">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2.5 py-0.5 shrink-0 hidden sm:inline-block">
                 {t('tapToStart')}
               </span>
             )}
@@ -80,11 +80,11 @@ export function ChalkboardBottomScoreboard({
           </span>
         </div>
 
-        <div className="py-2 text-center">
+        <div className="py-1 sm:py-2 text-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
-              isP1Active ? 'text-foreground' : 'text-muted-foreground/45'
+              isP1Active ? 'text-foreground' : 'text-foreground/75'
             )}
           >
             {p1Score}
@@ -114,8 +114,8 @@ export function ChalkboardBottomScoreboard({
           }
         }}
         className={cn(
-          'p-4 sm:p-6 lg:p-8 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
-          !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent opacity-75',
+          'p-3 sm:p-5 lg:p-6 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-card/25 border-t-transparent',
           canChangeStarter && isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
@@ -123,34 +123,34 @@ export function ChalkboardBottomScoreboard({
           <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
             {p2LegsWon}
           </span>
-          <div className="flex items-center gap-2.5 min-w-0 justify-end">
+          <div className="flex items-center gap-3 min-w-0 justify-end">
             {canChangeStarter && isP1Active && (
-              <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 hidden sm:inline-block">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2.5 py-0.5 shrink-0 hidden sm:inline-block">
                 {t('tapToStart')}
               </span>
             )}
             <span
               className={cn(
-                'text-xl sm:text-2xl lg:text-3xl font-bold text-right truncate transition-colors',
-                !isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+                'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
+                !isP1Active ? 'text-foreground' : 'text-foreground/80'
               )}
             >
               {player2?.nickname || 'Player 2'}
             </span>
             {!isP1Active && (
               <span
-                className="size-3 sm:size-3.5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
           </div>
         </div>
 
-        <div className="py-2 text-center">
+        <div className="py-1 sm:py-2 text-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
-              !isP1Active ? 'text-foreground' : 'text-muted-foreground/45'
+              !isP1Active ? 'text-foreground' : 'text-foreground/75'
             )}
           >
             {p2Score}
