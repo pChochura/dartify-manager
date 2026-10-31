@@ -69,18 +69,13 @@ export function ChalkboardBottomScoreboard({
             >
               {player1?.nickname || 'Player 1'}
             </span>
-            {canChangeStarter && !isP1Active && (
-              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2.5 py-0.5 shrink-0 hidden sm:inline-block">
-                {t('tapToStart')}
-              </span>
-            )}
           </div>
           <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
             {p1LegsWon}
           </span>
         </div>
 
-        <div className="py-1 sm:py-2 text-center">
+        <div className="py-1 sm:py-2 text-center flex flex-col items-center justify-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
@@ -89,6 +84,13 @@ export function ChalkboardBottomScoreboard({
           >
             {p1Score}
           </div>
+          {canChangeStarter && !isP1Active && (
+            <div className="mt-2 flex justify-center">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-3 py-0.5 bg-primary/10 shadow-xs">
+                {t('tapToStart')}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
@@ -124,11 +126,6 @@ export function ChalkboardBottomScoreboard({
             {p2LegsWon}
           </span>
           <div className="flex items-center gap-3 min-w-0 justify-end">
-            {canChangeStarter && isP1Active && (
-              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2.5 py-0.5 shrink-0 hidden sm:inline-block">
-                {t('tapToStart')}
-              </span>
-            )}
             <span
               className={cn(
                 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
@@ -146,7 +143,7 @@ export function ChalkboardBottomScoreboard({
           </div>
         </div>
 
-        <div className="py-1 sm:py-2 text-center">
+        <div className="py-1 sm:py-2 text-center flex flex-col items-center justify-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
@@ -155,6 +152,13 @@ export function ChalkboardBottomScoreboard({
           >
             {p2Score}
           </div>
+          {canChangeStarter && isP1Active && (
+            <div className="mt-2 flex justify-center">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-3 py-0.5 bg-primary/10 shadow-xs">
+                {t('tapToStart')}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
