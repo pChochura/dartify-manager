@@ -242,7 +242,6 @@ export async function syncMatchSnapshotAction(
       };
 
     case 'synced':
-      revalidateMatchPaths(payload.matchId, payload.tournamentId);
       return {
         success: true,
         code: 'SYNCED',
@@ -287,8 +286,6 @@ export async function claimMatchScoringAction(
       currentLeaseEpoch: result.value.currentLeaseEpoch,
     };
   }
-
-  revalidateMatchPaths(matchId, result.value.match.tournamentId);
 
   return {
     success: true,

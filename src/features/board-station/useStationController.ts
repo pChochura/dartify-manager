@@ -143,7 +143,9 @@ export function useStationController({
       gameMode: initialMatch.game_mode || tournament.game_mode,
       legsToWin: initialMatch.legs_to_win,
       tournamentLegsToWin: tournament.legs_to_win,
-      starterPlayerId: initialMatch.starter_player_id,
+      starterPlayerId:
+        initialMatch.starter_player_id ??
+        (tournament.who_starts_resolver ? null : initialMatch.player1_id || initialPlayer1?.id || 'p1'),
       maxTurnsPerLeg: initialMatch.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
       teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
       doublesRotationMode: (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
@@ -216,7 +218,7 @@ export function useStationController({
     if (session.throws.length > 0) return false;
     if (starterResolvedLocally) return false;
 
-    return Boolean(tournament.who_starts_resolver || !session.starterPlayerId);
+    return Boolean(tournament.who_starts_resolver && !session.starterPlayerId);
   }, [isPausedToIdle, currentMatch, session, tournament.who_starts_resolver, starterResolvedLocally]);
 
   // Checkout hints

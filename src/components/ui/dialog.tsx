@@ -93,11 +93,13 @@ function DialogContent({
   overlayClassName,
   children,
   showCloseButton = false,
+  disableBackDismiss = false,
   onDismiss,
   onClick,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  disableBackDismiss?: boolean
   overlayClassName?: string
   onDismiss?: () => void
 }) {
@@ -117,7 +119,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <DialogBackDismissHandler onDismiss={onDismiss} />
+        {!disableBackDismiss && <DialogBackDismissHandler onDismiss={onDismiss} />}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

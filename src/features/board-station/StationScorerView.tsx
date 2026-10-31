@@ -181,8 +181,6 @@ export function StationScorerView({
 
   const isP1FirstBull = controller.player1?.id === firstBullThrowerId;
 
-  const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
-
   const possibleDartOptions = useMemo(() => {
     if (!controller.legWonData?.checkoutScore) return [3];
     return getPossibleCheckoutDarts(controller.legWonData.checkoutScore);
@@ -234,13 +232,10 @@ export function StationScorerView({
   }, [legWonData, setLegWonData, possibleDartOptions]);
 
   // Handle Backspace (undo last throw), 1-3, and Enter when match won modal is displayed
-  const { matchWonData, setMatchWonData, undoLastThrow } = controller;
+  const { matchWonData, setMatchWonData, undoLastThrow, finalizeMatch } = controller;
   useEffect(() => {
     if (!matchWonData) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      // If finalize confirmation dialog is open, let the confirmation dialog handle keys
-      if (showFinalizeConfirm) return;
-
       if (e.key === 'Backspace') {
         e.preventDefault();
         e.stopPropagation();
@@ -260,12 +255,12 @@ export function StationScorerView({
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
-        setShowFinalizeConfirm(true);
+        void finalizeMatch();
       }
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, showFinalizeConfirm]);
+  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, finalizeMatch]);
 
   // Handle 1 and 2 keys when starter resolver overlay is displayed
   const { showStarterResolver, setStarter, player1, player2 } = controller;
@@ -651,6 +646,7 @@ export function StationScorerView({
           }}
         >
           <DialogContent
+            disableBackDismiss
             onPointerDownOutside={(e) => e.preventDefault()}
             onEscapeKeyDown={(e) => e.preventDefault()}
             className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
@@ -704,6 +700,7 @@ export function StationScorerView({
           onOpenChange={(open) => !open && controller.undoLastThrow()}
         >
           <DialogContent
+            disableBackDismiss
             onPointerDownOutside={(e) => e.preventDefault()}
             onEscapeKeyDown={(e) => e.preventDefault()}
             className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
@@ -788,7 +785,10 @@ export function StationScorerView({
         open={Boolean(controller.legWonData)}
         onOpenChange={(open) => !open && controller.setLegWonData(null)}
       >
-        <DialogContent className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl">
+        <DialogContent
+          disableBackDismiss
+          className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
+        >
           <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
             {t('legWonTitle')}
           </h2>
@@ -870,6 +870,7 @@ export function StationScorerView({
         }}
       >
         <DialogContent
+          disableBackDismiss
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
           className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
@@ -955,52 +956,14 @@ export function StationScorerView({
               type="button"
               autoFocus
               className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center gap-2"
-              onClick={() => setShowFinalizeConfirm(true)}
+              onClick={() => {
+                void controller.finalizeMatch();
+              }}
             >
               <Check className="size-5 stroke-[2.5]" />
               <span>{t('finalizeMatch')}</span>
             </Button>
           </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* 12. Finalize Match Confirmation Dialog */}
-      <Dialog
-        open={showFinalizeConfirm}
-        onOpenChange={setShowFinalizeConfirm}
-      >
-        <DialogContent className="max-w-md w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-8 text-center shadow-2xl">
-          <DialogHeader className="text-center">
-            <DialogTitle className="text-xl sm:text-2xl font-black text-foreground tracking-tight text-center">
-              {t('finalizeMatchConfirmTitle')}
-            </DialogTitle>
-          </DialogHeader>
-          <DialogBody className="text-sm sm:text-base text-muted-foreground py-3 leading-relaxed text-center">
-            {t('finalizeMatchConfirmDesc')}
-          </DialogBody>
-          <DialogFooter className="grid grid-cols-2 gap-3 pt-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowFinalizeConfirm(false)}
-              className="h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-bold border-2 border-border/70"
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              type="button"
-              variant="default"
-              autoFocus
-              onClick={async () => {
-                setShowFinalizeConfirm(false);
-                await controller.finalizeMatch();
-              }}
-              className="h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-bold gap-2 bg-primary text-primary-foreground enabled:active:scale-[0.96] shadow-md"
-            >
-              <Check className="size-4 stroke-[2.5]" />
-              <span>{t('finalizeMatch')}</span>
-            </Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
