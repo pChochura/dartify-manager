@@ -449,14 +449,10 @@ export function useStationController({
 
   const isUndoingRef = useRef(false);
 
-  const undoLastThrow = useCallback((options?: { onlyCurrentLeg?: boolean }) => {
+  const undoLastThrow = useCallback(() => {
     if (isUndoingRef.current) return;
     const cur = sessionRef.current;
     if (!cur || cur.throws.length === 0) return;
-
-    if (options?.onlyCurrentLeg && cur.throws[0].legNumber !== cur.currentLeg) {
-      return;
-    }
 
     isUndoingRef.current = true;
     try {
@@ -472,6 +468,8 @@ export function useStationController({
         // If undone throw had points, restore to input for quick correction
         if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
           setInputScore(String(res.event.restoredPoints));
+        } else {
+          setInputScore('');
         }
         void flushSync();
       }
@@ -486,8 +484,8 @@ export function useStationController({
       setInputScore((prev) => prev.slice(0, -1));
       return;
     }
-    // When input buffer is empty, backspace undoes the last throw in the current leg
-    undoLastThrow({ onlyCurrentLeg: true });
+    // When input buffer is empty, backspace undoes the last throw
+    undoLastThrow();
   }, [inputScore, undoLastThrow]);
 
   const clearInput = useCallback(() => {

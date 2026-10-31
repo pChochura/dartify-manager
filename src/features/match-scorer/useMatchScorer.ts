@@ -702,11 +702,6 @@ export function useMatchScorer({
     }
     if (session.throws.length === 0) return;
 
-    // Backspace undo (restoreToInput) only applies to throws within the active leg
-    if (restoreToInput === true && session.throws[0].legNumber !== session.currentLeg) {
-      return;
-    }
-
     isUndoingRef.current = true;
     setIsUndoing(true);
     try {
