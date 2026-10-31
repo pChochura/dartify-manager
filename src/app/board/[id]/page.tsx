@@ -77,7 +77,7 @@ export default async function BoardStationPage({ params, searchParams }: BoardPa
 
   return (
     <BoardPanelClient
-      key={board.id}
+      key={`${board.id}_${currentMatch?.id || 'idle'}`}
       initialBoard={sanitizedBoard}
       tournament={tournament}
       initialMatch={currentMatch}

@@ -129,7 +129,9 @@ export function useStationController({
 
   // Active session state (pure domain engine)
   const [session, setSession] = useState<MatchSessionState | null>(() => {
-    if (!initialMatch) return null;
+    if (!initialMatch || initialMatch.status === 'calling' || initialMatch.status === 'pending') {
+      return null;
+    }
     const s = createInitialMatchSession({
       matchId: initialMatch.id,
       tournamentId: tournament.id,
@@ -172,6 +174,21 @@ export function useStationController({
   const sessionRef = useRef<MatchSessionState | null>(session);
   sessionRef.current = session;
 
+  // Synchronize state when initialMatch prop changes (e.g. from server revalidation)
+  const currentMatchId = currentMatch?.id;
+  useEffect(() => {
+    if (initialMatch?.id !== currentMatchId) {
+      setCurrentMatch(initialMatch);
+      setPlayer1(initialPlayer1);
+      setPlayer2(initialPlayer2);
+      if (!initialMatch || initialMatch.status === 'calling' || initialMatch.status === 'pending') {
+        setSession(null);
+        setMatchWonData(null);
+        setLegWonData(null);
+      }
+    }
+  }, [initialMatch, currentMatchId, initialPlayer1, initialPlayer2]);
+
   // Sync selected leg with session.currentLeg
   useEffect(() => {
     if (session?.currentLeg) {
@@ -183,13 +200,16 @@ export function useStationController({
   const phase: StationPhase = useMemo(() => {
     if (isPausedToIdle) return 'idle';
     if (!currentMatch) return 'idle';
+    // Matches on deck / calling / pending must ALWAYS show the idle screen with the start button
+    if (currentMatch.status === 'calling' || currentMatch.status === 'pending') {
+      return 'idle';
+    }
     if (currentMatch.status === 'completed' || session?.status === 'completed') {
       return matchWonData ? 'completed' : 'idle';
     }
     if (currentMatch.status === 'in_progress' || session?.status === 'in_progress') {
       return 'scoring';
     }
-    // Calling or pending: idle screen hero displays match details with start button
     return 'idle';
   }, [isPausedToIdle, currentMatch, session?.status, matchWonData]);
 
@@ -276,9 +296,7 @@ export function useStationController({
     const isPendingFinalizeConfirmation = Boolean(matchWonDataRef.current);
     const isCompleted = cur.status === 'completed' && !isPendingFinalizeConfirmation;
     const statusToSync =
-      cur.status === 'calling' || cur.status === 'pending'
-        ? 'in_progress'
-        : cur.status === 'completed' && isPendingFinalizeConfirmation
+      cur.status === 'completed' && isPendingFinalizeConfirmation
         ? 'in_progress'
         : cur.status;
 
@@ -360,12 +378,19 @@ export function useStationController({
           if (!updatedBoard.current_match_id) {
             setCurrentMatch(null);
             setSession(null);
+            setMatchWonData(null);
+            setLegWonData(null);
           } else {
             void fetchBoardStationSnapshotClient(updatedBoard.id).then((snap) => {
               if (snap.match) {
                 setCurrentMatch(snap.match);
                 if (snap.player1) setPlayer1(snap.player1);
                 if (snap.player2) setPlayer2(snap.player2);
+                if (snap.match.status === 'calling' || snap.match.status === 'pending') {
+                  setSession(null);
+                  setMatchWonData(null);
+                  setLegWonData(null);
+                }
               }
             });
           }
