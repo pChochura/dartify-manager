@@ -75,7 +75,7 @@ export function ChalkboardBottomScoreboard({
           </span>
         </div>
 
-        <div className="py-1 sm:py-2 text-center flex flex-col items-center justify-center">
+        <div className="py-1 sm:py-2 text-center relative flex items-center justify-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
@@ -85,8 +85,8 @@ export function ChalkboardBottomScoreboard({
             {p1Score}
           </div>
           {canChangeStarter && !isP1Active && (
-            <div className="mt-2 flex justify-center">
-              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-3 py-0.5 bg-primary/10 shadow-xs">
+            <div className="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none z-10 whitespace-nowrap">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/40 rounded-full px-3 py-0.5 bg-background/90 backdrop-blur-xs shadow-xs">
                 {t('tapToStart')}
               </span>
             </div>
@@ -143,7 +143,7 @@ export function ChalkboardBottomScoreboard({
           </div>
         </div>
 
-        <div className="py-1 sm:py-2 text-center flex flex-col items-center justify-center">
+        <div className="py-1 sm:py-2 text-center relative flex items-center justify-center">
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
@@ -153,8 +153,8 @@ export function ChalkboardBottomScoreboard({
             {p2Score}
           </div>
           {canChangeStarter && isP1Active && (
-            <div className="mt-2 flex justify-center">
-              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-3 py-0.5 bg-primary/10 shadow-xs">
+            <div className="absolute bottom-0 translate-y-1/2 left-1/2 -translate-x-1/2 pointer-events-none z-10 whitespace-nowrap">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-primary border border-primary/40 rounded-full px-3 py-0.5 bg-background/90 backdrop-blur-xs shadow-xs">
                 {t('tapToStart')}
               </span>
             </div>
