@@ -106,8 +106,8 @@ export function BoardPanelClient({
     );
   }
 
-  // Active match scoring view
-  if (controller.phase === 'scoring') {
+  // Active match scoring view (and match completed celebration/confirmation view)
+  if (controller.phase === 'scoring' || controller.phase === 'completed') {
     return (
       <StationScorerView
         controller={controller}

@@ -10,6 +10,7 @@ import {
 export interface UseMatchSessionSyncOptions {
   session: MatchSessionState;
   isAuthoritative?: boolean;
+  isPendingFinalizeConfirmation?: boolean;
   onSyncSuccess?: (version: number) => void;
   onLeaseSuperseded?: (serverEpoch: number, stationName: string | null) => void;
   debounceMs?: number;
@@ -18,6 +19,7 @@ export interface UseMatchSessionSyncOptions {
 export function useMatchSessionSync({
   session,
   isAuthoritative = true,
+  isPendingFinalizeConfirmation = false,
   onSyncSuccess,
   onLeaseSuperseded,
   debounceMs = 400,
@@ -33,6 +35,9 @@ export function useMatchSessionSync({
 
   const isAuthoritativeRef = useRef<boolean>(isAuthoritative);
   isAuthoritativeRef.current = isAuthoritative;
+
+  const isPendingFinalizeConfirmationRef = useRef<boolean>(isPendingFinalizeConfirmation);
+  isPendingFinalizeConfirmationRef.current = isPendingFinalizeConfirmation;
 
   const isSyncingRef = useRef<boolean>(false);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -53,14 +58,22 @@ export function useMatchSessionSync({
     setIsSyncing(true);
 
     const versionToSync = current.stationVersion;
+    const isCompleted = current.status === 'completed' && !isPendingFinalizeConfirmationRef.current;
+    const statusToSync =
+      current.status === 'calling' || current.status === 'pending'
+        ? 'in_progress'
+        : current.status === 'completed' && isPendingFinalizeConfirmationRef.current
+        ? 'in_progress'
+        : current.status;
+
     const payload: SyncSnapshotPayload = {
       matchId: current.matchId,
       tournamentId: current.tournamentId,
       stationSessionId: current.stationSessionId,
       stationVersion: versionToSync,
       leaseEpoch: current.leaseEpoch,
-      status: current.status === 'calling' || current.status === 'pending' ? 'in_progress' : current.status,
-      winnerId: current.winnerId,
+      status: statusToSync,
+      winnerId: isPendingFinalizeConfirmationRef.current ? null : current.winnerId,
       currentLeg: current.currentLeg,
       currentTurnPlayerId: current.currentTurnPlayerId,
       currentThrowerSlot: current.currentThrowerSlot,
@@ -70,7 +83,7 @@ export function useMatchSessionSync({
       player2LegsWon: current.player2LegsWon,
       starterPlayerId: current.starterPlayerId,
       throws: current.throws.map(sessionThrowToRow),
-      isCompleted: current.status === 'completed',
+      isCompleted,
     };
 
     try {

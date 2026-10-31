@@ -188,27 +188,6 @@ export function useMatchScorer({
     void saveMatchSession(session);
   }, [session]);
 
-  // Background Snapshot Sync Hook (replaces old throw-by-throw offline queue)
-  const sync = useMatchSessionSync({
-    session,
-    isAuthoritative: !isViewerMode,
-    onLeaseSuperseded: (serverEpoch, stationName) => {
-      triggerHaptic(50);
-      setSession((prev) => ({
-        ...prev,
-        stationSessionId: '00000000-0000-0000-0000-000000000000',
-        leaseEpoch: serverEpoch,
-        activeStationName: stationName || null,
-      }));
-      setErrorMessage(
-        stationName
-          ? `Scoring lease was claimed by "${stationName}" (Epoch ${serverEpoch}).`
-          : `Scoring lease was superseded on another device.`
-      );
-      void resyncFromServer({ force: true });
-    },
-  });
-
   // Input state
   const [inputScore, setInputScoreState] = useState<string>('');
   const inputIsRestoredRef = useRef(false);
@@ -258,6 +237,28 @@ export function useMatchScorer({
     tiedScore: number;
     roundNumber: number;
   } | null>(null);
+
+  // Background Snapshot Sync Hook (replaces old throw-by-throw offline queue)
+  const sync = useMatchSessionSync({
+    session,
+    isAuthoritative: !isViewerMode,
+    isPendingFinalizeConfirmation: Boolean(matchWonData),
+    onLeaseSuperseded: (serverEpoch, stationName) => {
+      triggerHaptic(50);
+      setSession((prev) => ({
+        ...prev,
+        stationSessionId: '00000000-0000-0000-0000-000000000000',
+        leaseEpoch: serverEpoch,
+        activeStationName: stationName || null,
+      }));
+      setErrorMessage(
+        stationName
+          ? `Scoring lease was claimed by "${stationName}" (Epoch ${serverEpoch}).`
+          : `Scoring lease was superseded on another device.`
+      );
+      void resyncFromServer({ force: true });
+    },
+  });
 
   const [showHistory, setShowHistory] = useState(false);
   const [showStats, setShowStats] = useState(false);

@@ -237,6 +237,9 @@ export function StationScorerView({
   useEffect(() => {
     if (!matchWonData) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      // If finalize confirmation dialog is open, let the confirmation dialog handle keys
+      if (showFinalizeConfirm) return;
+
       if (e.key === 'Backspace') {
         e.preventDefault();
         e.stopPropagation();
@@ -261,7 +264,7 @@ export function StationScorerView({
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions]);
+  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, showFinalizeConfirm]);
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
@@ -735,9 +738,15 @@ export function StationScorerView({
       {/* 11. Match Won Celebration Dialog */}
       <Dialog
         open={Boolean(controller.matchWonData)}
-        onOpenChange={(open) => !open && controller.setMatchWonData(null)}
+        onOpenChange={() => {
+          // Explicit confirmation or undo required; avoid accidental backdrop dismissal
+        }}
       >
-        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
+        <DialogContent
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center"
+        >
           <div className="size-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-3">
             <Trophy className="size-8" />
           </div>
@@ -862,6 +871,7 @@ export function StationScorerView({
               type="button"
               variant="default"
               size="sm"
+              autoFocus
               onClick={async () => {
                 setShowFinalizeConfirm(false);
                 await controller.finalizeMatch();

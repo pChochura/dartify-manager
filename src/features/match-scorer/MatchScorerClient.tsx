@@ -741,12 +741,22 @@ export function MatchScorerClient({
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 w-full mt-1">
+            <div className="flex gap-2.5 w-full mt-1">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isFinalizing}
+                onClick={() => handleUndo()}
+                className="flex-1 h-12 rounded-xl font-bold text-xs sm:text-sm border-border/60 flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
+              >
+                <RotateCcw className="size-4" />
+                <span>{tBoard('undoWinningThrow')}</span>
+              </Button>
               <Button
                 type="button"
                 disabled={isFinalizing}
                 onClick={handleFinalizeMatch}
-                className="w-full h-12 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
+                className="flex-1 h-12 rounded-xl font-bold text-xs sm:text-sm bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
               >
                 {isFinalizing ? (
                   <>

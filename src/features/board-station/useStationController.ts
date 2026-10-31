@@ -114,6 +114,8 @@ export function useStationController({
     checkoutScore?: number;
     legNumber?: number;
   } | null>(null);
+  const matchWonDataRef = useRef(matchWonData);
+  matchWonDataRef.current = matchWonData;
 
   const [drawTiebreakerData, setDrawTiebreakerData] = useState<{
     tiedScore: number;
@@ -256,14 +258,25 @@ export function useStationController({
     setIsSyncing(true);
 
     const versionToSync = cur.stationVersion;
+    // When match victory modal is awaiting user confirmation / undo, keep status as in_progress
+    // and isCompleted as false so server does not prematurely settle bracket or free the board.
+    const isPendingFinalizeConfirmation = Boolean(matchWonDataRef.current);
+    const isCompleted = cur.status === 'completed' && !isPendingFinalizeConfirmation;
+    const statusToSync =
+      cur.status === 'calling' || cur.status === 'pending'
+        ? 'in_progress'
+        : cur.status === 'completed' && isPendingFinalizeConfirmation
+        ? 'in_progress'
+        : cur.status;
+
     const payload: SyncSnapshotPayload = {
       matchId: cur.matchId,
       tournamentId: cur.tournamentId,
       stationSessionId: cur.stationSessionId,
       stationVersion: versionToSync,
       leaseEpoch: cur.leaseEpoch,
-      status: cur.status === 'calling' || cur.status === 'pending' ? 'in_progress' : cur.status,
-      winnerId: cur.winnerId,
+      status: statusToSync,
+      winnerId: isPendingFinalizeConfirmation ? null : cur.winnerId,
       currentLeg: cur.currentLeg,
       currentTurnPlayerId: cur.currentTurnPlayerId,
       currentThrowerSlot: cur.currentThrowerSlot,
@@ -273,7 +286,7 @@ export function useStationController({
       player2LegsWon: cur.player2LegsWon,
       starterPlayerId: cur.starterPlayerId,
       throws: cur.throws.map(sessionThrowToRow),
-      isCompleted: cur.status === 'completed',
+      isCompleted,
     };
 
     try {
@@ -403,9 +416,10 @@ export function useStationController({
     triggerHaptic(20);
     const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
     if (!res.error) {
+      matchWonDataRef.current = null;
+      setMatchWonData(null);
       setSession(res.state);
       sessionRef.current = res.state;
-      setMatchWonData(null);
       setLegWonData(null);
       setDrawTiebreakerData(null);
       // If undone throw had points, restore to input for quick correction
@@ -490,14 +504,16 @@ export function useStationController({
             res.event.winnerId === (player1?.id ?? cur.player1Id)
               ? player1?.nickname || 'Player 1'
               : player2?.nickname || 'Player 2';
-          setMatchWonData({
+          const wonData = {
             winnerName: winName,
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
             checkoutScore: res.event.checkoutScore ?? raw,
             legNumber: res.event.legNumber ?? cur.currentLeg,
-          });
+          };
+          matchWonDataRef.current = wonData;
+          setMatchWonData(wonData);
         }
       }
     },
@@ -587,14 +603,16 @@ export function useStationController({
             res.event.winnerId === (player1?.id ?? cur.player1Id)
               ? player1?.nickname || 'Player 1'
               : player2?.nickname || 'Player 2';
-          setMatchWonData({
+          const wonData = {
             winnerName: winName,
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
             checkoutScore: 0,
             legNumber: cur.currentLeg,
-          });
+          };
+          matchWonDataRef.current = wonData;
+          setMatchWonData(wonData);
         }
         void flushSync();
       }
@@ -719,11 +737,19 @@ export function useStationController({
   ]);
 
   const finalizeMatch = useCallback(async () => {
-    if (!currentMatch?.id || !session?.winnerId) return;
-    await finalizeMatchScorerAction(currentMatch.id, session.winnerId);
+    const cur = sessionRef.current;
+    const winnerId = cur?.winnerId || matchWonDataRef.current?.winnerId;
+    if (!currentMatch?.id || !winnerId) return;
+
+    matchWonDataRef.current = null;
     setMatchWonData(null);
-    setSession(null);
-  }, [currentMatch?.id, session?.winnerId]);
+
+    const res = await finalizeMatchScorerAction(currentMatch.id, winnerId);
+    if (res.success) {
+      setSession(null);
+      setCurrentMatch(null);
+    }
+  }, [currentMatch?.id]);
 
   const returnToIdle = useCallback(() => {
     setIsPausedToIdle(true);
