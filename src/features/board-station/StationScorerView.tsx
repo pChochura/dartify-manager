@@ -38,6 +38,7 @@ import {
   ArrowLeftRight,
   BarChart2,
   Check,
+  ChevronRight,
   LayoutGrid,
   RotateCcw,
   Trophy,
@@ -671,7 +672,7 @@ export function StationScorerView({
                 <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary">
                   {t('firstToBull')}
                 </span>
-                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player1?.nickname || 'Player 1'}
                 </span>
               </button>
@@ -687,7 +688,7 @@ export function StationScorerView({
                 <span className="text-xs sm:text-sm font-medium uppercase tracking-wider text-muted-foreground">
                   {t('secondToBull')}
                 </span>
-                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player2?.nickname || 'Player 2'}
                 </span>
               </button>
@@ -735,7 +736,7 @@ export function StationScorerView({
                 >
                   {isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
-                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player1?.nickname || 'Player 1'}
                 </span>
               </button>
@@ -763,11 +764,21 @@ export function StationScorerView({
                 >
                   {!isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
-                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player2?.nickname || 'Player 2'}
                 </span>
               </button>
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => controller.undoLastThrow()}
+              className="mt-4 sm:mt-6 h-12 sm:h-14 px-6 rounded-2xl text-sm sm:text-base font-bold border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30"
+            >
+              <RotateCcw className="size-4 stroke-[2.5]" />
+              <span>{t('undoLastThrow')}</span>
+            </Button>
           </DialogContent>
         </Dialog>
       )}
@@ -777,48 +788,42 @@ export function StationScorerView({
         open={Boolean(controller.legWonData)}
         onOpenChange={(open) => !open && controller.setLegWonData(null)}
       >
-        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
-          <div className="size-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-3">
-            <Check className="size-8 stroke-[3]" />
-          </div>
-          <h2 className="text-2xl font-black font-mono tracking-tight text-foreground mb-1">
+        <DialogContent className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl">
+          <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
             {t('legWonTitle')}
           </h2>
-          <p className="text-sm text-muted-foreground mb-3">
-            {t('legWonSubtitle', {
-              player: controller.legWonData?.winnerName || '',
-              leg: controller.legWonData?.legNumber ?? 1,
-            })}
+          <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4 sm:mb-6">
+            {controller.legWonData?.winnerName || ''}
           </p>
 
           {/* Current Match Score Display */}
-          <div className="my-3 py-3 px-4 rounded-xl bg-card border border-border/70 shadow-xs">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold mb-1">
-              <span className="truncate max-w-[110px] text-foreground font-bold">
+          <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6">
+            <div className="grid grid-cols-2 gap-4 items-center mb-2">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
                 {controller.player1?.nickname || 'Player 1'}
               </span>
-              <span className="truncate max-w-[110px] text-right text-foreground font-bold">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
                 {controller.player2?.nickname || 'Player 2'}
               </span>
             </div>
-            <div className="font-mono text-3xl font-black text-foreground tracking-tight">
+            <div className="font-mono text-5xl sm:text-7xl font-black text-foreground tracking-tight my-1 sm:my-2">
               {controller.legWonData?.p1Legs ?? controller.session?.player1LegsWon ?? 0} :{' '}
               {controller.legWonData?.p2Legs ?? controller.session?.player2LegsWon ?? 0}
             </div>
-            <div className="text-[11px] font-mono text-muted-foreground mt-1">
+            <div className="text-xs sm:text-sm font-mono text-muted-foreground mt-1.5 sm:mt-2">
               {t('checkoutScore', { score: controller.legWonData?.checkoutScore ?? 0 })}
             </div>
           </div>
 
           {/* Possible Darts to Finish */}
           {possibleDartOptions.length > 0 && (
-            <div className="my-3 text-left">
-              <span className="text-[11px] font-semibold text-muted-foreground block mb-1.5 text-center">
+            <div className="my-4 sm:my-6 text-left">
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
                 {t('dartsNeededPrompt')}
               </span>
               <div
                 className={cn(
-                  'grid gap-2 w-full',
+                  'grid gap-3 w-full',
                   possibleDartOptions.length === 1 && 'grid-cols-1',
                   possibleDartOptions.length === 2 && 'grid-cols-2',
                   possibleDartOptions.length === 3 && 'grid-cols-3'
@@ -832,10 +837,10 @@ export function StationScorerView({
                       type="button"
                       onClick={() => setSelectedCheckoutDarts(numDarts)}
                       className={cn(
-                        'h-10 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs border',
+                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2',
                         isSelected
-                          ? 'bg-card text-foreground border-primary ring-1 ring-primary/40'
-                          : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40'
+                          : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
                       )}
                     >
                       <span>{t('dartsCount', { count: numDarts })}</span>
@@ -848,10 +853,11 @@ export function StationScorerView({
 
           <Button
             autoFocus
-            className="w-full rounded-xl h-11 font-bold text-base mt-2"
+            className="w-full h-14 sm:h-16 rounded-2xl font-black text-base sm:text-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg enabled:active:scale-[0.97] transition-all flex items-center justify-center gap-2 mt-4"
             onClick={() => controller.setLegWonData(null)}
           >
-            {t('continueMatch')}
+            <span>{t('continueMatch')}</span>
+            <ChevronRight className="size-5 sm:size-6 stroke-[3]" />
           </Button>
         </DialogContent>
       </Dialog>
@@ -866,36 +872,30 @@ export function StationScorerView({
         <DialogContent
           onPointerDownOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
-          className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center"
+          className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
         >
-          <div className="size-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-3">
-            <Trophy className="size-8" />
-          </div>
-          <h2 className="text-2xl font-black font-mono tracking-tight text-foreground mb-1">
+          <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
             {t('victoryTitle')}
           </h2>
-          <p className="text-sm text-muted-foreground mb-3">
-            {t('victorySubtitle', {
-              player: controller.matchWonData?.winnerName || '',
-              score: `${controller.matchWonData?.p1Legs ?? 0} : ${controller.matchWonData?.p2Legs ?? 0}`,
-            })}
+          <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4 sm:mb-6">
+            {controller.matchWonData?.winnerName || ''}
           </p>
 
           {/* Current Match Score Display (Identical structure to Leg Won overlay) */}
-          <div className="my-3 py-3 px-4 rounded-xl bg-card border border-border/70 shadow-xs">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold mb-1">
-              <span className="truncate max-w-[110px] text-foreground font-bold">
+          <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6">
+            <div className="grid grid-cols-2 gap-4 items-center mb-2">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
                 {controller.player1?.nickname || 'Player 1'}
               </span>
-              <span className="truncate max-w-[110px] text-right text-foreground font-bold">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
                 {controller.player2?.nickname || 'Player 2'}
               </span>
             </div>
-            <div className="font-mono text-3xl font-black text-foreground tracking-tight">
+            <div className="font-mono text-5xl sm:text-7xl font-black text-foreground tracking-tight my-1 sm:my-2">
               {controller.matchWonData?.p1Legs ?? 0} : {controller.matchWonData?.p2Legs ?? 0}
             </div>
             {Boolean(controller.matchWonData?.checkoutScore) && (
-              <div className="text-[11px] font-mono text-muted-foreground mt-1">
+              <div className="text-xs sm:text-sm font-mono text-muted-foreground mt-1.5 sm:mt-2">
                 {t('checkoutScore', { score: controller.matchWonData?.checkoutScore ?? 0 })}
               </div>
             )}
@@ -903,13 +903,13 @@ export function StationScorerView({
 
           {/* Possible Darts to Finish */}
           {Boolean(controller.matchWonData?.checkoutScore) && possibleMatchDartOptions.length > 0 && (
-            <div className="my-3 text-left">
-              <span className="text-[11px] font-semibold text-muted-foreground block mb-1.5 text-center">
+            <div className="my-4 sm:my-6 text-left">
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
                 {t('dartsNeededPrompt')}
               </span>
               <div
                 className={cn(
-                  'grid gap-2 w-full',
+                  'grid gap-3 w-full',
                   possibleMatchDartOptions.length === 1 && 'grid-cols-1',
                   possibleMatchDartOptions.length === 2 && 'grid-cols-2',
                   possibleMatchDartOptions.length === 3 && 'grid-cols-3'
@@ -923,10 +923,10 @@ export function StationScorerView({
                       type="button"
                       onClick={() => setSelectedCheckoutDarts(numDarts)}
                       className={cn(
-                        'h-10 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs border',
+                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2',
                         isSelected
-                          ? 'bg-card text-foreground border-primary ring-1 ring-primary/40'
-                          : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40'
+                          : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
                       )}
                     >
                       <span>{t('dartsCount', { count: numDarts })}</span>
@@ -938,26 +938,26 @@ export function StationScorerView({
           )}
 
           {/* Action buttons: Undo Last Throw & Finish Match */}
-          <div className="flex gap-2.5 mt-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full mt-4">
             <Button
               type="button"
               variant="outline"
-              className="flex-1 rounded-xl h-11 font-semibold gap-1.5 border-border/70 text-xs sm:text-sm"
+              className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30"
               onClick={() => {
                 controller.undoLastThrow();
                 controller.setMatchWonData(null);
               }}
             >
-              <RotateCcw className="size-4" />
+              <RotateCcw className="size-5 stroke-[2.5]" />
               <span>{t('undoWinningThrow')}</span>
             </Button>
             <Button
               type="button"
               autoFocus
-              className="flex-1 rounded-xl h-11 font-bold text-xs sm:text-sm gap-1.5"
+              className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center gap-2"
               onClick={() => setShowFinalizeConfirm(true)}
             >
-              <Check className="size-4" />
+              <Check className="size-5 stroke-[2.5]" />
               <span>{t('finalizeMatch')}</span>
             </Button>
           </div>
@@ -969,37 +969,35 @@ export function StationScorerView({
         open={showFinalizeConfirm}
         onOpenChange={setShowFinalizeConfirm}
       >
-        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6">
-          <DialogHeader className="text-left">
-            <DialogTitle className="text-lg font-bold text-foreground">
+        <DialogContent className="max-w-md w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-8 text-center shadow-2xl">
+          <DialogHeader className="text-center">
+            <DialogTitle className="text-xl sm:text-2xl font-black text-foreground tracking-tight text-center">
               {t('finalizeMatchConfirmTitle')}
             </DialogTitle>
           </DialogHeader>
-          <DialogBody className="text-sm text-muted-foreground py-2 leading-relaxed">
+          <DialogBody className="text-sm sm:text-base text-muted-foreground py-3 leading-relaxed text-center">
             {t('finalizeMatchConfirmDesc')}
           </DialogBody>
-          <DialogFooter className="flex items-center justify-end gap-2.5 pt-3">
+          <DialogFooter className="grid grid-cols-2 gap-3 pt-3">
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => setShowFinalizeConfirm(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60"
+              className="h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-bold border-2 border-border/70"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
               variant="default"
-              size="sm"
               autoFocus
               onClick={async () => {
                 setShowFinalizeConfirm(false);
                 await controller.finalizeMatch();
               }}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-bold gap-2 bg-primary text-primary-foreground enabled:active:scale-[0.96] shadow-md"
             >
-              <Check className="size-4" />
+              <Check className="size-4 stroke-[2.5]" />
               <span>{t('finalizeMatch')}</span>
             </Button>
           </DialogFooter>
