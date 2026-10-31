@@ -447,38 +447,48 @@ export function useStationController({
     });
   }, []);
 
-  const undoLastThrow = useCallback(() => {
+  const isUndoingRef = useRef(false);
+
+  const undoLastThrow = useCallback((options?: { onlyCurrentLeg?: boolean }) => {
+    if (isUndoingRef.current) return;
     const cur = sessionRef.current;
     if (!cur || cur.throws.length === 0) return;
 
-    triggerHaptic(20);
-    const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
-    if (!res.error) {
-      matchWonDataRef.current = null;
-      setMatchWonData(null);
-      setSession(res.state);
-      sessionRef.current = res.state;
-      setLegWonData(null);
-      setDrawTiebreakerData(null);
-      // If undone throw had points, restore to input for quick correction
-      if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
-        setInputScore(String(res.event.restoredPoints));
+    if (options?.onlyCurrentLeg && cur.throws[0].legNumber !== cur.currentLeg) {
+      return;
+    }
+
+    isUndoingRef.current = true;
+    try {
+      triggerHaptic(20);
+      const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
+      if (!res.error) {
+        matchWonDataRef.current = null;
+        setMatchWonData(null);
+        setSession(res.state);
+        sessionRef.current = res.state;
+        setLegWonData(null);
+        setDrawTiebreakerData(null);
+        // If undone throw had points, restore to input for quick correction
+        if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
+          setInputScore(String(res.event.restoredPoints));
+        }
+        void flushSync();
       }
-      void flushSync();
+    } finally {
+      isUndoingRef.current = false;
     }
   }, [flushSync]);
 
   const deleteDigit = useCallback(() => {
     triggerHaptic(10);
-    setInputScore((prev) => {
-      if (prev.length > 0) {
-        return prev.slice(0, -1);
-      }
-      // When input buffer is empty, backspace undoes the last move!
-      undoLastThrow();
-      return '';
-    });
-  }, [undoLastThrow]);
+    if (inputScore.length > 0) {
+      setInputScore((prev) => prev.slice(0, -1));
+      return;
+    }
+    // When input buffer is empty, backspace undoes the last throw in the current leg
+    undoLastThrow({ onlyCurrentLeg: true });
+  }, [inputScore, undoLastThrow]);
 
   const clearInput = useCallback(() => {
     triggerHaptic(15);
@@ -845,6 +855,7 @@ export function useStationController({
         e.preventDefault();
         appendDigit(e.key);
       } else if (e.key === 'Backspace') {
+        if (e.repeat && inputScore.length === 0) return;
         e.preventDefault();
         deleteDigit();
       } else if (e.key === 'Escape') {
@@ -870,6 +881,7 @@ export function useStationController({
     matchWonData,
     showResetDialog,
     showSwapScoresDialog,
+    inputScore,
   ]);
 
   return {

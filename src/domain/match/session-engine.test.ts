@@ -252,6 +252,29 @@ describe('session-engine', () => {
       expect(undone.state.currentTurnPlayerId).toBe('p1');
     });
 
+    it('does not revert leg when undoing throw of first thrower in leg 2', () => {
+      let state = createTestState({ legsToWin: 2 });
+      state = { ...state, player1Score: 40 };
+
+      // Leg 1 won by p1
+      state = reduceMatchSession(state, { type: 'RECORD_THROW', points: 40 }).state;
+      expect(state.currentLeg).toBe(2);
+      expect(state.player1LegsWon).toBe(1);
+
+      // In Leg 2, p2 throws 60
+      state = reduceMatchSession(state, { type: 'RECORD_THROW', points: 60 }).state;
+      expect(state.currentLeg).toBe(2);
+      expect(state.player2Score).toBe(441);
+      expect(state.currentTurnPlayerId).toBe('p1');
+
+      // Now it is p1's turn (second player in leg 2). p1 presses undo
+      const undone = reduceMatchSession(state, { type: 'UNDO_LAST_THROW' });
+      expect(undone.state.currentLeg).toBe(2);
+      expect(undone.state.player1LegsWon).toBe(1);
+      expect(undone.state.player2Score).toBe(501);
+      expect(undone.state.currentTurnPlayerId).toBe('p2');
+    });
+
     it('returns error when undoing on an empty throw list', () => {
       const state = createTestState();
       const res = reduceMatchSession(state, { type: 'UNDO_LAST_THROW' });

@@ -64,6 +64,12 @@ describe('resolveScorerKeyAction', () => {
     ).toBeNull();
   });
 
+  it('ignores repeating Backspace when inputScore is empty', () => {
+    expect(
+      resolveScorerKeyAction({ key: 'Backspace', repeat: true }, { ...defaultState, inputScore: '', canUndo: true })
+    ).toBeNull();
+  });
+
   it('resolves Enter and NumpadEnter when inputScore is present', () => {
     const action1 = resolveScorerKeyAction(
       { key: 'Enter' },

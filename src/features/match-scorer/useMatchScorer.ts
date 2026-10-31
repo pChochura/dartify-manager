@@ -197,7 +197,8 @@ export function useMatchScorer({
   };
 
   const isSubmitting = false;
-  const isUndoing = false;
+  const isUndoingRef = useRef(false);
+  const [isUndoing, setIsUndoing] = useState(false);
   const [isFinalizing, setIsFinalizing] = useState(false);
   const [isStartingMatch, setIsStartingMatch] = useState(false);
   const [isReopeningMatch, setIsReopeningMatch] = useState(false);
@@ -695,31 +696,44 @@ export function useMatchScorer({
 
   // Undo Handler (0ms instant rollback, zero network roundtrip)
   const handleUndo = async (restoreToInput?: boolean | unknown) => {
-    if (isViewerMode) {
-      setShowTakeOverDialog(true);
+    if (isViewerMode || isUndoingRef.current) {
+      if (isViewerMode) setShowTakeOverDialog(true);
       return;
     }
     if (session.throws.length === 0) return;
-    setErrorMessage(null);
-    triggerHaptic(20);
 
-    const res = reduceMatchSession(session, { type: 'UNDO_LAST_THROW' });
-    if (res.error) {
-      setErrorMessage(res.error);
+    // Backspace undo (restoreToInput) only applies to throws within the active leg
+    if (restoreToInput === true && session.throws[0].legNumber !== session.currentLeg) {
       return;
     }
 
-    setSession(res.state);
-    setLegWonData(null);
-    setMatchWonData(null);
-    setDrawTiebreakerData(null);
-    setBustAlert(null);
+    isUndoingRef.current = true;
+    setIsUndoing(true);
+    try {
+      setErrorMessage(null);
+      triggerHaptic(20);
 
-    if (restoreToInput === true && res.event?.kind === 'undone' && res.event.restoredPoints != null) {
-      setInputScore(String(res.event.restoredPoints));
-      inputIsRestoredRef.current = true;
-    } else {
-      setInputScore('');
+      const res = reduceMatchSession(session, { type: 'UNDO_LAST_THROW' });
+      if (res.error) {
+        setErrorMessage(res.error);
+        return;
+      }
+
+      setSession(res.state);
+      setLegWonData(null);
+      setMatchWonData(null);
+      setDrawTiebreakerData(null);
+      setBustAlert(null);
+
+      if (restoreToInput === true && res.event?.kind === 'undone' && res.event.restoredPoints != null) {
+        setInputScore(String(res.event.restoredPoints));
+        inputIsRestoredRef.current = true;
+      } else {
+        setInputScore('');
+      }
+    } finally {
+      isUndoingRef.current = false;
+      setIsUndoing(false);
     }
   };
 

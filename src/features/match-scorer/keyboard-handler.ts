@@ -26,6 +26,7 @@ export interface KeyboardEventLike {
   ctrlKey?: boolean;
   altKey?: boolean;
   shiftKey?: boolean;
+  repeat?: boolean;
 }
 
 /**
@@ -100,6 +101,7 @@ export function resolveScorerKeyAction(
   if (event.key === 'Backspace') {
     if (state.isSubmitting) return null;
     if (state.inputScore !== '') return { type: 'backspace' };
+    if (event.repeat) return null;
     if (state.canUndo && !state.isUndoing) return { type: 'undo_to_input' };
     return null;
   }
