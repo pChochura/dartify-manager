@@ -93,14 +93,21 @@ export function ChalkboardBottomScoreboard({
           )}
         </div>
 
-        <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
-          <span>{t('avgShort')}: {p1Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
+        <div className="flex items-center justify-between pt-1 sm:pt-2">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono">
+            <span className="text-xs sm:text-sm lg:text-base font-bold text-muted-foreground uppercase tracking-wider">
+              {t('avgShort')}:
+            </span>
+            <span className="text-lg sm:text-xl lg:text-2xl font-black text-foreground tracking-tight">
+              {p1Stats?.threeDartAvg.toFixed(1) ?? '0.0'}
+            </span>
+          </div>
           {p1Checkout && (
-            <div className="flex items-center gap-1.5 font-mono px-2 py-0.5 rounded-md bg-card border border-border/80 shadow-xs">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+            <div className="flex items-center gap-2 font-mono px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-card border border-border/80 shadow-xs">
+              <span className="text-xs sm:text-sm text-muted-foreground uppercase font-bold tracking-wider">
                 {t('checkout')}:
               </span>
-              <span className="font-black text-foreground text-xs sm:text-sm tracking-wide">
+              <span className="font-black text-primary text-base sm:text-lg lg:text-xl tracking-wide">
                 {p1Checkout}
               </span>
             </div>
@@ -161,20 +168,27 @@ export function ChalkboardBottomScoreboard({
           )}
         </div>
 
-        <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
+        <div className="flex items-center justify-between pt-1 sm:pt-2">
           {p2Checkout ? (
-            <div className="flex items-center gap-1.5 font-mono px-2 py-0.5 rounded-md bg-card border border-border/80 shadow-xs">
-              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+            <div className="flex items-center gap-2 font-mono px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-card border border-border/80 shadow-xs">
+              <span className="text-xs sm:text-sm text-muted-foreground uppercase font-bold tracking-wider">
                 {t('checkout')}:
               </span>
-              <span className="font-black text-foreground text-xs sm:text-sm tracking-wide">
+              <span className="font-black text-primary text-base sm:text-lg lg:text-xl tracking-wide">
                 {p2Checkout}
               </span>
             </div>
           ) : (
             <span />
           )}
-          <span>{t('avgShort')}: {p2Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
+          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono">
+            <span className="text-xs sm:text-sm lg:text-base font-bold text-muted-foreground uppercase tracking-wider">
+              {t('avgShort')}:
+            </span>
+            <span className="text-lg sm:text-xl lg:text-2xl font-black text-foreground tracking-tight">
+              {p2Stats?.threeDartAvg.toFixed(1) ?? '0.0'}
+            </span>
+          </div>
         </div>
       </div>
     </footer>
