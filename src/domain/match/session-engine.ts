@@ -56,7 +56,15 @@ export type SessionEvent =
   | { kind: 'bust'; throwId: string; restoredScore: number; playerId: string }
   | { kind: 'leg_won'; throwId: string; winnerId: string; legNumber: number; checkoutScore: number }
   | { kind: 'leg_draw'; throwId: string; tiedScore: number; roundNumber: number }
-  | { kind: 'match_won'; throwId: string; winnerId: string; p1Legs: number; p2Legs: number }
+  | {
+      kind: 'match_won';
+      throwId: string;
+      winnerId: string;
+      p1Legs: number;
+      p2Legs: number;
+      checkoutScore?: number;
+      legNumber?: number;
+    }
   | { kind: 'undone'; undoneThrow: SessionThrow; restoredPoints: number | null }
   | { kind: 'edited'; throwId: string; newPoints: number }
   | { kind: 'starter_set'; starterId: string }
@@ -550,6 +558,8 @@ export function reduceMatchSession(
               winnerId: plan.winnerId || activePlayerId,
               p1Legs: plan.player1LegsWon,
               p2Legs: plan.player2LegsWon,
+              checkoutScore: action.points,
+              legNumber: state.currentLeg,
             },
           };
         }

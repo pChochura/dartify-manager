@@ -111,6 +111,8 @@ export function useStationController({
     winnerId: string;
     p1Legs: number;
     p2Legs: number;
+    checkoutScore?: number;
+    legNumber?: number;
   } | null>(null);
 
   const [drawTiebreakerData, setDrawTiebreakerData] = useState<{
@@ -402,12 +404,17 @@ export function useStationController({
     const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
     if (!res.error) {
       setSession(res.state);
+      sessionRef.current = res.state;
+      setMatchWonData(null);
+      setLegWonData(null);
+      setDrawTiebreakerData(null);
       // If undone throw had points, restore to input for quick correction
       if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
         setInputScore(String(res.event.restoredPoints));
       }
+      void flushSync();
     }
-  }, []);
+  }, [flushSync]);
 
   const deleteDigit = useCallback(() => {
     triggerHaptic(10);
@@ -488,6 +495,8 @@ export function useStationController({
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
+            checkoutScore: res.event.checkoutScore ?? raw,
+            legNumber: res.event.legNumber ?? cur.currentLeg,
           });
         }
       }
@@ -583,6 +592,8 @@ export function useStationController({
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
+            checkoutScore: 0,
+            legNumber: cur.currentLeg,
           });
         }
         void flushSync();

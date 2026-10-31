@@ -187,6 +187,11 @@ export function StationScorerView({
     return getPossibleCheckoutDarts(controller.legWonData.checkoutScore);
   }, [controller.legWonData?.checkoutScore]);
 
+  const possibleMatchDartOptions = useMemo(() => {
+    if (!controller.matchWonData?.checkoutScore) return [3];
+    return getPossibleCheckoutDarts(controller.matchWonData.checkoutScore);
+  }, [controller.matchWonData?.checkoutScore]);
+
   const [selectedCheckoutDarts, setSelectedCheckoutDarts] = useState<number>(3);
 
   useEffect(() => {
@@ -195,6 +200,13 @@ export function StationScorerView({
       setSelectedCheckoutDarts(opts[opts.length - 1] ?? 3);
     }
   }, [controller.legWonData?.checkoutScore]);
+
+  useEffect(() => {
+    if (controller.matchWonData?.checkoutScore) {
+      const opts = getPossibleCheckoutDarts(controller.matchWonData.checkoutScore);
+      setSelectedCheckoutDarts(opts[opts.length - 1] ?? 3);
+    }
+  }, [controller.matchWonData?.checkoutScore]);
 
   // Handle Enter / Space / 1-3 to continue match when leg won modal is displayed
   const { legWonData, setLegWonData } = controller;
@@ -219,6 +231,37 @@ export function StationScorerView({
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [legWonData, setLegWonData, possibleDartOptions]);
+
+  // Handle Backspace (undo last throw), 1-3, and Enter when match won modal is displayed
+  const { matchWonData, setMatchWonData, undoLastThrow } = controller;
+  useEffect(() => {
+    if (!matchWonData) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        e.stopPropagation();
+        undoLastThrow();
+        setMatchWonData(null);
+        return;
+      }
+      if (e.key >= '1' && e.key <= '3') {
+        const val = Number(e.key);
+        if (possibleMatchDartOptions.includes(val)) {
+          e.preventDefault();
+          e.stopPropagation();
+          setSelectedCheckoutDarts(val);
+          return;
+        }
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        setShowFinalizeConfirm(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions]);
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
@@ -694,32 +737,98 @@ export function StationScorerView({
         open={Boolean(controller.matchWonData)}
         onOpenChange={(open) => !open && controller.setMatchWonData(null)}
       >
-        <DialogContent className="max-w-md rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-8 text-center">
-          <div className="size-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-4 animate-bounce">
-            <Trophy className="size-9" />
+        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
+          <div className="size-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-3">
+            <Trophy className="size-8" />
           </div>
-          <h2 className="text-3xl font-black tracking-tight text-foreground mb-1">
-            {controller.matchWonData?.winnerName}
+          <h2 className="text-2xl font-black font-mono tracking-tight text-foreground mb-1">
+            {t('victoryTitle')}
           </h2>
-          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-4 font-mono">
-            {t('matchWinner')}
+          <p className="text-sm text-muted-foreground mb-3">
+            {t('victorySubtitle', {
+              player: controller.matchWonData?.winnerName || '',
+              score: `${controller.matchWonData?.p1Legs ?? 0} : ${controller.matchWonData?.p2Legs ?? 0}`,
+            })}
           </p>
-          <div className="font-mono text-4xl font-black text-foreground mb-6">
-            {controller.matchWonData?.p1Legs} - {controller.matchWonData?.p2Legs}
+
+          {/* Current Match Score Display (Identical structure to Leg Won overlay) */}
+          <div className="my-3 py-3 px-4 rounded-xl bg-card border border-border/70 shadow-xs">
+            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold mb-1">
+              <span className="truncate max-w-[110px] text-foreground font-bold">
+                {controller.player1?.nickname || 'Player 1'}
+              </span>
+              <span className="truncate max-w-[110px] text-right text-foreground font-bold">
+                {controller.player2?.nickname || 'Player 2'}
+              </span>
+            </div>
+            <div className="font-mono text-3xl font-black text-foreground tracking-tight">
+              {controller.matchWonData?.p1Legs ?? 0} : {controller.matchWonData?.p2Legs ?? 0}
+            </div>
+            {Boolean(controller.matchWonData?.checkoutScore) && (
+              <div className="text-[11px] font-mono text-muted-foreground mt-1">
+                {t('checkoutScore', { score: controller.matchWonData?.checkoutScore ?? 0 })}
+              </div>
+            )}
           </div>
-          <div className="flex flex-col sm:flex-row gap-2.5">
+
+          {/* Possible Darts to Finish */}
+          {Boolean(controller.matchWonData?.checkoutScore) && possibleMatchDartOptions.length > 0 && (
+            <div className="my-3 text-left">
+              <span className="text-[11px] font-semibold text-muted-foreground block mb-1.5 text-center">
+                {t('dartsNeededPrompt')}
+              </span>
+              <div
+                className={cn(
+                  'grid gap-2 w-full',
+                  possibleMatchDartOptions.length === 1 && 'grid-cols-1',
+                  possibleMatchDartOptions.length === 2 && 'grid-cols-2',
+                  possibleMatchDartOptions.length === 3 && 'grid-cols-3'
+                )}
+              >
+                {possibleMatchDartOptions.map((numDarts) => {
+                  const isSelected = selectedCheckoutDarts === numDarts;
+                  return (
+                    <button
+                      key={numDarts}
+                      type="button"
+                      onClick={() => setSelectedCheckoutDarts(numDarts)}
+                      className={cn(
+                        'h-10 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs border',
+                        isSelected
+                          ? 'bg-card text-foreground border-primary ring-1 ring-primary/40'
+                          : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                      )}
+                    >
+                      <span>{t('dartsCount', { count: numDarts })}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Action buttons: Undo Last Throw & Finish Match */}
+          <div className="flex gap-2.5 mt-4">
             <Button
-              className="flex-1 rounded-xl h-11 font-bold text-base"
-              onClick={() => setShowFinalizeConfirm(true)}
+              type="button"
+              variant="outline"
+              className="flex-1 rounded-xl h-11 font-semibold gap-1.5 border-border/70 text-xs sm:text-sm"
+              onClick={() => {
+                controller.undoLastThrow();
+                controller.setMatchWonData(null);
+              }}
             >
-              {t('finalizeMatch')}
+              <RotateCcw className="size-4" />
+              <span>{t('undoWinningThrow')}</span>
             </Button>
             <Button
-              variant="outline"
-              className="flex-1 rounded-xl h-11 font-semibold"
-              onClick={controller.reopenMatch}
+              type="button"
+              autoFocus
+              className="flex-1 rounded-xl h-11 font-bold text-xs sm:text-sm gap-1.5"
+              onClick={() => setShowFinalizeConfirm(true)}
             >
-              {t('reopenMatch')}
+              <Check className="size-4" />
+              <span>{t('finalizeMatch')}</span>
             </Button>
           </div>
         </DialogContent>
