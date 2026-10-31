@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ export function BoardSwitcherDialog({
   authToken,
 }: BoardSwitcherDialogProps) {
   const t = useTranslations('Tournament.boardPanel');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const [selectedBoard, setSelectedBoard] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +115,7 @@ export function BoardSwitcherDialog({
             </div>
           )}
 
-          <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+          <div className="grid grid-cols-4 sm:grid-cols-6 gap-2.5">
             {boardNumbers.map((num) => {
               const isCurrent = num === currentBoardNumber;
               const isSelected = num === selectedBoard;
@@ -122,27 +124,22 @@ export function BoardSwitcherDialog({
                 <button
                   key={num}
                   type="button"
-                  disabled={isPending}
+                  disabled={isPending || isCurrent}
                   onClick={() => handleSwitch(num)}
-                  className={`flex flex-col items-center justify-center h-16 rounded-xl border font-mono font-bold text-lg transition-all ${
+                  aria-label={`Board ${num}`}
+                  className={cn(
+                    'aspect-square flex items-center justify-center rounded-2xl font-mono font-black text-xl sm:text-2xl transition-all shadow-xs',
                     isCurrent
-                      ? 'border-primary bg-primary/10 text-primary pointer-events-none'
-                      : isSelected
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border/60 bg-muted/20 hover:bg-muted/40 hover:border-border text-foreground'
-                  }`}
+                      ? 'bg-primary text-primary-foreground border-2 border-primary ring-2 ring-primary/40 ring-offset-2 ring-offset-background cursor-default'
+                      : isSelected && isPending
+                      ? 'bg-primary/70 text-primary-foreground border border-primary'
+                      : 'bg-muted/20 text-muted-foreground border border-border/60 hover:bg-muted/40 hover:text-foreground hover:border-border/80 active:scale-[0.96] cursor-pointer'
+                  )}
                 >
                   {isSelected && isPending ? (
-                    <Loader2 className="size-5 animate-spin" />
+                    <Loader2 className="size-6 animate-spin text-primary-foreground" />
                   ) : (
-                    <>
-                      <span>{num}</span>
-                      {isCurrent && (
-                        <span className="text-[9px] font-sans font-medium text-primary uppercase">
-                          Current
-                        </span>
-                      )}
-                    </>
+                    <span>{num}</span>
                   )}
                 </button>
               );
@@ -157,7 +154,7 @@ export function BoardSwitcherDialog({
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >
-            Cancel
+            {tCommon('cancel')}
           </Button>
         </DialogFooter>
       </DialogContent>
