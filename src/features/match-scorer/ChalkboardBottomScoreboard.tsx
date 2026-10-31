@@ -49,7 +49,7 @@ export function ChalkboardBottomScoreboard({
         }}
         className={cn(
           'p-3 sm:p-5 lg:p-6 border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
-          isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-card/25 border-t-transparent',
+          isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent',
           canChangeStarter && !isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
@@ -64,7 +64,7 @@ export function ChalkboardBottomScoreboard({
             <span
               className={cn(
                 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black truncate transition-colors leading-tight tracking-tight',
-                isP1Active ? 'text-foreground' : 'text-foreground/80'
+                isP1Active ? 'text-foreground' : 'text-foreground/90'
               )}
             >
               {player1?.nickname || 'Player 1'}
@@ -84,7 +84,7 @@ export function ChalkboardBottomScoreboard({
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
-              isP1Active ? 'text-foreground' : 'text-foreground/75'
+              isP1Active ? 'text-foreground' : 'text-foreground/85'
             )}
           >
             {p1Score}
@@ -115,7 +115,7 @@ export function ChalkboardBottomScoreboard({
         }}
         className={cn(
           'p-3 sm:p-5 lg:p-6 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
-          !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-card/25 border-t-transparent',
+          !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent',
           canChangeStarter && isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
         )}
       >
@@ -132,7 +132,7 @@ export function ChalkboardBottomScoreboard({
             <span
               className={cn(
                 'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
-                !isP1Active ? 'text-foreground' : 'text-foreground/80'
+                !isP1Active ? 'text-foreground' : 'text-foreground/90'
               )}
             >
               {player2?.nickname || 'Player 2'}
@@ -150,7 +150,7 @@ export function ChalkboardBottomScoreboard({
           <div
             className={cn(
               'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
-              !isP1Active ? 'text-foreground' : 'text-foreground/75'
+              !isP1Active ? 'text-foreground' : 'text-foreground/85'
             )}
           >
             {p2Score}
