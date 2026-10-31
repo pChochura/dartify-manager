@@ -373,7 +373,8 @@ export async function reopenMatchScorerAction(
 
 export async function resetMatchScorerAction(
   matchId: string,
-  authToken?: string
+  authToken?: string,
+  options?: { keepBoard?: boolean }
 ): Promise<{ success: boolean; error?: string }> {
   const supabase = createClient();
   const { data: match, error: matchError } = await supabase
@@ -387,7 +388,8 @@ export async function resetMatchScorerAction(
   const authCheck = await verifyScorerTournamentAccess(supabase, match.tournament_id, authToken);
   if (!authCheck.authorized) return { success: false, error: authCheck.error };
 
-  const result = await resetMatchResult(supabase, match.tournament_id, matchId);
+  const keepBoard = options?.keepBoard ?? true;
+  const result = await resetMatchResult(supabase, match.tournament_id, matchId, { keepBoard });
   if (result.error) return { success: false, error: result.error };
 
   revalidateMatchPaths(matchId, match.tournament_id);
@@ -396,8 +398,11 @@ export async function resetMatchScorerAction(
 }
 
 /** Manually starts a called match, transitioning it to in_progress and board to active. */
-export async function startMatchAction(matchId: string): Promise<{ success: boolean; error?: string }> {
-  const result = await startMatch(createMatchDeps(createClient()), matchId);
+export async function startMatchAction(
+  matchId: string,
+  boardId?: string
+): Promise<{ success: boolean; error?: string }> {
+  const result = await startMatch(createMatchDeps(createClient()), matchId, boardId);
   if (!result.ok) return { success: false, error: result.error.message };
 
   return { success: true };

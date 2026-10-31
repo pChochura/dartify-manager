@@ -53,7 +53,7 @@ export function PreMatchGroupStandings({
 
   return (
     <div
-      className={`w-full rounded-2xl border border-border/50 bg-card/30 backdrop-blur-xs p-3.5 sm:p-4.5 flex flex-col gap-2.5 shadow-2xs ${className}`}
+      className={`w-full rounded-2xl border border-border/50 bg-card/30 backdrop-blur-xs p-3.5 sm:p-4.5 flex flex-col gap-2.5 ${className}`}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-border/40 pb-2.5">

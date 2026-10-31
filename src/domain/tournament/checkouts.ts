@@ -286,3 +286,51 @@ export function validateDartThrow(
     scoreAfter,
   };
 }
+
+const VALID_DOUBLES = [
+  2, 4, 6, 8, 10, 12, 14, 16, 18, 20,
+  22, 24, 26, 28, 30, 32, 34, 36, 38, 40,
+  50,
+];
+
+const VALID_SINGLE_DART_SCORES = new Set<number>([
+  0, // miss
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+  2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40,
+  3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60,
+  25, // Outer Bull
+  50, // Inner Bull
+]);
+
+/**
+ * Calculates possible number of darts (1, 2, or 3) that could have been used
+ * to finish a leg with the given checkout score in Double-Out 501.
+ */
+export function getPossibleCheckoutDarts(checkoutScore: number): number[] {
+  if (checkoutScore < 2 || checkoutScore > 170 || BOGEY_CHECKOUTS.has(checkoutScore)) {
+    return [3];
+  }
+
+  const options: number[] = [];
+
+  // 1-dart checkout: must be a double (2..40 even) or bullseye (50)
+  if (checkoutScore === 50 || (checkoutScore >= 2 && checkoutScore <= 40 && checkoutScore % 2 === 0)) {
+    options.push(1);
+  }
+
+  // 2-dart checkout: can be achieved with (1 single dart) + (1 double)
+  if (checkoutScore <= 110) {
+    const canDoTwo = VALID_DOUBLES.some((d) => {
+      const remaining = checkoutScore - d;
+      return remaining >= 0 && VALID_SINGLE_DART_SCORES.has(remaining);
+    });
+    if (canDoTwo) {
+      options.push(2);
+    }
+  }
+
+  // 3-dart checkout: any valid checkout score <= 170
+  options.push(3);
+
+  return options;
+}

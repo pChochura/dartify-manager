@@ -73,9 +73,9 @@ export async function syncMatchSnapshot(
     return err('unexpected', e instanceof Error ? e.message : 'Failed to bulk-sync throws.');
   }
 
-  // 4. Activate board if moving from calling to in_progress
-  const isCalling = currentMatch.status === 'calling';
-  if (isCalling && currentMatch.boardId) {
+  // 4. Activate board if moving from calling or pending to in_progress
+  const isStarting = currentMatch.status === 'calling' || currentMatch.status === 'pending';
+  if (isStarting && currentMatch.boardId) {
     await matches.activateBoard(currentMatch.boardId, currentMatch.id);
   }
 
@@ -97,7 +97,7 @@ export async function syncMatchSnapshot(
     activeStationName: command.stationName ?? currentMatch.activeStationName,
     leaseUpdatedAt: now,
     updatedAt: now,
-    ...(isCalling && command.status === 'in_progress' ? { startedAt: currentMatch.startedAt || now } : {}),
+    ...(isStarting && command.status === 'in_progress' ? { startedAt: currentMatch.startedAt || now } : {}),
   };
 
   const isFinalizing = command.isCompleted || command.status === 'completed';

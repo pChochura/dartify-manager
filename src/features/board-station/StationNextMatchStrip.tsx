@@ -133,7 +133,7 @@ export function StationNextMatchStrip({
             size="sm"
             onClick={onStartMatch}
             disabled={isStartingMatch}
-            className="h-6 px-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[10px] gap-1 shadow-2xs cursor-pointer enabled:active:scale-95"
+            className="h-6 px-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[10px] gap-1 cursor-pointer enabled:active:scale-95"
           >
             <Play className="size-2.5 fill-current" />
             <span>{t('startMatch')}</span>

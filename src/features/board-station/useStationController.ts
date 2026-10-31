@@ -1,0 +1,859 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createInitialMatchSession,
+  reduceMatchSession,
+  sessionThrowToRow,
+  sessionStateToMatchRow,
+  type MatchSessionState,
+} from '@/domain/match/session-engine';
+import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { triggerHaptic } from '@/lib/audio/haptics';
+import { getStationSessionId, getStationDeviceName } from '@/lib/browser/station-storage';
+import {
+  saveMatchSession,
+  loadMatchSessionSync,
+} from '@/lib/browser/match-session-storage';
+import {
+  startMatchAction,
+  syncMatchSnapshotAction,
+  resetMatchScorerAction,
+  finalizeMatchScorerAction,
+  reopenMatchScorerAction,
+  type ThrowRow,
+  type SyncSnapshotPayload,
+} from '@/app/match/actions';
+import { subscribeToStation, fetchBoardStationSnapshotClient } from '@/lib/supabase/realtime';
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+
+export type StationPhase = 'idle' | 'scoring' | 'completed';
+
+export interface UseStationControllerOptions {
+  initialBoard: BoardRow;
+  tournament: TournamentRow;
+  initialMatch: MatchRow | null;
+  initialPlayer1: PlayerRow | null;
+  initialPlayer2: PlayerRow | null;
+  initialReferee?: PlayerRow | null;
+  initialThrows: ThrowRow[];
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  tournamentBoards?: BoardRow[];
+  isInitiallyAuthorized?: boolean;
+  isOrganizer?: boolean;
+}
+
+export function useStationController({
+  initialBoard,
+  tournament,
+  initialMatch,
+  initialPlayer1,
+  initialPlayer2,
+  initialReferee = null,
+  initialThrows,
+  tournamentMatches = [],
+  tournamentPlayers = [],
+  isInitiallyAuthorized = false,
+  isOrganizer = false,
+}: UseStationControllerOptions) {
+  const localSessionId = useMemo(() => getStationSessionId(), []);
+
+  // Station core data
+  const [board, setBoard] = useState<BoardRow>(initialBoard);
+  const [currentMatch, setCurrentMatch] = useState<MatchRow | null>(initialMatch);
+  const [player1, setPlayer1] = useState<PlayerRow | null>(initialPlayer1);
+  const [player2, setPlayer2] = useState<PlayerRow | null>(initialPlayer2);
+  const [referee] = useState<PlayerRow | null>(initialReferee);
+  const resolvedReferee = useMemo(() => {
+    if (referee) return referee;
+    if (!currentMatch?.referee_id || !tournamentPlayers.length) return null;
+    return tournamentPlayers.find((p) => p.id === currentMatch.referee_id) ?? null;
+  }, [referee, currentMatch?.referee_id, tournamentPlayers]);
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(
+    !tournament.password || isOrganizer || isInitiallyAuthorized
+  );
+
+  // Sync state
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isOffline, setIsOffline] = useState(() => {
+    return typeof navigator !== 'undefined' ? !navigator.onLine : false;
+  });
+  const [isStartingMatch, setIsStartingMatch] = useState(false);
+  const [isPausedToIdle, setIsPausedToIdle] = useState(false);
+
+  // Dialog / Overlays
+  const [showBoardSwitcher, setShowBoardSwitcher] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  const [showSwapScoresDialog, setShowSwapScoresDialog] = useState(false);
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [showGroupStandings, setShowGroupStandings] = useState(false);
+
+  // Alerts
+  const [bustAlert, setBustAlert] = useState<{
+    restoredScore: number;
+    playerNickname: string;
+  } | null>(null);
+
+  const [legWonData, setLegWonData] = useState<{
+    winnerName: string;
+    legNumber: number;
+    checkoutScore: number;
+    p1Legs?: number;
+    p2Legs?: number;
+  } | null>(null);
+
+  const [matchWonData, setMatchWonData] = useState<{
+    winnerName: string;
+    winnerId: string;
+    p1Legs: number;
+    p2Legs: number;
+  } | null>(null);
+
+  const [drawTiebreakerData, setDrawTiebreakerData] = useState<{
+    tiedScore: number;
+    roundNumber: number;
+  } | null>(null);
+
+  // Scorer Input Buffer (0ms latency)
+  const [inputScore, setInputScore] = useState<string>('');
+  const [selectedLeg, setSelectedLeg] = useState<number>(1);
+
+  // Active session state (pure domain engine)
+  const [session, setSession] = useState<MatchSessionState | null>(() => {
+    if (!initialMatch) return null;
+    const s = createInitialMatchSession({
+      matchId: initialMatch.id,
+      tournamentId: tournament.id,
+      boardId: initialMatch.board_id ?? initialBoard.id,
+      stationSessionId: initialMatch.station_session_id || localSessionId,
+      activeStationName: initialMatch.active_station_name ?? null,
+      stationVersion: initialMatch.station_version != null ? Number(initialMatch.station_version) : 0,
+      leaseEpoch: initialMatch.station_lease_epoch != null ? Number(initialMatch.station_lease_epoch) : 1,
+      player1Id: initialMatch.player1_id || initialPlayer1?.id || 'p1',
+      player2Id: initialMatch.player2_id || initialPlayer2?.id || 'p2',
+      gameMode: initialMatch.game_mode || tournament.game_mode,
+      legsToWin: initialMatch.legs_to_win,
+      tournamentLegsToWin: tournament.legs_to_win,
+      starterPlayerId: initialMatch.starter_player_id,
+      maxTurnsPerLeg: initialMatch.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
+      teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
+      doublesRotationMode: (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
+      initialStatus: initialMatch.status as MatchSessionState['status'],
+      initialWinnerId: initialMatch.winner_id,
+      initialCurrentLeg: initialMatch.current_leg,
+      initialTurnPlayerId: initialMatch.current_turn_player_id,
+      initialPlayer1Score: initialMatch.player1_score,
+      initialPlayer2Score: initialMatch.player2_score,
+      initialPlayer1LegsWon: initialMatch.player1_legs_won,
+      initialPlayer2LegsWon: initialMatch.player2_legs_won,
+      initialThrows,
+      initialThrowerSlot: (initialMatch.current_thrower_slot as 1 | 2 | null) ?? 1,
+    });
+
+    // Check synchronous local storage cache
+    const cached = loadMatchSessionSync(initialMatch.id);
+    if (cached && cached.stationVersion >= s.stationVersion && cached.leaseEpoch >= s.leaseEpoch) {
+      return cached;
+    }
+    return s;
+  });
+
+  const sessionRef = useRef<MatchSessionState | null>(session);
+  sessionRef.current = session;
+
+  // Sync selected leg with session.currentLeg
+  useEffect(() => {
+    if (session?.currentLeg) {
+      setSelectedLeg(session.currentLeg);
+    }
+  }, [session?.currentLeg]);
+
+  // Determine current station phase
+  const phase: StationPhase = useMemo(() => {
+    if (isPausedToIdle) return 'idle';
+    if (!currentMatch) return 'idle';
+    if (currentMatch.status === 'completed' || session?.status === 'completed') {
+      return matchWonData ? 'completed' : 'idle';
+    }
+    if (currentMatch.status === 'in_progress' || session?.status === 'in_progress') {
+      return 'scoring';
+    }
+    // Calling or pending: idle screen hero displays match details with start button
+    return 'idle';
+  }, [isPausedToIdle, currentMatch, session?.status, matchWonData]);
+
+  // Derived representation for UI
+  const throws: ThrowRow[] = useMemo(() => {
+    if (!session) return initialThrows;
+    return session.throws.map(sessionThrowToRow);
+  }, [session, initialThrows]);
+
+  const activeMatchRow: MatchRow | null = useMemo(() => {
+    if (session) {
+      return sessionStateToMatchRow(session, board.id);
+    }
+    return currentMatch;
+  }, [session, board.id, currentMatch]);
+
+  // Active Thrower Determination
+  const activePlayerId = session?.currentTurnPlayerId || session?.player1Id || player1?.id || '';
+  const isP1Active = activePlayerId === (session?.player1Id || player1?.id);
+  const activeScore = isP1Active ? session?.player1Score ?? 501 : session?.player2Score ?? 501;
+
+  // Checkout hints
+  const p1Score = session?.player1Score;
+  const p1Checkout = useMemo(() => {
+    if (p1Score == null) return null;
+    return getCheckoutGuide(p1Score);
+  }, [p1Score]);
+
+  const p2Score = session?.player2Score;
+  const p2Checkout = useMemo(() => {
+    if (p2Score == null) return null;
+    return getCheckoutGuide(p2Score);
+  }, [p2Score]);
+
+  // Live match statistics
+  const matchStats = useMemo(() => {
+    return calculateMatchLiveStats(
+      player1?.id,
+      player2?.id,
+      throws,
+      session?.currentLeg ?? 1
+    );
+  }, [player1?.id, player2?.id, throws, session?.currentLeg]);
+
+  // Preview score calculation
+  const previewCalculation = useMemo(() => {
+    if (inputScore === '') return null;
+    const points = Number(inputScore);
+    if (Number.isNaN(points) || points < 0 || points > 180) return null;
+    const validation = validateDartThrow(activeScore, points);
+    return {
+      isBust: validation.isBust,
+      isWinningCheckout: validation.isWinningCheckout,
+      scoreAfter: validation.scoreAfter,
+    };
+  }, [inputScore, activeScore]);
+
+  // Outbox background snapshot sync
+  const lastSyncedVersionRef = useRef<number>(session?.stationVersion ?? 0);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSyncingRef = useRef(false);
+
+  const flushSync = useCallback(async () => {
+    const cur = sessionRef.current;
+    if (!cur || isSyncingRef.current) return;
+    if (cur.stationVersion <= lastSyncedVersionRef.current) return;
+
+    isSyncingRef.current = true;
+    setIsSyncing(true);
+
+    const versionToSync = cur.stationVersion;
+    const payload: SyncSnapshotPayload = {
+      matchId: cur.matchId,
+      tournamentId: cur.tournamentId,
+      stationSessionId: cur.stationSessionId,
+      stationVersion: versionToSync,
+      leaseEpoch: cur.leaseEpoch,
+      status: cur.status === 'calling' || cur.status === 'pending' ? 'in_progress' : cur.status,
+      winnerId: cur.winnerId,
+      currentLeg: cur.currentLeg,
+      currentTurnPlayerId: cur.currentTurnPlayerId,
+      currentThrowerSlot: cur.currentThrowerSlot,
+      player1Score: cur.player1Score,
+      player2Score: cur.player2Score,
+      player1LegsWon: cur.player1LegsWon,
+      player2LegsWon: cur.player2LegsWon,
+      starterPlayerId: cur.starterPlayerId,
+      throws: cur.throws.map(sessionThrowToRow),
+      isCompleted: cur.status === 'completed',
+    };
+
+    try {
+      const res = await syncMatchSnapshotAction(payload);
+      if (res.success) {
+        setIsOffline(false);
+        lastSyncedVersionRef.current = versionToSync;
+      }
+    } catch {
+      setIsOffline(true);
+    } finally {
+      isSyncingRef.current = false;
+      setIsSyncing(false);
+
+      // If more mutations occurred while in flight, flush again
+      if (sessionRef.current && sessionRef.current.stationVersion > versionToSync) {
+        void flushSync();
+      }
+    }
+  }, []);
+
+  // Save to IndexedDB and trigger debounced sync on session changes
+  useEffect(() => {
+    if (!session) return;
+    void saveMatchSession(session);
+
+    if (session.stationVersion <= lastSyncedVersionRef.current) return;
+
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    const isCritical =
+      session.status === 'completed' ||
+      session.player1Score === 0 ||
+      session.player2Score === 0;
+
+    if (isCritical) {
+      void flushSync();
+    } else {
+      debounceTimerRef.current = setTimeout(() => {
+        void flushSync();
+      }, 350);
+    }
+
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
+  }, [session, flushSync]);
+
+  // Single Realtime subscription with Echo Suppression
+  useEffect(() => {
+    return subscribeToStation(board.id, currentMatch?.id ?? null, {
+      onBoardUpdate: (updatedBoard) => {
+        setBoard(updatedBoard);
+        // If current_match_id changed on the board, update or clear match
+        if (updatedBoard.current_match_id !== currentMatch?.id) {
+          if (!updatedBoard.current_match_id) {
+            setCurrentMatch(null);
+            setSession(null);
+          } else {
+            void fetchBoardStationSnapshotClient(updatedBoard.id).then((snap) => {
+              if (snap.match) {
+                setCurrentMatch(snap.match);
+                if (snap.player1) setPlayer1(snap.player1);
+                if (snap.player2) setPlayer2(snap.player2);
+              }
+            });
+          }
+        }
+      },
+      onMatchUpdate: (updatedMatch) => {
+        // Echo suppression: Ignore broadcasts originated by this station
+        if (
+          updatedMatch.station_session_id === localSessionId &&
+          updatedMatch.station_version != null &&
+          sessionRef.current &&
+          Number(updatedMatch.station_version) <= sessionRef.current.stationVersion
+        ) {
+          return;
+        }
+
+        // External updates (e.g. organizer reset or completion)
+        if (
+          updatedMatch.status === 'completed' ||
+          updatedMatch.status === 'walkover' ||
+          updatedMatch.status === 'pending'
+        ) {
+          setCurrentMatch(updatedMatch);
+          if (sessionRef.current) {
+            setSession((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: updatedMatch.status as MatchSessionState['status'],
+                    stationVersion: Math.max(
+                      prev.stationVersion,
+                      Number(updatedMatch.station_version || 0)
+                    ),
+                  }
+                : null
+            );
+          }
+        }
+      },
+      onConnectionChange: (connected) => {
+        setIsOffline(!connected);
+      },
+    });
+  }, [board.id, currentMatch?.id, localSessionId]);
+
+  // Synchronous Input & Scoring Actions
+  const appendDigit = useCallback((digit: string) => {
+    triggerHaptic(10);
+    setInputScore((prev) => {
+      const next = prev + digit;
+      const num = Number(next);
+      if (num > 180 || next.length > 3) return prev;
+      return next;
+    });
+  }, []);
+
+  const undoLastThrow = useCallback(() => {
+    const cur = sessionRef.current;
+    if (!cur || cur.throws.length === 0) return;
+
+    triggerHaptic(20);
+    const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
+    if (!res.error) {
+      setSession(res.state);
+      // If undone throw had points, restore to input for quick correction
+      if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
+        setInputScore(String(res.event.restoredPoints));
+      }
+    }
+  }, []);
+
+  const deleteDigit = useCallback(() => {
+    triggerHaptic(10);
+    setInputScore((prev) => {
+      if (prev.length > 0) {
+        return prev.slice(0, -1);
+      }
+      // When input buffer is empty, backspace undoes the last move!
+      undoLastThrow();
+      return '';
+    });
+  }, [undoLastThrow]);
+
+  const clearInput = useCallback(() => {
+    triggerHaptic(15);
+    setInputScore('');
+  }, []);
+
+  const submitScore = useCallback(
+    (customScore?: number) => {
+      const cur = sessionRef.current;
+      if (!cur) return;
+
+      const raw = customScore !== undefined ? customScore : Number(inputScore);
+      if (Number.isNaN(raw) || raw < 0 || raw > 180) {
+        triggerHaptic(50);
+        return;
+      }
+
+      const res = reduceMatchSession(cur, {
+        type: 'RECORD_THROW',
+        points: raw,
+      });
+
+      if (res.error) {
+        triggerHaptic(50);
+        return;
+      }
+
+      triggerHaptic(20);
+      setSession(res.state);
+      setInputScore('');
+
+      if (res.event) {
+        if (res.event.kind === 'bust') {
+          setBustAlert({
+            restoredScore: res.event.restoredScore,
+            playerNickname:
+              res.event.playerId === (player1?.id ?? cur.player1Id)
+                ? player1?.nickname || 'Player 1'
+                : player2?.nickname || 'Player 2',
+          });
+        } else if (res.event.kind === 'leg_won') {
+          const winName =
+            res.event.winnerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2';
+          setLegWonData({
+            winnerName: winName,
+            legNumber: res.event.legNumber,
+            checkoutScore: res.event.checkoutScore,
+            p1Legs: res.state.player1LegsWon,
+            p2Legs: res.state.player2LegsWon,
+          });
+        } else if (res.event.kind === 'leg_draw') {
+          triggerHaptic(40);
+          setDrawTiebreakerData({
+            tiedScore: res.event.tiedScore,
+            roundNumber: res.event.roundNumber,
+          });
+        } else if (res.event.kind === 'match_won') {
+          const winName =
+            res.event.winnerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2';
+          setMatchWonData({
+            winnerName: winName,
+            winnerId: res.event.winnerId,
+            p1Legs: res.event.p1Legs,
+            p2Legs: res.event.p2Legs,
+          });
+        }
+      }
+    },
+    [inputScore, player1, player2]
+  );
+
+  const editThrow = useCallback(async (throwId: string, newPoints: number): Promise<boolean> => {
+    const cur = sessionRef.current;
+    if (!cur) return false;
+
+    const res = reduceMatchSession(cur, {
+      type: 'EDIT_THROW',
+      throwId,
+      newPoints,
+    });
+
+    if (res.error) {
+      triggerHaptic(50);
+      return false;
+    }
+
+    triggerHaptic(20);
+    setSession(res.state);
+    return true;
+  }, []);
+
+  const setStarter = useCallback(
+    (starter: string | number) => {
+      const cur = sessionRef.current;
+      if (!cur) return;
+      let targetId = cur.player1Id;
+      if (
+        starter === 2 ||
+        starter === '2' ||
+        starter === cur.player2Id ||
+        (player2 && starter === player2.id)
+      ) {
+        targetId = cur.player2Id;
+      } else if (
+        starter === 1 ||
+        starter === '1' ||
+        starter === cur.player1Id ||
+        (player1 && starter === player1.id)
+      ) {
+        targetId = cur.player1Id;
+      }
+      triggerHaptic(15);
+      const res = reduceMatchSession(cur, {
+        type: 'SET_STARTER',
+        starterPlayerId: targetId,
+      });
+      if (!res.error) {
+        setSession(res.state);
+      }
+    },
+    [player1, player2]
+  );
+
+  const swapScores = useCallback(() => {
+    const cur = sessionRef.current;
+    if (!cur) return;
+    triggerHaptic(25);
+    const res = reduceMatchSession(cur, { type: 'SWAP_SCORES' });
+    if (!res.error) {
+      setSession(res.state);
+      sessionRef.current = res.state;
+      setShowSwapScoresDialog(false);
+      void flushSync();
+    }
+  }, [flushSync]);
+
+  const resolveDraw = useCallback(
+    (winnerPlayerId: string) => {
+      const cur = sessionRef.current;
+      if (!cur) return;
+      triggerHaptic(30);
+      const res = reduceMatchSession(cur, {
+        type: 'RESOLVE_DRAW',
+        winnerPlayerId,
+      });
+      if (!res.error) {
+        setSession(res.state);
+        sessionRef.current = res.state;
+        setDrawTiebreakerData(null);
+        if (res.event?.kind === 'match_won') {
+          const winName =
+            res.event.winnerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2';
+          setMatchWonData({
+            winnerName: winName,
+            winnerId: res.event.winnerId,
+            p1Legs: res.event.p1Legs,
+            p2Legs: res.event.p2Legs,
+          });
+        }
+        void flushSync();
+      }
+    },
+    [flushSync, player1, player2]
+  );
+
+  const startMatch = useCallback(
+    async (matchId?: string) => {
+      const targetId = matchId || currentMatch?.id;
+      if (!targetId) return;
+
+      setIsStartingMatch(true);
+      setIsPausedToIdle(false);
+      try {
+        const res = await startMatchAction(targetId);
+        if (res.success) {
+          const matchToStart =
+            currentMatch?.id === targetId
+              ? currentMatch
+              : tournamentMatches.find((m) => m.id === targetId) ?? null;
+          const updatedMatch: MatchRow | null = matchToStart
+            ? { ...matchToStart, status: 'in_progress' }
+            : null;
+          if (updatedMatch) setCurrentMatch(updatedMatch);
+
+          const newSession = createInitialMatchSession({
+            matchId: targetId,
+            tournamentId: tournament.id,
+            boardId: board.id,
+            stationSessionId: localSessionId,
+            activeStationName: getStationDeviceName(),
+            stationVersion: 1,
+            leaseEpoch: 1,
+            player1Id: updatedMatch?.player1_id || player1?.id || 'p1',
+            player2Id: updatedMatch?.player2_id || player2?.id || 'p2',
+            gameMode: updatedMatch?.game_mode || tournament.game_mode,
+            legsToWin: updatedMatch?.legs_to_win ?? tournament.legs_to_win ?? 3,
+            tournamentLegsToWin: tournament.legs_to_win,
+            starterPlayerId: updatedMatch?.starter_player_id ?? null,
+            maxTurnsPerLeg: updatedMatch?.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
+            teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
+            doublesRotationMode:
+              (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
+            initialStatus: 'in_progress',
+            initialWinnerId: null,
+            initialCurrentLeg: 1,
+            initialTurnPlayerId: updatedMatch?.current_turn_player_id ?? updatedMatch?.player1_id ?? player1?.id,
+            initialPlayer1Score: getStartingScore(tournament.game_mode),
+            initialPlayer2Score: getStartingScore(tournament.game_mode),
+            initialPlayer1LegsWon: 0,
+            initialPlayer2LegsWon: 0,
+            initialThrows: [],
+            initialThrowerSlot: 1,
+          });
+          setSession(newSession);
+        }
+      } finally {
+        setIsStartingMatch(false);
+      }
+    },
+    [currentMatch, tournamentMatches, tournament, board.id, localSessionId, player1?.id, player2?.id]
+  );
+
+  const resetMatch = useCallback(async () => {
+    if (!currentMatch?.id) return;
+    const res = await resetMatchScorerAction(currentMatch.id);
+    if (res.success) {
+      setShowResetDialog(false);
+      const startingScore = getStartingScore(tournament.game_mode);
+      const starterId =
+        currentMatch.starter_player_id ?? currentMatch.player1_id ?? player1?.id ?? 'p1';
+
+      setSession((prev) => {
+        if (!prev) return null;
+        const resetState: MatchSessionState = {
+          ...prev,
+          status: 'in_progress',
+          winnerId: null,
+          player1LegsWon: 0,
+          player2LegsWon: 0,
+          player1Score: startingScore,
+          player2Score: startingScore,
+          currentLeg: 1,
+          currentTurnPlayerId: starterId,
+          currentThrowerSlot: 1,
+          throws: [],
+          stationVersion: prev.stationVersion + 1,
+        };
+        sessionRef.current = resetState;
+        return resetState;
+      });
+
+      setCurrentMatch((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'in_progress',
+              winner_id: null,
+              player1_legs_won: 0,
+              player2_legs_won: 0,
+              player1_score: startingScore,
+              player2_score: startingScore,
+              current_leg: 1,
+              current_turn_player_id: starterId,
+            }
+          : null
+      );
+      setLegWonData(null);
+      setMatchWonData(null);
+      setDrawTiebreakerData(null);
+      setInputScore('');
+      void flushSync();
+    }
+  }, [
+    currentMatch?.id,
+    currentMatch?.starter_player_id,
+    currentMatch?.player1_id,
+    player1?.id,
+    tournament.game_mode,
+    flushSync,
+  ]);
+
+  const finalizeMatch = useCallback(async () => {
+    if (!currentMatch?.id || !session?.winnerId) return;
+    await finalizeMatchScorerAction(currentMatch.id, session.winnerId);
+    setMatchWonData(null);
+    setSession(null);
+  }, [currentMatch?.id, session?.winnerId]);
+
+  const returnToIdle = useCallback(() => {
+    setIsPausedToIdle(true);
+  }, []);
+
+  const reopenMatch = useCallback(async () => {
+    if (!currentMatch?.id) return;
+    const res = await reopenMatchScorerAction(currentMatch.id);
+    if (res.success) {
+      setCurrentMatch((prev) => (prev ? { ...prev, status: 'in_progress' } : null));
+      setMatchWonData(null);
+      if (sessionRef.current) {
+        setSession((prev) => (prev ? { ...prev, status: 'in_progress', winnerId: null } : null));
+      }
+    }
+  }, [currentMatch?.id]);
+
+  // Physical Keyboard Listener (0ms latency)
+  useEffect(() => {
+    if (phase !== 'scoring') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing inside an active HTML input/textarea
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if (legWonData) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setLegWonData(null);
+        }
+        return;
+      }
+
+      if (
+        drawTiebreakerData ||
+        matchWonData ||
+        showResetDialog ||
+        showSwapScoresDialog
+      ) {
+        return;
+      }
+
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        appendDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        deleteDigit();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        clearInput();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        submitScore();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    phase,
+    appendDigit,
+    deleteDigit,
+    clearInput,
+    submitScore,
+    legWonData,
+    drawTiebreakerData,
+    matchWonData,
+    showResetDialog,
+    showSwapScoresDialog,
+  ]);
+
+  return {
+    // Phase & Identity
+    phase,
+    board,
+    tournament,
+    currentMatch: activeMatchRow,
+    player1,
+    player2,
+    referee: resolvedReferee,
+    isAuthorized,
+    setIsAuthorized,
+
+    // Scoring State
+    session,
+    throws,
+    inputScore,
+    selectedLeg,
+    setSelectedLeg,
+    previewCalculation,
+    activePlayerId,
+    isP1Active,
+    activeScore,
+    p1Checkout,
+    p2Checkout,
+    matchStats,
+    canChangeStarter: !session || session.throws.length === 0,
+
+    // Sync State
+    isSyncing,
+    isOffline,
+    isStartingMatch,
+
+    // Dialog & Alerts
+    showBoardSwitcher,
+    setShowBoardSwitcher,
+    showHistory,
+    setShowHistory,
+    showStats,
+    setShowStats,
+    showSwapScoresDialog,
+    setShowSwapScoresDialog,
+    showResetDialog,
+    setShowResetDialog,
+    showGroupStandings,
+    setShowGroupStandings,
+    bustAlert,
+    setBustAlert,
+    legWonData,
+    setLegWonData,
+    matchWonData,
+    setMatchWonData,
+    drawTiebreakerData,
+    setDrawTiebreakerData,
+
+    // Actions
+    appendDigit,
+    deleteDigit,
+    clearInput,
+    submitScore,
+    undoLastThrow,
+    editThrow,
+    setStarter,
+    swapScores,
+    resolveDraw,
+    startMatch,
+    returnToIdle,
+    resetMatch,
+    finalizeMatch,
+    reopenMatch,
+  };
+}

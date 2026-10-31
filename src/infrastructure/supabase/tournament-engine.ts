@@ -332,8 +332,16 @@ export async function completeMatchAndAdvance(
 }
 
 /** Resets a match to pending (0:0) and removes its participants from later matches. */
-export async function resetMatchResult(supabase: Db, tournamentId: string, matchId: string) {
-  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, { type: 'reset' });
+export async function resetMatchResult(
+  supabase: Db,
+  tournamentId: string,
+  matchId: string,
+  options?: { keepBoard?: boolean }
+) {
+  return applyMatchResolutionAndCascade(supabase, tournamentId, matchId, {
+    type: 'reset',
+    keepBoard: options?.keepBoard,
+  });
 }
 
 /** Reopens a completed match back to in_progress, preserving scores, and clears downstream slots. */

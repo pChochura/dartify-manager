@@ -893,6 +893,31 @@ export function useMatchScorer({
     setIsSettingStarter(false);
   };
 
+  const [isSwappingScores, setIsSwappingScores] = useState(false);
+
+  // Swap Scores Handler (0ms instant execution)
+  const handleSwapScores = async () => {
+    if (isSwappingScores) return;
+    if (isViewerMode) {
+      setShowTakeOverDialog(true);
+      return;
+    }
+    setIsSwappingScores(true);
+    triggerHaptic(20);
+
+    const res = reduceMatchSession(session, {
+      type: 'SWAP_SCORES',
+    });
+
+    if (res.error) {
+      setErrorMessage(res.error);
+      triggerHaptic(50);
+    } else {
+      setSession(res.state);
+    }
+    setIsSwappingScores(false);
+  };
+
   const [isResolvingTiebreaker, setIsResolvingTiebreaker] = useState(false);
 
   // Leg Draw Tiebreaker Resolution Handler (0ms instant execution)
@@ -997,7 +1022,9 @@ export function useMatchScorer({
     currentRoundNumber,
     showStarterResolver,
     isSettingStarter,
+    canChangeStarter: session.throws.length === 0 && session.status !== 'completed' && session.status !== 'walkover',
     handleSetStarter,
+    handleSwapScores,
     drawTiebreakerData,
     isResolvingTiebreaker,
     handleResolveDraw,

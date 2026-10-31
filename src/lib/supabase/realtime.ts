@@ -255,6 +255,49 @@ export interface StationRealtimeHandlers {
   onConnectionChange?: (connected: boolean) => void;
 }
 
+export interface BoardStationSnapshot {
+  board: BoardRow | null;
+  match: MatchRow | null;
+  player1: PlayerRow | null;
+  player2: PlayerRow | null;
+}
+
+/** Fetches client-side snapshot of a board station and its active match without router reloads. */
+export async function fetchBoardStationSnapshotClient(boardId: string): Promise<BoardStationSnapshot> {
+  const supabase = createClient();
+  const { data: board } = await supabase
+    .from('boards')
+    .select('*')
+    .eq('id', boardId)
+    .maybeSingle();
+
+  if (!board) return { board: null, match: null, player1: null, player2: null };
+
+  let match: MatchRow | null = null;
+  let player1: PlayerRow | null = null;
+  let player2: PlayerRow | null = null;
+
+  if (board.current_match_id) {
+    const { data: m } = await supabase
+      .from('matches')
+      .select('*')
+      .eq('id', board.current_match_id)
+      .maybeSingle();
+    match = (m as MatchRow | null) ?? null;
+
+    if (match) {
+      const [p1Res, p2Res] = await Promise.all([
+        match.player1_id ? supabase.from('players').select('*').eq('id', match.player1_id).maybeSingle() : Promise.resolve({ data: null }),
+        match.player2_id ? supabase.from('players').select('*').eq('id', match.player2_id).maybeSingle() : Promise.resolve({ data: null }),
+      ]);
+      player1 = (p1Res.data as PlayerRow | null) ?? null;
+      player2 = (p2Res.data as PlayerRow | null) ?? null;
+    }
+  }
+
+  return { board: board as BoardRow, match, player1, player2 };
+}
+
 /** Subscribes to a referee station's board and (optionally) its current match. */
 export function subscribeToStation(
   boardId: string,

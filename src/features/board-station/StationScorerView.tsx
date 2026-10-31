@@ -1,0 +1,770 @@
+'use client';
+
+import React, { useMemo, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
+import { ScorerHeader } from '@/features/match-scorer/ScorerHeader';
+import { ChalkboardHistoryTable } from '@/features/match-scorer/ChalkboardHistoryTable';
+import { ChalkboardBottomScoreboard } from '@/features/match-scorer/ChalkboardBottomScoreboard';
+import { MobileTopScoreboard } from '@/features/match-scorer/MobileTopScoreboard';
+import { MobileKeypadSection } from '@/features/match-scorer/MobileKeypadSection';
+import { MatchStatsPanel } from '@/features/match-scorer/MatchStatsPanel';
+import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
+import { BoardSwitcherDialog } from '@/features/board-station/BoardSwitcherDialog';
+import { useScorerViewMode } from '@/features/match-scorer/useScorerViewMode';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { getPossibleCheckoutDarts } from '@/domain/tournament/checkouts';
+import { getLegStarterPlayerId } from '@/domain/match/scoring';
+import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
+import { getGroupStandings } from '@/domain/tournament/phase-engine';
+import { resolveMatchDisplayTitle } from '@/features/match-scorer/match-title';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { useDismissOnBack } from '@/hooks/useDismissOnBack';
+import { lockPageScroll } from '@/lib/browser/scroll-lock';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  BarChart2,
+  Check,
+  LayoutGrid,
+  RotateCcw,
+  Trophy,
+  X,
+} from '@/components/icons';
+import type { useStationController } from './useStationController';
+import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
+
+interface StationScorerViewProps {
+  controller: ReturnType<typeof useStationController>;
+  tournamentBoards?: BoardRow[];
+  tournamentMatches?: MatchRow[];
+  tournamentPlayers?: PlayerRow[];
+  onExitToIdle?: () => void;
+}
+
+export function StationScorerView({
+  controller,
+  tournamentBoards = [],
+  tournamentMatches = [],
+  tournamentPlayers = [],
+  onExitToIdle,
+}: StationScorerViewProps) {
+  const t = useTranslations('MatchScorer');
+  const tBracket = useTranslations('Tournament.bracket');
+  const tCommon = useTranslations('Common');
+  const tGroup = useTranslations('GroupStage');
+  const tBoard = useTranslations('Tournament.boardPanel');
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { mode: viewMode, isMobile, setPreference } = useScorerViewMode();
+  // Desktop defaults to chalkboard table; mobile defaults to thumb keypad
+  const isChalkboard = viewMode === 'simple' && !isMobile;
+
+  useDismissOnBack({
+    isOpen: mobileMenuOpen,
+    onDismiss: () => setMobileMenuOpen(false),
+  });
+
+  // Handle Enter key to dismiss Leg Won dialog and continue
+  useEffect(() => {
+    if (!controller.legWonData) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        controller.setLegWonData(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [controller]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    const unlockScroll = lockPageScroll();
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      unlockScroll();
+    };
+  }, [mobileMenuOpen]);
+
+  const startingScore = useMemo(() => {
+    return (
+      controller.session?.startingScore ??
+      getStartingScore(controller.tournament.game_mode || '501')
+    );
+  }, [controller.session?.startingScore, controller.tournament.game_mode]);
+
+  const lastThrow =
+    controller.throws.length > 0 ? controller.throws[controller.throws.length - 1] : null;
+
+  // Group standings overviews if tournament has groups
+  const phases = useMemo(() => {
+    const stored = parseTournamentPhases(controller.tournament.phases);
+    return stored.length
+      ? stored
+      : createDefaultTournamentPhases('single_elimination', controller.tournament.max_players);
+  }, [controller.tournament.phases, controller.tournament.max_players]);
+
+  const matchTitle = controller.currentMatch
+    ? resolveMatchDisplayTitle(controller.currentMatch, phases, tournamentMatches, {
+        tBracket: (key, vals) => tBracket(key as unknown as Parameters<typeof tBracket>[0], vals),
+        tScorer: (key, vals) => t(key as unknown as Parameters<typeof t>[0], vals),
+      })
+    : controller.tournament.name;
+
+  const playerInPlayState = useMemo(() => {
+    if (!tournamentMatches.length || !controller.player1) return null;
+    return derivePlayerInPlayState(
+      controller.player1.id,
+      controller.tournament,
+      tournamentMatches,
+      tournamentPlayers,
+      tournamentBoards,
+      phases
+    );
+  }, [
+    controller.player1,
+    controller.tournament,
+    tournamentMatches,
+    tournamentPlayers,
+    tournamentBoards,
+    phases,
+  ]);
+
+  const allGroupOverviews = useMemo<GroupOverview[]>(() => {
+    if (playerInPlayState?.allGroups && playerInPlayState.allGroups.length > 0) {
+      return playerInPlayState.allGroups;
+    }
+    if (!tournamentMatches.length) return [];
+    const groupMatches = tournamentMatches.filter((m) => m.group_number != null);
+    if (!groupMatches.length) return [];
+
+    const distinctGroups = Array.from(new Set(groupMatches.map((m) => m.group_number!))).sort(
+      (a, b) => a - b
+    );
+    const maxGroup = Math.max(...distinctGroups, 1);
+    const standingsByGroup = getGroupStandings(groupMatches, tournamentPlayers, maxGroup);
+
+    return distinctGroups.map((gNum) => ({
+      groupNumber: gNum,
+      standings: standingsByGroup[gNum - 1] ?? [],
+      matches: groupMatches.filter((m) => m.group_number === gNum),
+    }));
+  }, [playerInPlayState, tournamentMatches, tournamentPlayers]);
+
+  const hasGroups = allGroupOverviews.length > 0 || controller.currentMatch?.group_number != null;
+
+  const firstBullThrowerId = useMemo(() => {
+    if (!controller.session) return controller.player1?.id;
+    return (
+      getLegStarterPlayerId(controller.session, controller.session.currentLeg) ||
+      controller.player1?.id
+    );
+  }, [controller.session, controller.player1?.id]);
+
+  const isP1FirstBull = controller.player1?.id === firstBullThrowerId;
+
+  const [showFinalizeConfirm, setShowFinalizeConfirm] = useState(false);
+
+  const possibleDartOptions = useMemo(() => {
+    if (!controller.legWonData?.checkoutScore) return [3];
+    return getPossibleCheckoutDarts(controller.legWonData.checkoutScore);
+  }, [controller.legWonData?.checkoutScore]);
+
+  const [selectedCheckoutDarts, setSelectedCheckoutDarts] = useState<number>(3);
+
+  useEffect(() => {
+    if (controller.legWonData?.checkoutScore) {
+      const opts = getPossibleCheckoutDarts(controller.legWonData.checkoutScore);
+      setSelectedCheckoutDarts(opts[opts.length - 1] ?? 3);
+    }
+  }, [controller.legWonData?.checkoutScore]);
+
+  // Handle Enter / Space / 1-3 to continue match when leg won modal is displayed
+  const { legWonData, setLegWonData } = controller;
+  useEffect(() => {
+    if (!legWonData) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key >= '1' && e.key <= '3') {
+        const val = Number(e.key);
+        if (possibleDartOptions.includes(val)) {
+          e.preventDefault();
+          e.stopPropagation();
+          setSelectedCheckoutDarts(val);
+          return;
+        }
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        setLegWonData(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [legWonData, setLegWonData, possibleDartOptions]);
+
+  return (
+    <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
+      {/* 1. Floating Bust Notification */}
+      {controller.bustAlert && (
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
+          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
+            <AlertTriangle className="size-4 shrink-0" />
+            <span>
+              {t('bustTitle')} {t('bustAlert', { score: controller.bustAlert.restoredScore })}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Top Scorer Header */}
+      <ScorerHeader
+        title={matchTitle}
+        boardNumber={controller.board.board_number}
+        tournamentName={controller.tournament.name}
+        refereeName={controller.referee?.nickname}
+        onOpenMenu={() => setMobileMenuOpen(true)}
+        onOpenBoardSwitcher={() => controller.setShowBoardSwitcher(true)}
+        onBack={onExitToIdle || controller.returnToIdle}
+      />
+
+      {/* 3. Main Scoring Workstation */}
+      {isChalkboard ? (
+        /* Landscape / Web Chalkboard Table View */
+        <main className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <ChalkboardHistoryTable
+            player1={controller.player1}
+            player2={controller.player2}
+            startingScore={startingScore}
+            throws={controller.throws}
+            currentLeg={controller.session?.currentLeg ?? 1}
+            selectedLeg={controller.selectedLeg}
+            onSelectLeg={controller.setSelectedLeg}
+            isP1Active={controller.isP1Active}
+            inputScore={controller.inputScore}
+            previewCalculation={controller.previewCalculation}
+            canEdit={true}
+            onEditThrow={controller.editThrow}
+            canChangeStarter={controller.canChangeStarter}
+            onSelectStarter={controller.setStarter}
+            maxTurnsPerLeg={controller.session?.maxTurnsPerLeg}
+          />
+
+          <ChalkboardBottomScoreboard
+            player1={controller.player1}
+            player2={controller.player2}
+            p1Score={controller.session?.player1Score ?? startingScore}
+            p2Score={controller.session?.player2Score ?? startingScore}
+            p1LegsWon={controller.session?.player1LegsWon ?? 0}
+            p2LegsWon={controller.session?.player2LegsWon ?? 0}
+            isP1Active={controller.isP1Active}
+            p1Checkout={controller.p1Checkout}
+            p2Checkout={controller.p2Checkout}
+            p1Stats={controller.matchStats.player1}
+            p2Stats={controller.matchStats.player2}
+            canChangeStarter={controller.canChangeStarter}
+            onSelectStarter={controller.setStarter}
+          />
+        </main>
+      ) : (
+        /* Mobile Portrait View: Top Scoreboard + Touch Keypad */
+        <main className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+          <MobileTopScoreboard
+            player1={controller.player1}
+            player2={controller.player2}
+            p1Score={controller.session?.player1Score ?? startingScore}
+            p2Score={controller.session?.player2Score ?? startingScore}
+            p1LegsWon={controller.session?.player1LegsWon ?? 0}
+            p2LegsWon={controller.session?.player2LegsWon ?? 0}
+            legsToWin={controller.session?.legsToWin ?? 3}
+            isP1Active={controller.isP1Active}
+            p1Checkout={controller.p1Checkout}
+            p2Checkout={controller.p2Checkout}
+            p1Stats={controller.matchStats.player1}
+            p2Stats={controller.matchStats.player2}
+            canChangeStarter={controller.canChangeStarter}
+            onSelectPlayer={(slot) => {
+              if (slot === 1 && controller.player1) controller.setStarter(controller.player1.id);
+              if (slot === 2 && controller.player2) controller.setStarter(controller.player2.id);
+            }}
+          />
+
+          <MobileKeypadSection
+            inputScore={controller.inputScore}
+            previewCalculation={controller.previewCalculation}
+            lastThrow={lastThrow}
+            throwsCount={controller.throws.length}
+            isSubmitting={false}
+            isUndoing={false}
+            onDigitPress={controller.appendDigit}
+            onBackspace={controller.deleteDigit}
+            onClear={controller.clearInput}
+            onQuickScore={(score) => controller.submitScore(score)}
+            onManualBust={() => controller.submitScore(controller.activeScore)}
+            onUndo={controller.undoLastThrow}
+            onSubmit={() => controller.submitScore()}
+          />
+        </main>
+      )}
+
+      {/* 4. Options Sheet (Reusing existing menu overlay) */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50">
+          <div
+            className="fixed inset-0 bg-background/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-150"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('menuTitle')}
+            className="fixed inset-x-3 sm:inset-x-auto sm:right-6 top-3 sm:w-[420px] max-h-[calc(100vh-1.5rem)] overflow-y-auto rounded-3xl border border-border/60 bg-card/95 p-5 backdrop-blur-2xl flex flex-col gap-4 animate-in fade-in-0 zoom-in-95 duration-150 z-50 select-none stylized-scrollbar"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-border/40">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary">
+                  #{controller.board.board_number}
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-bold truncate text-foreground">
+                    {tBoard('boardTitle', { number: controller.board.board_number })}
+                  </span>
+                  <span className="text-xs font-mono text-muted-foreground truncate">
+                    {t('leg', { current: controller.session?.currentLeg ?? 1 })} (
+                    {t('firstToLegs', { count: controller.session?.legsToWin ?? 3 })})
+                  </span>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setMobileMenuOpen(false)}
+                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0 flex items-center justify-center border-0 shadow-none cursor-pointer"
+                aria-label={tCommon('close')}
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              {/* View Switcher: Chalkboard vs Keypad (Desktop) */}
+              {!isMobile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setPreference(isChalkboard ? 'classic' : 'simple');
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <LayoutGrid className="size-4 text-primary" />
+                    <span>{isChalkboard ? t('classicView') : t('simpleView')}</span>
+                  </div>
+                </button>
+              )}
+
+              {/* Group Standings */}
+              {hasGroups && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    controller.setShowGroupStandings(true);
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Trophy className="size-4 text-primary" />
+                    <span>{tGroup('title')}</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-muted-foreground font-bold">
+                    {tGroup('viewStandingsBtn')}
+                  </span>
+                </button>
+              )}
+
+              {/* Match Stats */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  controller.setShowStats(true);
+                }}
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <BarChart2 className="size-4 text-primary" />
+                  <span>{t('matchStats')}</span>
+                </div>
+              </button>
+
+              {/* Swap Scores Between Players */}
+              {controller.currentMatch?.status !== 'completed' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    controller.swapScores();
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <ArrowLeftRight className="size-4 text-primary" />
+                    <span>{t('swapScores')}</span>
+                  </div>
+                </button>
+              )}
+
+              {/* Reset Match */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  controller.setShowResetDialog(true);
+                }}
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <RotateCcw className="size-4 text-destructive" />
+                  <span>{t('resetMatch')}</span>
+                </div>
+              </button>
+            </div>
+
+            <div className="pt-3 border-t border-border/40 flex items-center justify-between gap-3">
+              <span className="text-xs text-muted-foreground font-medium truncate max-w-[160px]">
+                {controller.tournament.name}
+              </span>
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <LanguageSwitcher />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Match Statistics Modal */}
+      {controller.currentMatch && (
+        <Dialog open={controller.showStats} onOpenChange={controller.setShowStats}>
+          <DialogContent className="max-w-lg">
+            <MatchStatsPanel
+              match={controller.currentMatch}
+              legsToWin={controller.session?.legsToWin ?? 3}
+              player1={controller.player1}
+              player2={controller.player2}
+              p1Stats={controller.matchStats.player1}
+              p2Stats={controller.matchStats.player2}
+              onClose={() => controller.setShowStats(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* 6. Group Standings Modal */}
+      {hasGroups && (
+        <GroupStandingsDialog
+          open={controller.showGroupStandings}
+          onOpenChange={controller.setShowGroupStandings}
+          groups={allGroupOverviews}
+          defaultGroupNumber={controller.currentMatch?.group_number ?? undefined}
+          qualifiersPerGroup={phases[0]?.qualifiersPerGroup ?? 2}
+        />
+      )}
+
+      {/* 7. Board Switcher Dialog */}
+      <BoardSwitcherDialog
+        open={controller.showBoardSwitcher}
+        onOpenChange={controller.setShowBoardSwitcher}
+        currentBoardNumber={controller.board.board_number}
+        tournamentId={controller.tournament.id}
+        tournamentBoards={tournamentBoards}
+        totalBoardsCount={controller.tournament.boards_count}
+        authToken={
+          controller.tournament.password
+            ? createTournamentAuthToken(controller.tournament.id, controller.tournament.password)
+            : undefined
+        }
+      />
+
+      {/* 8. Reset Match Confirmation Dialog */}
+      <Dialog open={controller.showResetDialog} onOpenChange={controller.setShowResetDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader onClose={() => controller.setShowResetDialog(false)}>
+            <DialogTitle className="flex items-center gap-2.5 text-destructive">
+              <RotateCcw className="size-5 text-destructive shrink-0" />
+              <span>{t('resetMatchModalTitle')}</span>
+            </DialogTitle>
+          </DialogHeader>
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('resetMatchModalDesc')}
+            </p>
+          </DialogBody>
+
+          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => controller.setShowResetDialog(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={controller.resetMatch}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+            >
+              <RotateCcw className="size-4" />
+              <span>{t('resetMatch')}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* 9. Tiebreaker / Round Limit Reached Overlay */}
+      {controller.drawTiebreakerData && (
+        <Dialog
+          open={Boolean(controller.drawTiebreakerData)}
+          onOpenChange={(open) => !open && controller.undoLastThrow()}
+        >
+          <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
+            <h2 className="text-xl sm:text-2xl font-black font-mono tracking-tight text-foreground mb-4">
+              {t('legDrawTitle')}
+            </h2>
+
+            <div className="grid grid-cols-2 gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => controller.player1 && controller.resolveDraw(controller.player1.id)}
+                className="p-4 rounded-xl border border-border/80 bg-card hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97] shadow-xs"
+              >
+                <div
+                  className={cn(
+                    'size-9 rounded-full flex items-center justify-center text-sm font-bold font-mono transition-colors',
+                    isP1FirstBull
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'bg-muted/30 text-muted-foreground border border-border/60'
+                  )}
+                >
+                  {isP1FirstBull ? '1' : '2'}
+                </div>
+                <span className="font-bold text-base text-foreground truncate max-w-[130px]">
+                  {controller.player1?.nickname || 'Player 1'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => controller.player2 && controller.resolveDraw(controller.player2.id)}
+                className="p-4 rounded-xl border border-border/80 bg-card hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97] shadow-xs"
+              >
+                <div
+                  className={cn(
+                    'size-9 rounded-full flex items-center justify-center text-sm font-bold font-mono transition-colors',
+                    !isP1FirstBull
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'bg-muted/30 text-muted-foreground border border-border/60'
+                  )}
+                >
+                  {!isP1FirstBull ? '1' : '2'}
+                </div>
+                <span className="font-bold text-base text-foreground truncate max-w-[130px]">
+                  {controller.player2?.nickname || 'Player 2'}
+                </span>
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* 10. Leg Won Celebration Dialog */}
+      <Dialog
+        open={Boolean(controller.legWonData)}
+        onOpenChange={(open) => !open && controller.setLegWonData(null)}
+      >
+        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
+          <div className="size-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-3">
+            <Check className="size-8 stroke-[3]" />
+          </div>
+          <h2 className="text-2xl font-black font-mono tracking-tight text-foreground mb-1">
+            {t('legWonTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-3">
+            {t('legWonSubtitle', {
+              player: controller.legWonData?.winnerName || '',
+              leg: controller.legWonData?.legNumber ?? 1,
+            })}
+          </p>
+
+          {/* Current Match Score Display */}
+          <div className="my-3 py-3 px-4 rounded-xl bg-card border border-border/70 shadow-xs">
+            <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold mb-1">
+              <span className="truncate max-w-[110px] text-foreground font-bold">
+                {controller.player1?.nickname || 'Player 1'}
+              </span>
+              <span className="truncate max-w-[110px] text-right text-foreground font-bold">
+                {controller.player2?.nickname || 'Player 2'}
+              </span>
+            </div>
+            <div className="font-mono text-3xl font-black text-foreground tracking-tight">
+              {controller.legWonData?.p1Legs ?? controller.session?.player1LegsWon ?? 0} :{' '}
+              {controller.legWonData?.p2Legs ?? controller.session?.player2LegsWon ?? 0}
+            </div>
+            <div className="text-[11px] font-mono text-muted-foreground mt-1">
+              {t('checkoutScore', { score: controller.legWonData?.checkoutScore ?? 0 })}
+            </div>
+          </div>
+
+          {/* Possible Darts to Finish */}
+          {possibleDartOptions.length > 0 && (
+            <div className="my-3 text-left">
+              <span className="text-[11px] font-semibold text-muted-foreground block mb-1.5 text-center">
+                {t('dartsNeededPrompt')}
+              </span>
+              <div
+                className={cn(
+                  'grid gap-2 w-full',
+                  possibleDartOptions.length === 1 && 'grid-cols-1',
+                  possibleDartOptions.length === 2 && 'grid-cols-2',
+                  possibleDartOptions.length === 3 && 'grid-cols-3'
+                )}
+              >
+                {possibleDartOptions.map((numDarts) => {
+                  const isSelected = selectedCheckoutDarts === numDarts;
+                  return (
+                    <button
+                      key={numDarts}
+                      type="button"
+                      onClick={() => setSelectedCheckoutDarts(numDarts)}
+                      className={cn(
+                        'h-10 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs border',
+                        isSelected
+                          ? 'bg-card text-foreground border-primary ring-1 ring-primary/40'
+                          : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                      )}
+                    >
+                      <span>{t('dartsCount', { count: numDarts })}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <Button
+            autoFocus
+            className="w-full rounded-xl h-11 font-bold text-base mt-2"
+            onClick={() => controller.setLegWonData(null)}
+          >
+            {t('continueMatch')}
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* 11. Match Won Celebration Dialog */}
+      <Dialog
+        open={Boolean(controller.matchWonData)}
+        onOpenChange={(open) => !open && controller.setMatchWonData(null)}
+      >
+        <DialogContent className="max-w-md rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-8 text-center">
+          <div className="size-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto mb-4 animate-bounce">
+            <Trophy className="size-9" />
+          </div>
+          <h2 className="text-3xl font-black tracking-tight text-foreground mb-1">
+            {controller.matchWonData?.winnerName}
+          </h2>
+          <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-4 font-mono">
+            {t('matchWinner')}
+          </p>
+          <div className="font-mono text-4xl font-black text-foreground mb-6">
+            {controller.matchWonData?.p1Legs} - {controller.matchWonData?.p2Legs}
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <Button
+              className="flex-1 rounded-xl h-11 font-bold text-base"
+              onClick={() => setShowFinalizeConfirm(true)}
+            >
+              {t('finalizeMatch')}
+            </Button>
+            <Button
+              variant="outline"
+              className="flex-1 rounded-xl h-11 font-semibold"
+              onClick={controller.reopenMatch}
+            >
+              {t('reopenMatch')}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 12. Finalize Match Confirmation Dialog */}
+      <Dialog
+        open={showFinalizeConfirm}
+        onOpenChange={setShowFinalizeConfirm}
+      >
+        <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-lg font-bold text-foreground">
+              {t('finalizeMatchConfirmTitle')}
+            </DialogTitle>
+          </DialogHeader>
+          <DialogBody className="text-sm text-muted-foreground py-2 leading-relaxed">
+            {t('finalizeMatchConfirmDesc')}
+          </DialogBody>
+          <DialogFooter className="flex items-center justify-end gap-2.5 pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowFinalizeConfirm(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60"
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="default"
+              size="sm"
+              onClick={async () => {
+                setShowFinalizeConfirm(false);
+                await controller.finalizeMatch();
+              }}
+              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+            >
+              <Check className="size-4" />
+              <span>{t('finalizeMatch')}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

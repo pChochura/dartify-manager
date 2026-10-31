@@ -77,6 +77,7 @@ export default async function BoardStationPage({ params, searchParams }: BoardPa
 
   return (
     <BoardPanelClient
+      key={board.id}
       initialBoard={sanitizedBoard}
       tournament={tournament}
       initialMatch={currentMatch}

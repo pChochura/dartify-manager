@@ -60,6 +60,7 @@ export type SessionEvent =
   | { kind: 'undone'; undoneThrow: SessionThrow; restoredPoints: number | null }
   | { kind: 'edited'; throwId: string; newPoints: number }
   | { kind: 'starter_set'; starterId: string }
+  | { kind: 'scores_swapped' }
   | { kind: 'match_started' };
 
 export type MatchSessionAction =
@@ -67,6 +68,7 @@ export type MatchSessionAction =
   | { type: 'UNDO_LAST_THROW' }
   | { type: 'EDIT_THROW'; throwId: string; newPoints: number }
   | { type: 'SET_STARTER'; starterPlayerId: string }
+  | { type: 'SWAP_SCORES' }
   | { type: 'RESOLVE_DRAW'; winnerPlayerId: string }
   | { type: 'START_MATCH' }
   | { type: 'HYDRATE_FROM_SERVER'; snapshot: Partial<MatchSessionState> };
@@ -339,6 +341,61 @@ export function reduceMatchSession(
       };
     }
 
+    case 'SWAP_SCORES': {
+      if (state.status === 'completed' || state.status === 'walkover') {
+        return { state, error: 'Cannot swap scores of a completed match.' };
+      }
+      const p1Id = state.player1Id;
+      const p2Id = state.player2Id;
+      if (!p1Id || !p2Id) {
+        return { state, error: 'Both players must be present to swap scores.' };
+      }
+
+      // Invert throws playerId and throwerSlot between the two players
+      const swappedThrows = state.throws.map((th) => ({
+        ...th,
+        playerId: th.playerId === p1Id ? p2Id : th.playerId === p2Id ? p1Id : th.playerId,
+        throwerSlot: th.throwerSlot === 1 ? (2 as const) : th.throwerSlot === 2 ? (1 as const) : th.throwerSlot,
+      }));
+
+      // Invert current turn player
+      const nextTurn =
+        state.currentTurnPlayerId === p1Id
+          ? p2Id
+          : state.currentTurnPlayerId === p2Id
+          ? p1Id
+          : state.currentTurnPlayerId;
+
+      // Invert current thrower slot
+      const nextSlot =
+        state.currentThrowerSlot === 1 ? 2 : state.currentThrowerSlot === 2 ? 1 : state.currentThrowerSlot;
+
+      // Invert starter player
+      const nextStarter =
+        state.starterPlayerId === p1Id
+          ? p2Id
+          : state.starterPlayerId === p2Id
+          ? p1Id
+          : state.starterPlayerId;
+
+      return {
+        state: {
+          ...state,
+          player1Score: state.player2Score,
+          player2Score: state.player1Score,
+          player1LegsWon: state.player2LegsWon,
+          player2LegsWon: state.player1LegsWon,
+          currentTurnPlayerId: nextTurn,
+          currentThrowerSlot: nextSlot,
+          starterPlayerId: nextStarter,
+          throws: swappedThrows,
+          stationVersion: state.stationVersion + 1,
+          lastModifiedAt: now,
+        },
+        event: { kind: 'scores_swapped' },
+      };
+    }
+
     case 'RECORD_THROW': {
       if (state.status === 'completed' || state.status === 'walkover') {
         return { state, error: 'Match is already completed.' };
@@ -390,10 +447,10 @@ export function reduceMatchSession(
       };
 
       const updatedThrows = [newSessionThrow, ...state.throws];
-      const isCalling = state.status === 'calling';
+      const isStarting = state.status === 'calling' || state.status === 'pending';
       const baseNextState: MatchSessionState = {
         ...state,
-        status: isCalling ? 'in_progress' : state.status,
+        status: isStarting ? 'in_progress' : state.status,
         stationVersion: state.stationVersion + 1,
         throws: updatedThrows,
         lastModifiedAt: now,

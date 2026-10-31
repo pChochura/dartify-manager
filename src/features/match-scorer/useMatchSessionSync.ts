@@ -59,7 +59,7 @@ export function useMatchSessionSync({
       stationSessionId: current.stationSessionId,
       stationVersion: versionToSync,
       leaseEpoch: current.leaseEpoch,
-      status: current.status === 'calling' ? 'in_progress' : current.status,
+      status: current.status === 'calling' || current.status === 'pending' ? 'in_progress' : current.status,
       winnerId: current.winnerId,
       currentLeg: current.currentLeg,
       currentTurnPlayerId: current.currentTurnPlayerId,

@@ -127,14 +127,16 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
   let match: MatchRow | null = null;
   if (board.current_match_id) {
     const { data } = await db.from('matches').select('*').eq('id', board.current_match_id).single();
-    match = data ?? null;
+    if (data && (data.status === 'in_progress' || data.status === 'calling' || data.status === 'completed')) {
+      match = data;
+    }
   }
-  if (!match || (match.status !== 'in_progress' && match.status !== 'calling')) {
+  if (!match) {
     const { data } = await db
       .from('matches')
       .select('*')
       .eq('board_id', board.id)
-      .in('status', ['calling', 'in_progress'])
+      .in('status', ['calling', 'in_progress', 'completed'])
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -149,7 +151,7 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
       tournamentMatches.find(
         (m) =>
           (m.id === board.current_match_id || m.board_id === board.id) &&
-          (m.status === 'calling' || m.status === 'in_progress')
+          (m.status === 'calling' || m.status === 'in_progress' || m.status === 'completed')
       ) ?? null;
   }
 
@@ -179,7 +181,7 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
             .from('matches')
             .select('*')
             .in('id', sisterMatchIds)
-            .in('status', ['calling', 'in_progress'])
+            .in('status', ['calling', 'in_progress', 'completed'])
             .order('updated_at', { ascending: false })
             .limit(1)
             .maybeSingle();
@@ -192,7 +194,7 @@ export async function loadBoardStationView(db: Db, boardId: string): Promise<Boa
             .from('matches')
             .select('*')
             .in('board_id', sisterBoardIds)
-            .in('status', ['calling', 'in_progress'])
+            .in('status', ['calling', 'in_progress', 'completed'])
             .order('updated_at', { ascending: false })
             .limit(1)
             .maybeSingle();

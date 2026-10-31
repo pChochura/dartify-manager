@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCheckoutGuide, validateDartThrow } from './checkouts';
+import { getCheckoutGuide, getPossibleCheckoutDarts, validateDartThrow } from './checkouts';
 
 describe('getCheckoutGuide', () => {
   it('returns null outside the checkout range and for bogey numbers', () => {
@@ -42,5 +42,32 @@ describe('validateDartThrow', () => {
 
   it('honours manual bust', () => {
     expect(validateDartThrow(100, 0, true)).toMatchObject({ isBust: true, scoreAfter: 100 });
+  });
+});
+
+describe('getPossibleCheckoutDarts', () => {
+  it('identifies 1, 2, and 3 dart checkouts for double scores', () => {
+    expect(getPossibleCheckoutDarts(40)).toEqual([1, 2, 3]);
+    expect(getPossibleCheckoutDarts(50)).toEqual([1, 2, 3]);
+    expect(getPossibleCheckoutDarts(32)).toEqual([1, 2, 3]);
+  });
+
+  it('identifies 2 and 3 dart checkouts for odd or 2-dart scores', () => {
+    expect(getPossibleCheckoutDarts(41)).toEqual([2, 3]);
+    expect(getPossibleCheckoutDarts(76)).toEqual([2, 3]);
+    expect(getPossibleCheckoutDarts(101)).toEqual([2, 3]);
+    expect(getPossibleCheckoutDarts(110)).toEqual([2, 3]);
+  });
+
+  it('identifies 3 dart only checkouts for scores over 110 or impossible 2-dart checkouts', () => {
+    expect(getPossibleCheckoutDarts(111)).toEqual([3]);
+    expect(getPossibleCheckoutDarts(120)).toEqual([3]);
+    expect(getPossibleCheckoutDarts(170)).toEqual([3]);
+    expect(getPossibleCheckoutDarts(102)).toEqual([3]);
+  });
+
+  it('returns [3] fallback for out of range or bogey numbers', () => {
+    expect(getPossibleCheckoutDarts(159)).toEqual([3]);
+    expect(getPossibleCheckoutDarts(180)).toEqual([3]);
   });
 });

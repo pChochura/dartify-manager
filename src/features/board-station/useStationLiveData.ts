@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { startMatchAction, type ThrowRow } from '@/app/match/actions';
 import { claimBoardStationAction } from '@/app/scorer/actions';
 import { getStationDeviceToken, getStationDeviceName } from '@/lib/browser/station-storage';
-import { subscribeToStation } from '@/lib/supabase/realtime';
+import { fetchBoardStationSnapshotClient, subscribeToStation } from '@/lib/supabase/realtime';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface Options {
@@ -29,9 +28,6 @@ export function useStationLiveData({
   initialThrows,
   onBoardUpdated,
 }: Options) {
-  const router = useRouter();
-  const [, startTransition] = useTransition();
-
   const [board, setBoard] = useState(initialBoard);
   const [currentMatch, setCurrentMatch] = useState(initialMatch);
   const [player1, setPlayer1] = useState(initialPlayer1);
@@ -59,22 +55,49 @@ export function useStationLiveData({
   }, [initialBoard.id, initialBoard.tournament_id, initialBoard.active_device_token, initialBoard.active_device_name]);
 
   useEffect(() => setBoard(initialBoard), [initialBoard]);
-  useEffect(() => setCurrentMatch(initialMatch), [initialMatch]);
-  useEffect(() => setPlayer1(initialPlayer1), [initialPlayer1]);
-  useEffect(() => setPlayer2(initialPlayer2), [initialPlayer2]);
-  useEffect(() => setReferee(initialReferee), [initialReferee]);
-  useEffect(() => setThrows(initialThrows), [initialThrows]);
-
-  const refresh = () => startTransition(() => router.refresh());
-
-  const hasConnectedRef = useRef(false);
-  const handlersRef = useRef({ onBoardUpdated, currentMatchId: currentMatch?.id, refresh });
   useEffect(() => {
-    handlersRef.current = { onBoardUpdated, currentMatchId: currentMatch?.id, refresh };
-  });
+    if (initialMatch) {
+      setCurrentMatch(initialMatch);
+    }
+  }, [initialMatch]);
+  useEffect(() => {
+    if (initialPlayer1) setPlayer1(initialPlayer1);
+  }, [initialPlayer1]);
+  useEffect(() => {
+    if (initialPlayer2) setPlayer2(initialPlayer2);
+  }, [initialPlayer2]);
+  useEffect(() => {
+    if (initialReferee) setReferee(initialReferee);
+  }, [initialReferee]);
+  useEffect(() => {
+    if (initialThrows && initialThrows.length > 0) setThrows(initialThrows);
+  }, [initialThrows]);
 
   const boardId = board.id;
   const currentMatchId = currentMatch?.id ?? null;
+
+  const reconcile = useCallback(async () => {
+    try {
+      const snap = await fetchBoardStationSnapshotClient(boardId);
+      if (!snap.board) return;
+
+      setBoard((prev) => ({ ...prev, ...snap.board!, pin: null, pin_session_token: null }));
+
+      if (snap.match) {
+        setCurrentMatch(snap.match);
+        if (snap.player1) setPlayer1(snap.player1);
+        if (snap.player2) setPlayer2(snap.player2);
+      }
+    } catch {
+      // Quiet background reconcile
+    }
+  }, [boardId]);
+
+  const hasConnectedRef = useRef(false);
+  const handlersRef = useRef({ onBoardUpdated, currentMatchId: currentMatch?.id, reconcile });
+  useEffect(() => {
+    handlersRef.current = { onBoardUpdated, currentMatchId: currentMatch?.id, reconcile };
+  });
 
   useEffect(() => {
     return subscribeToStation(boardId, currentMatchId, {
@@ -91,9 +114,10 @@ export function useStationLiveData({
 
         const h = handlersRef.current;
         if (h.onBoardUpdated && h.onBoardUpdated(updated)) return;
-        // Refresh whenever the board points at a match this screen isn't showing
-        // (idle station, or a stale finished match still on screen).
-        if (updated.current_match_id && updated.current_match_id !== h.currentMatchId) h.refresh();
+        // Reconcile whenever the board points at a match this screen isn't showing
+        if (updated.current_match_id && updated.current_match_id !== h.currentMatchId) {
+          void h.reconcile();
+        }
       },
       onMatchUpdate: (updated) => {
         // While a match is actively being scored on this station, the inner MatchScorerClient manages live mutations.
@@ -112,45 +136,78 @@ export function useStationLiveData({
       onConnectionChange: (connected) => {
         // Events may have been missed while disconnected: resync on every (re)connect when idle.
         if (connected && hasConnectedRef.current && !handlersRef.current.currentMatchId) {
-          handlersRef.current.refresh();
+          void handlersRef.current.reconcile();
         }
         if (connected) hasConnectedRef.current = true;
       },
     });
   }, [boardId, currentMatchId]);
 
-  // Safety net: resync when the tab/device wakes up or regains network, and poll
-  // slowly while no match is active so a missed realtime event can never strand the screen.
+  // Safety net: resync when the tab/device wakes up or regains network
   useEffect(() => {
-    const resync = () => {
-      // While a match is active, the scorer client controls match state; do not disrupt the scorer with route refreshes
-      if (handlersRef.current.currentMatchId) return;
-      handlersRef.current.refresh();
-    };
     const onVisible = () => {
-      if (document.visibilityState === 'visible') resync();
+      if (document.visibilityState === 'visible' && !handlersRef.current.currentMatchId) {
+        void handlersRef.current.reconcile();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
-    window.addEventListener('online', resync);
-    window.addEventListener('focus', resync);
-    const interval = window.setInterval(() => {
-      if (document.visibilityState === 'visible' && !handlersRef.current.currentMatchId) resync();
-    }, 15_000);
+    window.addEventListener('online', onVisible);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
-      window.removeEventListener('online', resync);
-      window.removeEventListener('focus', resync);
-      window.clearInterval(interval);
+      window.removeEventListener('online', onVisible);
     };
   }, []);
 
-  const startMatch = async () => {
-    if (!currentMatch || isStartingMatch) return;
+  const startMatch = async (targetMatchId?: string) => {
+    const id = targetMatchId || currentMatch?.id;
+    if (!id || isStartingMatch) return;
     setIsStartingMatch(true);
     try {
-      await startMatchAction(currentMatch.id);
-      setCurrentMatch((prev) => (prev ? { ...prev, status: 'in_progress' } : null));
-      setBoard((prev) => ({ ...prev, status: 'active' }));
+      const res = await startMatchAction(id, boardId);
+      if (res.success) {
+        setBoard((prev) => ({ ...prev, current_match_id: id, status: 'active' }));
+        const snap = await fetchBoardStationSnapshotClient(boardId);
+        if (snap.match) {
+          setCurrentMatch(snap.match);
+          if (snap.player1) setPlayer1(snap.player1);
+          if (snap.player2) setPlayer2(snap.player2);
+        } else {
+          setCurrentMatch((prev) =>
+            prev
+              ? { ...prev, id, status: 'in_progress', board_id: boardId }
+              : ({
+                  id,
+                  board_id: boardId,
+                  status: 'in_progress',
+                  round: 1,
+                  match_order: 1,
+                  phase_index: 0,
+                  tournament_id: board.tournament_id,
+                  current_leg: 1,
+                  player1_id: null,
+                  player2_id: null,
+                  player1_score: 501,
+                  player2_score: 501,
+                  player1_legs_won: 0,
+                  player2_legs_won: 0,
+                  winner_id: null,
+                  game_mode: '501',
+                  legs_to_win: 3,
+                  max_turns_per_leg: null,
+                  group_number: null,
+                  referee_id: null,
+                  started_at: new Date().toISOString(),
+                  ended_at: null,
+                  starter_player_id: null,
+                  updated_at: new Date().toISOString(),
+                  next_match_id: null,
+                  next_match_slot: null,
+                  next_loser_match_id: null,
+                  next_loser_match_slot: null,
+                } as MatchRow)
+          );
+        }
+      }
     } catch (err) {
       console.error('Failed to start match:', err);
     } finally {
@@ -160,7 +217,7 @@ export function useStationLiveData({
 
   const finalizeMatch = () => {
     setCurrentMatch(null);
-    refresh();
+    void reconcile();
   };
 
   return {

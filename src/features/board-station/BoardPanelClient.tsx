@@ -1,24 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
-import { ActiveMatchScreen } from './ActiveMatchScreen';
 import { IdleStationScreen } from './IdleStationScreen';
+import { StationScorerView } from './StationScorerView';
 import { ScorerSkeletonScreen } from './ScorerSkeletonScreen';
 import { BoardSwitcherDialog } from './BoardSwitcherDialog';
-import { Button } from '@/components/ui/button';
-import { Radio, RotateCcw } from '@/components/icons';
+import { TournamentPasswordScreen } from '@/features/match-intent-guard';
+import { useStationController } from './useStationController';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
-import {
-  MatchIntentGuardScreen,
-  TournamentPasswordScreen,
-  useMatchIntentGuard,
-} from '@/features/match-intent-guard';
 import type { Translator } from './model';
-import { useLiveTournamentContext } from '@/hooks/useLiveTournamentContext';
-import { useStationLiveData } from './useStationLiveData';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 interface BoardPanelClientProps {
@@ -45,20 +37,25 @@ export function BoardPanelClient({
   initialPlayer2,
   initialReferee,
   initialThrows,
-  tournamentMatches,
-  tournamentPlayers,
-  tournamentBoards,
+  tournamentMatches = [],
+  tournamentPlayers = [],
+  tournamentBoards = [],
   isInitiallyAuthorized = false,
   isOrganizer = false,
 }: BoardPanelClientProps) {
   const t = useTranslations('Tournament.boardPanel') as unknown as Translator;
+  const [isMounted, setIsMounted] = useState(false);
 
-  // Fallback to match assigned to this board in tournamentMatches if initialMatch wasn't resolved by server
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Resolve initial fallback match if server did not link initialMatch
   const activeFallbackMatch = !initialMatch
-    ? (tournamentMatches?.find(
+    ? (tournamentMatches.find(
         (m) =>
           (m.id === initialBoard.current_match_id || m.board_id === initialBoard.id) &&
-          (m.status === 'in_progress' || m.status === 'calling')
+          (m.status === 'in_progress' || m.status === 'calling' || m.status === 'completed')
       ) ?? null)
     : null;
 
@@ -66,185 +63,93 @@ export function BoardPanelClient({
   const resolvedPlayer1 =
     initialPlayer1 ??
     (resolvedMatch?.player1_id
-      ? tournamentPlayers?.find((p) => p.id === resolvedMatch.player1_id) ?? null
+      ? tournamentPlayers.find((p) => p.id === resolvedMatch.player1_id) ?? null
       : null);
   const resolvedPlayer2 =
     initialPlayer2 ??
     (resolvedMatch?.player2_id
-      ? tournamentPlayers?.find((p) => p.id === resolvedMatch.player2_id) ?? null
+      ? tournamentPlayers.find((p) => p.id === resolvedMatch.player2_id) ?? null
       : null);
 
-  const live = useStationLiveData({
+  const controller = useStationController({
     initialBoard,
+    tournament,
     initialMatch: resolvedMatch,
     initialPlayer1: resolvedPlayer1,
     initialPlayer2: resolvedPlayer2,
     initialReferee,
     initialThrows,
-  });
-
-  const ctx = useLiveTournamentContext(tournament.id, tournamentMatches, tournamentPlayers);
-  const currentMatch = ctx.withGroup(live.currentMatch);
-  const findPlayer = (id: string | null | undefined, fallback: PlayerRow | null) =>
-    (id ? ctx.players?.find((p) => p.id === id) : undefined) ?? fallback;
-  const player1 = findPlayer(currentMatch?.player1_id, live.player1);
-  const player2 = findPlayer(currentMatch?.player2_id, live.player2);
-
-  const [finalizedMatchId, setFinalizedMatchId] = useState<string | null>(null);
-
-  const handleMatchFinalized = useCallback(() => {
-    if (currentMatch?.id) {
-      setFinalizedMatchId(currentMatch.id);
-    }
-    live.finalizeMatch();
-  }, [live, currentMatch?.id]);
-
-  const guard = useMatchIntentGuard({
-    tournamentId: tournament.id,
-    tournamentPassword: tournament.password,
+    tournamentMatches,
+    tournamentPlayers,
+    tournamentBoards,
+    isInitiallyAuthorized,
     isOrganizer,
-    matchId: currentMatch?.id,
-    matchStatus: currentMatch?.status,
-    isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,
-    hasTournamentPassword: Boolean(tournament.password),
-    onStartMatch: live.startMatch,
   });
-
-  const [showSwitcher, setShowSwitcher] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   if (!isMounted) {
     return (
       <ScorerSkeletonScreen
-        boardNumber={live.board.board_number}
+        boardNumber={controller.board.board_number}
         tournamentName={tournament.name}
       />
     );
   }
 
-  if (live.isEvicted) {
-    return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 bg-background text-foreground">
-        <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/40 backdrop-blur-md p-8 text-center flex flex-col items-center shadow-lg">
-          <div className="size-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mb-4">
-            <Radio className="size-7" />
-          </div>
-          <h1 className="text-xl font-bold tracking-tight mb-2 text-foreground">
-            {t('evictedTitle')}
-          </h1>
-          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
-            {t('evictedDesc', {
-              number: live.board.board_number,
-              name: live.displacingDeviceName || 'Another Device',
-            })}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-2.5 w-full">
-            <Button
-              className="flex-1 rounded-xl h-10 font-bold"
-              onClick={() => setShowSwitcher(true)}
-            >
-              <RotateCcw className="size-4 mr-2" />
-              <span>{t('switchBoard')}</span>
-            </Button>
-            <Button asChild variant="outline" className="flex-1 rounded-xl h-10">
-              <Link href="/scorer">{t('goToHub')}</Link>
-            </Button>
-          </div>
-        </div>
-
-        <BoardSwitcherDialog
-          open={showSwitcher}
-          onOpenChange={setShowSwitcher}
-          currentBoardNumber={live.board.board_number}
-          tournamentId={tournament.id}
-          tournamentBoards={tournamentBoards}
-          totalBoardsCount={tournament.boards_count}
-          authToken={tournament.password ? createTournamentAuthToken(tournament.id, tournament.password) : undefined}
-        />
-      </div>
-    );
-  }
-
-  if (!guard.isAuthorized) {
+  // Password guard
+  if (!controller.isAuthorized) {
     return (
       <TournamentPasswordScreen
         tournament={tournament}
-        boardNumber={live.board.board_number}
-        onAuthorized={guard.markAuthorized}
+        boardNumber={controller.board.board_number}
+        onAuthorized={() => controller.setIsAuthorized(true)}
       />
     );
   }
 
-  const isMatchActiveOrCelebrating =
-    Boolean(currentMatch) &&
-    currentMatch!.id !== finalizedMatchId &&
-    (currentMatch!.status === 'in_progress' ||
-      currentMatch!.status === 'calling' ||
-      currentMatch!.status === 'completed');
-
-  if (isMatchActiveOrCelebrating && currentMatch) {
-    if (!guard.isMatchConfirmed && currentMatch.status !== 'completed') {
-      return (
-        <MatchIntentGuardScreen
-          tournament={tournament}
-          match={currentMatch}
-          player1={player1}
-          player2={player2}
-          board={live.board}
-          tournamentMatches={ctx.matches}
-          tournamentPlayers={ctx.players}
-          tournamentBoards={tournamentBoards}
-          isStarting={guard.isStarting}
-          onConfirmAndEnter={guard.confirmAndEnter}
-        />
-      );
-    }
-
+  // Active match scoring view
+  if (controller.phase === 'scoring') {
     return (
-      <ActiveMatchScreen
-        t={t}
-        board={live.board}
-        tournament={tournament}
-        match={currentMatch}
-        player1={player1}
-        player2={player2}
-        referee={live.referee}
-        throws={live.throws}
-        tournamentMatches={ctx.matches}
-        tournamentPlayers={ctx.players}
+      <StationScorerView
+        controller={controller}
         tournamentBoards={tournamentBoards}
-        isStartingMatch={live.isStartingMatch}
-        onStartMatch={live.startMatch}
-        onMatchFinalized={handleMatchFinalized}
+        tournamentMatches={tournamentMatches}
+        tournamentPlayers={tournamentPlayers}
+        onExitToIdle={controller.returnToIdle}
       />
     );
   }
 
+  // Idle view: who is playing + group standings
   return (
     <>
       <IdleStationScreen
         t={t}
-        board={live.board}
+        board={controller.board}
         tournament={tournament}
-        currentMatch={currentMatch}
-        tournamentMatches={ctx.matches}
-        tournamentPlayers={ctx.players}
+        currentMatch={controller.currentMatch}
+        tournamentMatches={tournamentMatches}
+        tournamentPlayers={tournamentPlayers}
         tournamentBoards={tournamentBoards}
-        onLock={guard.revokeAuthorization}
+        isStartingMatch={controller.isStartingMatch}
+        onStartMatch={(matchId) => {
+          void controller.startMatch(matchId);
+        }}
+        onOpenBoardSwitcher={() => controller.setShowBoardSwitcher(true)}
+        onLock={() => controller.setIsAuthorized(false)}
       />
+
       <BoardSwitcherDialog
-        open={showSwitcher}
-        onOpenChange={setShowSwitcher}
-        currentBoardNumber={live.board.board_number}
+        open={controller.showBoardSwitcher}
+        onOpenChange={controller.setShowBoardSwitcher}
+        currentBoardNumber={controller.board.board_number}
         tournamentId={tournament.id}
         tournamentBoards={tournamentBoards}
         totalBoardsCount={tournament.boards_count}
-        authToken={tournament.password ? createTournamentAuthToken(tournament.id, tournament.password) : undefined}
+        authToken={
+          tournament.password
+            ? createTournamentAuthToken(tournament.id, tournament.password)
+            : undefined
+        }
       />
     </>
   );

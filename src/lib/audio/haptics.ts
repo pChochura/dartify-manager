@@ -34,6 +34,21 @@ export function triggerVibration(pattern: VibrationPattern = 'pub_alert'): boole
 }
 
 /**
+ * Short haptic pulse for keypad taps and button clicks.
+ */
+export function triggerHaptic(duration = 20): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if ('vibrate' in navigator && typeof navigator.vibrate === 'function') {
+      return navigator.vibrate(duration);
+    }
+  } catch {
+    // Ignore restricted vibration
+  }
+  return false;
+}
+
+/**
  * Checks whether navigator.vibrate is supported in current environment.
  */
 export function isVibrationSupported(): boolean {

@@ -144,6 +144,23 @@ describe('planMatchResolution', () => {
     });
   });
 
+  it('resets a match back to 0:0 but preserves board when keepBoard is true', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], board_id: 'b1', player1_legs_won: 2, player2_legs_won: 1 };
+    const result = plan(matches, 'a', { type: 'reset', keepBoard: true });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(Array.from(result.value.boardsToFree)).toEqual([]);
+    const aUpdate = result.value.matchUpdates.get('a');
+    expect(aUpdate?.status).toBe('in_progress');
+    expect(aUpdate?.board_id).toBe('b1');
+    expect(aUpdate?.player1_legs_won).toBe(0);
+    expect(aUpdate?.player2_legs_won).toBe(0);
+    expect(aUpdate?.player1_score).toBe(501);
+    expect(aUpdate?.player2_score).toBe(501);
+  });
+
   it('only reopens the reset final when the lower-bracket finalist wins', () => {
     const matches = [
       matchRow({ id: 'gf', status: 'in_progress', player1_id: 'w', player2_id: 'l', next_match_id: 'reset', next_match_slot: 1, next_loser_match_id: 'reset', next_loser_match_slot: 2 }),

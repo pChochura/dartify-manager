@@ -1,0 +1,178 @@
+'use client';
+
+import React from 'react';
+import { useTranslations } from 'next-intl';
+import type { PlayerRow } from '@/types/rows';
+import { cn } from '@/lib/utils';
+import type { PlayerLiveStats } from '@/domain/match/stats';
+
+interface ChalkboardBottomScoreboardProps {
+  player1: PlayerRow | null;
+  player2: PlayerRow | null;
+  p1Score: number;
+  p2Score: number;
+  p1LegsWon: number;
+  p2LegsWon: number;
+  isP1Active: boolean;
+  p1Checkout: string | null;
+  p2Checkout: string | null;
+  p1Stats?: PlayerLiveStats;
+  p2Stats?: PlayerLiveStats;
+  canChangeStarter?: boolean;
+  onSelectStarter?: (playerId: string) => void;
+}
+
+export function ChalkboardBottomScoreboard({
+  player1,
+  player2,
+  p1Score,
+  p2Score,
+  p1LegsWon,
+  p2LegsWon,
+  isP1Active,
+  p1Checkout,
+  p2Checkout,
+  p1Stats,
+  p2Stats,
+  canChangeStarter = false,
+  onSelectStarter,
+}: ChalkboardBottomScoreboardProps) {
+  const t = useTranslations('MatchScorer');
+  return (
+    <footer className="w-full border-t border-border/60 grid grid-cols-2 shrink-0 select-none bg-background/70 backdrop-blur-md">
+      {/* Player 1 Half */}
+      <div
+        onClick={() => {
+          if (canChangeStarter && !isP1Active) {
+            onSelectStarter?.(player1?.id ?? 'p1');
+          }
+        }}
+        className={cn(
+          'p-4 sm:p-6 lg:p-8 border-r border-border/40 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent opacity-75',
+          canChangeStarter && !isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {isP1Active && (
+              <span
+                className="size-3 sm:size-3.5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                title="Current thrower"
+              />
+            )}
+            <span
+              className={cn(
+                'text-xl sm:text-2xl lg:text-3xl font-bold truncate transition-colors',
+                isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+              )}
+            >
+              {player1?.nickname || 'Player 1'}
+            </span>
+            {canChangeStarter && !isP1Active && (
+              <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 hidden sm:inline-block">
+                {t('tapToStart')}
+              </span>
+            )}
+          </div>
+          <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
+            {p1LegsWon}
+          </span>
+        </div>
+
+        <div className="py-2 text-center">
+          <div
+            className={cn(
+              'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
+              isP1Active ? 'text-foreground' : 'text-muted-foreground/45'
+            )}
+          >
+            {p1Score}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
+          <span>{t('avgShort')}: {p1Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
+          {p1Checkout && (
+            <div className="flex items-center gap-1.5 font-mono px-2 py-0.5 rounded-md bg-card border border-border/80 shadow-xs">
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                {t('checkout')}:
+              </span>
+              <span className="font-black text-foreground text-xs sm:text-sm tracking-wide">
+                {p1Checkout}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Player 2 Half */}
+      <div
+        onClick={() => {
+          if (canChangeStarter && isP1Active) {
+            onSelectStarter?.(player2?.id ?? 'p2');
+          }
+        }}
+        className={cn(
+          'p-4 sm:p-6 lg:p-8 border-t-2 flex flex-col justify-between transition-colors relative overflow-hidden',
+          !isP1Active ? 'bg-card border-t-primary shadow-sm' : 'bg-transparent border-t-transparent opacity-75',
+          canChangeStarter && isP1Active && 'cursor-pointer hover:bg-muted/15 active:scale-[0.99]'
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
+            {p2LegsWon}
+          </span>
+          <div className="flex items-center gap-2.5 min-w-0 justify-end">
+            {canChangeStarter && isP1Active && (
+              <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 hidden sm:inline-block">
+                {t('tapToStart')}
+              </span>
+            )}
+            <span
+              className={cn(
+                'text-xl sm:text-2xl lg:text-3xl font-bold text-right truncate transition-colors',
+                !isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+              )}
+            >
+              {player2?.nickname || 'Player 2'}
+            </span>
+            {!isP1Active && (
+              <span
+                className="size-3 sm:size-3.5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                title="Current thrower"
+              />
+            )}
+          </div>
+        </div>
+
+        <div className="py-2 text-center">
+          <div
+            className={cn(
+              'font-mono font-black leading-none tracking-tight text-7xl sm:text-8xl lg:text-9xl transition-all',
+              !isP1Active ? 'text-foreground' : 'text-muted-foreground/45'
+            )}
+          >
+            {p2Score}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between text-xs sm:text-sm font-mono text-muted-foreground pt-1">
+          {p2Checkout ? (
+            <div className="flex items-center gap-1.5 font-mono px-2 py-0.5 rounded-md bg-card border border-border/80 shadow-xs">
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
+                {t('checkout')}:
+              </span>
+              <span className="font-black text-foreground text-xs sm:text-sm tracking-wide">
+                {p2Checkout}
+              </span>
+            </div>
+          ) : (
+            <span />
+          )}
+          <span>{t('avgShort')}: {p2Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
+        </div>
+      </div>
+    </footer>
+  );
+}

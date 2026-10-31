@@ -144,6 +144,7 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
         <>
           <StationVenueSync venueId={queryVenue || stationResult.organizerId} />
           <BoardPanelClient
+            key={sanitizedBoard.id}
             initialBoard={sanitizedBoard}
             tournament={tournament}
             initialMatch={stationResult.boardView.match}

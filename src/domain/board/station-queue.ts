@@ -11,7 +11,8 @@ export interface NextStationMatchResult {
   player2Name: string | null;
   player1Id: string | null;
   player2Id: string | null;
-  status: 'ready' | 'resting' | 'waiting_opponent' | 'unpaired';
+  status: 'ready' | 'resting' | 'waiting_opponent' | 'unpaired' | 'player_busy';
+  busyPlayerName?: string | null;
   restRemainingSeconds: number;
   isPinnedToBoard: boolean;
 }
@@ -47,6 +48,23 @@ export function resolveNextStationMatch(
   const restTime = options.restTimeSeconds ?? 300;
   const dispatchMode = options.dispatchMode ?? 'dynamic';
 
+  // Active players currently participating in an ongoing match on any board
+  const activePlayingPlayerIds = new Set<string>();
+  for (const m of allMatches) {
+    if ((m.status === 'in_progress' || m.status === 'calling') && m.board_id && m.id !== currentMatchId) {
+      if (m.player1_id) activePlayingPlayerIds.add(m.player1_id);
+      if (m.player2_id) activePlayingPlayerIds.add(m.player2_id);
+    }
+  }
+
+  const isMatchPlayable = (m: MatchRow) =>
+    Boolean(
+      m.player1_id &&
+      m.player2_id &&
+      !activePlayingPlayerIds.has(m.player1_id) &&
+      !activePlayingPlayerIds.has(m.player2_id)
+    );
+
   // 1. Look for an explicitly assigned pending match on this board (excluding current match)
   const explicitlyPinned = allMatches
     .filter(
@@ -57,7 +75,8 @@ export function resolveNextStationMatch(
     )
     .sort((a, b) => a.round - b.round || a.match_order - b.match_order);
 
-  let targetMatch: MatchRow | null = explicitlyPinned[0] ?? null;
+  // If any explicitly pinned match is playable (both players free), prioritize it
+  let targetMatch: MatchRow | null = explicitlyPinned.find(isMatchPlayable) ?? explicitlyPinned[0] ?? null;
   let isPinned = Boolean(targetMatch);
 
   // 2. If no explicitly pinned match, check group-pinned dispatch
@@ -83,7 +102,8 @@ export function resolveNextStationMatch(
       .sort((a, b) => a.round - b.round || a.match_order - b.match_order);
 
     if (eligibleGroupMatches.length > 0) {
-      targetMatch = eligibleGroupMatches[0];
+      // Prioritize playable match in the group where neither player is busy
+      targetMatch = eligibleGroupMatches.find(isMatchPlayable) ?? eligibleGroupMatches[0];
       isPinned = true;
     }
   }
@@ -99,7 +119,10 @@ export function resolveNextStationMatch(
       customGroupAssignments: options.customGroupAssignments,
     });
 
-    const candidate = queue.find((item) => item.matchId !== currentMatchId);
+    const readyCandidate = queue.find((item) => item.matchId !== currentMatchId && item.status === 'ready');
+    const restingCandidate = queue.find((item) => item.matchId !== currentMatchId && item.status === 'resting');
+    const candidate = readyCandidate ?? restingCandidate ?? queue.find((item) => item.matchId !== currentMatchId);
+
     if (candidate) {
       targetMatch = allMatches.find((m) => m.id === candidate.matchId) ?? null;
     }
@@ -108,7 +131,7 @@ export function resolveNextStationMatch(
       const fallbackPending = allMatches
         .filter((m) => m.status === 'pending' && m.id !== currentMatchId)
         .sort((a, b) => a.round - b.round || a.match_order - b.match_order);
-      targetMatch = fallbackPending[0] ?? null;
+      targetMatch = fallbackPending.find(isMatchPlayable) ?? fallbackPending[0] ?? null;
     }
   }
 
@@ -121,10 +144,18 @@ export function resolveNextStationMatch(
   const p2Name = p2?.nickname ?? null;
 
   const isUnpaired = !targetMatch.player1_id || !targetMatch.player2_id;
+  const isP1Busy = Boolean(targetMatch.player1_id && activePlayingPlayerIds.has(targetMatch.player1_id));
+  const isP2Busy = Boolean(targetMatch.player2_id && activePlayingPlayerIds.has(targetMatch.player2_id));
+  const isPlayerBusy = isP1Busy || isP2Busy;
+
   let status: NextStationMatchResult['status'] = 'ready';
   if (isUnpaired) {
     status = 'unpaired';
+  } else if (isPlayerBusy) {
+    status = 'player_busy';
   }
+
+  const busyPlayerName = isP1Busy ? p1Name : isP2Busy ? p2Name : null;
 
   return {
     matchId: targetMatch.id,
@@ -137,6 +168,7 @@ export function resolveNextStationMatch(
     player1Id: targetMatch.player1_id,
     player2Id: targetMatch.player2_id,
     status,
+    busyPlayerName,
     restRemainingSeconds: 0,
     isPinnedToBoard: isPinned,
   };

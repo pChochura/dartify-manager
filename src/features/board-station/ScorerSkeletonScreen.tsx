@@ -72,7 +72,7 @@ export function ScorerSkeletonScreen({
       {/* 3. Main Scorer Area */}
       <main className="flex-1 w-full max-w-4xl mx-auto flex flex-col justify-between p-3.5 sm:p-6 gap-4">
         {/* Scoreboard Hero Card */}
-        <div className="w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/30 backdrop-blur-[2px] overflow-hidden shadow-xs">
+        <div className="w-full rounded-2xl sm:rounded-3xl border border-border/50 bg-card/30 backdrop-blur-[2px] overflow-hidden">
           {/* Format Strip */}
           <div className="px-4 py-2 bg-muted/15 border-b border-border/40 flex items-center justify-between">
             <div className="h-3.5 w-24 bg-muted/25 rounded animate-pulse" />

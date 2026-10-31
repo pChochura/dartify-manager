@@ -8,6 +8,7 @@ export interface MatchResolution {
   status?: 'completed' | 'walkover';
   player1LegsWon?: number;
   player2LegsWon?: number;
+  keepBoard?: boolean;
 }
 
 export interface MatchResolutionPlan {
@@ -130,7 +131,8 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
   const matchUpdates = new Map<string, Partial<MatchRow>>();
   const newWinnerId = resolution.type === 'settle' ? resolution.winnerId! : null;
 
-  if (targetMatch.board_id) boardsToFree.add(targetMatch.board_id);
+  const keepBoard = resolution.type === 'reset' && Boolean(resolution.keepBoard);
+  if (targetMatch.board_id && !keepBoard) boardsToFree.add(targetMatch.board_id);
 
   if (resolution.type === 'settle') {
     const targetUpdate: Partial<MatchRow> = {
@@ -160,7 +162,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     clearNextMatchRefereeIfAssignedBySource(targetMatch, originalMatchMap.get(targetMatch.id)!.winner_id, matchMap, matchUpdates, now);
   } else {
     matchUpdates.set(targetMatch.id, {
-      status: 'pending',
+      status: keepBoard ? 'in_progress' : 'pending',
       winner_id: null,
       player1_legs_won: 0,
       player2_legs_won: 0,
@@ -168,13 +170,16 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
       player2_score: startingScore,
       current_leg: 1,
       current_turn_player_id: targetMatch.player1_id || null,
-      board_id: null,
+      board_id: keepBoard ? targetMatch.board_id : null,
+      started_at: keepBoard ? (targetMatch.started_at || now) : null,
       ended_at: null,
       updated_at: now,
     });
     targetMatch.winner_id = null;
-    targetMatch.status = 'pending';
-    targetMatch.board_id = null;
+    targetMatch.status = keepBoard ? 'in_progress' : 'pending';
+    if (!keepBoard) {
+      targetMatch.board_id = null;
+    }
     clearNextMatchRefereeIfAssignedBySource(targetMatch, originalMatchMap.get(targetMatch.id)!.winner_id, matchMap, matchUpdates, now);
   }
 

@@ -196,4 +196,69 @@ describe('resolveNextStationMatch', () => {
     expect(result?.player1Name).toBe('Alice');
     expect(result?.player2Name).toBe('Charlie');
   });
+
+  it('bypasses a match whose player is currently busy on another board when a playable match exists', () => {
+    const matches: MatchRow[] = [
+      // Current active match on Board 2 involving Alice (p1)
+      createMockMatch({
+        id: 'm-board-2',
+        board_id: 'b-2',
+        player1_id: 'p1',
+        player2_id: 'p2',
+        status: 'in_progress',
+      }),
+      // Match 1 on Board 1 includes busy Alice (p1)
+      createMockMatch({
+        id: 'm-busy',
+        board_id: 'b-1',
+        player1_id: 'p1',
+        player2_id: 'p3',
+        status: 'pending',
+        round: 1,
+        match_order: 1,
+      }),
+      // Match 2 on Board 1 has Charlie (p3) vs Dave (p4) - neither is busy
+      createMockMatch({
+        id: 'm-playable',
+        board_id: 'b-1',
+        player1_id: 'p3',
+        player2_id: 'p4',
+        status: 'pending',
+        round: 1,
+        match_order: 2,
+      }),
+    ];
+
+    const result = resolveNextStationMatch(board, null, matches, players);
+    expect(result?.matchId).toBe('m-playable');
+    expect(result?.status).toBe('ready');
+  });
+
+  it('marks match as player_busy when all candidates involve currently playing players', () => {
+    const matches: MatchRow[] = [
+      // Active match on Board 2 involving Alice (p1)
+      createMockMatch({
+        id: 'm-board-2',
+        board_id: 'b-2',
+        player1_id: 'p1',
+        player2_id: 'p2',
+        status: 'in_progress',
+      }),
+      // The only pending match involves busy Alice (p1)
+      createMockMatch({
+        id: 'm-busy',
+        board_id: 'b-1',
+        player1_id: 'p1',
+        player2_id: 'p3',
+        status: 'pending',
+        round: 1,
+        match_order: 1,
+      }),
+    ];
+
+    const result = resolveNextStationMatch(board, null, matches, players);
+    expect(result?.matchId).toBe('m-busy');
+    expect(result?.status).toBe('player_busy');
+    expect(result?.busyPlayerName).toBe('Alice');
+  });
 });

@@ -333,6 +333,37 @@ describe('session-engine', () => {
     });
   });
 
+  describe('SWAP_SCORES', () => {
+    it('swaps scores, legs won, turn, starter, and throw ownership between players', () => {
+      let state = createTestState({
+        initialPlayer1Score: 441,
+        initialPlayer2Score: 301,
+        initialPlayer1LegsWon: 1,
+        initialPlayer2LegsWon: 0,
+      });
+      state = reduceMatchSession(state, { type: 'RECORD_THROW', points: 60 }).state;
+      expect(state.throws.length).toBe(1);
+      expect(state.throws[0].playerId).toBe('p1');
+
+      const res = reduceMatchSession(state, { type: 'SWAP_SCORES' });
+      expect(res.error).toBeUndefined();
+      expect(res.event?.kind).toBe('scores_swapped');
+      expect(res.state.player1Score).toBe(state.player2Score);
+      expect(res.state.player2Score).toBe(state.player1Score);
+      expect(res.state.player1LegsWon).toBe(0);
+      expect(res.state.player2LegsWon).toBe(1);
+      expect(res.state.throws[0].playerId).toBe('p2');
+      expect(res.state.currentTurnPlayerId).toBe('p1'); // was p2 before swap
+      expect(res.state.stationVersion).toBe(state.stationVersion + 1);
+    });
+
+    it('rejects swapping scores on a completed match', () => {
+      const state = createTestState({ initialStatus: 'completed' });
+      const res = reduceMatchSession(state, { type: 'SWAP_SCORES' });
+      expect(res.error).toBe('Cannot swap scores of a completed match.');
+    });
+  });
+
   describe('RESOLVE_DRAW', () => {
     it('awards leg to tiebreaker winner and resets scores for next leg', () => {
       const state = createTestState({ legsToWin: 3 });

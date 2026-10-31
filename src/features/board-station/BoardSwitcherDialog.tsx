@@ -77,8 +77,21 @@ export function BoardSwitcherDialog({
       }
 
       onOpenChange(false);
-      router.push(`/board/${res.targetBoardId}`);
-      router.refresh();
+
+      if (typeof window !== 'undefined') {
+        if (window.location.pathname.startsWith('/scorer')) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('board', String(boardNum));
+          window.location.assign(url.toString());
+          return;
+        }
+
+        const authQuery = authToken ? `?key=${encodeURIComponent(authToken)}` : '';
+        window.location.assign(`/board/${res.targetBoardId}${authQuery}`);
+      } else {
+        router.push(`/board/${res.targetBoardId}`);
+        router.refresh();
+      }
     });
   };
 
@@ -115,7 +128,7 @@ export function BoardSwitcherDialog({
                     isCurrent
                       ? 'border-primary bg-primary/10 text-primary pointer-events-none'
                       : isSelected
-                      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                      ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border/60 bg-muted/20 hover:bg-muted/40 hover:border-border text-foreground'
                   }`}
                 >
