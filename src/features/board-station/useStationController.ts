@@ -125,6 +125,7 @@ export function useStationController({
   // Scorer Input Buffer (0ms latency)
   const [inputScore, setInputScore] = useState<string>('');
   const [selectedLeg, setSelectedLeg] = useState<number>(1);
+  const [starterResolvedLocally, setStarterResolvedLocally] = useState<boolean>(false);
 
   // Active session state (pure domain engine)
   const [session, setSession] = useState<MatchSessionState | null>(() => {
@@ -207,6 +208,16 @@ export function useStationController({
   const activePlayerId = session?.currentTurnPlayerId || session?.player1Id || player1?.id || '';
   const isP1Active = activePlayerId === (session?.player1Id || player1?.id);
   const activeScore = isP1Active ? session?.player1Score ?? 501 : session?.player2Score ?? 501;
+
+  // Starter Resolver (Bull-off) Overlay Visibility
+  const showStarterResolver = useMemo(() => {
+    if (isPausedToIdle || !currentMatch || !session) return false;
+    if (session.status !== 'in_progress') return false;
+    if (session.throws.length > 0) return false;
+    if (starterResolvedLocally) return false;
+
+    return Boolean(tournament.who_starts_resolver || !session.starterPlayerId);
+  }, [isPausedToIdle, currentMatch, session, tournament.who_starts_resolver, starterResolvedLocally]);
 
   // Checkout hints
   const p1Score = session?.player1Score;
@@ -566,10 +577,13 @@ export function useStationController({
         starterPlayerId: targetId,
       });
       if (!res.error) {
+        setStarterResolvedLocally(true);
         setSession(res.state);
+        sessionRef.current = res.state;
+        void flushSync();
       }
     },
-    [player1, player2]
+    [player1, player2, flushSync]
   );
 
   const swapScores = useCallback(() => {
@@ -627,6 +641,7 @@ export function useStationController({
 
       setIsStartingMatch(true);
       setIsPausedToIdle(false);
+      setStarterResolvedLocally(false);
       try {
         const res = await startMatchAction(targetId);
         if (res.success) {
@@ -682,9 +697,11 @@ export function useStationController({
     const res = await resetMatchScorerAction(currentMatch.id);
     if (res.success) {
       setShowResetDialog(false);
+      setStarterResolvedLocally(false);
       const startingScore = getStartingScore(tournament.game_mode);
-      const starterId =
-        currentMatch.starter_player_id ?? currentMatch.player1_id ?? player1?.id ?? 'p1';
+      const starterId = tournament.who_starts_resolver
+        ? null
+        : (currentMatch.starter_player_id ?? currentMatch.player1_id ?? player1?.id ?? 'p1');
 
       setSession((prev) => {
         if (!prev) return null;
@@ -697,8 +714,9 @@ export function useStationController({
           player1Score: startingScore,
           player2Score: startingScore,
           currentLeg: 1,
-          currentTurnPlayerId: starterId,
+          currentTurnPlayerId: starterId ?? prev.player1Id,
           currentThrowerSlot: 1,
+          starterPlayerId: starterId,
           throws: [],
           stationVersion: prev.stationVersion + 1,
         };
@@ -717,7 +735,8 @@ export function useStationController({
               player1_score: startingScore,
               player2_score: startingScore,
               current_leg: 1,
-              current_turn_player_id: starterId,
+              current_turn_player_id: starterId ?? prev.player1_id ?? 'p1',
+              starter_player_id: starterId,
             }
           : null
       );
@@ -733,6 +752,7 @@ export function useStationController({
     currentMatch?.player1_id,
     player1?.id,
     tournament.game_mode,
+    tournament.who_starts_resolver,
     flushSync,
   ]);
 
@@ -785,6 +805,7 @@ export function useStationController({
       }
 
       if (
+        showStarterResolver ||
         drawTiebreakerData ||
         matchWonData ||
         showResetDialog ||
@@ -817,6 +838,7 @@ export function useStationController({
     clearInput,
     submitScore,
     legWonData,
+    showStarterResolver,
     drawTiebreakerData,
     matchWonData,
     showResetDialog,
@@ -866,6 +888,7 @@ export function useStationController({
     setShowSwapScoresDialog,
     showResetDialog,
     setShowResetDialog,
+    showStarterResolver,
     showGroupStandings,
     setShowGroupStandings,
     bustAlert,

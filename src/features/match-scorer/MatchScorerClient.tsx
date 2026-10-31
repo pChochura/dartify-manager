@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
@@ -285,6 +286,17 @@ export function MatchScorerClient({
   });
 
   const lastThrow = throws.length > 0 ? throws[throws.length - 1] : null;
+
+  const firstBullThrowerId = useMemo(() => {
+    if (!drawTiebreakerData) return null;
+    const currentLeg = match.current_leg ?? 1;
+    const starterId = match.starter_player_id || match.player1_id || player1?.id || '';
+    const isP1MatchStarter = starterId === (player1?.id ?? '');
+    const p1StartsThisLeg = currentLeg % 2 === 1 ? isP1MatchStarter : !isP1MatchStarter;
+    return p1StartsThisLeg ? player1?.id : player2?.id;
+  }, [drawTiebreakerData, match.current_leg, match.starter_player_id, match.player1_id, player1?.id, player2?.id]);
+
+  const isP1FirstBull = player1?.id === firstBullThrowerId;
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
@@ -950,34 +962,27 @@ export function MatchScorerClient({
       {/* Who Starts Resolver */}
       {showStarterResolver && (
         <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 rounded-2xl bg-card border border-border/70 flex flex-col items-center text-center gap-5">
-            <div className="size-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-              <Target className="size-6" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <h2 className="text-lg sm:text-xl font-black text-foreground">
-                {t('whoStartsTitle')}
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('whoStartsSubtitle')}
-              </p>
-            </div>
+          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+              {t('whoStartsTitle')}
+            </h2>
 
-            <div className="grid grid-cols-2 gap-3 w-full pt-1">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
                 type="button"
+                autoFocus
                 disabled={isSettingStarter || !player1}
                 onClick={() => player1 && handleSetStarter(player1.id)}
-                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
-                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-primary group-hover:border-primary/40">
+                <div className="size-14 sm:size-18 rounded-full bg-primary text-primary-foreground font-black font-mono text-2xl sm:text-3xl shadow-lg ring-4 ring-primary/25 flex items-center justify-center">
                   1
                 </div>
-                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
-                  {player1?.nickname || 'Player 1'}
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary">
+                  {tBoard('firstToBull')}
                 </span>
-                <span className="text-[11px] text-primary font-semibold">
-                  {t('closerToCenter')}
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {player1?.nickname || 'Player 1'}
                 </span>
               </button>
 
@@ -985,16 +990,16 @@ export function MatchScorerClient({
                 type="button"
                 disabled={isSettingStarter || !player2}
                 onClick={() => player2 && handleSetStarter(player2.id)}
-                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
-                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-primary group-hover:border-primary/40">
+                <div className="size-14 sm:size-18 rounded-full bg-muted/40 text-muted-foreground border-2 border-border/60 font-black font-mono text-2xl sm:text-3xl flex items-center justify-center">
                   2
                 </div>
-                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
-                  {player2?.nickname || 'Player 2'}
+                <span className="text-xs sm:text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                  {tBoard('secondToBull')}
                 </span>
-                <span className="text-[11px] text-primary font-semibold">
-                  {t('closerToCenter')}
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {player2?.nickname || 'Player 2'}
                 </span>
               </button>
             </div>
@@ -1005,34 +1010,38 @@ export function MatchScorerClient({
       {/* Tiebreaker Overlay */}
       {drawTiebreakerData && (
         <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 rounded-2xl bg-card border border-amber-500/40 flex flex-col items-center text-center gap-5">
-            <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
-              <Target className="size-6" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <h2 className="text-lg sm:text-xl font-black text-foreground">
-                {t('legDrawTitle')}
-              </h2>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('legDrawSubtitle')}
-              </p>
-            </div>
+          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+              {t('legDrawTitle')}
+            </h2>
 
-            <div className="grid grid-cols-2 gap-3 w-full pt-1">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
                 type="button"
                 disabled={isResolvingTiebreaker || !player1}
                 onClick={() => player1 && handleResolveDraw(player1.id)}
-                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-amber-500 hover:bg-amber-500/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
-                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-amber-500 group-hover:border-amber-500/40">
-                  1
+                <div
+                  className={cn(
+                    'size-14 sm:size-18 rounded-full flex items-center justify-center font-mono font-black text-2xl sm:text-3xl transition-all',
+                    isP1FirstBull
+                      ? 'bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/25'
+                      : 'bg-muted/40 text-muted-foreground border-2 border-border/60'
+                  )}
+                >
+                  {isP1FirstBull ? '1' : '2'}
                 </div>
-                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
-                  {player1?.nickname || 'Player 1'}
+                <span
+                  className={cn(
+                    'text-xs sm:text-sm font-bold uppercase tracking-wider',
+                    isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {isP1FirstBull ? tBoard('firstToBull') : tBoard('secondToBull')}
                 </span>
-                <span className="text-[11px] text-amber-500 font-semibold">
-                  {t('closerToCenter')}
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {player1?.nickname || 'Player 1'}
                 </span>
               </button>
 
@@ -1040,16 +1049,28 @@ export function MatchScorerClient({
                 type="button"
                 disabled={isResolvingTiebreaker || !player2}
                 onClick={() => player2 && handleResolveDraw(player2.id)}
-                className="p-4 rounded-xl border border-border/60 bg-card/60 hover:border-amber-500 hover:bg-amber-500/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97]"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
-                <div className="size-8 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-xs font-bold text-muted-foreground group-hover:text-amber-500 group-hover:border-amber-500/40">
-                  2
+                <div
+                  className={cn(
+                    'size-14 sm:size-18 rounded-full flex items-center justify-center font-mono font-black text-2xl sm:text-3xl transition-all',
+                    !isP1FirstBull
+                      ? 'bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/25'
+                      : 'bg-muted/40 text-muted-foreground border-2 border-border/60'
+                  )}
+                >
+                  {!isP1FirstBull ? '1' : '2'}
                 </div>
-                <span className="font-bold text-sm text-foreground truncate max-w-[130px]">
-                  {player2?.nickname || 'Player 2'}
+                <span
+                  className={cn(
+                    'text-xs sm:text-sm font-bold uppercase tracking-wider',
+                    !isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {!isP1FirstBull ? tBoard('firstToBull') : tBoard('secondToBull')}
                 </span>
-                <span className="text-[11px] text-amber-500 font-semibold">
-                  {t('closerToCenter')}
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {player2?.nickname || 'Player 2'}
                 </span>
               </button>
             </div>

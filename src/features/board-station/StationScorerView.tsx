@@ -266,6 +266,52 @@ export function StationScorerView({
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, showFinalizeConfirm]);
 
+  // Handle 1 and 2 keys when starter resolver overlay is displayed
+  const { showStarterResolver, setStarter, player1, player2 } = controller;
+  useEffect(() => {
+    if (!showStarterResolver) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === '1') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (player1) setStarter(player1.id);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (player2) setStarter(player2.id);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [showStarterResolver, setStarter, player1, player2]);
+
+  // Handle 1, 2, and Backspace keys when draw tiebreaker overlay is displayed
+  const { drawTiebreakerData, resolveDraw } = controller;
+  useEffect(() => {
+    if (!drawTiebreakerData) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        e.stopPropagation();
+        undoLastThrow();
+        return;
+      }
+      if (e.key === '1') {
+        e.preventDefault();
+        e.stopPropagation();
+        const firstPlayer = isP1FirstBull ? player1 : player2;
+        if (firstPlayer) resolveDraw(firstPlayer.id);
+      } else if (e.key === '2') {
+        e.preventDefault();
+        e.stopPropagation();
+        const secondPlayer = isP1FirstBull ? player2 : player1;
+        if (secondPlayer) resolveDraw(secondPlayer.id);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [drawTiebreakerData, isP1FirstBull, player1, player2, resolveDraw, undoLastThrow]);
+
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
       {/* 1. Floating Bust Notification */}
@@ -595,34 +641,101 @@ export function StationScorerView({
         </DialogContent>
       </Dialog>
 
-      {/* 9. Tiebreaker / Round Limit Reached Overlay */}
+      {/* 9a. Match Start Bull-off Resolver Overlay */}
+      {controller.showStarterResolver && (
+        <Dialog
+          open={controller.showStarterResolver}
+          onOpenChange={() => {
+            // Cannot dismiss into void; must select who starts
+          }}
+        >
+          <DialogContent
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onEscapeKeyDown={(e) => e.preventDefault()}
+            className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
+          >
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+              {t('whoStartsTitle')}
+            </h2>
+
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => controller.player1 && controller.setStarter(controller.player1.id)}
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+              >
+                <div className="size-14 sm:size-18 rounded-full bg-primary text-primary-foreground font-black font-mono text-2xl sm:text-3xl shadow-lg ring-4 ring-primary/25 flex items-center justify-center">
+                  1
+                </div>
+                <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary">
+                  {t('firstToBull')}
+                </span>
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {controller.player1?.nickname || 'Player 1'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => controller.player2 && controller.setStarter(controller.player2.id)}
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+              >
+                <div className="size-14 sm:size-18 rounded-full bg-muted/40 text-muted-foreground border-2 border-border/60 font-black font-mono text-2xl sm:text-3xl flex items-center justify-center">
+                  2
+                </div>
+                <span className="text-xs sm:text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                  {t('secondToBull')}
+                </span>
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
+                  {controller.player2?.nickname || 'Player 2'}
+                </span>
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* 9b. Tiebreaker / Round Limit Reached Overlay */}
       {controller.drawTiebreakerData && (
         <Dialog
           open={Boolean(controller.drawTiebreakerData)}
           onOpenChange={(open) => !open && controller.undoLastThrow()}
         >
-          <DialogContent className="max-w-sm rounded-2xl border border-border/60 bg-card/95 backdrop-blur-md p-6 text-center">
-            <h2 className="text-xl sm:text-2xl font-black font-mono tracking-tight text-foreground mb-4">
+          <DialogContent
+            onPointerDownOutside={(e) => e.preventDefault()}
+            onEscapeKeyDown={(e) => e.preventDefault()}
+            className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
+          >
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
               {t('legDrawTitle')}
             </h2>
 
-            <div className="grid grid-cols-2 gap-3 w-full">
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
                 type="button"
                 onClick={() => controller.player1 && controller.resolveDraw(controller.player1.id)}
-                className="p-4 rounded-xl border border-border/80 bg-card hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97] shadow-xs"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
                 <div
                   className={cn(
-                    'size-9 rounded-full flex items-center justify-center text-sm font-bold font-mono transition-colors',
+                    'size-14 sm:size-18 rounded-full flex items-center justify-center font-mono font-black text-2xl sm:text-3xl transition-all',
                     isP1FirstBull
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'bg-muted/30 text-muted-foreground border border-border/60'
+                      ? 'bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/25'
+                      : 'bg-muted/40 text-muted-foreground border-2 border-border/60'
                   )}
                 >
                   {isP1FirstBull ? '1' : '2'}
                 </div>
-                <span className="font-bold text-base text-foreground truncate max-w-[130px]">
+                <span
+                  className={cn(
+                    'text-xs sm:text-sm font-bold uppercase tracking-wider',
+                    isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {isP1FirstBull ? t('firstToBull') : t('secondToBull')}
+                </span>
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
                   {controller.player1?.nickname || 'Player 1'}
                 </span>
               </button>
@@ -630,19 +743,27 @@ export function StationScorerView({
               <button
                 type="button"
                 onClick={() => controller.player2 && controller.resolveDraw(controller.player2.id)}
-                className="p-4 rounded-xl border border-border/80 bg-card hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-2 group cursor-pointer enabled:active:scale-[0.97] shadow-xs"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
               >
                 <div
                   className={cn(
-                    'size-9 rounded-full flex items-center justify-center text-sm font-bold font-mono transition-colors',
+                    'size-14 sm:size-18 rounded-full flex items-center justify-center font-mono font-black text-2xl sm:text-3xl transition-all',
                     !isP1FirstBull
-                      ? 'bg-primary text-primary-foreground shadow-xs'
-                      : 'bg-muted/30 text-muted-foreground border border-border/60'
+                      ? 'bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/25'
+                      : 'bg-muted/40 text-muted-foreground border-2 border-border/60'
                   )}
                 >
                   {!isP1FirstBull ? '1' : '2'}
                 </div>
-                <span className="font-bold text-base text-foreground truncate max-w-[130px]">
+                <span
+                  className={cn(
+                    'text-xs sm:text-sm font-bold uppercase tracking-wider',
+                    !isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {!isP1FirstBull ? t('firstToBull') : t('secondToBull')}
+                </span>
+                <span className="font-black text-xl sm:text-3xl text-foreground truncate max-w-full text-center">
                   {controller.player2?.nickname || 'Player 2'}
                 </span>
               </button>
