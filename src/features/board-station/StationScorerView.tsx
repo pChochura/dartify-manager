@@ -34,7 +34,6 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
-  AlertTriangle,
   ArrowLeftRight,
   BarChart2,
   Check,
@@ -310,19 +309,7 @@ export function StationScorerView({
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
-      {/* 1. Floating Bust Notification */}
-      {controller.bustAlert && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
-            <AlertTriangle className="size-4 shrink-0" />
-            <span>
-              {t('bustTitle')} {t('bustAlert', { score: controller.bustAlert.restoredScore })}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Top Scorer Header */}
+      {/* Top Scorer Header */}
       <ScorerHeader
         title={matchTitle}
         boardNumber={controller.board.board_number}

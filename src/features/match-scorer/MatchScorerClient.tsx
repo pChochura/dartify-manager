@@ -44,7 +44,6 @@ import {
   ArrowLeftRight,
   RotateCcw,
   Check,
-  AlertTriangle,
   History,
   ChevronRight,
   Loader2,
@@ -189,8 +188,6 @@ export function MatchScorerClient({
     showResetDialog,
     setShowResetDialog,
     handleResetMatch,
-    errorMessage,
-    bustAlert,
     legWonData,
     setLegWonData,
     matchWonData,
@@ -299,28 +296,6 @@ export function MatchScorerClient({
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
-      {/* Floating Bust Notification */}
-      {bustAlert && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
-            <AlertTriangle className="size-4 shrink-0" />
-            <span>
-              {t('bustTitle')} {t('bustAlert', { score: bustAlert.restoredScore })}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Floating Error Alert */}
-      {errorMessage && !bustAlert && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 pointer-events-none motion-safe:animate-in motion-safe:fade-in">
-          <div className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-xs sm:text-sm font-bold flex items-center gap-2">
-            <AlertTriangle className="size-4 shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        </div>
-      )}
-
       {/* Flat Minimalist Header */}
       <ScorerHeader
         title={matchTitle}
