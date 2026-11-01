@@ -268,36 +268,17 @@ export function TournamentConfigurationFields({
               <span>{t('matchFormatLabel')}</span>
             </Label>
 
-            <div className="grid grid-cols-2 gap-2 w-full">
-              <button
-                type="button"
-                disabled={disabledFields.teamFormat}
-                onClick={() => setTeamFormat?.('singles')}
-                className={cn(
-                  "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                  teamFormat === 'singles'
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                  disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                )}
-              >
-                <span>{t('formatSingles')}</span>
-              </button>
-              <button
-                type="button"
-                disabled={disabledFields.teamFormat}
-                onClick={() => setTeamFormat?.('doubles')}
-                className={cn(
-                  "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all cursor-pointer w-full",
-                  teamFormat === 'doubles'
-                    ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                  disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                )}
-              >
-                <span>{t('formatDoubles')}</span>
-              </button>
-            </div>
+            <SegmentedControl<'singles' | 'doubles'>
+              value={teamFormat}
+              disabled={disabledFields.teamFormat}
+              onChange={(val) => setTeamFormat?.(val)}
+              columns={2}
+              options={[
+                { value: 'singles', label: t('formatSingles') },
+                { value: 'doubles', label: t('formatDoubles') },
+              ]}
+              ariaLabel={t('matchFormatLabel')}
+            />
 
             {teamFormat === 'doubles' && (
               <span className="text-[11px] leading-relaxed text-muted-foreground">
@@ -314,38 +295,25 @@ export function TournamentConfigurationFields({
                 <span>{t('doublesRegModeLabel')}</span>
               </Label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                <button
-                  type="button"
-                  disabled={disabledFields.teamFormat}
-                  onClick={() => setDoublesRegistrationMode?.('pairs_only')}
-                  className={cn(
-                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
-                    doublesRegistrationMode === 'pairs_only'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  <span className="text-xs font-semibold text-foreground">{t('doublesRegModePairs')}</span>
-                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">{t('doublesRegModePairsDesc')}</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={disabledFields.teamFormat}
-                  onClick={() => setDoublesRegistrationMode?.('open_individuals')}
-                  className={cn(
-                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
-                    doublesRegistrationMode === 'open_individuals'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  <span className="text-xs font-semibold text-foreground">{t('doublesRegModeIndividuals')}</span>
-                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">{t('doublesRegModeIndividualsDesc')}</span>
-                </button>
-              </div>
+              <SegmentedControl<'pairs_only' | 'open_individuals'>
+                value={doublesRegistrationMode}
+                disabled={disabledFields.teamFormat}
+                onChange={(val) => setDoublesRegistrationMode?.(val)}
+                columns={2}
+                options={[
+                  {
+                    value: 'pairs_only',
+                    label: t('doublesRegModePairs'),
+                    description: t('doublesRegModePairsDesc'),
+                  },
+                  {
+                    value: 'open_individuals',
+                    label: t('doublesRegModeIndividuals'),
+                    description: t('doublesRegModeIndividualsDesc'),
+                  },
+                ]}
+                ariaLabel={t('doublesRegModeLabel')}
+              />
             </div>
           )}
 
@@ -555,14 +523,12 @@ export function TournamentConfigurationFields({
                     )}
                     title={disabledFields.bracketType ? t('structuralSettingsLocked') : undefined}
                   >
-                    <div
+                    <Icon
                       className={cn(
-                        "size-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-                        isSelected ? "bg-primary/10 text-primary" : "text-muted-foreground group-hover:text-foreground"
+                        "size-4 shrink-0 transition-colors",
+                        isSelected ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
                       )}
-                    >
-                      <Icon className="size-4" />
-                    </div>
+                    />
                     <span className="text-xs sm:text-sm font-medium leading-tight line-clamp-2">
                       {t(`bracketsShort.${value}`)}
                     </span>
@@ -940,38 +906,25 @@ export function TournamentConfigurationFields({
                   <span>{t('latePolicyLabel')}</span>
                 </Label>
 
-                <div className="grid grid-cols-2 gap-2 w-full">
-                  <button
-                    type="button"
-                    disabled={disabledFields.schedule}
-                    onClick={() => setAllowLateRegistration?.(false)}
-                    className={cn(
-                      "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all w-full",
-                      disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                      !allowLateRegistration
-                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                    )}
-                  >
-                    <Ban className="size-4 shrink-0" />
-                    <span className="line-clamp-2">{t('latePolicyBlock')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={disabledFields.schedule}
-                    onClick={() => setAllowLateRegistration?.(true)}
-                    className={cn(
-                      "flex items-center justify-center text-center gap-2 min-h-10 py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium leading-tight transition-all w-full",
-                      disabledFields.schedule ? "cursor-not-allowed opacity-60" : "cursor-pointer",
-                      allowLateRegistration
-                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
-                    )}
-                  >
-                    <Users className="size-4 shrink-0" />
-                    <span className="line-clamp-2">{t('latePolicyAllowWaiting')}</span>
-                  </button>
-                </div>
+                <SegmentedControl<boolean>
+                  value={Boolean(allowLateRegistration)}
+                  disabled={disabledFields.schedule}
+                  onChange={(val) => setAllowLateRegistration?.(val)}
+                  columns={2}
+                  options={[
+                    {
+                      value: false,
+                      label: t('latePolicyBlock'),
+                      icon: Ban,
+                    },
+                    {
+                      value: true,
+                      label: t('latePolicyAllowWaiting'),
+                      icon: Users,
+                    },
+                  ]}
+                  ariaLabel={t('latePolicyLabel')}
+                />
 
                 <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                   {allowLateRegistration
@@ -1272,46 +1225,25 @@ export function TournamentConfigurationFields({
                 <span>{t('doublesRotationLabel')}</span>
               </Label>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                <button
-                  type="button"
-                  disabled={disabledFields.teamFormat}
-                  onClick={() => setDoublesRotationMode?.('leg_reset')}
-                  className={cn(
-                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
-                    doublesRotationMode === 'leg_reset'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                    {t('doublesRotationWdf')}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">
-                    {t('doublesRotationWdfDesc')}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  disabled={disabledFields.teamFormat}
-                  onClick={() => setDoublesRotationMode?.('continuous')}
-                  className={cn(
-                    "flex flex-col items-start justify-center p-3 rounded-xl border text-left transition-all cursor-pointer w-full",
-                    doublesRotationMode === 'continuous'
-                      ? "bg-card text-foreground font-semibold shadow-xs border-border/70"
-                      : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
-                    disabledFields.teamFormat && "opacity-60 cursor-not-allowed"
-                  )}
-                >
-                  <span className="text-xs font-semibold text-foreground">
-                    {t('doublesRotationContinuous')}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground mt-1 leading-snug">
-                    {t('doublesRotationContinuousDesc')}
-                  </span>
-                </button>
-              </div>
+              <SegmentedControl<'leg_reset' | 'continuous'>
+                value={doublesRotationMode}
+                disabled={disabledFields.teamFormat}
+                onChange={(val) => setDoublesRotationMode?.(val)}
+                columns={2}
+                options={[
+                  {
+                    value: 'leg_reset',
+                    label: t('doublesRotationWdf'),
+                    description: t('doublesRotationWdfDesc'),
+                  },
+                  {
+                    value: 'continuous',
+                    label: t('doublesRotationContinuous'),
+                    description: t('doublesRotationContinuousDesc'),
+                  },
+                ]}
+                ariaLabel={t('doublesRotationLabel')}
+              />
 
               <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
                 {t('doublesRotationDesc')}

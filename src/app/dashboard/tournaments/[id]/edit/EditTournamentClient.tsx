@@ -11,7 +11,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Field } from '@/components/ui/field';
 import {
   Dialog,
   DialogContent,
@@ -548,20 +548,25 @@ export function EditTournamentClient({
               </h2>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="name" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                {t('nameLabel')} <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('namePlaceholder')}
-                required
-                className="h-12 text-base rounded-2xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
-                autoFocus
-              />
-            </div>
+            <Field
+              label={
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('nameLabel')} <span className="text-destructive">*</span>
+                </span>
+              }
+            >
+              {(c) => (
+                <Input
+                  {...c}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t('namePlaceholder')}
+                  required
+                  className="h-12 text-base rounded-2xl bg-card border-border/70 hover:border-border text-foreground shadow-xs focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
+                  autoFocus
+                />
+              )}
+            </Field>
 
             {/* Format Configuration */}
             <TournamentConfigurationFields
