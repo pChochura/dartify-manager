@@ -7,8 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogBody,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -59,15 +57,13 @@ export function AssignMatchToBoardModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !assigningMatchId && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader onClose={assigningMatchId ? undefined : onClose}>
-          <DialogTitle className="truncate">
-            {t('assignModalTitle', { number: board.board_number })}
-          </DialogTitle>
-          <DialogDescription className="truncate mt-0.5">
-            {t('assignModalSubtitle')}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent size="md">
+        <DialogHeader
+          icon={<Clock className="size-5 text-muted-foreground shrink-0" />}
+          title={t('assignModalTitle', { number: board.board_number })}
+          description={t('assignModalSubtitle')}
+          onClose={assigningMatchId ? undefined : onClose}
+        />
 
         {/* Matches List */}
         <DialogBody className="gap-2.5 p-4 sm:p-5">
@@ -126,9 +122,8 @@ export function AssignMatchToBoardModal({
                     {isReady && (
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1 px-2 py-0.5 inline-flex items-center shrink-0 whitespace-nowrap"
+                        className="text-[10px] font-semibold border-emerald-500/30 bg-emerald-500/10 text-emerald-400 px-2 py-0.5 inline-flex items-center shrink-0 whitespace-nowrap"
                       >
-                        <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
                         <span className="whitespace-nowrap">{t('statusReady')}</span>
                       </Badge>
                     )}
@@ -174,9 +169,7 @@ export function AssignMatchToBoardModal({
                   {/* Players Row */}
                   <div className="flex items-center justify-between gap-2 px-1">
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <div className="size-6 rounded-md bg-muted/20 border border-border/40 flex items-center justify-center shrink-0">
-                        <User className="size-3 text-muted-foreground" />
-                      </div>
+                      <User className="size-3.5 text-muted-foreground shrink-0" />
                       <span className="font-semibold text-xs sm:text-sm text-foreground truncate">
                         {p1?.nickname || 'P1'}
                       </span>
@@ -190,9 +183,7 @@ export function AssignMatchToBoardModal({
                       <span className="font-semibold text-xs sm:text-sm text-foreground truncate">
                         {p2?.nickname || 'P2'}
                       </span>
-                      <div className="size-6 rounded-md bg-muted/20 border border-border/40 flex items-center justify-center shrink-0">
-                        <User className="size-3 text-muted-foreground" />
-                      </div>
+                      <User className="size-3.5 text-muted-foreground shrink-0" />
                     </div>
                   </div>
 

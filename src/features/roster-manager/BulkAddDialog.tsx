@@ -6,8 +6,6 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogTitle,
   DialogTrigger,
   DialogHeader,
   DialogBody,
@@ -67,19 +65,14 @@ export function BulkAddDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent size="lg">
         {/* Divided Header */}
-        <DialogHeader onClose={() => onOpenChange(false)}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <UserPlus className="size-5 text-muted-foreground shrink-0" />
-            <DialogTitle>
-              {t('playersManagement.bulkAddTitle')}
-            </DialogTitle>
-          </div>
-          <DialogDescription>
-            {t('playersManagement.bulkAddDesc')}
-          </DialogDescription>
-        </DialogHeader>
+        <DialogHeader
+          icon={<UserPlus className="size-5 text-muted-foreground shrink-0" />}
+          title={t('playersManagement.bulkAddTitle')}
+          description={t('playersManagement.bulkAddDesc')}
+          onClose={() => onOpenChange(false)}
+        />
 
         <DialogBody>
 
@@ -153,9 +146,8 @@ export function BulkAddDialog({
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
-            {t('playersManagement.cancel') || 'Anuluj'}
+            {t('playersManagement.cancel')}
           </Button>
           <Button
             type="button"
@@ -167,7 +159,7 @@ export function BulkAddDialog({
               conflictsWithExisting.length > 0 || 
               isAdding
             }
-            className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+            className="gap-2"
           >
             {isAdding ? (
               <>

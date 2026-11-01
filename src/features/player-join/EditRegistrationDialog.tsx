@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Loader2, AlertCircle, Check } from '@/components/icons';
+import { Loader2, AlertCircle, Check, User } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   Dialog,
@@ -12,8 +13,6 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
 import type { StoredPlayer } from './usePlayerLobby';
@@ -128,18 +127,16 @@ export function EditRegistrationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="md">
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
-          <DialogHeader>
-            <DialogTitle className="text-base font-bold text-foreground">
-              {t('editRegistration.title')}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {t('editRegistration.subtitle')}
-            </DialogDescription>
-          </DialogHeader>
+          <DialogHeader
+            icon={<User className="size-5 text-muted-foreground shrink-0" />}
+            title={t('editRegistration.title')}
+            description={t('editRegistration.subtitle')}
+            onClose={() => onOpenChange(false)}
+          />
 
-          <DialogBody className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4">
+          <DialogBody className="gap-4">
             {error && (
               <div className="flex items-center gap-2 p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-xs">
                 <AlertCircle className="size-4 shrink-0" />
@@ -290,12 +287,12 @@ export function EditRegistrationDialog({
                             </span>
                           )}
                         </label>
-                        <select
+                        <Select
                           id={`edit-field-${field.id}`}
                           value={String(value)}
                           onChange={(e) => handleFieldChange(field.id, e.target.value)}
                           disabled={isSaving}
-                          className="flex h-10 w-full rounded-xl border border-border/70 bg-background/50 px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
+                          className="text-xs"
                         >
                           <option value="">-- {field.placeholder || t('selectOption')} --</option>
                           {(field.options || []).map((opt) => (
@@ -303,7 +300,7 @@ export function EditRegistrationDialog({
                               {opt}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                       </div>
                     );
                   }
@@ -344,20 +341,21 @@ export function EditRegistrationDialog({
             )}
           </DialogBody>
 
-          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
+              size="sm"
               disabled={isSaving}
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60 transition-colors"
             >
               {t('cancel')}
             </Button>
             <Button
               type="submit"
+              size="sm"
               disabled={isSaving || !nickname.trim() || hasMissingRequiredField}
-              className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isSaving ? (
                 <Loader2 className="size-3.5 animate-spin" />

@@ -18,7 +18,6 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
@@ -799,13 +798,12 @@ export function EditTournamentClient({
 
       {/* Confirmation Dialog: Live Structural Changes Warning */}
       <Dialog open={showResetWarningDialog} onOpenChange={setShowResetWarningDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowResetWarningDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-amber-500">
-              <AlertCircle className="size-5 shrink-0" />
-              <span>{t('liveStructuralChangeTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<AlertCircle className="size-5 text-amber-500 shrink-0" />}
+            title={t('liveStructuralChangeTitle')}
+            onClose={() => setShowResetWarningDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -820,17 +818,15 @@ export function EditTournamentClient({
               size="sm"
               disabled={submitting}
               onClick={() => setShowResetWarningDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={submitting}
               onClick={() => executeLiveSave(true)}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {submitting ? (
                 <>
@@ -850,13 +846,12 @@ export function EditTournamentClient({
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{t('deleteTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+            title={t('deleteTitle')}
+            onClose={() => setShowDeleteDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -871,17 +866,15 @@ export function EditTournamentClient({
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isDeleting ? (
                 <>

@@ -10,8 +10,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -109,18 +107,13 @@ export function VenueSettingsDialog({
       )}
 
       <Dialog open={open} onOpenChange={handleOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setOpen(false)}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Building2 className="size-5 text-muted-foreground shrink-0" />
-              <DialogTitle>
-                {t('venueSettings')}
-              </DialogTitle>
-            </div>
-            <DialogDescription>
-              {t('venueSettingsDesc')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="md">
+          <DialogHeader
+            icon={<Building2 className="size-5 text-muted-foreground shrink-0" />}
+            title={t('venueSettings')}
+            description={t('venueSettingsDesc')}
+            onClose={() => setOpen(false)}
+          />
 
           <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
             <DialogBody>
@@ -191,7 +184,6 @@ export function VenueSettingsDialog({
                 size="sm"
                 disabled={saving}
                 onClick={() => setOpen(false)}
-                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {tCommon('cancel')}
               </Button>
@@ -199,7 +191,7 @@ export function VenueSettingsDialog({
                 type="submit"
                 size="sm"
                 disabled={saving}
-                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                className="gap-1.5"
               >
                 {saving ? (
                   <>

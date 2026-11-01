@@ -10,13 +10,13 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { DivisionBoardPicker } from '@/components/DivisionBoardPicker';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { addTournamentDivisionAction } from '@/app/dashboard/tournaments/actions';
@@ -251,13 +251,12 @@ export function DivisionSwitcherBar({
 
       {/* Add Division Modal */}
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader onClose={() => setIsAddOpen(false)}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Layers className="size-5 text-primary shrink-0" />
-              <DialogTitle>{t('addDivisionModalTitle')}</DialogTitle>
-            </div>
-          </DialogHeader>
+        <DialogContent size="lg">
+          <DialogHeader
+            icon={<Layers className="size-5 text-muted-foreground shrink-0" />}
+            title={t('addDivisionModalTitle')}
+            onClose={() => setIsAddOpen(false)}
+          />
 
           <form onSubmit={handleCreateDivision} className="flex flex-col flex-1 min-h-0">
             <DialogBody className="gap-5">
@@ -343,23 +342,23 @@ export function DivisionSwitcherBar({
                 <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
                 </Label>
-                <select
+                <Select
                   value={gameMode}
                   onChange={(e) => setGameMode(e.target.value)}
-                  className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
+                  className="h-9 text-xs"
                 >
                   <option value="501">501</option>
                   <option value="301">301</option>
                   <option value="701">701</option>
                   <option value="cricket">Cricket</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {tTourn('bracketTypeLabel')}
                 </Label>
-                <select
+                <Select
                   value={bracketType}
                   onChange={(e) => {
                     const newType = e.target.value as TournamentPhaseFormat;
@@ -371,13 +370,13 @@ export function DivisionSwitcherBar({
                       }))
                     );
                   }}
-                  className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
+                  className="h-9 text-xs"
                 >
                   <option value="single_elimination">{tTourn('brackets.single_elimination')}</option>
                   <option value="double_elimination">{tTourn('brackets.double_elimination')}</option>
                   <option value="round_robin">{tTourn('brackets.round_robin')}</option>
                   <option value="groups">{tTourn('brackets.groups')}</option>
-                </select>
+                </Select>
               </div>
 
               <div className="flex flex-col gap-1.5">
@@ -484,7 +483,6 @@ export function DivisionSwitcherBar({
               variant="outline"
               size="sm"
               onClick={() => setIsAddOpen(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -492,7 +490,7 @@ export function DivisionSwitcherBar({
               type="submit"
               size="sm"
               disabled={isSubmitting}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isSubmitting ? (
                 <>

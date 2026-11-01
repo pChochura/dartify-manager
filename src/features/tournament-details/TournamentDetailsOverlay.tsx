@@ -23,7 +23,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -132,34 +131,33 @@ export function TournamentDetailsOverlay({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="md">
           {/* Header */}
-          <DialogHeader onClose={() => setOpen(false)}>
-            <div className="flex items-center gap-2">
-              <Trophy className="size-4 sm:size-5 text-muted-foreground shrink-0" />
-              <DialogTitle>
-                {tournament.name}
-              </DialogTitle>
-            </div>
-            <div className="flex items-center gap-2 mt-1">
-              <StatusBadge
-                tone={getTournamentStatusTone(tournament.status)}
-              >
-                {getStatusLabel(tournament.status)}
-              </StatusBadge>
-              {isPrivate ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
-                  <Lock className="size-3 shrink-0" />
-                  <span>{tTourn('visibilityPrivate')}</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                  <Globe className="size-3 shrink-0" />
-                  <span>{tTourn('visibilityPublic')}</span>
-                </span>
-              )}
-            </div>
-          </DialogHeader>
+          <DialogHeader
+            icon={<Trophy className="size-5 text-muted-foreground shrink-0" />}
+            title={tournament.name}
+            description={
+              <span className="flex items-center gap-2">
+                <StatusBadge
+                  tone={getTournamentStatusTone(tournament.status)}
+                >
+                  {getStatusLabel(tournament.status)}
+                </StatusBadge>
+                {isPrivate ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                    <Lock className="size-3 shrink-0" />
+                    <span>{tTourn('visibilityPrivate')}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                    <Globe className="size-3 shrink-0" />
+                    <span>{tTourn('visibilityPublic')}</span>
+                  </span>
+                )}
+              </span>
+            }
+            onClose={() => setOpen(false)}
+          />
 
           {/* Content: Structured with Divided Metrics & Cards */}
           <DialogBody className="px-4 py-5 sm:p-6 gap-3.5 sm:gap-5">
@@ -377,18 +375,9 @@ export function TournamentDetailsOverlay({
             </div>
           </DialogBody>
 
-          {/* Footer */}
+          {/* Footer - single primary action */}
           <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setOpen(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-            >
-              {t('close')}
-            </Button>
-            <Button asChild size="sm" className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]">
+            <Button asChild size="sm" className="gap-2">
               <Link href={`/dashboard/tournaments/${tournament.id}`}>
                 <span>{t('manageBracket')}</span>
                 <ArrowRight className="size-4 rtl:-scale-x-100" />
@@ -399,13 +388,12 @@ export function TournamentDetailsOverlay({
       </Dialog>
 
       <Dialog open={confirmDeleteOpen} onOpenChange={(next) => !isDeleting && setConfirmDeleteOpen(next)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setConfirmDeleteOpen(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{tTourn('deleteTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+            title={tTourn('deleteTitle')}
+            onClose={() => setConfirmDeleteOpen(false)}
+          />
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {tTourn('deleteDesc', { name: tournament.name })}
@@ -421,17 +409,15 @@ export function TournamentDetailsOverlay({
               size="sm"
               disabled={isDeleting}
               onClick={() => setConfirmDeleteOpen(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               <span>{isDeleting ? tTourn('deletingTournament') : tTourn('deleteConfirm')}</span>

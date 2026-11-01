@@ -10,7 +10,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -71,22 +70,19 @@ export function SubstitutePlayerDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-md">
-        <DialogHeader onClose={() => onOpenChange(false)}>
-          <DialogTitle className="flex items-center gap-2.5 text-foreground">
-            <ArrowLeftRight className="size-5 text-primary shrink-0" />
-            <span>{t('roster.substituteTitle')}</span>
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent size="md">
+        <DialogHeader
+          icon={<ArrowLeftRight className="size-5 text-muted-foreground shrink-0" />}
+          title={t('roster.substituteTitle')}
+          onClose={() => onOpenChange(false)}
+        />
 
         <form onSubmit={handleSubmit} className="flex flex-col min-w-0">
           <DialogBody className="gap-4">
             {/* Current participant card */}
             <div className="p-3.5 rounded-2xl border border-border/60 bg-muted/20 flex items-center justify-between gap-3 min-w-0">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold shrink-0">
-                  <User className="size-4.5" />
-                </div>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <User className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     {t('roster.currentParticipant')}
@@ -160,7 +156,6 @@ export function SubstitutePlayerDialog({
               size="sm"
               disabled={isSubstituting}
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -168,7 +163,7 @@ export function SubstitutePlayerDialog({
               type="submit"
               size="sm"
               disabled={isSubmittingDisabled}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-2"
             >
               {isSubstituting ? (
                 <>

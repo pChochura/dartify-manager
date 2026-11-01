@@ -15,7 +15,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -482,12 +481,12 @@ export function BoardMonitor({
 
       {/* Confirm Remove Board Dialog */}
       <Dialog open={Boolean(boardToRemove)} onOpenChange={(open) => !open && setBoardToRemove(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader onClose={() => setBoardToRemove(null)}>
-            <DialogTitle className="text-base font-bold">
-              {boardToRemove && tMonitor('confirmRemoveBoardTitle', { number: boardToRemove.board_number })}
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+            title={boardToRemove ? tMonitor('confirmRemoveBoardTitle', { number: boardToRemove.board_number }) : ''}
+            onClose={() => setBoardToRemove(null)}
+          />
           <DialogBody className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {boardToRemove &&
               tMonitor('confirmRemoveBoardDesc', {
@@ -495,24 +494,22 @@ export function BoardMonitor({
                 count: Math.max(1, localBoards.length - 1),
               })}
           </DialogBody>
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => setBoardToRemove(null)}
               disabled={Boolean(busyBoardId)}
-              className="rounded-xl font-semibold text-xs cursor-pointer"
             >
               {t('close')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               onClick={handleConfirmRemoveBoard}
               disabled={Boolean(busyBoardId)}
-              className="rounded-xl font-bold text-xs gap-1.5 shadow-xs cursor-pointer"
+              className="gap-1.5"
             >
               {busyBoardId ? <Loader2 className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />}
               <span>{busyBoardId ? tMonitor('removingBoard') : tMonitor('confirmRemoveBoardAction')}</span>

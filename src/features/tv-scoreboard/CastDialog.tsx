@@ -8,8 +8,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogBody,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
@@ -72,20 +70,13 @@ export function CastDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader onClose={onClose}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Cast className="size-5 text-muted-foreground shrink-0" />
-            <div className="min-w-0">
-              <DialogTitle className="truncate">
-                {t('title')}
-              </DialogTitle>
-              <DialogDescription className="truncate max-w-[260px]">
-                {tournamentName}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent size="md">
+        <DialogHeader
+          icon={<Cast className="size-5 text-muted-foreground shrink-0" />}
+          title={t('title')}
+          description={tournamentName}
+          onClose={onClose}
+        />
 
         {/* Content Flow Divided by Hairlines (No Nested Boxes) */}
         <DialogBody className="p-0 gap-0 divide-y divide-border/30">

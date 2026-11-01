@@ -7,9 +7,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
@@ -1038,11 +1036,12 @@ export function TournamentPhasesEditor({
           if (!open) setModeDialogTarget(null);
         }}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setModeDialogTarget(null)}>
-            <DialogTitle>{t('phases.changeGameModeTitle')}</DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {modeDialogTarget?.type === 'round'
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Target className="size-5 text-muted-foreground shrink-0" />}
+            title={t('phases.changeGameModeTitle')}
+            description={
+              modeDialogTarget?.type === 'round'
                 ? t('phases.changeGameModeDesc', {
                     target: modeDialogTarget.roundTitle || '',
                   })
@@ -1050,9 +1049,10 @@ export function TournamentPhasesEditor({
                     target: t('phases.targetPhase', {
                       number: (modeDialogTarget?.phaseIndex ?? 0) + 1,
                     }),
-                  })}
-            </DialogDescription>
-          </DialogHeader>
+                  })
+            }
+            onClose={() => setModeDialogTarget(null)}
+          />
 
           <DialogBody className="p-4 sm:p-5 flex flex-col gap-2.5">
             <div className="flex flex-col gap-2">

@@ -20,11 +20,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogTitle,
   DialogHeader,
   DialogBody,
   DialogFooter,
@@ -144,43 +143,41 @@ export function PlayerDetailsDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        {/* Divided Header */}
-        <DialogHeader onClose={() => onOpenChange(false)}>
-          <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <User className="size-5 text-muted-foreground shrink-0" />
-            <DialogTitle>
-              {t('playerDetails.title') || 'Szczegóły zawodnika'}
-            </DialogTitle>
-            <Link
-              href={`/player/${player.user_id || player.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t('playerDetails.viewProfile') || 'Zobacz profil'}
-              className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity"
-            >
-              <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0 hover:border-primary/50 cursor-pointer">
-                <span>{player.user_id ? t('playerDetails.accountLinked') || 'Konto użytkownika' : t('playerDetails.guestPlayer') || 'Gość'}</span>
-                <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
-              </Badge>
-            </Link>
-            {isArchived && (
-              <Badge variant="outline" className="text-[10px] font-mono rounded-md border-destructive/40 bg-destructive/10 text-destructive shrink-0">
-                {t('roster.archivedBadge') || 'Usunięty'}
-              </Badge>
-            )}
-          </div>
-          <DialogDescription>
-            {t('playerDetails.desc') || 'Zarządzaj statusem obecności, opłatą i danymi rejestracyjnymi gracza.'}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent size="md">
+        <DialogHeader
+          icon={<User className="size-5 text-muted-foreground" />}
+          title={
+            <span className="flex items-center gap-2 min-w-0">
+              <span className="truncate">{t('playerDetails.title')}</span>
+              <Link
+                href={`/player/${player.user_id || player.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t('playerDetails.viewProfile')}
+                className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity shrink-0"
+              >
+                <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0 hover:border-primary/50 cursor-pointer">
+                  <span>{player.user_id ? t('playerDetails.accountLinked') : t('playerDetails.guestPlayer')}</span>
+                  <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
+                </Badge>
+              </Link>
+              {isArchived && (
+                <Badge variant="outline" className="text-[10px] font-mono rounded-md border-destructive/40 bg-destructive/10 text-destructive shrink-0">
+                  {t('roster.archivedBadge')}
+                </Badge>
+              )}
+            </span>
+          }
+          description={t('playerDetails.desc')}
+          onClose={() => onOpenChange(false)}
+        />
 
         <form onSubmit={handleSave} className="flex flex-col flex-1 min-h-0">
           <DialogBody>
             {/* Archived Notice Banner */}
             {isArchived && (
               <div className="p-3 rounded-xl bg-destructive/5 border border-destructive/20 text-xs text-muted-foreground flex items-center justify-between gap-3">
-                <span>{t('playerDetails.archivedPlayerNotice') || 'Ten gracz został usunięty z listy.'}</span>
+                <span>{t('playerDetails.archivedPlayerNotice')}</span>
                 {onRestore && isOpen && (
                   <Button
                     type="button"
@@ -193,7 +190,7 @@ export function PlayerDetailsDialog({
                     className="h-7 px-2.5 rounded-lg text-xs font-semibold gap-1.5 shrink-0"
                   >
                     {isRestoring ? <Loader2 className="size-3 animate-spin" /> : <RotateCcw className="size-3" />}
-                    <span>{t('playerDetails.restorePlayer') || 'Przywróć'}</span>
+                    <span>{t('playerDetails.restorePlayer')}</span>
                   </Button>
                 )}
               </div>
@@ -205,19 +202,19 @@ export function PlayerDetailsDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2 flex flex-col gap-1.5">
                     <Label htmlFor="player-team-name" className="text-xs font-semibold text-foreground">
-                      {t('teamNameLabel') || 'Nazwa drużyny (opcjonalnie)'}
+                      {t('teamNameLabel')}
                     </Label>
                     <Input
                       id="player-team-name"
                       value={teamName}
                       onChange={(e) => setTeamName(e.target.value)}
-                      placeholder={t('teamNamePlaceholder') || 'np. Orły'}
+                      placeholder={t('teamNamePlaceholder')}
                       className="h-10 text-sm font-semibold rounded-xl bg-background/60"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
-                      {t('playerDetails.seedLabel') || 'Rozstawienie'}
+                      {t('playerDetails.seedLabel')}
                     </Label>
                     <div className="relative flex items-center">
                       <Input
@@ -250,7 +247,7 @@ export function PlayerDetailsDialog({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="player-p1" className="text-xs font-semibold text-foreground">
-                      {t('player1NameLabel') || 'Gracz 1 (prowadzący)'} <span className="text-destructive">*</span>
+                      {t('player1NameLabel')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="player-p1"
@@ -262,7 +259,7 @@ export function PlayerDetailsDialog({
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label htmlFor="player-p2" className="text-xs font-semibold text-foreground">
-                      {t('player2NameLabel') || 'Gracz 2 (drugi)'} <span className="text-destructive">*</span>
+                      {t('player2NameLabel')} <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="player-p2"
@@ -278,7 +275,7 @@ export function PlayerDetailsDialog({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 flex flex-col gap-1.5">
                   <Label htmlFor="player-nickname" className="text-xs font-semibold text-foreground">
-                    {t('playerDetails.nicknameLabel') || 'Pseudonim'}
+                    {t('playerDetails.nicknameLabel')}
                   </Label>
                   <Input
                     id="player-nickname"
@@ -290,7 +287,7 @@ export function PlayerDetailsDialog({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
-                    {t('playerDetails.seedLabel') || 'Rozstawienie'}
+                    {t('playerDetails.seedLabel')}
                   </Label>
                   <div className="relative flex items-center">
                     <Input
@@ -324,7 +321,7 @@ export function PlayerDetailsDialog({
             {/* Status Selection - Unboxed Elevated Pill Switcher */}
             <div className="flex flex-col gap-1.5">
               <Label className="text-xs font-semibold text-foreground">
-                {t('playerDetails.checkInStatus') || 'Status obecności'}
+                {t('playerDetails.checkInStatus')}
               </Label>
               <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-muted/20 border border-border/40">
                 <button
@@ -337,7 +334,7 @@ export function PlayerDetailsDialog({
                   }`}
                 >
                   <CheckCircle2 className="size-3.5" />
-                  <span>{t('checkIn.confirmed') || 'Potwierdzony'}</span>
+                  <span>{t('checkIn.confirmed')}</span>
                 </button>
 
                 <button
@@ -350,7 +347,7 @@ export function PlayerDetailsDialog({
                   }`}
                 >
                   <Clock className="size-3.5" />
-                  <span>{t('checkIn.registered') || 'Oczekujący'}</span>
+                  <span>{t('checkIn.registered')}</span>
                 </button>
 
                 <button
@@ -363,7 +360,7 @@ export function PlayerDetailsDialog({
                   }`}
                 >
                   <UserX className="size-3.5" />
-                  <span>{t('checkIn.absent') || 'Nieobecny'}</span>
+                  <span>{t('checkIn.absent')}</span>
                 </button>
               </div>
             </div>
@@ -390,7 +387,7 @@ export function PlayerDetailsDialog({
                   <Banknote className="size-3.5 text-muted-foreground shrink-0" />
                   <div className="flex flex-col">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel') || 'Wpisowe opłacone'}</span>
+                      <span className="text-xs font-semibold text-foreground">{t('playerDetails.feePaidLabel')}</span>
                       {entryFeeAmount?.trim() && (
                         <span className="text-[10px] font-mono font-medium px-1.5 py-0.2 rounded bg-muted/40 text-muted-foreground border border-border/40">
                           {entryFeeAmount.trim()}
@@ -399,8 +396,8 @@ export function PlayerDetailsDialog({
                     </div>
                     <span className="text-[11px] text-muted-foreground">
                       {feePaid
-                        ? t('feeStatusPaid') || 'Opłacone'
-                        : t('feeStatusUnpaid') || 'Brak wpłaty'}
+                        ? t('feeStatusPaid')
+                        : t('feeStatusUnpaid')}
                     </span>
                   </div>
                 </div>
@@ -418,7 +415,7 @@ export function PlayerDetailsDialog({
             {registrationFields.length > 0 && (
               <div className="flex flex-col gap-2.5 pt-3 border-t border-border/40">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {t('playerDetails.additionalInfoTitle') || 'Dane rejestracyjne'}
+                  {t('playerDetails.additionalInfoTitle')}
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -437,7 +434,7 @@ export function PlayerDetailsDialog({
                               rel="noreferrer"
                             >
                               <Phone className="size-3" />
-                              <span>{t('playerDetails.call') || 'Zadzwoń'}</span>
+                              <span>{t('playerDetails.call')}</span>
                             </a>
                           )}
                           {field.type === 'email' && val && (
@@ -448,16 +445,16 @@ export function PlayerDetailsDialog({
                               rel="noreferrer"
                             >
                               <Mail className="size-3" />
-                              <span>{t('playerDetails.sendEmail') || 'Napisz'}</span>
+                              <span>{t('playerDetails.sendEmail')}</span>
                             </a>
                           )}
                         </Label>
 
                         {field.type === 'select' ? (
-                          <select
+                          <Select
                             value={String(val)}
                             onChange={(e) => handleFieldChange(field.id, e.target.value)}
-                            className="h-10 px-3 rounded-xl border border-border/60 bg-background text-sm"
+                            className="h-10 text-sm"
                           >
                             <option value="">-- {field.placeholder || t('selectOption')} --</option>
                             {field.options?.map((opt) => (
@@ -465,7 +462,7 @@ export function PlayerDetailsDialog({
                                 {opt}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         ) : field.type === 'checkbox' ? (
                           <div
                             role="button"
@@ -517,13 +514,13 @@ export function PlayerDetailsDialog({
             <div className="flex flex-col gap-1 pt-2 border-t border-border/40 text-[11px] text-muted-foreground font-mono">
               {player.created_at && (
                 <div className="flex items-center justify-between">
-                  <span>{t('playerDetails.registeredAt') || 'Data rejestracji:'}</span>
+                  <span>{t('playerDetails.registeredAt')}</span>
                   <span>{new Date(player.created_at).toLocaleString()}</span>
                 </div>
               )}
               {player.checked_in_at && (
                 <div className="flex items-center justify-between">
-                  <span>{t('playerDetails.checkedInAt') || 'Potwierdzono obecność:'}</span>
+                  <span>{t('playerDetails.checkedInAt')}</span>
                   <span className="text-emerald-400">{new Date(player.checked_in_at).toLocaleString()}</span>
                 </div>
               )}
@@ -535,7 +532,7 @@ export function PlayerDetailsDialog({
                 <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                     <ArrowLeftRight className="size-3.5 text-primary shrink-0" />
-                    <span>{t('roster.substituteTitle') || 'Zastępstwo gracza'}</span>
+                    <span>{t('roster.substituteTitle')}</span>
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     {t('roster.substituteDesc')}
@@ -556,7 +553,7 @@ export function PlayerDetailsDialog({
                   className="h-8 px-3 rounded-xl border-border/60 hover:bg-card hover:border-border text-foreground text-xs font-semibold shrink-0 gap-1.5 cursor-pointer enabled:active:scale-[0.96]"
                 >
                   <ArrowLeftRight className="size-3.5" />
-                  <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
+                  <span>{t('roster.substituteBtn')}</span>
                 </Button>
               </div>
             )}
@@ -568,48 +565,35 @@ export function PlayerDetailsDialog({
             )}
           </DialogBody>
 
-          {/* Divided Footer */}
-          <DialogFooter>
-            {isArchived ? (
+          {/* Footer - only shown in edit mode (close button in header handles view mode) */}
+          {!isArchived && (
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={isSaving}
                 onClick={() => onOpenChange(false)}
-                className="h-9 px-5 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
-                {t('playerDetails.close') || t('close') || 'Zamknij'}
+                {t('playersManagement.cancel')}
               </Button>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isSaving}
-                  onClick={() => onOpenChange(false)}
-                  className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-                >
-                  {t('playersManagement.cancel') || 'Anuluj'}
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSaving || !nickname.trim()}
-                  className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
-                >
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      <span>{t('saving') || 'Zapisywanie...'}</span>
-                    </>
-                  ) : (
-                    <span>{t('saveChanges') || 'Zapisz zmiany'}</span>
-                  )}
-                </Button>
-              </>
-            )}
-          </DialogFooter>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={isSaving || !nickname.trim()}
+                className="gap-2"
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    <span>{t('saving')}</span>
+                  </>
+                ) : (
+                  <span>{t('saveChanges')}</span>
+                )}
+              </Button>
+            </DialogFooter>
+          )}
         </form>
       </DialogContent>
     </Dialog>
