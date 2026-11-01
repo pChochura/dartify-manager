@@ -296,7 +296,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                         <Button
                           asChild
                           size="sm"
-                          className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-white shadow-sm"
+                          className="h-9 rounded-xl gap-1.5 font-bold text-xs px-4 bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
                           data-prevent-card-click="true"
                         >
                           <Link
