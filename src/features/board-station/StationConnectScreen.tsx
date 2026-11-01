@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import {
   AlertCircle,
   ArrowRight,
@@ -172,19 +173,19 @@ export function StationConnectScreen({
             </Label>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <select
+              <Select
                 id="venue-select"
                 value={selectedVenueId}
                 onChange={(e) => setSelectedVenueId(e.target.value)}
                 disabled={isPending}
-                className="w-full sm:flex-1 h-9 px-3 rounded-xl border border-border/60 bg-background/50 text-xs text-foreground focus-visible:outline-hidden focus-visible:border-border truncate"
+                className="h-9 text-xs"
               >
                 {activeVenues.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name} {v.activeTournamentName ? `• ${v.activeTournamentName}` : ''}
                   </option>
                 ))}
-              </select>
+              </Select>
 
               <Button
                 type="button"

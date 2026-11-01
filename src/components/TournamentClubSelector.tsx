@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Building2 } from '@/components/icons';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import type { Club } from '@/domain/club/types';
 
 interface TournamentClubSelectorProps {
@@ -30,11 +31,10 @@ export function TournamentClubSelector({ clubs, clubId, setClubId }: TournamentC
           <Label htmlFor="tournament-club-select" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {t('tournamentClubLabel')}
           </Label>
-          <select
+          <Select
             id="tournament-club-select"
             value={clubId || ''}
             onChange={(e) => setClubId(e.target.value || null)}
-            className="h-11 px-3 rounded-xl bg-card border border-border/70 text-sm text-foreground focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 outline-none transition-colors"
           >
             <option value="">{t('tournamentClubNone')}</option>
             {clubs.map((club) => (
@@ -43,7 +43,7 @@ export function TournamentClubSelector({ clubs, clubId, setClubId }: TournamentC
                 {club.city ? ` (${club.city})` : ''}
               </option>
             ))}
-          </select>
+          </Select>
           <span className="text-[11px] text-muted-foreground">{t('tournamentClubDesc')}</span>
         </div>
       )}

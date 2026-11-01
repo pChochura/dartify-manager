@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { mergePlayerName } from '@/domain/player/identity';
 import { PlayerIdentityFields } from './PlayerIdentityFields';
@@ -537,12 +538,11 @@ export function RegistrationView({
                               )}
                             </span>
                           </label>
-                          <select
+                          <Select
                             id={`field-${field.id}`}
                             value={String(value)}
                             onChange={(e) => onRegistrationFieldChange?.(field.id, e.target.value)}
                             disabled={isJoining}
-                            className="flex h-11 w-full rounded-xl border border-border/70 bg-background/40 px-3.5 py-2 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0"
                           >
                             <option value="">
                               -- {field.placeholder || t('selectOption')} --
@@ -552,7 +552,7 @@ export function RegistrationView({
                                 {opt}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                           {field.description && (
                             <span className="text-[11px] text-muted-foreground leading-normal">
                               {field.description}

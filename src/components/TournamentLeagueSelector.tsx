@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Shield, Trophy } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import type { League, LeagueSeason } from '@/domain/league/types';
 
 export interface LeagueWithSeasonsOption {
@@ -120,29 +121,28 @@ export function TournamentLeagueSelector({
                 <Label htmlFor="league-season-select" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('selectSeasonLabel')}
                 </Label>
-                <select
+                <Select
                   id="league-season-select"
                   value={leagueSeasonId || ''}
                   onChange={(e) => handleSeasonChange(e.target.value)}
-                  className="h-11 px-3 rounded-xl bg-card border border-border/70 text-sm text-foreground focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 outline-none transition-colors"
                 >
                   {flattenedSeasons.map((item) => (
                     <option key={item.season.id} value={item.season.id}>
                       {item.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="sm:col-span-4 flex flex-col gap-1.5">
                 <Label htmlFor="round-number-select" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   {t('roundNumberLabel')}
                 </Label>
-                <select
+                <Select
                   id="round-number-select"
                   value={roundNumber ?? 1}
                   onChange={(e) => setRoundNumber(parseInt(e.target.value, 10) || 1)}
-                  className="h-11 px-3 rounded-xl bg-card border border-border/70 text-sm font-mono text-foreground focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 outline-none transition-colors"
+                  className="font-mono"
                 >
                   {Array.from({ length: totalRounds }, (_, i) => i + 1).map((num) => {
                     const proposed = selectedOption?.season.proposedRounds?.find((r) => r.roundNumber === num);
@@ -152,7 +152,7 @@ export function TournamentLeagueSelector({
                       </option>
                     );
                   })}
-                </select>
+                </Select>
               </div>
             </div>
           )}

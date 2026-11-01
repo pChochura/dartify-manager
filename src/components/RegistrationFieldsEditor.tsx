@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   REGISTRATION_FIELD_PRESETS,
@@ -215,12 +216,11 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                     {TYPE_ICONS[field.type]}
                     <span>{tr('registrationFields.typeTitle', 'Typ danych', 'Data Type')}</span>
                   </Label>
-                  <select
+                  <Select
                     value={field.type}
                     onChange={(e) =>
                       updateField(index, { type: e.target.value as RegistrationFieldType })
                     }
-                    className="flex h-10 w-full rounded-xl border border-border/70 hover:border-border bg-card shadow-xs px-3 py-1.5 text-base sm:text-sm text-foreground outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:ring-offset-0 focus-visible:ring-offset-0 transition-colors cursor-pointer"
                   >
                     <option value="text">{tr('registrationFields.types.text', 'Tekst', 'Text')}</option>
                     <option value="number">{tr('registrationFields.types.number', 'Liczba', 'Number')}</option>
@@ -229,7 +229,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                     <option value="email">{tr('registrationFields.types.email', 'E-mail', 'Email')}</option>
                     <option value="select">{tr('registrationFields.types.select', 'Lista wyboru', 'Select dropdown')}</option>
                     <option value="checkbox">{tr('registrationFields.types.checkbox', 'Pole wyboru (Zgoda)', 'Checkbox (Consent)')}</option>
-                  </select>
+                  </Select>
                 </div>
 
                 {/* Delete Button */}

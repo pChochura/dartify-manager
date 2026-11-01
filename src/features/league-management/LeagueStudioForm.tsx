@@ -25,6 +25,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Counter } from '@/components/ui/counter';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Select } from '@/components/ui/select';
 import { InlineNotice } from '@/components/InlineNotice';
 import { LeagueStructureVisualizer } from './LeagueStructureVisualizer';
 import { generateProposedSchedule } from '@/domain/league/schedule-generator';
@@ -332,11 +333,10 @@ export function LeagueStudioForm({
             <Label htmlFor="club-select" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
               {t('affiliatedClubLabel')}
             </Label>
-            <select
+            <Select
               id="club-select"
               value={clubId || ''}
               onChange={(e) => setClubId(e.target.value ? e.target.value : null)}
-              className="h-11 px-3 rounded-xl bg-card border border-border/70 text-sm text-foreground focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 outline-none transition-colors"
             >
               <option value="">{t('independentLeagueOption')}</option>
               {clubs.map(({ club }) => (
@@ -344,7 +344,7 @@ export function LeagueStudioForm({
                   {club.name} {club.city ? `(${club.city})` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
             <p className="text-[11px] text-muted-foreground">
               {t('affiliatedClubHelp')}
             </p>

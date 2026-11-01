@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { DivisionBoardPicker } from '@/components/DivisionBoardPicker';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
 import { Layers, Plus, Trash2, Target, ChevronDown, ChevronUp, Trophy } from '@/components/icons';
@@ -315,25 +316,25 @@ export function TournamentDivisionsSection({
                     <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       {tTourn('gameModeLabel')}
                     </Label>
-                    <select
+                    <Select
                       value={division.gameMode}
                       onChange={(e) =>
                         handleUpdateDivision(division.id, { gameMode: e.target.value })
                       }
-                      className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
+                      className="h-9 text-xs"
                     >
                       <option value="501">{tTourn('modes.501')}</option>
                       <option value="301">{tTourn('modes.301')}</option>
                       <option value="701">{tTourn('modes.701')}</option>
                       <option value="cricket">{tTourn('modes.cricket')}</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       {tTourn('bracketTypeLabel')}
                     </Label>
-                    <select
+                    <Select
                       value={division.bracketType}
                       onChange={(e) =>
                         handleBracketTypeChange(
@@ -342,7 +343,7 @@ export function TournamentDivisionsSection({
                           division.maxPlayers
                         )
                       }
-                      className="h-9 rounded-xl border border-border/70 bg-card px-3 text-xs text-foreground outline-none cursor-pointer"
+                      className="h-9 text-xs"
                     >
                       <option value="single_elimination">
                         {tTourn('brackets.single_elimination')}
@@ -354,7 +355,7 @@ export function TournamentDivisionsSection({
                         {tTourn('brackets.round_robin')}
                       </option>
                       <option value="groups">{tTourn('brackets.groups')}</option>
-                    </select>
+                    </Select>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
