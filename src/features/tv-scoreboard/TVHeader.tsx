@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
   Tv,
+  WifiOff,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -174,7 +175,7 @@ export function TVHeader({
                   className="h-9 flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 px-3 rounded-xl text-amber-700 dark:text-amber-300 text-xs font-black"
                   title={t('offlineCacheTooltip')}
                 >
-                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <WifiOff className="size-3.5 text-amber-500 shrink-0" />
                   <span className="hidden sm:inline">{t('offlineCache')}</span>
                 </div>
               )}

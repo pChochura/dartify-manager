@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft, Maximize, Minimize, Menu, Target } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { TooltipGuide } from '@/components/ui/tooltip';
 
 interface ScorerHeaderProps {
   title: string;
@@ -30,6 +31,7 @@ export function ScorerHeader({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const t = useTranslations('MatchScorer');
   const tBoard = useTranslations('Tournament.boardPanel');
+  const tCommon = useTranslations('Common');
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -57,23 +59,35 @@ export function ScorerHeader({
     <header className="h-14 border-b border-border/60 bg-background/75 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 select-none">
       <div className="flex items-center gap-2.5 min-w-0">
         {backHref ? (
-          <Link
-            href={backHref}
-            onClick={onBack}
-            className="size-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0"
-            aria-label="Back"
-          >
-            <ArrowLeft className="size-5" />
-          </Link>
+          <TooltipGuide content={tCommon('back')}>
+            <Button
+              asChild
+              variant="outline"
+              size="icon"
+              className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
+            >
+              <Link
+                href={backHref}
+                onClick={onBack}
+                aria-label={tCommon('back')}
+              >
+                <ArrowLeft className="size-4" />
+              </Link>
+            </Button>
+          </TooltipGuide>
         ) : onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="size-9 rounded-xl flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 cursor-pointer"
-            aria-label="Back"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
+          <TooltipGuide content={tCommon('back')}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={onBack}
+              className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
+              aria-label={tCommon('back')}
+            >
+              <ArrowLeft className="size-4" />
+            </Button>
+          </TooltipGuide>
         ) : null}
 
         {boardNumber != null && (
@@ -81,7 +95,7 @@ export function ScorerHeader({
             <button
               type="button"
               onClick={onOpenBoardSwitcher}
-              className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
               title={tBoard('switchBoard')}
               aria-label={tBoard('switchBoard')}
             >
@@ -89,7 +103,7 @@ export function ScorerHeader({
               <span>#{boardNumber}</span>
             </button>
           ) : (
-            <span className="font-mono text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0">
+            <span className="h-9 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 flex items-center justify-center">
               #{boardNumber}
             </span>
           )

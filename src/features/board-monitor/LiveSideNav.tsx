@@ -83,7 +83,9 @@ export function LiveSideNav({
                   </div>
 
                   {item.badge !== undefined && (
-                    <span className="absolute top-1 right-1 size-2 rounded-full bg-amber-400" />
+                    <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-mono font-bold bg-card border border-border/60 text-foreground flex items-center justify-center shadow-xs">
+                      {item.badge}
+                    </span>
                   )}
                 </button>
               </TooltipGuide>
@@ -131,7 +133,9 @@ export function LiveSideNav({
               {item.icon}
               <span className="mt-0.5">{item.label}</span>
               {item.badge !== undefined && (
-                <span className="absolute top-2 right-1/3 size-1.5 rounded-full bg-amber-400" />
+                <span className="absolute top-1.5 right-1/4 min-w-3.5 h-3.5 px-0.5 rounded-full text-[8px] font-mono font-bold bg-card border border-border/60 text-foreground flex items-center justify-center shadow-xs">
+                  {item.badge}
+                </span>
               )}
             </button>
           );

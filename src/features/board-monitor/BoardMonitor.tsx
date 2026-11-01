@@ -364,13 +364,15 @@ export function BoardMonitor({
                 <AlertCircle className="size-4 shrink-0" />
                 <span className="truncate">{boardActionError}</span>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={() => setBoardActionError(null)}
-                className="text-xs font-bold hover:underline shrink-0 cursor-pointer"
+                className="h-7 px-2 text-xs font-bold text-destructive hover:bg-destructive/15 shrink-0"
               >
                 {t('close')}
-              </button>
+              </Button>
             </div>
           )}
 
