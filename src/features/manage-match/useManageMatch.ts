@@ -13,6 +13,7 @@ import {
 import {
   applyLegChange,
   initialSettlement,
+  isMatchSettled,
   setQuickWinner,
   type MatchSide,
   type SettlementMode,
@@ -226,6 +227,78 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     );
   };
 
+  const [isSavingAll, setIsSavingAll] = useState(false);
+
+  const saveAll = async () => {
+    if (!match) return;
+    setIsSavingAll(true);
+    setActionError(null);
+    try {
+      const updatedMatch: MatchRow = { ...match };
+
+      // 1. Board assignment change
+      const targetBoardId = selectedBoardId || null;
+      if (targetBoardId !== (match.board_id || null)) {
+        const boardRes = await reassignMatchBoardAction(tournamentId, match.id, targetBoardId);
+        if (boardRes?.error) {
+          setActionError(boardRes.error);
+          return;
+        }
+        updatedMatch.board_id = targetBoardId;
+      }
+
+      // 2. Format / Legs change
+      if (currentLegsToWin !== (match.legs_to_win ?? legsToWin)) {
+        const formatRes = await updateMatchLegsAction(tournamentId, match.id, currentLegsToWin, applyToAllPending);
+        if (formatRes?.error) {
+          setActionError(formatRes.error);
+          return;
+        }
+        updatedMatch.legs_to_win = currentLegsToWin;
+      }
+
+      // 3. Walkover or Score Settlement
+      if (settlement.mode === 'walkover') {
+        if (settlement.winnerId) {
+          const woRes = await walkoverMatchAction(tournamentId, match.id, settlement.winnerId);
+          if (woRes?.error) {
+            setActionError(woRes.error);
+            return;
+          }
+          updatedMatch.status = 'walkover';
+          updatedMatch.winner_id = settlement.winnerId;
+        }
+      } else if (settlement.mode === 'score') {
+        const p1Won = settlement.p1Legs;
+        const p2Won = settlement.p2Legs;
+        const reachedWinner = p1Won >= currentLegsToWin || p2Won >= currentLegsToWin;
+        const winnerId = settlement.winnerId || (p1Won >= currentLegsToWin ? match.player1_id : p2Won >= currentLegsToWin ? match.player2_id : null);
+
+        if ((reachedWinner || isMatchSettled(match)) && winnerId) {
+          const scoreRes = await advanceMatchWinnerAction(tournamentId, match.id, winnerId, {
+            player1LegsWon: p1Won,
+            player2LegsWon: p2Won,
+          });
+          if (scoreRes?.error) {
+            setActionError(scoreRes.error);
+            return;
+          }
+          updatedMatch.winner_id = winnerId;
+          updatedMatch.status = 'completed';
+          updatedMatch.player1_legs_won = p1Won;
+          updatedMatch.player2_legs_won = p2Won;
+        }
+      }
+
+      onMatchUpdated?.(updatedMatch);
+      onClose();
+    } catch {
+      setActionError(t('recordResultError'));
+    } finally {
+      setIsSavingAll(false);
+    }
+  };
+
   return {
     selectedBoardId,
     selectBoard,
@@ -247,7 +320,9 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     isSubmittingResult,
     isResettingMatch,
     isReopeningMatch,
+    isSavingAll,
     actionError,
+    saveAll,
     confirmResult,
     confirmWinner,
     awardWalkover,

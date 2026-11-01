@@ -340,7 +340,7 @@ export function JoinedLobbyView({
               </Badge>
             </div>
 
-            <div className="flex flex-col gap-2 max-h-[380px] overflow-y-auto stylized-scrollbar pr-1">
+            <div className="flex flex-col gap-2">
               {players.map((player, index) => {
                 const isMe = player.id === storedPlayer.id;
                 return (

@@ -1,25 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
-import { 
-  Target, 
-  CheckCircle2, 
-  Clock, 
-  Smartphone, 
-  QrCode, 
-  RotateCcw, 
-  Play, 
+import {
+  Target,
   AlertCircle,
   Loader2,
   Plus,
   Trash2,
-  Radio,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -32,11 +23,9 @@ import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { BoardQRCodeModal } from '@/features/sharing/BoardQRCodeModal';
 import { PairStationDialog } from '@/features/board-station/PairStationDialog';
 import { AssignMatchToBoardModal } from './AssignMatchToBoardModal';
-import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
-import { MatchQueueStrip } from './MatchQueueStrip';
-import { TournamentPacingStrip } from './TournamentPacingStrip';
-import { calculateTournamentRemainingTime } from '@/domain/tournament/remaining-time';
-import { formatGroupLetter } from '@/domain/tournament/seeding';
+import { BoardRowItem } from './BoardRow';
+import { LiveRail } from './LiveRail';
+import { buildAttentionItems } from '@/domain/tournament/live-attention';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import {
   previewNextQueue,
@@ -46,9 +35,7 @@ import {
   type BoardDispatchMode,
 } from '@/domain/tournament/board-allocation';
 import {
-  updateBoardDispatchSettingsAction,
   updateBoardGroupAssignmentsAction,
-  dispatchReadyMatchesAction,
   recallCallingMatchAction,
   callMatchToBoardAction,
   addLiveBoardAction,
@@ -58,30 +45,29 @@ import { startMatchAction } from '@/app/match/actions';
 import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
-interface BoardMonitorProps {
+export interface BoardMonitorProps {
   tournamentId: string;
-  tournamentName?: string;
+  tournamentName: string;
   tournamentPassword?: string | null;
   tournamentStatus?: string;
-  gameMode?: string | null;
+  gameMode?: string;
   phases?: TournamentPhase[];
   initialBoards: BoardRow[];
   matches: MatchRow[];
   players: PlayerRow[];
-  legsToWin: number;
+  legsToWin?: number;
   initialAutoAssignBoards?: boolean;
-  initialBoardDispatchMode?: BoardDispatchMode;
-  /** Persisted board number -> group number mapping (shared with server dispatch and stations). */
+  initialBoardDispatchMode?: string;
   initialGroupAssignments?: Record<number, number>;
+  boards?: BoardRow[];
+  matchesList?: MatchRow[];
+  onAddBoardExternal?: () => void;
 }
 
 export function BoardMonitor({
   tournamentId,
   tournamentName,
   tournamentPassword,
-  tournamentStatus,
-  gameMode,
-  phases,
   initialBoards,
   matches,
   players,
@@ -89,63 +75,49 @@ export function BoardMonitor({
   initialAutoAssignBoards = true,
   initialBoardDispatchMode = 'group_pinned',
   initialGroupAssignments,
+  boards: controlledBoards,
+  matchesList: controlledMatches,
+  onAddBoardExternal,
 }: BoardMonitorProps) {
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
-  const tBracket = useTranslations('Tournament.bracket');
 
-  const { boards: localBoards, matches: localMatches, updateBoard, updateMatch, addBoard, removeBoard } = useLiveBoardsAndMatches(
-    tournamentId,
-    initialBoards,
-    matches
-  );
+  const liveState = useLiveBoardsAndMatches(tournamentId, initialBoards, matches);
+  const localBoards = controlledBoards ?? liveState.boards;
+  const localMatches = controlledMatches ?? liveState.matches;
+  const updateBoard = liveState.updateBoard;
+  const updateMatch = liveState.updateMatch;
+  const addBoard = liveState.addBoard;
+  const removeBoard = liveState.removeBoard;
 
   // Groups and Custom Station Assignments
   const distinctGroups = useMemo<number[]>(() => {
-    const set = new Set<number>();
+    const s = new Set<number>();
     for (const m of localMatches) {
       if (m.group_number !== null && m.group_number !== undefined) {
-        set.add(m.group_number);
+        s.add(m.group_number);
       }
     }
-    return Array.from(set).sort((a, b) => a - b);
+    return Array.from(s).sort((a, b) => a - b);
   }, [localMatches]);
-  const totalGroups = distinctGroups.length;
 
   const [customGroupAssignments, setCustomGroupAssignments] = useState<Record<number, number>>(
-    initialGroupAssignments ?? {}
+    initialGroupAssignments || {}
   );
-  useEffect(() => {
-    if (initialGroupAssignments) setCustomGroupAssignments(initialGroupAssignments);
-  }, [initialGroupAssignments]);
 
-  // One-time migration of assignments that were previously kept only in this browser.
-  useEffect(() => {
-    if (initialGroupAssignments && Object.keys(initialGroupAssignments).length > 0) return;
-    try {
-      const key = `dartify_board_groups_${tournamentId}`;
-      const saved = localStorage.getItem(key);
-      if (!saved) return;
-      const parsed = JSON.parse(saved) as Record<number, number>;
-      if (Object.keys(parsed).length === 0) return;
-      setCustomGroupAssignments(parsed);
-      void updateBoardGroupAssignmentsAction(tournamentId, parsed).then((res) => {
-        if (res && 'success' in res) localStorage.removeItem(key);
-      });
-    } catch {}
-  }, [tournamentId, initialGroupAssignments]);
-
-  const handleAssignStationToGroup = (boardNumber: number, groupNumber: number) => {
+  const handleAssignStationToGroup = async (boardNumber: number, groupNumber: number) => {
     const next = { ...customGroupAssignments, [boardNumber]: groupNumber };
     setCustomGroupAssignments(next);
-    void updateBoardGroupAssignmentsAction(tournamentId, next);
+    try {
+      await updateBoardGroupAssignmentsAction(tournamentId, next);
+    } catch {
+      // Revert if failed
+      setCustomGroupAssignments(customGroupAssignments);
+    }
   };
 
-  // Dispatch Settings State
-  const [autoAssignBoards, setAutoAssignBoards] = useState(initialAutoAssignBoards);
   const [boardDispatchMode] = useState<BoardDispatchMode>(resolveDispatchMode(initialBoardDispatchMode));
-  const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
-  const [isDispatching, setIsDispatching] = useState(false);
+  const [boardSort, setBoardSort] = useState<'order' | 'attention'>('order');
   const [recallingBoardId, setRecallingBoardId] = useState<string | null>(null);
   const [callingMatchId, setCallingMatchId] = useState<string | null>(null);
   const [startingMatchId, setStartingMatchId] = useState<string | null>(null);
@@ -166,9 +138,9 @@ export function BoardMonitor({
   // Manual match assignment modal state
   const [assignModalBoard, setAssignModalBoard] = useState<BoardRow | null>(null);
 
-  const playerMap = new Map(players.map((p) => [p.id, p]));
+  const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
-  const idleBoards = localBoards.filter((b) => b.status === 'idle');
+  const idleBoards = useMemo(() => localBoards.filter((b) => b.status === 'idle'), [localBoards]);
 
   // On Deck Queue derived from domain preview
   const queue = previewNextQueue(localMatches, idleBoards, {
@@ -178,118 +150,94 @@ export function BoardMonitor({
     allBoardNumbers: localBoards.map((b) => b.board_number),
     customGroupAssignments,
   });
-  const readyMatchesCount = queue.filter((q) => q.status === 'ready').length;
 
-  // Toggle auto assign state
-  const handleToggleAutoAssign = async () => {
-    if (isUpdatingSettings) return;
-    const nextVal = !autoAssignBoards;
-    setAutoAssignBoards(nextVal);
-    setIsUpdatingSettings(true);
-    try {
-      await updateBoardDispatchSettingsAction(tournamentId, {
-        autoAssignBoards: nextVal,
-        boardDispatchMode,
-      });
-    } finally {
-      setIsUpdatingSettings(false);
-    }
-  };
+  const sortedBoards = useMemo(() => {
+    // Urgency rank: overdue call, calling, idle, in play. Stable on board number.
+    const boardUrgency = (board: BoardRow) => {
+      const match = localMatches.find((m) => m.id === board.current_match_id || m.board_id === board.id);
+      const calling = (board.status === 'calling' || match?.status === 'calling') && Boolean(match);
+      const inPlay = (board.status === 'active' || match?.status === 'in_progress') && Boolean(match);
+      if (calling) return getCallingMatchStatus(match!, 180, currentTime)?.isOverdue ? 0 : 1;
+      if (inPlay) return 3;
+      return 2;
+    };
 
-  // Trigger manual dispatch pass
-  const handleDispatchReady = async () => {
-    if (isDispatching) return;
-    setIsDispatching(true);
-    try {
-      const res = await dispatchReadyMatchesAction(tournamentId, boardDispatchMode);
-      if (res.allocations && res.allocations.length > 0) {
-        for (const alloc of res.allocations) {
-          updateBoard(alloc.boardId, (b) => ({
-            ...b,
-            status: 'calling',
-            current_match_id: alloc.matchId,
-          }));
-          updateMatch(alloc.matchId, (m) => ({
-            ...m,
-            board_id: alloc.boardId,
-            status: 'calling',
-          }));
-        }
-      }
-    } finally {
-      setIsDispatching(false);
-    }
-  };
+    return boardSort === 'attention'
+      ? [...localBoards].sort((a, b) => boardUrgency(a) - boardUrgency(b) || a.board_number - b.board_number)
+      : localBoards;
+  }, [localBoards, localMatches, boardSort, currentTime]);
 
-  // Start calling match directly on board
-  const handleStartMatch = async (matchId: string, boardId: string) => {
-    if (startingMatchId) return;
-    setStartingMatchId(matchId);
-    try {
-      updateBoard(boardId, (b) => ({ ...b, status: 'active' }));
-      updateMatch(matchId, (m) => ({ ...m, status: 'in_progress' }));
-      await startMatchAction(matchId);
-    } catch (err) {
-      console.error('Failed to start match:', err);
-    } finally {
-      setStartingMatchId(null);
-    }
-  };
+  const attentionItems = useMemo(() => {
+    return buildAttentionItems({
+      boards: localBoards,
+      matches: localMatches,
+      queue,
+      autoAssignBoards: initialAutoAssignBoards,
+      now: currentTime,
+    });
+  }, [localBoards, localMatches, queue, initialAutoAssignBoards, currentTime]);
 
-  // Recall calling match from board back to queue
-  const handleRecallMatch = async (matchId: string, boardId: string) => {
-    if (recallingBoardId) return;
-    setRecallingBoardId(boardId);
-    try {
-      await recallCallingMatchAction(tournamentId, matchId, boardId);
-      updateBoard(boardId, (b) => ({ ...b, status: 'idle', current_match_id: null }));
-      updateMatch(matchId, (m) => ({ ...m, board_id: null, status: 'pending' }));
-    } finally {
-      setRecallingBoardId(null);
-    }
-  };
-
-  // Call single match from queue
+  // Dispatch a single match from the on-deck queue onto an idle board
   const handleCallSingleMatch = async (matchId: string) => {
     if (idleBoards.length === 0 || callingMatchId) return;
+    const qItem = queue.find((q) => q.matchId === matchId);
+    let targetBoard = qItem?.suggestedBoardNumber
+      ? idleBoards.find((b) => b.board_number === qItem.suggestedBoardNumber)
+      : undefined;
+    if (!targetBoard) targetBoard = idleBoards[0];
+    if (!targetBoard) return;
+
     setCallingMatchId(matchId);
     try {
-      const qItem = queue.find((q) => q.matchId === matchId);
-      let targetBoard = qItem?.suggestedBoardNumber
-        ? idleBoards.find((b) => b.board_number === qItem.suggestedBoardNumber)
-        : null;
-      if (!targetBoard) targetBoard = idleBoards[0];
       const res = await callMatchToBoardAction(tournamentId, matchId, targetBoard.id);
-      if (res && !('error' in res)) {
+      if (!res.error) {
         updateBoard(targetBoard.id, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
-        updateMatch(matchId, (m) => ({ ...m, board_id: targetBoard.id, status: 'calling' }));
+        updateMatch(matchId, (m) => ({ ...m, status: 'calling', board_id: targetBoard.id }));
       }
     } finally {
       setCallingMatchId(null);
     }
   };
 
-  // Assign specific match directly to a specific board from the modal
-  const handleAssignMatchToBoard = async (matchId: string, boardId: string) => {
+  // Start match immediately
+  const handleStartMatch = async (matchId: string, boardId: string) => {
+    setStartingMatchId(matchId);
     try {
-      const res = await callMatchToBoardAction(tournamentId, matchId, boardId);
-      if (res && !('error' in res)) {
-        updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
-        updateMatch(matchId, (m) => ({ ...m, board_id: boardId, status: 'calling' }));
+      const res = await startMatchAction(matchId);
+      if (res?.success) {
+        updateBoard(boardId, (b) => ({ ...b, status: 'active', current_match_id: matchId }));
+        updateMatch(matchId, (m) => ({ ...m, status: 'in_progress', board_id: boardId }));
       }
-    } catch (err) {
-      console.error('Failed to assign match to board:', err);
+    } finally {
+      setStartingMatchId(null);
     }
   };
 
-  // Live Board management states
+  // Recall calling match back to queue
+  const handleRecallMatch = async (matchId: string, boardId: string) => {
+    setRecallingBoardId(boardId);
+    try {
+      const res = await recallCallingMatchAction(tournamentId, matchId, boardId);
+      if (!res.error) {
+        updateBoard(boardId, (b) => ({ ...b, status: 'idle', current_match_id: null }));
+        updateMatch(matchId, (m) => ({ ...m, status: 'pending', board_id: null }));
+      }
+    } finally {
+      setRecallingBoardId(null);
+    }
+  };
+
+  // Board management
   const [isAddingBoard, setIsAddingBoard] = useState(false);
   const [busyBoardId, setBusyBoardId] = useState<string | null>(null);
   const [boardToRemove, setBoardToRemove] = useState<BoardRow | null>(null);
   const [boardActionError, setBoardActionError] = useState<string | null>(null);
 
-  // Add new board to active tournament
   const handleAddBoard = async () => {
+    if (onAddBoardExternal) {
+      onAddBoardExternal();
+      return;
+    }
     if (isAddingBoard) return;
     setIsAddingBoard(true);
     setBoardActionError(null);
@@ -307,7 +255,6 @@ export function BoardMonitor({
     }
   };
 
-  // Confirm and delete board
   const handleConfirmRemoveBoard = async () => {
     if (!boardToRemove || busyBoardId) return;
     const toRemoveId = boardToRemove.id;
@@ -328,524 +275,152 @@ export function BoardMonitor({
     }
   };
 
-  // Live Tournament Remaining Time & Pacing calculation
-  const remainingTimeEstimate = calculateTournamentRemainingTime({
-    tournamentStatus: tournamentStatus || 'in_progress',
-    gameMode: gameMode || '501',
-    legsToWin,
-    totalBoardsCount: localBoards.length,
-    playerCount: players.length,
-    phases: phases || [],
-    matches: localMatches,
-    now: currentTime,
-  });
-
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
-      {/* Live Tournament Pacing & Remaining Time Strip */}
-      <TournamentPacingStrip estimate={remainingTimeEstimate} />
+    <div className="flex flex-col gap-4 w-full min-w-0">
+      {/* Two-zone body: Boards List and Right Attention/Queue Rail */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        {/* Right Rail (Sticky on Desktop) */}
+        <LiveRail
+          queue={queue}
+          attention={attentionItems}
+          playerMap={playerMap}
+          idleBoardsCount={idleBoards.length}
+          onCallMatch={handleCallSingleMatch}
+          callingMatchId={callingMatchId}
+          className="lg:sticky lg:top-16 lg:order-2"
+        />
 
-      {/* Dedicated Tournament Password Info Box */}
-      <TournamentPasswordInfoBox
-        tournamentId={tournamentId}
-        initialPassword={tournamentPassword ?? ''}
-      />
-
-      {/* Dedicated Dispatch Options & Controls Row */}
-      <div className="rounded-2xl border border-border/40 bg-card/20 p-4 sm:p-5 flex flex-col gap-3.5 backdrop-blur-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-          {/* Left: Station Dispatch Mode Header */}
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-              <Target className="size-4 text-primary" />
+        {/* Left Column: Boards Toolbar and Full-Width Rows */}
+        <div className="flex min-w-0 flex-col gap-3 lg:order-1">
+          {/* Boards Toolbar Header */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
+            <div className="flex items-center gap-2">
+              <Target className="size-4 text-muted-foreground" />
+              <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
+                {tMonitor('boardsSectionTitle')}
+              </h3>
             </div>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-bold text-foreground">
-                {totalGroups > 0 ? tMonitor('dispatchModeGroupPinned') : tMonitor('boardsSectionTitle')}
-              </span>
-              <span className="text-[11px] text-muted-foreground truncate">
-                {totalGroups > 0 ? tMonitor('dispatchModeGroupPinnedDesc') : tMonitor('boardsSectionDesc')}
-              </span>
-            </div>
-          </div>
 
-          {/* Right: Auto-Assign Toggle & Call Ready Button */}
-          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap justify-start sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isUpdatingSettings}
-              onClick={handleToggleAutoAssign}
-              className={cn(
-                'h-9 px-3.5 rounded-xl border font-semibold text-xs gap-2 transition-all cursor-pointer',
-                autoAssignBoards
-                  ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-foreground hover:bg-emerald-500/[0.14]'
-                  : 'border-amber-500/40 bg-amber-500/[0.08] text-muted-foreground hover:text-foreground hover:bg-amber-500/[0.12]'
-              )}
-              title={tMonitor('toggleAutoAssign')}
-            >
-              <span
-                className={cn(
-                  'w-2 h-2 rounded-full',
-                  autoAssignBoards ? 'bg-emerald-400' : 'bg-amber-400'
-                )}
-              />
-              <span>
-                {autoAssignBoards ? tMonitor('autoAssignActive') : tMonitor('autoAssignPaused')}
-              </span>
-            </Button>
-
-            {idleBoards.length > 0 && readyMatchesCount > 0 && (
-              <Button
-                type="button"
-                size="sm"
-                disabled={isDispatching}
-                onClick={handleDispatchReady}
-                className="h-9 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs shadow-xs gap-2 enabled:active:scale-[0.96] shrink-0"
-              >
-                <Play className="size-3.5 fill-current" />
-                <span>
-                  {isDispatching
-                    ? tMonitor('dispatching')
-                    : tMonitor('dispatchReadyBtn', { count: Math.min(idleBoards.length, readyMatchesCount) })}
-                </span>
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Dedicated Warning Banner when Auto-Assign is Paused */}
-        {!autoAssignBoards && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/[0.08] border border-amber-500/25 text-amber-500 dark:text-amber-400 text-xs font-medium">
-            <AlertCircle className="size-4 shrink-0" />
-            <span className="leading-snug">{tMonitor('autoAssignPausedNotice')}</span>
-          </div>
-        )}
-      </div>
-
-      {/* On Deck Queue Strip */}
-      <MatchQueueStrip
-        queue={queue}
-        playerMap={playerMap}
-        idleBoardsCount={idleBoards.length}
-        onCallMatch={handleCallSingleMatch}
-        callingMatchId={callingMatchId}
-      />
-
-      {/* Boards Section Header & Explanatory Label */}
-      <div className="flex flex-col gap-2 pt-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Target className="size-4 text-muted-foreground" />
-            <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
-              {tMonitor('boardsSectionTitle')}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2 ml-auto shrink-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={isAddingBoard}
-              onClick={handleAddBoard}
-              className="h-8 px-3 rounded-xl border-border/40 hover:bg-card hover:border-border text-foreground font-semibold text-xs gap-1.5 cursor-pointer shadow-2xs"
-            >
-              {isAddingBoard ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Plus className="size-3.5 text-primary" />
-              )}
-              <span>{isAddingBoard ? tMonitor('addingBoard') : tMonitor('addBoardBtn')}</span>
-            </Button>
-            <Badge
-              variant="outline"
-              className="h-8 inline-flex items-center font-mono text-xs font-semibold px-3 text-muted-foreground border-border/40 rounded-xl shrink-0"
-            >
-              {tMonitor('boardsSectionCount', {
-                active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
-                total: localBoards.length,
-              })}
-            </Badge>
-          </div>
-        </div>
-
-        {boardActionError && (
-          <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
-            <div className="flex items-center gap-2 min-w-0">
-              <AlertCircle className="size-4 shrink-0" />
-              <span className="truncate">{boardActionError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setBoardActionError(null)}
-              className="text-xs font-bold hover:underline shrink-0 cursor-pointer"
-            >
-              {t('close')}
-            </button>
-          </div>
-        )}
-
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          {tMonitor('boardsSectionDesc')}
-        </p>
-      </div>
-
-      {/* Grid of Board Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-        {localBoards.map((board) => {
-          const currentMatch = localMatches.find(
-            (m) => m.id === board.current_match_id || m.board_id === board.id
-          );
-          const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) : null;
-          const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) : null;
-          const isCalling = (board.status === 'calling' || currentMatch?.status === 'calling') && Boolean(currentMatch);
-          const isInProgress = (board.status === 'active' || currentMatch?.status === 'in_progress') && Boolean(currentMatch);
-          const isActive = isCalling || isInProgress;
-
-          const callingStatus = currentMatch ? getCallingMatchStatus(currentMatch, 180, currentTime) : null;
-
-          // Assigned group for this board
-          const assignedGroupNumber =
-            customGroupAssignments[board.board_number] ??
-            distinctGroups.find((g) =>
-              isBoardNumberAssignedToGroup(board.board_number, g, distinctGroups.length, {
-                allBoardNumbers: localBoards.map((b) => b.board_number),
-                totalBoardsCount: localBoards.length,
-              })
-            ) ??
-            (distinctGroups.length > 0 ? distinctGroups[0] : null);
-
-          return (
-            <div
-              key={board.id}
-              onClick={() => {
-                if (!isActive) {
-                  setAssignModalBoard(board);
-                }
-              }}
-              className={cn(
-                'rounded-2xl border transition-all duration-200 overflow-hidden flex flex-col justify-between backdrop-blur-[2px] shadow-xs',
-                isCalling
-                  ? callingStatus?.isOverdue
-                    ? 'border-red-500/60 bg-red-500/[0.08] shadow-red-500/5'
-                    : 'border-amber-500/60 bg-amber-500/[0.08] shadow-amber-500/5'
-                  : isActive
-                  ? 'border-emerald-500/40 bg-emerald-500/[0.04] shadow-emerald-500/5'
-                  : 'border-border/40 bg-card/10 hover:border-border/70 hover:bg-card/20 transition-all cursor-pointer group'
-              )}
-            >
-              <div className="flex flex-col">
-                {/* Board Top Header */}
-                <div className="px-4 py-3 sm:px-5 border-b border-border/40 bg-muted/5 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div
-                      className={cn(
-                        'size-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 border',
-                        isCalling
-                          ? callingStatus?.isOverdue
-                            ? 'bg-red-500/20 text-red-400 border-red-500/40'
-                            : 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                          : isActive
-                          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                          : 'bg-card/60 text-foreground border-border/50 shadow-2xs'
-                      )}
-                    >
-                      #{board.board_number}
-                    </div>
-                    <span className="font-bold text-xs sm:text-sm tracking-tight text-foreground truncate">
-                      {tMonitor('board', { number: board.board_number })}
-                    </span>
-
-                    {totalGroups > 0 && assignedGroupNumber !== null && (
-                      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-                        <select
-                          value={assignedGroupNumber}
-                          onChange={(e) => handleAssignStationToGroup(board.board_number, Number(e.target.value))}
-                          className="h-6 text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:border-border/60 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer transition-colors"
-                          title="Assign station to group"
-                        >
-                          {distinctGroups.map((gNum) => {
-                            const letter = formatGroupLetter(gNum);
-                            return (
-                              <option key={gNum} value={gNum} className="bg-popover text-popover-foreground">
-                                {tBracket('groupLetter', { letter })}
-                              </option>
-                            );
-                          })}
-                        </select>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    {!isActive && localBoards.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={busyBoardId === board.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setBoardToRemove(board);
-                        }}
-                        className="size-7 p-0 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 cursor-pointer"
-                        title={tMonitor('removeBoardBtn')}
-                        aria-label={tMonitor('removeBoardBtn')}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    )}
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPairStationBoard(board);
-                      }}
-                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 shrink-0 cursor-pointer"
-                      title={tMonitor('pairStationTitle')}
-                      aria-label={tMonitor('pairStationTitle')}
-                    >
-                      <Radio className="size-3.5" />
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setQrModalBoard(board);
-                      }}
-                      className="size-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/40 shrink-0 cursor-pointer"
-                      title={tMonitor('qrButtonTitle')}
-                      aria-label={tMonitor('qrButtonTitle')}
-                    >
-                      <QrCode className="size-3.5" />
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Second Row: Status & Match / Idle Information */}
-                {isActive && currentMatch ? (
-                  <div className="flex flex-col">
-                    {/* Match Info & Status Badge Bar */}
-                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
-                      <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                        <Clock className="size-3.5 text-muted-foreground shrink-0" />
-                        <span className="truncate">
-                          {currentMatch.group_number !== null
-                            ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
-                            : tMonitor('roundMatch', {
-                                round: currentMatch.round,
-                                order: currentMatch.match_order,
-                              })}
-                        </span>
-                      </div>
-
-                      <div className="shrink-0">
-                        {isCalling ? (
-                          callingStatus?.isOverdue ? (
-                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-red-500/20 text-red-300 border-red-500/40 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                              {tMonitor('callingOverdue', { time: callingStatus.formattedElapsed })}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                              {tMonitor('callingElapsed', { time: callingStatus?.formattedElapsed || '0:00' })}
-                            </span>
-                          )
-                        ) : (
-                          <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/20 text-emerald-400 border-emerald-500/30 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            {t('boardStatus.active')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Divided Players Rows */}
-                    <div className="divide-y divide-border/40">
-                      <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
-                        {p1 ? (
-                          <Link
-                            href={`/player/${p1.user_id || p1.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2 hover:underline hover:text-primary transition-colors"
-                          >
-                            {p1.nickname}
-                          </Link>
-                        ) : (
-                          <span className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2">
-                            P1
-                          </span>
-                        )}
-                        <span className={`font-mono font-black text-sm sm:text-base shrink-0 ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
-                          {currentMatch.player1_legs_won}
-                        </span>
-                      </div>
-
-                      <div className="px-4 py-2.5 sm:px-5 flex items-center justify-between text-xs sm:text-sm hover:bg-card/20 transition-colors">
-                        {p2 ? (
-                          <Link
-                            href={`/player/${p2.user_id || p2.id}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2 hover:underline hover:text-primary transition-colors"
-                          >
-                            {p2.nickname}
-                          </Link>
-                        ) : (
-                          <span className="font-semibold text-foreground truncate min-w-0 flex-1 mr-2">
-                            P2
-                          </span>
-                        )}
-                        <span className={`font-mono font-black text-sm sm:text-base shrink-0 ${isCalling ? 'text-amber-400' : 'text-primary'}`}>
-                          {currentMatch.player2_legs_won}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col flex-1">
-                    {/* Idle Status Bar (Second Row) */}
-                    <div className="px-4 py-2 sm:px-5 border-b border-border/40 bg-card/20 flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Target className="size-3.5 text-muted-foreground shrink-0" />
-                        <span className="truncate">{tMonitor('idleDesc')}</span>
-                      </div>
-                      <div className="shrink-0">
-                        <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full border bg-muted/40 text-muted-foreground border-border/40">
-                          {tMonitor('idle')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-6 text-center flex flex-col items-center justify-center gap-2.5 my-auto">
-                      <div className="size-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground/60 group-hover:text-primary group-hover:border-primary/40 group-hover:bg-primary/5 transition-colors">
-                        <Target className="size-5" />
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <span className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">
-                          {tMonitor('assignMatchBtn')}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground/70 leading-relaxed max-w-[200px]">
-                          {tMonitor('clickToAssign')}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                )}
+            <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap">
+              {/* Sort Pills */}
+              <div className="flex items-center gap-1.5" role="group" aria-label={tMonitor('boardsSortLabel')}>
+                <button
+                  type="button"
+                  aria-pressed={boardSort === 'order'}
+                  onClick={() => setBoardSort('order')}
+                  className={cn(
+                    'h-8 px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
+                    boardSort === 'order'
+                      ? 'bg-card text-foreground shadow-xs border border-border/60'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                  )}
+                >
+                  {tMonitor('boardsSortOrder')}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={boardSort === 'attention'}
+                  onClick={() => setBoardSort('attention')}
+                  className={cn(
+                    'h-8 px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
+                    boardSort === 'attention'
+                      ? 'bg-card text-foreground shadow-xs border border-border/60'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                  )}
+                >
+                  {tMonitor('boardsSortAttention')}
+                </button>
               </div>
 
-              {/* Action Buttons Footer */}
-              {isActive && currentMatch ? (
-                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col gap-2">
-                  {isCalling ? (
-                    <>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={startingMatchId === currentMatch.id}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleStartMatch(currentMatch.id, board.id);
-                        }}
-                        className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96] cursor-pointer"
-                      >
-                        {startingMatchId === currentMatch.id ? (
-                          <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                          <Play className="size-4 fill-current" />
-                        )}
-                        <span>{tMonitor('startMatchBtn')}</span>
-                      </Button>
+              {/* Add Board Button */}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isAddingBoard}
+                onClick={handleAddBoard}
+                className="h-8 px-3 rounded-xl border-border/40 hover:bg-card hover:border-border text-foreground font-semibold text-xs gap-1.5 cursor-pointer shadow-2xs"
+              >
+                {isAddingBoard ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Plus className="size-3.5 text-primary" />
+                )}
+                <span>{isAddingBoard ? tMonitor('addingBoard') : tMonitor('addBoardBtn')}</span>
+              </Button>
 
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="outline"
-                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96] whitespace-nowrap"
-                        >
-                          <Link href={`/match/${currentMatch.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
-                            <Smartphone className="size-3.5 shrink-0" />
-                            <span className="truncate">{tMonitor('scorer')}</span>
-                          </Link>
-                        </Button>
-
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          disabled={recallingBoardId === board.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRecallMatch(currentMatch.id, board.id);
-                          }}
-                          className="text-xs font-semibold rounded-xl h-9 gap-1.5 border-amber-500/30 hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 enabled:active:scale-[0.96] cursor-pointer"
-                        >
-                          <RotateCcw className="size-3.5" />
-                          <span>{recallingBoardId === board.id ? tMonitor('recallingMatch') : tMonitor('recallMatch')}</span>
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <Button
-                        asChild
-                        size="sm"
-                        className="w-full text-xs sm:text-sm font-bold rounded-xl h-10 gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs enabled:active:scale-[0.96]"
-                      >
-                        <Link href={`/board/${board.id}`} target="_blank" onClick={(e) => e.stopPropagation()}>
-                          <Smartphone className="size-4" />
-                          <span>{tMonitor('scorer')}</span>
-                        </Link>
-                      </Button>
-
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedMatch(currentMatch);
-                        }}
-                        className="w-full text-xs sm:text-sm font-semibold rounded-xl h-9.5 gap-2 border-border/40 hover:bg-muted/40 text-muted-foreground hover:text-foreground enabled:active:scale-[0.96] cursor-pointer"
-                      >
-                        <CheckCircle2 className="size-4" />
-                        <span>{tMonitor('settleMatch')}</span>
-                      </Button>
-                    </>
-                  )}
-                </div>
-              ) : (
-                <div className="p-3.5 sm:p-4 border-t border-border/40 bg-muted/5 flex flex-col">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setAssignModalBoard(board);
-                    }}
-                    className="w-full text-xs font-semibold rounded-xl h-9.5 gap-2 border-border/50 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all cursor-pointer"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>{tMonitor('assignMatchBtn')}</span>
-                  </Button>
-                </div>
-              )}
+              {/* Active Boards Count */}
+              <span className="text-xs font-mono text-muted-foreground shrink-0 px-1">
+                {tMonitor('boardsSectionCount', {
+                  active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
+                  total: localBoards.length,
+                })}
+              </span>
             </div>
-          );
-        })}
+          </div>
+
+          {boardActionError && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+              <div className="flex items-center gap-2 min-w-0">
+                <AlertCircle className="size-4 shrink-0" />
+                <span className="truncate">{boardActionError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBoardActionError(null)}
+                className="text-xs font-bold hover:underline shrink-0 cursor-pointer"
+              >
+                {t('close')}
+              </button>
+            </div>
+          )}
+
+          {/* Unified Divided List of Board Rows */}
+          <div className="w-full rounded-2xl border border-border/40 bg-card/15 divide-y divide-border/40 overflow-hidden shadow-xs">
+            {sortedBoards.map((board) => {
+              const currentMatch = localMatches.find(
+                (m) => m.id === board.current_match_id || m.board_id === board.id
+              ) ?? null;
+              const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) ?? null : null;
+              const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) ?? null : null;
+              const callingStatus = currentMatch ? getCallingMatchStatus(currentMatch, 180, currentTime) : null;
+
+              const assignedGroupNumber =
+                customGroupAssignments[board.board_number] ??
+                distinctGroups.find((g) =>
+                  isBoardNumberAssignedToGroup(board.board_number, g, distinctGroups.length, {
+                    allBoardNumbers: localBoards.map((b) => b.board_number),
+                    totalBoardsCount: localBoards.length,
+                  })
+                ) ??
+                (distinctGroups.length > 0 ? distinctGroups[0] : null);
+
+              return (
+                <BoardRowItem
+                  key={board.id}
+                  board={board}
+                  currentMatch={currentMatch}
+                  player1={p1}
+                  player2={p2}
+                  callingStatus={callingStatus}
+                  assignedGroupNumber={assignedGroupNumber}
+                  distinctGroups={distinctGroups}
+                  totalBoards={localBoards.length}
+                  onStartMatch={(mId, bId) => handleStartMatch(mId, bId)}
+                  onSettleMatch={(m) => setSelectedMatch(m)}
+                  onAssignMatch={(b) => setAssignModalBoard(b)}
+                  onRecallMatch={(mId, bId) => handleRecallMatch(mId, bId)}
+                  onPairStation={(b) => setPairStationBoard(b)}
+                  onShowQr={(b) => setQrModalBoard(b)}
+                  onAssignGroup={handleAssignStationToGroup}
+                  onRemoveBoard={(b) => setBoardToRemove(b)}
+                  isStartingMatch={startingMatchId === currentMatch?.id}
+                  isRecallingMatch={recallingBoardId === board.id}
+                />
+              );
+            })}
+          </div>
+        </div>
       </div>
 
       {/* Manage Match Modal */}
@@ -854,49 +429,61 @@ export function BoardMonitor({
         match={selectedMatch}
         isOpen={Boolean(selectedMatch)}
         onClose={() => setSelectedMatch(null)}
-        legsToWin={selectedMatch?.legs_to_win ?? legsToWin}
+        legsToWin={legsToWin ?? 2}
         players={players}
         boards={localBoards}
         allMatches={localMatches}
         onMatchUpdated={(updated) => {
-          setSelectedMatch(updated);
           updateMatch(updated.id, () => updated);
+          if (updated.status === 'completed' && updated.board_id) {
+            updateBoard(updated.board_id, (b) => ({ ...b, status: 'idle', current_match_id: null }));
+          }
         }}
       />
 
-      {/* Dedicated Board QR Code & Station Modal */}
-      <BoardQRCodeModal
-        board={qrModalBoard}
-        isOpen={Boolean(qrModalBoard)}
-        onClose={() => setQrModalBoard(null)}
-        tournamentName={tournamentName}
-        tournamentPassword={tournamentPassword}
-      />
+      {/* Board QR Code Modal */}
+      {qrModalBoard && (
+        <BoardQRCodeModal
+          board={qrModalBoard}
+          tournamentName={tournamentName}
+          tournamentPassword={tournamentPassword}
+          isOpen={Boolean(qrModalBoard)}
+          onClose={() => setQrModalBoard(null)}
+        />
+      )}
 
-      {/* Remote Station Pairing Modal */}
-      <PairStationDialog
-        tournamentId={tournamentId}
-        tournamentName={tournamentName}
-        boardNumber={pairStationBoard?.board_number}
-        boards={localBoards}
-        isOpen={Boolean(pairStationBoard)}
-        onClose={() => setPairStationBoard(null)}
-      />
+      {/* Remote Station Pairing Dialog */}
+      {pairStationBoard && (
+        <PairStationDialog
+          isOpen={Boolean(pairStationBoard)}
+          onClose={() => setPairStationBoard(null)}
+          tournamentId={tournamentId}
+          boardNumber={pairStationBoard.board_number}
+        />
+      )}
 
-      {/* Manual Match Assignment to Board Modal */}
-      <AssignMatchToBoardModal
-        board={assignModalBoard}
-        isOpen={Boolean(assignModalBoard)}
-        onClose={() => setAssignModalBoard(null)}
-        queue={queue}
-        playerMap={playerMap}
-        onAssignMatch={handleAssignMatchToBoard}
-      />
+      {/* Manual Match Assignment Modal */}
+      {assignModalBoard && (
+        <AssignMatchToBoardModal
+          board={assignModalBoard}
+          isOpen={Boolean(assignModalBoard)}
+          onClose={() => setAssignModalBoard(null)}
+          queue={queue}
+          playerMap={playerMap}
+          onAssignMatch={async (matchId: string, boardId: string) => {
+            const res = await callMatchToBoardAction(tournamentId, matchId, boardId);
+            if (!res.error) {
+              updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
+              updateMatch(matchId, (m) => ({ ...m, status: 'calling', board_id: boardId }));
+            }
+          }}
+        />
+      )}
 
-      {/* Confirmation Dialog for Removing a Board */}
+      {/* Confirm Remove Board Dialog */}
       <Dialog open={Boolean(boardToRemove)} onOpenChange={(open) => !open && setBoardToRemove(null)}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+          <DialogHeader onClose={() => setBoardToRemove(null)}>
             <DialogTitle className="text-base font-bold">
               {boardToRemove && tMonitor('confirmRemoveBoardTitle', { number: boardToRemove.board_number })}
             </DialogTitle>

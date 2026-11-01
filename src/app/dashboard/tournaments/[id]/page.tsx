@@ -28,6 +28,7 @@ import { Tv } from '@/components/icons';
 import { DivisionSwitcherBar } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import { TournamentVisibilityBadgeToggle } from '@/features/tournament-details/TournamentVisibilityBadgeToggle';
 import { TournamentSlugBadge } from '@/components/TournamentSlugBadge';
+import { LiveTournamentDashboard } from '@/features/tournament-live/LiveTournamentDashboard';
 
 interface TournamentDetailPageProps {
   params: {
@@ -84,6 +85,20 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
   const savedDraftModeCookie = cookieStore.get(`dartify_draft_mode_${tournament.id}`)?.value;
   const initialDraftMode: DraftGenerationMode = parseDraftGenerationMode(savedDraftModeCookie) ?? 'seeded';
 
+  if (tournament.status === 'in_progress') {
+    return (
+      <LiveTournamentDashboard
+        tournament={tournament}
+        divisions={divisionsList}
+        initialBoards={boardsList}
+        initialMatches={matchesList}
+        initialPlayers={playersList}
+        archivedPlayers={archivedPlayersList}
+        configuredPhases={configuredPhases}
+      />
+    );
+  }
+
   return (
     <AppFrame>
       <AppHeader
@@ -102,7 +117,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
       </AppHeader>
 
       {/* Main Content */}
-      <PageContainer className="gap-8 py-8 md:py-10">
+      <PageContainer className={tournament.status === 'in_progress' ? 'gap-4 py-4 md:py-5' : 'gap-8 py-8 md:py-10'}>
         {/* Divisions / Categories Switcher Strip */}
         <DivisionSwitcherBar
           currentTournamentId={tournament.id}
@@ -138,7 +153,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
             teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
             matches={matchesList}
           >
-            <div className="flex min-w-0 flex-col gap-2.5">
+            <div className={tournament.status === 'in_progress' ? 'flex min-w-0 flex-col gap-1.5' : 'flex min-w-0 flex-col gap-2.5'}>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge
                   tone={getTournamentStatusTone(tournament.status)}
@@ -170,7 +185,7 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
                 />
               </div>
 
-              <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl text-foreground">
+              <h1 className={tournament.status === 'in_progress' ? 'break-words text-lg font-bold tracking-tight sm:text-xl text-foreground' : 'break-words text-2xl font-bold tracking-tight sm:text-3xl text-foreground'}>
                 {tournament.name}
               </h1>
 

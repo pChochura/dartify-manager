@@ -94,7 +94,7 @@ export function PlayerRosterList({
   }
 
   return (
-    <div className="divide-y divide-border/40 max-h-[520px] overflow-y-auto stylized-scrollbar">
+    <div className="divide-y divide-border/40">
       {effectiveList.map((player) => {
         const originalIndex = effectiveTotal.findIndex((p) => p.id === player.id);
         const isRemoving = removingId === player.id;

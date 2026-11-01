@@ -97,6 +97,9 @@ export function TournamentStatusControls({
 
   const isOpen = status === 'open';
   const isInProgress = status === 'in_progress';
+  // Condensed control height while a tournament is in play
+  const ctl = isInProgress ? 'h-9' : 'h-10 sm:h-11';
+  const ctlIcon = isInProgress ? 'size-9' : 'w-10 h-10 sm:w-11 sm:h-11';
 
   useEffect(() => {
     if (players) setLocalPlayers(players);
@@ -271,7 +274,7 @@ export function TournamentStatusControls({
   return (
     <>
       <div className="flex flex-col gap-4 w-full">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between w-full">
+        <div className={`flex flex-col gap-4 sm:flex-row sm:justify-between w-full ${isInProgress ? 'sm:items-center' : 'sm:items-end'}`}>
           {children}
 
           <div className="flex flex-col items-start sm:items-end gap-1.5 shrink-0">
@@ -299,7 +302,7 @@ export function TournamentStatusControls({
                     asChild
                     variant="outline"
                     size="default"
-                    className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]"
+                    className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-border/70 hover:bg-muted/40 transition-all text-xs sm:text-sm enabled:active:scale-[0.96]`}
                   >
                     <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
                       <Settings className="size-4 text-muted-foreground" />
@@ -313,7 +316,7 @@ export function TournamentStatusControls({
                     onClick={lifecycle.openStartDialog}
                     disabled={isStarting || !canStart}
                     title={!canStart ? t('startDialog.minConfirmedNotice') || 'Wymagane co najmniej 2 potwierdzonych graczy do startu turnieju' : undefined}
-                    className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
+                    className={`${ctl} rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]`}
                   >
                     <Play className="size-4 fill-current translate-x-0.5" />
                     <span>{t('startTournament')}</span>
@@ -327,7 +330,7 @@ export function TournamentStatusControls({
                   type="button"
                   size="default"
                   onClick={() => setShowAdvancementDialog(true)}
-                  className="h-10 sm:h-11 rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]"
+                  className={`${ctl} rounded-xl px-5 font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 gap-2 shrink-0 text-xs sm:text-sm enabled:active:scale-[0.96]`}
                 >
                   <Play className="size-4 fill-current translate-x-0.5" />
                   <span>{t('advanceToNextPhase')}</span>
@@ -341,7 +344,7 @@ export function TournamentStatusControls({
                   variant="outline"
                   size="default"
                   onClick={lifecycle.openResetDialog}
-                  className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
+                  className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
                 >
                   <RotateCcw className="size-4" />
                   <span>{t('cancelStartedTournament')}</span>
@@ -357,7 +360,7 @@ export function TournamentStatusControls({
                     size="default"
                     onClick={lifecycle.openRollbackPhaseDialog}
                     disabled={lifecycle.isRollingBackPhase}
-                    className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-500 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]"
+                    className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-amber-500/40 text-amber-500 dark:text-amber-400 hover:bg-amber-500/10 hover:text-amber-300 transition-colors text-xs sm:text-sm enabled:active:scale-[0.96]`}
                   >
                     <RotateCcw className="size-4" />
                     <span>{t('rollbackPhase')}</span>
@@ -372,7 +375,7 @@ export function TournamentStatusControls({
                   variant="outline"
                   size="default"
                   onClick={lifecycle.openResetDialog}
-                  className="h-10 sm:h-11 rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]"
+                  className={`${ctl} rounded-xl px-4 font-semibold gap-2 border-border/80 text-muted-foreground hover:text-foreground text-xs sm:text-sm enabled:active:scale-[0.96]`}
                 >
                   <RotateCcw className="size-4" />
                   <span>{t('reopenSetup')}</span>
@@ -387,7 +390,7 @@ export function TournamentStatusControls({
                   size="icon"
                   onClick={lifecycle.openDeleteDialog}
                   aria-label={t('deleteTournament')}
-                  className="rounded-xl w-10 h-10 sm:w-11 sm:h-11 text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]"
+                  className={`rounded-xl ${ctlIcon} text-muted-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0 enabled:active:scale-[0.96]`}
                 >
                   <Trash2 className="size-4" />
                 </Button>

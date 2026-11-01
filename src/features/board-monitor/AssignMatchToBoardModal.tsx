@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Clock,
-  Target,
   Play,
   Loader2,
   User,
@@ -62,19 +61,12 @@ export function AssignMatchToBoardModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && !assigningMatchId && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader onClose={assigningMatchId ? undefined : onClose}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-              <Target className="size-4 text-primary" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <DialogTitle className="truncate">
-                {t('assignModalTitle', { number: board.board_number })}
-              </DialogTitle>
-              <DialogDescription className="truncate mt-0.5">
-                {t('assignModalSubtitle')}
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogTitle className="truncate">
+            {t('assignModalTitle', { number: board.board_number })}
+          </DialogTitle>
+          <DialogDescription className="truncate mt-0.5">
+            {t('assignModalSubtitle')}
+          </DialogDescription>
         </DialogHeader>
 
         {/* Matches List */}

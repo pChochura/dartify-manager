@@ -70,6 +70,7 @@ export interface AppHeaderProps {
   className?: string;
   isOrganizer?: boolean;
   isAdmin?: boolean;
+  fullWidth?: boolean;
 }
 
 export function AppHeader({
@@ -85,6 +86,7 @@ export function AppHeader({
   className,
   isOrganizer: isOrganizerProp,
   isAdmin: isAdminProp,
+  fullWidth = false,
 }: AppHeaderProps) {
   const pathname = usePathname();
   const tNav = useTranslations('Nav');
@@ -236,7 +238,10 @@ export function AppHeader({
           className
         )}
       >
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className={cn(
+          "mx-auto flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6",
+          fullWidth ? "max-w-none" : "max-w-6xl"
+        )}>
           {/* Left section: Optional Contextual Back Button + Brand Logo + Context */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {backHref && (

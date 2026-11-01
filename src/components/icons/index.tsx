@@ -306,6 +306,13 @@ export const MoreVertical = createIcon("MoreVertical", (
   <circle cx="12" cy="19" r="1.5" fill="currentColor"/>
   </>
 ));
+export const MoreHorizontal = createIcon("MoreHorizontal", (
+  <>
+    <circle cx="5" cy="12" r="1.5" fill="currentColor"/>
+    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+    <circle cx="19" cy="12" r="1.5" fill="currentColor"/>
+  </>
+));
 export const Pause = createIcon("Pause", (
   <>
     <line x1="10" y1="4" x2="10" y2="20"/>

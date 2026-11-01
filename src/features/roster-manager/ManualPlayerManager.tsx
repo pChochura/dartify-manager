@@ -89,9 +89,10 @@ export function ManualPlayerManager({
   const showSearch = roster.players.length > 5 || roster.searchQuery.length > 0;
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs">
-      {/* Hairline Divided Header */}
-      <div className="p-4 sm:p-5 border-b border-border/40 bg-muted/5 flex flex-col gap-4">
+    <>
+      <div className="rounded-2xl border border-border/40 bg-card shadow-xs overflow-hidden flex flex-col max-h-[calc(100dvh-10rem)] sm:max-h-[calc(100vh-10.5rem)]">
+        {/* Pinned Top Header Card: White, non-bleeding, fixed at top of container */}
+        <div className="p-4 sm:p-5 border-b border-border/40 bg-card flex flex-col gap-4 shrink-0 z-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Users className="size-5 text-muted-foreground shrink-0" />
@@ -251,6 +252,9 @@ export function ManualPlayerManager({
           </div>
         )}
       </div>
+
+      {/* Scrollable Body: Unpaired Free Agents + Player Roster + Removed Drawer */}
+      <div className="flex-1 overflow-y-auto overscroll-contain stylized-scrollbar min-h-0 bg-card">
 
       {/* Unpaired Free Agents Pool (Doubles Only) */}
       {isDoubles && isOpen && unpairedPlayers.length > 0 && (
@@ -453,6 +457,8 @@ export function ManualPlayerManager({
           )}
         </div>
       )}
+      </div>
+    </div>
 
       {/* Player details & custom registration fields dialog */}
       <PlayerDetailsDialog
@@ -525,6 +531,6 @@ export function ManualPlayerManager({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
