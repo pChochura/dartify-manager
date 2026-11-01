@@ -27,8 +27,6 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { lockPageScroll } from '@/lib/browser/scroll-lock';
@@ -636,152 +634,157 @@ export function MatchScorerClient({
       )}
 
       {/* Leg Won Notification */}
-      {legWonData && !matchWonData && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl">
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
-              {t('legWonTitle')}
-            </h2>
-            <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4 sm:mb-6">
-              {legWonData.winnerName}
-            </p>
+      <Dialog
+        open={Boolean(legWonData && !matchWonData)}
+        onOpenChange={(open) => !open && setLegWonData(null)}
+      >
+        <DialogContent
+          disableBackDismiss
+          className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
+        >
+          <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
+            {t('legWonTitle')}
+          </h2>
+          <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4 sm:mb-6">
+            {legWonData?.winnerName}
+          </p>
 
-            {/* Current Match Score Display */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6 w-full">
-              <div className="grid grid-cols-2 gap-4 items-center mb-2">
-                <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
-                  {player1?.nickname || 'Player 1'}
-                </span>
-                <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
-                  {player2?.nickname || 'Player 2'}
-                </span>
-              </div>
-              <div className="font-mono text-5xl sm:text-7xl font-black text-foreground tracking-tight my-1 sm:my-2">
-                {match.player1_legs_won} : {match.player2_legs_won}
-              </div>
+          {/* Current Match Score Display */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-4 sm:my-6 w-full">
+            <div className="grid grid-cols-2 gap-4 items-center mb-2">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
+                {player1?.nickname || 'Player 1'}
+              </span>
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
+                {player2?.nickname || 'Player 2'}
+              </span>
             </div>
-
-            <Button
-              type="button"
-              onClick={() => setLegWonData(null)}
-              className="w-full h-14 sm:h-16 rounded-2xl font-black text-base sm:text-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center gap-2 mt-4 enabled:active:scale-[0.96]"
-            >
-              <span>{t('nextLegBtn')}</span>
-              <ChevronRight className="size-5 sm:size-6 stroke-[3] rtl:-scale-x-100" />
-            </Button>
+            <div className="font-mono text-5xl sm:text-7xl font-black text-foreground tracking-tight my-1 sm:my-2">
+              {match.player1_legs_won} : {match.player2_legs_won}
+            </div>
           </div>
-        </div>
-      )}
+
+          <Button
+            type="button"
+            onClick={() => setLegWonData(null)}
+            className="w-full h-14 sm:h-16 rounded-2xl font-black text-base sm:text-xl shadow-lg flex items-center justify-center gap-2 mt-4 enabled:active:scale-[0.96]"
+          >
+            <span>{t('nextLegBtn')}</span>
+            <ChevronRight className="size-5 sm:size-6 stroke-[3] rtl:-scale-x-100" />
+          </Button>
+        </DialogContent>
+      </Dialog>
 
       {/* Match Victory Overlay */}
-      {matchWonData && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl max-h-[90dvh] overflow-y-auto">
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
-              {t('victoryTitle')}
-            </h2>
-            <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4">
-              {matchWonData.winnerName}
-            </p>
+      <Dialog
+        open={Boolean(matchWonData)}
+        onOpenChange={() => {}}
+      >
+        <DialogContent
+          disableBackDismiss
+          className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl max-h-[90dvh] overflow-y-auto"
+        >
+          <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-2 text-center">
+            {t('victoryTitle')}
+          </h2>
+          <p className="text-xl sm:text-3xl font-black text-primary break-words text-center leading-tight mb-4">
+            {matchWonData?.winnerName}
+          </p>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-3 w-full">
-              <div className="grid grid-cols-2 gap-4 items-center mb-1">
-                <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
-                  {player1?.nickname || 'Player 1'}
-                </span>
-                <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
-                  {player2?.nickname || 'Player 2'}
-                </span>
-              </div>
-              <div className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight my-1">
-                {matchWonData.p1Legs} : {matchWonData.p2Legs}
-              </div>
+          <div className="p-4 sm:p-5 rounded-2xl bg-card/80 border-2 border-border/80 text-center shadow-xs my-3 w-full">
+            <div className="grid grid-cols-2 gap-4 items-center mb-1">
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-left">
+                {player1?.nickname || 'Player 1'}
+              </span>
+              <span className="font-bold text-sm sm:text-lg text-foreground break-words text-right">
+                {player2?.nickname || 'Player 2'}
+              </span>
             </div>
-
-            <div className="w-full rounded-2xl border-2 border-border/60 bg-background/40 overflow-hidden my-2">
-              <div className="grid grid-cols-[1fr_auto_1fr] gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/5 text-xs uppercase font-bold tracking-wider text-muted-foreground">
-                <span className="text-left break-words">{player1?.nickname ?? '—'}</span>
-                <span className="font-mono text-foreground font-black">
-                  {matchWonData.p1Legs} : {matchWonData.p2Legs}
-                </span>
-                <span className="text-right break-words">{player2?.nickname ?? '—'}</span>
-              </div>
-              <div className="divide-y divide-border/30">
-                {[
-                  { label: t('avgPerTurn'), v1: p1Stats.threeDartAvg.toFixed(1), v2: p2Stats.threeDartAvg.toFixed(1), w1: p1Stats.threeDartAvg > p2Stats.threeDartAvg, w2: p2Stats.threeDartAvg > p1Stats.threeDartAvg },
-                  { label: t('totalDarts'), v1: String(p1Stats.dartsThrown), v2: String(p2Stats.dartsThrown), w1: false, w2: false },
-                  { label: t('tons'), v1: String(p1Stats.tons), v2: String(p2Stats.tons), w1: p1Stats.tons > p2Stats.tons, w2: p2Stats.tons > p1Stats.tons },
-                  { label: t('highTons'), v1: String(p1Stats.highTons), v2: String(p2Stats.highTons), w1: p1Stats.highTons > p2Stats.highTons, w2: p2Stats.highTons > p1Stats.highTons },
-                  { label: t('maxes'), v1: String(p1Stats.maxes), v2: String(p2Stats.maxes), w1: p1Stats.maxes > p2Stats.maxes, w2: p2Stats.maxes > p1Stats.maxes },
-                  {
-                    label: t('highestCheckout'),
-                    v1: p1Stats.highestCheckout > 0 ? String(p1Stats.highestCheckout) : '—',
-                    v2: p2Stats.highestCheckout > 0 ? String(p2Stats.highestCheckout) : '—',
-                    w1: p1Stats.highestCheckout > p2Stats.highestCheckout,
-                    w2: p2Stats.highestCheckout > p1Stats.highestCheckout,
-                  },
-                ].map((row) => (
-                  <div key={row.label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2">
-                    <span className={`text-left font-mono text-sm sm:text-base font-bold break-words ${row.w1 ? 'text-primary font-black' : 'text-foreground/80'}`}>
-                      {row.v1}
-                    </span>
-                    <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground text-center">
-                      {row.label}
-                    </span>
-                    <span className={`text-right font-mono text-sm sm:text-base font-bold break-words ${row.w2 ? 'text-primary font-black' : 'text-foreground/80'}`}>
-                      {row.v2}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full mt-4">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={isFinalizing}
-                onClick={() => handleUndo()}
-                className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30 enabled:active:scale-[0.96]"
-              >
-                <RotateCcw className="size-5 stroke-[2.5]" />
-                <span>{tBoard('undoWinningThrow')}</span>
-              </Button>
-              <Button
-                type="button"
-                disabled={isFinalizing}
-                onClick={handleFinalizeMatch}
-                className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
-              >
-                {isFinalizing ? (
-                  <>
-                    <Loader2 className="size-5 animate-spin" />
-                    <span>{t('finalizing')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="size-5 stroke-[2.5]" />
-                    <span>{t('finalizeMatch')}</span>
-                  </>
-                )}
-              </Button>
+            <div className="font-mono text-5xl sm:text-6xl font-black text-foreground tracking-tight my-1">
+              {matchWonData?.p1Legs} : {matchWonData?.p2Legs}
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="w-full rounded-2xl border-2 border-border/60 bg-background/40 overflow-hidden my-2">
+            <div className="grid grid-cols-[1fr_auto_1fr] gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/5 text-xs uppercase font-bold tracking-wider text-muted-foreground">
+              <span className="text-left break-words">{player1?.nickname ?? '—'}</span>
+              <span className="font-mono text-foreground font-black">
+                {matchWonData?.p1Legs} : {matchWonData?.p2Legs}
+              </span>
+              <span className="text-right break-words">{player2?.nickname ?? '—'}</span>
+            </div>
+            <div className="divide-y divide-border/30">
+              {[
+                { label: t('avgPerTurn'), v1: p1Stats.threeDartAvg.toFixed(1), v2: p2Stats.threeDartAvg.toFixed(1), w1: p1Stats.threeDartAvg > p2Stats.threeDartAvg, w2: p2Stats.threeDartAvg > p1Stats.threeDartAvg },
+                { label: t('totalDarts'), v1: String(p1Stats.dartsThrown), v2: String(p2Stats.dartsThrown), w1: false, w2: false },
+                { label: t('tons'), v1: String(p1Stats.tons), v2: String(p2Stats.tons), w1: p1Stats.tons > p2Stats.tons, w2: p2Stats.tons > p1Stats.tons },
+                { label: t('highTons'), v1: String(p1Stats.highTons), v2: String(p2Stats.highTons), w1: p1Stats.highTons > p2Stats.highTons, w2: p2Stats.highTons > p1Stats.highTons },
+                { label: t('maxes'), v1: String(p1Stats.maxes), v2: String(p2Stats.maxes), w1: p1Stats.maxes > p2Stats.maxes, w2: p2Stats.maxes > p1Stats.maxes },
+                {
+                  label: t('highestCheckout'),
+                  v1: p1Stats.highestCheckout > 0 ? String(p1Stats.highestCheckout) : '—',
+                  v2: p2Stats.highestCheckout > 0 ? String(p2Stats.highestCheckout) : '—',
+                  w1: p1Stats.highestCheckout > p2Stats.highestCheckout,
+                  w2: p2Stats.highestCheckout > p1Stats.highestCheckout,
+                },
+              ].map((row) => (
+                <div key={row.label} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2">
+                  <span className={`text-left font-mono text-sm sm:text-base font-bold break-words ${row.w1 ? 'text-primary font-black' : 'text-foreground/80'}`}>
+                    {row.v1}
+                  </span>
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground text-center">
+                    {row.label}
+                  </span>
+                  <span className={`text-right font-mono text-sm sm:text-base font-bold break-words ${row.w2 ? 'text-primary font-black' : 'text-foreground/80'}`}>
+                    {row.v2}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 w-full mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isFinalizing}
+              onClick={() => handleUndo()}
+              className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30 enabled:active:scale-[0.96]"
+            >
+              <RotateCcw className="size-5 stroke-[2.5]" />
+              <span>{tBoard('undoWinningThrow')}</span>
+            </Button>
+            <Button
+              type="button"
+              disabled={isFinalizing}
+              onClick={handleFinalizeMatch}
+              className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
+            >
+              {isFinalizing ? (
+                <>
+                  <Loader2 className="size-5 animate-spin" />
+                  <span>{t('finalizing')}</span>
+                </>
+              ) : (
+                <>
+                  <Check className="size-5 stroke-[2.5]" />
+                  <span>{t('finalizeMatch')}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Throw History Dialog */}
       <Dialog open={showHistory} onOpenChange={setShowHistory}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader onClose={() => setShowHistory(false)}>
-            <div className="flex items-center gap-2">
-              <History className="size-4 sm:size-5 text-primary" />
-              <DialogTitle>{t('historyTitle')}</DialogTitle>
-            </div>
-            <DialogDescription className="font-mono">
-              {t('totalDarts')}: {throws.length * 3} • {throws.length} {t('history')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="lg">
+          <DialogHeader
+            icon={<History className="size-4 sm:size-5 text-primary" />}
+            title={t('historyTitle')}
+            description={`${t('totalDarts')}: ${throws.length * 3} • ${throws.length} ${t('history')}`}
+            onClose={() => setShowHistory(false)}
+          />
 
           <DialogBody className="p-0 gap-0 divide-y divide-border/25">
             {throws.length === 0 ? (
@@ -854,7 +857,7 @@ export function MatchScorerClient({
 
       {/* Head-to-Head Stats Dialog */}
       <Dialog open={showStats} onOpenChange={setShowStats}>
-        <DialogContent className="max-w-lg">
+        <DialogContent size="lg">
           <MatchStatsPanel
             match={match}
             legsToWin={legsToWin}
@@ -893,13 +896,12 @@ export function MatchScorerClient({
 
       {/* Reset Confirmation Dialog */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowResetDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <RotateCcw className="size-5 text-destructive shrink-0" />
-              <span>{t('resetMatchModalTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-destructive shrink-0" />}
+            title={t('resetMatchModalTitle')}
+            onClose={() => setShowResetDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -907,24 +909,22 @@ export function MatchScorerClient({
             </p>
           </DialogBody>
 
-          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={isResettingMatch}
               onClick={() => setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={isResettingMatch}
               onClick={handleResetMatch}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isResettingMatch ? (
                 <>
@@ -944,8 +944,14 @@ export function MatchScorerClient({
 
       {/* Who Starts Resolver */}
       {showStarterResolver && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl">
+        <Dialog
+          open={showStarterResolver}
+          onOpenChange={() => {}}
+        >
+          <DialogContent
+            disableBackDismiss
+            className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
+          >
             <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
               {t('whoStartsTitle')}
             </h2>
@@ -986,14 +992,20 @@ export function MatchScorerClient({
                 </span>
               </button>
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Tiebreaker Overlay */}
       {drawTiebreakerData && (
-        <div className="fixed inset-0 z-50 bg-background/85 backdrop-blur-md flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in">
-          <div className="w-full max-w-lg sm:max-w-xl p-6 sm:p-10 rounded-3xl bg-card/95 backdrop-blur-xl border-2 border-border/80 flex flex-col items-center text-center shadow-2xl">
+        <Dialog
+          open={Boolean(drawTiebreakerData)}
+          onOpenChange={(open) => !open && handleUndo()}
+        >
+          <DialogContent
+            disableBackDismiss
+            className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
+          >
             <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
               {t('legDrawTitle')}
             </h2>
@@ -1067,8 +1079,8 @@ export function MatchScorerClient({
               <Undo2 className="size-4 stroke-[2.5]" />
               <span>{t('undoLastThrow')}</span>
             </Button>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
 
       {/* Take Over Scoring Dialog */}
@@ -1082,26 +1094,22 @@ export function MatchScorerClient({
 
       {/* Swap Scores Confirmation Dialog */}
       <Dialog open={showSwapScoresDialog} onOpenChange={setShowSwapScoresDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <div className="flex items-center gap-2">
-              <ArrowLeftRight className="size-5 text-primary shrink-0" />
-              <DialogTitle>{t('swapScoresConfirmTitle')}</DialogTitle>
-            </div>
-            <DialogDescription>
-              {t('swapScoresConfirmDesc', {
-                p1: player1?.nickname || 'Player 1',
-                p2: player2?.nickname || 'Player 2',
-              })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-0">
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<ArrowLeftRight className="size-5 text-primary shrink-0" />}
+            title={t('swapScoresConfirmTitle')}
+            description={t('swapScoresConfirmDesc', {
+              p1: player1?.nickname || 'Player 1',
+              p2: player2?.nickname || 'Player 2',
+            })}
+            onClose={() => setShowSwapScoresDialog(false)}
+          />
+          <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={() => setShowSwapScoresDialog(false)}
-              className="rounded-xl font-semibold text-xs cursor-pointer"
             >
               {tCommon('cancel')}
             </Button>
@@ -1112,7 +1120,7 @@ export function MatchScorerClient({
                 handleSwapScores();
                 setShowSwapScoresDialog(false);
               }}
-              className="rounded-xl font-bold text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-none"
+              className="gap-1.5"
             >
               <ArrowLeftRight className="size-3.5" />
               <span>{t('swapScores')}</span>

@@ -29,7 +29,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -544,7 +543,7 @@ export function StationScorerView({
       {/* 5. Match Statistics Modal */}
       {controller.currentMatch && (
         <Dialog open={controller.showStats} onOpenChange={controller.setShowStats}>
-          <DialogContent className="max-w-lg">
+          <DialogContent size="lg">
             <MatchStatsPanel
               match={controller.currentMatch}
               legsToWin={controller.session?.legsToWin ?? 3}
@@ -586,13 +585,12 @@ export function StationScorerView({
 
       {/* 8. Reset Match Confirmation Dialog */}
       <Dialog open={controller.showResetDialog} onOpenChange={controller.setShowResetDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => controller.setShowResetDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <RotateCcw className="size-5 text-destructive shrink-0" />
-              <span>{t('resetMatchModalTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-destructive shrink-0" />}
+            title={t('resetMatchModalTitle')}
+            onClose={() => controller.setShowResetDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -600,13 +598,12 @@ export function StationScorerView({
             </p>
           </DialogBody>
 
-          <DialogFooter className="flex items-center justify-end gap-2.5 sm:gap-3 px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => controller.setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60"
             >
               {tCommon('cancel')}
             </Button>
@@ -615,7 +612,7 @@ export function StationScorerView({
               variant="destructive"
               size="sm"
               onClick={controller.resetMatch}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               <RotateCcw className="size-4" />
               <span>{t('resetMatch')}</span>
