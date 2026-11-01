@@ -9,8 +9,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import type { PlayerClubAffiliation } from '@/domain/player/stats';
@@ -133,48 +131,36 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
       {/* Confirmation Dialog */}
       {affiliation && (
         <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
-          <DialogContent className="max-w-md">
-            <DialogHeader onClose={() => setShowConfirmDialog(false)}>
-              <DialogTitle className="flex items-center gap-2.5 text-destructive">
-                {affiliation.status === 'pending' ? (
-                  <X className="size-5 text-destructive shrink-0" />
-                ) : (
-                  <LogOut className="size-5 text-destructive shrink-0" />
-                )}
-                <span>
-                  {affiliation.status === 'pending'
-                    ? tClubs('membership.cancelRequestConfirmTitle')
-                    : tClubs('membership.leaveClubConfirmTitle')}
-                </span>
-              </DialogTitle>
-            </DialogHeader>
-
-            <DialogBody className="gap-3">
-              <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-                {affiliation.status === 'pending'
+          <DialogContent size="sm">
+            <DialogHeader
+              icon={affiliation.status === 'pending' ? <X /> : <LogOut />}
+              title={
+                affiliation.status === 'pending'
+                  ? tClubs('membership.cancelRequestConfirmTitle')
+                  : tClubs('membership.leaveClubConfirmTitle')
+              }
+              description={
+                affiliation.status === 'pending'
                   ? tClubs('membership.cancelRequestConfirmDesc', { name: affiliation.clubName })
-                  : tClubs('membership.leaveClubConfirmDesc', { name: affiliation.clubName })}
-              </p>
-            </DialogBody>
+                  : tClubs('membership.leaveClubConfirmDesc', { name: affiliation.clubName })
+              }
+              onClose={() => setShowConfirmDialog(false)}
+            />
 
             <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 disabled={loading}
                 onClick={() => setShowConfirmDialog(false)}
-                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {tCommon('cancel')}
               </Button>
               <Button
                 type="button"
-                variant="destructive"
-                size="sm"
+                variant="default"
                 disabled={loading}
                 onClick={handleLeave}
-                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
               >
                 {loading ? (
                   <>

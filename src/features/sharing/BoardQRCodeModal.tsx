@@ -8,12 +8,10 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Copy,
   Check,
@@ -88,25 +86,16 @@ export function BoardQRCodeModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent size="sm">
         {/* Header */}
-        <DialogHeader onClose={onClose}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Target className="size-5 text-muted-foreground shrink-0" />
-            <DialogTitle>
-              {t('title', { number: board.board_number })}
-            </DialogTitle>
-            <Badge
-              variant="outline"
-              className="font-mono text-[10px] font-bold px-2 py-0 border-border/40 text-muted-foreground bg-muted/20 shrink-0"
-            >
-              #{board.board_number}
-            </Badge>
-          </div>
-        </DialogHeader>
+        <DialogHeader
+          icon={<Target />}
+          title={t('title', { number: board.board_number })}
+          onClose={onClose}
+        />
 
         {/* Body */}
-        <DialogBody className="p-5 flex flex-col items-center gap-3.5">
+        <DialogBody className="flex flex-col items-center gap-3.5">
           <div
             ref={qrRef}
             className="p-3.5 rounded-2xl bg-white border border-border/40 transition-transform hover:scale-[1.02]"
@@ -140,8 +129,8 @@ export function BoardQRCodeModal({
             >
               {copiedLink ? (
                 <>
-                  <Check className="size-3.5 text-emerald-400" />
-                  <span className="text-emerald-400 font-sans">{t('linkCopied')}</span>
+                  <Check className="size-3.5 text-foreground" />
+                  <span className="text-foreground font-sans">{t('linkCopied')}</span>
                 </>
               ) : (
                 <>
@@ -155,12 +144,7 @@ export function BoardQRCodeModal({
 
         {/* Footer Actions */}
         <DialogFooter>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-          >
+          <Button asChild variant="outline">
             <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
               <span>{t('openPanel')}</span>
             </a>
@@ -168,9 +152,8 @@ export function BoardQRCodeModal({
 
           <Button
             type="button"
-            size="sm"
+            variant="default"
             onClick={handleDownloadSticker}
-            className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs gap-2 enabled:active:scale-[0.98]"
           >
             <Download className="size-4" />
             <span>{t('downloadSticker')}</span>

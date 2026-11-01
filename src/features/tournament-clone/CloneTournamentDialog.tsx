@@ -19,9 +19,7 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+  } from '@/components/ui/dialog';
 import { cloneTournamentAction } from '@/app/dashboard/tournaments/actions';
 import {
   toDateTimeLocalString,
@@ -174,7 +172,7 @@ export function CloneTournamentDialog({
 
       <Dialog open={open} onOpenChange={handleOpen}>
         <DialogContent
-          className="max-w-md sm:max-w-lg"
+          size="md"
           onPointerDownOutside={(e) => {
             e.preventDefault();
             setOpen(false);
@@ -184,19 +182,15 @@ export function CloneTournamentDialog({
             setOpen(false);
           }}
         >
-          <DialogHeader onClose={() => setOpen(false)}>
-            <DialogTitle className="flex items-center gap-2.5">
-              <Copy className="size-5 text-muted-foreground shrink-0" />
-              <span>{t('cloneDialog.title')}</span>
-            </DialogTitle>
-          </DialogHeader>
+          <DialogHeader
+            icon={<Copy />}
+            title={t('cloneDialog.title')}
+            description={t('cloneDialog.desc')}
+            onClose={() => setOpen(false)}
+          />
 
           <form onSubmit={handleClone} className="flex flex-col flex-1 min-h-0">
-            <DialogBody className="flex flex-col gap-4 py-4">
-              <DialogDescription className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                {t('cloneDialog.desc')}
-              </DialogDescription>
-
+            <DialogBody className="flex flex-col gap-4">
               {error && (
                 <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
                   {error}
@@ -323,19 +317,16 @@ export function CloneTournamentDialog({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 disabled={isCloning}
                 onClick={() => setOpen(false)}
-                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {tCommon('cancel')}
               </Button>
 
               <Button
                 type="submit"
-                size="sm"
+                variant="default"
                 disabled={isCloning || !name.trim()}
-                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
               >
                 {isCloning ? (
                   <>

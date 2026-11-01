@@ -13,12 +13,12 @@ import {
   AlertTriangle,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -116,9 +116,7 @@ export function TournamentPasswordInfoBox({
         {/* Header Strip */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-              <KeyRound className="size-4 text-amber-500" />
-            </div>
+            <KeyRound className="size-5 text-muted-foreground shrink-0" />
             <div className="flex flex-col min-w-0">
               <h3 className="font-bold text-sm sm:text-base text-foreground tracking-tight truncate">
                 {t('title')}
@@ -151,16 +149,13 @@ export function TournamentPasswordInfoBox({
 
           <div className="flex items-center gap-1 shrink-0">
             {password && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground cursor-pointer"
+              <IconButton
+                label={revealed ? tCommon('dismiss') : tCommon('clear')}
+                size="sm"
                 onClick={() => setRevealed(!revealed)}
-                aria-label={revealed ? 'Hide' : 'Reveal'}
               >
-                {revealed ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </Button>
+                {revealed ? <EyeOff /> : <Eye />}
+              </IconButton>
             )}
 
             <Button
@@ -173,8 +168,8 @@ export function TournamentPasswordInfoBox({
             >
               {copied ? (
                 <>
-                  <Check className="size-3.5 text-emerald-400" />
-                  <span className="text-emerald-400 font-sans">{t('passwordCopied')}</span>
+                  <Check className="size-3.5 text-foreground" />
+                  <span className="text-foreground font-sans">{t('passwordCopied')}</span>
                 </>
               ) : (
                 <>
@@ -197,20 +192,19 @@ export function TournamentPasswordInfoBox({
 
       {/* Change Password Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={(open) => !open && !isPending && setIsDialogOpen(false)}>
-        <DialogContent className="max-w-md">
+        <DialogContent size="sm">
           {/* Header */}
-          <DialogHeader onClose={() => setIsDialogOpen(false)}>
-            <div className="flex items-center gap-2 min-w-0">
-              <KeyRound className="size-4 text-amber-500 shrink-0" />
-              <DialogTitle>{t('changeDialogTitle')}</DialogTitle>
-            </div>
-          </DialogHeader>
+          <DialogHeader
+            icon={<KeyRound />}
+            title={t('changeDialogTitle')}
+            onClose={() => setIsDialogOpen(false)}
+          />
 
           <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
             <DialogBody>
               {/* Warning Callout Box */}
-              <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/[0.08] flex items-start gap-2.5 text-xs text-amber-400">
-                <AlertTriangle className="size-4 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl border border-border/60 bg-muted/20 flex items-start gap-2.5 text-xs text-muted-foreground">
+                <AlertTriangle className="size-4 shrink-0 mt-0.5 text-foreground" />
                 <span className="leading-snug">
                   {t('revokeWarning')}
                 </span>
@@ -261,19 +255,16 @@ export function TournamentPasswordInfoBox({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 disabled={isPending}
                 onClick={() => setIsDialogOpen(false)}
-                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
               >
                 {t('cancelBtn')}
               </Button>
 
               <Button
                 type="submit"
-                size="sm"
+                variant="default"
                 disabled={isPending || !dialogInput.trim()}
-                className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold shadow-xs gap-1.5 enabled:active:scale-[0.96]"
               >
                 {isPending ? (
                   <>

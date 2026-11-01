@@ -2,12 +2,11 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
+import { Trophy } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogBody,
 } from '@/components/ui/dialog';
 import { GroupStandingsView } from './GroupStandingsView';
@@ -41,17 +40,15 @@ export function GroupStandingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-4xl">
-        <DialogHeader onClose={() => onOpenChange(false)}>
-          <DialogTitle>
-            {t('title')}
-          </DialogTitle>
-          <DialogDescription>
-            {t('subtitle')}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent size="xl">
+        <DialogHeader
+          icon={<Trophy />}
+          title={t('title')}
+          description={t('subtitle')}
+          onClose={() => onOpenChange(false)}
+        />
 
-        <DialogBody className="p-4 sm:p-6">
+        <DialogBody>
           <GroupStandingsView
             groups={groups}
             qualifiersPerGroup={qualifiersPerGroup}

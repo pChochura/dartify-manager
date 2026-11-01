@@ -16,15 +16,15 @@ import {
   Check,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { IconButton } from '@/components/ui/icon-button';
+import { CountBadge } from '@/components/ui/badge';
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogBody,
-  DialogFooter,
-} from '@/components/ui/dialog';
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetBody,
+  SheetFooter,
+} from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useNotificationInbox, type TournamentNotification } from '@/hooks/useNotificationInbox';
 
@@ -52,15 +52,15 @@ function getNotificationIcon(type: TournamentNotification['type']) {
     case 'match_call':
       return <Target className="size-4 text-primary shrink-0" />;
     case 'referee_duty':
-      return <Bell className="size-4 text-amber-400 shrink-0" />;
+      return <Bell className="size-4 text-muted-foreground shrink-0" />;
     case 'advancement':
-      return <Trophy className="size-4 text-emerald-400 shrink-0" />;
+      return <Trophy className="size-4 text-primary shrink-0" />;
     case 'board_change':
-      return <Tv className="size-4 text-blue-400 shrink-0" />;
+      return <Tv className="size-4 text-muted-foreground shrink-0" />;
     case 'on_deck':
     case 'idle_board':
     case 'stalled_match':
-      return <Clock className="size-4 text-indigo-400 shrink-0" />;
+      return <Clock className="size-4 text-muted-foreground shrink-0" />;
     default:
       return <Bell className="size-4 text-muted-foreground shrink-0" />;
   }
@@ -81,64 +81,40 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
   } = useNotificationInbox();
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md w-full max-h-[85dvh] flex flex-col p-0 overflow-hidden">
-        {/* Top Bar with Settings beside Close button (similar to match details overlay) */}
-        <DialogHeader showCloseButton={false}>
-          <div className="flex items-center justify-between gap-2 w-full">
-            {/* Left: Icon, Title & Unread Count Badge */}
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <Bell className="size-5 text-primary shrink-0" />
-              <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                <DialogTitle className="truncate">
-                  {tTourn('notifications.hubTitle')}
-                </DialogTitle>
-                {unreadCount > 0 && (
-                  <Badge className="bg-primary/20 text-primary border-primary/30 font-mono text-xs px-2 py-0.5 rounded-full shrink-0">
-                    {unreadCount} {tTourn('notifications.newBadge')}
-                  </Badge>
-                )}
-              </div>
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right">
+        {/* Header with Title, Count, Settings shortcut, and Close */}
+        <SheetHeader
+          icon={<Bell />}
+          title={
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="truncate">{tTourn('notifications.hubTitle')}</span>
+              {unreadCount > 0 && <CountBadge count={unreadCount} />}
             </div>
-
-            {/* Right: Settings Action Button beside Close Button */}
-            <div className="flex items-center gap-1 shrink-0">
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0 border-0 shadow-none flex items-center justify-center cursor-pointer"
-                title={tNav('settings')}
-                aria-label={tNav('settings')}
-              >
-                <Link href="/settings">
-                  <Settings className="size-4" />
-                  <span className="sr-only">{tNav('settings')}</span>
-                </Link>
-              </Button>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
-                aria-label={tCommon('close')}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
+          }
+          onClose={onClose}
+        >
+          <div className="flex items-center gap-1 mt-1">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5"
+            >
+              <Link href="/settings">
+                <Settings className="size-3.5" />
+                <span>{tNav('settings')}</span>
+              </Link>
+            </Button>
           </div>
-        </DialogHeader>
+        </SheetHeader>
 
-        {/* Dialog Body with notifications list */}
-        <DialogBody className="p-0 gap-0 divide-y divide-border/30 flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar">
+        {/* Sheet Body with notifications list */}
+        <SheetBody className="p-0 gap-0 divide-y divide-border/30">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 px-6 text-center gap-3">
-              <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center text-muted-foreground">
-                <Bell className="size-6 opacity-60" />
-              </div>
+              <Bell className="size-8 text-muted-foreground opacity-50" />
               <div className="flex flex-col gap-1 max-w-xs">
                 <span className="text-sm font-bold text-foreground">
                   {tTourn('notifications.allCaughtUpTitle')}
@@ -181,19 +157,19 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
                         {formatRelativeTime(item.timestamp, tTourn)}
                       </span>
                       {!item.isRead && (
-                        <span className="size-2 rounded-full bg-primary shrink-0" />
+                        <span className="size-1.5 rounded-full bg-primary-solid shrink-0" />
                       )}
-                      <button
-                        type="button"
+                      <IconButton
+                        label={tCommon('dismiss')}
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           removeNotification(item.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 size-6 flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-opacity"
-                        aria-label={tCommon('close')}
+                        className="opacity-0 group-hover:opacity-100 size-6"
                       >
                         <X className="size-3.5" />
-                      </button>
+                      </IconButton>
                     </div>
                   </div>
 
@@ -208,7 +184,7 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
                         variant="outline"
                         size="sm"
                         onClick={onClose}
-                        className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5 border-border/60 hover:bg-card"
+                        className="h-7 px-2.5 rounded-lg text-[11px] font-semibold gap-1.5"
                       >
                         <Link href={item.actionUrl}>
                           <span>{item.actionLabel || tTourn('notifications.viewAction')}</span>
@@ -227,7 +203,7 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
                   variant="ghost"
                   size="sm"
                   onClick={clearHistory}
-                  className="h-8 px-3 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl gap-1.5 transition-colors border-0 shadow-none"
+                  className="h-8 px-3 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-xl gap-1.5"
                 >
                   <Trash2 className="size-3.5" />
                   <span>{tTourn('notifications.clearHistory')}</span>
@@ -235,33 +211,30 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
               </div>
             </>
           )}
-        </DialogBody>
+        </SheetBody>
 
-        {/* Standard Overlay Footer: one primary (filled), one secondary (outlined) */}
-        <DialogFooter className="px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0 flex items-center justify-end gap-2.5">
+        {/* Standard Overlay Footer: secondary Close on left, primary Mark All Read on right */}
+        <SheetFooter>
           <Button
             type="button"
             variant="outline"
-            size="sm"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             {tCommon('close')}
           </Button>
 
           <Button
             type="button"
-            size="sm"
+            variant="default"
             onClick={markAllAsRead}
             disabled={unreadCount === 0}
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
           >
             <Check className="size-4" />
             <span>{tTourn('notifications.markAllRead')}</span>
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
 

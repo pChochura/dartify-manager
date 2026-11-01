@@ -29,8 +29,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { PendingRequestsTab } from './PendingRequestsTab';
@@ -545,43 +543,35 @@ export function ClubManagementClient({
 
       {/* Remove Member Confirmation Dialog */}
       <Dialog open={Boolean(memberToRemove)} onOpenChange={(open) => !open && setMemberToRemove(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setMemberToRemove(null)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <UserX className="size-5 text-destructive shrink-0" />
-              <span>{t('membership.removeMemberConfirmTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <DialogBody className="gap-3">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-              {memberToRemove
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<UserX />}
+            title={t('membership.removeMemberConfirmTitle')}
+            description={
+              memberToRemove
                 ? t('membership.removeMemberConfirmDesc', {
                     name: memberToRemove.name,
                     club: club.name,
                   })
-                : null}
-            </p>
-          </DialogBody>
+                : undefined
+            }
+            onClose={() => setMemberToRemove(null)}
+          />
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={Boolean(removingId)}
               onClick={() => setMemberToRemove(null)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="default"
               disabled={Boolean(removingId)}
               onClick={() => memberToRemove && handleConfirmRemoveMember(memberToRemove.id)}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {removingId ? (
                 <>
@@ -601,38 +591,28 @@ export function ClubManagementClient({
 
       {/* Delete Club Confirmation Dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{t('deleteClubConfirmTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <DialogBody className="gap-3">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-              {t('deleteClubConfirmDesc', { name: club.name })}
-            </p>
-          </DialogBody>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 />}
+            title={t('deleteClubConfirmTitle')}
+            description={t('deleteClubConfirmDesc', { name: club.name })}
+            onClose={() => setShowDeleteDialog(false)}
+          />
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={deleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="default"
               disabled={deleting}
               onClick={handleDeleteClub}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {deleting ? (
                 <>

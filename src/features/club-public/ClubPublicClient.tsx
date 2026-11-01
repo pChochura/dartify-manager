@@ -20,8 +20,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
 import { ClubMembersList } from './ClubMembersList';
@@ -276,38 +274,28 @@ export function ClubPublicClient({
 
       {/* Leave Club Dialog */}
       <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowLeaveDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <LogOut className="size-5 text-destructive shrink-0" />
-              <span>{t('membership.leaveClubConfirmTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <DialogBody className="gap-3">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-              {t('membership.leaveClubConfirmDesc', { name: club.name })}
-            </p>
-          </DialogBody>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<LogOut />}
+            title={t('membership.leaveClubConfirmTitle')}
+            description={t('membership.leaveClubConfirmDesc', { name: club.name })}
+            onClose={() => setShowLeaveDialog(false)}
+          />
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={loading}
               onClick={() => setShowLeaveDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="default"
               disabled={loading}
               onClick={handleLeaveOrCancel}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {loading ? (
                 <>
@@ -327,38 +315,28 @@ export function ClubPublicClient({
 
       {/* Cancel Request Dialog */}
       <Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowCancelDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <X className="size-5 text-destructive shrink-0" />
-              <span>{t('membership.cancelRequestConfirmTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <DialogBody className="gap-3">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-              {t('membership.cancelRequestConfirmDesc', { name: club.name })}
-            </p>
-          </DialogBody>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<X />}
+            title={t('membership.cancelRequestConfirmTitle')}
+            description={t('membership.cancelRequestConfirmDesc', { name: club.name })}
+            onClose={() => setShowCancelDialog(false)}
+          />
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={loading}
               onClick={() => setShowCancelDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="default"
               disabled={loading}
               onClick={handleLeaveOrCancel}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {loading ? (
                 <>

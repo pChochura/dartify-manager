@@ -6,11 +6,9 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -106,18 +104,13 @@ export function PairStationDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader onClose={onClose}>
-          <div className="flex items-center gap-2 min-w-0">
-            <Radio className="size-4 text-primary shrink-0" />
-            <DialogTitle className="truncate">
-              {t('pairStationModalTitle', { number: selectedBoard })}
-            </DialogTitle>
-          </div>
-          <DialogDescription>
-            {t('pairStationModalDesc')}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent size="sm">
+        <DialogHeader
+          icon={<Radio />}
+          title={t('pairStationModalTitle', { number: selectedBoard })}
+          description={t('pairStationModalDesc')}
+          onClose={onClose}
+        />
 
         {success ? (
           <DialogBody className="py-12 flex flex-col items-center justify-center text-center gap-3">
@@ -139,18 +132,20 @@ export function PairStationDialog({
                     {boards.map((b) => {
                       const isSelected = selectedBoard === b.board_number;
                       return (
-                        <button
+                        <Button
                           key={b.id}
                           type="button"
+                          variant="outline"
+                          size="sm"
                           onClick={() => setSelectedBoard(b.board_number)}
-                          className={`h-8 rounded-xl font-mono text-xs font-bold transition-all border ${
+                          className={
                             isSelected
-                              ? 'bg-card text-foreground font-semibold border-border/60'
-                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                          }`}
+                              ? 'bg-card text-foreground font-semibold border-border/60 font-mono text-xs'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60 font-mono text-xs font-normal'
+                          }
                         >
                           #{b.board_number}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -189,18 +184,15 @@ export function PairStationDialog({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={onClose}
                 disabled={isPending}
-                className="h-9 px-4 rounded-xl text-xs font-semibold"
               >
                 <span>{t('pairStationCancelBtn')}</span>
               </Button>
               <Button
                 type="submit"
-                size="sm"
+                variant="default"
                 disabled={!isStationPairingCodeValid(code) || isPending}
-                className="h-9 px-5 rounded-xl text-xs font-bold gap-1.5"
               >
                 {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Radio className="size-3.5" />}
                 <span>{t('pairStationSubmitBtn')}</span>

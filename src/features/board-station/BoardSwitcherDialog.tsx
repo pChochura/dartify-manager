@@ -10,9 +10,7 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
+  } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { switchBoardStationAction } from '@/app/scorer/actions';
 import { getStationDeviceToken, getStationDeviceName } from '@/lib/browser/station-storage';
@@ -99,14 +97,13 @@ export function BoardSwitcherDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <Target className="size-5 text-primary shrink-0" />
-            <DialogTitle>{t('selectBoardTitle')}</DialogTitle>
-          </div>
-          <DialogDescription>{t('selectBoardDesc')}</DialogDescription>
-        </DialogHeader>
+      <DialogContent size="sm">
+        <DialogHeader
+          icon={<Target />}
+          title={t('selectBoardTitle')}
+          description={t('selectBoardDesc')}
+          onClose={() => onOpenChange(false)}
+        />
 
         <DialogBody className="space-y-4 py-2">
           {error && (
@@ -130,14 +127,14 @@ export function BoardSwitcherDialog({
                   className={cn(
                     'aspect-square flex items-center justify-center rounded-2xl font-mono font-black text-xl sm:text-2xl transition-all shadow-xs',
                     isCurrent
-                      ? 'bg-primary text-primary-foreground border-2 border-primary ring-2 ring-primary/40 ring-offset-2 ring-offset-background cursor-default'
+                      ? 'bg-card text-foreground font-black border-2 border-border/80 shadow-xs ring-1 ring-border/40 cursor-default'
                       : isSelected && isPending
-                      ? 'bg-primary/70 text-primary-foreground border border-primary'
-                      : 'bg-muted/20 text-muted-foreground border border-border/60 hover:bg-muted/40 hover:text-foreground hover:border-border/80 active:scale-[0.96] cursor-pointer'
+                      ? 'bg-muted/40 text-foreground border border-border/80'
+                      : 'bg-muted/20 text-muted-foreground border border-border/60 hover:bg-muted/35 hover:text-foreground hover:border-border/80 active:scale-[0.96] cursor-pointer'
                   )}
                 >
                   {isSelected && isPending ? (
-                    <Loader2 className="size-6 animate-spin text-primary-foreground" />
+                    <Loader2 className="size-6 animate-spin text-foreground" />
                   ) : (
                     <span>{num}</span>
                   )}
@@ -149,8 +146,8 @@ export function BoardSwitcherDialog({
 
         <DialogFooter>
           <Button
+            type="button"
             variant="outline"
-            className="w-full sm:w-auto rounded-xl"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >

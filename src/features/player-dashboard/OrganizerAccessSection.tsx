@@ -27,8 +27,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -260,9 +258,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
         <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-5 flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border/40">
             <div className="flex items-center gap-2.5">
-              <div className="size-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
-                <Clock className="size-4" />
-              </div>
+              <Clock className="size-5 text-muted-foreground shrink-0" />
               <div className="flex flex-col min-w-0">
                 <h4 className="text-xs font-bold text-foreground">
                   {t('organizerSection.pendingDetailsTitle')}
@@ -350,21 +346,16 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
 
       {/* Organizer Application Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setModalOpen(false)}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Building2 className="size-5 text-primary shrink-0" />
-              <DialogTitle className="truncate">
-                {t('organizerSection.modalTitle')}
-              </DialogTitle>
-            </div>
-            <DialogDescription>
-              {t('organizerSection.modalDesc')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="md">
+          <DialogHeader
+            icon={<Building2 />}
+            title={t('organizerSection.modalTitle')}
+            description={t('organizerSection.modalDesc')}
+            onClose={() => setModalOpen(false)}
+          />
 
           <form onSubmit={handleSubmitApplication} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-            <DialogBody className="p-5 flex flex-col gap-4 overflow-y-auto overscroll-contain stylized-scrollbar">
+            <DialogBody>
               {errorMsg && <InlineNotice tone="error">{errorMsg}</InlineNotice>}
               {successMsg && (
                 <InlineNotice tone="success">
@@ -467,18 +458,15 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
                 onClick={() => setModalOpen(false)}
                 disabled={isSubmitting}
-                className="h-9 px-4 text-xs rounded-xl border-border/60"
               >
                 {tCommon('cancel')}
               </Button>
               <Button
                 type="submit"
-                size="sm"
+                variant="default"
                 disabled={isSubmitting || successMsg}
-                className="h-9 px-4 text-xs rounded-xl gap-1.5 font-bold shadow-xs"
               >
                 {isSubmitting ? (
                   <>

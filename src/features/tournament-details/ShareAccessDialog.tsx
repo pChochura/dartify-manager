@@ -7,7 +7,6 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
 } from '@/components/ui/dialog';
 import { TournamentPasswordInfoBox } from '@/features/tournament-details/TournamentPasswordInfoBox';
@@ -38,24 +37,15 @@ export function ShareAccessDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader onClose={() => onOpenChange(false)}>
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="size-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
-              <KeyRound className="size-4 text-primary" />
-            </div>
-            <div className="flex flex-col min-w-0">
-              <DialogTitle className="truncate">
-                {t('shareAccessTitle')}
-              </DialogTitle>
-              <span className="text-xs text-muted-foreground truncate mt-0.5">
-                {t('shareAccessSubtitle')}
-              </span>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent size="lg">
+        <DialogHeader
+          icon={<KeyRound />}
+          title={t('shareAccessTitle')}
+          description={t('shareAccessSubtitle')}
+          onClose={() => onOpenChange(false)}
+        />
 
-        <DialogBody className="gap-5 p-5">
+        <DialogBody className="gap-5">
           {/* Visibility and Public Slug strip */}
           <div className="p-3.5 rounded-xl border border-border/40 bg-card/25 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">

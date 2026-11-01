@@ -3,11 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { BarChart3 } from '@/components/icons';
 import {
   DialogHeader,
   DialogBody,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import type { PlayerLiveStats } from '@/domain/match/stats';
 import type { MatchRow, PlayerRow } from '@/types/rows';
@@ -121,13 +120,12 @@ export function MatchStatsPanel({
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* 1. Header */}
-      <DialogHeader onClose={onClose}>
-        <DialogTitle>{t('statsTitle')}</DialogTitle>
-        <DialogDescription className="font-mono">
-          {t('leg', { current: match.current_leg })} • {t('firstToLegs', { count: legsToWin })}
-          {tournamentName && ` • ${tournamentName}`}
-        </DialogDescription>
-      </DialogHeader>
+      <DialogHeader
+        icon={<BarChart3 />}
+        title={t('statsTitle')}
+        description={`${t('leg', { current: match.current_leg })} • ${t('firstToLegs', { count: legsToWin })}${tournamentName ? ` • ${tournamentName}` : ''}`}
+        onClose={onClose}
+      />
 
       {/* 2. Players Header with Legs Won */}
       <div className="grid grid-cols-2 gap-4 px-5 py-2.5 border-b border-border/40 shrink-0 bg-muted/5">

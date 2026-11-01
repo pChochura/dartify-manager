@@ -12,18 +12,16 @@ import {
   AlertCircle,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
 import { TournamentCard } from '@/components/TournamentCard';
-import { TooltipGuide } from '@/components/ui/tooltip';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogBody,
   DialogFooter,
-  DialogTitle,
-} from '@/components/ui/dialog';
+  } from '@/components/ui/dialog';
 import {
   restoreTournamentAction,
   permanentDeleteTournamentAction,
@@ -156,18 +154,14 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
                 <>
                   {/* Secondary action on the LEFT: Delete permanently icon button with tooltip */}
                   <div className="flex items-center gap-1.5">
-                    <TooltipGuide content={t('trash.deletePermanentlyBtn')}>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        onClick={() => setPermanentDeleteTarget(tournament)}
-                        className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-destructive/40 text-muted-foreground hover:text-destructive shadow-xs enabled:active:scale-[0.96]"
-                        aria-label={t('trash.deletePermanentlyBtn')}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </TooltipGuide>
+                    <IconButton
+                      label={t('trash.deletePermanentlyBtn')}
+                      size="sm"
+                      onClick={() => setPermanentDeleteTarget(tournament)}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 />
+                    </IconButton>
                   </div>
 
                   {/* Primary action on the RIGHT: Restore tournament */}
@@ -203,45 +197,40 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
         open={Boolean(permanentDeleteTarget)}
         onOpenChange={(open) => !open && setPermanentDeleteTarget(null)}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setPermanentDeleteTarget(null)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{t('trash.confirmDeleteTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <DialogBody className="gap-3">
-            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
-              {t('trash.confirmDeleteDesc', { name: permanentDeleteTarget?.name ?? '' })}
-            </p>
-          </DialogBody>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 />}
+            title={t('trash.confirmDeleteTitle')}
+            description={t('trash.confirmDeleteDesc', { name: permanentDeleteTarget?.name ?? '' })}
+            onClose={() => setPermanentDeleteTarget(null)}
+          />
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              size="sm"
               disabled={isDeletingPermanently}
               onClick={() => setPermanentDeleteTarget(null)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
-              size="sm"
+              variant="default"
               disabled={isDeletingPermanently}
               onClick={handlePermanentDelete}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
             >
               {isDeletingPermanently ? (
-                <Loader2 className="size-3.5 animate-spin" />
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  <span>{t('trash.deletingPermanent')}</span>
+                </>
               ) : (
-                <Trash2 className="size-3.5" />
+                <>
+                  <Trash2 className="size-3.5" />
+                  <span>{t('trash.confirmDeleteAction')}</span>
+                </>
               )}
-              <span>{t('trash.confirmDeleteAction')}</span>
             </Button>
           </DialogFooter>
         </DialogContent>
