@@ -57,7 +57,7 @@ export function ChalkboardBottomScoreboard({
           <div className="flex items-center gap-3 min-w-0">
             {isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
@@ -143,7 +143,7 @@ export function ChalkboardBottomScoreboard({
             </span>
             {!isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shadow-md shadow-red-500/60 animate-pulse shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shrink-0 inline-block"
                 title="Current thrower"
               />
             )}

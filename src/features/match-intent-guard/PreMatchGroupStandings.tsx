@@ -105,10 +105,7 @@ export function PreMatchGroupStandings({
                   {/* Player Name */}
                   <td className="py-2 px-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      {isMatchCompetitor && (
-                        <span className="size-1.5 rounded-full bg-primary shrink-0 animate-pulse" />
-                      )}
-                      <span
+                                            <span
                         className={`truncate text-xs ${
                           isMatchCompetitor ? 'text-primary font-black' : 'text-foreground font-medium'
                         }`}

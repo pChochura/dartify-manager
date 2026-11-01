@@ -3,28 +3,47 @@ import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
+/**
+ * Button specification (see docs/DESIGN_SYSTEM.md §5)
+ *  - primary   (`default`): filled red, white text, WCAG AA (>= 4.5:1) via `primary-solid`.
+ *  - secondary (`outline`): white/card surface with outline.
+ *  - tertiary  (`ghost`):   text only; use ONLY when no other option fits (e.g. icon buttons, inline links).
+ * Legacy aliases (`destructive`, `secondary`, `link`) resolve to the three looks above.
+ * Heights are fixed so adjacent controls always line up: sm = 32px, default = 36px, lg = 44px (touch).
+ */
+const primaryLook =
+  "bg-primary-solid text-primary-foreground hover:bg-primary-solid/90"
+const secondaryLook =
+  "border border-border bg-card text-foreground hover:bg-muted/40 hover:border-border"
+const tertiaryLook =
+  "text-muted-foreground hover:bg-muted/40 hover:text-foreground"
+
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-xl text-sm font-medium ring-offset-background transition-[color,background-color,border-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-[color,background-color,border-color,transform] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-border/80 bg-background/50 hover:bg-muted/80 hover:text-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost: "hover:bg-muted/70 hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: primaryLook,
+        outline: secondaryLook,
+        ghost: tertiaryLook,
+        /** @deprecated use `default` */
+        destructive: primaryLook,
+        /** @deprecated use `outline` */
+        secondary: secondaryLook,
+        /** @deprecated use `ghost` */
+        link: "text-foreground underline underline-offset-4 hover:text-primary",
       },
       size: {
-        default: "min-h-10 px-4 py-2",
-        sm: "min-h-9 px-3 text-xs",
-        xs: "min-h-8 rounded-lg px-2 text-xs",
-        lg: "min-h-11 px-6 text-base",
-        icon: "size-10",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-xs",
+        xs: "h-8 rounded-lg px-3 text-xs",
+        lg: "h-11 px-6 text-base",
+        touch: "h-11 px-5 text-base",
+        display: "h-14 px-7 text-lg font-bold",
+        icon: "size-9 p-0",
+        "icon-sm": "size-8 p-0",
+        "icon-touch": "size-11 p-0",
+        "icon-display": "size-14 p-0",
       },
     },
     defaultVariants: {

@@ -144,7 +144,6 @@ export function TournamentDetailsOverlay({
             <div className="flex items-center gap-2 mt-1">
               <StatusBadge
                 tone={getTournamentStatusTone(tournament.status)}
-                live={tournament.status === 'in_progress'}
               >
                 {getStatusLabel(tournament.status)}
               </StatusBadge>

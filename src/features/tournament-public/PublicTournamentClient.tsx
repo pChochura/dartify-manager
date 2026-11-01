@@ -138,7 +138,6 @@ export function PublicTournamentClient({
           <div className="flex items-center justify-between gap-3 w-full">
             <StatusBadge
               tone={getTournamentStatusTone(tournament.status)}
-              live={isInProgress}
             >
               {isOpen
                 ? tTourn("status.open")

@@ -121,7 +121,6 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                     <div className="flex items-center gap-2">
                       <StatusBadge
                         tone={getTournamentStatusTone(tourn.tournamentStatus)}
-                        live={tourn.tournamentStatus === "in_progress"}
                       >
                         {isOpen
                           ? tTourn("status.open")

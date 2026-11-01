@@ -17,7 +17,6 @@ import {
   Trash2,
   Check,
 } from '@/components/icons';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -28,6 +27,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from '@/components/ui/dropdown-menu';
+import { IconButton } from '@/components/ui/icon-button';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { CallingMatchStatus } from '@/domain/tournament/board-allocation';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
@@ -130,7 +130,7 @@ export function BoardRowItem({
               'size-2 rounded-full shrink-0',
               isCalling
                 ? callingStatus?.isOverdue
-                  ? 'bg-red-500 animate-pulse'
+                  ? 'bg-red-500'
                   : 'bg-amber-400'
                 : isActive
                 ? 'bg-emerald-500'
@@ -203,19 +203,13 @@ export function BoardRowItem({
       <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
         <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen} modal={false}>
           <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/40 transition-colors shrink-0 cursor-pointer enabled:active:scale-[0.96]"
-              aria-label={tMonitor('board', { number: board.board_number })}
-            >
-              <MoreVertical className="size-4" />
-            </Button>
+            <IconButton label={tMonitor('moreActions')}>
+              <MoreVertical />
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-60 sm:w-64 p-1.5 rounded-2xl border border-border/50 bg-popover shadow-xl"
+            className="w-60 sm:w-64"
           >
             {/* Context Header: Board # & State */}
             <div className="px-3 py-2 border-b border-border/40 mb-1 flex items-center justify-between gap-2">
@@ -234,7 +228,7 @@ export function BoardRowItem({
                   'size-2 rounded-full shrink-0',
                   isCalling
                     ? callingStatus?.isOverdue
-                      ? 'bg-red-500 animate-pulse'
+                      ? 'bg-red-500'
                       : 'bg-amber-400'
                     : isActive
                     ? 'bg-emerald-500'
@@ -250,7 +244,7 @@ export function BoardRowItem({
                   <DropdownMenuItem
                     disabled={isStartingMatch}
                     onClick={() => onStartMatch(currentMatch.id, board.id)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+                   
                   >
                     {isStartingMatch ? (
                       <Loader2 className="size-4 text-muted-foreground animate-spin shrink-0" />
@@ -265,7 +259,7 @@ export function BoardRowItem({
                   <Link
                     href={isCalling ? `/match/${currentMatch.id}` : `/board/${board.id}`}
                     target="_blank"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+                   
                   >
                     <Smartphone className="size-4 text-muted-foreground shrink-0" />
                     <span>{tMonitor('scorer')}</span>
@@ -274,7 +268,7 @@ export function BoardRowItem({
 
                 <DropdownMenuItem
                   onClick={() => onSettleMatch(currentMatch)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+                 
                 >
                   <CheckCircle2 className="size-4 text-muted-foreground shrink-0" />
                   <div className="flex items-center justify-between flex-1 gap-2">
@@ -305,7 +299,7 @@ export function BoardRowItem({
               <>
                 <DropdownMenuItem
                   onClick={() => onAssignMatch(board)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+                 
                 >
                   <Plus className="size-4 text-muted-foreground shrink-0" />
                   <span>{tMonitor('assignMatchBtn')}</span>
@@ -318,7 +312,7 @@ export function BoardRowItem({
             {onPairStation && (
               <DropdownMenuItem
                 onClick={() => onPairStation(board)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+               
               >
                 <Radio className="size-4 text-muted-foreground shrink-0" />
                 <span>{tMonitor('pairStationTitle')}</span>
@@ -328,7 +322,7 @@ export function BoardRowItem({
             {onShowQr && (
               <DropdownMenuItem
                 onClick={() => onShowQr(board)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer"
+               
               >
                 <QrCode className="size-4 text-muted-foreground shrink-0" />
                 <span>{tMonitor('qrButton')}</span>
@@ -338,7 +332,7 @@ export function BoardRowItem({
             {/* Group Pinning Submenu */}
             {distinctGroups.length > 0 && onAssignGroup && (
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40 cursor-pointer">
+                <DropdownMenuSubTrigger>
                   <Layers className="size-4 text-muted-foreground shrink-0" />
                   <span className="flex-1 text-left">{tMonitor('dispatchModeGroupPinned')}</span>
                 </DropdownMenuSubTrigger>

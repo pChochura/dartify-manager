@@ -162,7 +162,6 @@ export function PlayerJoinClient({
             <div className="flex items-center gap-2 flex-wrap">
               <StatusBadge
                 tone={getTournamentStatusTone(tournament.status)}
-                live={lobby.isInProgress}
               >
                 {lobby.isOpen
                   ? tTourn("status.open")

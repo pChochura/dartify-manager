@@ -22,6 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { IconButton } from '@/components/ui/icon-button';
 import { DivisionDropdown } from '@/features/tournament-divisions/DivisionDropdown';
 import type { DivisionItem } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import type { TournamentRemainingTimeEstimate } from '@/domain/tournament/remaining-time';
@@ -100,7 +101,7 @@ export function LiveCommandBar({
     >
       {/* Left: LIVE Status + Division Dropdown + Pacing Stats */}
       <div className="flex items-center gap-3 min-w-0">
-        <StatusBadge tone="positive" live={true} className="shrink-0 text-[10px] uppercase font-mono px-2 py-0.5">
+        <StatusBadge tone="positive" className="shrink-0 text-[10px] uppercase font-mono px-2 py-0.5">
           LIVE
         </StatusBadge>
 
@@ -188,34 +189,28 @@ export function LiveCommandBar({
         {/* Overflow Menu (⋯) */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="icon"
-              className="size-8 rounded-lg border-border/50 bg-card/40 text-muted-foreground hover:text-foreground hover:bg-card/70 shrink-0 cursor-pointer"
-              title={tMonitor('moreActions')}
-              aria-label={tMonitor('moreActions')}
-            >
-              <MoreVertical className="size-4" />
-            </Button>
+            <IconButton label={tMonitor('moreActions')}>
+              <MoreVertical />
+            </IconButton>
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-60 sm:w-64 p-1.5 rounded-2xl border border-border/50 bg-popover shadow-xl">
+          <DropdownMenuContent align="end" className="w-60 sm:w-64">
             {/* Share & Access */}
-            <DropdownMenuItem onClick={onOpenShareAccess} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <DropdownMenuItem onClick={onOpenShareAccess}>
               <KeyRound className="size-4 text-muted-foreground shrink-0" />
               <span>{tMonitor('liveBarAccess')}</span>
             </DropdownMenuItem>
 
             {/* TV View */}
             <DropdownMenuItem asChild className="cursor-pointer">
-              <Link href={`/tv/${tournamentId}`} target="_blank" className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-foreground hover:bg-muted/40">
+              <Link href={`/tv/${tournamentId}`} target="_blank" className="flex items-center gap-2.5">
                 <Tv className="size-4 text-muted-foreground shrink-0" />
                 <span>{t('tvView')}</span>
               </Link>
             </DropdownMenuItem>
 
             {/* Add Dartboard */}
-            <DropdownMenuItem onClick={onAddBoard} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium cursor-pointer">
+            <DropdownMenuItem onClick={onAddBoard}>
               <Plus className="size-4 text-muted-foreground shrink-0" />
               <span>{tMonitor('addBoardBtn')}</span>
             </DropdownMenuItem>

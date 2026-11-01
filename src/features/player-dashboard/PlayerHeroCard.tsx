@@ -93,10 +93,7 @@ export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = t
                   <span>
                     #{activeLeague.rank} • {activeLeague.leagueName} ({activeLeague.effectivePoints} pkt)
                   </span>
-                  {activeLeague.isInQualificationZone && (
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  )}
-                </Link>
+                                  </Link>
               </div>
             )}
           </div>

@@ -157,7 +157,6 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge
                   tone={getTournamentStatusTone(tournament.status)}
-                  live={tournament.status === 'in_progress'}
                 >
                   {tournament.status === 'open'
                     ? t('status.open')

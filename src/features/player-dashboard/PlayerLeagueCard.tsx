@@ -51,7 +51,7 @@ export function PlayerLeagueCard({ league }: Props) {
     <Card className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl border border-border/50 bg-card/40 hover:bg-card/70 transition-all duration-200">
       {/* Top Bar: Status + Action clearance */}
       <div className="flex items-center justify-between gap-3">
-        <StatusBadge tone={isLive ? 'positive' : 'neutral'} live={isLive}>
+        <StatusBadge tone={isLive ? 'brand' : 'neutral'}>
           {statusLabel}
         </StatusBadge>
 

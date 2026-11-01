@@ -4,7 +4,7 @@
  * Dartify UI & Component Consistency Auditor
  *
  * Scans src/app, src/features, and src/components to ensure 100% cohesion:
- * 1. Action-to-Component Mapping (No raw HTML buttons or checkboxes bypassing UI primitives).
+ * 1. Action-to-Component Mapping (No raw HTML buttons, native selects, or checkboxes bypassing UI primitives).
  * 2. Overlays & Modals (Ad-hoc fixed overlays must use <Dialog>).
  * 3. Design Tokens (No arbitrary hex classes, strict dark-first semantic tokens).
  * 4. Tab & Filter Hierarchy (No solid bg-primary on selection tabs/filters).
@@ -13,6 +13,9 @@
  * 7. Feedback & Notice Consistency (Using <InlineNotice> instead of custom alert boxes).
  * 8. Top Bar Navigation (Sub-pages must pass backHref to <AppHeader>).
  * 9. Controls & Switches (No raw role="switch" buttons; use <Checkbox> or <SegmentedControl>).
+ * 10. Dialog footer structure (No custom layout overrides on <DialogFooter>).
+ * 11. Deprecated button variants (Migration to default/outline/ghost).
+ * 12. Native selects (Must use <Select> from "@/components/ui/select").
  */
 
 import fs from 'fs';
@@ -92,7 +95,7 @@ function runAudit() {
           ruleId: 'RAW_BUTTON',
           title: 'Raw <button> tag used instead of <Button>',
           severity: 'error',
-          description: 'Use <Button> from "@/components/ui/button", <DialogClose>, or <SegmentedControl> for consistent states and active tap feedback.',
+          description: 'Use <Button> from "@/components/ui/button", <IconButton>, <DialogClose>, or <SegmentedControl> for consistent states and active tap feedback.',
           filePath: relPath,
           lineNum,
           snippet: line,
@@ -144,7 +147,29 @@ function runAudit() {
       }
     }
 
-    // 4. Arbitrary hex color in Tailwind class strings
+    // 4. Native <select> tag check
+    if (ext === '.tsx' || ext === '.jsx') {
+      const nativeSelectRegex = /<select(\s+[^>]*>|>)/g;
+      let selectMatch;
+      while ((selectMatch = nativeSelectRegex.exec(content)) !== null) {
+        const lineNum = findLineNumber(content, selectMatch.index);
+        const line = lines[lineNum - 1].trim();
+        if (line.startsWith('//') || line.startsWith('*')) continue;
+
+        warningCount++;
+        results.push({
+          ruleId: 'NATIVE_SELECT',
+          title: 'Native <select> used instead of <Select>',
+          severity: 'warning',
+          description: 'Use <Select> from "@/components/ui/select" to ensure standard border, focus ring, and bare chevron styling.',
+          filePath: relPath,
+          lineNum,
+          snippet: line,
+        });
+      }
+    }
+
+    // 5. Arbitrary hex color in Tailwind class strings
     const hexClassRegex = /-\[#([0-9a-fA-F]{3,8})\]/g;
     let hexMatch;
     while ((hexMatch = hexClassRegex.exec(content)) !== null) {
@@ -164,7 +189,7 @@ function runAudit() {
       });
     }
 
-    // 5. Ad-hoc modal overlay check
+    // 6. Ad-hoc modal overlay check
     const modalRegex = /className=["'][^"']*fixed\s+inset-0[^"']*z-50[^"']*backdrop-blur[^"']*["']/g;
     let modalMatch;
     while ((modalMatch = modalRegex.exec(content)) !== null) {
@@ -186,7 +211,7 @@ function runAudit() {
       });
     }
 
-    // 6. Tier 2 tabs / filters illegally using solid bg-primary
+    // 7. Tier 2 tabs / filters illegally using solid bg-primary
     const tabPrimaryRegex = /TabsTrigger[^>]*\b(bg-primary|data-\[state=active\]:bg-primary)\b/g;
     let tabMatch;
     while ((tabMatch = tabPrimaryRegex.exec(content)) !== null) {
@@ -205,7 +230,7 @@ function runAudit() {
       });
     }
 
-    // 7. divide-x on flex-wrap or multi-row divide-y grid containers
+    // 8. divide-x on flex-wrap or multi-row divide-y grid containers
     lines.forEach((line, idx) => {
       const hasDivideX = line.includes('divide-x');
       const hasWrap = line.includes('flex-wrap');
@@ -225,7 +250,7 @@ function runAudit() {
       }
     });
 
-    // 8. Action icon missing shrink-0 clearance in buttons/cards
+    // 9. Action icon missing shrink-0 clearance in buttons/cards
     lines.forEach((line, idx) => {
       if (line.includes('size="icon"') && line.includes('<Button') && !line.includes('shrink-0')) {
         warningCount++;
@@ -241,7 +266,39 @@ function runAudit() {
       }
     });
 
-    // 9. Sub-page top bar missing backHref check
+    // 10. DialogFooter custom layout overrides
+    lines.forEach((line, idx) => {
+      if (line.includes('<DialogFooter') && (line.includes('className=') && (line.includes('justify-') || line.includes('gap-') || line.includes('px-') || line.includes('py-')))) {
+        warningCount++;
+        results.push({
+          ruleId: 'DIALOG_FOOTER_LAYOUT_OVERRIDE',
+          title: 'Custom layout overrides on <DialogFooter>',
+          severity: 'warning',
+          description: '<DialogFooter> provides standardized responsive padding, border-t, and right-aligned buttons. Do not override its alignment or padding.',
+          filePath: relPath,
+          lineNum: idx + 1,
+          snippet: line.trim(),
+        });
+      }
+    });
+
+    // 11. Deprecated button variants check
+    lines.forEach((line, idx) => {
+      if (line.includes('<Button') && (line.includes('variant="destructive"') || line.includes('variant="secondary"') || line.includes('variant="link"'))) {
+        warningCount++;
+        results.push({
+          ruleId: 'DEPRECATED_BUTTON_VARIANT',
+          title: 'Deprecated button variant used',
+          severity: 'warning',
+          description: 'Dartify button system supports only primary (default), secondary (outline), and tertiary (ghost). Migrate away from destructive/secondary/link.',
+          filePath: relPath,
+          lineNum: idx + 1,
+          snippet: line.trim(),
+        });
+      }
+    });
+
+    // 12. Sub-page top bar missing backHref check
     const isSubPage =
       (relPath.includes('/new/page.tsx') ||
         relPath.includes('/edit/page.tsx') ||

@@ -230,9 +230,7 @@ export function ImageUploadField({
               : 'border-border/60 hover:border-border hover:bg-muted/15 bg-card/30'
           } ${disabled ? 'opacity-50 pointer-events-none' : ''}`}
         >
-          <div className="size-10 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center text-muted-foreground">
-            <ImageIcon className="size-5" />
-          </div>
+          <ImageIcon className="size-7 text-muted-foreground" />
 
           <div className="flex flex-col gap-0.5">
             <span className="text-xs sm:text-sm font-semibold text-foreground">

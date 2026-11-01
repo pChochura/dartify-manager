@@ -165,7 +165,6 @@ export function OrganizerDashboardTabs({
         status={
           <StatusBadge
             tone={getTournamentStatusTone(tournament.status)}
-            live={tournament.status === 'in_progress'}
           >
             {getStatusLabel(tournament.status)}
           </StatusBadge>

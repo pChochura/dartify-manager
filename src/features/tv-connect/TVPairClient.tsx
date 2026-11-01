@@ -158,7 +158,6 @@ export function TVPairClient({
                     <div className="flex items-center gap-2 mt-1.5">
                       <StatusBadge
                         tone={getTournamentStatusTone(tourn.status)}
-                        live={tourn.status === 'in_progress'}
                       >
                         {getStatusLabel(tourn.status)}
                       </StatusBadge>

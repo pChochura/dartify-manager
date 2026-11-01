@@ -259,7 +259,6 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   status={
                     <StatusBadge
                       tone={getTournamentStatusTone(tourn.status)}
-                      live={tourn.status === 'in_progress'}
                     >
                       {isOpen
                         ? tTourn('status.open')

@@ -109,7 +109,7 @@ export function IdleMatchHero({
               )}
             >
               {isStartingMatch ? (
-                <Play className="size-4 fill-current animate-pulse" />
+                <Play className="size-4 fill-current" />
               ) : match.isPlayerBusy ? (
                 <Clock className="size-4" />
               ) : (
@@ -177,7 +177,7 @@ export function IdleMatchHero({
                 )}
               >
                 {isStartingMatch ? (
-                  <Play className="size-4 fill-current animate-pulse" />
+                  <Play className="size-4 fill-current" />
                 ) : match.isPlayerBusy ? (
                   <Clock className="size-4" />
                 ) : (

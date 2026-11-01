@@ -17,7 +17,6 @@ import {
   ArrowLeftRight,
 } from '@/components/icons';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import {
@@ -27,6 +26,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { IconButton } from '@/components/ui/icon-button';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import type { RosterPlayer, Translator } from './model';
 
@@ -293,19 +293,11 @@ export function PlayerRosterList({
 
               {/* Action Dropdown Menu */}
               <DropdownMenu modal={false}>
-                <TooltipGuide content={tCommon('moreActions')}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label={tCommon('moreActions')}
-                      className="size-8 rounded-xl text-muted-foreground/50 hover:text-foreground hover:bg-muted/40 transition-colors enabled:active:scale-[0.96]"
-                    >
-                      <MoreVertical className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                </TooltipGuide>
+                <DropdownMenuTrigger asChild>
+                  <IconButton label={tCommon('moreActions')}>
+                    <MoreVertical />
+                  </IconButton>
+                </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
                   {onSelectPlayer && (
                     <DropdownMenuItem onClick={() => onSelectPlayer(player)}>

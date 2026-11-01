@@ -12,6 +12,7 @@
     --popover-foreground: 215 30% 9%;
     --primary: 3 85% 57%;
     --primary-foreground: 0 0% 100%;
+    --primary-solid: 3 85% 46%; /* WCAG AA (>=4.5:1) behind white text; use for filled surfaces */
     --secondary: 215 16% 80%;
     --secondary-foreground: 215 30% 9%;
     --muted: 215 16% 82%;
@@ -24,6 +25,8 @@
     --input: 215 16% 72%;
     --ring: 3 85% 57%;
     --radius: 0.875rem;
+    --motion-overlay-in: 200ms;
+    --motion-overlay-out: 150ms;
   }
 
   .dark {
@@ -35,6 +38,7 @@
     --popover-foreground: 0 0% 88%;
     --primary: 3 85% 57%;
     --primary-foreground: 0 0% 100%;
+    --primary-solid: 3 85% 46%; /* WCAG AA (>=4.5:1) behind white text; use for filled surfaces */
     --secondary: 207 11% 36%;
     --secondary-foreground: 0 0% 90%;
     --muted: 206 11% 22%;
@@ -363,5 +367,11 @@ input[type="number"].no-spinners {
   }
   .h-screen-safe {
     height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Distance-readable profile for scorer & TV displays (§9) */
+  .density-distance {
+    --control-height: 44px;
+    --control-height-lg: 56px;
   }
 }

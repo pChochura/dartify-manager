@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
+import { useTranslations } from "next-intl"
 import { XIcon } from '@/components/icons'
 import { useDismissOnBack } from "@/hooks/useDismissOnBack"
 
@@ -88,17 +90,25 @@ function DialogBackDismissHandler({ onDismiss }: { onDismiss?: () => void }) {
   )
 }
 
+const dialogSizeMap = {
+  sm: "sm:max-w-sm",
+  md: "sm:max-w-lg",
+  lg: "sm:max-w-2xl",
+  xl: "sm:max-w-4xl",
+  full: "sm:max-w-[calc(100vw-3rem)] sm:h-[calc(100dvh-3rem)] max-h-[96dvh]",
+} as const
+
 function DialogContent({
   className,
   overlayClassName,
   children,
-  showCloseButton = false,
+  size = "md",
   disableBackDismiss = false,
   onDismiss,
   onClick,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean
+  size?: keyof typeof dialogSizeMap
   disableBackDismiss?: boolean
   overlayClassName?: string
   onDismiss?: () => void
@@ -114,91 +124,85 @@ function DialogContent({
           onClick?.(e);
         }}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] sm:max-w-lg max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-2xl transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-lg transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
+          dialogSizeMap[size],
           className
         )}
         {...props}
       >
         {!disableBackDismiss && <DialogBackDismissHandler onDismiss={onDismiss} />}
         {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-3.5 right-3.5 size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors z-50 border-0 shadow-none"
-              size="icon"
-              aria-label="Close"
-            >
-              <XIcon className="size-4" />
-              <span className="sr-only">Close</span>
-            </Button>
-          </DialogPrimitive.Close>
-        )}
       </DialogPrimitive.Content>
     </DialogPortal>
   )
 }
 
+/**
+ * Overlay header contract: [icon] title (+ optional 1-line description) ........ [close].
+ * Pass `icon`/`title`/`description` for the canonical layout. `children` is still
+ * accepted for legacy call sites and is rendered in place of title/description.
+ */
 function DialogHeader({
   className,
   children,
+  icon,
+  title,
+  description,
   showCloseButton = true,
   onClose,
   ...props
-}: React.ComponentProps<"div"> & {
+}: Omit<React.ComponentProps<"div">, "title"> & {
+  icon?: React.ReactNode
+  title?: React.ReactNode
+  description?: React.ReactNode
   showCloseButton?: boolean
   onClose?: () => void
 }) {
+  const tCommon = useTranslations("Common")
   return (
     <div
       data-slot="dialog-header"
       className={cn(
-        "px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3 min-w-0",
+        "px-5 py-4 border-b border-border/40 bg-card flex items-center justify-between shrink-0 gap-3 min-w-0",
         className
       )}
       {...props}
     >
-      <div className="flex flex-col gap-1 min-w-0 flex-1">
+      {icon ? (
+        <span aria-hidden="true" className="shrink-0 text-muted-foreground [&_svg]:size-5">
+          {icon}
+        </span>
+      ) : null}
+      <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+        {title !== undefined ? <DialogTitle>{title}</DialogTitle> : null}
+        {description !== undefined ? (
+          <DialogDescription className="truncate">{description}</DialogDescription>
+        ) : null}
         {children}
       </div>
-      {showCloseButton && (
-        onClose ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={onClose}
-            className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
-            aria-label="Close"
-          >
-            <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
-          </Button>
+      {showCloseButton &&
+        (onClose ? (
+          <IconButton label={tCommon("close")} onClick={onClose}>
+            <XIcon />
+          </IconButton>
         ) : (
           <DialogPrimitive.Close asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
-              aria-label="Close"
-            >
-              <XIcon className="size-4" />
-              <span className="sr-only">Close</span>
-            </Button>
+            <IconButton label={tCommon("close")}>
+              <XIcon />
+            </IconButton>
           </DialogPrimitive.Close>
-        )
-      )}
+        ))}
     </div>
   )
 }
 
+/** Scrollable content region. Distinct (muted) surface between card-coloured header and footer. */
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
       className={cn(
-        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar p-5 flex flex-col gap-4 [&>*]:shrink-0",
+        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar bg-muted/20 p-5 flex flex-col gap-4 [&>*]:shrink-0",
         className
       )}
       {...props}
@@ -206,6 +210,10 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * Footer contract: at most TWO actions, right-aligned. Secondary (outline) on the left,
+ * primary (filled) on the right. Tertiary actions never live in the footer.
+ */
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -214,21 +222,131 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
+  const tCommon = useTranslations("Common")
+  if (process.env.NODE_ENV !== "production") {
+    const count = React.Children.toArray(children).length + (showCloseButton ? 1 : 0)
+    if (count > 2) {
+      console.warn(`[DialogFooter] Footers may contain at most 2 buttons (found ${count}).`)
+    }
+  }
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
-        "px-5 py-3.5 border-t border-border/40 bg-muted/10 flex items-center justify-end gap-2.5 shrink-0",
+        "px-5 py-3.5 border-t border-border/40 bg-card flex items-center justify-end gap-2.5 shrink-0",
         className
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline" className="rounded-xl h-9 text-xs">Close</Button>
+          <Button variant="outline">{tCommon("close")}</Button>
         </DialogPrimitive.Close>
       )}
+      {children}
+    </div>
+  )
+}
+
+export interface DialogActionsProps {
+  cancelLabel?: React.ReactNode
+  onCancel?: () => void
+  confirmLabel: React.ReactNode
+  onConfirm?: () => void
+  confirmDisabled?: boolean
+  confirmLoading?: boolean
+  confirmType?: "button" | "submit"
+  confirmVariant?: "default" | "outline"
+}
+
+/**
+ * Standard footer action pair: Cancel on left (secondary), Confirm on right (primary).
+ * Enforces the maximum 2 buttons rule in dialog footers.
+ */
+function DialogActions({
+  cancelLabel,
+  onCancel,
+  confirmLabel,
+  onConfirm,
+  confirmDisabled = false,
+  confirmLoading = false,
+  confirmType = "button",
+  confirmVariant = "default",
+}: DialogActionsProps) {
+  const tCommon = useTranslations("Common")
+  const cancelText = cancelLabel ?? tCommon("cancel")
+
+  return (
+    <>
+      {onCancel ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={confirmLoading}
+        >
+          {cancelText}
+        </Button>
+      ) : (
+        <DialogPrimitive.Close asChild>
+          <Button type="button" variant="outline" disabled={confirmLoading}>
+            {cancelText}
+          </Button>
+        </DialogPrimitive.Close>
+      )}
+      <Button
+        type={confirmType}
+        variant={confirmVariant}
+        onClick={onConfirm}
+        disabled={confirmDisabled || confirmLoading}
+      >
+        {confirmLoading && (
+          <span className="size-3.5 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0" />
+        )}
+        <span>{confirmLabel}</span>
+      </Button>
+    </>
+  )
+}
+
+/**
+ * Divider-separated section within a dialog body.
+ * Use instead of nesting cards inside cards.
+ */
+function DialogSection({
+  className,
+  title,
+  description,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  title?: React.ReactNode
+  description?: React.ReactNode
+}) {
+  return (
+    <div
+      data-slot="dialog-section"
+      className={cn(
+        "flex flex-col gap-3 pt-4 first:pt-0 border-t border-border/40 first:border-t-0",
+        className
+      )}
+      {...props}
+    >
+      {(title || description) && (
+        <div className="flex flex-col gap-0.5">
+          {title && (
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              {title}
+            </h4>
+          )}
+          {description && (
+            <p className="text-xs text-muted-foreground leading-snug">
+              {description}
+            </p>
+          )}
+        </div>
+      )}
+      {children}
     </div>
   )
 }
@@ -241,7 +359,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-extrabold text-base sm:text-lg text-foreground tracking-tight truncate",
+        "font-bold text-base text-foreground tracking-tight truncate",
         className
       )}
       {...props}
@@ -257,7 +375,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "text-xs leading-relaxed text-muted-foreground",
+        "text-xs leading-snug text-muted-foreground",
         className
       )}
       {...props}
@@ -277,4 +395,6 @@ export {
   DialogPortal,
   DialogTitle,
   DialogTrigger,
+  DialogActions,
+  DialogSection,
 }
