@@ -112,15 +112,15 @@ export function BracketPreview({
       </div>
 
       {/* Grid of Metrics - Unified Divided Strip without nested boxes */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-border/40 border-y border-border/40 bg-muted/[0.04] text-center">
-        <div className="p-3 flex flex-col items-center justify-center gap-1">
+      <div className="flex items-stretch divide-x divide-border/40 border-y border-border/40 bg-muted/[0.04] text-center overflow-x-auto stylized-scrollbar">
+        <div className="flex-1 min-w-[110px] p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
             {t('metrics.players')}
           </span>
           <span className="font-mono font-black text-base text-foreground">{playerCount}</span>
         </div>
 
-        <div className="p-3 flex flex-col items-center justify-center gap-1">
+        <div className="flex-1 min-w-[110px] p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
             <Trophy className="size-3 text-muted-foreground" />
             <span>{t('metrics.gridSize')}</span>
@@ -128,17 +128,17 @@ export function BracketPreview({
           <span className="font-mono font-black text-base text-foreground">{bracketSize}</span>
         </div>
 
-        <div className="p-3 flex flex-col items-center justify-center gap-1">
+        <div className="flex-1 min-w-[110px] p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
             <ShieldCheck className="size-3 text-muted-foreground" />
             <span>{t('metrics.byes')}</span>
           </span>
-          <span className={`font-mono font-black text-base ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+          <span className="font-mono font-black text-base text-foreground">
             {byes}
           </span>
         </div>
 
-        <div className="p-3 flex flex-col items-center justify-center gap-1">
+        <div className="flex-1 min-w-[110px] p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
             <Swords className="size-3 text-muted-foreground" />
             <span>{t('metrics.r1Matches')}</span>
@@ -146,7 +146,7 @@ export function BracketPreview({
           <span className="font-mono font-black text-base text-foreground">{matchesInR1}</span>
         </div>
 
-        <div className="p-3 flex flex-col items-center justify-center gap-1 col-span-2 sm:col-span-1">
+        <div className="flex-1 min-w-[110px] p-3 flex flex-col items-center justify-center gap-1">
           <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
             <Clock className="size-3 text-primary" />
             <span>{t('metrics.time')}</span>

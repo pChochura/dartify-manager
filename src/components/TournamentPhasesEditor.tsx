@@ -1079,9 +1079,7 @@ export function TournamentPhasesEditor({
                       </span>
                     </div>
                     {isSelected && (
-                      <div className="size-6 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                        <Check className="size-3.5" />
-                      </div>
+                      <Check className="size-4 text-primary shrink-0" />
                     )}
                   </button>
                 );

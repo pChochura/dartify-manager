@@ -274,10 +274,8 @@ export function VenueBoardSelector({
             className="group relative flex flex-col justify-between p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/60 bg-muted/10 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all cursor-pointer text-left min-h-[76px]"
           >
             <div className="flex items-center justify-between w-full mb-2">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <div className="size-5 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                  <Plus className="size-3 stroke-[2.5]" />
-                </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <Plus className="size-4 stroke-[2.5] text-primary shrink-0 group-hover:scale-110 transition-transform" />
                 <span className="font-semibold text-xs text-foreground group-hover:text-primary transition-colors truncate">
                   {t('venueBoards.addTemporaryBoard')}
                 </span>

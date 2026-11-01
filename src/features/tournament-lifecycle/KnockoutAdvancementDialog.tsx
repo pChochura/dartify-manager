@@ -200,18 +200,18 @@ export function KnockoutAdvancementDialog({
 
         <DialogBody className="gap-6">
           {/* Sizing & BYE Metrics Divided Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/40 text-center min-w-0 w-full shadow-2xs">
-            <div className="py-2.5 px-3 flex flex-col items-center justify-center gap-0.5">
-              <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
+          <div className="flex items-stretch divide-x divide-border/40 rounded-2xl border border-border/40 bg-card/40 text-center min-w-0 w-full shadow-2xs overflow-x-auto stylized-scrollbar">
+            <div className="flex-1 py-2.5 px-3 min-w-[120px] flex flex-col items-center justify-center gap-0.5">
+              <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                 {selectedCount}
               </span>
               <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground flex items-center gap-1 tracking-wider leading-none">
-                <UserCheck className="size-3 text-emerald-400" />
+                <UserCheck className="size-3 text-primary" />
                 {t('advancementDialog.selectedQualifiers')}
               </span>
             </div>
 
-            <div className="py-2.5 px-3 flex flex-col items-center justify-center gap-0.5">
+            <div className="flex-1 py-2.5 px-3 min-w-[120px] flex flex-col items-center justify-center gap-0.5">
               <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                 {metrics.bracketSize}
               </span>
@@ -220,12 +220,8 @@ export function KnockoutAdvancementDialog({
               </span>
             </div>
 
-            <div className="py-2.5 px-3 flex flex-col items-center justify-center gap-0.5">
-              <span
-                className={`font-mono font-extrabold text-base sm:text-lg leading-tight ${
-                  metrics.byes > 0 ? 'text-amber-400' : 'text-muted-foreground'
-                }`}
-              >
+            <div className="flex-1 py-2.5 px-3 min-w-[120px] flex flex-col items-center justify-center gap-0.5">
+              <span className="font-mono font-extrabold text-base sm:text-lg leading-tight text-foreground">
                 {metrics.byes}
               </span>
               <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
@@ -233,7 +229,7 @@ export function KnockoutAdvancementDialog({
               </span>
             </div>
 
-            <div className="py-2.5 px-3 flex flex-col items-center justify-center gap-0.5">
+            <div className="flex-1 py-2.5 px-3 min-w-[120px] flex flex-col items-center justify-center gap-0.5">
               <span className="font-mono font-extrabold text-base sm:text-lg text-primary leading-tight">
                 {metrics.firstRoundMatches}
               </span>

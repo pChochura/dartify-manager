@@ -450,17 +450,17 @@ export function TournamentStatusControls({
             </p>
 
             {/* Metric overview - Unified Divided Strip */}
-            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-5 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs">
-              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
+            <div className="shrink-0 flex items-stretch divide-x divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs overflow-x-auto stylized-scrollbar">
+              <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                   {confirmedCount}
                 </span>
                 <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground flex items-center gap-1 tracking-wider leading-none">
-                  <UserCheck className="size-3 text-emerald-400" />
+                  <UserCheck className="size-3 text-primary" />
                   {t('checkIn.confirmedPlayers') || 'Potwierdzeni'}
                 </span>
               </div>
-              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
+              <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
                 <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                   {bracketSize}
                 </span>
@@ -468,23 +468,23 @@ export function TournamentStatusControls({
                   {t('bracketSimulation.metrics.gridSize')}
                 </span>
               </div>
-              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
-                <span className={`font-mono font-extrabold text-base sm:text-lg leading-tight ${byes > 0 ? 'text-amber-400' : 'text-muted-foreground'}`}>
+              <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg leading-tight text-foreground">
                   {byes}
                 </span>
                 <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
                   {t('bracketSimulation.metrics.byes')}
                 </span>
               </div>
-              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">
+              <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
+                <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                   {r1Matches}
                 </span>
                 <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-wider leading-none">
                   {t('bracketSimulation.metrics.r1Matches')}
                 </span>
               </div>
-              <div className="py-2.5 px-2 flex flex-col items-center justify-center gap-0.5 col-span-2 sm:col-span-1">
+              <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
                 <span className="font-mono font-extrabold text-base sm:text-lg text-primary leading-tight">
                   {estimatedTimeString}
                 </span>
