@@ -215,13 +215,13 @@ export function PlayerInPlayView({
         <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-card/30 to-card/20 backdrop-blur-md p-4 sm:p-6 shadow-lg flex flex-col gap-4 sm:gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 {tPlay('refereeDutyActive')}
               </span>
             </div>
 
             {activeRefereeDuty.boardNumber && (
-              <Badge className="bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shrink-0 inline-flex items-center whitespace-nowrap">
+              <Badge className="bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-mono font-bold px-2.5 py-0.5 sm:px-3 sm:py-1 text-xs sm:text-sm rounded-xl gap-1.5 shrink-0 inline-flex items-center whitespace-nowrap">
                 <Tv className="size-3.5 shrink-0" />
                 <span className="whitespace-nowrap">{tPlay('boardBadge', { number: activeRefereeDuty.boardNumber })}</span>
               </Badge>

@@ -269,14 +269,14 @@ export function ManualPlayerManager({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   {t('unpairedPlayersSection', { count: unpairedPlayers.length })}
                 </h3>
-                <Badge variant="outline" className="border-amber-500/30 text-amber-400 bg-amber-500/10 text-[10px]">
+                <Badge variant="outline" className="border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-500/10 text-[10px]">
                   {unpairedPlayers.length}
                 </Badge>
                 {checkedInSoloCount > 0 && (
-                  <Badge variant="outline" className="border-emerald-500/30 text-emerald-400 bg-emerald-500/10 text-[10px]">
+                  <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 text-[10px]">
                     {checkedInSoloCount} {t('checkIn.confirmed') || 'potwierdzonych'}
                   </Badge>
                 )}
