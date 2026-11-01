@@ -14,6 +14,7 @@ import {
   ExternalLink,
   ArrowLeftRight,
   RotateCcw,
+  X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -234,10 +235,11 @@ export function PlayerDetailsDialog({
                         <button
                           type="button"
                           onClick={() => setSeedNumber(null)}
-                          className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
+                          className="absolute right-2 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
                           title={t('playerDetails.clearSeed')}
+                          aria-label={t('playerDetails.clearSeed')}
                         >
-                          ✕
+                          <X className="size-3.5" />
                         </button>
                       )}
                     </div>
@@ -307,10 +309,11 @@ export function PlayerDetailsDialog({
                       <button
                         type="button"
                         onClick={() => setSeedNumber(null)}
-                        className="absolute right-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground p-1 cursor-pointer"
+                        className="absolute right-2 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
                         title={t('playerDetails.clearSeed')}
+                        aria-label={t('playerDetails.clearSeed')}
                       >
-                        ✕
+                        <X className="size-3.5" />
                       </button>
                     )}
                   </div>
@@ -323,14 +326,14 @@ export function PlayerDetailsDialog({
               <Label className="text-xs font-semibold text-foreground">
                 {t('playerDetails.checkInStatus')}
               </Label>
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-muted/20 border border-border/40">
+              <div className="grid grid-cols-3 gap-1.5 p-0 bg-transparent border-0">
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('confirmed')}
-                  className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'confirmed'
-                      ? 'bg-card text-emerald-400 font-semibold shadow-xs border border-emerald-500/30'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      ? 'bg-card text-emerald-400 shadow-xs border border-emerald-500/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
                   <CheckCircle2 className="size-3.5" />
@@ -340,10 +343,10 @@ export function PlayerDetailsDialog({
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('registered')}
-                  className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'registered'
-                      ? 'bg-card text-amber-400 font-semibold shadow-xs border border-amber-500/30'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      ? 'bg-card text-amber-400 shadow-xs border border-amber-500/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
                   <Clock className="size-3.5" />
@@ -353,10 +356,10 @@ export function PlayerDetailsDialog({
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('absent')}
-                  className={`h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'absent'
-                      ? 'bg-card text-destructive font-semibold shadow-xs border border-destructive/30'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      ? 'bg-card text-destructive shadow-xs border border-destructive/30'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
                   <UserX className="size-3.5" />

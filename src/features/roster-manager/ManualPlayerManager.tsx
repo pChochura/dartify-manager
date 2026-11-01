@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  User,
   UserCheck,
   Users,
   X,
@@ -344,13 +345,13 @@ export function ManualPlayerManager({
                     );
                   }}
                   className={cn(
-                    'px-3 py-1.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 transition-all cursor-pointer',
+                    'h-8 px-3 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 transition-all cursor-pointer',
                     isSelected
                       ? 'border-primary/60 bg-primary/20 text-primary shadow-xs'
                       : 'border-border/40 bg-muted/20 text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
-                  <span className="size-2 rounded-full bg-amber-400" />
+                  <User className="size-3.5 text-muted-foreground" />
                   <span>{player.team_player1_name || player.nickname}</span>
                   {isSelected && <span className="text-[10px] text-primary">✓</span>}
                 </button>

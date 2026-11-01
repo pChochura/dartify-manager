@@ -132,7 +132,7 @@ export function PlayerRosterList({
               ) : null}
 
               {player.is_unpaired && (
-                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
                   {t('soloFreeAgentBadge') || 'Solo'}
                 </span>
               )}
@@ -196,12 +196,12 @@ export function PlayerRosterList({
                     type="button"
                     disabled={isUpdatingCheckIn}
                     onClick={() => onToggleCheckIn(player.id)}
-                    className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                    className={`h-8 px-3 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer enabled:active:scale-[0.96] ${
                       isConfirmed
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                         : isAbsent
                         ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:border-destructive/40'
-                        : 'border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40'
+                        : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40'
                     }`}
                   >
                     {isUpdatingCheckIn ? (
@@ -225,20 +225,20 @@ export function PlayerRosterList({
               ) : (
                 <Badge
                   variant="outline"
-                  className={`h-6 text-[10px] font-medium px-2 rounded-full gap-1 ${
+                  className={`h-8 text-xs font-medium px-2.5 rounded-full gap-1.5 ${
                     isConfirmed
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                       : isAbsent
                       ? 'border-destructive/30 bg-destructive/10 text-destructive'
-                      : 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                      : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
                   }`}
                 >
                   {isConfirmed ? (
-                    <CheckCircle2 className="size-3" />
+                    <CheckCircle2 className="size-3.5" />
                   ) : isAbsent ? (
-                    <UserX className="size-3" />
+                    <UserX className="size-3.5" />
                   ) : (
-                    <Clock className="size-3" />
+                    <Clock className="size-3.5" />
                   )}
                   <span>
                     {isConfirmed
@@ -264,9 +264,9 @@ export function PlayerRosterList({
                       type="button"
                       disabled={isUpdatingFee}
                       onClick={() => onToggleFee(player.id)}
-                      className={`h-7 px-2.5 rounded-full text-xs font-medium border flex items-center gap-1.5 transition-all enabled:active:scale-[0.96] ${
+                      className={`h-8 px-3 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer enabled:active:scale-[0.96] ${
                         hasFeePaid
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                           : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
                       }`}
                     >
@@ -283,9 +283,9 @@ export function PlayerRosterList({
                 ) : hasFeePaid ? (
                   <Badge
                     variant="outline"
-                    className="h-6 text-[10px] font-medium px-2 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-400 gap-1"
+                    className="h-8 text-xs font-medium px-2.5 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1.5"
                   >
-                    <Banknote className="size-3" />
+                    <Banknote className="size-3.5" />
                     <span className="hidden sm:inline">{t('feeStatusPaid') || 'Opłacone'}</span>
                   </Badge>
                 ) : null
