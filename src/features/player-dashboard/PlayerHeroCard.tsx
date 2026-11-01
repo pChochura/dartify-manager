@@ -123,10 +123,10 @@ export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = t
         </div>
       </div>
 
-      {/* 3 Most Important Stats - Horizontal Grid Separated by Dividers */}
-      <div className="grid grid-cols-1 min-[480px]:grid-cols-3 divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
+      {/* 3 Most Important Stats - Horizontal Strip Separated by Dividers */}
+      <div className="flex flex-col min-[480px]:flex-row divide-y min-[480px]:divide-y-0 min-[480px]:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
         {/* Stat 1: Tournaments Won */}
-        <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Trophy className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">
@@ -139,7 +139,7 @@ export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = t
         </div>
 
         {/* Stat 2: Match Win Rate */}
-        <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Target className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">
@@ -152,7 +152,7 @@ export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = t
         </div>
 
         {/* Stat 3: Overall 3-Dart Average */}
-        <div className="flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
+        <div className="flex-1 flex flex-col items-center justify-center gap-1 p-3.5 sm:p-5 text-center">
           <div className="flex items-center gap-2 text-muted-foreground">
             <Flame className="size-5 sm:size-6 shrink-0" />
             <span className="font-mono tabular-nums text-2xl sm:text-3xl md:text-4xl font-black text-foreground">

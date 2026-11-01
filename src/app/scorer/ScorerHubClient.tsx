@@ -437,7 +437,7 @@ export function ScorerHubClient({
         ) : (
           <div className="flex flex-col">
             {/* Two-Column Pairing Code & QR Hero (Using Hairline Dividers, Never Nested Boxes) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/40">
+            <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40">
               {/* Column 1: Pairing Code & Actions */}
               <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 flex-1">
                 <div className="flex flex-col items-center gap-1">

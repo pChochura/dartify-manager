@@ -36,9 +36,9 @@ export default function PlayerProfileLoading() {
           </div>
 
           {/* 4-Column Career Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-hidden">
+          <div className="flex items-stretch divide-x divide-border/40 rounded-xl border border-border/40 bg-card/10 overflow-x-auto stylized-scrollbar">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="flex flex-col items-center justify-center gap-1.5 p-3.5 sm:p-4 text-center">
+              <div key={i} className="flex-1 min-w-[80px] flex flex-col items-center justify-center gap-1.5 p-3.5 sm:p-4 text-center">
                 <div className="h-7 w-14 bg-muted/30 rounded-md" />
                 <div className="h-3 w-16 bg-muted/20 rounded" />
               </div>

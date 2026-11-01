@@ -198,8 +198,8 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/50 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+          <div className="rounded-2xl border border-border/50 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
                 01
               </div>
@@ -211,7 +211,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
                 02
               </div>
@@ -223,7 +223,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-mono">
                 03
               </div>
@@ -262,8 +262,8 @@ export default async function Home() {
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-border/50 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+          <div className="rounded-2xl border border-border/50 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Shield className="size-4" />
               </div>
@@ -275,7 +275,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Building2 className="size-4" />
               </div>
@@ -287,7 +287,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Trophy className="size-4" />
               </div>
@@ -312,8 +312,8 @@ export default async function Home() {
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-border/50 divide-y md:divide-y-0 md:grid md:grid-cols-3 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+          <div className="rounded-2xl border border-border/50 flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40 bg-card/20 overflow-hidden">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <QrCode className="size-4" />
               </div>
@@ -325,7 +325,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Zap className="size-4" />
               </div>
@@ -337,7 +337,7 @@ export default async function Home() {
               </p>
             </div>
 
-            <div className="p-6 sm:p-8 flex flex-col gap-3">
+            <div className="flex-1 p-6 sm:p-8 flex flex-col gap-3">
               <div className="size-9 rounded-lg bg-primary/10 text-primary border border-primary/20 flex items-center justify-center">
                 <Tv className="size-4" />
               </div>

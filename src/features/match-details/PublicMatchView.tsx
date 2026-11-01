@@ -311,7 +311,7 @@ export function PublicMatchView({
           </div>
 
           {/* Two Player Halves */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border/40">
+          <div className="flex flex-col sm:flex-row divide-y sm:divide-y-0 sm:divide-x divide-border/40">
             {/* Player 1 */}
             <div
               className={`p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 transition-colors ${

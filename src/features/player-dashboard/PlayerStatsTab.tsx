@@ -156,14 +156,11 @@ export function PlayerStatsTab({ stats }: Props) {
         </h3>
 
         <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden">
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border/30">
-            {milestoneItems.map((item, idx) => (
+          <div className="flex items-stretch divide-x divide-border/30 overflow-x-auto stylized-scrollbar">
+            {milestoneItems.map((item) => (
               <div
                 key={item.label}
-                className={cn(
-                  'flex flex-col items-center justify-center p-4 sm:p-5 text-center',
-                  idx % 2 === 0 ? 'border-r border-border/30 sm:border-r-0' : ''
-                )}
+                className="flex-1 min-w-[110px] sm:min-w-0 flex flex-col items-center justify-center p-4 sm:p-5 text-center shrink-0 sm:shrink"
               >
                 <span className={cn('text-xs font-bold uppercase tracking-widest', item.color)}>
                   {item.label}
@@ -171,7 +168,7 @@ export function PlayerStatsTab({ stats }: Props) {
                 <span className={cn('font-mono tabular-nums text-2xl sm:text-3xl font-black mt-1', item.color)}>
                   {item.value}
                 </span>
-                <span className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
+                <span className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
                   {item.desc}
                 </span>
               </div>

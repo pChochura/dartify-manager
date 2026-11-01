@@ -11,6 +11,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import {
   Dialog,
@@ -505,18 +506,16 @@ export function EditTournamentClient({
               <span className="font-bold text-xs text-foreground">{t('draftModeLabel')}</span>
               <span className="text-[11px] text-muted-foreground">{t('draftModeHelp')}</span>
             </div>
-            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground px-3 py-1.5 rounded-xl border border-border/50 bg-background/60 hover:bg-background transition-colors">
-              <input
-                type="checkbox"
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-foreground px-3 py-1.5 rounded-xl border border-border/50 bg-background/60 hover:bg-background transition-colors select-none">
+              <Checkbox
                 checked={isDraft}
-                onChange={(e) => {
-                  const nextDraft = e.target.checked;
+                onCheckedChange={(checked) => {
+                  const nextDraft = Boolean(checked);
                   setIsDraft(nextDraft);
                   if (!nextDraft) {
                     setIsPrivate(false);
                   }
                 }}
-                className="rounded-full size-4 accent-primary"
               />
               <span>{isDraft ? t('draftStatusDraft') : t('draftStatusPublished')}</span>
             </label>
