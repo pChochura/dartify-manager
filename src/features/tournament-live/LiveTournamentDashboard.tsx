@@ -30,10 +30,8 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogBody,
   DialogFooter,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { RotateCcw, Trash2, AlertTriangle, Loader2, Tv } from '@/components/icons';
@@ -358,13 +356,12 @@ export function LiveTournamentDashboard({
 
       {/* Reset Tournament Confirmation Dialog */}
       <Dialog open={lifecycle.showResetDialog} onOpenChange={lifecycle.setShowResetDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => lifecycle.setShowResetDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5">
-              <RotateCcw className="size-5 text-muted-foreground shrink-0" />
-              <span>{t('cancelStartedTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-muted-foreground shrink-0" />}
+            title={t('cancelStartedTitle')}
+            onClose={() => lifecycle.setShowResetDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -386,7 +383,6 @@ export function LiveTournamentDashboard({
               size="sm"
               disabled={lifecycle.isResetting}
               onClick={() => lifecycle.setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -395,7 +391,7 @@ export function LiveTournamentDashboard({
               size="sm"
               disabled={lifecycle.isResetting}
               onClick={lifecycle.reset}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm bg-amber-600 hover:bg-amber-600/90 text-white font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {lifecycle.isResetting ? (
                 <>
@@ -415,13 +411,12 @@ export function LiveTournamentDashboard({
 
       {/* Delete Tournament Confirmation Dialog */}
       <Dialog open={lifecycle.showDeleteDialog} onOpenChange={lifecycle.setShowDeleteDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => lifecycle.setShowDeleteDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{t('deleteTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+            title={t('deleteTitle')}
+            onClose={() => lifecycle.setShowDeleteDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -443,17 +438,15 @@ export function LiveTournamentDashboard({
               size="sm"
               disabled={lifecycle.isDeleting}
               onClick={() => lifecycle.setShowDeleteDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={lifecycle.isDeleting}
               onClick={lifecycle.remove}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {lifecycle.isDeleting ? (
                 <>
@@ -476,16 +469,13 @@ export function LiveTournamentDashboard({
         open={lifecycle.showRollbackPhaseDialog}
         onOpenChange={lifecycle.setShowRollbackPhaseDialog}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => lifecycle.setShowRollbackPhaseDialog(false)}>
-            <div className="flex items-center gap-2">
-              <RotateCcw className="size-4 sm:size-5 text-amber-500" />
-              <DialogTitle>{t('rollbackPhaseConfirmTitle')}</DialogTitle>
-            </div>
-            <DialogDescription className="font-sans text-xs text-muted-foreground leading-relaxed">
-              {t('rollbackPhaseConfirmNotice')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-muted-foreground shrink-0" />}
+            title={t('rollbackPhaseConfirmTitle')}
+            description={t('rollbackPhaseConfirmNotice')}
+            onClose={() => lifecycle.setShowRollbackPhaseDialog(false)}
+          />
 
           {formattedActionError && (
             <DialogBody className="pt-0">
@@ -496,14 +486,13 @@ export function LiveTournamentDashboard({
             </DialogBody>
           )}
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={lifecycle.isRollingBackPhase}
               onClick={() => lifecycle.setShowRollbackPhaseDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -512,7 +501,7 @@ export function LiveTournamentDashboard({
               size="sm"
               disabled={lifecycle.isRollingBackPhase}
               onClick={lifecycle.rollbackPhase}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm bg-amber-600 hover:bg-amber-600/90 text-white font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {lifecycle.isRollingBackPhase ? (
                 <>

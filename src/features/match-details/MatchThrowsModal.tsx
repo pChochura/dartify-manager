@@ -4,7 +4,6 @@ import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
-  X,
   Target,
   Trophy,
   Radio,
@@ -13,7 +12,6 @@ import {
 } from '@/components/icons';
 import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
@@ -249,14 +247,13 @@ export function MatchThrowsModal({
   if (!currentMatch) {
     return (
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl">
+        <DialogContent size="lg">
           {/* Top Bar Skeleton */}
-          <DialogHeader onClose={onClose}>
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Swords className="size-5 text-muted-foreground shrink-0" />
-              <div className="h-5 w-44 bg-muted/30 rounded-lg animate-pulse" />
-            </div>
-          </DialogHeader>
+          <DialogHeader
+            icon={<Swords className="size-5 text-muted-foreground shrink-0" />}
+            title={<div className="h-5 w-44 bg-muted/30 rounded-lg animate-pulse" />}
+            onClose={onClose}
+          />
 
           {/* Skeleton Body */}
           <DialogBody className="p-0 gap-0 divide-y divide-border/40 min-w-0 max-w-full overflow-x-hidden">
@@ -348,62 +345,48 @@ export function MatchThrowsModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-full max-w-[calc(100vw-2rem)] sm:max-w-3xl">
+      <DialogContent size="lg">
         {/* 1. Top Bar */}
-        <DialogHeader showCloseButton={false}>
-          <div className="flex items-center justify-between gap-2 w-full min-w-0">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <Swords className="size-4.5 text-muted-foreground shrink-0" />
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
-                <span className="text-xs sm:text-sm font-bold text-foreground truncate max-w-[160px] sm:max-w-none">
-                  {currentMatch.group_number
-                    ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
-                    : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`}
-                </span>
-                {board && (
-                  <Badge
-                    variant="outline"
-                    className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0 inline-flex items-center whitespace-nowrap"
-                  >
-                    <Target className="size-3 text-muted-foreground shrink-0" />
-                    <span>T{board.board_number}</span>
-                  </Badge>
-                )}
-                {isInProgress ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0 inline-flex items-center whitespace-nowrap">
-                    <Radio className="size-2.5 shrink-0" />
-                    <span>{t('liveMatchBadge')}</span>
-                  </Badge>
-                ) : isCalling ? (
-                  <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shrink-0">
-                    <span>{t('callingMatchBadge')}</span>
-                  </Badge>
-                ) : isCompleted ? (
-                  <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
-                    {t('completedMatchBadge')}
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
-                    {t('pendingMatchBadge')}
-                  </Badge>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1 shrink-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={onClose}
-                className="size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors shrink-0 flex items-center justify-center cursor-pointer border-0 shadow-none"
-                aria-label={t('close')}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-          </div>
-        </DialogHeader>
+        <DialogHeader
+          icon={<Swords className="size-5 text-muted-foreground shrink-0" />}
+          title={
+            currentMatch.group_number
+              ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
+              : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`
+          }
+          description={
+            <span className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              {board && (
+                <Badge
+                  variant="outline"
+                  className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md border-border/60 bg-muted/20 gap-1 text-muted-foreground shrink-0 inline-flex items-center whitespace-nowrap"
+                >
+                  <Target className="size-3 text-muted-foreground shrink-0" />
+                  <span>T{board.board_number}</span>
+                </Badge>
+              )}
+              {isInProgress ? (
+                <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shadow-xs shrink-0 inline-flex items-center whitespace-nowrap">
+                  <Radio className="size-2.5 shrink-0" />
+                  <span>{t('liveMatchBadge')}</span>
+                </Badge>
+              ) : isCalling ? (
+                <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 gap-1 shrink-0">
+                  <span>{t('callingMatchBadge')}</span>
+                </Badge>
+              ) : isCompleted ? (
+                <Badge variant="outline" className="text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                  {t('completedMatchBadge')}
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-muted-foreground border-border/40 text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 shrink-0">
+                  {t('pendingMatchBadge')}
+                </Badge>
+              )}
+            </span>
+          }
+          onClose={onClose}
+        />
 
         {/* Scrollable Container */}
         <DialogBody className="p-0 gap-0 divide-y divide-border/40 min-w-0 max-w-full overflow-x-hidden">

@@ -17,10 +17,8 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
 import {
@@ -183,23 +181,24 @@ export function KnockoutAdvancementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90dvh] flex flex-col p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-4 border-b border-border/40 shrink-0" onClose={() => onOpenChange(false)}>
-          <div className="flex items-center gap-2 text-xs font-semibold text-primary uppercase tracking-wider">
-            <Trophy className="size-4" />
-            <span>{resolvePhaseName(priorPhase, 'phases.groupsTitle')}</span>
-            <ChevronRight className="size-3.5 text-muted-foreground" />
-            <span>{resolvePhaseName(nextPhase, 'phases.knockoutTitle')}</span>
-          </div>
-          <DialogTitle className="text-xl font-bold text-foreground">
-            {t('advancementDialog.title')}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-            {t('advancementDialog.desc')}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent size="lg">
+        <DialogHeader
+          icon={<Trophy className="size-5 text-muted-foreground shrink-0" />}
+          title={
+            <span className="flex items-center gap-2">
+              <span>{t('advancementDialog.title')}</span>
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                ({resolvePhaseName(priorPhase, 'phases.groupsTitle')}
+                <ChevronRight className="size-3 text-muted-foreground" />
+                {resolvePhaseName(nextPhase, 'phases.knockoutTitle')})
+              </span>
+            </span>
+          }
+          description={t('advancementDialog.desc')}
+          onClose={() => onOpenChange(false)}
+        />
 
-        <DialogBody className="p-6 overflow-y-auto stylized-scrollbar flex flex-col gap-6">
+        <DialogBody className="gap-6">
           {/* Sizing & BYE Metrics Divided Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 rounded-2xl border border-border/40 bg-card/40 text-center min-w-0 w-full shadow-2xs">
             <div className="py-2.5 px-3 flex flex-col items-center justify-center gap-0.5">
@@ -247,12 +246,9 @@ export function KnockoutAdvancementDialog({
           {/* Section 1: Direct Automatic Qualifiers */}
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="size-2 rounded-full bg-emerald-500" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
-                  {t('advancementDialog.directQualifiers')} ({directQualifiers.length})
-                </h4>
-              </div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                {t('advancementDialog.directQualifiers')} ({directQualifiers.length})
+              </h4>
               <span className="text-[11px] text-muted-foreground">
                 {t('advancementDialog.directQualifiersHint')}
               </span>
@@ -405,24 +401,23 @@ export function KnockoutAdvancementDialog({
           )}
         </DialogBody>
 
-        <DialogFooter className="px-6 py-4 border-t border-border/40 shrink-0 flex items-center justify-between sm:justify-end gap-2 bg-muted/10">
+        <DialogFooter>
           <Button
             type="button"
             variant="outline"
-            size="default"
+            size="sm"
             disabled={isSubmitting}
             onClick={() => onOpenChange(false)}
-            className="h-9 px-4 rounded-xl text-xs font-semibold cursor-pointer"
           >
             {tCommon('cancel')}
           </Button>
 
           <Button
             type="button"
-            size="default"
+            size="sm"
             disabled={isSubmitting || selectedCount < 2}
             onClick={handleConfirm}
-            className="h-9 px-4 rounded-xl text-xs font-bold gap-2 shadow-sm shadow-primary/20 cursor-pointer"
+            className="gap-2"
           >
             {isSubmitting ? (
               <Loader2 className="size-3.5 animate-spin" />

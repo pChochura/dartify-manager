@@ -25,8 +25,6 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   buildGroupDraft,
@@ -1339,16 +1337,12 @@ export function StartTournamentDraftCanvas({
       })()}
 
       <Dialog open={pendingMode !== null} onOpenChange={(open) => !open && setPendingMode(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setPendingMode(null)}>
-            <DialogTitle className="flex items-center gap-2.5">
-              <AlertTriangle className="size-5 text-amber-500 shrink-0" />
-              <span>{t('startDialog.resetCustomDraftTitle')}</span>
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              {t('startDialog.resetCustomDraftDesc')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<AlertTriangle className="size-5 text-amber-500 shrink-0" />}
+            title={t('startDialog.resetCustomDraftTitle')}
+            onClose={() => setPendingMode(null)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -1362,16 +1356,13 @@ export function StartTournamentDraftCanvas({
               variant="outline"
               size="sm"
               onClick={() => setPendingMode(null)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               onClick={handleConfirmResetAndChange}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold"
             >
               {t('startDialog.resetConfirmBtn')}
             </Button>

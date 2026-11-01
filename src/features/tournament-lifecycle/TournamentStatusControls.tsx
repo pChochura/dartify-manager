@@ -23,8 +23,6 @@ import {
   DialogHeader,
   DialogBody,
   DialogFooter,
-  DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { formatTournamentError } from '@/features/tournament-lifecycle/formatTournamentError';
@@ -439,13 +437,12 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Start Tournament & Generate Bracket */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="sm:max-w-3xl max-h-[92dvh]">
-          <DialogHeader onClose={() => setShowStartDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5">
-              <Play className="size-5 text-muted-foreground fill-current shrink-0 translate-x-0.5" />
-              <span>{t('startDialog.title')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="lg">
+          <DialogHeader
+            icon={<Play className="size-5 text-muted-foreground fill-current shrink-0 translate-x-0.5" />}
+            title={t('startDialog.title')}
+            onClose={() => setShowStartDialog(false)}
+          />
 
           <DialogBody className="gap-4">
             <p className="text-xs leading-relaxed text-muted-foreground">
@@ -572,7 +569,6 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting || isConfirmingAll}
               onClick={() => setShowStartDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -581,7 +577,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isStarting || isConfirmingAll || !canStart}
               onClick={handleStartWithDraft}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm gap-2 font-bold shadow-xs enabled:active:scale-[0.96]"
+              className="gap-2"
             >
               {isStarting ? (
                 <>
@@ -601,13 +597,12 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Cancel started tournament / Reopen Setup */}
       <Dialog open={showResetDialog} onOpenChange={setShowResetDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowResetDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5">
-              <RotateCcw className="size-5 text-muted-foreground shrink-0" />
-              <span>{t('cancelStartedTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-muted-foreground shrink-0" />}
+            title={t('cancelStartedTitle')}
+            onClose={() => setShowResetDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -629,7 +624,6 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={() => setShowResetDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
@@ -638,7 +632,7 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isResetting}
               onClick={handleReset}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm bg-amber-600 hover:bg-amber-600/90 text-white font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isResetting ? (
                 <>
@@ -658,13 +652,12 @@ export function TournamentStatusControls({
 
       {/* Confirmation Dialog: Delete Tournament Permanently */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowDeleteDialog(false)}>
-            <DialogTitle className="flex items-center gap-2.5 text-destructive">
-              <Trash2 className="size-5 text-destructive shrink-0" />
-              <span>{t('deleteTitle')}</span>
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+            title={t('deleteTitle')}
+            onClose={() => setShowDeleteDialog(false)}
+          />
 
           <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
@@ -686,17 +679,15 @@ export function TournamentStatusControls({
               size="sm"
               disabled={isDeleting}
               onClick={() => setShowDeleteDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={isDeleting}
               onClick={handleDelete}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {isDeleting ? (
                 <>
@@ -719,16 +710,13 @@ export function TournamentStatusControls({
         open={lifecycle.showRollbackPhaseDialog}
         onOpenChange={lifecycle.setShowRollbackPhaseDialog}
       >
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => lifecycle.setShowRollbackPhaseDialog(false)}>
-            <div className="flex items-center gap-2">
-              <RotateCcw className="size-4 sm:size-5 text-amber-500" />
-              <DialogTitle>{t('rollbackPhaseConfirmTitle')}</DialogTitle>
-            </div>
-            <DialogDescription className="font-sans text-xs text-muted-foreground leading-relaxed">
-              {t('rollbackPhaseConfirmNotice')}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-muted-foreground shrink-0" />}
+            title={t('rollbackPhaseConfirmTitle')}
+            description={t('rollbackPhaseConfirmNotice')}
+            onClose={() => lifecycle.setShowRollbackPhaseDialog(false)}
+          />
 
           {formattedActionError && (
             <DialogBody className="pt-0">
@@ -739,24 +727,22 @@ export function TournamentStatusControls({
             </DialogBody>
           )}
 
-          <DialogFooter className="gap-2 sm:gap-0">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={lifecycle.isRollingBackPhase}
               onClick={() => lifecycle.setShowRollbackPhaseDialog(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={lifecycle.isRollingBackPhase}
               onClick={lifecycle.rollbackPhase}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {lifecycle.isRollingBackPhase ? (
                 <>

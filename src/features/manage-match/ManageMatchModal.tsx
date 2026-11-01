@@ -12,12 +12,11 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Select } from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
@@ -71,24 +70,26 @@ export function ManageMatchModal({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && !state.isSavingAll && onClose()}>
-        <DialogContent className="max-w-md sm:max-w-lg">
+        <DialogContent size="md">
           {/* Clean Top Bar: Direct Title & Subtitle without any boxed icons */}
-          <DialogHeader onClose={state.isSavingAll ? undefined : onClose}>
-            <DialogTitle>
-              {match.group_number !== null
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-muted-foreground shrink-0" />}
+            title={
+              match.group_number !== null
                 ? `${tBracket('groupLetter', { letter: formatGroupLetter(match.group_number) })} • ${tBracket('match', { order: match.match_order })}`
-                : tModal('subtitle', { round: match.round, order: match.match_order })}
-            </DialogTitle>
-            <DialogDescription>
-              {isCompleted
+                : tModal('subtitle', { round: match.round, order: match.match_order })
+            }
+            description={
+              isCompleted
                 ? tModal('completedMatchBadge')
                 : match.status === 'calling'
                 ? tModal('callingMatchBadge')
                 : match.status === 'in_progress'
                 ? tModal('inProgressMatchBadge')
-                : tModal('title')}
-            </DialogDescription>
-          </DialogHeader>
+                : tModal('title')
+            }
+            onClose={state.isSavingAll ? undefined : onClose}
+          />
 
           {/* Uniform Settings Form */}
           <DialogBody className="p-5 gap-4">
@@ -269,11 +270,11 @@ export function ManageMatchModal({
                   </span>
                 </div>
 
-                <select
+                <Select
                   id="board-setting-select"
                   value={state.selectedBoardId}
                   onChange={(e) => state.selectBoard(e.target.value)}
-                  className="h-9 px-3 rounded-xl border border-border/50 bg-background text-xs sm:text-sm font-medium focus:outline-none focus:ring-1 focus:ring-primary truncate sm:max-w-[210px] cursor-pointer"
+                  className="sm:max-w-[210px] text-xs sm:text-sm font-medium"
                 >
                   <option value="">{tModal('noBoard')}</option>
                   {boards.map((b) => (
@@ -283,7 +284,7 @@ export function ManageMatchModal({
                         : tModal('boardIdle', { number: b.board_number })}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Setting 4: Match Format (Legs to Win) */}
@@ -332,83 +333,90 @@ export function ManageMatchModal({
                   )}
                 </div>
               </div>
+
+              {/* Setting 5: Match state actions (Reopen / Reset) */}
+              {(isCompleted || match.status === 'in_progress') && (
+                <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <span className="text-xs font-semibold text-foreground block">
+                      {isCompleted ? tModal('reopenMatch') : tModal('resetMatch')}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">
+                      {isCompleted ? tModal('reopeningMatch') : tModal('resetMatchDesc')}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isCompleted && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={state.isSavingAll || state.isReopeningMatch}
+                        onClick={state.reopenMatch}
+                        className="gap-1.5"
+                      >
+                        <RotateCcw className="size-3.5" />
+                        <span>{tModal('reopenMatch')}</span>
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={state.isSavingAll || state.isResettingMatch}
+                      onClick={() => setShowResetConfirm(true)}
+                      className="text-destructive hover:bg-destructive/10 gap-1.5"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span>{tModal('resetMatch')}</span>
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </DialogBody>
 
-          {/* Footer: Reset / Reopen on Left, Cancel & Save on Right */}
-          <DialogFooter className="justify-between sm:justify-between">
-            <div className="flex items-center gap-1.5">
-              {isCompleted && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={state.isSavingAll || state.isReopeningMatch}
-                  onClick={state.reopenMatch}
-                  className="h-9 px-3 rounded-xl text-xs sm:text-sm font-semibold text-amber-500 hover:text-amber-400 hover:bg-amber-500/10 gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span>{tModal('reopenMatch')}</span>
-                </Button>
+          {/* Footer: Exactly 2 buttons (Cancel on left, Save on right) */}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={state.isSavingAll}
+              onClick={onClose}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={state.isSavingAll}
+              onClick={state.saveAll}
+              className="gap-2"
+            >
+              {state.isSavingAll ? (
+                <>
+                  <Loader2 className="size-4 animate-spin shrink-0" />
+                  <span>{tCommon('saving')}</span>
+                </>
+              ) : (
+                <span>{tCommon('save')}</span>
               )}
-
-              {(isCompleted || match.status === 'in_progress') && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={state.isSavingAll || state.isResettingMatch}
-                  onClick={() => setShowResetConfirm(true)}
-                  className="h-9 px-3 rounded-xl text-xs sm:text-sm font-semibold text-muted-foreground hover:text-destructive hover:bg-destructive/10 gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span>{tModal('resetMatch')}</span>
-                </Button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={state.isSavingAll}
-                onClick={onClose}
-                className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
-              >
-                {tCommon('cancel')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={state.isSavingAll}
-                onClick={state.saveAll}
-                className="h-9 px-5 rounded-xl text-xs sm:text-sm font-bold gap-2 shadow-xs enabled:active:scale-[0.96]"
-              >
-                {state.isSavingAll ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin shrink-0" />
-                    <span>{tCommon('saving')}</span>
-                  </>
-                ) : (
-                  <span>{tCommon('save')}</span>
-                )}
-              </Button>
-            </div>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Reset Match Confirmation Dialog */}
       <Dialog open={showResetConfirm} onOpenChange={setShowResetConfirm}>
-        <DialogContent className="max-w-md">
-          <DialogHeader onClose={() => setShowResetConfirm(false)}>
-            <DialogTitle className="truncate text-destructive">
-              {tModal('resetMatchModalTitle')}
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<RotateCcw className="size-5 text-destructive shrink-0" />}
+            title={tModal('resetMatchModalTitle')}
+            onClose={() => setShowResetConfirm(false)}
+          />
 
-          <DialogBody className="gap-3 p-5">
+          <DialogBody className="gap-3">
             <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
               {tModal('resetMatchModalDesc')}
             </p>
@@ -421,20 +429,18 @@ export function ManageMatchModal({
               size="sm"
               disabled={state.isResettingMatch}
               onClick={() => setShowResetConfirm(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60 transition-colors"
             >
               {tCommon('cancel')}
             </Button>
             <Button
               type="button"
-              variant="destructive"
               size="sm"
               disabled={state.isResettingMatch}
               onClick={async () => {
                 await state.resetMatch();
                 setShowResetConfirm(false);
               }}
-              className="h-9 px-4 sm:px-5 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              className="gap-1.5"
             >
               {state.isResettingMatch ? (
                 <>
