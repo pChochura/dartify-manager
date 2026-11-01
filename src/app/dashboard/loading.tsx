@@ -31,16 +31,30 @@ export default function DashboardLoading() {
 
         {/* Tier 1 Underline Tabs Skeleton */}
         <div className="flex items-center gap-6 border-b border-border/40 pb-2">
-          <div className="h-7 w-28 bg-muted/25 rounded-lg animate-pulse" />
-          <div className="h-7 w-20 bg-muted/15 rounded-lg animate-pulse" />
-          <div className="h-7 w-24 bg-muted/15 rounded-lg animate-pulse" />
+          <div className="flex items-center gap-2 h-7 px-1 border-b-2 border-primary">
+            <div className="size-4 rounded bg-primary/30 animate-pulse" />
+            <div className="h-4 w-24 bg-muted/30 rounded animate-pulse" />
+            <div className="h-4 w-6 rounded-full bg-primary/20 animate-pulse" />
+          </div>
+          <div className="flex items-center gap-2 h-7 px-1">
+            <div className="size-4 rounded bg-muted/20 animate-pulse" />
+            <div className="h-4 w-18 bg-muted/20 rounded animate-pulse" />
+          </div>
+          <div className="flex items-center gap-2 h-7 px-1">
+            <div className="size-4 rounded bg-muted/20 animate-pulse" />
+            <div className="h-4 w-16 bg-muted/20 rounded animate-pulse" />
+          </div>
+          <div className="flex items-center gap-2 h-7 px-1 hidden sm:flex">
+            <div className="size-4 rounded bg-muted/20 animate-pulse" />
+            <div className="h-4 w-28 bg-muted/20 rounded animate-pulse" />
+          </div>
         </div>
 
         {/* View Switcher / Filter Chips Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 animate-pulse">
           <div className="flex items-center gap-1.5">
-            <div className="h-8 w-20 rounded-xl bg-card/60 border border-border/50" />
-            <div className="h-8 w-24 rounded-xl bg-muted/20 border border-border/40" />
+            <div className="h-8 w-24 rounded-xl bg-card border border-border/60 shadow-xs" />
+            <div className="h-8 w-20 rounded-xl bg-muted/20 border border-border/40" />
             <div className="h-8 w-20 rounded-xl bg-muted/20 border border-border/40" />
           </div>
           <div className="h-8 w-44 rounded-xl bg-muted/20 border border-border/40" />
@@ -60,13 +74,23 @@ export default function DashboardLoading() {
                 </div>
                 <div className="h-6 w-3/4 bg-muted/30 rounded-lg" />
                 <div className="flex flex-col gap-2 pt-1">
-                  <div className="h-3.5 w-1/2 bg-muted/15 rounded" />
-                  <div className="h-3.5 w-2/3 bg-muted/15 rounded" />
+                  <div className="flex items-center gap-2">
+                    <div className="size-3.5 rounded bg-muted/20 shrink-0" />
+                    <div className="h-3.5 w-1/2 bg-muted/15 rounded" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="size-3.5 rounded bg-muted/20 shrink-0" />
+                    <div className="h-3.5 w-2/3 bg-muted/15 rounded" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="size-3.5 rounded bg-muted/20 shrink-0" />
+                    <div className="h-3.5 w-1/3 bg-muted/15 rounded" />
+                  </div>
                 </div>
               </div>
               <div className="pt-3 border-t border-border/20 flex items-center justify-between">
                 <div className="h-4 w-20 bg-muted/20 rounded" />
-                <div className="h-4 w-16 bg-muted/20 rounded" />
+                <div className="h-8 w-24 bg-muted/20 rounded-xl" />
               </div>
             </div>
           ))}
