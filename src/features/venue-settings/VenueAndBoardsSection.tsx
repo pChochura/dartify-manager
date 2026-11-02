@@ -18,6 +18,7 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Counter } from '@/components/ui/counter';
 import { Label } from '@/components/ui/label';
 import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { InlineNotice } from '@/components/InlineNotice';
@@ -286,18 +287,14 @@ export function VenueAndBoardsSection({
           <div className="p-5 sm:p-6 flex flex-col gap-5">
 
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-center gap-2 max-w-[160px]">
-              <Input
+            <div className="flex items-center gap-3">
+              <Counter
                 id="venue-boards-count"
-                type="number"
-                min="1"
-                max="16"
+                min={1}
+                max={16}
                 value={boardsCount}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!isNaN(val)) setBoardsCount(Math.max(1, Math.min(16, val)));
-                }}
-                className="h-9 font-mono text-center font-bold text-base"
+                onChange={setBoardsCount}
+                ariaLabel={t('boardsSectionTitle')}
               />
               <span className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
                 {t('boards')}

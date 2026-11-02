@@ -141,11 +141,11 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     <AppFrame>
       <AppHeader
         context={profile.fullName || profile.nickname || t('title')}
-        isAuthenticated={isOwner}
+        isAuthenticated={isOwner ? true : undefined}
         backHref={!isOwner ? '/player' : undefined}
         backLabel={!isOwner ? t('backToMyDashboard') : undefined}
-        isOrganizer={profile.role === 'admin' || (profile.role === 'organizer' && profile.organizerStatus === 'approved')}
-        isAdmin={profile.role === 'admin'}
+        isOrganizer={isOwner ? (profile.role === 'admin' || (profile.role === 'organizer' && profile.organizerStatus === 'approved')) : undefined}
+        isAdmin={isOwner ? profile.role === 'admin' : undefined}
       />
 
       <PageContainer className="gap-6 py-6 sm:py-8">

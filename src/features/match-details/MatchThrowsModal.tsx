@@ -544,10 +544,10 @@ export function MatchThrowsModal({
               </h4>
             </div>
 
-            {/* Unified Divided Metric Strip */}
-            <div className="flex items-stretch divide-x divide-border/40 rounded-surface border border-border/40 bg-card/15 overflow-x-auto stylized-scrollbar">
-              {/* 3-Dart Average */}
-              <div className="flex-1 min-w-[110px] p-2.5 flex flex-col items-center text-center justify-center">
+            {/* Unified Divided Metric Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 rounded-surface border border-border/40 bg-card/15 overflow-hidden">
+              {/* 1. 3-Dart Average */}
+              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-r border-b sm:border-b-0 border-border/40 min-w-0">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('threeDartAvg')}
                 </span>
@@ -566,8 +566,8 @@ export function MatchThrowsModal({
                 )}
               </div>
 
-              {/* Darts Thrown */}
-              <div className="flex-1 min-w-[90px] p-2.5 flex flex-col items-center text-center justify-center">
+              {/* 2. Darts Thrown */}
+              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-b sm:border-b-0 sm:border-r border-border/40 min-w-0">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('dartsThrown')}
                 </span>
@@ -582,24 +582,8 @@ export function MatchThrowsModal({
                 )}
               </div>
 
-              {/* Milestones: 100+ / 140+ / 180 */}
-              <div className="flex-1 min-w-[130px] p-2.5 flex flex-col items-center text-center justify-center">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
-                  100+ • 140+ • 180
-                </span>
-                {loading ? (
-                  <div className="h-5 w-20 bg-muted/25 rounded animate-pulse mt-1" />
-                ) : (
-                  <div className="flex items-center justify-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-foreground mt-1 truncate max-w-full">
-                    <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
-                    <span className="opacity-30 text-xs px-0.5">vs</span>
-                    <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Highest Checkout */}
-              <div className="flex-1 min-w-[105px] p-2.5 flex flex-col items-center text-center justify-center">
+              {/* 3. Highest Checkout */}
+              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-r border-b sm:border-b-0 border-border/40 min-w-0">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('highestCheckout')}
                 </span>
@@ -618,8 +602,8 @@ export function MatchThrowsModal({
                 )}
               </div>
 
-              {/* High Finishes (100+) */}
-              <div className="flex-1 min-w-[110px] p-2.5 flex flex-col items-center text-center justify-center">
+              {/* 4. High Finishes (100+) */}
+              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-b sm:border-b-0 sm:border-r border-border/40 min-w-0">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('highFinishes')}
                 </span>
@@ -634,6 +618,22 @@ export function MatchThrowsModal({
                     <span className={p2Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
                       {p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—'}
                     </span>
+                  </div>
+                )}
+              </div>
+
+              {/* 5. Milestones: 100+ / 140+ / 180 (Full-width row on mobile, 1 column on desktop) */}
+              <div className="col-span-2 sm:col-span-1 p-3 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
+                  100+ • 140+ • 180
+                </span>
+                {loading ? (
+                  <div className="h-5 w-20 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <div className="flex items-center justify-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-foreground mt-1 truncate max-w-full">
+                    <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
+                    <span className="opacity-30 text-xs px-0.5">vs</span>
+                    <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
                   </div>
                 )}
               </div>

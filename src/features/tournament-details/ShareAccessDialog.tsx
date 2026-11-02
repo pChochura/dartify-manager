@@ -50,7 +50,7 @@ export function ShareAccessDialog({
 
         <DialogBody className="p-0 gap-0 divide-y divide-border/40 overflow-y-auto max-h-[70dvh] stylized-scrollbar">
           {/* Section 1: Visibility & Public Slug strip */}
-          <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-muted-foreground">
                 Status:
@@ -73,7 +73,7 @@ export function ShareAccessDialog({
           </div>
 
           {/* Section 2: Tournament Password */}
-          <div className="p-4 sm:p-5 flex flex-col">
+          <div className="px-5 py-4 flex flex-col">
             <TournamentPasswordInfoBox
               tournamentId={tournamentId}
               initialPassword={tournamentPassword ?? ''}
@@ -83,13 +83,11 @@ export function ShareAccessDialog({
 
           {/* Section 3: QR Code & Printable Poster */}
           {publicSlug && (
-            <div className="p-4 sm:p-5 flex flex-col">
-              <TournamentQRCodeCard
-                slug={publicSlug}
-                tournamentName={tournamentName}
-                className="border-0 bg-transparent rounded-none shadow-none backdrop-blur-none"
-              />
-            </div>
+            <TournamentQRCodeCard
+              slug={publicSlug}
+              tournamentName={tournamentName}
+              className="border-0 bg-transparent rounded-none shadow-none backdrop-blur-none"
+            />
           )}
         </DialogBody>
 

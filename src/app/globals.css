@@ -84,12 +84,17 @@
     max-width: 100vw;
   }
 
-  /* Prevent Radix / react-remove-scroll from shifting the body, resetting scroll, or breaking sticky top bar/preview positioning */
+  /* Prevent Radix / react-remove-scroll from turning body into a scroll container and detaching sticky headers/previews */
+  html body[data-scroll-locked],
+  html[data-scroll-locked] body,
   body[data-scroll-locked] {
     margin-right: 0px !important;
     padding-right: 0px !important;
+    padding-top: 0px !important;
+    margin-top: 0px !important;
     position: static !important;
     overflow: visible !important;
+    overflow-y: visible !important;
   }
 
   /* Suppress outline and ring when using mouse instead of keyboard */

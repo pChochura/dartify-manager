@@ -909,7 +909,6 @@ export function TournamentPhasesEditor({
       {/* Game Mode Selection Dialog */}
       <Dialog
         open={modeDialogTarget !== null}
-        modal={false}
         onOpenChange={(open) => {
           if (!open) setModeDialogTarget(null);
         }}

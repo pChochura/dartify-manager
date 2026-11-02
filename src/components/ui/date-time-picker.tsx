@@ -282,7 +282,7 @@ export function DateTimePicker({
   const displayVal = formatDisplayValue(value, mode);
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={false}>
+    <Popover open={open} onOpenChange={setOpen} modal={true}>
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -336,6 +336,7 @@ export function DateTimePicker({
 
       <PopoverContent
         align="start"
+        onPointerDownOutside={() => setOpen(false)}
         className="w-[288px] sm:w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover shadow-overlay select-none"
       >
         {mode !== 'time' && (
