@@ -297,7 +297,7 @@ export function KnockoutAdvancementDialog({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-border/50 bg-card/60 overflow-hidden shadow-xs">
+              <div className="border-y border-border/40 overflow-hidden -mx-5 bg-card/10">
                 <div className="overflow-x-auto stylized-scrollbar">
                   <table className="w-full text-left border-collapse text-xs select-none min-w-[500px]">
                     <thead>

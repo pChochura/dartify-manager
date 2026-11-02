@@ -103,7 +103,7 @@ export function AssignMatchToBoardModal({
                 <div
                   key={item.matchId}
                   className={cn(
-                    'rounded-xl border p-3 flex flex-col gap-2.5 transition-all duration-150 backdrop-blur-xs',
+                    'rounded-control border p-3 flex flex-col gap-2.5 transition-all duration-150 backdrop-blur-xs',
                     isReady
                       ? 'border-emerald-500/30 bg-emerald-500/[0.04]'
                       : isResting
@@ -195,7 +195,7 @@ export function AssignMatchToBoardModal({
                       disabled={!canAssign || Boolean(assigningMatchId)}
                       onClick={() => handleAssign(item.matchId)}
                       className={cn(
-                        'h-8 px-3 text-xs font-bold rounded-xl gap-1.5 transition-all shadow-xs',
+                        'h-8 px-3 text-xs font-bold rounded-control gap-1.5 transition-all',
                         canAssign
                           ? 'bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer enabled:active:scale-[0.96]'
                           : 'opacity-50 cursor-not-allowed'

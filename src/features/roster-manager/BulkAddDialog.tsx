@@ -57,7 +57,7 @@ export function BulkAddDialog({
             variant="outline" 
             size="sm" 
             disabled={isFull}
-            className="h-9 px-3 rounded-xl gap-1.5 text-xs font-semibold border-border/60 hover:bg-muted/40 enabled:active:scale-[0.96] shrink-0"
+            className="h-9 px-3 rounded-control gap-1.5 text-xs font-semibold border-border/60 hover:bg-muted/40 enabled:active:scale-[0.96] shrink-0"
             title={t('playersManagement.bulkAdd')}
           >
             <ClipboardList className="size-3.5 text-muted-foreground" />
@@ -81,7 +81,7 @@ export function BulkAddDialog({
             onChange={(e) => onTextChange(e.target.value)}
             placeholder={t('playersManagement.bulkAddPlaceholder')}
             rows={6}
-            className={`font-mono text-base sm:text-sm leading-relaxed w-full min-w-0 rounded-xl bg-background/60 transition-colors ${
+            className={`font-mono text-base sm:text-sm leading-relaxed w-full min-w-0 transition-colors ${
               willReachLimit
                 ? 'border-amber-500/80 focus-visible:ring-amber-500/30'
                 : exceedsCapacity
@@ -99,7 +99,7 @@ export function BulkAddDialog({
               </div>
 
               {willReachLimit && !exceedsCapacity && (
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
+                <div className="p-2.5 rounded-control bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
                   <AlertCircle className="size-4 shrink-0" />
                   <span className="min-w-0 break-words">
                     {t('playersManagement.willReachLimitNotice', { count: uniqueNames.length, max: maxPlayers }) ||
@@ -109,21 +109,21 @@ export function BulkAddDialog({
               )}
 
               {hasInternalDuplicates && (
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
+                <div className="p-2.5 rounded-control bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs flex items-center gap-2 min-w-0">
                   <AlertCircle className="size-4 shrink-0" />
                   <span className="min-w-0 break-words">{t('playersManagement.duplicateInList')}</span>
                 </div>
               )}
 
               {conflictsWithExisting.length > 0 && (
-                <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 min-w-0">
+                <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2 min-w-0">
                   <AlertCircle className="size-4 shrink-0" />
                   <span className="min-w-0 break-words">{t('playersManagement.nicknameTaken', { name: conflictsWithExisting.join(', ') })}</span>
                 </div>
               )}
 
               {exceedsCapacity && (
-                <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                   <AlertCircle className="size-4 shrink-0" />
                   <span>{t('playersManagement.capacityReached', { max: maxPlayers })}</span>
                 </div>
@@ -132,7 +132,7 @@ export function BulkAddDialog({
           )}
 
           {error && (
-            <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+            <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
               <AlertCircle className="size-4 shrink-0" />
               <span>{error}</span>
             </div>

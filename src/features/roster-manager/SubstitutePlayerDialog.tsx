@@ -80,7 +80,7 @@ export function SubstitutePlayerDialog({
         <form onSubmit={handleSubmit} className="flex flex-col min-w-0">
           <DialogBody className="gap-4">
             {/* Current participant card */}
-            <div className="p-3.5 rounded-2xl border border-border/60 bg-muted/20 flex items-center justify-between gap-3 min-w-0">
+            <div className="p-3.5 rounded-control border border-border/40 bg-card/15 flex items-center justify-between gap-3 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <User className="size-5 text-muted-foreground shrink-0" />
                 <div className="flex flex-col min-w-0">
@@ -93,7 +93,7 @@ export function SubstitutePlayerDialog({
                 </div>
               </div>
               {player.seed_number && (
-                <Badge variant="outline" className="font-mono text-xs font-semibold px-2 py-0.5 rounded-lg border-border/60 shrink-0">
+                <Badge variant="outline" className="font-mono text-xs font-semibold px-2 py-0.5 rounded-control border-border/40 shrink-0">
                   #{player.seed_number}
                 </Badge>
               )}
@@ -117,7 +117,7 @@ export function SubstitutePlayerDialog({
                   setLocalError(null);
                 }}
                 placeholder={t('roster.newNicknamePlaceholder')}
-                className="h-10 rounded-xl text-sm bg-background/60"
+                className="h-10 text-sm"
                 autoFocus
                 maxLength={32}
                 disabled={isSubstituting}
@@ -142,7 +142,7 @@ export function SubstitutePlayerDialog({
 
             {/* Error banner */}
             {effectiveError && (
-              <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-3 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0" />
                 <span className="break-words min-w-0 flex-1">{effectiveError}</span>
               </div>

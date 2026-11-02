@@ -138,7 +138,7 @@ export function EditRegistrationDialog({
 
           <DialogBody className="gap-4">
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-xs">
+              <div className="flex items-center gap-2 p-3 rounded-control border border-destructive/40 bg-destructive/10 text-destructive text-xs">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -157,7 +157,7 @@ export function EditRegistrationDialog({
                     disabled={isSaving}
                     placeholder={t('teamNamePlaceholder') || 'np. Orły'}
                     maxLength={30}
-                    className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                    className="h-10 text-xs"
                   />
                 </div>
 
@@ -173,7 +173,7 @@ export function EditRegistrationDialog({
                       disabled={isSaving}
                       maxLength={30}
                       required
-                      className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                      className="h-10 text-xs"
                     />
                   </div>
 
@@ -188,7 +188,7 @@ export function EditRegistrationDialog({
                       disabled={isSaving}
                       maxLength={30}
                       required
-                      className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                      className="h-10 text-xs"
                     />
                   </div>
                 </div>
@@ -205,7 +205,7 @@ export function EditRegistrationDialog({
                   disabled={isSaving}
                   maxLength={30}
                   required
-                  className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                  className="h-10 text-xs"
                 />
               </div>
             )}
@@ -237,7 +237,7 @@ export function EditRegistrationDialog({
                             if (!isSaving) handleFieldChange(field.id, !value);
                           }
                         }}
-                        className="flex items-center gap-3 p-3 rounded-xl border border-border/60 bg-muted/15 hover:bg-muted/25 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+                        className="flex items-center gap-3 p-3 rounded-control border border-border/60 bg-muted/15 hover:bg-muted/25 cursor-pointer transition-colors outline-none focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
                       >
                         <Checkbox
                           id={`edit-field-${field.id}`}
@@ -332,7 +332,7 @@ export function EditRegistrationDialog({
                           )
                         }
                         disabled={isSaving}
-                        className="h-10 text-xs rounded-xl bg-background/50 border-border/70"
+                        className="h-10 text-xs"
                       />
                     </div>
                   );

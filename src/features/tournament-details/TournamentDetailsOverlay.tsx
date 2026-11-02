@@ -162,7 +162,7 @@ export function TournamentDetailsOverlay({
           {/* Content: Structured with Divided Metrics & Cards */}
           <DialogBody className="px-4 py-5 sm:p-6 gap-3.5 sm:gap-5">
             {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
-            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 rounded-2xl border border-border/50 bg-card/25 overflow-hidden text-center min-w-0 w-full shadow-xs">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 rounded-surface border border-border/40 bg-card/25 overflow-hidden text-center min-w-0 w-full">
               <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
@@ -213,7 +213,7 @@ export function TournamentDetailsOverlay({
             </div>
 
             {/* 2. Rules & Access Row */}
-            <div className="shrink-0 rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
+            <div className="shrink-0 rounded-surface border border-border/40 divide-y divide-border/40 overflow-hidden text-xs">
               {/* Referee Rules */}
               <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
@@ -349,7 +349,7 @@ export function TournamentDetailsOverlay({
             )}
 
             {/* 4. Manage: visibility and removal */}
-            <div className="shrink-0 rounded-2xl border border-border/40 bg-muted/10 divide-y divide-border/30 overflow-hidden text-xs">
+            <div className="shrink-0 rounded-surface border border-border/40 divide-y divide-border/40 overflow-hidden text-xs">
               <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                   {isPrivate ? <Lock className="size-4 shrink-0 text-muted-foreground/70" /> : <Globe className="size-4 shrink-0 text-muted-foreground/70" />}

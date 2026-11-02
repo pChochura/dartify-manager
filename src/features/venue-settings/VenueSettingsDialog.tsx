@@ -137,7 +137,7 @@ export function VenueSettingsDialog({
                     value={venueName}
                     onChange={(e) => setVenueName(e.target.value)}
                     placeholder={t('venueNamePlaceholder')}
-                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>
@@ -154,7 +154,7 @@ export function VenueSettingsDialog({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={t('managerNamePlaceholder')}
-                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>
@@ -171,7 +171,7 @@ export function VenueSettingsDialog({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder={t('venuePhonePlaceholder')}
-                    className="pl-10 h-10 rounded-xl bg-background/50 border-border/70"
+                    className="pl-10 h-10"
                   />
                 </div>
               </div>

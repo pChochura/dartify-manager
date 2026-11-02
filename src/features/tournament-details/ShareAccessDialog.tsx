@@ -47,7 +47,7 @@ export function ShareAccessDialog({
 
         <DialogBody className="gap-5">
           {/* Visibility and Public Slug strip */}
-          <div className="p-3.5 rounded-xl border border-border/40 bg-card/25 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3.5 rounded-surface border border-border/40 bg-card/25 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-muted-foreground">
                 Status:

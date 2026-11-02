@@ -210,7 +210,7 @@ export function PlayerDetailsDialog({
                       value={teamName}
                       onChange={(e) => setTeamName(e.target.value)}
                       placeholder={t('teamNamePlaceholder')}
-                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                      className="h-10 text-sm font-semibold"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -229,7 +229,7 @@ export function PlayerDetailsDialog({
                           setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
                         }}
                         placeholder="—"
-                        className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
+                        className="h-10 text-sm font-mono font-bold text-center"
                       />
                       {seedNumber !== null && (
                         <button
@@ -256,7 +256,7 @@ export function PlayerDetailsDialog({
                       value={teamPlayer1Name}
                       onChange={(e) => setTeamPlayer1Name(e.target.value)}
                       required
-                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                      className="h-10 text-sm font-semibold"
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -268,7 +268,7 @@ export function PlayerDetailsDialog({
                       value={teamPlayer2Name}
                       onChange={(e) => setTeamPlayer2Name(e.target.value)}
                       required
-                      className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                      className="h-10 text-sm font-semibold"
                     />
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export function PlayerDetailsDialog({
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     required
-                    className="h-10 text-sm font-semibold rounded-xl bg-background/60"
+                    className="h-10 text-sm font-semibold"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
@@ -303,7 +303,7 @@ export function PlayerDetailsDialog({
                         setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
                       }}
                       placeholder="—"
-                      className="h-10 text-sm font-mono font-bold rounded-xl bg-background/60 text-center"
+                      className="h-10 text-sm font-mono font-bold text-center"
                     />
                     {seedNumber !== null && (
                       <button
@@ -330,9 +330,9 @@ export function PlayerDetailsDialog({
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('confirmed')}
-                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'confirmed'
-                      ? 'bg-card text-emerald-400 shadow-xs border border-emerald-500/30'
+                      ? 'bg-card text-emerald-400 border border-emerald-500/30'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
@@ -343,9 +343,9 @@ export function PlayerDetailsDialog({
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('registered')}
-                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'registered'
-                      ? 'bg-card text-amber-400 shadow-xs border border-amber-500/30'
+                      ? 'bg-card text-amber-400 border border-amber-500/30'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
@@ -356,9 +356,9 @@ export function PlayerDetailsDialog({
                 <button
                   type="button"
                   onClick={() => setCheckInStatus('absent')}
-                  className={`h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
                     checkInStatus === 'absent'
-                      ? 'bg-card text-destructive shadow-xs border border-destructive/30'
+                      ? 'bg-card text-destructive border border-destructive/30'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   }`}
                 >
@@ -503,7 +503,7 @@ export function PlayerDetailsDialog({
                               )
                             }
                             placeholder={field.placeholder}
-                            className="h-10 text-sm rounded-xl bg-background/60"
+                            className="h-10 text-sm"
                           />
                         )}
                       </div>

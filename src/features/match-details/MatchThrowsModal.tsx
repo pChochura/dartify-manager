@@ -544,16 +544,17 @@ export function MatchThrowsModal({
               </h4>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-2.5 min-w-0">
+            {/* Unified Divided Metric Strip */}
+            <div className="flex items-stretch divide-x divide-border/40 rounded-surface border border-border/40 bg-card/15 overflow-x-auto stylized-scrollbar">
               {/* 3-Dart Average */}
-              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden">
+              <div className="flex-1 min-w-[110px] p-2.5 flex flex-col items-center text-center justify-center">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('threeDartAvg')}
                 </span>
                 {loading ? (
                   <div className="h-5 w-16 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
                     <span className={p1Stats.threeDartAvg > p2Stats.threeDartAvg ? 'text-primary' : ''}>
                       {p1Stats.threeDartAvg.toFixed(1)}
                     </span>
@@ -566,14 +567,14 @@ export function MatchThrowsModal({
               </div>
 
               {/* Darts Thrown */}
-              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden">
+              <div className="flex-1 min-w-[90px] p-2.5 flex flex-col items-center text-center justify-center">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('dartsThrown')}
                 </span>
                 {loading ? (
                   <div className="h-5 w-12 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
                     <span>{p1Stats.dartsThrown}</span>
                     <span className="opacity-30 text-xs">/</span>
                     <span>{p2Stats.dartsThrown}</span>
@@ -582,7 +583,7 @@ export function MatchThrowsModal({
               </div>
 
               {/* Milestones: 100+ / 140+ / 180 */}
-              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden">
+              <div className="flex-1 min-w-[130px] p-2.5 flex flex-col items-center text-center justify-center">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   100+ • 140+ • 180
                 </span>
@@ -598,14 +599,14 @@ export function MatchThrowsModal({
               </div>
 
               {/* Highest Checkout */}
-              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden">
+              <div className="flex-1 min-w-[105px] p-2.5 flex flex-col items-center text-center justify-center">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('highestCheckout')}
                 </span>
                 {loading ? (
                   <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
                     <span className={p1Stats.highestCheckout > p2Stats.highestCheckout ? 'text-primary' : ''}>
                       {p1Stats.highestCheckout > 0 ? p1Stats.highestCheckout : t('noCheckout')}
                     </span>
@@ -618,7 +619,7 @@ export function MatchThrowsModal({
               </div>
 
               {/* High Finishes (100+) */}
-              <div className="rounded-xl border border-border/40 bg-card/25 p-2 sm:p-2.5 flex flex-col items-center text-center min-w-0 overflow-hidden col-span-2 sm:col-span-1">
+              <div className="flex-1 min-w-[110px] p-2.5 flex flex-col items-center text-center justify-center">
                 <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
                   {t('highFinishes')}
                 </span>
@@ -656,9 +657,9 @@ export function MatchThrowsModal({
                         key={leg}
                         type="button"
                         onClick={() => setSelectedLeg(leg)}
-                        className={`h-8 px-3 rounded-xl text-xs transition-all font-mono ${
+                        className={`h-8 px-3 rounded-control text-xs transition-all font-mono ${
                           isSelected
-                            ? 'bg-card text-foreground font-bold shadow-xs border border-border/60'
+                            ? 'bg-card text-foreground font-bold border border-border/60'
                             : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                         }`}
                       >
@@ -690,7 +691,7 @@ export function MatchThrowsModal({
             ) : (
               <div className="flex flex-col gap-2.5 w-full min-w-0">
                 {/* Selected Leg Stats Strip */}
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl border border-border/40 bg-card/20 text-xs font-mono">
+                <div className="flex items-center justify-between px-3 py-2 rounded-control border border-border/40 bg-card/20 text-xs font-mono">
                   <span className="text-[11px] text-muted-foreground font-sans font-semibold">
                     {t('legAverageLabel', { number: selectedLeg })}
                   </span>
@@ -735,7 +736,7 @@ export function MatchThrowsModal({
                   </div>
                 </div>
 
-                <div className="w-full max-w-full min-w-0 rounded-xl border border-border/40 overflow-x-auto bg-card/15">
+                <div className="w-full max-w-full min-w-0 rounded-control border border-border/40 overflow-x-auto bg-card/15">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-border/40 bg-muted/10 text-[10px] uppercase font-bold text-muted-foreground tracking-wider">

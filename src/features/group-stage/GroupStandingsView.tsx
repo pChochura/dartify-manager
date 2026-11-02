@@ -77,9 +77,9 @@ export function GroupStandingsView({
                 key={group.groupNumber}
                 type="button"
                 onClick={() => setSelectedGroupNumber(group.groupNumber)}
-                className={`h-8 px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ${
+                className={`h-8 px-3 rounded-control text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ${
                   isSelected
-                    ? 'bg-card text-foreground shadow-xs border border-border/50'
+                    ? 'bg-card text-foreground border border-border/50'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
                 }`}
               >

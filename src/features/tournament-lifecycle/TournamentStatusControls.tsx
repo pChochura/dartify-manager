@@ -450,7 +450,7 @@ export function TournamentStatusControls({
             </p>
 
             {/* Metric overview - Unified Divided Strip */}
-            <div className="shrink-0 flex items-stretch divide-x divide-border/40 rounded-2xl border border-border/40 bg-card/25 text-center min-w-0 w-full shadow-2xs overflow-x-auto stylized-scrollbar">
+            <div className="shrink-0 flex items-stretch divide-x divide-border/40 rounded-surface border border-border/40 bg-card/15 text-center min-w-0 w-full overflow-x-auto stylized-scrollbar">
               <div className="flex-1 py-2.5 px-3 min-w-[110px] flex flex-col items-center justify-center gap-0.5">
                 <span className="font-mono font-extrabold text-base sm:text-lg text-foreground leading-tight">
                   {confirmedCount}
@@ -497,7 +497,7 @@ export function TournamentStatusControls({
 
             {/* Start Timing Warning Banner (Early or Late Start) */}
             {startTimingWarning && (
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex items-start gap-2.5">
+              <div className="p-3 rounded-control border border-amber-500/30 bg-amber-500/10 text-xs flex items-start gap-2.5">
                 <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5">
                   <span className="font-semibold text-amber-300">{startTimingWarning.title}</span>
@@ -510,7 +510,7 @@ export function TournamentStatusControls({
 
             {/* Unconfirmed warning banner and 1-click confirm */}
             {unconfirmedCount > 0 && (
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-2.5">
+              <div className="p-3 rounded-control border border-amber-500/30 bg-amber-500/10 text-xs flex flex-col gap-2.5">
                 <div className="flex items-start gap-2">
                   <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
                   <div className="flex flex-col gap-0.5">
@@ -530,7 +530,7 @@ export function TournamentStatusControls({
                   size="sm"
                   disabled={isStarting || isConfirmingAll}
                   onClick={handleConfirmAll}
-                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer rounded-xl"
+                  className="w-full text-xs font-semibold h-8 border-amber-500/40 text-amber-300 hover:bg-amber-500/20 gap-1.5 cursor-pointer rounded-control"
                 >
                   {isConfirmingAll ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -546,7 +546,7 @@ export function TournamentStatusControls({
             )}
 
             {!canStart && (
-              <div className="p-3 rounded-xl border border-destructive/30 bg-destructive/10 text-xs text-destructive flex items-center gap-2">
+              <div className="p-3 rounded-control border border-destructive/30 bg-destructive/10 text-xs text-destructive flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>
                   {t('startDialog.minConfirmedNotice')}
@@ -555,7 +555,7 @@ export function TournamentStatusControls({
             )}
 
             {formattedActionError && (
-              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>
@@ -610,7 +610,7 @@ export function TournamentStatusControls({
             </p>
 
             {formattedActionError && (
-              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>
@@ -665,7 +665,7 @@ export function TournamentStatusControls({
             </p>
 
             {formattedActionError && (
-              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>
@@ -720,7 +720,7 @@ export function TournamentStatusControls({
 
           {formattedActionError && (
             <DialogBody className="pt-0">
-              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <div className="p-2.5 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" />
                 <span>{formattedActionError}</span>
               </div>

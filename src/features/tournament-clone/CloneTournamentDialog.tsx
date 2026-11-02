@@ -162,7 +162,7 @@ export function CloneTournamentDialog({
           variant="outline"
           size="sm"
           onClick={() => handleOpen(true)}
-          className="rounded-xl gap-1.5 text-xs font-semibold border-border/70 hover:bg-muted/40"
+          className="rounded-control gap-1.5 text-xs font-semibold border-border/70 hover:bg-muted/40"
           title={t('cloneBtn')}
         >
           <Copy className="size-3.5 text-muted-foreground" />
@@ -192,14 +192,13 @@ export function CloneTournamentDialog({
           <form onSubmit={handleClone} className="flex flex-col flex-1 min-h-0">
             <DialogBody className="flex flex-col gap-4">
               {error && (
-                <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs">
+                <div className="p-3 rounded-control bg-destructive/10 border border-destructive/20 text-destructive text-xs">
                   {error}
                 </div>
               )}
 
-              {/* Inherited Settings Table */}
               {tournament && (
-                <div className="rounded-xl border border-border/50 bg-card/25 overflow-hidden">
+                <div className="rounded-surface border border-border/40 bg-card/15 overflow-hidden">
                   <div className="px-3.5 py-2 bg-muted/20 border-b border-border/40 flex items-center justify-between">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {t('cloneDialog.clonedSpecsTitle')}
@@ -256,7 +255,7 @@ export function CloneTournamentDialog({
                   required
                   maxLength={60}
                   disabled={isCloning}
-                  className="h-9 rounded-xl bg-background/60 text-sm"
+                  className="h-9 text-sm"
                   autoFocus
                 />
               </div>
@@ -283,7 +282,7 @@ export function CloneTournamentDialog({
                       }
                     }}
                     disabled={isCloning}
-                    className="h-9 rounded-xl bg-background/60 text-xs sm:text-sm font-mono"
+                    className="h-9 text-xs sm:text-sm font-mono"
                   />
                 </div>
 
@@ -298,13 +297,13 @@ export function CloneTournamentDialog({
                     value={checkInDeadline}
                     onChange={(e) => setCheckInDeadline(e.target.value)}
                     disabled={isCloning}
-                    className="h-9 rounded-xl bg-background/60 text-xs sm:text-sm font-mono"
+                    className="h-9 text-xs sm:text-sm font-mono"
                   />
                 </div>
               </div>
 
               {/* Draft Notice */}
-              <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-3 text-xs flex items-start gap-2.5 text-amber-600 dark:text-amber-400">
+              <div className="rounded-control border border-amber-500/25 bg-amber-500/[0.08] p-3 text-xs flex items-start gap-2.5 text-amber-600 dark:text-amber-400">
                 <Info className="size-4 shrink-0 mt-0.5" />
                 <div className="flex flex-col gap-0.5">
                   <span className="font-semibold text-foreground text-xs">{t('cloneDialog.draftNoticeTitle')}</span>
