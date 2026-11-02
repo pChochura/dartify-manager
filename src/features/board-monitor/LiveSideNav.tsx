@@ -52,7 +52,7 @@ export function LiveSideNav({
       <nav
         aria-label="Tournament navigation"
         className={cn(
-          'hidden sm:flex flex-col items-center justify-between w-14 sm:w-16 h-[calc(100vh-7rem)] sticky top-28 border-r border-border/40 bg-background/50 backdrop-blur-md py-3 shrink-0 z-30 select-none',
+          'hidden sm:flex flex-col items-center justify-between w-14 sm:w-16 h-[calc(100vh-7rem)] sticky top-[calc(7rem+env(safe-area-inset-top,0px))] border-r border-border/40 bg-background/50 backdrop-blur-md py-3 shrink-0 z-30 select-none',
           className
         )}
       >
@@ -113,7 +113,7 @@ export function LiveSideNav({
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Tournament navigation mobile"
-        className="fixed bottom-0 left-0 right-0 h-14 border-t border-border/40 bg-background/95 backdrop-blur-xl flex items-center justify-around px-2 z-40 sm:hidden select-none"
+        className="fixed bottom-0 left-0 right-0 h-[calc(3.5rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] border-t border-border/40 bg-background/95 backdrop-blur-xl flex items-center justify-around px-2 z-40 sm:hidden select-none"
       >
         {navItems.map((item) => {
           const isActive = currentTab === item.id;

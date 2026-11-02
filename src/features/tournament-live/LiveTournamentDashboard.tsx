@@ -279,7 +279,7 @@ export function LiveTournamentDashboard({
         />
 
         {/* Tab Content Canvas */}
-        <main className="flex-1 min-w-0 p-3 sm:p-5 md:p-6 pb-20 sm:pb-8 flex flex-col">
+        <main className="flex-1 min-w-0 p-3 sm:p-5 md:p-6 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-8 flex flex-col">
           {/* TAB 1: Live Boards Monitor */}
           {currentTab === 'organizer' && (
             <div className="w-full min-w-0 animate-in fade-in duration-150">

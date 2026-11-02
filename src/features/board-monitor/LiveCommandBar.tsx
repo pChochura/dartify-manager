@@ -95,7 +95,7 @@ export function LiveCommandBar({
   return (
     <header
       className={cn(
-        'sticky top-16 z-40 h-11 sm:h-12 w-full border-b border-border/40 bg-card/25 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 select-none',
+        'sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:top-[calc(4rem+env(safe-area-inset-top,0px))] z-40 h-11 sm:h-12 w-full border-b border-border/40 bg-card/25 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 select-none',
         className
       )}
     >

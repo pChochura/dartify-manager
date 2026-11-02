@@ -239,7 +239,7 @@ export function AppHeader({
         )}
       >
         <div className={cn(
-          "mx-auto flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6",
+          "mx-auto flex h-14 sm:h-16 w-full items-center justify-between gap-3 px-4 sm:px-6",
           fullWidth ? "max-w-none" : "max-w-6xl"
         )}>
           {/* Left section: Optional Contextual Back Button + Brand Logo + Context */}
