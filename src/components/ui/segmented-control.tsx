@@ -76,13 +76,13 @@ export function SegmentedControl<T extends string | number | boolean>({
             disabled={isDisabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex items-center justify-center text-center gap-2 rounded-xl border transition-all cursor-pointer w-full select-none",
-              size === "sm" && "h-8 px-2.5 text-xs font-medium",
-              size === "default" && "h-9 px-3 text-xs sm:text-sm font-semibold",
-              size === "lg" && "h-11 px-4 text-sm sm:text-base font-semibold",
+              "flex items-center justify-center text-center gap-2 rounded-control border transition-all cursor-pointer w-full select-none leading-tight",
+              size === "sm" && "min-h-8 py-1.5 px-3 text-xs font-medium",
+              size === "default" && "min-h-9 py-2 px-3.5 text-xs sm:text-sm font-semibold",
+              size === "lg" && "min-h-11 py-2.5 px-4 text-sm sm:text-base font-semibold",
               isDisabled && "opacity-50 cursor-not-allowed",
               isSelected
-                ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
+                ? "bg-card text-foreground font-semibold border-border/60"
                 : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
             )}
           >
@@ -95,7 +95,7 @@ export function SegmentedControl<T extends string | number | boolean>({
                 )}
               />
             )}
-            <span className="truncate">{option.label}</span>
+            <span className="whitespace-normal text-balance">{option.label}</span>
           </button>
         );
       })}
@@ -152,10 +152,10 @@ export function ChoiceList<T extends string | number | boolean>({
             disabled={isDisabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors cursor-pointer w-full select-none",
+              "flex items-start gap-3 rounded-control border p-3.5 text-left transition-colors cursor-pointer w-full select-none",
               isDisabled && "opacity-50 cursor-not-allowed",
               isSelected
-                ? "bg-card border-border/60 text-foreground shadow-xs"
+                ? "bg-card border-border/60 text-foreground"
                 : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
             )}
           >

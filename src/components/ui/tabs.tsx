@@ -102,9 +102,9 @@ const tabsTriggerVariants = cva(
     variants: {
       variant: {
         default: [
-          "rounded-xl border",
+          "rounded-control border",
           "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60",
-          "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:border-border/60 data-[state=active]:font-semibold",
+          "data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:border-border/60 data-[state=active]:font-semibold",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:text-muted-foreground group-hover/tabs-trigger:[&_svg]:text-foreground group-data-[state=active]/tabs-trigger:[&_svg]:text-primary [&_svg]:transition-colors",
         ],
         line: [
@@ -115,9 +115,9 @@ const tabsTriggerVariants = cva(
         ],
       },
       size: {
-        sm: "h-8 px-3 text-xs gap-1.5",
-        default: "h-9 px-3.5 text-xs gap-2",
-        md: "h-9 px-3.5 text-xs gap-2",
+        sm: "min-h-8 py-1.5 px-3 text-xs gap-1.5",
+        default: "min-h-9 py-2 px-3.5 text-xs gap-2",
+        md: "min-h-9 py-2 px-3.5 text-xs gap-2",
       },
     },
     compoundVariants: [
@@ -162,7 +162,7 @@ function TabsBadge({
   return (
     <span
       className={cn(
-        "font-mono tabular-nums text-[10px] sm:text-xs rounded-full px-2 py-0.5 transition-colors",
+        "font-mono tabular-nums text-[10px] sm:text-xs rounded-md px-1.5 py-0.5 transition-colors",
         "bg-muted/40 text-muted-foreground group-data-[state=active]/tabs-trigger:bg-muted/60 group-data-[state=active]/tabs-trigger:text-foreground group-data-[state=active]/tabs-trigger:font-bold",
         className
       )}

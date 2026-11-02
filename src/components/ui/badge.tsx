@@ -51,7 +51,7 @@ function CountBadge({ count, className, ...props }: CountBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-[11px] font-mono font-bold leading-none bg-muted/40 text-foreground/80 border border-border/40 select-none",
+        "inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-md text-[11px] font-mono font-bold leading-none bg-muted/40 text-foreground/80 border border-border/40 select-none",
         className
       )}
       {...props}

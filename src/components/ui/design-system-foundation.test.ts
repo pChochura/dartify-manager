@@ -109,5 +109,19 @@ describe('Design System Foundation Contracts', () => {
       expect(counterFile).toContain('rounded-control');
       expect(counterFile).toContain('text-field-foreground');
     });
+
+    it('uses control radius and generous multi-line padding in SegmentedControl and Button', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const buttonFile = fs.readFileSync(path.resolve(__dirname, 'button.tsx'), 'utf8');
+      const segmentedFile = fs.readFileSync(path.resolve(__dirname, 'segmented-control.tsx'), 'utf8');
+      const tabsFile = fs.readFileSync(path.resolve(__dirname, 'tabs.tsx'), 'utf8');
+
+      expect(buttonFile).toContain('rounded-control');
+      expect(segmentedFile).toContain('rounded-control');
+      expect(segmentedFile).toContain('min-h-9');
+      expect(tabsFile).toContain('rounded-control');
+      expect(tabsFile).toContain('rounded-md'); // TabsBadge count pill to square
+    });
   });
 });
