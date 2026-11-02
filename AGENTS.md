@@ -1,6 +1,52 @@
 # Dartify Engineering & Design Guardrails
 
-These guidelines are strictly enforced for all code modifications in Dartify. Refer to `Design.md` and `docs/ARCHITECTURE.md` as primary sources of truth.
+These guidelines are strictly enforced for all code modifications in Dartify. Refer to `docs/DESIGN_SYSTEM.md`, `Design.md` and `docs/ARCHITECTURE.md` as primary sources of truth. **Section 0 (Design System Compliance) applies to every UI change.**
+
+---
+
+## 0. MANDATORY: Design System Compliance for ANY UI Change
+
+**This section overrides convenience.** Any change that adds, edits, or removes UI (anything under `src/app`, `src/features`, `src/components`, plus JSX, Tailwind classes, or `messages/*.json` strings shown to users) MUST follow the Dartify design system. "It looks fine" is not a justification for deviating.
+
+### 0.1 Sources of truth (read BEFORE editing UI)
+1. `docs/DESIGN_SYSTEM.md` — component specification (tokens, overlays, menus, forms, buttons, badges). Overrides ad-hoc styling anywhere in `src/`.
+2. `Design.md` — product/visual foundations, surfaces, typography, layout.
+3. `docs/PLAYER_MOBILE_DESIGN_SYSTEM.md` — required for player join and scorer (mobile) screens.
+4. `.agents/skills/component-consistency-audit/SKILL.md` and its `references/` — MUST be read and followed when creating, reviewing, or refactoring UI.
+5. `docs/ARCHITECTURE.md` — where UI code belongs.
+
+If these documents conflict with your instinct, the documents win. If they conflict with each other or are silent, ask the user rather than inventing a pattern.
+
+### 0.2 Non-negotiable rules
+- **Reuse before you build.** Use the shared primitives in `src/components/ui/` (`Button`, `IconButton`, `Dialog*`, `Sheet`, `Tabs`, `SegmentedControl`, `Select`, `Input`, `Field`, `Checkbox`, `Badge`, `Card`, `MoreMenu`, `DropdownMenu`, `Tooltip`, `Counter`, `DateTimePicker`, ...) and shared patterns in `src/components/` (`StatusBadge`, `TournamentCard`, `EmptyState`, `InlineNotice`, ...). Check these directories first.
+- **Never hand-roll** a primitive that already exists: no raw `<button>` styled as a button, no custom `fixed inset-0` modal shells, no custom dropdowns, tabs, toggles, badges, or checkboxes, no `MoreHorizontal` menus (use `MoreMenu`).
+- **Tokens only.** Semantic Tailwind tokens (see section 3 and `docs/DESIGN_SYSTEM.md` §1). No hex/rgb/hsl literals, no arbitrary one-off colors, no raw palette colors (`bg-red-500`, `text-gray-400`). Filled surfaces carrying text use `bg-primary-solid text-primary-foreground`; `--primary` is for accents/borders/indicators only (contrast).
+- **Equivalent actions look and behave identically** across screens. Same intent → same component, variant, size, icon, placement, and copy pattern.
+- **Control heights** are `h-9` (default), `h-8` (dense/filter/table), `h-11` (touch/scorer). All controls sharing a row share one height.
+- **Overlays**: use `Dialog`/`DialogHeader`/`DialogBody`/`DialogFooter`; footer has at most 2 buttons (secondary left, primary right); motion and radius are defined only in `DialogContent`. Never override per call site.
+- **Do not extend the system silently.** If a needed pattern does not exist, (a) compose it from existing primitives, or (b) add/extend the shared primitive AND document it in `docs/DESIGN_SYSTEM.md` in the same change. Never create a one-off variant inside a feature.
+- **Accessibility is part of the design system**: WCAG AA contrast, visible focus states, accessible names/tooltips on icon-only buttons, sufficient touch targets on mobile.
+- **i18n applies to UI**: every visible string goes through `next-intl` with `en.json`/`pl.json` parity (section 2).
+- **Dark-first**: verify the change reads correctly in dark theme, then light.
+- **Responsive**: check mobile widths for player/scorer surfaces and narrow desktop for organizer screens; no horizontal clipping.
+
+### 0.3 Required workflow for every UI change
+1. **Before**: read the relevant design docs/skill sections; locate the existing components to reuse; look at a comparable existing screen for the established pattern.
+2. **During**: build with shared primitives and tokens; keep creation and edit flows at parity; keep feature code free of infrastructure imports.
+3. **After (all must pass, fix violations rather than suppressing them)**:
+   - `npm run audit:ui` — must report no new violations versus before your change (never add exceptions/ignores just to pass).
+   - `npm test`, `npm run typecheck`, `npm run build` (section 5).
+4. **Report**: in your final message to the user, state which design-system components/docs you applied and call out any deliberate deviation with its reason. If you touched legacy non-compliant code in the area you edited, migrate it to the design system or flag it explicitly.
+5. **Docs stay in sync**: when a primitive's API or visual spec changes, update `docs/DESIGN_SYSTEM.md` (and `Design.md` if foundations change) in the same change.
+
+### 0.4 Review gate (self-check before declaring done)
+- [ ] No new hand-rolled primitives; shared components used
+- [ ] No hex/raw palette colors; semantic tokens only
+- [ ] Heights, spacing, radius, and typography match the spec
+- [ ] Same action = same component/variant as elsewhere in the app
+- [ ] Strings localized in both `en.json` and `pl.json`
+- [ ] Dark + light + mobile checked
+- [ ] `npm run audit:ui`, `npm test`, `npm run typecheck`, `npm run build` all pass
 
 ---
 
