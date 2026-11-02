@@ -199,48 +199,46 @@ export function CloneTournamentDialog({
               )}
 
               {tournament && (
-                <div className="rounded-surface border border-border/40 bg-card/15 overflow-hidden">
-                  <div className="px-3.5 py-2 bg-muted/20 border-b border-border/40 flex items-center justify-between">
+                <div className="rounded-surface border border-border/40 bg-muted/5 overflow-hidden">
+                  <div className="px-3 py-1.5 bg-muted/20 border-b border-border/40">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       {t('cloneDialog.clonedSpecsTitle')}
                     </span>
                   </div>
-                  <table className="w-full text-xs">
-                    <tbody className="divide-y divide-border/30">
-                      <tr>
-                        <td className="px-3.5 py-2 text-muted-foreground font-medium w-1/3">
-                          {t('cloneDialog.specsGameMode')}
-                        </td>
-                        <td className="px-3.5 py-2 font-semibold text-foreground text-right">
-                          {getModeLabel(tournament.game_mode)}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-3.5 py-2 text-muted-foreground font-medium w-1/3">
-                          {t('cloneDialog.specsBracket')}
-                        </td>
-                        <td className="px-3.5 py-2 font-semibold text-foreground text-right">
-                          {getBracketLabel(tournament.bracket_type)}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-3.5 py-2 text-muted-foreground font-medium w-1/3">
-                          {t('cloneDialog.specsBoards')}
-                        </td>
-                        <td className="px-3.5 py-2 font-semibold text-foreground text-right font-mono">
-                          {tournament.boards_count}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-3.5 py-2 text-muted-foreground font-medium w-1/3">
-                          {t('cloneDialog.specsPlayers')}
-                        </td>
-                        <td className="px-3.5 py-2 font-semibold text-foreground text-right font-mono">
-                          {tournament.max_players}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/40 divide-y sm:divide-y-0 text-center">
+                    <div className="p-2.5 flex flex-col items-center justify-center">
+                      <span className="text-xs sm:text-sm font-bold text-foreground">
+                        {getModeLabel(tournament.game_mode)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+                        {t('cloneDialog.specsGameMode')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 flex flex-col items-center justify-center">
+                      <span className="text-xs sm:text-sm font-bold text-foreground truncate max-w-full">
+                        {getBracketLabel(tournament.bracket_type)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+                        {t('cloneDialog.specsBracket')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 flex flex-col items-center justify-center">
+                      <span className="text-xs sm:text-sm font-bold font-mono text-foreground">
+                        {tournament.boards_count}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+                        {t('cloneDialog.specsBoards')}
+                      </span>
+                    </div>
+                    <div className="p-2.5 flex flex-col items-center justify-center">
+                      <span className="text-xs sm:text-sm font-bold font-mono text-foreground">
+                        {tournament.max_players}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground uppercase tracking-wider mt-0.5">
+                        {t('cloneDialog.specsPlayers')}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -256,17 +254,17 @@ export function CloneTournamentDialog({
                   required
                   maxLength={60}
                   disabled={isCloning}
-                  className="h-9 text-sm"
+                  className="h-10 text-sm"
                   autoFocus
                 />
               </div>
 
-              {/* Start Date & Check-in Date (2 columns side by side without preset buttons) */}
+              {/* Start Date & Check-in Date (2 columns side by side, strictly identical heights and alignment) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={`clone-starts-${tournamentId}`} className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Label htmlFor={`clone-starts-${tournamentId}`} className="text-xs font-semibold text-foreground flex items-center gap-1.5 h-5 min-w-0">
                     <Calendar className="size-3.5 text-muted-foreground shrink-0" />
-                    <span>{t('cloneDialog.dateLabel')}</span>
+                    <span className="truncate">{t('cloneDialog.dateLabel')}</span>
                   </Label>
                   <DateTimePicker
                     id={`clone-starts-${tournamentId}`}
@@ -282,14 +280,14 @@ export function CloneTournamentDialog({
                       }
                     }}
                     disabled={isCloning}
-                    className="h-9 text-xs sm:text-sm font-mono"
+                    className="h-10 text-sm font-mono w-full"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor={`clone-deadline-${tournamentId}`} className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Label htmlFor={`clone-deadline-${tournamentId}`} className="text-xs font-semibold text-foreground flex items-center gap-1.5 h-5 min-w-0">
                     <Clock className="size-3.5 text-muted-foreground shrink-0" />
-                    <span>{t('cloneDialog.checkInDeadlineLabel')}</span>
+                    <span className="truncate">{t('cloneDialog.checkInDeadlineLabel')}</span>
                   </Label>
                   <DateTimePicker
                     id={`clone-deadline-${tournamentId}`}
@@ -297,7 +295,7 @@ export function CloneTournamentDialog({
                     value={checkInDeadline}
                     onChange={(nextVal) => setCheckInDeadline(nextVal)}
                     disabled={isCloning}
-                    className="h-9 text-xs sm:text-sm font-mono"
+                    className="h-10 text-sm font-mono w-full"
                   />
                 </div>
               </div>
