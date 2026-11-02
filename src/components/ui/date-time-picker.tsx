@@ -12,8 +12,11 @@ import {
   Check,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+import {
+  calculatePopupPosition,
+  type PopupPositionResult,
+} from '@/lib/browser/popup-position';
 
 export interface DateTimePickerProps {
   mode?: 'date' | 'time' | 'datetime';
@@ -102,41 +105,89 @@ export function DateTimePicker({
 
   const [open, setOpen] = React.useState(false);
   const [isMounted, setIsMounted] = React.useState(false);
-
-  // Responsive mobile detection using standard matchMedia listener
-  const isMobile = React.useSyncExternalStore(
-    (callback) => {
-      const mq = window.matchMedia('(max-width: 639px)');
-      mq.addEventListener('change', callback);
-      return () => mq.removeEventListener('change', callback);
-    },
-    () => window.matchMedia('(max-width: 639px)').matches,
-    () => false
-  );
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popupRef = React.useRef<HTMLDivElement>(null);
+  const [position, setPosition] = React.useState<PopupPositionResult | null>(null);
 
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  // Lock body scroll and listen for Escape on mobile bottom sheet
-  React.useEffect(() => {
-    if (!open || !isMobile) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+  const updatePosition = React.useCallback(() => {
+    if (!triggerRef.current) return;
+    const triggerRect = triggerRef.current.getBoundingClientRect();
+    const popupEl = popupRef.current;
+    const popupSize = {
+      width: popupEl?.offsetWidth || 316,
+      height: popupEl?.offsetHeight || 380,
+    };
+    const res = calculatePopupPosition({
+      triggerRect,
+      popupSize,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      offset: 6,
+      padding: 12,
+    });
+    setPosition(res);
+  }, []);
 
-    const onKeyDown = (e: KeyboardEvent) => {
+  // Recalculate position on open, scroll, resize, or content dimension changes
+  React.useLayoutEffect(() => {
+    if (!open) {
+      setPosition(null);
+      return;
+    }
+    updatePosition();
+
+    const handleScrollOrResize = () => updatePosition();
+    window.addEventListener('resize', handleScrollOrResize, { passive: true });
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true, capture: true });
+
+    let ro: ResizeObserver | null = null;
+    if (popupRef.current && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => updatePosition());
+      ro.observe(popupRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleScrollOrResize);
+      window.removeEventListener('scroll', handleScrollOrResize, true);
+      ro?.disconnect();
+    };
+  }, [open, updatePosition]);
+
+  // Click outside & Escape dismiss listeners
+  React.useEffect(() => {
+    if (!open) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (
+        popupRef.current?.contains(target) ||
+        triggerRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setOpen(false);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
         setOpen(false);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [open, isMobile]);
+  }, [open]);
 
   const initialParsed = parseDateTimeValue(value, mode);
   const now = new Date();
@@ -330,305 +381,272 @@ export function DateTimePicker({
       : t('placeholderDateTime');
   const displayVal = formatDisplayValue(value, mode);
 
-  // Common trigger button element
-  const triggerButton = (
-    <button
-      type="button"
-      id={id}
-      name={name}
-      disabled={disabled}
-      onClick={() => {
-        if (!disabled && isMobile) setOpen((prev) => !prev);
-      }}
-      aria-label={ariaLabel || placeholder || defaultPlaceholder}
-      className={cn(
-        'flex h-10 w-full items-center justify-between gap-2 rounded-control border border-border/60 bg-field px-3.5 py-2 text-sm text-field-foreground outline-none transition-colors select-none text-left font-mono cursor-pointer',
-        'focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15',
-        'hover:border-border',
-        'disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-60',
-        error && 'border-destructive focus:ring-destructive/40',
-        className
-      )}
-    >
-      <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
-        {mode === 'time' ? (
-          <ClockIcon className="size-4 shrink-0 text-muted-foreground" />
-        ) : (
-          <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
-        )}
-        <span
-          className={cn(
-            'truncate',
-            displayVal ? 'text-foreground font-semibold' : 'text-muted-foreground'
-          )}
-        >
-          {displayVal || placeholder || defaultPlaceholder}
-        </span>
-      </div>
-
-      <div className="flex items-center gap-1 shrink-0">
-        {displayVal && !disabled && (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={handleClear}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') handleClear(e as unknown as React.MouseEvent);
-            }}
-            className="size-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
-            aria-label={t('clear')}
-          >
-            <X className="size-3" />
-          </span>
-        )}
-      </div>
-    </button>
-  );
-
-  // Core Calendar & Time Picker Controls (Shared across Desktop & Mobile)
-  const renderPickerContent = () => (
-    <>
-      {mode !== 'time' && (
-        <div className="flex flex-col gap-2.5">
-          {/* Header: Month / Year with navigation arrows */}
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs sm:text-sm font-bold capitalize text-foreground">
-              {monthLabel}
-            </span>
-            <div className="flex items-center gap-0.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handlePrevMonth}
-                className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
-                aria-label={t('prevMonth')}
-              >
-                <ChevronLeft className="size-3.5 sm:size-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={handleNextMonth}
-                className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
-                aria-label={t('nextMonth')}
-              >
-                <ChevronRight className="size-3.5 sm:size-4" />
-              </Button>
-            </div>
-          </div>
-
-          {/* Quick Chips: Today, Tomorrow */}
-          <div className="flex items-center gap-1.5 px-0.5">
-            <button
-              type="button"
-              onClick={handleSelectToday}
-              className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
-            >
-              {t('today')}
-            </button>
-            <button
-              type="button"
-              onClick={handleSelectTomorrow}
-              className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
-            >
-              {t('tomorrow')}
-            </button>
-          </div>
-
-          {/* Weekdays header */}
-          <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] font-bold text-muted-foreground/80 py-0.5">
-            {WEEKDAY_KEYS.map((k) => (
-              <span key={k}>{t(`weekdays.${k}`)}</span>
-            ))}
-          </div>
-
-          {/* Days grid */}
-          <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map((item, idx) => {
-              const isSelected =
-                item.isCurrentMonth &&
-                selectedYear === viewYear &&
-                selectedMonth === viewMonth &&
-                selectedDay === item.day;
-
-              const isToday =
-                item.isCurrentMonth &&
-                viewYear === now.getFullYear() &&
-                viewMonth === now.getMonth() &&
-                item.day === now.getDate();
-
-              if (!item.isCurrentMonth) {
-                return (
-                  <div
-                    key={idx}
-                    className="size-8 sm:size-9 flex items-center justify-center font-mono text-xs text-muted-foreground/30 select-none"
-                  >
-                    {item.day}
-                  </div>
-                );
-              }
-
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  disabled={item.isDisabled}
-                  onClick={() => !item.isDisabled && handleSelectDay(item.day)}
-                  className={cn(
-                    'size-8 sm:size-9 flex items-center justify-center rounded-lg font-mono text-xs transition-colors cursor-pointer',
-                    isSelected
-                      ? 'bg-primary text-primary-foreground font-bold shadow-xs'
-                      : isToday
-                      ? 'border border-primary/50 text-foreground font-semibold hover:bg-muted/30'
-                      : 'text-foreground hover:bg-muted/30 font-medium',
-                    item.isDisabled && 'opacity-30 cursor-not-allowed hover:bg-transparent'
-                  )}
-                >
-                  {item.day}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Time Selector for datetime or time mode */}
-      {(mode === 'datetime' || mode === 'time') && (
-        <div
-          className={cn(
-            'flex flex-col gap-2 pt-2.5',
-            mode === 'datetime' && 'border-t border-border/40'
-          )}
-        >
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <ClockIcon className="size-3.5 text-muted-foreground" />
-              <span>{t('time')}</span>
-            </span>
-
-            {/* Exact time input steppers */}
-            <div className="flex items-center gap-1 font-mono text-xs">
-              <input
-                type="number"
-                min={0}
-                max={23}
-                value={pad2(selectedHours)}
-                onChange={(e) => {
-                  const h = Math.max(0, Math.min(23, parseInt(e.target.value, 10) || 0));
-                  handleSelectTime(h, selectedMinutes);
-                }}
-                className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
-                aria-label={t('hours')}
-              />
-              <span className="font-bold text-muted-foreground">:</span>
-              <input
-                type="number"
-                min={0}
-                max={59}
-                step={5}
-                value={pad2(selectedMinutes)}
-                onChange={(e) => {
-                  const m = Math.max(0, Math.min(59, parseInt(e.target.value, 10) || 0));
-                  handleSelectTime(selectedHours, m);
-                }}
-                className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
-                aria-label={t('minutes')}
-              />
-            </div>
-          </div>
-
-          {/* Quick time pills */}
-          <div className="grid grid-cols-3 gap-1 px-0.5">
-            {TIME_PRESETS.map((preset) => {
-              const [ph, pm] = preset.split(':').map((v) => parseInt(v, 10));
-              const isSelected = selectedHours === ph && selectedMinutes === pm;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => handleSelectTime(ph ?? 0, pm ?? 0)}
-                  className={cn(
-                    'h-6 sm:h-6.5 text-[11px] font-mono rounded-md border transition-colors cursor-pointer',
-                    isSelected
-                      ? 'border-primary bg-primary/10 text-primary font-bold'
-                      : 'border-border/40 bg-muted/15 text-muted-foreground hover:text-foreground hover:bg-muted/30'
-                  )}
-                >
-                  {preset}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Footer with Done button */}
-      <div className="pt-2 border-t border-border/40 flex items-center justify-end">
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => setOpen(false)}
-          className="h-8 px-4 text-xs font-semibold rounded-lg w-full sm:w-auto justify-center"
-        >
-          <Check className="size-3.5" />
-          <span>{t('done')}</span>
-        </Button>
-      </div>
-    </>
-  );
-
-  // 1. Mobile Experience: Slide-up Bottom Sheet (Guaranteed 100% visibility, thumb-friendly, moved completely down)
-  if (isMobile) {
-    return (
-      <>
-        {triggerButton}
-        {open && isMounted && typeof document !== 'undefined' &&
-          createPortal(
-            <div className="fixed inset-0 z-[80] flex flex-col justify-end">
-              {/* Soft dimmed backdrop */}
-              <div
-                className="fixed inset-0 bg-black/60 backdrop-blur-[2px] motion-safe:animate-in motion-safe:fade-in-0"
-                onClick={() => setOpen(false)}
-                aria-hidden="true"
-              />
-
-              {/* Bottom Sheet Card */}
-              <div
-                role="dialog"
-                aria-modal="true"
-                className="relative z-10 w-full max-w-sm mx-auto rounded-t-2xl border-t border-x border-border/40 bg-popover p-4 shadow-overlay flex flex-col gap-3.5 max-h-[85dvh] overflow-y-auto stylized-scrollbar pb-6 motion-safe:animate-in motion-safe:slide-in-from-bottom-8 duration-200"
-              >
-                {/* Visual drag handle pill */}
-                <div className="w-10 h-1 rounded-full bg-border/60 mx-auto -mt-1 shrink-0" />
-
-                {renderPickerContent()}
-              </div>
-            </div>,
-            document.body
-          )}
-      </>
-    );
-  }
-
-  // 2. Desktop & Tablet Experience: Standard anchored Popover dropdown
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={true}>
-      <PopoverTrigger asChild>
-        {triggerButton}
-      </PopoverTrigger>
-
-      <PopoverContent
-        side="bottom"
-        align="start"
-        sideOffset={6}
-        collisionPadding={{ top: 20, bottom: 20, left: 12, right: 12 }}
-        onPointerDownOutside={() => setOpen(false)}
-        className="w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover shadow-overlay select-none"
+    <div className="relative w-full">
+      <button
+        ref={triggerRef}
+        type="button"
+        id={id}
+        name={name}
+        disabled={disabled}
+        onClick={() => !disabled && setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={ariaLabel || placeholder || defaultPlaceholder}
+        className={cn(
+          'flex h-10 w-full items-center justify-between gap-2 rounded-control border border-border/60 bg-field px-3.5 py-2 text-sm text-field-foreground outline-none transition-colors select-none text-left font-mono cursor-pointer',
+          'focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15',
+          'hover:border-border',
+          'disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-60',
+          error && 'border-destructive focus:ring-destructive/40',
+          className
+        )}
       >
-        {renderPickerContent()}
-      </PopoverContent>
-    </Popover>
+        <div className="flex items-center gap-2 min-w-0 flex-1 truncate">
+          {mode === 'time' ? (
+            <ClockIcon className="size-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+          )}
+          <span
+            className={cn(
+              'truncate',
+              displayVal ? 'text-foreground font-semibold' : 'text-muted-foreground'
+            )}
+          >
+            {displayVal || placeholder || defaultPlaceholder}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0">
+          {displayVal && !disabled && (
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={handleClear}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') handleClear(e as unknown as React.MouseEvent);
+              }}
+              className="size-5 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors"
+              aria-label={t('clear')}
+            >
+              <X className="size-3" />
+            </span>
+          )}
+        </div>
+      </button>
+
+      {/* Viewport-bounded Popup Overlay Dialog */}
+      {open && isMounted && typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={popupRef}
+            role="dialog"
+            aria-modal="true"
+            style={{
+              position: 'fixed',
+              top: position ? `${position.top}px` : '-9999px',
+              left: position ? `${position.left}px` : '-9999px',
+              maxHeight: position ? `${position.maxHeight}px` : undefined,
+              width: position?.width ? `${position.width}px` : undefined,
+              visibility: position ? 'visible' : 'hidden',
+            }}
+            className={cn(
+              'z-[80] w-[288px] sm:w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover shadow-overlay select-none overflow-y-auto stylized-scrollbar',
+              'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-150'
+            )}
+          >
+            {mode !== 'time' && (
+              <div className="flex flex-col gap-2.5">
+                {/* Header: Month / Year with arrows */}
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs sm:text-sm font-bold capitalize text-foreground">
+                    {monthLabel}
+                  </span>
+                  <div className="flex items-center gap-0.5">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={handlePrevMonth}
+                      className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
+                      aria-label={t('prevMonth')}
+                    >
+                      <ChevronLeft className="size-3.5 sm:size-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={handleNextMonth}
+                      className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
+                      aria-label={t('nextMonth')}
+                    >
+                      <ChevronRight className="size-3.5 sm:size-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Quick Chips: Today, Tomorrow */}
+                <div className="flex items-center gap-1.5 px-0.5">
+                  <button
+                    type="button"
+                    onClick={handleSelectToday}
+                    className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  >
+                    {t('today')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSelectTomorrow}
+                    className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  >
+                    {t('tomorrow')}
+                  </button>
+                </div>
+
+                {/* Weekdays header */}
+                <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] font-bold text-muted-foreground/80 py-0.5">
+                  {WEEKDAY_KEYS.map((k) => (
+                    <span key={k}>{t(`weekdays.${k}`)}</span>
+                  ))}
+                </div>
+
+                {/* Days grid */}
+                <div className="grid grid-cols-7 gap-1">
+                  {calendarDays.map((item, idx) => {
+                    const isSelected =
+                      item.isCurrentMonth &&
+                      selectedYear === viewYear &&
+                      selectedMonth === viewMonth &&
+                      selectedDay === item.day;
+
+                    const isToday =
+                      item.isCurrentMonth &&
+                      viewYear === now.getFullYear() &&
+                      viewMonth === now.getMonth() &&
+                      item.day === now.getDate();
+
+                    if (!item.isCurrentMonth) {
+                      return (
+                        <div
+                          key={idx}
+                          className="size-8 sm:size-9 flex items-center justify-center font-mono text-xs text-muted-foreground/30 select-none"
+                        >
+                          {item.day}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={item.isDisabled}
+                        onClick={() => !item.isDisabled && handleSelectDay(item.day)}
+                        className={cn(
+                          'size-8 sm:size-9 flex items-center justify-center rounded-lg font-mono text-xs transition-colors cursor-pointer',
+                          isSelected
+                            ? 'bg-primary text-primary-foreground font-bold shadow-xs'
+                            : isToday
+                            ? 'border border-primary/50 text-foreground font-semibold hover:bg-muted/30'
+                            : 'text-foreground hover:bg-muted/30 font-medium',
+                          item.isDisabled && 'opacity-30 cursor-not-allowed hover:bg-transparent'
+                        )}
+                      >
+                        {item.day}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Time Selector for datetime or time mode */}
+            {(mode === 'datetime' || mode === 'time') && (
+              <div
+                className={cn(
+                  'flex flex-col gap-2 pt-2.5',
+                  mode === 'datetime' && 'border-t border-border/40'
+                )}
+              >
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                    <ClockIcon className="size-3.5 text-muted-foreground" />
+                    <span>{t('time')}</span>
+                  </span>
+
+                  {/* Exact time input steppers */}
+                  <div className="flex items-center gap-1 font-mono text-xs">
+                    <input
+                      type="number"
+                      min={0}
+                      max={23}
+                      value={pad2(selectedHours)}
+                      onChange={(e) => {
+                        const h = Math.max(0, Math.min(23, parseInt(e.target.value, 10) || 0));
+                        handleSelectTime(h, selectedMinutes);
+                      }}
+                      className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
+                      aria-label={t('hours')}
+                    />
+                    <span className="font-bold text-muted-foreground">:</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={59}
+                      step={5}
+                      value={pad2(selectedMinutes)}
+                      onChange={(e) => {
+                        const m = Math.max(0, Math.min(59, parseInt(e.target.value, 10) || 0));
+                        handleSelectTime(selectedHours, m);
+                      }}
+                      className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
+                      aria-label={t('minutes')}
+                    />
+                  </div>
+                </div>
+
+                {/* Quick time pills */}
+                <div className="grid grid-cols-3 gap-1 px-0.5">
+                  {TIME_PRESETS.map((preset) => {
+                    const [ph, pm] = preset.split(':').map((v) => parseInt(v, 10));
+                    const isSelected = selectedHours === ph && selectedMinutes === pm;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => handleSelectTime(ph ?? 0, pm ?? 0)}
+                        className={cn(
+                          'h-6 sm:h-6.5 text-[11px] font-mono rounded-md border transition-colors cursor-pointer',
+                          isSelected
+                            ? 'border-primary bg-primary/10 text-primary font-bold'
+                            : 'border-border/40 bg-muted/15 text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                        )}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Footer with Done button */}
+            <div className="pt-2 border-t border-border/40 flex items-center justify-end">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setOpen(false)}
+                className="h-8 px-4 text-xs font-semibold rounded-lg w-full sm:w-auto justify-center"
+              >
+                <Check className="size-3.5" />
+                <span>{t('done')}</span>
+              </Button>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
   );
 }
