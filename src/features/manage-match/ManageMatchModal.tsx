@@ -112,12 +112,12 @@ export function ManageMatchModal({
                 </div>
 
                 {/* Segmented Control for Mode Selection */}
-                <div className="p-1 rounded-xl bg-muted/20 border border-border/40 grid grid-cols-2 gap-1.5 w-full sm:w-auto">
+                <div className="p-1 rounded-xl bg-muted/20 border border-border/40 grid grid-cols-2 gap-1.5 w-full sm:w-auto sm:min-w-[280px]">
                   <button
                     type="button"
                     onClick={() => state.setMode('score')}
                     className={cn(
-                      'h-11 sm:h-9 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center active:scale-[0.98]',
+                      'min-h-[2.75rem] sm:min-h-[2.5rem] py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
                       state.settlement.mode === 'score'
                         ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'
@@ -129,7 +129,7 @@ export function ManageMatchModal({
                     type="button"
                     onClick={() => state.setMode('walkover')}
                     className={cn(
-                      'h-11 sm:h-9 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center active:scale-[0.98]',
+                      'min-h-[2.75rem] sm:min-h-[2.5rem] py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
                       state.settlement.mode === 'walkover'
                         ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'

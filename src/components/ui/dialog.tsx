@@ -143,7 +143,7 @@ function DialogContent({
         }}
         tabIndex={-1}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-surface border border-border/40 bg-overlay-body p-0 text-foreground shadow-overlay transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-1.5rem)] max-h-[90dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-surface border border-border/40 bg-overlay-body p-0 text-foreground shadow-overlay transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-1/2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-1/2 data-[state=open]:duration-150 data-[state=closed]:duration-100 overflow-x-hidden overflow-y-auto box-border",
           dialogSizeMap[size],
           className
         )}
