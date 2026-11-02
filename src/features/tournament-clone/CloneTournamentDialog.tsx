@@ -175,10 +175,20 @@ export function CloneTournamentDialog({
         <DialogContent
           size="md"
           onPointerDownOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest?.('[data-date-time-picker-popup]')) {
+              e.preventDefault();
+              return;
+            }
             e.preventDefault();
             setOpen(false);
           }}
           onInteractOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest?.('[data-date-time-picker-popup]')) {
+              e.preventDefault();
+              return;
+            }
             e.preventDefault();
             setOpen(false);
           }}

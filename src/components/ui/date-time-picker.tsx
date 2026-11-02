@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { DismissableLayerBranch } from '@radix-ui/react-dismissable-layer';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Calendar as CalendarIcon,
@@ -389,7 +390,11 @@ export function DateTimePicker({
         id={id}
         name={name}
         disabled={disabled}
-        onClick={() => !disabled && setOpen((prev) => !prev)}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!disabled) setOpen((prev) => !prev);
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label={ariaLabel || placeholder || defaultPlaceholder}
@@ -424,6 +429,7 @@ export function DateTimePicker({
               role="button"
               tabIndex={0}
               onClick={handleClear}
+              onPointerDown={(e) => e.stopPropagation()}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') handleClear(e as unknown as React.MouseEvent);
               }}
@@ -439,23 +445,26 @@ export function DateTimePicker({
       {/* Viewport-bounded Popup Overlay Dialog */}
       {open && isMounted && typeof document !== 'undefined' &&
         createPortal(
-          <div
-            ref={popupRef}
-            role="dialog"
-            aria-modal="true"
-            style={{
-              position: 'fixed',
-              top: position ? `${position.top}px` : '-9999px',
-              left: position ? `${position.left}px` : '-9999px',
-              maxHeight: position ? `${position.maxHeight}px` : undefined,
-              width: position?.width ? `${position.width}px` : undefined,
-              visibility: position ? 'visible' : 'hidden',
-            }}
-            className={cn(
-              'z-[80] w-[288px] sm:w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover shadow-overlay select-none overflow-y-auto stylized-scrollbar',
-              'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-150'
-            )}
-          >
+          <DismissableLayerBranch>
+            <div
+              ref={popupRef}
+              data-date-time-picker-popup=""
+              role="dialog"
+              aria-modal="true"
+              onPointerDown={(e) => e.stopPropagation()}
+              style={{
+                position: 'fixed',
+                top: position ? `${position.top}px` : '-9999px',
+                left: position ? `${position.left}px` : '-9999px',
+                maxHeight: position ? `${position.maxHeight}px` : undefined,
+                width: position?.width ? `${position.width}px` : undefined,
+                visibility: position ? 'visible' : 'hidden',
+              }}
+              className={cn(
+                'z-[80] w-[288px] sm:w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover shadow-overlay select-none overflow-y-auto stylized-scrollbar touch-pan-y',
+                'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-150'
+              )}
+            >
             {mode !== 'time' && (
               <div className="flex flex-col gap-2.5">
                 {/* Header: Month / Year with arrows */}
@@ -644,9 +653,10 @@ export function DateTimePicker({
                 <span>{t('done')}</span>
               </Button>
             </div>
-          </div>,
-          document.body
-        )}
+          </div>
+        </DismissableLayerBranch>,
+        document.body
+      )}
     </div>
   );
 }
