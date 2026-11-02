@@ -37,7 +37,30 @@
     "deleteClub": "Delete club",
     "leaveClub": "Leave club",
     "withdrawRequest": "Withdraw request",
-    "rejectApplication": "Reject application"
+    "rejectApplication": "Reject application",
+    "dateTimePicker": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "time": "Time",
+      "done": "Done",
+      "clear": "Clear",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "placeholderTime": "HH:mm",
+      "placeholderDate": "YYYY-MM-DD",
+      "placeholderDateTime": "YYYY-MM-DD HH:mm",
+      "weekdays": {
+        "mo": "Mo",
+        "tu": "Tu",
+        "we": "We",
+        "th": "Th",
+        "fr": "Fr",
+        "sa": "Sa",
+        "su": "Su"
+      }
+    }
   },
   "Nav": {
     "organizerConsole": "Organizer Dashboard",
