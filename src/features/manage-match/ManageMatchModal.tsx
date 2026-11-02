@@ -6,12 +6,11 @@ import {
   AlertCircle,
   RotateCcw,
   Loader2,
-  Minus,
-  Plus,
   ArrowLeftRight,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Counter } from '@/components/ui/counter';
 import { Select } from '@/components/ui/select';
 import {
   Dialog,
@@ -299,27 +298,13 @@ export function ManageMatchModal({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center h-9 rounded-xl bg-background border border-border/60 p-0.5">
-                    <button
-                      type="button"
-                      disabled={state.currentLegsToWin <= 1}
-                      onClick={() => state.setCurrentLegsToWin(Math.max(1, state.currentLegsToWin - 1))}
-                      className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 cursor-pointer"
-                    >
-                      <Minus className="size-3.5" />
-                    </button>
-                    <span className="font-mono font-bold text-xs px-2.5 min-w-[24px] text-center text-foreground tabular-nums">
-                      {state.currentLegsToWin}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={state.currentLegsToWin >= 21}
-                      onClick={() => state.setCurrentLegsToWin(Math.min(21, state.currentLegsToWin + 1))}
-                      className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 cursor-pointer"
-                    >
-                      <Plus className="size-3.5" />
-                    </button>
-                  </div>
+                  <Counter
+                    min={1}
+                    max={21}
+                    value={state.currentLegsToWin}
+                    onChange={(val) => state.setCurrentLegsToWin(val)}
+                    ariaLabel={tModal('legsToWinLabel', { bestOf: state.currentLegsToWin * 2 - 1 })}
+                  />
 
                   {match.status === 'pending' && (
                     <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer select-none">

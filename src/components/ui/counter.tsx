@@ -90,7 +90,7 @@ export function Counter({
   return (
     <div
       className={cn(
-        "flex items-center justify-between rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0 select-none",
+        "flex items-center justify-between rounded-control bg-field border border-border/60 hover:border-border transition-colors p-0.5 shrink-0 select-none",
         size === "sm" ? "h-8" : "h-9",
         disabled && "opacity-50 cursor-not-allowed",
         className
@@ -115,7 +115,7 @@ export function Counter({
         onChange={handleInputChange}
         onBlur={handleBlur}
         aria-label={ariaLabel}
-        className="no-spinners flex-1 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none min-w-0"
+        className="no-spinners flex-1 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-field-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none min-w-0"
       />
       <IconButton
         label={incLabel}

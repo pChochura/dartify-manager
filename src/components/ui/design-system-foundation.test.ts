@@ -99,5 +99,15 @@ describe('Design System Foundation Contracts', () => {
         expect(file).toContain('aria-[invalid=true]:border-destructive');
       }
     });
+
+    it('uses unified field surface, control radius, and high contrast in Counter primitive', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const counterFile = fs.readFileSync(path.resolve(__dirname, 'counter.tsx'), 'utf8');
+
+      expect(counterFile).toContain('bg-field');
+      expect(counterFile).toContain('rounded-control');
+      expect(counterFile).toContain('text-field-foreground');
+    });
   });
 });

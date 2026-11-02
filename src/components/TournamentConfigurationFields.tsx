@@ -11,8 +11,6 @@ import {
   KeyRound, 
   Layers, 
   Lock, 
-  Minus, 
-  Plus, 
   RotateCcw, 
   ShieldAlert,
   Target, 
@@ -326,45 +324,16 @@ export function TournamentConfigurationFields({
             </Label>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-              {/* Stepper with direct editable number input */}
-              <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={maxPlayers <= 2 || disabledFields.maxPlayers}
-                  onClick={() => setMaxPlayers?.(Math.max(2, maxPlayers - 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Decrease max players"
-                >
-                  <Minus className="size-4" />
-                </button>
-                <input
-                  id={`${idPrefix}-max-players`}
-                  type="number"
-                  min="2"
-                  max="128"
-                  value={maxPlayers}
-                  disabled={disabledFields.maxPlayers}
-                  onChange={(e) => {
-                    const parsed = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(parsed)) {
-                      setMaxPlayers?.(Math.max(2, Math.min(128, parsed)));
-                    }
-                  }}
-                  className={cn(
-                    "no-spinners w-12 text-center font-mono font-bold text-sm bg-transparent border-0 outline-none text-foreground focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-                    disabledFields.maxPlayers && "opacity-60 cursor-not-allowed"
-                  )}
-                />
-                <button
-                  type="button"
-                  disabled={maxPlayers >= 128 || disabledFields.maxPlayers}
-                  onClick={() => setMaxPlayers?.(Math.min(128, maxPlayers + 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Increase max players"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </div>
+              <Counter
+                id={`${idPrefix}-max-players`}
+                min={2}
+                max={128}
+                value={maxPlayers}
+                disabled={disabledFields.maxPlayers}
+                onChange={(val) => setMaxPlayers?.(val)}
+                ariaLabel={teamFormat === 'doubles' ? t('maxPairsLabel') : t('maxPlayersLabel')}
+                className="w-full sm:w-auto"
+              />
 
               {/* Quick Presets */}
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 flex-1 w-full">
@@ -563,30 +532,14 @@ export function TournamentConfigurationFields({
                 </Label>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                  {/* Stepper */}
-                  <div className="flex items-center justify-between sm:justify-start h-10 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                    <button
-                      type="button"
-                      disabled={legsToWin <= 1}
-                      onClick={() => setLegsToWin?.(Math.max(1, legsToWin - 1))}
-                      className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      aria-label="Decrease legs to win"
-                    >
-                      <Minus className="size-4" />
-                    </button>
-                    <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
-                      {legsToWin}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={legsToWin >= 15}
-                      onClick={() => setLegsToWin?.(Math.min(15, legsToWin + 1))}
-                      className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                      aria-label="Increase legs to win"
-                    >
-                      <Plus className="size-4" />
-                    </button>
-                  </div>
+                  <Counter
+                    min={1}
+                    max={15}
+                    value={legsToWin}
+                    onChange={(val) => setLegsToWin?.(val)}
+                    ariaLabel={t('legsToWinLabel')}
+                    className="w-full sm:w-auto"
+                  />
 
                   {/* Quick Presets */}
                   <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -961,29 +914,14 @@ export function TournamentConfigurationFields({
                 <Flame className="size-3.5 text-muted-foreground" />
                 <span>{t('boardsCountLabel')}</span>
               </Label>
-              <div className="flex items-center h-10 w-fit rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5">
-                <button
-                  type="button"
-                  disabled={boardsCount <= 1}
-                  onClick={() => setBoardsCount?.(Math.max(1, boardsCount - 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Decrease boards count"
-                >
-                  <Minus className="size-4" />
-                </button>
-                <span className="w-10 text-center font-mono font-bold text-sm text-foreground">
-                  {boardsCount}
-                </span>
-                <button
-                  type="button"
-                  disabled={boardsCount >= 16}
-                  onClick={() => setBoardsCount?.(Math.min(16, boardsCount + 1))}
-                  className="size-8.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  aria-label="Increase boards count"
-                >
-                  <Plus className="size-4" />
-                </button>
-              </div>
+              <Counter
+                id={`${idPrefix}-boards-count`}
+                min={1}
+                max={16}
+                value={boardsCount}
+                onChange={(val) => setBoardsCount?.(val)}
+                ariaLabel={t('boardsCountLabel')}
+              />
             </div>
           )}
         </div>

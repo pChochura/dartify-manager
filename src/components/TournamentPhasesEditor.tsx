@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { Check, Info, Layers, Minus, Plus, Sliders, Sparkles, Target, Trophy, UserCheck, Users } from '@/components/icons';
+import { Check, Info, Layers, Sliders, Sparkles, Target, Trophy, UserCheck, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { Counter } from '@/components/ui/counter';
 import {
   Dialog,
   DialogBody,
@@ -254,37 +255,15 @@ export function TournamentPhasesEditor({
                           <span>{t('phases.groupCount')}</span>
                         </Label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                          {/* Stepper */}
-                          <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                            <button
-                              type="button"
-                              disabled={disabled || phase.groupCount <= 1}
-                              onClick={() => {
-                                const nextCount = Math.max(1, phase.groupCount - 1);
-                                updatePhase(index, { groupCount: nextCount });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Minus className="size-3.5" />
-                            </button>
-                            <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                              {phase.groupCount}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={disabled || phase.groupCount >= Math.max(2, Math.floor(playerCount / 2))}
-                              onClick={() => {
-                                const nextCount = Math.min(
-                                  Math.max(2, Math.floor(playerCount / 2)),
-                                  phase.groupCount + 1
-                                );
-                                updatePhase(index, { groupCount: nextCount });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Plus className="size-3.5" />
-                            </button>
-                          </div>
+                          <Counter
+                            min={1}
+                            max={Math.max(2, Math.floor(playerCount / 2))}
+                            value={phase.groupCount}
+                            disabled={disabled}
+                            onChange={(nextCount) => updatePhase(index, { groupCount: nextCount })}
+                            ariaLabel={t('phases.groupCount')}
+                            className="w-full sm:w-auto"
+                          />
 
                           {/* Quick Chips stretching across */}
                           <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -322,34 +301,15 @@ export function TournamentPhasesEditor({
                           <span>{t('phases.qualifiers')}</span>
                         </Label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                          {/* Stepper */}
-                          <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                            <button
-                              type="button"
-                              disabled={disabled || phase.qualifiersPerGroup <= 1}
-                              onClick={() => {
-                                const nextQual = Math.max(1, phase.qualifiersPerGroup - 1);
-                                updatePhase(index, { qualifiersPerGroup: nextQual });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Minus className="size-3.5" />
-                            </button>
-                            <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                              {phase.qualifiersPerGroup}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={disabled || phase.qualifiersPerGroup >= 8}
-                              onClick={() => {
-                                const nextQual = Math.min(8, phase.qualifiersPerGroup + 1);
-                                updatePhase(index, { qualifiersPerGroup: nextQual });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Plus className="size-3.5" />
-                            </button>
-                          </div>
+                          <Counter
+                            min={1}
+                            max={8}
+                            value={phase.qualifiersPerGroup}
+                            disabled={disabled}
+                            onChange={(nextQual) => updatePhase(index, { qualifiersPerGroup: nextQual })}
+                            ariaLabel={t('phases.qualifiers')}
+                            className="w-full sm:w-auto"
+                          />
 
                           {/* Quick Chips stretching across */}
                           <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -471,34 +431,15 @@ export function TournamentPhasesEditor({
                           <span>{t('phases.wildcards')}</span>
                         </Label>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                          {/* Stepper */}
-                          <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                            <button
-                              type="button"
-                              disabled={disabled || (phase.wildcardCount ?? 0) <= 0}
-                              onClick={() => {
-                                const nextWc = Math.max(0, (phase.wildcardCount ?? 0) - 1);
-                                updatePhase(index, { wildcardCount: nextWc });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Minus className="size-3.5" />
-                            </button>
-                            <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                              {phase.wildcardCount ?? 0}
-                            </span>
-                            <button
-                              type="button"
-                              disabled={disabled || (phase.wildcardCount ?? 0) >= 8}
-                              onClick={() => {
-                                const nextWc = Math.min(8, (phase.wildcardCount ?? 0) + 1);
-                                updatePhase(index, { wildcardCount: nextWc });
-                              }}
-                              className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                            >
-                              <Plus className="size-3.5" />
-                            </button>
-                          </div>
+                          <Counter
+                            min={0}
+                            max={8}
+                            value={phase.wildcardCount ?? 0}
+                            disabled={disabled}
+                            onChange={(nextWc) => updatePhase(index, { wildcardCount: nextWc })}
+                            ariaLabel={t('phases.wildcards')}
+                            className="w-full sm:w-auto"
+                          />
 
                           {/* Quick Chips */}
                           <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -624,38 +565,18 @@ export function TournamentPhasesEditor({
                         <span>{t('matchLength')}</span>
                       </Label>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                        {/* Stepper */}
-                        <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                          <button
-                            type="button"
-                            disabled={disabled || (phase.legsToWin ?? baseLegsToWin) <= 1}
-                            onClick={() => {
-                              const currentLegs = phase.legsToWin ?? baseLegsToWin;
-                              const next = Math.max(1, currentLegs - 1);
-                              updatePhase(index, { legsToWin: next });
-                              if (index === 0) onUpdateBaseLegs?.(next);
-                            }}
-                            className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                          >
-                            <Minus className="size-3.5" />
-                          </button>
-                          <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                            {phase.legsToWin ?? baseLegsToWin}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={disabled || (phase.legsToWin ?? baseLegsToWin) >= 15}
-                            onClick={() => {
-                              const currentLegs = phase.legsToWin ?? baseLegsToWin;
-                              const next = Math.min(15, currentLegs + 1);
-                              updatePhase(index, { legsToWin: next });
-                              if (index === 0) onUpdateBaseLegs?.(next);
-                            }}
-                            className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                          >
-                            <Plus className="size-3.5" />
-                          </button>
-                        </div>
+                        <Counter
+                          min={1}
+                          max={15}
+                          value={phase.legsToWin ?? baseLegsToWin}
+                          disabled={disabled}
+                          onChange={(next) => {
+                            updatePhase(index, { legsToWin: next });
+                            if (index === 0) onUpdateBaseLegs?.(next);
+                          }}
+                          ariaLabel={t('matchLength')}
+                          className="w-full sm:w-auto"
+                        />
 
                         {/* Quick Presets stretching across */}
                         <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -791,38 +712,18 @@ export function TournamentPhasesEditor({
                         <span>{t('matchLength')}</span>
                       </Label>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
-                        {/* Stepper */}
-                        <div className="flex items-center justify-between sm:justify-start h-9 rounded-xl bg-card border border-border/70 hover:border-border transition-colors p-0.5 shrink-0">
-                          <button
-                            type="button"
-                            disabled={disabled || (phase.legsToWin ?? baseLegsToWin) <= 1}
-                            onClick={() => {
-                              const currentLegs = phase.legsToWin ?? baseLegsToWin;
-                              const next = Math.max(1, currentLegs - 1);
-                              updatePhase(index, { legsToWin: next });
-                              if (index === 0) onUpdateBaseLegs?.(next);
-                            }}
-                            className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                          >
-                            <Minus className="size-3.5" />
-                          </button>
-                          <span className="w-8 text-center font-mono font-bold text-xs text-foreground">
-                            {phase.legsToWin ?? baseLegsToWin}
-                          </span>
-                          <button
-                            type="button"
-                            disabled={disabled || (phase.legsToWin ?? baseLegsToWin) >= 21}
-                            onClick={() => {
-                              const currentLegs = phase.legsToWin ?? baseLegsToWin;
-                              const next = Math.min(21, currentLegs + 1);
-                              updatePhase(index, { legsToWin: next });
-                              if (index === 0) onUpdateBaseLegs?.(next);
-                            }}
-                            className="size-7.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                          >
-                            <Plus className="size-3.5" />
-                          </button>
-                        </div>
+                        <Counter
+                          min={1}
+                          max={21}
+                          value={phase.legsToWin ?? baseLegsToWin}
+                          disabled={disabled}
+                          onChange={(next) => {
+                            updatePhase(index, { legsToWin: next });
+                            if (index === 0) onUpdateBaseLegs?.(next);
+                          }}
+                          ariaLabel={t('matchLength')}
+                          className="w-full sm:w-auto"
+                        />
 
                         {/* Quick Presets stretching across */}
                         <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
@@ -906,46 +807,22 @@ export function TournamentPhasesEditor({
                                   <span className="text-[10px] uppercase font-bold text-muted-foreground mr-0.5 shrink-0">
                                     {t('phases.matchLengthShort')}:
                                   </span>
-                                  {/* Stepper */}
-                                  <div className="flex items-center h-8 rounded-xl bg-card border border-border/70 p-0.5 shrink-0">
-                                    <button
-                                      type="button"
-                                      disabled={disabled || roundLegs <= 1}
-                                      onClick={() => {
-                                        const next = Math.max(1, roundLegs - 1);
-                                        updatePhase(index, {
-                                          roundLegsToWin: {
-                                            ...(phase.roundLegsToWin || {}),
-                                            [round.roundNumber]: next,
-                                          },
-                                        });
-                                      }}
-                                      className="size-6.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                                      aria-label="Decrease legs"
-                                    >
-                                      <Minus className="size-3" />
-                                    </button>
-                                    <span className="w-6 text-center font-mono font-bold text-xs text-foreground">
-                                      {roundLegs}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      disabled={disabled || roundLegs >= 21}
-                                      onClick={() => {
-                                        const next = Math.min(21, roundLegs + 1);
-                                        updatePhase(index, {
-                                          roundLegsToWin: {
-                                            ...(phase.roundLegsToWin || {}),
-                                            [round.roundNumber]: next,
-                                          },
-                                        });
-                                      }}
-                                      className="size-6.5 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                                      aria-label="Increase legs"
-                                    >
-                                      <Plus className="size-3" />
-                                    </button>
-                                  </div>
+                                  <Counter
+                                    size="sm"
+                                    min={1}
+                                    max={21}
+                                    value={roundLegs}
+                                    disabled={disabled}
+                                    onChange={(next) => {
+                                      updatePhase(index, {
+                                        roundLegsToWin: {
+                                          ...(phase.roundLegsToWin || {}),
+                                          [round.roundNumber]: next,
+                                        },
+                                      });
+                                    }}
+                                    ariaLabel={`${round.roundNameFallback} ${t('phases.matchLengthShort')}`}
+                                  />
 
                                   {/* Quick Chips: 2, 3, 4, 5 */}
                                   <div className="flex items-center gap-1">
