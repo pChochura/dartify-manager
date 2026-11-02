@@ -71,5 +71,17 @@ describe('Design System Foundation Contracts', () => {
       expect(cssContent).toContain('--radius-control:');
       expect(cssContent).toContain('--radius-surface:');
     });
+
+    it('uses overlay surface tokens, soft shadows, and rounded-surface in dialog primitives', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const dialogFile = fs.readFileSync(path.resolve(__dirname, 'dialog.tsx'), 'utf8');
+
+      expect(dialogFile).toContain('bg-overlay-chrome');
+      expect(dialogFile).toContain('bg-overlay-body');
+      expect(dialogFile).toContain('shadow-overlay');
+      expect(dialogFile).toContain('rounded-surface');
+      expect(dialogFile).toContain('onOpenAutoFocus');
+    });
   });
 });

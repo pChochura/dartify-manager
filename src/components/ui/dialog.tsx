@@ -106,6 +106,7 @@ function DialogContent({
   disableBackDismiss = false,
   onDismiss,
   onClick,
+  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   size?: keyof typeof dialogSizeMap
@@ -123,8 +124,26 @@ function DialogContent({
           e.stopPropagation();
           onClick?.(e);
         }}
+        onOpenAutoFocus={(e) => {
+          onOpenAutoFocus?.(e);
+          if (e.defaultPrevented) return;
+
+          // If explicit autofocus target exists, focus it; otherwise focus dialog content container
+          // to prevent automatically focusing the close button and opening its tooltip on dialog launch.
+          const target = (e.currentTarget as HTMLElement)?.querySelector<HTMLElement>(
+            "[data-autofocus], [autofocus]"
+          );
+          if (target) {
+            e.preventDefault();
+            target.focus();
+          } else {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement)?.focus();
+          }
+        }}
+        tabIndex={-1}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-2xl sm:rounded-3xl border border-border/50 bg-card p-0 text-card-foreground shadow-lg transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
+          "fixed top-1/2 left-1/2 z-50 flex flex-col w-full max-w-[calc(100vw-2rem)] max-h-[88dvh] sm:max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 rounded-surface border border-border/40 bg-overlay-body p-0 text-foreground shadow-overlay transition-none outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:duration-200 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:duration-150 overflow-x-hidden overflow-y-auto box-border",
           dialogSizeMap[size],
           className
         )}
@@ -163,7 +182,7 @@ function DialogHeader({
     <div
       data-slot="dialog-header"
       className={cn(
-        "px-5 py-4 border-b border-border/40 bg-card flex items-center justify-between shrink-0 gap-3 min-w-0",
+        "px-5 py-4 border-b border-border/40 bg-overlay-chrome flex items-center justify-between shrink-0 gap-3 min-w-0",
         className
       )}
       {...props}
@@ -196,13 +215,13 @@ function DialogHeader({
   )
 }
 
-/** Scrollable content region. Distinct (muted) surface between card-coloured header and footer. */
+/** Scrollable content region. White/lighter surface between grey chrome topbar and footer. */
 function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-body"
       className={cn(
-        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar bg-muted/20 p-5 flex flex-col gap-4 [&>*]:shrink-0",
+        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar bg-overlay-body p-5 flex flex-col gap-4 [&>*]:shrink-0",
         className
       )}
       {...props}
@@ -233,7 +252,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "px-5 py-3.5 border-t border-border/40 bg-card flex items-center justify-end gap-2.5 shrink-0",
+        "px-5 py-3.5 border-t border-border/40 bg-overlay-chrome flex items-center justify-end gap-2.5 shrink-0",
         className
       )}
       {...props}

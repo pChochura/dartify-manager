@@ -66,12 +66,28 @@ function SheetContent({
       <SheetOverlay />
       <DialogPrimitive.Content
         data-slot="sheet-content"
+        onOpenAutoFocus={(e) => {
+          props.onOpenAutoFocus?.(e);
+          if (e.defaultPrevented) return;
+
+          const target = (e.currentTarget as HTMLElement)?.querySelector<HTMLElement>(
+            "[data-autofocus], [autofocus]"
+          );
+          if (target) {
+            e.preventDefault();
+            target.focus();
+          } else {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement)?.focus();
+          }
+        }}
+        tabIndex={-1}
         className={cn(
-          "fixed z-50 flex flex-col bg-card border-border/50 text-card-foreground shadow-2xl transition-transform duration-200 outline-none overscroll-contain overflow-hidden",
+          "fixed z-50 flex flex-col bg-overlay-body border-border/40 text-foreground shadow-overlay transition-transform duration-200 outline-none overscroll-contain overflow-hidden",
           side === "right" &&
             "inset-y-0 right-0 h-full w-full sm:max-w-md border-l data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right",
           side === "bottom" &&
-            "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-3xl border-t data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom",
+            "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-surface border-t data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom",
           className
         )}
         {...props}
@@ -110,7 +126,7 @@ function SheetHeader({
     <div
       data-slot="sheet-header"
       className={cn(
-        "px-5 py-4 border-b border-border/40 bg-card flex items-center justify-between shrink-0 gap-3 min-w-0",
+        "px-5 py-4 border-b border-border/40 bg-overlay-chrome flex items-center justify-between shrink-0 gap-3 min-w-0",
         className
       )}
       {...props}
@@ -154,7 +170,7 @@ function SheetBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-body"
       className={cn(
-        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar bg-muted/20 p-5 flex flex-col gap-4 [&>*]:shrink-0",
+        "flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar bg-overlay-body p-5 flex flex-col gap-4 [&>*]:shrink-0",
         className
       )}
       {...props}
@@ -175,7 +191,7 @@ function SheetFooter({
     <div
       data-slot="sheet-footer"
       className={cn(
-        "px-5 py-3.5 border-t border-border/40 bg-card flex items-center justify-end gap-2.5 shrink-0",
+        "px-5 py-3.5 border-t border-border/40 bg-overlay-chrome flex items-center justify-end gap-2.5 shrink-0",
         className
       )}
       {...props}
