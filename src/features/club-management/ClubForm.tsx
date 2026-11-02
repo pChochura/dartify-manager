@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from '@/components/icons';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -230,13 +231,12 @@ export function ClubForm({ initialData }: ClubFormProps) {
             {t('form.descriptionLabel')}
           </Label>
           <div className="relative">
-            <textarea
+            <Textarea
               id="club-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               placeholder={t('form.descriptionPlaceholder')}
-              className="w-full rounded-xl bg-background/50 border border-border/70 p-3 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
         </div>

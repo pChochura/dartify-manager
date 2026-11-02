@@ -83,5 +83,21 @@ describe('Design System Foundation Contracts', () => {
       expect(dialogFile).toContain('rounded-surface');
       expect(dialogFile).toContain('onOpenAutoFocus');
     });
+
+    it('uses unified field surface, high-contrast foreground, and neutral focus in text fields', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const inputFile = fs.readFileSync(path.resolve(__dirname, 'input.tsx'), 'utf8');
+      const textareaFile = fs.readFileSync(path.resolve(__dirname, 'textarea.tsx'), 'utf8');
+
+      for (const file of [inputFile, textareaFile]) {
+        expect(file).toContain('bg-field');
+        expect(file).toContain('text-field-foreground');
+        expect(file).toContain('rounded-control');
+        expect(file).toContain('focus:border-foreground/40');
+        expect(file).not.toContain('focus:border-primary');
+        expect(file).toContain('aria-[invalid=true]:border-destructive');
+      }
+    });
   });
 });

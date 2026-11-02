@@ -10,7 +10,11 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          "flex h-10 w-full file:border-0 file:bg-transparent file:text-sm file:font-medium rounded-xl border border-border/60 bg-muted/20 px-3.5 py-2 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/70 outline-none focus:outline-none focus-visible:outline-none focus:border-primary focus-visible:border-primary focus:ring-1 focus:ring-primary/40 focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 transition-colors aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:ring-destructive/40",
+          "flex h-10 w-full file:border-0 file:bg-transparent file:text-sm file:font-medium rounded-control border border-border/60 bg-field px-3.5 py-2 text-base sm:text-sm text-field-foreground placeholder:text-muted-foreground outline-none transition-colors",
+          "focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15 focus-visible:outline-none focus-visible:border-foreground/40 focus-visible:ring-1 focus-visible:ring-foreground/15",
+          "hover:border-border",
+          "disabled:cursor-not-allowed disabled:bg-muted/30 disabled:opacity-60",
+          "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:border-destructive aria-[invalid=true]:focus:ring-destructive/40 aria-[invalid=true]:focus-visible:border-destructive aria-[invalid=true]:focus-visible:ring-destructive/40",
           className
         )}
         ref={ref}

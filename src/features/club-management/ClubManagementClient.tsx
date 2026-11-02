@@ -21,6 +21,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { Tabs, TabsContent, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
@@ -461,13 +462,12 @@ export function ClubManagementClient({
                     <Label htmlFor="club-desc" className="text-xs font-semibold text-foreground">
                       {t('form.descriptionLabel')}
                     </Label>
-                    <textarea
+                    <Textarea
                       id="club-desc"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder={t('form.descriptionPlaceholder')}
                       rows={3}
-                      className="w-full p-3 rounded-xl bg-background/35 border border-border/70 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
                     />
                   </div>
 

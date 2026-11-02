@@ -501,7 +501,7 @@ export function LeagueStudioForm({
                       } catch {}
                     }
                   }}
-                  className="h-11 w-full pl-3.5 pr-10 text-sm rounded-xl bg-card border border-border/70 hover:border-border text-foreground font-mono transition-colors cursor-pointer outline-none focus:border-primary"
+                  className="h-11 w-full pl-3.5 pr-10 text-sm rounded-control bg-field border border-border/60 hover:border-border text-field-foreground font-mono transition-colors cursor-pointer outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15"
                 />
                 <button
                   type="button"
@@ -593,7 +593,7 @@ export function LeagueStudioForm({
                             } catch {}
                           }
                         }}
-                        className="h-9 pl-2.5 pr-8 text-xs rounded-lg bg-card/60 border border-border/60 hover:border-border text-foreground font-mono transition-colors cursor-pointer outline-none focus:border-primary w-48"
+                        className="h-9 pl-2.5 pr-8 text-xs rounded-control bg-field border border-border/60 hover:border-border text-field-foreground font-mono transition-colors cursor-pointer outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15 w-48"
                       />
                       <button
                         type="button"
