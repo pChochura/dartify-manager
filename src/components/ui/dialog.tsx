@@ -182,7 +182,7 @@ function DialogHeader({
     <div
       data-slot="dialog-header"
       className={cn(
-        "px-5 py-4 border-b border-border/40 bg-overlay-chrome flex items-center justify-between shrink-0 gap-3 min-w-0",
+        "px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between shrink-0 gap-3 min-w-0",
         className
       )}
       {...props}
@@ -252,7 +252,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "px-5 py-3.5 border-t border-border/40 bg-overlay-chrome flex items-center justify-end gap-2.5 shrink-0",
+        "px-5 py-3.5 border-t border-border/40 bg-muted/10 flex items-center justify-end gap-2.5 shrink-0",
         className
       )}
       {...props}

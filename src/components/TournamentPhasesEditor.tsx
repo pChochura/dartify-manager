@@ -254,7 +254,7 @@ export function TournamentPhasesEditor({
                           <Users className="size-3.5 text-muted-foreground" />
                           <span>{t('phases.groupCount')}</span>
                         </Label>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                        <div className="flex flex-col gap-2 w-full">
                           <Counter
                             min={1}
                             max={Math.max(2, Math.floor(playerCount / 2))}
@@ -265,8 +265,8 @@ export function TournamentPhasesEditor({
                             className="w-full sm:w-auto"
                           />
 
-                          {/* Quick Chips stretching across */}
-                          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                          {/* Quick Chips (dropped to next line) */}
+                          <div className="grid grid-cols-3 gap-1.5 w-full">
                             {GROUP_PRESETS.map((preset) => (
                               <button
                                 key={preset}
@@ -274,10 +274,10 @@ export function TournamentPhasesEditor({
                                 disabled={disabled || preset > Math.max(2, Math.floor(playerCount / 2))}
                                 onClick={() => updatePhase(index, { groupCount: preset })}
                                 className={cn(
-                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
                                   disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   phase.groupCount === preset
-                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
@@ -300,7 +300,7 @@ export function TournamentPhasesEditor({
                           <Trophy className="size-3.5 text-muted-foreground" />
                           <span>{t('phases.qualifiers')}</span>
                         </Label>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                        <div className="flex flex-col gap-2 w-full">
                           <Counter
                             min={1}
                             max={8}
@@ -311,8 +311,8 @@ export function TournamentPhasesEditor({
                             className="w-full sm:w-auto"
                           />
 
-                          {/* Quick Chips stretching across */}
-                          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                          {/* Quick Chips (dropped to next line) */}
+                          <div className="grid grid-cols-4 gap-1.5 w-full">
                             {QUALIFIER_PRESETS.map((preset) => (
                               <button
                                 key={preset}
@@ -320,10 +320,10 @@ export function TournamentPhasesEditor({
                                 disabled={disabled}
                                 onClick={() => updatePhase(index, { qualifiersPerGroup: preset })}
                                 className={cn(
-                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
                                   disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   phase.qualifiersPerGroup === preset
-                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
@@ -430,7 +430,7 @@ export function TournamentPhasesEditor({
                           <Sparkles className="size-3.5 text-muted-foreground" />
                           <span>{t('phases.wildcards')}</span>
                         </Label>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                        <div className="flex flex-col gap-2 w-full">
                           <Counter
                             min={0}
                             max={8}
@@ -441,8 +441,8 @@ export function TournamentPhasesEditor({
                             className="w-full sm:w-auto"
                           />
 
-                          {/* Quick Chips */}
-                          <div className="grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                          {/* Quick Chips (dropped to next line) */}
+                          <div className="grid grid-cols-4 gap-1.5 w-full">
                             {WILDCARD_PRESETS.map((preset) => (
                               <button
                                 key={preset}
@@ -450,10 +450,10 @@ export function TournamentPhasesEditor({
                                 disabled={disabled}
                                 onClick={() => updatePhase(index, { wildcardCount: preset })}
                                 className={cn(
-                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
                                   disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   (phase.wildcardCount ?? 0) === preset
-                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
@@ -564,7 +564,7 @@ export function TournamentPhasesEditor({
                         <Layers className="size-3.5 text-muted-foreground" />
                         <span>{t('matchLength')}</span>
                       </Label>
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                      <div className="flex flex-col gap-2 w-full">
                         <Counter
                           min={1}
                           max={15}
@@ -578,8 +578,8 @@ export function TournamentPhasesEditor({
                           className="w-full sm:w-auto"
                         />
 
-                        {/* Quick Presets stretching across */}
-                        <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                        {/* Quick Presets (dropped to next line) */}
+                        <div className="grid grid-cols-5 gap-1.5 w-full">
                           {LEGS_PRESETS.map((preset) => {
                             const isSelected = (phase.legsToWin ?? baseLegsToWin) === preset;
                             return (
@@ -592,10 +592,10 @@ export function TournamentPhasesEditor({
                                   if (index === 0) onUpdateBaseLegs?.(preset);
                                 }}
                                 className={cn(
-                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
                                   disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   isSelected
-                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
@@ -711,7 +711,7 @@ export function TournamentPhasesEditor({
                       <Label className={labelClassName}>
                         <span>{t('matchLength')}</span>
                       </Label>
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                      <div className="flex flex-col gap-2 w-full">
                         <Counter
                           min={1}
                           max={21}
@@ -725,8 +725,8 @@ export function TournamentPhasesEditor({
                           className="w-full sm:w-auto"
                         />
 
-                        {/* Quick Presets stretching across */}
-                        <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                        {/* Quick Presets (dropped to next line) */}
+                        <div className="grid grid-cols-5 gap-1.5 w-full">
                           {LEGS_PRESETS.map((preset) => {
                             const isSelected = (phase.legsToWin ?? baseLegsToWin) === preset;
                             return (
@@ -739,10 +739,10 @@ export function TournamentPhasesEditor({
                                   if (index === 0) onUpdateBaseLegs?.(preset);
                                 }}
                                 className={cn(
-                                  'min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center flex-1 sm:flex-initial w-full sm:w-auto',
+                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
                                   disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   isSelected
-                                    ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60'
                                     : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
@@ -801,9 +801,9 @@ export function TournamentPhasesEditor({
                               </div>
 
                               {/* Format Chips: Legs + Game Mode (no popup, short values) */}
-                              <div className="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                                 {/* Legs Stepper + Quick Presets */}
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-[10px] uppercase font-bold text-muted-foreground mr-0.5 shrink-0">
                                     {t('phases.matchLengthShort')}:
                                   </span>
@@ -842,10 +842,10 @@ export function TournamentPhasesEditor({
                                             });
                                           }}
                                           className={cn(
-                                            'size-8 rounded-xl text-xs font-mono font-semibold flex items-center justify-center transition-all border',
+                                            'size-8 rounded-control text-xs font-mono font-semibold flex items-center justify-center transition-all border',
                                             disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                             isSelected
-                                              ? 'bg-card text-foreground font-bold shadow-xs border-border/60'
+                                              ? 'bg-card text-foreground font-bold border-border/60'
                                               : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                           )}
                                         >

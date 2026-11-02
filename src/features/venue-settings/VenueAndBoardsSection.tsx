@@ -285,8 +285,8 @@ export function VenueAndBoardsSection({
 
           <div className="p-5 sm:p-6 flex flex-col gap-5">
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-2 max-w-[200px]">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center gap-2 max-w-[160px]">
               <Input
                 id="venue-boards-count"
                 type="number"
@@ -297,23 +297,23 @@ export function VenueAndBoardsSection({
                   const val = parseInt(e.target.value, 10);
                   if (!isNaN(val)) setBoardsCount(Math.max(1, Math.min(16, val)));
                 }}
-                className="h-10 rounded-xl bg-background/35 border-border/70 font-mono text-center font-bold text-base"
+                className="h-9 font-mono text-center font-bold text-base"
               />
               <span className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
                 {t('boards')}
               </span>
             </div>
 
-            {/* Quick Presets */}
-            <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 w-full sm:w-auto">
+            {/* Quick Presets (dropped to next line) */}
+            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
               {BOARD_PRESETS.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => setBoardsCount(preset)}
-                  className={`h-8 flex-1 sm:flex-initial px-2.5 rounded-xl text-xs font-mono font-semibold transition-colors duration-150 border flex items-center justify-center text-center cursor-pointer ${
+                  className={`h-8 px-2.5 rounded-control text-xs font-mono font-semibold transition-colors duration-150 border flex items-center justify-center text-center cursor-pointer w-full ${
                     boardsCount === preset
-                      ? 'bg-card text-foreground shadow-xs border-border/60'
+                      ? 'bg-card text-foreground font-bold border-border/60'
                       : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   }`}
                 >

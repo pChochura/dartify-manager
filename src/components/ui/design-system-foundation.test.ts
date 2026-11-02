@@ -77,7 +77,7 @@ describe('Design System Foundation Contracts', () => {
       const path = await import('path');
       const dialogFile = fs.readFileSync(path.resolve(__dirname, 'dialog.tsx'), 'utf8');
 
-      expect(dialogFile).toContain('bg-overlay-chrome');
+      expect(dialogFile).toContain('bg-muted/10');
       expect(dialogFile).toContain('bg-overlay-body');
       expect(dialogFile).toContain('shadow-overlay');
       expect(dialogFile).toContain('rounded-surface');

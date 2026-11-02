@@ -323,7 +323,7 @@ export function TournamentConfigurationFields({
               <span>{teamFormat === 'doubles' ? t('maxPairsLabel') : t('maxPlayersLabel')}</span>
             </Label>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+            <div className="flex flex-col gap-2 w-full">
               <Counter
                 id={`${idPrefix}-max-players`}
                 min={2}
@@ -335,8 +335,8 @@ export function TournamentConfigurationFields({
                 className="w-full sm:w-auto"
               />
 
-              {/* Quick Presets */}
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 flex-1 w-full">
+              {/* Quick Presets (dropped to next line) */}
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
                 {PLAYER_PRESETS.map((preset) => {
                   const isSelected = maxPlayers === preset;
                   return (
@@ -346,9 +346,9 @@ export function TournamentConfigurationFields({
                       disabled={disabledFields.maxPlayers}
                       onClick={() => setMaxPlayers?.(preset)}
                       className={cn(
-                        "h-9 sm:h-8 px-2 sm:px-3 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
+                        "h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
                         isSelected
-                          ? "bg-card text-foreground font-bold shadow-xs border-border/50"
+                          ? "bg-card text-foreground font-bold border-border/60"
                           : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                       )}
                       title={disabledFields.maxPlayers ? t('structuralSettingsLocked') : undefined}
@@ -531,7 +531,7 @@ export function TournamentConfigurationFields({
                   <span>{t('legsToWinLabel')}</span>
                 </Label>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 w-full">
+                <div className="flex flex-col gap-2 w-full">
                   <Counter
                     min={1}
                     max={15}
@@ -541,8 +541,8 @@ export function TournamentConfigurationFields({
                     className="w-full sm:w-auto"
                   />
 
-                  {/* Quick Presets */}
-                  <div className="grid grid-cols-5 gap-1.5 sm:flex sm:items-center sm:gap-2 flex-1 w-full">
+                  {/* Quick Presets (dropped to next line) */}
+                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2 w-full">
                     {LEGS_PRESETS.map((preset) => {
                       const isSelected = legsToWin === preset;
                       return (
@@ -551,9 +551,9 @@ export function TournamentConfigurationFields({
                           type="button"
                           onClick={() => setLegsToWin?.(preset)}
                           className={cn(
-                            "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer flex-1 sm:flex-initial w-full sm:w-auto line-clamp-2",
+                            "min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
                             isSelected
-                              ? "bg-card text-foreground font-semibold shadow-xs border-border/50"
+                              ? "bg-card text-foreground font-bold border-border/60"
                               : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                           )}
                         >
