@@ -172,27 +172,7 @@ export function CloneTournamentDialog({
       )}
 
       <Dialog open={open} onOpenChange={handleOpen}>
-        <DialogContent
-          size="md"
-          onPointerDownOutside={(e) => {
-            const target = e.target as HTMLElement | null;
-            if (target?.closest?.('[data-date-time-picker-popup]')) {
-              e.preventDefault();
-              return;
-            }
-            e.preventDefault();
-            setOpen(false);
-          }}
-          onInteractOutside={(e) => {
-            const target = e.target as HTMLElement | null;
-            if (target?.closest?.('[data-date-time-picker-popup]')) {
-              e.preventDefault();
-              return;
-            }
-            e.preventDefault();
-            setOpen(false);
-          }}
-        >
+        <DialogContent size="md">
           <DialogHeader
             icon={<Copy />}
             title={t('cloneDialog.title')}
