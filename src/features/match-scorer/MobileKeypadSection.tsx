@@ -163,13 +163,14 @@ export function MobileKeypadSection({
       </div>
 
       {/* Bottom Action Bar: [ ↶ Cofnij (pts) ] | [ ✓ ZATWIERDŹ WYNIK ] (stretching full width) */}
-      <div className="grid grid-cols-[auto_1fr] gap-2 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full">
+      <div className="grid grid-cols-[auto_1fr] gap-2 pt-2.5 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full">
         <Button
           type="button"
           variant="outline"
+          size="touch"
           disabled={isUndoing || throwsCount === 0}
           onClick={onUndo}
-          className="h-13 sm:h-14 px-4 sm:px-6 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-2 enabled:active:scale-[0.96] text-xs sm:text-sm disabled:opacity-40 shadow-xs"
+          className="h-14 sm:h-16 py-3.5 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-2 enabled:active:scale-[0.96] text-xs sm:text-sm disabled:opacity-40 shadow-xs"
         >
           {isUndoing ? (
             <Loader2 className="size-4 animate-spin" />
@@ -181,9 +182,10 @@ export function MobileKeypadSection({
 
         <Button
           type="button"
+          size="touch"
           disabled={inputScore === '' || isSubmitting}
           onClick={onSubmit}
-          className="h-13 sm:h-14 w-full rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 enabled:active:scale-[0.96] shadow-sm disabled:opacity-40"
+          className="h-14 sm:h-16 py-3.5 sm:py-4 w-full rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 enabled:active:scale-[0.96] shadow-sm disabled:opacity-40"
         >
           {isSubmitting ? (
             <Loader2 className="size-5 animate-spin" />

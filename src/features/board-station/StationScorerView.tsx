@@ -635,9 +635,12 @@ export function StationScorerView({
             onEscapeKeyDown={(e) => e.preventDefault()}
             className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
           >
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground text-center">
               {t('whoStartsTitle')}
             </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-2 mb-6 sm:mb-8 text-center max-w-sm sm:max-w-md">
+              {t('whoStartsSubtitle')}
+            </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
@@ -653,7 +656,7 @@ export function StationScorerView({
                   {t('firstToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {controller.player1?.nickname || 'Player 1'}
+                  {controller.player1?.nickname || tBoard('playerFallback1')}
                 </span>
               </button>
 
@@ -669,7 +672,7 @@ export function StationScorerView({
                   {t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {controller.player2?.nickname || 'Player 2'}
+                  {controller.player2?.nickname || tBoard('playerFallback2')}
                 </span>
               </button>
             </div>
@@ -689,9 +692,12 @@ export function StationScorerView({
             onEscapeKeyDown={(e) => e.preventDefault()}
             className="max-w-lg sm:max-w-xl w-[94vw] rounded-3xl border-2 border-border/80 bg-card/95 backdrop-blur-xl p-6 sm:p-10 text-center shadow-2xl"
           >
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground text-center">
               {t('legDrawTitle')}
             </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-2 mb-6 sm:mb-8 text-center max-w-sm sm:max-w-md">
+              {t('legDrawSubtitle')}
+            </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
@@ -718,7 +724,7 @@ export function StationScorerView({
                   {isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {controller.player1?.nickname || 'Player 1'}
+                  {controller.player1?.nickname || tBoard('playerFallback1')}
                 </span>
               </button>
 
@@ -746,7 +752,7 @@ export function StationScorerView({
                   {!isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {controller.player2?.nickname || 'Player 2'}
+                  {controller.player2?.nickname || tBoard('playerFallback2')}
                 </span>
               </button>
             </div>

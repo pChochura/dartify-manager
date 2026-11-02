@@ -752,7 +752,7 @@ export function MatchScorerClient({
               className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base border-2 border-border/80 flex items-center justify-center gap-2 hover:bg-muted/30 enabled:active:scale-[0.96]"
             >
               <RotateCcw className="size-5 stroke-[2.5]" />
-              <span>{tBoard('undoWinningThrow')}</span>
+              <span>{t('undoWinningThrow')}</span>
             </Button>
             <Button
               type="button"
@@ -952,9 +952,12 @@ export function MatchScorerClient({
             disableBackDismiss
             className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
           >
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground text-center">
               {t('whoStartsTitle')}
             </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-2 mb-6 sm:mb-8 text-center max-w-sm sm:max-w-md">
+              {t('whoStartsSubtitle')}
+            </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
@@ -968,10 +971,10 @@ export function MatchScorerClient({
                   1
                 </div>
                 <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary">
-                  {tBoard('firstToBull')}
+                  {t('firstToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {player1?.nickname || 'Player 1'}
+                  {player1?.nickname || tBoard('playerFallback1')}
                 </span>
               </button>
 
@@ -985,10 +988,10 @@ export function MatchScorerClient({
                   2
                 </div>
                 <span className="text-xs sm:text-sm font-medium uppercase tracking-wider text-muted-foreground">
-                  {tBoard('secondToBull')}
+                  {t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {player2?.nickname || 'Player 2'}
+                  {player2?.nickname || tBoard('playerFallback2')}
                 </span>
               </button>
             </div>
@@ -1006,9 +1009,12 @@ export function MatchScorerClient({
             disableBackDismiss
             className="max-w-lg sm:max-w-xl density-distance p-6 sm:p-10 flex flex-col items-center text-center shadow-2xl"
           >
-            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground mb-6 sm:mb-8 text-center">
+            <h2 className="text-2xl sm:text-4xl font-black font-mono tracking-tight text-foreground text-center">
               {t('legDrawTitle')}
             </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-2 mb-6 sm:mb-8 text-center max-w-sm sm:max-w-md">
+              {t('legDrawSubtitle')}
+            </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
               <button
@@ -1033,10 +1039,10 @@ export function MatchScorerClient({
                     isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
                   )}
                 >
-                  {isP1FirstBull ? tBoard('firstToBull') : tBoard('secondToBull')}
+                  {isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {player1?.nickname || 'Player 1'}
+                  {player1?.nickname || tBoard('playerFallback1')}
                 </span>
               </button>
 
@@ -1062,10 +1068,10 @@ export function MatchScorerClient({
                     !isP1FirstBull ? 'text-primary' : 'text-muted-foreground'
                   )}
                 >
-                  {!isP1FirstBull ? tBoard('firstToBull') : tBoard('secondToBull')}
+                  {!isP1FirstBull ? t('firstToBull') : t('secondToBull')}
                 </span>
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
-                  {player2?.nickname || 'Player 2'}
+                  {player2?.nickname || tBoard('playerFallback2')}
                 </span>
               </button>
             </div>
