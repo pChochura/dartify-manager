@@ -112,15 +112,15 @@ export function ManageMatchModal({
                 </div>
 
                 {/* Segmented Control for Mode Selection */}
-                <div className="p-1 rounded-control bg-muted/20 border border-border/40 grid grid-cols-2 gap-1 w-full sm:w-auto">
+                <div className="p-1 rounded-xl bg-muted/20 border border-border/40 grid grid-cols-2 gap-1.5 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => state.setMode('score')}
                     className={cn(
-                      'h-8.5 sm:h-8 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer flex items-center justify-center',
+                      'h-11 sm:h-9 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center active:scale-[0.98]',
                       state.settlement.mode === 'score'
-                        ? 'bg-card text-foreground border border-border/70 font-bold shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'
                     )}
                   >
                     {tModal('modeScore')}
@@ -129,10 +129,10 @@ export function ManageMatchModal({
                     type="button"
                     onClick={() => state.setMode('walkover')}
                     className={cn(
-                      'h-8.5 sm:h-8 px-3 rounded-control text-xs font-semibold transition-all cursor-pointer flex items-center justify-center',
+                      'h-11 sm:h-9 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center active:scale-[0.98]',
                       state.settlement.mode === 'walkover'
-                        ? 'bg-card text-foreground border border-border/70 font-bold shadow-xs'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'
                     )}
                   >
                     {tModal('modeWalkover')}
@@ -199,7 +199,7 @@ export function ManageMatchModal({
                             type="button"
                             onClick={() => state.setLegs('p1', num)}
                             className={cn(
-                              'h-9 min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
+                              'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
                               state.settlement.p1Legs === num
                                 ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25'
                                 : 'border border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
@@ -249,7 +249,7 @@ export function ManageMatchModal({
                             type="button"
                             onClick={() => state.setLegs('p2', num)}
                             className={cn(
-                              'h-9 min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
+                              'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
                               state.settlement.p2Legs === num
                                 ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25'
                                 : 'border border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
