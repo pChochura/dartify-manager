@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Check,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -357,16 +356,16 @@ export function DateTimePicker({
           side="bottom"
           sideOffset={6}
           avoidCollisions={true}
-          collisionPadding={12}
+          collisionPadding={10}
           onOpenAutoFocus={(e) => e.preventDefault()}
           className={cn(
-            'z-[80] w-[288px] sm:w-[316px] p-3 flex flex-col gap-3 rounded-surface border border-border/40 bg-popover text-foreground shadow-overlay select-none max-h-[min(480px,calc(100dvh-2rem))] overflow-y-auto stylized-scrollbar touch-pan-y outline-none',
+            'z-[80] w-[280px] sm:w-[308px] p-2.5 sm:p-3 flex flex-col gap-2.5 sm:gap-3 rounded-surface border border-border/40 bg-popover text-foreground shadow-overlay select-none touch-pan-y outline-none',
             'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
             'data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2'
           )}
         >
           {mode !== 'time' && (
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               {/* Header: Month / Year with arrows */}
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs sm:text-sm font-bold capitalize text-foreground">
@@ -378,20 +377,20 @@ export function DateTimePicker({
                     variant="ghost"
                     size="icon"
                     onClick={handlePrevMonth}
-                    className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
+                    className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
                     aria-label={t('prevMonth')}
                   >
-                    <ChevronLeft className="size-3.5 sm:size-4" />
+                    <ChevronLeft className="size-3.5" />
                   </Button>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     onClick={handleNextMonth}
-                    className="size-7 sm:size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
+                    className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/30 border-0 shadow-none cursor-pointer"
                     aria-label={t('nextMonth')}
                   >
-                    <ChevronRight className="size-3.5 sm:size-4" />
+                    <ChevronRight className="size-3.5" />
                   </Button>
                 </div>
               </div>
@@ -401,21 +400,21 @@ export function DateTimePicker({
                 <button
                   type="button"
                   onClick={handleSelectToday}
-                  className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  className="h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                 >
                   {t('today')}
                 </button>
                 <button
                   type="button"
                   onClick={handleSelectTomorrow}
-                  className="h-6 sm:h-6.5 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  className="h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                 >
                   {t('tomorrow')}
                 </button>
               </div>
 
               {/* Weekdays header */}
-              <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] font-bold text-muted-foreground/80 py-0.5">
+              <div className="grid grid-cols-7 gap-1 text-center font-mono text-[10px] sm:text-[11px] font-bold text-muted-foreground/80 py-0.5">
                 {WEEKDAY_KEYS.map((k) => (
                   <span key={k}>{t(`weekdays.${k}`)}</span>
                 ))}
@@ -440,7 +439,7 @@ export function DateTimePicker({
                     return (
                       <div
                         key={idx}
-                        className="size-8 sm:size-9 flex items-center justify-center font-mono text-xs text-muted-foreground/30 select-none"
+                        className="size-7.5 sm:size-8 flex items-center justify-center font-mono text-[11px] sm:text-xs text-muted-foreground/30 select-none"
                       >
                         {item.day}
                       </div>
@@ -454,7 +453,7 @@ export function DateTimePicker({
                       disabled={item.isDisabled}
                       onClick={() => !item.isDisabled && handleSelectDay(item.day)}
                       className={cn(
-                        'size-8 sm:size-9 flex items-center justify-center rounded-lg font-mono text-xs transition-colors cursor-pointer',
+                        'size-7.5 sm:size-8 flex items-center justify-center rounded-lg font-mono text-[11px] sm:text-xs transition-colors cursor-pointer',
                         isSelected
                           ? 'bg-primary text-primary-foreground font-bold shadow-xs'
                           : isToday
@@ -475,11 +474,11 @@ export function DateTimePicker({
           {(mode === 'datetime' || mode === 'time') && (
             <div
               className={cn(
-                'flex flex-col gap-2 pt-2.5',
+                'flex flex-col gap-2 pt-2',
                 mode === 'datetime' && 'border-t border-border/40'
               )}
             >
-              <div className="flex items-center justify-between px-1">
+              <div className="flex items-center justify-between px-0.5">
                 <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                   <ClockIcon className="size-3.5 text-muted-foreground" />
                   <span>{t('time')}</span>
@@ -496,7 +495,7 @@ export function DateTimePicker({
                       const h = Math.max(0, Math.min(23, parseInt(e.target.value, 10) || 0));
                       handleSelectTime(h, selectedMinutes);
                     }}
-                    className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
+                    className="w-9 h-6.5 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40 text-xs"
                     aria-label={t('hours')}
                   />
                   <span className="font-bold text-muted-foreground">:</span>
@@ -510,7 +509,7 @@ export function DateTimePicker({
                       const m = Math.max(0, Math.min(59, parseInt(e.target.value, 10) || 0));
                       handleSelectTime(selectedHours, m);
                     }}
-                    className="w-10 h-7 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40"
+                    className="w-9 h-6.5 text-center rounded-md border border-border/60 bg-field text-foreground outline-none font-bold focus:border-foreground/40 text-xs"
                     aria-label={t('minutes')}
                   />
                 </div>
@@ -527,7 +526,7 @@ export function DateTimePicker({
                       type="button"
                       onClick={() => handleSelectTime(ph ?? 0, pm ?? 0)}
                       className={cn(
-                        'h-6 sm:h-6.5 text-[11px] font-mono rounded-md border transition-colors cursor-pointer',
+                        'h-6 text-[11px] font-mono rounded-md border transition-colors cursor-pointer',
                         isSelected
                           ? 'border-primary bg-primary/10 text-primary font-bold'
                           : 'border-border/40 bg-muted/15 text-muted-foreground hover:text-foreground hover:bg-muted/30'
@@ -540,19 +539,6 @@ export function DateTimePicker({
               </div>
             </div>
           )}
-
-          {/* Footer with Done button */}
-          <div className="pt-2 border-t border-border/40 flex items-center justify-end">
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setOpen(false)}
-              className="h-8 px-4 text-xs font-semibold rounded-lg w-full sm:w-auto justify-center"
-            >
-              <Check className="size-3.5" />
-              <span>{t('done')}</span>
-            </Button>
-          </div>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
