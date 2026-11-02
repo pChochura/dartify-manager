@@ -53,4 +53,23 @@ describe('Design System Foundation Contracts', () => {
       expect(getTournamentStatusTone('cancelled')).toBe('danger');
     });
   });
+
+  describe('Surface, Radius & Shadow Primitives Contract', () => {
+    it('defines surface, radius, and soft shadow CSS variables in globals.css', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const cssPath = path.resolve(__dirname, '../../app/globals.css');
+      const cssContent = fs.readFileSync(cssPath, 'utf8');
+
+      // Tokens required by the overlay & component unification
+      expect(cssContent).toContain('--surface-field:');
+      expect(cssContent).toContain('--surface-field-foreground:');
+      expect(cssContent).toContain('--surface-overlay-chrome:');
+      expect(cssContent).toContain('--surface-overlay-body:');
+      expect(cssContent).toContain('--shadow-overlay:');
+      expect(cssContent).toContain('--shadow-popover:');
+      expect(cssContent).toContain('--radius-control:');
+      expect(cssContent).toContain('--radius-surface:');
+    });
+  });
 });

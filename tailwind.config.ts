@@ -57,6 +57,12 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        field: {
+          DEFAULT: "hsl(var(--surface-field))",
+          foreground: "hsl(var(--surface-field-foreground))",
+        },
+        "overlay-chrome": "hsl(var(--surface-overlay-chrome))",
+        "overlay-body": "hsl(var(--surface-overlay-body))",
         dartify: {
           canvas: "#1E2225",
           primary: "#677580",
@@ -74,6 +80,12 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        control: "var(--radius-control)",
+        surface: "var(--radius-surface)",
+      },
+      boxShadow: {
+        overlay: "var(--shadow-overlay)",
+        popover: "var(--shadow-popover)",
       },
       keyframes: {
         "accordion-down": {

@@ -25,6 +25,14 @@
     --input: 215 16% 72%;
     --ring: 3 85% 57%;
     --radius: 0.875rem;
+    --radius-control: 0.625rem;
+    --radius-surface: 0.875rem;
+    --surface-field: 0 0% 100%;
+    --surface-field-foreground: 215 30% 9%;
+    --surface-overlay-chrome: 215 16% 94%;
+    --surface-overlay-body: 0 0% 100%;
+    --shadow-overlay: 0 8px 24px -8px hsl(215 30% 9% / 0.14);
+    --shadow-popover: 0 4px 14px -6px hsl(215 30% 9% / 0.12);
     --motion-overlay-in: 200ms;
     --motion-overlay-out: 150ms;
   }
@@ -50,6 +58,12 @@
     --border: 207 11% 28%;
     --input: 207 11% 30%;
     --ring: 3 85% 57%;
+    --surface-field: 207 11% 21%;
+    --surface-field-foreground: 0 0% 94%;
+    --surface-overlay-chrome: 207 11% 14%;
+    --surface-overlay-body: 207 11% 19%;
+    --shadow-overlay: 0 8px 24px -8px hsl(0 0% 0% / 0.40);
+    --shadow-popover: 0 4px 14px -6px hsl(0 0% 0% / 0.35);
   }
 }
 
