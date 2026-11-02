@@ -12,6 +12,9 @@ import {
   Plus,
   MoreVertical,
   AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Settings,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -31,47 +34,70 @@ import { cn } from '@/lib/utils';
 export interface LiveCommandBarProps {
   tournamentId: string;
   tournamentName?: string;
+  status?: string;
   divisions: DivisionItem[];
-  estimate: TournamentRemainingTimeEstimate;
-  autoAssignBoards: boolean;
-  isUpdatingSettings: boolean;
-  onToggleAutoAssign: () => void;
-  dispatchCount: number;
-  isDispatching: boolean;
-  onDispatch: () => void;
-  isReadyToAdvance: boolean;
-  onAdvance: () => void;
+  estimate?: TournamentRemainingTimeEstimate;
+  // Live in-progress properties
+  autoAssignBoards?: boolean;
+  isUpdatingSettings?: boolean;
+  onToggleAutoAssign?: () => void;
+  dispatchCount?: number;
+  isDispatching?: boolean;
+  onDispatch?: () => void;
+  isReadyToAdvance?: boolean;
+  onAdvance?: () => void;
+  canRollback?: boolean;
+  onRollback?: () => void;
+  onCancelTournament?: () => void;
+  // Pre-start properties
+  confirmedCount?: number;
+  unconfirmedCount?: number;
+  eligibleCount?: number;
+  canStart?: boolean;
+  isStarting?: boolean;
+  isConfirmingAll?: boolean;
+  onConfirmAll?: () => void;
+  onStartTournament?: () => void;
+  // Shared actions
   onOpenShareAccess: () => void;
   onAddBoard: () => void;
-  canRollback: boolean;
-  onRollback: () => void;
-  onCancelTournament: () => void;
   onDeleteTournament: () => void;
   className?: string;
 }
 
 export function LiveCommandBar({
   tournamentId,
+  status = 'in_progress',
   divisions,
   estimate,
-  autoAssignBoards,
-  isUpdatingSettings,
+  autoAssignBoards = true,
+  isUpdatingSettings = false,
   onToggleAutoAssign,
-  dispatchCount,
-  isDispatching,
+  dispatchCount = 0,
+  isDispatching = false,
   onDispatch,
-  isReadyToAdvance,
+  isReadyToAdvance = false,
   onAdvance,
-  onOpenShareAccess,
-  onAddBoard,
-  canRollback,
+  canRollback = false,
   onRollback,
   onCancelTournament,
+  confirmedCount = 0,
+  unconfirmedCount = 0,
+  eligibleCount = 0,
+  canStart = false,
+  isStarting = false,
+  isConfirmingAll = false,
+  onConfirmAll,
+  onStartTournament,
+  onOpenShareAccess,
+  onAddBoard,
   onDeleteTournament,
   className,
 }: LiveCommandBarProps) {
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
+
+  const isOpen = status === 'open';
 
   const {
     isCompleted,
@@ -80,7 +106,14 @@ export function LiveCommandBar({
     hours,
     minutes,
     estimatedCompletionDate,
-  } = estimate;
+  } = estimate || {
+    isCompleted: false,
+    totalMatches: 0,
+    completedMatches: 0,
+    hours: 0,
+    minutes: 0,
+    estimatedCompletionDate: null,
+  };
 
   const timeValue = isCompleted
     ? tMonitor('remainingTimeCompleted')
@@ -99,11 +132,17 @@ export function LiveCommandBar({
         className
       )}
     >
-      {/* Left: LIVE Status + Division Dropdown + Pacing Stats */}
+      {/* Left: Status + Division Dropdown + Stats */}
       <div className="flex items-center gap-3 min-w-0">
-        <StatusBadge tone="positive" className="shrink-0 text-[10px] uppercase font-mono px-2 py-0.5">
-          LIVE
-        </StatusBadge>
+        {isOpen ? (
+          <StatusBadge tone="neutral" className="shrink-0 text-[10px] uppercase font-mono px-2 py-0.5">
+            {t('status.open')}
+          </StatusBadge>
+        ) : (
+          <StatusBadge tone="positive" className="shrink-0 text-[10px] uppercase font-mono px-2 py-0.5">
+            LIVE
+          </StatusBadge>
+        )}
 
         {divisions.length > 0 && (
           <DivisionDropdown
@@ -112,78 +151,154 @@ export function LiveCommandBar({
           />
         )}
 
-        {/* Minimal Stats (Time left · Matches) */}
-        <div
-          className="hidden md:flex items-center gap-2 text-xs font-mono text-muted-foreground shrink-0 border-l border-border/40 pl-3 py-1"
-          title={eta ? tMonitor('estimatedCompletionTime', { time: eta }) : undefined}
-        >
-          <span className="text-foreground font-semibold tabular-nums">{timeValue}</span>
-          <span className="text-muted-foreground/60">•</span>
-          <span className="tabular-nums">
-            {tMonitor('matchesProgressLabel', {
-              completed: completedMatches,
-              total: totalMatches,
-            })}
-          </span>
-        </div>
+        {isOpen ? (
+          /* Pre-Start: Minimal Attendance Check-in Stats */
+          <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-muted-foreground shrink-0 border-l border-border/40 pl-3 py-1">
+            <span
+              className={cn(
+                'font-semibold tabular-nums',
+                unconfirmedCount > 0 ? 'text-amber-400' : 'text-foreground'
+              )}
+            >
+              {confirmedCount} / {eligibleCount > 0 ? eligibleCount : confirmedCount + unconfirmedCount}
+            </span>
+            <span className="text-muted-foreground/60">{t('checkIn.confirmedPlayers') || 'Potwierdzeni'}</span>
+          </div>
+        ) : (
+          /* Live: Minimal Stats (Time left · Matches) */
+          <div
+            className="hidden md:flex items-center gap-2 text-xs font-mono text-muted-foreground shrink-0 border-l border-border/40 pl-3 py-1"
+            title={eta ? tMonitor('estimatedCompletionTime', { time: eta }) : undefined}
+          >
+            <span className="text-foreground font-semibold tabular-nums">{timeValue}</span>
+            <span className="text-muted-foreground/60">•</span>
+            <span className="tabular-nums">
+              {tMonitor('matchesProgressLabel', {
+                completed: completedMatches,
+                total: totalMatches,
+              })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Right: Actions */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {/* Auto Assign Toggle */}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isUpdatingSettings}
-          onClick={onToggleAutoAssign}
-          title={tMonitor('toggleAutoAssign')}
-          className={cn(
-            'h-8 px-2.5 rounded-lg border font-semibold text-xs gap-1.5 transition-all cursor-pointer',
-            autoAssignBoards
-              ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-foreground hover:bg-emerald-500/[0.14]'
-              : 'border-amber-500/40 bg-amber-500/[0.08] text-amber-400 hover:bg-amber-500/[0.12]'
-          )}
-        >
-          {autoAssignBoards ? (
-            <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
-          ) : (
-            <AlertCircle className="size-3 text-amber-400 shrink-0" />
-          )}
-          <span className="hidden sm:inline">
-            {autoAssignBoards ? tMonitor('autoAssignActive') : tMonitor('autoAssignPaused')}
-          </span>
-        </Button>
+        {isOpen ? (
+          /* Pre-Start Action Controls */
+          <>
+            {/* Confirm All Quick Action (if unconfirmed players exist) */}
+            {unconfirmedCount > 0 && onConfirmAll && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isConfirmingAll || isStarting}
+                onClick={onConfirmAll}
+                className="h-8 px-2.5 rounded-lg border-amber-500/40 bg-amber-500/[0.08] text-amber-300 hover:bg-amber-500/[0.14] font-semibold text-xs gap-1.5 cursor-pointer shrink-0"
+              >
+                {isConfirmingAll ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="size-3 text-emerald-400" />
+                )}
+                <span className="hidden sm:inline">
+                  {t('startDialog.confirmAllBtn', { count: unconfirmedCount })}
+                </span>
+              </Button>
+            )}
 
-        {/* Call Ready Dispatch Button */}
-        {dispatchCount > 0 && (
-          <Button
-            type="button"
-            size="sm"
-            disabled={isDispatching}
-            onClick={onDispatch}
-            title="C"
-            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] shrink-0"
-          >
-            <Play className="size-3 fill-current" />
-            <span>{isDispatching ? tMonitor('dispatching') : tMonitor('dispatchReadyBtn', { count: dispatchCount })}</span>
-            <kbd className="hidden sm:inline font-mono text-[9px] border border-primary-foreground/30 px-1 rounded leading-none">
-              C
-            </kbd>
-          </Button>
-        )}
+            {/* Start Tournament Primary CTA */}
+            {onStartTournament && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={!canStart || isStarting}
+                onClick={onStartTournament}
+                className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] shrink-0"
+              >
+                {isStarting ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Play className="size-3 fill-current" />
+                )}
+                <span>{t('startTournament')}</span>
+              </Button>
+            )}
 
-        {/* Advance to next phase (if ready) */}
-        {isReadyToAdvance && (
-          <Button
-            type="button"
-            size="sm"
-            onClick={onAdvance}
-            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] shrink-0"
-          >
-            <Play className="size-3 fill-current" />
-            <span className="hidden sm:inline">{t('advanceToNextPhase')}</span>
-          </Button>
+            {/* Share Access Quick Action */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onOpenShareAccess}
+              className="h-8 px-2.5 rounded-lg border-border/60 text-foreground font-semibold text-xs gap-1.5 cursor-pointer shrink-0"
+            >
+              <KeyRound className="size-3.5 text-muted-foreground" />
+              <span className="hidden md:inline">{tMonitor('liveBarAccess')}</span>
+            </Button>
+          </>
+        ) : (
+          /* Live In-Progress Action Controls */
+          <>
+            {/* Auto Assign Toggle */}
+            {onToggleAutoAssign && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isUpdatingSettings}
+                onClick={onToggleAutoAssign}
+                title={tMonitor('toggleAutoAssign')}
+                className={cn(
+                  'h-8 px-2.5 rounded-lg border font-semibold text-xs gap-1.5 transition-all cursor-pointer',
+                  autoAssignBoards
+                    ? 'border-emerald-500/40 bg-emerald-500/[0.08] text-foreground hover:bg-emerald-500/[0.14]'
+                    : 'border-amber-500/40 bg-amber-500/[0.08] text-amber-400 hover:bg-amber-500/[0.12]'
+                )}
+              >
+                {autoAssignBoards ? (
+                  <span className="size-1.5 rounded-full bg-emerald-400 shrink-0" />
+                ) : (
+                  <AlertCircle className="size-3 text-amber-400 shrink-0" />
+                )}
+                <span className="hidden sm:inline">
+                  {autoAssignBoards ? tMonitor('autoAssignActive') : tMonitor('autoAssignPaused')}
+                </span>
+              </Button>
+            )}
+
+            {/* Call Ready Dispatch Button */}
+            {dispatchCount > 0 && onDispatch && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={isDispatching}
+                onClick={onDispatch}
+                title="C"
+                className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] shrink-0"
+              >
+                <Play className="size-3 fill-current" />
+                <span>{isDispatching ? tMonitor('dispatching') : tMonitor('dispatchReadyBtn', { count: dispatchCount })}</span>
+                <kbd className="hidden sm:inline font-mono text-[9px] border border-primary-foreground/30 px-1 rounded leading-none">
+                  C
+                </kbd>
+              </Button>
+            )}
+
+            {/* Advance to next phase (if ready) */}
+            {isReadyToAdvance && onAdvance && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={onAdvance}
+                className="h-8 px-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96] shrink-0"
+              >
+                <Play className="size-3 fill-current" />
+                <span className="hidden sm:inline">{t('advanceToNextPhase')}</span>
+              </Button>
+            )}
+          </>
         )}
 
         {/* Overflow Menu (⋯) */}
@@ -215,8 +330,16 @@ export function LiveCommandBar({
               <span>{tMonitor('addBoardBtn')}</span>
             </DropdownMenuItem>
 
-            {/* Rollback Phase */}
-            {canRollback && (
+            {/* Edit Tournament Settings */}
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link href={`/dashboard/tournaments/${tournamentId}/edit`} className="flex items-center gap-2.5">
+                <Settings className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('editTournament')}</span>
+              </Link>
+            </DropdownMenuItem>
+
+            {/* Rollback Phase (live only) */}
+            {!isOpen && canRollback && onRollback && (
               <DropdownMenuItem onClick={onRollback} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer">
                 <RotateCcw className="size-4 text-muted-foreground shrink-0" />
                 <span>{t('rollbackPhase')}</span>
@@ -225,11 +348,13 @@ export function LiveCommandBar({
 
             <DropdownMenuSeparator className="my-1 bg-border/40" />
 
-            {/* Cancel / Reopen Setup */}
-            <DropdownMenuItem onClick={onCancelTournament} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer">
-              <RotateCcw className="size-4 text-muted-foreground shrink-0" />
-              <span>{t('cancelStartedTournament')}</span>
-            </DropdownMenuItem>
+            {/* Cancel / Reopen Setup (live only) */}
+            {!isOpen && onCancelTournament && (
+              <DropdownMenuItem onClick={onCancelTournament} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-muted-foreground hover:text-foreground cursor-pointer">
+                <RotateCcw className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('cancelStartedTournament')}</span>
+              </DropdownMenuItem>
+            )}
 
             {/* Delete Tournament */}
             <DropdownMenuItem onClick={onDeleteTournament} className="gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-destructive hover:bg-destructive/10 focus:text-destructive cursor-pointer">

@@ -6,13 +6,23 @@ import { useTranslations } from 'next-intl';
 import { AppHeader } from '@/components/AppHeader';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { subscribeToPlayers } from '@/lib/supabase/realtime';
-import { calculateTournamentRemainingTime } from '@/domain/tournament/remaining-time';
+import { calculateTournamentRemainingTime, formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import { previewNextQueue, resolveDispatchMode, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { evaluatePhaseProgress, evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
 import { parseTournamentPhases, type TournamentPhase } from '@/domain/tournament/phases';
+import { computeBracketMetrics } from '@/domain/tournament/bracket-metrics';
+import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
+import { type DraftGenerationMode } from '@/domain/tournament/seeding';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { useTournamentLifecycle } from '@/features/tournament-lifecycle/useTournamentLifecycle';
 import { formatTournamentError } from '@/features/tournament-lifecycle/formatTournamentError';
+import {
+  TournamentDraftProvider,
+  useTournamentDraftSafe,
+} from '@/features/tournament-lifecycle/TournamentDraftContext';
+import { StartTournamentDialog } from '@/features/tournament-lifecycle/StartTournamentDialog';
+import { PreStartSetupView } from '@/features/tournament-details/PreStartSetupView';
+import { StartTournamentDraftCanvas } from '@/features/tournament-lifecycle/StartTournamentDraftCanvas';
 import {
   dispatchReadyMatchesAction,
   updateBoardDispatchSettingsAction,
@@ -48,6 +58,7 @@ export interface LiveTournamentDashboardProps {
   initialPlayers: PlayerRow[];
   archivedPlayers?: PlayerRow[];
   configuredPhases: TournamentPhase[];
+  initialDraftMode?: DraftGenerationMode;
 }
 
 export function LiveTournamentDashboard({
@@ -58,15 +69,55 @@ export function LiveTournamentDashboard({
   initialPlayers,
   archivedPlayers,
   configuredPhases,
+  initialDraftMode,
 }: LiveTournamentDashboardProps) {
+  return (
+    <TournamentDraftProvider
+      tournamentId={tournament.id}
+      tournamentStatus={tournament.status}
+      bracketType={tournament.bracket_type}
+      phases={tournament.phases}
+      initialPlayers={initialPlayers}
+      teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
+      initialDraftMode={initialDraftMode}
+    >
+      <LiveTournamentDashboardInner
+        tournament={tournament}
+        divisions={divisions}
+        initialBoards={initialBoards}
+        initialMatches={initialMatches}
+        initialPlayers={initialPlayers}
+        archivedPlayers={archivedPlayers}
+        configuredPhases={configuredPhases}
+      />
+    </TournamentDraftProvider>
+  );
+}
+
+function LiveTournamentDashboardInner({
+  tournament,
+  divisions,
+  initialBoards,
+  initialMatches,
+  initialPlayers,
+  archivedPlayers,
+  configuredPhases,
+}: Omit<LiveTournamentDashboardProps, 'initialDraftMode'>) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
 
+  const isOpen = tournament.status === 'open';
+
   // Navigation tab state (synced with ?tab= query parameter)
+  // On open: default to 'viewer' (Draw & Bracket), otherwise 'organizer' (Boards)
+  const defaultTab: LiveNavTab = isOpen ? 'viewer' : 'organizer';
   const [currentTab, setCurrentTab] = useTabQueryState<LiveNavTab>({
-    defaultValue: 'organizer',
+    defaultValue: defaultTab,
     validTabs: VALID_TABS,
   });
+
+  // Draft Context integration
+  const draft = useTournamentDraftSafe();
 
   // Real-time boards and matches
   const {
@@ -183,12 +234,54 @@ export function LiveTournamentDashboard({
   const parsedPhases = useMemo(() => parseTournamentPhases(tournament.phases), [tournament.phases]);
   const rollbackEligibility = useMemo(() => evaluatePhaseRollbackEligibility(liveMatches || []), [liveMatches]);
   const phaseProgress = useMemo(() => evaluatePhaseProgress(parsedPhases, liveMatches || []), [parsedPhases, liveMatches]);
-  const isReadyToAdvance = phaseProgress.status === 'advance';
+  const isReadyToAdvance = !isOpen && phaseProgress.status === 'advance';
 
   // Lifecycle dialogs state & actions
   const lifecycle = useTournamentLifecycle(tournament.id);
   const [showAdvancementDialog, setShowAdvancementDialog] = useState(false);
   const [showShareAccessDialog, setShowShareAccessDialog] = useState(false);
+
+  // Pre-start Start Tournament metrics & calculations
+  const confirmedCount = draft ? draft.confirmedCount : livePlayers.length;
+  const unconfirmedCount = draft ? draft.unconfirmedCount : 0;
+  const canStart = draft ? draft.canStart : confirmedCount >= 2;
+  const isConfirmingAll = draft ? draft.isConfirmingAll : false;
+  const handleConfirmAll = draft ? draft.handleConfirmAll : async () => {};
+
+  const { bracketSize, byes, firstRoundMatches: r1Matches } = computeBracketMetrics(confirmedCount);
+
+  const structurePreview = useMemo(() => {
+    return calculateStructurePreview({
+      playerCount: Math.max(2, confirmedCount),
+      boardsCount: Math.max(1, liveBoards.length || 1),
+      phases: configuredPhases,
+      baseGameMode: tournament.game_mode || '501',
+      baseLegsToWin: tournament.legs_to_win || 2,
+    });
+  }, [confirmedCount, liveBoards.length, configuredPhases, tournament.game_mode, tournament.legs_to_win]);
+
+  const estimatedTimeString = confirmedCount >= 2
+    ? formatEstimatedTimeDisplay(structurePreview.pacing.estimatedMinutes)
+    : '—';
+
+  const handleConfirmAndStart = async () => {
+    const isGroupStage =
+      configuredPhases[0]?.format === 'groups' ||
+      configuredPhases[0]?.format === 'round_robin' ||
+      tournament.bracket_type === 'groups' ||
+      tournament.bracket_type === 'round_robin';
+
+    if (isGroupStage && (draft?.customGroups.length ?? 0) > 0) {
+      const orderedPlayerIds = draft!.customGroups.flatMap((g) => g.players.map((p) => p.id));
+      const customGroupIds = draft!.customGroups.map((g) => g.players.map((p) => p.id));
+      await lifecycle.start({ orderedPlayerIds, customGroups: customGroupIds });
+    } else if (draft?.orderedPlayers && draft.orderedPlayers.length > 0) {
+      const orderedPlayerIds = draft.orderedPlayers.map((p) => p.id);
+      await lifecycle.start({ orderedPlayerIds });
+    } else {
+      await lifecycle.start();
+    }
+  };
 
   // Add board handler
   const handleAddBoard = async () => {
@@ -202,8 +295,9 @@ export function LiveTournamentDashboard({
     }
   };
 
-  // Keyboard shortcut "C" to dispatch ready matches
+  // Keyboard shortcut "C" to dispatch ready matches (live only)
   useEffect(() => {
+    if (isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== 'c' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       const el = e.target as HTMLElement | null;
@@ -211,6 +305,7 @@ export function LiveTournamentDashboard({
       if (
         showShareAccessDialog ||
         showAdvancementDialog ||
+        lifecycle.showStartDialog ||
         lifecycle.showResetDialog ||
         lifecycle.showDeleteDialog ||
         lifecycle.showRollbackPhaseDialog ||
@@ -251,6 +346,7 @@ export function LiveTournamentDashboard({
       <LiveCommandBar
         tournamentId={tournament.id}
         tournamentName={tournament.name}
+        status={tournament.status}
         divisions={divisions}
         estimate={estimate}
         autoAssignBoards={autoAssignBoards}
@@ -261,6 +357,14 @@ export function LiveTournamentDashboard({
         onDispatch={handleDispatchReady}
         isReadyToAdvance={isReadyToAdvance}
         onAdvance={() => setShowAdvancementDialog(true)}
+        confirmedCount={confirmedCount}
+        unconfirmedCount={unconfirmedCount}
+        eligibleCount={draft?.players.length ?? livePlayers.length}
+        canStart={canStart}
+        isStarting={lifecycle.isStarting}
+        isConfirmingAll={isConfirmingAll}
+        onConfirmAll={handleConfirmAll}
+        onStartTournament={lifecycle.openStartDialog}
         onOpenShareAccess={() => setShowShareAccessDialog(true)}
         onAddBoard={handleAddBoard}
         canRollback={rollbackEligibility.canRollback}
@@ -276,48 +380,73 @@ export function LiveTournamentDashboard({
           currentTab={currentTab}
           onSelectTab={setCurrentTab}
           tournamentId={tournament.id}
+          unconfirmedCount={isOpen ? unconfirmedCount : undefined}
         />
 
         {/* Tab Content Canvas */}
         <main className="flex-1 min-w-0 p-3 sm:p-5 md:p-6 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-8 flex flex-col">
-          {/* TAB 1: Live Boards Monitor */}
+          {/* TAB 1: Boards (Setup & Venue Boards on open; Live Board Monitor on in_progress) */}
           {currentTab === 'organizer' && (
             <div className="w-full min-w-0 animate-in fade-in duration-150">
-              <BoardMonitor
-                tournamentId={tournament.id}
-                tournamentName={tournament.name}
-                tournamentPassword={tournament.password}
-                tournamentStatus={tournament.status}
-                gameMode={tournament.game_mode}
-                phases={configuredPhases}
-                initialBoards={initialBoards}
-                matches={initialMatches}
-                players={livePlayers}
-                legsToWin={tournament.legs_to_win}
-                initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
-                initialBoardDispatchMode={tournament.board_dispatch_mode}
-                initialGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
-                boards={liveBoards}
-                matchesList={liveMatches}
-                onAddBoardExternal={handleAddBoard}
-              />
+              {isOpen ? (
+                <PreStartSetupView
+                  tournament={tournament}
+                  configuredPhases={configuredPhases}
+                  initialBoards={liveBoards}
+                />
+              ) : (
+                <BoardMonitor
+                  tournamentId={tournament.id}
+                  tournamentName={tournament.name}
+                  tournamentPassword={tournament.password}
+                  tournamentStatus={tournament.status}
+                  gameMode={tournament.game_mode}
+                  phases={configuredPhases}
+                  initialBoards={initialBoards}
+                  matches={initialMatches}
+                  players={livePlayers}
+                  legsToWin={tournament.legs_to_win}
+                  initialAutoAssignBoards={tournament.auto_assign_boards ?? true}
+                  initialBoardDispatchMode={tournament.board_dispatch_mode}
+                  initialGroupAssignments={(tournament.board_group_assignments ?? {}) as Record<number, number>}
+                  boards={liveBoards}
+                  matchesList={liveMatches}
+                  onAddBoardExternal={handleAddBoard}
+                />
+              )}
             </div>
           )}
 
-          {/* TAB 2: Live Bracket & Matches */}
+          {/* TAB 2: Bracket & Matches (Draw & Seeding Canvas on open; Live Bracket on in_progress) */}
           {currentTab === 'viewer' && (
             <div className="w-full min-w-0 animate-in fade-in duration-150">
-              <TournamentBracket
-                tournamentId={tournament.id}
-                tournamentStatus={tournament.status}
-                legsToWin={tournament.legs_to_win}
-                gameMode={tournament.game_mode}
-                initialMatches={liveMatches}
-                phases={configuredPhases}
-                players={livePlayers}
-                boards={liveBoards}
-                isVisible={true}
-              />
+              {isOpen ? (
+                <StartTournamentDraftCanvas
+                  players={(draft?.players as PlayerRow[]) ?? livePlayers}
+                  confirmedPlayers={(draft?.confirmedPlayers as PlayerRow[]) ?? []}
+                  bracketType={tournament.bracket_type}
+                  phases={tournament.phases}
+                  orderedPlayers={draft?.orderedPlayers ?? []}
+                  onOrderedPlayersChange={draft?.setOrderedPlayers ?? (() => {})}
+                  draftMode={draft?.draftMode ?? 'seeded'}
+                  onDraftModeChange={draft?.setDraftMode ?? (() => {})}
+                  groups={draft?.customGroups ?? []}
+                  onGroupsChange={draft?.setCustomGroups ?? (() => {})}
+                  teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
+                />
+              ) : (
+                <TournamentBracket
+                  tournamentId={tournament.id}
+                  tournamentStatus={tournament.status}
+                  legsToWin={tournament.legs_to_win}
+                  gameMode={tournament.game_mode}
+                  initialMatches={liveMatches}
+                  phases={configuredPhases}
+                  players={livePlayers}
+                  boards={liveBoards}
+                  isVisible={true}
+                />
+              )}
             </div>
           )}
 
@@ -326,23 +455,42 @@ export function LiveTournamentDashboard({
             <div className="w-full min-w-0 animate-in fade-in duration-150">
               <ManualPlayerManager
                 tournamentId={tournament.id}
-                players={livePlayers}
+                players={(draft?.players as PlayerRow[]) ?? livePlayers}
                 archivedPlayers={archivedPlayers}
                 maxPlayers={tournament.max_players}
-                isOpen={false}
+                isOpen={isOpen}
                 tournamentStatus={tournament.status}
                 requiresFee={tournament.requires_fee ?? true}
                 entryFeeAmount={tournament.entry_fee_amount}
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
                 teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
-                doublesRegistrationMode={tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals'}
+                doublesRegistrationMode={(tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only'}
               />
             </div>
           )}
         </main>
       </div>
 
-      {/* 3. Overlays & Dialogs */}
+      {/* 4. Overlays & Dialogs */}
+      {/* Start Tournament Confirmation Dialog (Pre-Start) */}
+      <StartTournamentDialog
+        open={lifecycle.showStartDialog}
+        onOpenChange={lifecycle.setShowStartDialog}
+        confirmedCount={confirmedCount}
+        unconfirmedCount={unconfirmedCount}
+        canStart={canStart}
+        isStarting={lifecycle.isStarting}
+        isConfirmingAll={isConfirmingAll}
+        onConfirmAll={handleConfirmAll}
+        onConfirmAndStart={handleConfirmAndStart}
+        actionError={formattedActionError}
+        startsAt={tournament.starts_at}
+        bracketSize={bracketSize}
+        byes={byes}
+        r1Matches={r1Matches}
+        estimatedTimeString={estimatedTimeString}
+      />
+
       {/* Share & Access Dialog */}
       <ShareAccessDialog
         open={showShareAccessDialog}
