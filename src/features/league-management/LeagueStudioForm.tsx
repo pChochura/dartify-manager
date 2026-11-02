@@ -15,7 +15,6 @@ import {
   Zap,
   Shield,
   Check,
-  Clock,
   Settings,
   Loader2,
 } from '@/components/icons';
@@ -26,6 +25,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Counter } from '@/components/ui/counter';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { InlineNotice } from '@/components/InlineNotice';
 import { LeagueStructureVisualizer } from './LeagueStructureVisualizer';
 import { generateProposedSchedule } from '@/domain/league/schedule-generator';
@@ -173,17 +173,6 @@ export function LeagueStudioForm({
     setProposedRounds((prev) =>
       prev.map((r) => (r.roundNumber === roundNumber ? { ...r, name: newName } : r))
     );
-  };
-
-  const triggerPicker = (input: HTMLInputElement | null) => {
-    if (!input) return;
-    if (typeof (input as HTMLInputElement & { showPicker?: () => void }).showPicker === 'function') {
-      try {
-        (input as HTMLInputElement & { showPicker: () => void }).showPicker();
-        return;
-      } catch {}
-    }
-    input.focus();
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -488,45 +477,25 @@ export function LeagueStudioForm({
               <Label htmlFor="starts-at" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('startDateLabel')}
               </Label>
-              <div className="relative flex items-center">
-                <input
-                  id="starts-at"
-                  type="date"
-                  value={startsAt}
-                  onChange={(e) => handleStartsAtChange(e.target.value)}
-                  onClick={(e) => {
-                    if ('showPicker' in e.currentTarget) {
-                      try {
-                        e.currentTarget.showPicker();
-                      } catch {}
-                    }
-                  }}
-                  className="h-11 w-full pl-3.5 pr-10 text-sm rounded-control bg-field border border-border/60 hover:border-border text-field-foreground font-mono transition-colors cursor-pointer outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15"
-                />
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    const input = e.currentTarget.parentElement?.querySelector('input[type="date"]') as HTMLInputElement | null;
-                    triggerPicker(input);
-                  }}
-                  className="absolute right-3 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                  aria-label="Open calendar"
-                >
-                  <Calendar className="size-4" />
-                </button>
-              </div>
+              <DateTimePicker
+                id="starts-at"
+                mode="date"
+                value={startsAt}
+                onChange={handleStartsAtChange}
+                className="h-11"
+              />
             </div>
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="match-time" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t('matchTimeLabel')}
               </Label>
-              <Input
+              <DateTimePicker
                 id="match-time"
-                type="time"
+                mode="time"
                 value={cadenceTime}
-                onChange={(e) => handleCadenceTimeChange(e.target.value)}
-                className="h-11 rounded-xl bg-card border-border/70 font-mono"
+                onChange={handleCadenceTimeChange}
+                className="h-11"
               />
             </div>
           </div>
@@ -579,36 +548,14 @@ export function LeagueStudioForm({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <Clock className="size-3.5 text-muted-foreground" />
-                    <div className="relative flex items-center">
-                      <input
-                        type="datetime-local"
-                        id={`round-date-${rnd.roundNumber}`}
-                        value={rnd.date || ''}
-                        onChange={(e) => handleRoundDateChange(rnd.roundNumber, e.target.value)}
-                        onClick={(e) => {
-                          if ('showPicker' in e.currentTarget) {
-                            try {
-                              e.currentTarget.showPicker();
-                            } catch {}
-                          }
-                        }}
-                        className="h-9 pl-2.5 pr-8 text-xs rounded-control bg-field border border-border/60 hover:border-border text-field-foreground font-mono transition-colors cursor-pointer outline-none focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15 w-48"
-                      />
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          const input = e.currentTarget.parentElement?.querySelector(
-                            'input[type="datetime-local"]'
-                          ) as HTMLInputElement | null;
-                          triggerPicker(input);
-                        }}
-                        className="absolute right-2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        aria-label={t('selectRoundDate')}
-                      >
-                        <Calendar className="size-3.5" />
-                      </button>
-                    </div>
+                    <DateTimePicker
+                      id={`round-date-${rnd.roundNumber}`}
+                      mode="datetime"
+                      value={rnd.date || ''}
+                      onChange={(val) => handleRoundDateChange(rnd.roundNumber, val)}
+                      className="h-9 text-xs w-48 font-mono"
+                      aria-label={t('selectRoundDate')}
+                    />
                   </div>
                 </div>
               ))}

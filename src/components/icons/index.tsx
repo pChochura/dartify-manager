@@ -171,6 +171,11 @@ export const ChevronDown = createIcon("ChevronDown", (
     <polyline points="6 9 12 15 18 9"/>
   </>
 ));
+export const ChevronLeft = createIcon("ChevronLeft", (
+  <>
+    <polyline points="15 18 9 12 15 6"/>
+  </>
+));
 export const ChevronRight = createIcon("ChevronRight", (
   <>
     <polyline points="9 6 15 12 9 18"/>
@@ -516,6 +521,7 @@ export const Award = Trophy;
 export const Shield = Trophy;
 
 export const Crosshair = Target;
+export const ChevronLeftIcon = ChevronLeft;
 export const ChevronRightIcon = ChevronRight;
 export const XIcon = X;
 

@@ -13,6 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import {
   Dialog,
   DialogContent,
@@ -267,12 +268,11 @@ export function CloneTournamentDialog({
                     <Calendar className="size-3.5 text-muted-foreground shrink-0" />
                     <span>{t('cloneDialog.dateLabel')}</span>
                   </Label>
-                  <Input
+                  <DateTimePicker
                     id={`clone-starts-${tournamentId}`}
-                    type="datetime-local"
+                    mode="datetime"
                     value={startsAt}
-                    onChange={(e) => {
-                      const nextVal = e.target.value;
+                    onChange={(nextVal) => {
                       setStartsAt(nextVal);
                       if (!nextVal) {
                         setCheckInDeadline('');
@@ -291,11 +291,11 @@ export function CloneTournamentDialog({
                     <Clock className="size-3.5 text-muted-foreground shrink-0" />
                     <span>{t('cloneDialog.checkInDeadlineLabel')}</span>
                   </Label>
-                  <Input
+                  <DateTimePicker
                     id={`clone-deadline-${tournamentId}`}
-                    type="datetime-local"
+                    mode="datetime"
                     value={checkInDeadline}
-                    onChange={(e) => setCheckInDeadline(e.target.value)}
+                    onChange={(nextVal) => setCheckInDeadline(nextVal)}
                     disabled={isCloning}
                     className="h-9 text-xs sm:text-sm font-mono"
                   />

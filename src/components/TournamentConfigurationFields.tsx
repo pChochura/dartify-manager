@@ -28,6 +28,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { RegistrationFieldsEditor } from '@/components/RegistrationFieldsEditor';
 import { VenueBoardSelector, type AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import { generateTournamentPassword } from '@/domain/tournament/password';
@@ -785,12 +786,12 @@ export function TournamentConfigurationFields({
                       <Calendar className="size-3.5 text-muted-foreground" />
                       <span>{t('startsAtLabel')}</span>
                     </Label>
-                    <Input
+                    <DateTimePicker
                       id={`${idPrefix}-starts-at`}
-                      type="datetime-local"
+                      mode="datetime"
                       value={startsAt}
                       disabled={disabledFields.schedule}
-                      onChange={(e) => handleStartsAtChange(e.target.value)}
+                      onChange={handleStartsAtChange}
                       className={inputClassName}
                     />
                   </div>
@@ -801,13 +802,13 @@ export function TournamentConfigurationFields({
                       <Clock className="size-3.5 text-muted-foreground" />
                       <span>{t('checkInDeadlineLabel')}</span>
                     </Label>
-                    <Input
+                    <DateTimePicker
                       id={`${idPrefix}-check-in-deadline`}
-                      type="datetime-local"
+                      mode="datetime"
                       max={startsAt || undefined}
                       value={checkInDeadline}
                       disabled={disabledFields.schedule}
-                      onChange={(e) => handleDeadlineChange(e.target.value)}
+                      onChange={handleDeadlineChange}
                       className={inputClassName}
                     />
                   </div>

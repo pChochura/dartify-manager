@@ -45,6 +45,7 @@ export function TournamentDetailsOverlay({
 }: TournamentDetailsOverlayProps) {
   const t = useTranslations('Dashboard');
   const tTourn = useTranslations('Tournament');
+  const tCommon = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedPublic, setCopiedPublic] = useState(false);
@@ -52,7 +53,6 @@ export function TournamentDetailsOverlay({
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const tCommon = useTranslations('Common');
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -131,7 +131,7 @@ export function TournamentDetailsOverlay({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size="md">
+        <DialogContent size="md" className="p-0 overflow-hidden">
           {/* Header */}
           <DialogHeader
             icon={<Trophy className="size-5 text-muted-foreground shrink-0" />}
@@ -144,12 +144,12 @@ export function TournamentDetailsOverlay({
                   {getStatusLabel(tournament.status)}
                 </StatusBadge>
                 {isPrivate ? (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                     <Lock className="size-3 shrink-0" />
                     <span>{tTourn('visibilityPrivate')}</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                     <Globe className="size-3 shrink-0" />
                     <span>{tTourn('visibilityPublic')}</span>
                   </span>
@@ -159,11 +159,11 @@ export function TournamentDetailsOverlay({
             onClose={() => setOpen(false)}
           />
 
-          {/* Content: Structured with Divided Metrics & Cards */}
-          <DialogBody className="px-4 py-5 sm:p-6 gap-3.5 sm:gap-5">
+          {/* Content: Flat sections with hairline dividers */}
+          <DialogBody className="p-0 gap-0 divide-y divide-border/40 overflow-y-auto max-h-[70dvh] stylized-scrollbar">
             {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
-            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 rounded-surface border border-border/40 bg-card/25 overflow-hidden text-center min-w-0 w-full">
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 text-center min-w-0 w-full bg-muted/5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
                 </span>
@@ -175,7 +175,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-b sm:border-b-0 sm:border-r border-border/40">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('matchLength')}
                 </span>
@@ -187,7 +187,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-border/40">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('boardsCountLabel')}
                 </span>
@@ -212,23 +212,19 @@ export function TournamentDetailsOverlay({
               </div>
             </div>
 
-            {/* 2. Rules & Access Row */}
-            <div className="shrink-0 rounded-surface border border-border/40 divide-y divide-border/40 overflow-hidden text-xs">
+            {/* 2. Rules & Access Rows */}
+            <div className="shrink-0 divide-y divide-border/40 text-xs">
               {/* Referee Rules */}
-              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
-                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
-                  <span className="font-medium text-foreground">{tTourn('groupRefereesLabel')}</span>
-                </div>
+              <div className="p-3 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                <span className="font-medium text-foreground">{tTourn('groupRefereesLabel')}</span>
                 <span className="text-left sm:text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.has_group_referees ? tTourn('groupRefereesEnabled') : tTourn('groupRefereesDisabled')}
                 </span>
               </div>
 
               {/* Registration Password Gate */}
-              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
-                <div className="flex items-center gap-2 text-muted-foreground min-w-0">
-                  <span className="font-medium text-foreground">{tTourn('requirePasswordForRegistrationLabel')}</span>
-                </div>
+              <div className="p-3 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                <span className="font-medium text-foreground">{tTourn('requirePasswordForRegistrationLabel')}</span>
                 <span className="text-left sm:text-right text-xs font-semibold text-muted-foreground shrink-0">
                   {tournament.require_password_for_registration
                     ? tTourn('requirePasswordForRegistrationOn')
@@ -237,7 +233,7 @@ export function TournamentDetailsOverlay({
               </div>
 
               {/* Entry Fee Requirement */}
-              <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+              <div className="p-3 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                   <Banknote className="size-4 shrink-0 text-muted-foreground/70" />
                   <span className="font-medium text-foreground">{tTourn('requiresFeeLabel')}</span>
@@ -253,7 +249,7 @@ export function TournamentDetailsOverlay({
 
               {/* Private Tournament Password (if set and showPassword is true) */}
               {showPassword && tournament.is_private && tournament.password && (
-                <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                <div className="p-3 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                     <Lock className="size-4 shrink-0 text-amber-500" />
                     <span className="font-medium text-foreground">{tTourn('passwordLabel')}</span>
@@ -266,7 +262,7 @@ export function TournamentDetailsOverlay({
 
               {/* Created Date */}
               {createdFormatted && (
-                <div className="p-3 sm:px-4 sm:py-3 flex items-center justify-between gap-3">
+                <div className="p-3 sm:px-5 sm:py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                     <Calendar className="size-4 shrink-0 text-muted-foreground/70" />
                     <span className="font-medium text-foreground">{t('createdDate')}</span>
@@ -278,79 +274,79 @@ export function TournamentDetailsOverlay({
               )}
             </div>
 
-            {/* 3. Share & Live Access Cards */}
+            {/* 3. Share & Live Access */}
             {tournament.public_slug && (
-              <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0 w-full">
-                {/* Public Bracket Link Card */}
-                <div className="p-3 sm:p-3.5 rounded-2xl border border-border/40 bg-card/25 flex flex-col justify-between gap-2 min-w-0">
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
-                      <Globe className="size-3.5 text-primary shrink-0" />
-                      <span className="truncate">{tTourn('publicViewLink')}</span>
-                    </span>
+              <div className="shrink-0 divide-y divide-border/40 text-xs">
+                {/* Public Bracket Link */}
+                <div className="p-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Globe className="size-4 text-primary shrink-0" />
+                    <span className="font-bold text-foreground truncate">{tTourn('publicViewLink')}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      href={`/tournaments/${tournament.public_slug}`}
+                      target="_blank"
+                      className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
+                    >
+                      <span className="truncate max-w-[140px] sm:max-w-[200px]">/tournaments/{tournament.public_slug}</span>
+                      <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
+                    </Link>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
                       onClick={handleCopyPublicLink}
-                      className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
+                      className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 border-border/60 hover:bg-muted/30"
                     >
-                      {copiedPublic ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
+                      {copiedPublic ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-muted-foreground" />}
                       <span>{copiedPublic ? t('linkCopied') : t('copyLink')}</span>
                     </Button>
                   </div>
-                  <Link
-                    href={`/tournaments/${tournament.public_slug}`}
-                    target="_blank"
-                    className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
-                  >
-                    <span className="truncate">/tournaments/{tournament.public_slug}</span>
-                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
-                  </Link>
                 </div>
 
-                {/* Player Check-in Link Card */}
-                <div className="p-3 sm:p-3.5 rounded-2xl border border-border/40 bg-card/25 flex flex-col justify-between gap-2 min-w-0">
-                  <div className="flex items-center justify-between gap-2 min-w-0">
-                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5 truncate">
-                      <QrCode className="size-3.5 text-primary shrink-0" />
-                      <span className="truncate">{tTourn('slugLabel')}</span>
-                    </span>
-                    {!tournament.is_draft && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleCopyLink}
-                        className="h-7 px-2 text-[10px] font-semibold rounded-lg gap-1 border-border/60 hover:bg-muted/30 shrink-0"
-                      >
-                        {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3 text-muted-foreground" />}
-                        <span>{copied ? t('linkCopied') : t('copyLink')}</span>
-                      </Button>
+                {/* Player Check-in Link */}
+                <div className="p-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <QrCode className="size-4 text-primary shrink-0" />
+                    <span className="font-bold text-foreground truncate">{tTourn('slugLabel')}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {tournament.is_draft ? (
+                      <div className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-500 text-xs">
+                        <Lock className="size-3.5 shrink-0" />
+                        <span>{tTourn('draftCheckInDisabled')}</span>
+                      </div>
+                    ) : (
+                      <>
+                        <Link
+                          href={`/join/${tournament.public_slug}`}
+                          target="_blank"
+                          className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
+                        >
+                          <span className="truncate max-w-[140px] sm:max-w-[200px]">/join/{tournament.public_slug}</span>
+                          <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
+                        </Link>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCopyLink}
+                          className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 border-border/60 hover:bg-muted/30"
+                        >
+                          {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-muted-foreground" />}
+                          <span>{copied ? t('linkCopied') : t('copyLink')}</span>
+                        </Button>
+                      </>
                     )}
                   </div>
-                  {tournament.is_draft ? (
-                    <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px]">
-                      <Lock className="size-3 shrink-0" />
-                      <span className="truncate">{tTourn('draftCheckInDisabled')}</span>
-                    </div>
-                  ) : (
-                    <Link
-                      href={`/join/${tournament.public_slug}`}
-                      target="_blank"
-                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border border-border/40 bg-muted/15 font-mono text-[11px] text-muted-foreground hover:text-foreground transition-colors group/link min-w-0"
-                    >
-                      <span className="truncate">/join/{tournament.public_slug}</span>
-                      <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
-                    </Link>
-                  )}
                 </div>
               </div>
             )}
 
             {/* 4. Manage: visibility and removal */}
-            <div className="shrink-0 rounded-surface border border-border/40 divide-y divide-border/40 overflow-hidden text-xs">
-              <div className="p-3 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="shrink-0 divide-y divide-border/40 text-xs">
+              <div className="p-3 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="flex items-center gap-2 text-muted-foreground min-w-0">
                   {isPrivate ? <Lock className="size-4 shrink-0 text-muted-foreground/70" /> : <Globe className="size-4 shrink-0 text-muted-foreground/70" />}
                   <span className="font-medium text-foreground">{tTourn('visibilityLabel')}</span>
@@ -367,7 +363,7 @@ export function TournamentDetailsOverlay({
                   setDeleteError(null);
                   setConfirmDeleteOpen(true);
                 }}
-                className="w-full p-3 sm:px-4 sm:py-3 flex items-center gap-2 text-destructive font-medium hover:bg-destructive/10 transition-colors cursor-pointer text-left"
+                className="w-full p-3 sm:px-5 sm:py-3 flex items-center gap-2 text-destructive font-medium hover:bg-destructive/10 transition-colors cursor-pointer text-left"
               >
                 <Trash2 className="size-4 shrink-0" />
                 <span>{tTourn('deleteTournament')}</span>
@@ -375,9 +371,19 @@ export function TournamentDetailsOverlay({
             </div>
           </DialogBody>
 
-          {/* Footer - single primary action */}
-          <DialogFooter>
-            <Button asChild size="sm" className="gap-2">
+          {/* Footer - at most 2 actions: Secondary Close on left/right, Primary Manage Bracket */}
+          <DialogFooter className="px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0 flex items-center justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setOpen(false)}
+              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
+            >
+              {tCommon('close')}
+            </Button>
+
+            <Button asChild size="sm" className="h-9 px-4 rounded-xl text-xs sm:text-sm font-bold gap-2">
               <Link href={`/dashboard/tournaments/${tournament.id}`}>
                 <span>{t('manageBracket')}</span>
                 <ArrowRight className="size-4 rtl:-scale-x-100" />

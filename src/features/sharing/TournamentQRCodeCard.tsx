@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Copy, Check, Download, Share2, ExternalLink } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useShareOrigin } from '@/features/sharing/useShareOrigin';
+import { cn } from '@/lib/utils';
 
 interface TournamentQRCodeCardProps {
   slug: string;
   tournamentName: string;
+  className?: string;
 }
 
-export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeCardProps) {
+export function TournamentQRCodeCard({ slug, tournamentName, className }: TournamentQRCodeCardProps) {
   const t = useTranslations('Tournament.qrCode');
   const [copied, setCopied] = useState(false);
   const { effectiveOrigin, lanIp } = useShareOrigin();
@@ -115,7 +117,12 @@ export function TournamentQRCodeCard({ slug, tournamentName }: TournamentQRCodeC
   };
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col w-full max-w-full min-w-0">
+    <div
+      className={cn(
+        'rounded-2xl border border-border/40 bg-card/10 backdrop-blur-[2px] overflow-hidden shadow-xs flex flex-col w-full max-w-full min-w-0',
+        className
+      )}
+    >
       {/* Hidden QR code container for generating printable poster canvas */}
       <div ref={qrRef} className="hidden" aria-hidden="true">
         <QRCodeSVG
