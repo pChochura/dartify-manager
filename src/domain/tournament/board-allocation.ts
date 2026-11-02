@@ -353,8 +353,11 @@ export function previewNextQueue(
         }
       }
 
+      const isGroup = m.group_number !== null && m.group_number !== undefined;
       const stage = m.next_match_id === null ? 'final' : 'winners';
-      const basePriority = m.round * 10 + (stage === 'final' ? 200 : 0);
+      const basePriority = isGroup
+        ? Math.max(10, 200 - m.round * 10 - (m.match_order ?? 1) * 0.1)
+        : m.round * 10 + (stage === 'final' ? 200 : 0);
       const calculatedPriority = Math.max(0, basePriority - maxRest * 0.5);
 
       return {
@@ -376,7 +379,17 @@ export function previewNextQueue(
       // Ready matches first, then sorted by calculated priority DESC
       if (a.status === 'ready' && b.status !== 'ready') return -1;
       if (b.status === 'ready' && a.status !== 'ready') return 1;
-      return b.calculatedPriority - a.calculatedPriority;
+      if (b.calculatedPriority !== a.calculatedPriority) {
+        return b.calculatedPriority - a.calculatedPriority;
+      }
+      const aIsGroup = a.groupNumber !== null && a.groupNumber !== undefined;
+      const bIsGroup = b.groupNumber !== null && b.groupNumber !== undefined;
+      if (aIsGroup && bIsGroup) {
+        if (a.round !== b.round) return a.round - b.round;
+        return a.matchOrder - b.matchOrder;
+      }
+      if (a.round !== b.round) return b.round - a.round;
+      return a.matchOrder - b.matchOrder;
     });
 }
 

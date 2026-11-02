@@ -29,6 +29,16 @@ export function calculateMatchPriority(
   const roundMultiplier = options.roundMultiplier ?? 10;
   const losersBracketBoost = options.losersBracketBoost ?? 100;
 
+  const isGroup = match.group_number !== null && match.group_number !== undefined;
+
+  if (isGroup) {
+    // In group stages, earlier rounds and lower match orders must be summoned first.
+    // Base priority starts high and decreases with round and match_order.
+    const roundPenalty = match.round * roundMultiplier;
+    const orderPenalty = (match.match_order ?? 1) * 0.1;
+    return Math.max(10, 200 - roundPenalty - orderPenalty);
+  }
+
   let priority = match.round * roundMultiplier;
 
   // Double Elimination: Losers bracket matches must progress faster
@@ -151,10 +161,22 @@ export function dispatchIdleStations(
   // Sort idle boards by board_number ASC
   const availableBoards = [...idleBoards].sort((a, b) => a.board_number - b.board_number);
 
-  // Sort candidates by calculated priority DESC
+  // Sort candidates by calculated priority DESC with deterministic tiebreaking
   const eligibleSorted = candidates
     .filter((c) => c.isEligible)
-    .sort((a, b) => b.calculatedPriority - a.calculatedPriority);
+    .sort((a, b) => {
+      if (b.calculatedPriority !== a.calculatedPriority) {
+        return b.calculatedPriority - a.calculatedPriority;
+      }
+      const aIsGroup = a.match.group_number !== null && a.match.group_number !== undefined;
+      const bIsGroup = b.match.group_number !== null && b.match.group_number !== undefined;
+      if (aIsGroup && bIsGroup) {
+        if (a.match.round !== b.match.round) return a.match.round - b.match.round;
+        return (a.match.match_order ?? 0) - (b.match.match_order ?? 0);
+      }
+      if (a.match.round !== b.match.round) return b.match.round - a.match.round;
+      return (a.match.match_order ?? 0) - (b.match.match_order ?? 0);
+    });
 
   const allocations: StationAllocationResult[] = [];
   const assignedMatchIds = new Set<string>();

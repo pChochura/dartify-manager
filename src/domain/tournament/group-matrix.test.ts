@@ -145,4 +145,86 @@ describe('buildGroupMatrix', () => {
     expect(matrix.rows[2].isQualifying).toBe(false);
     expect(matrix.rows[2].isWildcardZone).toBe(true);
   });
+
+  it('assigns deterministic summoning order numbers to incoming group matches in matrix cells', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+    const p3 = mockPlayer('p3', 'Charlie', 3);
+    const p4 = mockPlayer('p4', 'Dave', 4);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+      { groupNumber: 1, player: p2, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+      { groupNumber: 1, player: p3, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+      { groupNumber: 1, player: p4, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+    ];
+
+    // Standard 6 matches in a 4-player group
+    const matches: MatchRow[] = [
+      matchRow({ id: 'm1', group_number: 1, round: 1, match_order: 1, player1_id: 'p1', player2_id: 'p4', status: 'pending' }),
+      matchRow({ id: 'm2', group_number: 1, round: 1, match_order: 2, player1_id: 'p2', player2_id: 'p3', status: 'pending' }),
+      matchRow({ id: 'm3', group_number: 1, round: 2, match_order: 3, player1_id: 'p1', player2_id: 'p3', status: 'pending' }),
+      matchRow({ id: 'm4', group_number: 1, round: 2, match_order: 4, player1_id: 'p2', player2_id: 'p4', status: 'pending' }),
+      matchRow({ id: 'm5', group_number: 1, round: 3, match_order: 5, player1_id: 'p1', player2_id: 'p2', status: 'pending' }),
+      matchRow({ id: 'm6', group_number: 1, round: 3, match_order: 6, player1_id: 'p3', player2_id: 'p4', status: 'pending' }),
+    ];
+
+    const matrix = buildGroupMatrix(standings, matches, 2);
+
+    // Players are Alice (0), Bob (1), Charlie (2), Dave (3)
+    const aliceRow = matrix.rows[0];
+    const bobRow = matrix.rows[1];
+    const charlieRow = matrix.rows[2];
+    const daveRow = matrix.rows[3];
+
+    // Alice vs Dave is match #1
+    expect(aliceRow.cells[3].matchOrder).toBe(1);
+    expect(daveRow.cells[0].matchOrder).toBe(1);
+
+    // Bob vs Charlie is match #2
+    expect(bobRow.cells[2].matchOrder).toBe(2);
+    expect(charlieRow.cells[1].matchOrder).toBe(2);
+
+    // Alice vs Charlie is match #3
+    expect(aliceRow.cells[2].matchOrder).toBe(3);
+    expect(charlieRow.cells[0].matchOrder).toBe(3);
+
+    // Bob vs Dave is match #4
+    expect(bobRow.cells[3].matchOrder).toBe(4);
+    expect(daveRow.cells[1].matchOrder).toBe(4);
+
+    // Alice vs Bob is match #5
+    expect(aliceRow.cells[1].matchOrder).toBe(5);
+    expect(bobRow.cells[0].matchOrder).toBe(5);
+
+    // Charlie vs Dave is match #6
+    expect(charlieRow.cells[3].matchOrder).toBe(6);
+    expect(daveRow.cells[2].matchOrder).toBe(6);
+
+    // Diagonal self-match is always null
+    expect(aliceRow.cells[0].matchOrder).toBeNull();
+    expect(bobRow.cells[1].matchOrder).toBeNull();
+    expect(charlieRow.cells[2].matchOrder).toBeNull();
+    expect(daveRow.cells[3].matchOrder).toBeNull();
+  });
+
+  it('scopes group match order to 1..M for each group independently', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+
+    const standingsGroup2: GroupStanding[] = [
+      { groupNumber: 2, player: p1, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+      { groupNumber: 2, player: p2, played: 0, wins: 0, legsFor: 0, legsAgainst: 0 },
+    ];
+
+    // Matches with global match_order starting from 7 (e.g. Group B matches)
+    const matches: MatchRow[] = [
+      matchRow({ id: 'm7', group_number: 2, round: 1, match_order: 7, player1_id: 'p1', player2_id: 'p2', status: 'pending' }),
+    ];
+
+    const matrix = buildGroupMatrix(standingsGroup2, matches, 1);
+    // Should be match #1 within Group 2
+    expect(matrix.rows[0].cells[1].matchOrder).toBe(1);
+    expect(matrix.rows[1].cells[0].matchOrder).toBe(1);
+  });
 });

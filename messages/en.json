@@ -2220,7 +2220,8 @@
     "pointsShort": "Pts",
     "rankShort": "Rank",
     "matrixHeading": "Cross Table & Standings",
-    "versusPlayerTooltip": "{player} vs {opponent}"
+    "versusPlayerTooltip": "{player} vs {opponent}",
+    "incomingMatch": "Match #{order}"
   },
   "PlayerInPlay": {
     "calledToBoard": "Called to board!",

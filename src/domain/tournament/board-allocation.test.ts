@@ -33,6 +33,14 @@ describe('planBoardAllocations', () => {
     expect(result).toEqual([{ boardId: 'b1', matchId: 'late' }]);
   });
 
+  it('summons group matches deterministically with earlier round and match order first', () => {
+    const r1m1 = matchRow({ id: 'g_r1_m1', group_number: 1, round: 1, match_order: 1, player1_id: 'p1', player2_id: 'p2' });
+    const r1m2 = matchRow({ id: 'g_r1_m2', group_number: 1, round: 1, match_order: 2, player1_id: 'p3', player2_id: 'p4' });
+    const r2m3 = matchRow({ id: 'g_r2_m3', group_number: 1, round: 2, match_order: 3, player1_id: 'p1', player2_id: 'p3' });
+    const result = planBoardAllocations([boardRow('b1', 1)], [r2m3, r1m2, r1m1]);
+    expect(result).toEqual([{ boardId: 'b1', matchId: 'g_r1_m1' }]);
+  });
+
   it('uses each board once for several matches', () => {
     const ms = [
       matchRow({ id: 'm1', player1_id: 'a', player2_id: 'b', next_match_id: 'x' }),

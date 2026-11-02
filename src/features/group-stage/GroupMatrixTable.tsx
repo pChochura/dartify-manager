@@ -284,13 +284,19 @@ export function GroupMatrixTable({
                         className="py-2 px-1 text-center border-r border-border/20 font-mono text-xs text-muted-foreground/40"
                       >
                         {cell.matchId ? (
-                          <TooltipGuide content={t('pending')}>
+                          <TooltipGuide
+                            content={
+                              cell.matchOrder != null
+                                ? t('incomingMatch', { order: cell.matchOrder })
+                                : t('pending')
+                            }
+                          >
                             <button
                               type="button"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className="w-full py-1 text-muted-foreground/40 hover:text-foreground text-[10px] rounded hover:bg-muted/30"
+                              className="w-full py-1 text-muted-foreground/60 hover:text-foreground text-[11px] font-mono font-medium rounded hover:bg-muted/30 transition-colors"
                             >
-                              vs
+                              {cell.matchOrder != null ? cell.matchOrder : 'vs'}
                             </button>
                           </TooltipGuide>
                         ) : (

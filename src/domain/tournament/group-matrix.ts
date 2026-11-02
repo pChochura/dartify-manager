@@ -6,6 +6,7 @@ export interface GroupMatrixMatchCell {
   isDiagonal: boolean;
   matchId: string | null;
   round: number | null;
+  matchOrder: number | null;
   status: MatchRow['status'] | null;
   myLegsWon: number | null;
   opponentLegsWon: number | null;
@@ -58,6 +59,25 @@ export function buildGroupMatrix(
     return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
   });
 
+  const targetGroupNumber = standings[0]?.groupNumber;
+  const groupMatches = targetGroupNumber != null
+    ? matches.filter((m) => m.group_number == null || m.group_number === targetGroupNumber)
+    : matches;
+
+  // Establish deterministic summoning order for matches in this group
+  const sortedMatches = [...groupMatches].sort((a, b) => {
+    if (a.round !== b.round) return (a.round ?? 0) - (b.round ?? 0);
+    if (a.match_order !== b.match_order) return (a.match_order ?? 0) - (b.match_order ?? 0);
+    return (a.id ?? '').localeCompare(b.id ?? '');
+  });
+
+  const groupMatchOrderMap = new Map<string, number>();
+  sortedMatches.forEach((m, idx) => {
+    if (m.id) {
+      groupMatchOrderMap.set(m.id, idx + 1);
+    }
+  });
+
   const players = sortedStandings.map((s) => s.player);
   const rows: GroupMatrixRow[] = [];
 
@@ -79,6 +99,7 @@ export function buildGroupMatrix(
           isDiagonal: true,
           matchId: null,
           round: null,
+          matchOrder: null,
           status: null,
           myLegsWon: null,
           opponentLegsWon: null,
@@ -102,6 +123,7 @@ export function buildGroupMatrix(
           isDiagonal: false,
           matchId: null,
           round: null,
+          matchOrder: null,
           status: null,
           myLegsWon: null,
           opponentLegsWon: null,
@@ -117,12 +139,14 @@ export function buildGroupMatrix(
       const oppLegs = isP1 ? match.player2_legs_won : match.player1_legs_won;
       const isCompleted = match.status === 'completed' || match.status === 'walkover';
       const isWinner = isCompleted && match.winner_id === p.id;
+      const matchOrder = groupMatchOrderMap.get(match.id) ?? match.match_order ?? null;
 
       cells.push({
         opponentId: opponent.id,
         isDiagonal: false,
         matchId: match.id,
         round: match.round,
+        matchOrder,
         status: match.status,
         myLegsWon: myLegs,
         opponentLegsWon: oppLegs,

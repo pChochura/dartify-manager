@@ -2220,7 +2220,8 @@
     "pointsShort": "Pkt",
     "rankShort": "Poz.",
     "matrixHeading": "Tabela bezpośrednia i wyniki",
-    "versusPlayerTooltip": "{player} vs {opponent}"
+    "versusPlayerTooltip": "{player} vs {opponent}",
+    "incomingMatch": "Mecz #{order}"
   },
   "PlayerInPlay": {
     "calledToBoard": "Wzywanie na tarczę!",
