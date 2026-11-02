@@ -123,5 +123,19 @@ describe('Design System Foundation Contracts', () => {
       expect(tabsFile).toContain('rounded-control');
       expect(tabsFile).toContain('rounded-md'); // TabsBadge count pill to square
     });
+
+    it('uses custom Radix primitives with soft shadow and field styling in Select', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const selectFile = fs.readFileSync(path.resolve(__dirname, 'select.tsx'), 'utf8');
+
+      expect(selectFile).toContain('bg-field');
+      expect(selectFile).toContain('rounded-control');
+      expect(selectFile).toContain('shadow-popover');
+      expect(selectFile).toContain('SelectTrigger');
+      expect(selectFile).toContain('SelectContent');
+      expect(selectFile).toContain('SelectItem');
+      expect(selectFile).toContain('z-[70]');
+    });
   });
 });
