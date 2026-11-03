@@ -18,8 +18,16 @@ export function ActiveTournamentFloatingBar() {
   if (!isLoaded || !activeSession) return null;
   if (dismissedId === activeSession.tournamentId) return null;
 
-  // Don't render on TV scoreboard views
-  if (pathname.startsWith('/tv')) return null;
+  // Don't render on TV, scorer, live match, or board station views to avoid keypad and oche interface interference
+  if (
+    pathname.startsWith('/tv') ||
+    pathname.startsWith('/scorer') ||
+    pathname.startsWith('/match') ||
+    pathname.startsWith('/board') ||
+    pathname.startsWith('/s/')
+  ) {
+    return null;
+  }
 
   // Don't render if the player is already viewing their lobby / mission control
   const joinPathSlug = `/join/${activeSession.tournamentSlug}`;
