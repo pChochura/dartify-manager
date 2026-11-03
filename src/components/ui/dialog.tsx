@@ -117,41 +117,43 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
-        onClick={(e) => {
-          // Prevent synthetic click bubbling up into parent components (e.g. clickable cards)
-          e.stopPropagation();
-          onClick?.(e);
-        }}
-        onOpenAutoFocus={(e) => {
-          onOpenAutoFocus?.(e);
-          if (e.defaultPrevented) return;
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto pointer-events-none">
+        <DialogPrimitive.Content
+          data-slot="dialog-content"
+          onClick={(e) => {
+            // Prevent synthetic click bubbling up into parent components (e.g. clickable cards)
+            e.stopPropagation();
+            onClick?.(e);
+          }}
+          onOpenAutoFocus={(e) => {
+            onOpenAutoFocus?.(e);
+            if (e.defaultPrevented) return;
 
-          // If explicit autofocus target exists, focus it; otherwise focus dialog content container
-          // to prevent automatically focusing the close button and opening its tooltip on dialog launch.
-          const target = (e.currentTarget as HTMLElement)?.querySelector<HTMLElement>(
-            "[data-autofocus], [autofocus]"
-          );
-          if (target) {
-            e.preventDefault();
-            target.focus();
-          } else {
-            e.preventDefault();
-            (e.currentTarget as HTMLElement)?.focus();
-          }
-        }}
-        tabIndex={-1}
-        className={cn(
-          "fixed inset-0 m-auto z-50 flex flex-col w-[calc(100vw-1.5rem)] sm:w-full h-fit max-h-[90dvh] sm:max-h-[85dvh] rounded-surface border border-border/40 bg-overlay-body p-0 text-foreground shadow-overlay outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-100 overflow-x-hidden overflow-y-auto box-border",
-          dialogSizeMap[size],
-          className
-        )}
-        {...props}
-      >
-        {!disableBackDismiss && <DialogBackDismissHandler onDismiss={onDismiss} />}
-        {children}
-      </DialogPrimitive.Content>
+            // If explicit autofocus target exists, focus it; otherwise focus dialog content container
+            // to prevent automatically focusing the close button and opening its tooltip on dialog launch.
+            const target = (e.currentTarget as HTMLElement)?.querySelector<HTMLElement>(
+              "[data-autofocus], [autofocus]"
+            );
+            if (target) {
+              e.preventDefault();
+              target.focus();
+            } else {
+              e.preventDefault();
+              (e.currentTarget as HTMLElement)?.focus();
+            }
+          }}
+          tabIndex={-1}
+          className={cn(
+            "pointer-events-auto relative flex flex-col w-full h-fit max-h-[90dvh] sm:max-h-[85dvh] rounded-surface border border-border/40 bg-overlay-body p-0 text-foreground shadow-overlay outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 overscroll-contain overflow-x-hidden overflow-y-auto box-border data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:duration-150 data-[state=closed]:duration-100",
+            dialogSizeMap[size],
+            className
+          )}
+          {...props}
+        >
+          {!disableBackDismiss && <DialogBackDismissHandler onDismiss={onDismiss} />}
+          {children}
+        </DialogPrimitive.Content>
+      </div>
     </DialogPortal>
   )
 }
