@@ -1,6 +1,12 @@
 import { createClient } from '@/lib/supabase/client';
 
-export type LanSignalType = 'peer_join' | 'offer' | 'answer' | 'candidate' | 'peer_leave';
+export type LanSignalType =
+  | 'peer_join'
+  | 'host_announce'
+  | 'offer'
+  | 'answer'
+  | 'candidate'
+  | 'peer_leave';
 
 export interface LanSignal<T = unknown> {
   type: LanSignalType;
@@ -20,6 +26,12 @@ export interface PeerJoinPayload {
   matchId?: string | null;
 }
 
+export interface HostAnnouncePayload {
+  hostPeerId: string;
+  tournamentId: string;
+  timestamp: number;
+}
+
 export interface SdpPayload {
   sdp: RTCSessionDescriptionInit;
 }
@@ -35,19 +47,30 @@ export interface LanSignalingConnection {
     toPeerId?: string
   ) => Promise<boolean>;
   close: () => void;
+  isReady: () => boolean;
 }
 
 /**
  * Creates an ephemeral broadcast signaling channel for WebRTC negotiation between
  * the organizer host and scorer stations over the same tournament.
+ * Safely queues outgoing signals until the Supabase Realtime channel reaches SUBSCRIBED.
  */
 export function createLanSignalingChannel(
   tournamentId: string,
   myPeerId: string,
-  onSignal: (signal: LanSignal) => void
+  onSignal: (signal: LanSignal) => void,
+  onSubscribed?: () => void
 ): LanSignalingConnection {
   const supabase = createClient();
   const channelName = `lan_signal_${tournamentId}`;
+
+  let isChannelSubscribed = false;
+  const queuedSignals: Array<{
+    type: LanSignalType;
+    payload: unknown;
+    toPeerId?: string;
+    resolve: (ok: boolean) => void;
+  }> = [];
 
   const channel = supabase.channel(channelName, {
     config: { broadcast: { self: false } },
@@ -61,9 +84,24 @@ export function createLanSignalingChannel(
       if (signal.toPeerId && signal.toPeerId !== myPeerId) return;
       onSignal(signal);
     })
-    .subscribe();
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        isChannelSubscribed = true;
+        onSubscribed?.();
 
-  const sendSignal = async <T>(
+        // Flush any signals queued before subscription was established
+        while (queuedSignals.length > 0) {
+          const item = queuedSignals.shift();
+          if (item) {
+            void dispatchSignal(item.type, item.payload, item.toPeerId).then(item.resolve);
+          }
+        }
+      } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
+        isChannelSubscribed = false;
+      }
+    });
+
+  const dispatchSignal = async <T>(
     type: LanSignalType,
     payload: T,
     toPeerId?: string
@@ -89,6 +127,25 @@ export function createLanSignalingChannel(
     }
   };
 
+  const sendSignal = async <T>(
+    type: LanSignalType,
+    payload: T,
+    toPeerId?: string
+  ): Promise<boolean> => {
+    if (!isChannelSubscribed) {
+      return new Promise<boolean>((resolve) => {
+        queuedSignals.push({
+          type,
+          payload,
+          toPeerId,
+          resolve,
+        });
+      });
+    }
+
+    return dispatchSignal(type, payload, toPeerId);
+  };
+
   const close = () => {
     try {
       supabase.removeChannel(channel);
@@ -97,7 +154,23 @@ export function createLanSignalingChannel(
     }
   };
 
-  return { sendSignal, close };
+  return {
+    sendSignal,
+    close,
+    isReady: () => isChannelSubscribed,
+  };
+}
+
+/**
+ * Standard serialization for ICE candidates across mobile browsers
+ */
+export function serializeIceCandidate(candidate: RTCIceCandidate): RTCIceCandidateInit {
+  return {
+    candidate: candidate.candidate,
+    sdpMid: candidate.sdpMid,
+    sdpMLineIndex: candidate.sdpMLineIndex,
+    usernameFragment: candidate.usernameFragment,
+  };
 }
 
 /**

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import type { SyncSnapshotPayload } from '@/app/match/actions';
+import type { SyncSnapshotPayload } from '@/domain/match/types';
 import {
   createLanMessage,
   parseLanMessage,
@@ -13,6 +13,7 @@ import {
 import {
   createLanSignalingChannel,
   DEFAULT_RTC_CONFIGURATION,
+  serializeIceCandidate,
   type CandidatePayload,
   type LanSignal,
   type PeerJoinPayload,
@@ -54,6 +55,7 @@ export function useScorerLanClient({
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const dataChannelRef = useRef<RTCDataChannel | null>(null);
+  const earlyCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const onAckReceivedRef = useRef(onAckReceived);
   onAckReceivedRef.current = onAckReceived;
 
@@ -94,17 +96,21 @@ export function useScorerLanClient({
       return;
     }
 
+    // Modern mobile browsers disable RTCPeerConnection in insecure HTTP contexts (non-localhost)
+    if (typeof window.RTCPeerConnection === 'undefined') {
+      console.warn(
+        '[Dartify LAN] RTCPeerConnection unavailable. WebRTC requires a secure context (HTTPS or localhost).'
+      );
+      setConnectionState('disconnected');
+      return;
+    }
+
     let isDisposed = false;
     let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
-    const signaling = createLanSignalingChannel(tournamentId, myPeerId, handleIncomingSignal);
+    let joinBeaconTimer: ReturnType<typeof setInterval> | null = null;
 
-    function connect() {
+    function sendJoinBeacon() {
       if (isDisposed) return;
-      cleanupConnection();
-
-      setConnectionState('connecting');
-
-      // Send join announcement to the organizer host
       const joinPayload: PeerJoinPayload = {
         role: 'scorer',
         stationSessionId,
@@ -117,10 +123,40 @@ export function useScorerLanClient({
       void signaling.sendSignal<PeerJoinPayload>('peer_join', joinPayload);
     }
 
+    function connect() {
+      if (isDisposed) return;
+      cleanupConnection();
+
+      setConnectionState('connecting');
+      sendJoinBeacon();
+    }
+
+    const signaling = createLanSignalingChannel(
+      tournamentId,
+      myPeerId,
+      handleIncomingSignal,
+      connect
+    );
+
+    // Periodically re-announce join while not connected so any late-joining host pairs immediately
+    joinBeaconTimer = setInterval(() => {
+      if (dataChannelRef.current?.readyState !== 'open') {
+        sendJoinBeacon();
+      }
+    }, 3000);
+
     async function handleIncomingSignal(signal: LanSignal) {
       if (isDisposed) return;
 
       switch (signal.type) {
+        case 'host_announce': {
+          // If the host just announced itself and we're not connected, request connection
+          if (!pcRef.current || dataChannelRef.current?.readyState !== 'open') {
+            connect();
+          }
+          break;
+        }
+
         case 'offer': {
           const { sdp } = signal.payload as SdpPayload;
           const hostPeerId = signal.fromPeerId;
@@ -130,12 +166,13 @@ export function useScorerLanClient({
 
             const pc = new RTCPeerConnection(DEFAULT_RTC_CONFIGURATION);
             pcRef.current = pc;
+            earlyCandidatesRef.current = [];
 
             pc.onicecandidate = (event) => {
               if (event.candidate) {
                 void signaling.sendSignal<CandidatePayload>(
                   'candidate',
-                  { candidate: event.candidate.toJSON() },
+                  { candidate: serializeIceCandidate(event.candidate) },
                   hostPeerId
                 );
               }
@@ -223,6 +260,17 @@ export function useScorerLanClient({
             };
 
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+
+            // Flush any early candidates that arrived before the offer's remote description was set
+            for (const c of earlyCandidatesRef.current) {
+              try {
+                await pc.addIceCandidate(new RTCIceCandidate(c));
+              } catch {
+                // Ignore candidate error
+              }
+            }
+            earlyCandidatesRef.current = [];
+
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
 
@@ -237,10 +285,15 @@ export function useScorerLanClient({
 
         case 'candidate': {
           const pc = pcRef.current;
-          if (!pc) return;
           const { candidate } = signal.payload as CandidatePayload;
+          if (!candidate?.candidate) return;
+
           try {
-            await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            if (pc && pc.remoteDescription) {
+              await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } else {
+              earlyCandidatesRef.current.push(candidate);
+            }
           } catch {
             // Ignore candidate error
           }
@@ -274,10 +327,9 @@ export function useScorerLanClient({
         }
         pcRef.current = null;
       }
+      earlyCandidatesRef.current = [];
       setRttMs(null);
     }
-
-    connect();
 
     // Reconnect immediately when mobile device wakes up
     const handleVisibility = () => {
@@ -294,6 +346,7 @@ export function useScorerLanClient({
     return () => {
       isDisposed = true;
       if (reconnectTimeout) clearTimeout(reconnectTimeout);
+      if (joinBeaconTimer) clearInterval(joinBeaconTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       signaling.close();
       cleanupConnection();

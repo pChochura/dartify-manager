@@ -7,11 +7,14 @@ import {
 
 // Mock Supabase client
 const mockSend = vi.fn();
-const mockSubscribe = vi.fn();
+const mockSubscribe = vi.fn((cb?: (status: string) => void) => {
+  cb?.('SUBSCRIBED');
+  return mockChannel;
+});
 const mockOn = vi.fn();
 const mockChannel = {
   on: mockOn.mockReturnThis(),
-  subscribe: mockSubscribe.mockReturnThis(),
+  subscribe: mockSubscribe,
   send: mockSend,
 };
 

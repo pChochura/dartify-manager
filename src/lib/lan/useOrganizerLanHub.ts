@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import type { SyncSnapshotPayload } from '@/app/match/actions';
+import type { SyncSnapshotPayload } from '@/domain/match/types';
 import {
   createLanMessage,
   parseLanMessage,
@@ -13,7 +13,9 @@ import {
 import {
   createLanSignalingChannel,
   DEFAULT_RTC_CONFIGURATION,
+  serializeIceCandidate,
   type CandidatePayload,
+  type HostAnnouncePayload,
   type LanSignal,
   type PeerJoinPayload,
   type SdpPayload,
@@ -64,6 +66,7 @@ export function useOrganizerLanHub({
         pc: RTCPeerConnection;
         dataChannel: RTCDataChannel | null;
         info: ConnectedPeerInfo;
+        earlyCandidates: RTCIceCandidateInit[];
       }
     >
   >(new Map());
@@ -82,15 +85,34 @@ export function useOrganizerLanHub({
   }, []);
 
   useEffect(() => {
-    if (!enabled || !tournamentId || typeof window === 'undefined') {
+    if (
+      !enabled ||
+      !tournamentId ||
+      typeof window === 'undefined' ||
+      typeof window.RTCPeerConnection === 'undefined'
+    ) {
       setIsListening(false);
       return;
     }
 
     const hostPeerId = `host_${tournamentId}_${hostSessionId}`;
-    const signaling = createLanSignalingChannel(tournamentId, hostPeerId, handleIncomingSignal);
-    setIsListening(true);
     const activeConnections = connectionsRef.current;
+
+    const announceHost = () => {
+      void signaling.sendSignal<HostAnnouncePayload>('host_announce', {
+        hostPeerId,
+        tournamentId,
+        timestamp: Date.now(),
+      });
+    };
+
+    const signaling = createLanSignalingChannel(
+      tournamentId,
+      hostPeerId,
+      handleIncomingSignal,
+      announceHost
+    );
+    setIsListening(true);
 
     async function handleIncomingSignal(signal: LanSignal) {
       const fromPeerId = signal.fromPeerId;
@@ -111,6 +133,15 @@ export function useOrganizerLanHub({
           try {
             if (conn.pc.signalingState === 'have-local-offer') {
               await conn.pc.setRemoteDescription(new RTCSessionDescription(sdp));
+              // Flush any early candidates that arrived before the remote description
+              for (const c of conn.earlyCandidates) {
+                try {
+                  await conn.pc.addIceCandidate(new RTCIceCandidate(c));
+                } catch {
+                  // Ignore candidate add failure
+                }
+              }
+              conn.earlyCandidates = [];
             }
           } catch (err) {
             console.warn('[LAN Hub] Failed to set remote answer:', err);
@@ -122,8 +153,14 @@ export function useOrganizerLanHub({
           const conn = connectionsRef.current.get(fromPeerId);
           if (!conn) return;
           const { candidate } = signal.payload as CandidatePayload;
+          if (!candidate?.candidate) return;
+
           try {
-            await conn.pc.addIceCandidate(new RTCIceCandidate(candidate));
+            if (conn.pc.remoteDescription) {
+              await conn.pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } else {
+              conn.earlyCandidates.push(candidate);
+            }
           } catch {
             // Ignore candidate error
           }
@@ -160,20 +197,25 @@ export function useOrganizerLanHub({
         pc,
         dataChannel,
         info: initialInfo,
+        earlyCandidates: [],
       });
 
       pc.onicecandidate = (event) => {
         if (event.candidate) {
           void signaling.sendSignal<CandidatePayload>(
             'candidate',
-            { candidate: event.candidate.toJSON() },
+            { candidate: serializeIceCandidate(event.candidate) },
             peerId
           );
         }
       };
 
       pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+        if (
+          pc.connectionState === 'disconnected' ||
+          pc.connectionState === 'failed' ||
+          pc.connectionState === 'closed'
+        ) {
           cleanupPeer(peerId);
         }
       };
@@ -184,11 +226,7 @@ export function useOrganizerLanHub({
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
-        await signaling.sendSignal<SdpPayload>(
-          'offer',
-          { sdp: offer },
-          peerId
-        );
+        await signaling.sendSignal<SdpPayload>('offer', { sdp: offer }, peerId);
       } catch (err) {
         console.warn('[LAN Hub] Failed to initiate peer offer:', err);
         cleanupPeer(peerId);
@@ -324,8 +362,12 @@ export function useOrganizerLanHub({
       });
     }, 4000);
 
+    // Periodically announce host presence for late-arriving scorers
+    const announceTimer = setInterval(announceHost, 5000);
+
     return () => {
       clearInterval(heartbeatTimer);
+      clearInterval(announceTimer);
       signaling.close();
       activeConnections.forEach((conn) => {
         try {
