@@ -354,6 +354,9 @@ export function ScorerHubClient({
               const p2 = activeMatch?.player2_id
                 ? organizerTournament.playerMap[activeMatch.player2_id]
                 : null;
+              const ref = activeMatch?.referee_id
+                ? organizerTournament.playerMap[activeMatch.referee_id]
+                : null;
 
               return (
                 <div
@@ -370,6 +373,11 @@ export function ScorerHubClient({
                         <span className="text-xs font-semibold truncate w-full text-foreground">
                           {p1?.nickname || 'P1'} vs {p2?.nickname || 'P2'}
                         </span>
+                        {ref && (
+                          <span className="text-[10px] text-muted-foreground truncate w-full">
+                            {t('refereeShort')}: {ref.nickname}
+                          </span>
+                        )}
                         <span className="text-[10px] text-emerald-500 font-mono font-medium">
                           {activeMatch.status === 'calling'
                             ? t('stationStatusCalling')

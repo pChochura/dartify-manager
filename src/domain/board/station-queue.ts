@@ -11,6 +11,8 @@ export interface NextStationMatchResult {
   player2Name: string | null;
   player1Id: string | null;
   player2Id: string | null;
+  refereeName?: string | null;
+  refereeId?: string | null;
   status: 'ready' | 'resting' | 'waiting_opponent' | 'unpaired' | 'player_busy';
   busyPlayerName?: string | null;
   restRemainingSeconds: number;
@@ -139,9 +141,11 @@ export function resolveNextStationMatch(
 
   const p1 = targetMatch.player1_id ? playerMap.get(targetMatch.player1_id) : null;
   const p2 = targetMatch.player2_id ? playerMap.get(targetMatch.player2_id) : null;
+  const ref = targetMatch.referee_id ? playerMap.get(targetMatch.referee_id) : null;
 
   const p1Name = p1?.nickname ?? null;
   const p2Name = p2?.nickname ?? null;
+  const refName = ref?.nickname ?? null;
 
   const isUnpaired = !targetMatch.player1_id || !targetMatch.player2_id;
   const isP1Busy = Boolean(targetMatch.player1_id && activePlayingPlayerIds.has(targetMatch.player1_id));
@@ -167,6 +171,8 @@ export function resolveNextStationMatch(
     player2Name: p2Name,
     player1Id: targetMatch.player1_id,
     player2Id: targetMatch.player2_id,
+    refereeName: refName,
+    refereeId: targetMatch.referee_id,
     status,
     busyPlayerName,
     restRemainingSeconds: 0,

@@ -117,6 +117,11 @@ export function StationNextMatchStrip({
             <span className="font-bold text-foreground text-xs truncate">
               {nextMatch.player2Name || tBracket('tbd')}
             </span>
+            {nextMatch.refereeName && (
+              <span className="text-[10px] text-muted-foreground font-mono hidden md:inline shrink-0">
+                ({t('refereeShort')}: {nextMatch.refereeName})
+              </span>
+            )}
           </div>
         ) : (
           <span className="text-[11px] text-muted-foreground/70 truncate">

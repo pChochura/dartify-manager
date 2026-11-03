@@ -1286,6 +1286,8 @@
       "resumeMatch": "Wznów mecz",
       "matchInProgress": "Mecz w toku",
       "pinRevokedNotice": "Hasło turnieju zostało zaktualizowane przez organizatora. Dotychczasowy dostęp został unieważniony — wprowadź nowe hasło turnieju.",
+      "referee": "Sędzia: {name}",
+      "refereeShort": "Sędzia",
       "refereeStation": "Stanowisko sędziowskie",
       "stationActive": "Stanowisko sędziowskie aktywne",
       "stationActiveDesc": "Tablet lub telefon jest połączony i odblokowany. Gdy dyspozytor przydzieli do Tarczy #{number} kolejny mecz, ekran automatycznie przełączy się do protokołu meczu.",

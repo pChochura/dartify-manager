@@ -261,4 +261,22 @@ describe('resolveNextStationMatch', () => {
     expect(result?.status).toBe('player_busy');
     expect(result?.busyPlayerName).toBe('Alice');
   });
+
+  it('includes referee details when match has an assigned referee', () => {
+    const matches: MatchRow[] = [
+      createMockMatch({
+        id: 'm-ref',
+        board_id: 'b-1',
+        player1_id: 'p1',
+        player2_id: 'p2',
+        referee_id: 'p3',
+        status: 'pending',
+      }),
+    ];
+
+    const result = resolveNextStationMatch(board, null, matches, players);
+    expect(result?.matchId).toBe('m-ref');
+    expect(result?.refereeId).toBe('p3');
+    expect(result?.refereeName).toBe('Charlie');
+  });
 });

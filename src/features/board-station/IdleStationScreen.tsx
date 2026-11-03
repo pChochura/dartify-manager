@@ -82,6 +82,7 @@ export function IdleStationScreen({
     const isP2Busy = Boolean(assignedMatch.player2_id && activePlayingPlayerIds.has(assignedMatch.player2_id));
     const p1 = playerMap.get(assignedMatch.player1_id ?? '');
     const p2 = playerMap.get(assignedMatch.player2_id ?? '');
+    const ref = playerMap.get(assignedMatch.referee_id ?? '');
 
     return {
       matchId: assignedMatch.id,
@@ -93,6 +94,8 @@ export function IdleStationScreen({
       player2Name: p2?.nickname ?? tBracket('tbd'),
       player1Id: assignedMatch.player1_id,
       player2Id: assignedMatch.player2_id,
+      refereeName: ref?.nickname ?? null,
+      refereeId: assignedMatch.referee_id ?? null,
       status: assignedMatch.status,
       isPinnedToBoard: true,
       isPlayerBusy: isP1Busy || isP2Busy,

@@ -17,6 +17,8 @@ export interface NextMatchInfo {
   player2Name: string;
   player1Id: string | null;
   player2Id: string | null;
+  refereeName?: string | null;
+  refereeId?: string | null;
   status: string;
   isPinnedToBoard: boolean;
   isPlayerBusy?: boolean;
@@ -94,6 +96,18 @@ export function IdleMatchHero({
           </div>
         </div>
 
+        {/* Referee badge / chip */}
+        {match.refereeName && (
+          <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/60 border border-border/50 text-foreground shadow-2xs">
+            <span className="text-xs uppercase font-mono font-bold tracking-wider text-muted-foreground">
+              {t('refereeShort')}:
+            </span>
+            <span className="text-sm font-extrabold text-foreground">
+              {match.refereeName}
+            </span>
+          </div>
+        )}
+
         {/* Action Button: Start Match (or on deck badge / player busy) */}
         <div className="mt-6 flex flex-col items-center justify-center gap-2">
           {onStartMatch ? (
@@ -161,6 +175,18 @@ export function IdleMatchHero({
               {p2}
             </div>
           </div>
+
+          {/* Mobile Referee Row */}
+          {match.refereeName && (
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-card/50 border border-border/50 text-xs">
+              <span className="font-mono text-[11px] uppercase font-bold text-muted-foreground tracking-wider">
+                {t('refereeShort')}
+              </span>
+              <span className="font-bold text-foreground truncate max-w-[200px]">
+                {match.refereeName}
+              </span>
+            </div>
+          )}
 
           {/* Action on Mobile: Start Match or On Deck Status */}
           <div className="pt-1 w-full flex flex-col gap-2">

@@ -1286,6 +1286,8 @@
       "resumeMatch": "Resume Match",
       "matchInProgress": "Match In Progress",
       "pinRevokedNotice": "Tournament password was updated by the organizer. Previous access was revoked — please enter the new tournament password.",
+      "referee": "Referee: {name}",
+      "refereeShort": "Referee",
       "refereeStation": "Referee Station",
       "stationActive": "Referee station active",
       "stationActiveDesc": "Station device is connected and authorized. When the allocator assigns the next match to Board #{number}, the screen will automatically transition to the scorekeeper.",
