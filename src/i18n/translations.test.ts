@@ -207,6 +207,8 @@ describe('i18n message interpolation', () => {
     expect(plMessages.Tournament.playerDetails.clearSeed).toBe('Wyczyść rozstawienie');
 
     // ScorerHub pairStation keys
+    expect(enMessages.ScorerHub.refereeShort).toBe('Referee');
+    expect(plMessages.ScorerHub.refereeShort).toBe('Sędzia');
     expect(enMessages.ScorerHub.pairStationCodePlaceholder).toBe('e.g. 4X8K');
     expect(plMessages.ScorerHub.pairStationCodePlaceholder).toBe('np. 4X8K');
     expect(enMessages.ScorerHub.pairStationFailed).toBe('Failed to pair station.');

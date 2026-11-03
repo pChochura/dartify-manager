@@ -86,9 +86,9 @@ export function SplitView({ model }: { model: TvViewModel }) {
         {/* Left 7 cols: Active Dartboards Tiles */}
         <div className="lg:col-span-7 flex flex-col gap-3.5">
           <div className="flex items-center justify-between shrink-0">
-            <h2 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2.5">
               {t('boardsTitle')}
-              <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/50 text-xs font-mono font-bold text-muted-foreground">
+              <span className="px-2.5 py-0.5 rounded-xl bg-card border border-border/70 text-xs font-mono font-black text-foreground">
                 {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
               </span>
             </h2>

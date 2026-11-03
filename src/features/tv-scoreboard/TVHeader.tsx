@@ -25,6 +25,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
+import { cn } from '@/lib/utils';
 import type { TVViewMode } from './useTvPresentation';
 import type { Translator } from './model';
 import type { TournamentRow } from '@/types/rows';
@@ -44,6 +45,7 @@ interface TVHeaderProps {
   currentTime: string;
   hasGroups?: boolean;
   lanConnectedCount?: number;
+  isIdle?: boolean;
   onSelectView: (mode: TVViewMode) => void;
   onToggleAutoRotate: () => void;
   onToggleAutoScroll?: () => void;
@@ -66,6 +68,7 @@ export function TVHeader({
   currentTime,
   hasGroups = false,
   lanConnectedCount,
+  isIdle = false,
   onSelectView,
   onToggleAutoRotate,
   onToggleAutoScroll,
@@ -158,7 +161,7 @@ export function TVHeader({
         </div>
 
         {/* Right Controls: Max 2 options + Menu button on all screen sizes */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className={cn("flex items-center gap-2 shrink-0 transition-opacity duration-500", isIdle && "opacity-25 hover:opacity-100 focus-within:opacity-100")}>
           {/* In Cast Receiver Kiosk mode or when casting, present a clean non-interactive broadcast header */}
           {(isCastReceiver || isCasting) ? (
             <div className="flex items-center gap-2">

@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Target } from '@/components/icons';
+import { Target, ChevronRight } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
 interface TVBoardCardProps {
@@ -45,49 +46,43 @@ export function TVBoardCard({
 
   return (
     <div
-      className={`rounded-2xl border transition-all flex flex-col justify-between select-none backdrop-blur-[2px] overflow-hidden min-h-[160px] sm:min-h-[176px] ${
+      className={cn(
+        'rounded-2xl border-2 transition-all flex flex-col justify-between select-none overflow-hidden min-h-[170px] sm:min-h-[190px]',
         isCalling
-          ? 'bg-card/40 border-amber-500/50 ring-1 ring-amber-500/20'
+          ? 'bg-card border-amber-400'
           : isActive
-          ? 'bg-card/30 border-border/70 hover:border-border/90'
-          : 'bg-card/15 border-border/40'
-      }`}
+          ? 'bg-card border-border/80 hover:border-border'
+          : 'bg-card/40 border-border/50'
+      )}
     >
       {/* Board Card Header */}
-      <div className="flex items-center justify-between px-3.5 py-2 sm:py-2.5 border-b border-border/40 bg-muted/5 gap-2 shrink-0">
+      <div className="flex items-center justify-between px-3 sm:px-4 py-2 border-b border-border/50 bg-muted/20 gap-2 shrink-0">
         <div className="flex items-center gap-2 shrink-0">
           <span
-            className={`px-2.5 py-0.5 rounded-lg font-black tracking-tight whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+            className={cn(
+              'px-2.5 py-1 rounded-xl font-black tracking-tight whitespace-nowrap shrink-0 flex items-center justify-center font-mono',
               isCalling
-                ? 'bg-amber-500/15 border border-amber-500/40 text-amber-700 dark:text-amber-300'
+                ? 'bg-amber-500/25 border border-amber-400 text-amber-700 dark:text-amber-300 text-sm sm:text-base'
                 : isActive
-                ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                : 'bg-muted/30 border border-border/40 text-muted-foreground'
-            } ${isLarge ? 'text-xs sm:text-sm' : 'text-xs'}`}
+                ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-sm sm:text-base'
+                : 'bg-muted/40 border border-border/60 text-muted-foreground text-xs sm:text-sm'
+            )}
           >
-            {t('board', { number: board.board_number })}
+            #{board.board_number}
           </span>
         </div>
 
         {/* Round Badge or Calling or Waiting status on the right */}
         {isCalling ? (
-          <span
-            className={`font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
-              isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
-            }`}
-          >
+          <span className="font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-500/25 border border-amber-400/50 rounded-lg px-2.5 py-0.5 shrink-0 whitespace-nowrap text-xs animate-pulse">
             {t('callingBadge')}
           </span>
         ) : isActive && roundTitle ? (
-          <span
-            className={`font-bold uppercase tracking-wider text-foreground/80 bg-muted/30 border border-border/50 rounded-md px-2 py-0.5 shrink-0 whitespace-nowrap ${
-              isLarge ? 'text-[11px] sm:text-xs' : 'text-[10px]'
-            }`}
-          >
+          <span className="font-black uppercase tracking-wider text-foreground/90 bg-muted/40 border border-border/60 rounded-lg px-2.5 py-0.5 shrink-0 whitespace-nowrap text-xs">
             {roundTitle}
           </span>
         ) : !isActive ? (
-          <span className="text-[11px] font-semibold text-muted-foreground/60 shrink-0 whitespace-nowrap">
+          <span className="text-xs font-bold text-muted-foreground/70 shrink-0 whitespace-nowrap">
             {t('boardWaiting')}
           </span>
         ) : null}
@@ -95,56 +90,66 @@ export function TVBoardCard({
 
       {/* Card Content */}
       {isActive && match ? (
-        <div className="flex flex-col flex-1 justify-between divide-y divide-border/40">
+        <div className="flex flex-col flex-1 justify-between divide-y divide-border/50">
           {/* Player 1 Row */}
           <div
-            className={`flex items-center justify-between px-3.5 py-2.5 sm:py-3 transition-colors ${
-              isP1Active ? 'bg-primary/[0.07]' : isP1Leading ? 'bg-emerald-500/[0.04]' : ''
-            }`}
+            className={cn(
+              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative',
+              isP1Active
+                ? 'bg-primary/[0.12] dark:bg-primary/[0.18] border-l-4 border-l-primary'
+                : isP1Leading
+                ? 'bg-emerald-500/[0.04]'
+                : ''
+            )}
           >
-            <div className="flex items-center gap-2.5 min-w-0 max-w-[65%]">
+            <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
+              {isP1Active && (
+                <ChevronRight className="size-5 text-primary shrink-0 animate-pulse" />
+              )}
               <div className="flex flex-col min-w-0">
                 <span
-                  className={`font-extrabold text-foreground truncate ${
-                    isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-                  }`}
+                  className={cn(
+                    'font-black text-foreground tracking-tight truncate',
+                    isLarge ? 'text-lg sm:text-xl md:text-2xl' : 'text-base sm:text-lg md:text-xl'
+                  )}
                   title={p1?.team_name || p1?.nickname}
                 >
                   {p1?.team_name || p1?.nickname || '—'}
                   {p1Avg != null && !isNaN(p1Avg) && p1Avg > 0 && (
-                    <span className="ml-1.5 font-mono font-semibold text-muted-foreground">
+                    <span className="ml-2 font-mono text-xs sm:text-sm font-bold text-muted-foreground">
                       ({p1Avg.toFixed(1)})
                     </span>
                   )}
                 </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  {p1?.team_name && p1?.team_player1_name && p1?.team_player2_name && (
-                    <span className="text-[10px] text-muted-foreground truncate">
-                      {p1.team_player1_name} & {p1.team_player2_name}
-                    </span>
-                  )}
-                </div>
+                {p1?.team_name && p1?.team_player1_name && p1?.team_player2_name && (
+                  <span className="text-[11px] text-muted-foreground truncate">
+                    {p1.team_player1_name} & {p1.team_player2_name}
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Score & Legs Cluster */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
               {/* Remaining Points (Live Countdown) */}
               <span
-                className={`font-mono tabular-nums font-black text-right ${
-                  isP1Active ? 'text-primary' : 'text-foreground'
-                } ${isLarge ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}
+                className={cn(
+                  'font-mono tabular-nums font-black text-right tracking-tight',
+                  isP1Active ? 'text-primary' : 'text-foreground',
+                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-2xl sm:text-3xl md:text-4xl'
+                )}
               >
                 {p1Score}
               </span>
 
               {/* Legs Won Pill */}
               <span
-                className={`font-mono tabular-nums font-bold px-2 py-0.5 rounded-lg text-xs sm:text-sm border text-center min-w-7 shrink-0 ${
+                className={cn(
+                  'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
                   isP1Leading
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold'
-                    : 'bg-muted/30 border-border/50 text-muted-foreground'
-                }`}
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-muted/40 border-border/60 text-muted-foreground'
+                )}
                 title={t('legs')}
               >
                 {p1Legs}
@@ -154,53 +159,63 @@ export function TVBoardCard({
 
           {/* Player 2 Row */}
           <div
-            className={`flex items-center justify-between px-3.5 py-2.5 sm:py-3 transition-colors ${
-              isP2Active ? 'bg-primary/[0.07]' : isP2Leading ? 'bg-emerald-500/[0.04]' : ''
-            }`}
+            className={cn(
+              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative',
+              isP2Active
+                ? 'bg-primary/[0.12] dark:bg-primary/[0.18] border-l-4 border-l-primary'
+                : isP2Leading
+                ? 'bg-emerald-500/[0.04]'
+                : ''
+            )}
           >
-            <div className="flex items-center gap-2.5 min-w-0 max-w-[65%]">
+            <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
+              {isP2Active && (
+                <ChevronRight className="size-5 text-primary shrink-0 animate-pulse" />
+              )}
               <div className="flex flex-col min-w-0">
                 <span
-                  className={`font-extrabold text-foreground truncate ${
-                    isLarge ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-                  }`}
+                  className={cn(
+                    'font-black text-foreground tracking-tight truncate',
+                    isLarge ? 'text-lg sm:text-xl md:text-2xl' : 'text-base sm:text-lg md:text-xl'
+                  )}
                   title={p2?.team_name || p2?.nickname}
                 >
                   {p2?.team_name || p2?.nickname || '—'}
                   {p2Avg != null && !isNaN(p2Avg) && p2Avg > 0 && (
-                    <span className="ml-1.5 font-mono font-semibold text-muted-foreground">
+                    <span className="ml-2 font-mono text-xs sm:text-sm font-bold text-muted-foreground">
                       ({p2Avg.toFixed(1)})
                     </span>
                   )}
                 </span>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  {p2?.team_name && p2?.team_player1_name && p2?.team_player2_name && (
-                    <span className="text-[10px] text-muted-foreground truncate">
-                      {p2.team_player1_name} & {p2.team_player2_name}
-                    </span>
-                  )}
-                </div>
+                {p2?.team_name && p2?.team_player1_name && p2?.team_player2_name && (
+                  <span className="text-[11px] text-muted-foreground truncate">
+                    {p2.team_player1_name} & {p2.team_player2_name}
+                  </span>
+                )}
               </div>
             </div>
 
             {/* Score & Legs Cluster */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
               {/* Remaining Points (Live Countdown) */}
               <span
-                className={`font-mono tabular-nums font-black text-right ${
-                  isP2Active ? 'text-primary' : 'text-foreground'
-                } ${isLarge ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'}`}
+                className={cn(
+                  'font-mono tabular-nums font-black text-right tracking-tight',
+                  isP2Active ? 'text-primary' : 'text-foreground',
+                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-2xl sm:text-3xl md:text-4xl'
+                )}
               >
                 {p2Score}
               </span>
 
               {/* Legs Won Pill */}
               <span
-                className={`font-mono tabular-nums font-bold px-2 py-0.5 rounded-lg text-xs sm:text-sm border text-center min-w-7 shrink-0 ${
+                className={cn(
+                  'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
                   isP2Leading
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-extrabold'
-                    : 'bg-muted/30 border-border/50 text-muted-foreground'
-                }`}
+                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-muted/40 border-border/60 text-muted-foreground'
+                )}
                 title={t('legs')}
               >
                 {p2Legs}
@@ -210,10 +225,10 @@ export function TVBoardCard({
 
           {/* Referee Footer if assigned */}
           {referee ? (
-            <div className="flex items-center justify-between px-3.5 py-1.5 bg-muted/5 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1.5 font-medium truncate">
-                <span className="text-muted-foreground/60 font-semibold">{t('refereeShort')}:</span>
-                <span className="text-foreground/80 font-bold truncate">{referee.nickname}</span>
+            <div className="flex items-center justify-between px-3 sm:px-4 py-1.5 bg-muted/10 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5 font-bold truncate">
+                <span className="text-muted-foreground/70">{t('refereeShort')}:</span>
+                <span className="text-foreground/90 truncate">{referee.nickname}</span>
               </span>
             </div>
           ) : null}
@@ -221,8 +236,8 @@ export function TVBoardCard({
       ) : (
         /* Idle Board Placeholder - Identical Height Footprint */
         <div className="flex-1 flex flex-col items-center justify-center text-center p-6 gap-2 text-muted-foreground/50">
-          <Target className="size-6 text-muted-foreground/30 shrink-0" />
-          <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground/60">
+          <Target className="size-7 text-muted-foreground/40 shrink-0" />
+          <span className="font-bold text-xs uppercase tracking-wider text-muted-foreground/70">
             {t('boardWaiting')}
           </span>
         </div>

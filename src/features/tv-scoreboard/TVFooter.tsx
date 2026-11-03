@@ -26,27 +26,24 @@ export function TVFooter({
               <img
                 src={ads[currentAdIndex].image_url}
                 alt={ads[currentAdIndex].title || t('sponsor')}
-                className="h-5 max-w-[100px] object-contain rounded outline outline-1 -outline-offset-1 outline-white/10 shrink-0"
+                className="h-6 max-w-[120px] object-contain rounded outline outline-1 -outline-offset-1 outline-white/10 shrink-0"
               />
             )}
-            <span className="font-extrabold text-xs text-foreground truncate">
+            <span className="font-black text-xs sm:text-sm text-foreground truncate">
               {ads[currentAdIndex].title || t('defaultSponsorText')}
             </span>
           </div>
         ) : (
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-extrabold text-xs text-foreground truncate">
+            <span className="font-black text-xs sm:text-sm text-foreground truncate">
               {t('defaultSponsorText')}
-            </span>
-            <span className="text-xs text-muted-foreground hidden sm:inline truncate">
-              • {t('defaultSponsorSubtext')}
             </span>
           </div>
         )}
       </div>
 
       {/* Right: Quick Join Slug */}
-      <span className="px-2.5 py-1 rounded-xl bg-card/40 border border-border/50 text-foreground font-mono font-bold text-xs shrink-0">
+      <span className="px-3.5 py-1 rounded-xl bg-card border border-border/70 text-foreground font-mono font-black text-xs sm:text-sm shrink-0">
         /{tournament.public_slug}
       </span>
     </footer>

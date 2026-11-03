@@ -98,6 +98,28 @@ export function useTvPresentation(options: {
 
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
   const [completedViewMode, setCompletedViewMode] = useState<'podium' | 'bracket'>('podium');
+  const [isIdle, setIsIdle] = useState(false);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const resetIdle = () => {
+      setIsIdle(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setIsIdle(true);
+      }, 6000);
+    };
+    resetIdle();
+    window.addEventListener('mousemove', resetIdle, { passive: true });
+    window.addEventListener('touchstart', resetIdle, { passive: true });
+    window.addEventListener('keydown', resetIdle, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('mousemove', resetIdle);
+      window.removeEventListener('touchstart', resetIdle);
+      window.removeEventListener('keydown', resetIdle);
+    };
+  }, []);
   const [autoRotate, setAutoRotate] = useState(true);
   const [autoScroll, setAutoScroll] = useState(true);
   const [isCastReceiver, setIsCastReceiver] = useState(false);
@@ -339,6 +361,7 @@ export function useTvPresentation(options: {
     currentTime,
     currentAdIndex,
     origin,
+    isIdle,
     toggleFullscreen,
     selectView,
     toggleAutoRotate,

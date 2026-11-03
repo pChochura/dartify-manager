@@ -1,4 +1,5 @@
 import type { BracketRound } from '@/domain/tournament/tv-view';
+import type { TournamentPodium } from '@/domain/tournament/podium';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type Translator = (key: string, values?: Record<string, string | number>) => string;
@@ -18,6 +19,7 @@ export interface TvViewModel {
   activeBoardsCount: number;
   finalMatch: MatchRow | undefined;
   championPlayer: PlayerRow | null | undefined;
+  podium: TournamentPodium;
   joinUrl: string;
   origin: string;
   getRoundTitle: (round: number, phaseIndex?: number) => string;

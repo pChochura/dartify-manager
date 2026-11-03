@@ -4,6 +4,7 @@ import React, { useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
+import { getTournamentPodium } from '@/domain/tournament/podium';
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CastDialog } from './CastDialog';
@@ -166,6 +167,8 @@ export function TVScoreboardClient({
       return key === 'round' ? tBracket('round', { round }) : tBracket(key);
     };
 
+    const podium = getTournamentPodium(matches, players, phases);
+
     return {
       t,
       tBracket,
@@ -182,7 +185,8 @@ export function TVScoreboardClient({
       queuedMatches: view.queuedMatches,
       activeBoardsCount: view.activeBoardsCount,
       finalMatch: view.finalMatch,
-      championPlayer: view.finalMatch?.winner_id ? playerMap.get(view.finalMatch.winner_id) : null,
+      championPlayer: podium.champion?.player || (view.finalMatch?.winner_id ? playerMap.get(view.finalMatch.winner_id) : null),
+      podium,
       joinUrl: `${presentation.origin}/join/${tournament.public_slug}`,
       origin: presentation.origin,
       getRoundTitle,
@@ -230,6 +234,7 @@ export function TVScoreboardClient({
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
         lanConnectedCount={lanConnectedCount}
+        isIdle={presentation.isIdle}
         onSelectView={presentation.selectView}
         onToggleAutoRotate={presentation.toggleAutoRotate}
         onToggleAutoScroll={presentation.toggleAutoScroll}
