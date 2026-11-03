@@ -46,6 +46,8 @@
       "clear": "Wyczyść",
       "prevMonth": "Poprzedni miesiąc",
       "nextMonth": "Następny miesiąc",
+      "selectMonth": "Wybierz miesiąc",
+      "selectYear": "Wybierz rok",
       "hours": "Godziny",
       "minutes": "Minuty",
       "placeholderTime": "GG:mm",

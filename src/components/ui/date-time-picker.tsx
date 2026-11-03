@@ -8,6 +8,7 @@ import {
   Clock as ClockIcon,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -173,6 +174,28 @@ export function DateTimePicker({
     }
   };
 
+  const handleMonthChange = (newMonth: number) => {
+    setViewMonth(newMonth);
+    if (selectedDay !== null && selectedYear !== null) {
+      const maxDaysInNewMonth = new Date(viewYear, newMonth + 1, 0).getDate();
+      const clampedDay = Math.min(selectedDay, maxDaysInNewMonth);
+      setSelectedMonth(newMonth);
+      setSelectedDay(clampedDay);
+      emitValue(viewYear, newMonth, clampedDay, selectedHours, selectedMinutes);
+    }
+  };
+
+  const handleYearChange = (newYear: number) => {
+    setViewYear(newYear);
+    if (selectedDay !== null && selectedMonth !== null) {
+      const maxDaysInMonth = new Date(newYear, selectedMonth + 1, 0).getDate();
+      const clampedDay = Math.min(selectedDay, maxDaysInMonth);
+      setSelectedYear(newYear);
+      setSelectedDay(clampedDay);
+      emitValue(newYear, selectedMonth, clampedDay, selectedHours, selectedMinutes);
+    }
+  };
+
   const handleSelectTime = (hh: number, mm: number) => {
     setSelectedHours(hh);
     setSelectedMinutes(mm);
@@ -197,7 +220,19 @@ export function DateTimePicker({
     onChange?.('');
   };
 
+  const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+  const isTodayDisabled = Boolean(
+    (min && todayStr < min.split('T')[0]) || (max && todayStr > max.split('T')[0])
+  );
+
+  const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const tomorrowStr = `${tomorrowDate.getFullYear()}-${pad2(tomorrowDate.getMonth() + 1)}-${pad2(tomorrowDate.getDate())}`;
+  const isTomorrowDisabled = Boolean(
+    (min && tomorrowStr < min.split('T')[0]) || (max && tomorrowStr > max.split('T')[0])
+  );
+
   const handleSelectToday = () => {
+    if (isTodayDisabled) return;
     const today = new Date();
     setViewYear(today.getFullYear());
     setViewMonth(today.getMonth());
@@ -215,6 +250,7 @@ export function DateTimePicker({
   };
 
   const handleSelectTomorrow = () => {
+    if (isTomorrowDisabled) return;
     const tom = new Date();
     tom.setDate(tom.getDate() + 1);
     setViewYear(tom.getFullYear());
@@ -276,14 +312,32 @@ export function DateTimePicker({
     });
   }
 
-  const monthLabel = React.useMemo(() => {
-    const d = new Date(viewYear, viewMonth, 1);
-    const formatted = new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
+  const monthsList = React.useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-US', {
       month: 'long',
-      year: 'numeric',
-    }).format(d);
-    return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-  }, [viewYear, viewMonth, locale]);
+    });
+    return Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(2024, i, 1);
+      const name = formatter.format(d);
+      return {
+        value: i,
+        label: name.charAt(0).toUpperCase() + name.slice(1),
+      };
+    });
+  }, [locale]);
+
+  const yearsList = React.useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    const minYear = min ? parseDateTimeValue(min, mode)?.year ?? currentYear - 100 : currentYear - 100;
+    const maxYear = max ? parseDateTimeValue(max, mode)?.year ?? currentYear + 20 : currentYear + 20;
+    const start = Math.min(minYear, viewYear);
+    const end = Math.max(maxYear, viewYear);
+    const years: number[] = [];
+    for (let y = end; y >= start; y--) {
+      years.push(y);
+    }
+    return years;
+  }, [min, max, mode, viewYear]);
 
   const defaultPlaceholder =
     mode === 'time'
@@ -321,7 +375,7 @@ export function DateTimePicker({
             <span
               className={cn(
                 'truncate',
-                displayVal ? 'text-foreground font-semibold' : 'text-muted-foreground'
+                displayVal ? 'text-foreground font-semibold' : 'text-muted-foreground font-sans'
               )}
             >
               {displayVal || placeholder || defaultPlaceholder}
@@ -366,12 +420,49 @@ export function DateTimePicker({
         >
           {mode !== 'time' && (
             <div className="flex flex-col gap-2">
-              {/* Header: Month / Year with arrows */}
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs sm:text-sm font-bold capitalize text-foreground">
-                  {monthLabel}
-                </span>
-                <div className="flex items-center gap-0.5">
+              {/* Header: Month / Year quick selects with arrows */}
+              <div className="flex items-center justify-between gap-1.5 px-0.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="relative">
+                    <select
+                      value={viewMonth}
+                      onChange={(e) => handleMonthChange(parseInt(e.target.value, 10))}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="h-7 pl-2 pr-5 text-xs sm:text-sm font-semibold text-foreground bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-border/60 rounded-md appearance-none cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors capitalize"
+                      aria-label={t('selectMonth')}
+                    >
+                      {monthsList.map((m) => (
+                        <option
+                          key={m.value}
+                          value={m.value}
+                          className="bg-popover text-foreground capitalize"
+                        >
+                          {m.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 size-3 text-muted-foreground" />
+                  </div>
+
+                  <div className="relative">
+                    <select
+                      value={viewYear}
+                      onChange={(e) => handleYearChange(parseInt(e.target.value, 10))}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="h-7 pl-2 pr-5 text-xs sm:text-sm font-semibold font-mono text-foreground bg-muted/20 hover:bg-muted/40 border border-border/40 hover:border-border/60 rounded-md appearance-none cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
+                      aria-label={t('selectYear')}
+                    >
+                      {yearsList.map((y) => (
+                        <option key={y} value={y} className="bg-popover text-foreground font-mono">
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 size-3 text-muted-foreground" />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-0.5 shrink-0">
                   <Button
                     type="button"
                     variant="ghost"
@@ -399,15 +490,25 @@ export function DateTimePicker({
               <div className="flex items-center gap-1.5 px-0.5">
                 <button
                   type="button"
+                  disabled={isTodayDisabled}
                   onClick={handleSelectToday}
-                  className="h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  className={cn(
+                    'h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer',
+                    isTodayDisabled &&
+                      'opacity-40 cursor-not-allowed hover:bg-muted/20 hover:text-muted-foreground'
+                  )}
                 >
                   {t('today')}
                 </button>
                 <button
                   type="button"
+                  disabled={isTomorrowDisabled}
                   onClick={handleSelectTomorrow}
-                  className="h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                  className={cn(
+                    'h-6 px-2.5 text-[11px] font-semibold rounded-md border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer',
+                    isTomorrowDisabled &&
+                      'opacity-40 cursor-not-allowed hover:bg-muted/20 hover:text-muted-foreground'
+                  )}
                 >
                   {t('tomorrow')}
                 </button>

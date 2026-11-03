@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { cn } from '@/lib/utils';
 import { mergePlayerName } from '@/domain/player/identity';
 import { PlayerIdentityFields } from './PlayerIdentityFields';
@@ -553,6 +554,42 @@ export function RegistrationView({
                               </option>
                             ))}
                           </Select>
+                          {field.description && (
+                            <span className="text-[11px] text-muted-foreground leading-normal">
+                              {field.description}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    if (field.type === 'date') {
+                      return (
+                        <div key={field.id} className="flex flex-col gap-1.5">
+                          <label
+                            htmlFor={`field-${field.id}`}
+                            className="text-xs font-semibold text-foreground flex items-center justify-between"
+                          >
+                            <span>
+                              {field.label}{' '}
+                              {field.required ? (
+                                <span className="text-destructive">*</span>
+                              ) : (
+                                <span className="text-[11px] font-normal text-muted-foreground">
+                                  ({t('optional')})
+                                </span>
+                              )}
+                            </span>
+                          </label>
+                          <DateTimePicker
+                            id={`field-${field.id}`}
+                            mode="date"
+                            value={value ? String(value) : ''}
+                            onChange={(val) => onRegistrationFieldChange?.(field.id, val)}
+                            placeholder={field.placeholder}
+                            disabled={isJoining}
+                            className="h-11 text-base sm:text-sm rounded-xl bg-background/40 border-border/70"
+                          />
                           {field.description && (
                             <span className="text-[11px] text-muted-foreground leading-normal">
                               {field.description}

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   Dialog,
@@ -301,6 +302,35 @@ export function EditRegistrationDialog({
                             </option>
                           ))}
                         </Select>
+                      </div>
+                    );
+                  }
+
+                  if (field.type === 'date') {
+                    return (
+                      <div key={field.id} className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor={`edit-field-${field.id}`}
+                          className="text-xs font-semibold text-foreground"
+                        >
+                          {field.label}{' '}
+                          {field.required ? (
+                            <span className="text-destructive">*</span>
+                          ) : (
+                            <span className="text-[11px] font-normal text-muted-foreground">
+                              ({t('optional')})
+                            </span>
+                          )}
+                        </label>
+                        <DateTimePicker
+                          id={`edit-field-${field.id}`}
+                          mode="date"
+                          value={value ? String(value) : ''}
+                          placeholder={field.placeholder || ''}
+                          onChange={(val) => handleFieldChange(field.id, val)}
+                          disabled={isSaving}
+                          className="h-10 text-xs sm:text-sm rounded-xl"
+                        />
                       </div>
                     );
                   }

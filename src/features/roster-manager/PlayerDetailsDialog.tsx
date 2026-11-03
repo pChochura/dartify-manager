@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import {
   Dialog,
   DialogContent,
@@ -492,6 +493,15 @@ export function PlayerDetailsDialog({
                             />
                             <span className="text-xs text-foreground font-medium select-none">{field.placeholder || field.label}</span>
                           </div>
+                        ) : field.type === 'date' ? (
+                          <DateTimePicker
+                            mode="date"
+                            value={val ? String(val) : ''}
+                            onChange={(dateVal) => handleFieldChange(field.id, dateVal)}
+                            placeholder={field.placeholder}
+                            disabled={isArchived}
+                            className="h-10 text-sm"
+                          />
                         ) : (
                           <Input
                             type={field.type}

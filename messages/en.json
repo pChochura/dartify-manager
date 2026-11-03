@@ -46,6 +46,8 @@
       "clear": "Clear",
       "prevMonth": "Previous month",
       "nextMonth": "Next month",
+      "selectMonth": "Select month",
+      "selectYear": "Select year",
       "hours": "Hours",
       "minutes": "Minutes",
       "placeholderTime": "HH:mm",
