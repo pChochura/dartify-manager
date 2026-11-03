@@ -124,6 +124,23 @@ export function useOrganizerLanHub({
         case 'peer_join': {
           const payload = signal.payload as PeerJoinPayload;
           if (payload.role !== 'scorer') return;
+
+          const existing = connectionsRef.current.get(fromPeerId);
+          if (existing) {
+            const pc = existing.pc;
+            const isConnOpen = existing.dataChannel?.readyState === 'open';
+            const isNegotiating =
+              (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
+              (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
+
+            if (isConnOpen || isNegotiating) {
+              console.log(
+                `[Dartify LAN Hub] Peer ${fromPeerId} join beacon ignored: connection already active/negotiating (ice=${pc.iceConnectionState}, conn=${pc.connectionState})`
+              );
+              return;
+            }
+          }
+
           console.log(`[Dartify LAN Hub] Scorer joined: ${fromPeerId} (${payload.stationName || 'unnamed'})`);
           await initializeHostPeerConnection(fromPeerId, payload);
           break;

@@ -138,20 +138,34 @@ export function useScorerLanClient({
       connect
     );
 
-    // Periodically re-announce join while not connected so any late-joining host pairs immediately
+    // Periodically re-announce join only when truly disconnected and not actively negotiating
     joinBeaconTimer = setInterval(() => {
-      if (dataChannelRef.current?.readyState !== 'open') {
+      const pc = pcRef.current;
+      const isConnected = dataChannelRef.current?.readyState === 'open';
+      const isNegotiating =
+        pc &&
+        (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
+        (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
+
+      if (!isConnected && !isNegotiating) {
         sendJoinBeacon();
       }
-    }, 3000);
+    }, 6000);
 
     async function handleIncomingSignal(signal: LanSignal) {
       if (isDisposed) return;
 
       switch (signal.type) {
         case 'host_announce': {
-          // If the host just announced itself and we're not connected, request connection
-          if (!pcRef.current || dataChannelRef.current?.readyState !== 'open') {
+          // If the host just announced itself and we're not connected/negotiating, request connection
+          const pc = pcRef.current;
+          const isConnected = dataChannelRef.current?.readyState === 'open';
+          const isNegotiating =
+            pc &&
+            (pc.connectionState === 'connecting' || pc.connectionState === 'new') &&
+            (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new');
+
+          if (!isConnected && !isNegotiating) {
             connect();
           }
           break;
