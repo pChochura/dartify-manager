@@ -157,6 +157,12 @@
     },
     "footer": "Dartify Tournament Platform • Progresywna Aplikacja Webowa"
   },
+  "ActiveTournamentBar": {
+    "inProgress": "Trwa turniej",
+    "lobbyOpen": "Lobby otwarte",
+    "resumeBtn": "Wróć",
+    "dismiss": "Ukryj"
+  },
   "Auth": {
     "signInTitle": "Logowanie",
     "roleSelectorLabel": "Loguję się jako:",
@@ -409,6 +415,7 @@
       "title": "Centrum Turnieju Na Żywo",
       "subtitle": "Drabinka publiczna, tabele grupowe i zapis rzutów meczów na żywo",
       "openLobbyLink": "Dołącz / Zamelduj się",
+      "myConsoleBtn": "Moja konsola gracza",
       "tvLink": "Ekran TV",
       "copyShareLink": "Udostępnij",
       "linkCopied": "Skopiowano link!",
@@ -1528,6 +1535,7 @@
     "tournamentPasswordPlaceholder": "Wpisz hasło dołączenia",
     "tournamentPasswordHelp": "Ten turniej jest chroniony hasłem ustalonym przez organizatora.",
     "joinBtn": "Dołącz do turnieju",
+    "resumeGameBtn": "Wróć do gry",
     "joining": "Dołączanie do poczekalni...",
     "slotsLeft": "Pozostało {count} z {max} wolnych miejsc",
     "capacityFull": "Osiągnięto limit uczestników turnieju ({max} graczy).",
@@ -2068,6 +2076,8 @@
       "feePaid": "Wpisowe opłacone",
       "matchesPlayed": "Rozegrane mecze",
       "viewLobby": "Przejdź do poczekalni",
+      "openConsole": "Wejdź do konsoli",
+      "viewBracket": "Zobacz drabinkę",
       "viewTournament": "Zobacz turniej",
       "winner": "Zwycięzca 🏆",
       "runnerUp": "Finalista 🥈",

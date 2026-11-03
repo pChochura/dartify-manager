@@ -114,7 +114,7 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
               return (
                 <Link
                   key={tourn.tournamentId}
-                  href={`/tournaments/${tourn.tournamentSlug || tourn.tournamentId}`}
+                  href={`/join/${tourn.tournamentSlug || tourn.tournamentId}`}
                   className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-muted/15 cursor-pointer select-none"
                 >
                   <div className="flex flex-col gap-2 min-w-0">
@@ -199,7 +199,11 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
                     </div>
 
                     <span className="inline-flex items-center justify-center h-8 px-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs gap-1.5 shadow-xs group-hover:bg-primary/90 transition-colors shrink-0">
-                      <span>{t("tournaments.viewTournament")}</span>
+                      <span>
+                        {isOpen
+                          ? t("tournaments.viewLobby")
+                          : t("tournaments.openConsole")}
+                      </span>
                       <ArrowRight className="size-3.5 rtl:-scale-x-100 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>

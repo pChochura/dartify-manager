@@ -157,6 +157,12 @@
     },
     "footer": "Dartify Tournament Platform • Progressive Web Application"
   },
+  "ActiveTournamentBar": {
+    "inProgress": "Tournament in progress",
+    "lobbyOpen": "Lobby open",
+    "resumeBtn": "Resume",
+    "dismiss": "Dismiss"
+  },
   "Auth": {
     "signInTitle": "Sign In",
     "roleSelectorLabel": "I am signing in as:",
@@ -409,6 +415,7 @@
       "title": "Live Tournament Center",
       "subtitle": "Public brackets, group crosstables, and turn-by-turn match records",
       "openLobbyLink": "Player Check-In",
+      "myConsoleBtn": "My Player Console",
       "tvLink": "TV Scoreboard",
       "copyShareLink": "Share",
       "linkCopied": "Link Copied!",
@@ -1528,6 +1535,7 @@
     "tournamentPasswordPlaceholder": "Enter entry password",
     "tournamentPasswordHelp": "This tournament is protected by an entry password set by the organizer.",
     "joinBtn": "Join Tournament",
+    "resumeGameBtn": "Resume Game",
     "joining": "Joining lobby...",
     "slotsLeft": "{count} of {max} slots remaining",
     "capacityFull": "Tournament is at full capacity ({max} players).",
@@ -2068,6 +2076,8 @@
       "feePaid": "Fee Paid",
       "matchesPlayed": "Matches played",
       "viewLobby": "Open Lobby",
+      "openConsole": "Open Console",
+      "viewBracket": "View Bracket",
       "viewTournament": "View Tournament",
       "winner": "Winner 🏆",
       "runnerUp": "Runner-Up 🥈",

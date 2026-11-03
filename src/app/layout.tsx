@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { NavigationProgressBar } from "@/components/NavigationProgressBar";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { FocusModalityManager } from "@/components/FocusModalityManager";
+import { ActiveTournamentFloatingBar } from "@/components/ActiveTournamentFloatingBar";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -86,6 +87,9 @@ export default async function RootLayout({
           <NextIntlClientProvider messages={messages} locale={locale}>
             <TooltipProvider delayDuration={150}>
               {children}
+              <Suspense fallback={null}>
+                <ActiveTournamentFloatingBar />
+              </Suspense>
             </TooltipProvider>
           </NextIntlClientProvider>
         </ThemeProvider>

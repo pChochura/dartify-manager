@@ -6,6 +6,7 @@ import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { applyChange } from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
+import { recordActiveTournamentSession, removeActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface StoredPlayer {
@@ -103,20 +104,53 @@ export function usePlayerLobby({
           is_unpaired: matched.is_unpaired ?? parsed.is_unpaired,
         };
         setStoredPlayer(synced);
+        if (tournament.status === 'completed' || tournament.status === 'trashed') {
+          removeActiveTournamentSession(tournament.id);
+        } else {
+          recordActiveTournamentSession({
+            tournamentId: tournament.id,
+            tournamentSlug: tournament.public_slug,
+            tournamentName: tournament.name,
+            status: tournament.status,
+            playerId: synced.id,
+            playerNickname: synced.nickname,
+          });
+        }
       } else {
         localStorage.removeItem(storageKey);
+        removeActiveTournamentSession(tournament.id);
         setStoredPlayer(null);
         if (!userInitiatedLeave.current) setRemovedNotice(parsed.nickname);
       }
     } catch {
       localStorage.removeItem(storageKey);
+      removeActiveTournamentSession(tournament.id);
     }
-  }, [players, storageKey]);
+  }, [players, storageKey, tournament.id, tournament.name, tournament.public_slug, tournament.status]);
 
   useEffect(() => {
     return subscribeToLobby(tournament.id, {
       onPlayerChange: (event) => setPlayers((prev) => applyChange(prev, event)),
-      onTournamentUpdate: (row) => setTournament((prev) => ({ ...prev, ...row })),
+      onTournamentUpdate: (row) => {
+        setTournament((prev) => {
+          const next = { ...prev, ...row };
+          if (storedPlayerRef.current) {
+            if (next.status === 'completed' || next.status === 'trashed') {
+              removeActiveTournamentSession(next.id);
+            } else {
+              recordActiveTournamentSession({
+                tournamentId: next.id,
+                tournamentSlug: next.public_slug,
+                tournamentName: next.name,
+                status: next.status,
+                playerId: storedPlayerRef.current.id,
+                playerNickname: storedPlayerRef.current.nickname,
+              });
+            }
+          }
+          return next;
+        });
+      },
       onReconnected: async () => {
         const snapshot = await fetchTournamentLiveDataClient(tournament.id);
         if (snapshot.players) setPlayers(snapshot.players);
@@ -212,6 +246,14 @@ export function usePlayerLobby({
         } else {
           localStorage.setItem(`dartify_player_id_${tournament.public_slug}`, res.player.id);
         }
+        recordActiveTournamentSession({
+          tournamentId: tournament.id,
+          tournamentSlug: tournament.public_slug,
+          tournamentName: tournament.name,
+          status: tournament.status,
+          playerId: res.player.id,
+          playerNickname: res.player.nickname,
+        });
         setStoredPlayer(res.player);
         setFirstName('');
         setLastName('');
@@ -242,6 +284,7 @@ export function usePlayerLobby({
     } finally {
       localStorage.removeItem(storageKey);
       localStorage.removeItem(`dartify_player_id_${tournament.public_slug}`);
+      removeActiveTournamentSession(tournament.id);
       setStoredPlayer(null);
       setShowLeaveDialog(false);
       setIsLeaving(false);

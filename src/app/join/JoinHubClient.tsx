@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/EmptyState';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
 import { TournamentCard } from '@/components/TournamentCard';
+import { useActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import {
   ArrowRight,
   Calendar,
@@ -34,6 +35,7 @@ interface JoinHubClientProps {
 export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
   const t = useTranslations('PlayerJoin');
   const tTourn = useTranslations('Tournament');
+  const { activeSessions } = useActiveTournamentSession();
   const locale = useLocale();
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }),
@@ -246,10 +248,14 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                 ? dateFormatter.format(new Date(tourn.starts_at))
                 : null;
 
+              const isParticipant = activeSessions.some(
+                (s) => s.tournamentId === tourn.id || s.tournamentSlug === tourn.public_slug
+              );
+
               return (
                 <TournamentCard
                   key={tourn.id}
-                  href={bracketUrl}
+                  href={isParticipant ? joinUrl : bracketUrl}
                   title={tourn.name}
                   image={tourn.venue_image_url}
                   venueName={tourn.venue_name}
@@ -292,7 +298,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   }
                   actions={
                     <div className="flex items-center justify-end w-full">
-                      {isOpen ? (
+                      {isParticipant || isOpen ? (
                         <Button
                           asChild
                           size="sm"
@@ -303,7 +309,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                             href={joinUrl}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <span>{t('joinBtn')}</span>
+                            <span>{isParticipant ? t('resumeGameBtn') : t('joinBtn')}</span>
                             <ArrowRight className="size-3.5 rtl:-scale-x-100" />
                           </Link>
                         </Button>

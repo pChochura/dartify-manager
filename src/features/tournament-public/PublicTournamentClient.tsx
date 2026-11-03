@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
 import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
 import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
+import { useActiveTournamentSession } from "@/hooks/useActiveTournamentSession";
 import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
 import {
   parseTournamentPhases,
@@ -54,8 +55,13 @@ export function PublicTournamentClient({
   const t = useTranslations("Tournament.publicView");
   const tTourn = useTranslations("Tournament");
   const tJoin = useTranslations("PlayerJoin");
+  const { activeSessions } = useActiveTournamentSession();
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
+
+  const isParticipant = activeSessions.some(
+    (s) => s.tournamentId === tournament.id || s.tournamentSlug === tournament.public_slug
+  );
 
   const dateFormatter = useMemo(() => {
     return new Intl.DateTimeFormat(locale === "pl" ? "pl-PL" : "en-US", {
@@ -191,7 +197,7 @@ export function PublicTournamentClient({
               </div>
             </div>
 
-            {tournament.public_slug && isOpen && (
+            {tournament.public_slug && (isOpen || isParticipant) && (
               <div className="shrink-0 flex items-center w-full sm:w-auto">
                 <Button
                   asChild
@@ -200,7 +206,7 @@ export function PublicTournamentClient({
                 >
                   <Link href={`/join/${tournament.public_slug}`}>
                     <UserCheck className="size-4" />
-                    <span>{t("openLobbyLink")}</span>
+                    <span>{isParticipant && !isOpen ? t("myConsoleBtn") : t("openLobbyLink")}</span>
                   </Link>
                 </Button>
               </div>

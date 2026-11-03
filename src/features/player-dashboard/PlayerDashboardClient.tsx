@@ -18,6 +18,7 @@ import { PlayerMatchesTab } from './PlayerMatchesTab';
 import { PlayerStatsTab } from './PlayerStatsTab';
 import { PlayerProfileTab } from './PlayerProfileTab';
 import { ClaimGuestBanner } from './ClaimGuestBanner';
+import { recordActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import type { PlayerDashboardData } from '@/application/player/ports';
 import { useTranslations } from 'next-intl';
 
@@ -46,6 +47,25 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const { addNotification } = useNotificationInbox();
 
   const { profile, tournaments, matches, careerStats } = initialData;
+
+  // Sync active tournaments with local session cache for persistent bar & quick resume
+  useEffect(() => {
+    if (!isOwner || !tournaments) return;
+    const active = tournaments.filter(
+      (t) => t.tournamentStatus === 'open' || t.tournamentStatus === 'in_progress'
+    );
+    for (const tourn of active) {
+      recordActiveTournamentSession({
+        tournamentId: tourn.tournamentId,
+        tournamentSlug: tourn.tournamentSlug || tourn.tournamentId,
+        tournamentName: tourn.tournamentName,
+        status: tourn.tournamentStatus,
+        playerId: profile.id,
+        playerNickname: profile.nickname || profile.fullName,
+        joinedAt: tourn.joinedAt,
+      });
+    }
+  }, [isOwner, tournaments, profile.id, profile.nickname, profile.fullName]);
 
   // Organizer Application Status Notifications (Catch-up on load)
   useEffect(() => {
