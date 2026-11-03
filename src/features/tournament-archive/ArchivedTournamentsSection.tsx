@@ -20,8 +20,9 @@ import {
   Dialog,
   DialogContent,
   DialogHeader,
+  DialogBody,
   DialogFooter,
-  } from '@/components/ui/dialog';
+} from '@/components/ui/dialog';
 import {
   restoreTournamentAction,
   permanentDeleteTournamentAction,
@@ -106,7 +107,7 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      {actionError && (
+      {actionError && !permanentDeleteTarget && (
         <div className="flex items-center gap-2 p-3.5 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-xs">
           <AlertCircle className="size-4 shrink-0" />
           <span>{actionError}</span>
@@ -157,7 +158,10 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
                     <IconButton
                       label={t('trash.deletePermanentlyBtn')}
                       size="sm"
-                      onClick={() => setPermanentDeleteTarget(tournament)}
+                      onClick={() => {
+                        setActionError(null);
+                        setPermanentDeleteTarget(tournament);
+                      }}
                       className="text-muted-foreground hover:text-destructive"
                     >
                       <Trash2 />
@@ -195,22 +199,45 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
       {/* Confirmation Dialog for Permanent Deletion */}
       <Dialog
         open={Boolean(permanentDeleteTarget)}
-        onOpenChange={(open) => !open && setPermanentDeleteTarget(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPermanentDeleteTarget(null);
+            setActionError(null);
+          }
+        }}
       >
         <DialogContent size="sm">
           <DialogHeader
-            icon={<Trash2 />}
+            icon={<Trash2 className="size-5 text-destructive shrink-0" />}
             title={t('trash.confirmDeleteTitle')}
-            description={t('trash.confirmDeleteDesc', { name: permanentDeleteTarget?.name ?? '' })}
-            onClose={() => setPermanentDeleteTarget(null)}
+            onClose={() => {
+              setPermanentDeleteTarget(null);
+              setActionError(null);
+            }}
           />
+
+          <DialogBody className="gap-3">
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+              {t('trash.confirmDeleteDesc', { name: permanentDeleteTarget?.name ?? '' })}
+            </p>
+
+            {actionError && (
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0" />
+                <span>{actionError}</span>
+              </div>
+            )}
+          </DialogBody>
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               disabled={isDeletingPermanently}
-              onClick={() => setPermanentDeleteTarget(null)}
+              onClick={() => {
+                setPermanentDeleteTarget(null);
+                setActionError(null);
+              }}
             >
               {tCommon('cancel')}
             </Button>
@@ -219,6 +246,7 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
               variant="default"
               disabled={isDeletingPermanently}
               onClick={handlePermanentDelete}
+              className="gap-1.5"
             >
               {isDeletingPermanently ? (
                 <>
