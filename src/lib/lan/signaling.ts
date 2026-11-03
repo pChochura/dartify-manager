@@ -195,12 +195,28 @@ export function serializeIceCandidate(candidate: RTCIceCandidate): RTCIceCandida
  * Default WebRTC configuration for LAN peer connections.
  * Standard public STUN servers are included to speed up candidate gathering,
  * while local host candidates (LAN IPv4) connect directly over venue Wi-Fi.
+ * Supports optional TURN relay via environment variables when mDNS/P2P is restricted.
  */
-export const DEFAULT_RTC_CONFIGURATION: RTCConfiguration = {
-  iceServers: [
+export function getRtcConfiguration(): RTCConfiguration {
+  const iceServers: RTCIceServer[] = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun2.l.google.com:19302' },
     { urls: 'stun:stun.cloudflare.com:3478' },
-  ],
-};
+  ];
+
+  const turnUrl = process.env.NEXT_PUBLIC_TURN_SERVER_URL;
+  if (turnUrl) {
+    const turnUsername = process.env.NEXT_PUBLIC_TURN_USERNAME;
+    const turnCredential = process.env.NEXT_PUBLIC_TURN_CREDENTIAL;
+    iceServers.push({
+      urls: turnUrl.split(',').map((u) => u.trim()),
+      username: turnUsername,
+      credential: turnCredential,
+    });
+  }
+
+  return { iceServers };
+}
+
+export const DEFAULT_RTC_CONFIGURATION: RTCConfiguration = getRtcConfiguration();
