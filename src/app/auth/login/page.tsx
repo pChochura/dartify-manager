@@ -18,6 +18,7 @@ function LoginForm() {
   const t = useTranslations('Auth');
   const searchParams = useSearchParams();
   const nextUrl = searchParams.get('next') || '';
+  const reason = searchParams.get('reason');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -107,6 +108,9 @@ function LoginForm() {
         </span>
       }
     >
+      {reason === 'session_revoked' || reason === 'session_terminated' ? (
+        <InlineNotice tone="information">{t('sessionRevokedNotice')}</InlineNotice>
+      ) : null}
       {serverError ? <InlineNotice tone="error">{serverError}</InlineNotice> : null}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { parseUserAgent } from '@/domain/user/user-session';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
@@ -7,10 +8,27 @@ export async function GET(request: Request) {
   const origin = requestUrl.origin;
 
   let defaultTarget = '/player';
+  let newSessionToken: string | null = null;
+
   if (code) {
     const supabase = createClient();
     const { data } = await supabase.auth.exchangeCodeForSession(code);
     if (data?.user) {
+      newSessionToken = crypto.randomUUID();
+      const userAgent = request.headers.get('user-agent') || 'Unknown device';
+      const clientIp = request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || 'Unknown IP';
+      const parsed = parseUserAgent(userAgent);
+
+      await supabase.rpc('register_active_session', {
+        p_user_id: data.user.id,
+        p_session_token: newSessionToken,
+        p_device_info: userAgent.substring(0, 255),
+        p_ip_address: clientIp.substring(0, 45),
+        p_device_type: parsed.deviceType,
+        p_os_name: parsed.osName,
+        p_browser_name: parsed.browserName,
+      });
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('role, organizer_status')
@@ -26,6 +44,16 @@ export async function GET(request: Request) {
   const next = requestUrl.searchParams.get('next');
   const target = next && next.startsWith('/') && !next.startsWith('//') ? next : defaultTarget;
 
-  // URL to redirect to after sign in process completes
-  return NextResponse.redirect(`${origin}${target}`);
+  const response = NextResponse.redirect(`${origin}${target}`);
+  if (newSessionToken) {
+    response.cookies.set('dartify_session_token', newSessionToken, {
+      path: '/',
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+  }
+
+  return response;
 }

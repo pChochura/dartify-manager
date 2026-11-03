@@ -225,7 +225,8 @@
     "savingPassword": "Zapisywanie hasła...",
     "passwordResetSent": "Link do resetowania hasła został wysłany na Twój adres e-mail.",
     "showPassword": "Pokaż hasło",
-    "hidePassword": "Ukryj hasło"
+    "hidePassword": "Ukryj hasło",
+    "sessionRevokedNotice": "Zostałeś wylogowany, ponieważ ta sesja została zakończona w ustawieniach konta."
   },
   "Dashboard": {
     "welcome": "Witaj",
@@ -2440,7 +2441,29 @@
     "testNotificationRowDesc": "Zasymuluj wywołanie meczu z aktualnymi ustawieniami dźwięku, wibracji i powiadomień",
     "testNotificationTitle": "Wywołanie meczu • Tarcza 3",
     "testNotificationBody": "Twój mecz przeciwko Jan Kowalski rozpoczyna się na tarczy 3.",
-    "testNotificationAction": "Zobacz ustawienia"
+    "testNotificationAction": "Zobacz ustawienia",
+    "cancel": "Anuluj",
+    "tabs": {
+      "notifications": "Powiadomienia i dźwięki",
+      "sessions": "Urządzenia i sesje"
+    },
+    "sessions": {
+      "title": "Aktywne urządzenia i sesje",
+      "description": "Zarządzaj urządzeniami, na których aktualnie zalogowane jest Twoje konto. Jeśli zauważysz nieznane urządzenie, natychmiast je odłącz.",
+      "revokeAllOthers": "Wyloguj wszystkie inne urządzenia",
+      "thisDevice": "To urządzenie",
+      "lastActive": "Aktywne {timeAgo}",
+      "loggedInAt": "Zalogowano {date}",
+      "revoke": "Odłącz",
+      "revokeConfirmTitle": "Odłączyć sesję urządzenia?",
+      "revokeConfirmMessage": "Spowoduje to natychmiastowe wylogowanie z urządzenia {device}. Aby z niego korzystać, konieczne będzie ponowne zalogowanie.",
+      "revokeAllOthersConfirmTitle": "Wylogować wszystkie inne urządzenia?",
+      "revokeAllOthersConfirmMessage": "Wszystkie aktywne sesje oprócz tej bieżącej przeglądarki zostaną natychmiast zakończone.",
+      "revokeSuccess": "Sesja dla {device} została pomyślnie odłączona.",
+      "revokeAllSuccess": "Wszystkie pozostałe sesje urządzeń zostały odłączone.",
+      "revokeError": "Nie udało się odłączyć sesji. Spróbuj ponownie.",
+      "noSessionsFound": "Brak aktywnych sesji."
+    }
   },
   "Clubs": {
     "tournamentClubSectionTitle": "Klub",

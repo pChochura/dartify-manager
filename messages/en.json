@@ -225,7 +225,8 @@
     "savingPassword": "Saving password...",
     "passwordResetSent": "Password reset link sent to your email.",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "sessionRevokedNotice": "You were signed out because this session was revoked from your account settings."
   },
   "Dashboard": {
     "welcome": "Welcome",
@@ -2440,7 +2441,29 @@
     "testNotificationRowDesc": "Simulate a live match call with your current sound, vibration, and push settings",
     "testNotificationTitle": "Match Call • Board 3",
     "testNotificationBody": "Your match against John Doe is starting now on Board 3.",
-    "testNotificationAction": "View Settings"
+    "testNotificationAction": "View Settings",
+    "cancel": "Cancel",
+    "tabs": {
+      "notifications": "Notifications & Audio",
+      "sessions": "Devices & Sessions"
+    },
+    "sessions": {
+      "title": "Active Devices & Sessions",
+      "description": "Manage devices where your account is currently signed in. If you see an unfamiliar device, revoke it immediately.",
+      "revokeAllOthers": "Sign out all other devices",
+      "thisDevice": "This device",
+      "lastActive": "Last active {timeAgo}",
+      "loggedInAt": "Signed in {date}",
+      "revoke": "Revoke",
+      "revokeConfirmTitle": "Revoke device session?",
+      "revokeConfirmMessage": "This will immediately sign out {device}. You will need to log in again on that device.",
+      "revokeAllOthersConfirmTitle": "Sign out all other devices?",
+      "revokeAllOthersConfirmMessage": "All active sessions except this current browser will be terminated immediately.",
+      "revokeSuccess": "Session for {device} has been revoked.",
+      "revokeAllSuccess": "All other device sessions have been revoked.",
+      "revokeError": "Failed to revoke session. Please try again.",
+      "noSessionsFound": "No active sessions found."
+    }
   },
   "Clubs": {
     "tournamentClubSectionTitle": "Club",

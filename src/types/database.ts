@@ -969,32 +969,47 @@ export type Database = {
       }
       user_sessions: {
         Row: {
+          browser_name: string | null
           created_at: string | null
           device_info: string | null
+          device_type: string | null
           id: string
           ip_address: string | null
           is_active: boolean | null
           last_active_at: string | null
+          os_name: string | null
+          revoked_at: string | null
+          revoked_by: string | null
           session_token: string
           user_id: string
         }
         Insert: {
+          browser_name?: string | null
           created_at?: string | null
           device_info?: string | null
+          device_type?: string | null
           id?: string
           ip_address?: string | null
           is_active?: boolean | null
           last_active_at?: string | null
+          os_name?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           session_token: string
           user_id: string
         }
         Update: {
+          browser_name?: string | null
           created_at?: string | null
           device_info?: string | null
+          device_type?: string | null
           id?: string
           ip_address?: string | null
           is_active?: boolean | null
           last_active_at?: string | null
+          os_name?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
           session_token?: string
           user_id?: string
         }
@@ -1024,12 +1039,37 @@ export type Database = {
       }
       register_active_session: {
         Args: {
+          p_browser_name?: string
           p_device_info?: string
+          p_device_type?: string
+          p_ip_address?: string
+          p_os_name?: string
+          p_session_token: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
+      touch_session_activity: {
+        Args: {
           p_ip_address?: string
           p_session_token: string
           p_user_id: string
         }
         Returns: undefined
+      }
+      revoke_user_session: {
+        Args: {
+          p_session_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      revoke_all_other_sessions: {
+        Args: {
+          p_current_session_token: string
+          p_user_id: string
+        }
+        Returns: number
       }
       request_club_membership: {
         Args: {

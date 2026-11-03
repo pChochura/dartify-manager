@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard';
 import { validateEmail, evaluatePassword } from '@/lib/auth-validation';
+import { parseUserAgent } from '@/domain/user/user-session';
 import { headers, cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -103,19 +104,23 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
   }
 
   if (data?.user) {
-    // Single-Session / Anti-Account Sharing Logic:
-    // Generate a new unique session token for this device/login
+    // Multi-Device Session Management:
+    // Generate a unique session token for this device/login
     const newSessionToken = crypto.randomUUID();
     const reqHeaders = headers();
     const userAgent = reqHeaders.get('user-agent') || 'Unknown device';
     const clientIp = reqHeaders.get('x-forwarded-for')?.split(',')[0] || reqHeaders.get('x-real-ip') || 'Unknown IP';
+    const parsed = parseUserAgent(userAgent);
 
-    // Invalidate previous sessions and register new active session in PostgreSQL
+    // Register new active device session in PostgreSQL
     await supabase.rpc('register_active_session', {
       p_user_id: data.user.id,
       p_session_token: newSessionToken,
       p_device_info: userAgent.substring(0, 255),
       p_ip_address: clientIp.substring(0, 45),
+      p_device_type: parsed.deviceType,
+      p_os_name: parsed.osName,
+      p_browser_name: parsed.browserName,
     });
 
     // Store active session token in an HTTP-only secure cookie
@@ -140,6 +145,21 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
 
 export async function signOutAction(): Promise<void> {
   const supabase = createClient();
+  const currentToken = cookies().get('dartify_session_token')?.value;
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (user && currentToken) {
+    await supabase
+      .from('user_sessions')
+      .update({
+        is_active: false,
+        revoked_at: new Date().toISOString(),
+        revoked_by: 'sign_out',
+      })
+      .eq('session_token', currentToken)
+      .eq('user_id', user.id);
+  }
+
   await supabase.auth.signOut();
   cookies().delete('dartify_session_token');
   redirect('/');

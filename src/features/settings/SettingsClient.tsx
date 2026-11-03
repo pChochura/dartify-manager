@@ -11,18 +11,33 @@ import {
   RotateCcw,
   Settings,
   Check,
+  Smartphone,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+  TabsBadge,
+} from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useNotificationSettings } from '@/hooks/useNotificationSettings';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { playSynthesizedTone, type SoundTone } from '@/lib/audio/sound-synthesizer';
 import { triggerVibration, type VibrationPattern } from '@/lib/audio/haptics';
+import { ActiveSessionsTab } from './ActiveSessionsTab';
+import type { UserDeviceSession } from '@/domain/user/user-session';
 
-export function SettingsClient() {
+export function SettingsClient({
+  initialSessions = [],
+}: {
+  initialSessions?: UserDeviceSession[];
+}) {
   const t = useTranslations('Settings');
+  const [sessionsCount, setSessionsCount] = useState(initialSessions.length);
 
   const { settings, updateSettings, resetDefaults } = useNotificationSettings();
   const { addNotification } = useNotificationInbox();
@@ -164,7 +179,23 @@ export function SettingsClient() {
         </div>
       </div>
 
-      {/* 2. Audio & Sounds Section Card */}
+      <Tabs defaultValue="notifications" syncWithUrl paramName="tab" className="w-full">
+        <TabsList variant="line" className="mb-6">
+          <TabsTrigger variant="line" value="notifications">
+            <Bell className="size-4 mr-2" />
+            <span>{t('tabs.notifications')}</span>
+          </TabsTrigger>
+          <TabsTrigger variant="line" value="sessions">
+            <Smartphone className="size-4 mr-2" />
+            <span>{t('tabs.sessions')}</span>
+            {sessionsCount > 0 ? (
+              <TabsBadge className="ml-1.5">{sessionsCount}</TabsBadge>
+            ) : null}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="notifications" className="space-y-8">
+          {/* 2. Audio & Sounds Section Card */}
       <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
         {/* Section Header */}
         <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
@@ -718,6 +749,15 @@ export function SettingsClient() {
           </div>
         </div>
       </div>
-    </div>
-  );
+    </TabsContent>
+
+      <TabsContent value="sessions" className="space-y-6">
+        <ActiveSessionsTab
+          initialSessions={initialSessions}
+          onCountChange={setSessionsCount}
+        />
+      </TabsContent>
+    </Tabs>
+  </div>
+);
 }

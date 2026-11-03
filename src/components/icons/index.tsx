@@ -570,3 +570,16 @@ export const Upload = createIcon("Upload", (
     <line x1="12" y1="3" x2="12" y2="15" />
   </>
 ));
+
+export const Laptop = createIcon("Laptop", (
+  <>
+    <path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16" />
+  </>
+));
+
+export const Tablet = createIcon("Tablet", (
+  <>
+    <rect width="16" height="20" x="4" y="2" rx="2" ry="2" />
+    <line x1="12" x2="12.01" y1="18" y2="18" />
+  </>
+));
