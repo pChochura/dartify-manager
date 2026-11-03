@@ -43,6 +43,7 @@ interface TVHeaderProps {
   isFullscreen: boolean;
   currentTime: string;
   hasGroups?: boolean;
+  lanConnectedCount?: number;
   onSelectView: (mode: TVViewMode) => void;
   onToggleAutoRotate: () => void;
   onToggleAutoScroll?: () => void;
@@ -64,6 +65,7 @@ export function TVHeader({
   isFullscreen,
   currentTime,
   hasGroups = false,
+  lanConnectedCount,
   onSelectView,
   onToggleAutoRotate,
   onToggleAutoScroll,
@@ -203,6 +205,16 @@ export function TVHeader({
             </div>
           ) : (
             <div className="flex items-center gap-2">
+              {lanConnectedCount != null && lanConnectedCount > 0 && (
+                <div
+                  className="h-9 hidden md:flex items-center gap-1.5 px-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs font-bold shrink-0 cursor-default"
+                  title="LAN Mesh Active: Receiving real-time scores directly over local Wi-Fi"
+                >
+                  <span className="size-2 rounded-full bg-primary animate-pulse" />
+                  <span className="font-mono text-[11px]">LAN: {lanConnectedCount}</span>
+                </div>
+              )}
+
               {/* Option 1: Fullscreen Toggle */}
               <TooltipGuide content={isFullscreen ? t('exitFullscreen') : t('fullscreen')}>
                 <Button

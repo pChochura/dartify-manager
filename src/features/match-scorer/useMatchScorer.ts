@@ -988,6 +988,8 @@ export function useMatchScorer({
     isStartingMatch,
     isReopeningMatch,
     isOffline: sync.isOffline,
+    isLanConnected: sync.isLanConnected,
+    lanRttMs: sync.lanRttMs,
     errorMessage,
     offlineQueueCount: sync.hasPendingSync ? 1 : 0,
     isSyncingQueue: sync.isSyncing,

@@ -58,6 +58,7 @@ export interface LiveCommandBarProps {
   isConfirmingAll?: boolean;
   onConfirmAll?: () => void;
   onStartTournament?: () => void;
+  lanConnectedCount?: number;
   // Shared actions
   onOpenShareAccess: () => void;
   onAddBoard: () => void;
@@ -89,6 +90,7 @@ export function LiveCommandBar({
   isConfirmingAll = false,
   onConfirmAll,
   onStartTournament,
+  lanConnectedCount,
   onOpenShareAccess,
   onAddBoard,
   onDeleteTournament,
@@ -299,6 +301,21 @@ export function LiveCommandBar({
               </Button>
             )}
           </>
+        )}
+
+        {lanConnectedCount != null && lanConnectedCount > 0 && (
+          <div
+            className="flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-primary/40 bg-primary/10 text-primary text-xs font-semibold shrink-0 cursor-default"
+            title={tMonitor('lanMeshTooltip')}
+          >
+            <span className="size-2 rounded-full bg-primary animate-pulse" />
+            <span className="font-mono text-[11px] font-bold hidden sm:inline">
+              {tMonitor('lanBoardsConnected', { count: lanConnectedCount })}
+            </span>
+            <span className="font-mono text-[11px] font-bold sm:hidden">
+              LAN: {lanConnectedCount}
+            </span>
+          </div>
         )}
 
         {/* Overflow Menu (⋯) */}

@@ -6,6 +6,7 @@ import {
   sessionThrowToRow,
   type MatchSessionState,
 } from '@/domain/match/session-engine';
+import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
 
 export interface UseMatchSessionSyncOptions {
   session: MatchSessionState;
@@ -14,6 +15,39 @@ export interface UseMatchSessionSyncOptions {
   onSyncSuccess?: (version: number) => void;
   onLeaseSuperseded?: (serverEpoch: number, stationName: string | null) => void;
   debounceMs?: number;
+}
+
+export function buildSyncSnapshotPayload(
+  current: MatchSessionState,
+  isPendingFinalizeConfirmation = false
+): SyncSnapshotPayload {
+  const isCompleted = current.status === 'completed' && !isPendingFinalizeConfirmation;
+  const statusToSync =
+    current.status === 'calling' || current.status === 'pending'
+      ? 'in_progress'
+      : current.status === 'completed' && isPendingFinalizeConfirmation
+      ? 'in_progress'
+      : current.status;
+
+  return {
+    matchId: current.matchId,
+    tournamentId: current.tournamentId,
+    stationSessionId: current.stationSessionId,
+    stationVersion: current.stationVersion,
+    leaseEpoch: current.leaseEpoch,
+    status: statusToSync,
+    winnerId: isPendingFinalizeConfirmation ? null : current.winnerId,
+    currentLeg: current.currentLeg,
+    currentTurnPlayerId: current.currentTurnPlayerId,
+    currentThrowerSlot: current.currentThrowerSlot,
+    player1Score: current.player1Score,
+    player2Score: current.player2Score,
+    player1LegsWon: current.player1LegsWon,
+    player2LegsWon: current.player2LegsWon,
+    starterPlayerId: current.starterPlayerId,
+    throws: current.throws.map(sessionThrowToRow),
+    isCompleted,
+  };
 }
 
 export function useMatchSessionSync({
@@ -28,6 +62,16 @@ export function useMatchSessionSync({
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [isOffline, setIsOffline] = useState<boolean>(() => {
     return typeof navigator !== 'undefined' ? !navigator.onLine : false;
+  });
+
+  // Local-first P2P Wi-Fi connection directly to the Organizer's laptop
+  const lanClient = useScorerLanClient({
+    tournamentId: session.tournamentId,
+    stationSessionId: session.stationSessionId,
+    stationName: session.activeStationName ?? null,
+    boardId: session.boardId,
+    matchId: session.matchId,
+    enabled: isAuthoritative,
   });
 
   const sessionRef = useRef<MatchSessionState>(session);
@@ -58,33 +102,7 @@ export function useMatchSessionSync({
     setIsSyncing(true);
 
     const versionToSync = current.stationVersion;
-    const isCompleted = current.status === 'completed' && !isPendingFinalizeConfirmationRef.current;
-    const statusToSync =
-      current.status === 'calling' || current.status === 'pending'
-        ? 'in_progress'
-        : current.status === 'completed' && isPendingFinalizeConfirmationRef.current
-        ? 'in_progress'
-        : current.status;
-
-    const payload: SyncSnapshotPayload = {
-      matchId: current.matchId,
-      tournamentId: current.tournamentId,
-      stationSessionId: current.stationSessionId,
-      stationVersion: versionToSync,
-      leaseEpoch: current.leaseEpoch,
-      status: statusToSync,
-      winnerId: isPendingFinalizeConfirmationRef.current ? null : current.winnerId,
-      currentLeg: current.currentLeg,
-      currentTurnPlayerId: current.currentTurnPlayerId,
-      currentThrowerSlot: current.currentThrowerSlot,
-      player1Score: current.player1Score,
-      player2Score: current.player2Score,
-      player1LegsWon: current.player1LegsWon,
-      player2LegsWon: current.player2LegsWon,
-      starterPlayerId: current.starterPlayerId,
-      throws: current.throws.map(sessionThrowToRow),
-      isCompleted,
-    };
+    const payload = buildSyncSnapshotPayload(current, isPendingFinalizeConfirmationRef.current);
 
     try {
       const res = await syncMatchSnapshotAction(payload);
@@ -115,15 +133,21 @@ export function useMatchSessionSync({
     }
   }, [lastSyncedVersion, onSyncSuccess, onLeaseSuperseded]);
 
-  // Schedule debounced sync on station version increment
+  // Schedule instant LAN emit + debounced cloud sync on station version increment
   useEffect(() => {
     if (!isAuthoritative || session.stationVersion <= lastSyncedVersion) return;
+
+    // 1. Instant 0ms LAN Dispatch directly to Organizer's laptop over local Wi-Fi
+    if (lanClient.isConnected) {
+      const lanPayload = buildSyncSnapshotPayload(session, isPendingFinalizeConfirmationRef.current);
+      lanClient.sendSnapshot(lanPayload);
+    }
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
 
-    // Critical events (leg finished, match finished) sync immediately
+    // Critical events (leg finished, match finished) sync immediately to cloud
     const isCritical =
       session.status === 'completed' ||
       session.player1Score === 0 ||
@@ -142,7 +166,7 @@ export function useMatchSessionSync({
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [isAuthoritative, session.stationVersion, lastSyncedVersion, session.status, session.player1Score, session.player2Score, debounceMs, flushSync]);
+  }, [isAuthoritative, session, lastSyncedVersion, debounceMs, flushSync, lanClient]);
 
   // Listen to network status
   useEffect(() => {
@@ -170,6 +194,8 @@ export function useMatchSessionSync({
   return {
     isSyncing,
     isOffline,
+    isLanConnected: lanClient.isConnected,
+    lanRttMs: lanClient.rttMs,
     lastSyncedVersion,
     hasPendingSync,
     resetSyncedVersion,

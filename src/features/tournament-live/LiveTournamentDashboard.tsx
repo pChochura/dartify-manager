@@ -124,7 +124,8 @@ function LiveTournamentDashboardInner({
     boards: liveBoards,
     matches: liveMatches,
     addBoard,
-  } = useLiveBoardsAndMatches(tournament.id, initialBoards, initialMatches);
+    lanConnectedCount,
+  } = useLiveBoardsAndMatches(tournament.id, initialBoards, initialMatches, true);
 
   // Real-time players synchronization
   const [livePlayers, setLivePlayers] = useState<PlayerRow[]>(initialPlayers || []);
@@ -366,6 +367,7 @@ function LiveTournamentDashboardInner({
         onConfirmAll={handleConfirmAll}
         onStartTournament={lifecycle.openStartDialog}
         onOpenShareAccess={() => setShowShareAccessDialog(true)}
+        lanConnectedCount={lanConnectedCount}
         onAddBoard={handleAddBoard}
         canRollback={rollbackEligibility.canRollback}
         onRollback={lifecycle.openRollbackPhaseDialog}

@@ -1,3 +1,5 @@
+import type { ThrowRow } from '@/types/rows';
+
 export type MatchStatus = 'pending' | 'calling' | 'in_progress' | 'completed' | 'walkover' | (string & {});
 
 export interface Match {
@@ -65,4 +67,25 @@ export interface MatchConfig {
   starterPlayerId?: string | null;
   teamFormat?: 'singles' | 'doubles';
   doublesRotationMode?: 'leg_reset' | 'continuous';
+}
+
+export interface SyncSnapshotPayload {
+  matchId: string;
+  tournamentId: string;
+  stationSessionId: string;
+  stationVersion: number;
+  leaseEpoch: number;
+  stationName?: string;
+  status: 'pending' | 'calling' | 'in_progress' | 'completed' | 'walkover';
+  winnerId: string | null;
+  currentLeg: number;
+  currentTurnPlayerId: string | null;
+  currentThrowerSlot: 1 | 2 | null;
+  player1Score: number;
+  player2Score: number;
+  player1LegsWon: number;
+  player2LegsWon: number;
+  starterPlayerId: string | null;
+  throws: ThrowRow[];
+  isCompleted?: boolean;
 }

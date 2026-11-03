@@ -27,6 +27,7 @@ import {
   type SyncSnapshotPayload,
 } from '@/app/match/actions';
 import { subscribeToStation, fetchBoardStationSnapshotClient } from '@/lib/supabase/realtime';
+import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type StationPhase = 'idle' | 'scoring' | 'completed';
@@ -67,6 +68,17 @@ export function useStationController({
   const [player1, setPlayer1] = useState<PlayerRow | null>(initialPlayer1);
   const [player2, setPlayer2] = useState<PlayerRow | null>(initialPlayer2);
   const [referee] = useState<PlayerRow | null>(initialReferee);
+
+  // Local-first direct Wi-Fi P2P transport to Organizer's laptop
+  const lanClient = useScorerLanClient({
+    tournamentId: tournament.id,
+    stationSessionId: localSessionId,
+    stationName: getStationDeviceName(),
+    boardNumber: board.board_number,
+    boardId: board.id,
+    matchId: currentMatch?.id ?? null,
+    enabled: true,
+  });
   const resolvedReferee = useMemo(() => {
     if (referee) return referee;
     if (!currentMatch?.referee_id || !tournamentPlayers.length) return null;
@@ -339,12 +351,45 @@ export function useStationController({
     }
   }, []);
 
-  // Save to IndexedDB and trigger debounced sync on session changes
+  // Save to IndexedDB and trigger instant LAN emit + debounced cloud sync on session changes
   useEffect(() => {
     if (!session) return;
     void saveMatchSession(session);
 
     if (session.stationVersion <= lastSyncedVersionRef.current) return;
+
+    // 1. Instant 0ms LAN Dispatch directly to Organizer's laptop over local Wi-Fi
+    if (lanClient.isConnected) {
+      const isPending = Boolean(matchWonDataRef.current);
+      const isCompleted = session.status === 'completed' && !isPending;
+      const statusToSync =
+        session.status === 'calling' || session.status === 'pending'
+          ? 'in_progress'
+          : session.status === 'completed' && isPending
+          ? 'in_progress'
+          : session.status;
+
+      const lanPayload: SyncSnapshotPayload = {
+        matchId: session.matchId,
+        tournamentId: session.tournamentId,
+        stationSessionId: session.stationSessionId,
+        stationVersion: session.stationVersion,
+        leaseEpoch: session.leaseEpoch,
+        status: statusToSync,
+        winnerId: isPending ? null : session.winnerId,
+        currentLeg: session.currentLeg,
+        currentTurnPlayerId: session.currentTurnPlayerId,
+        currentThrowerSlot: session.currentThrowerSlot,
+        player1Score: session.player1Score,
+        player2Score: session.player2Score,
+        player1LegsWon: session.player1LegsWon,
+        player2LegsWon: session.player2LegsWon,
+        starterPlayerId: session.starterPlayerId,
+        throws: session.throws.map(sessionThrowToRow),
+        isCompleted,
+      };
+      lanClient.sendSnapshot(lanPayload);
+    }
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -366,7 +411,7 @@ export function useStationController({
     return () => {
       if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     };
-  }, [session, flushSync]);
+  }, [session, flushSync, lanClient]);
 
   // Single Realtime subscription with Echo Suppression
   useEffect(() => {
@@ -918,6 +963,8 @@ export function useStationController({
     // Sync State
     isSyncing,
     isOffline,
+    isLanConnected: lanClient.isConnected,
+    lanRttMs: lanClient.rttMs,
     isStartingMatch,
 
     // Dialog & Alerts

@@ -109,7 +109,7 @@ export function TVScoreboardClient({
     };
   }, []);
 
-  const { tournament, players, boards, matches, ads, isOffline, settledMatch } = useTournamentLiveData({
+  const { tournament, players, boards, matches, ads, isOffline, settledMatch, lanConnectedCount } = useTournamentLiveData({
     tournament: initialTournament,
     players: initialPlayers,
     boards: initialBoards,
@@ -229,6 +229,7 @@ export function TVScoreboardClient({
         isFullscreen={presentation.isFullscreen}
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
+        lanConnectedCount={lanConnectedCount}
         onSelectView={presentation.selectView}
         onToggleAutoRotate={presentation.toggleAutoRotate}
         onToggleAutoScroll={presentation.toggleAutoScroll}

@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { applyChange } from '@/domain/tournament/live-state';
 import { fetchBoardsAndMatchesClient, subscribeToBoardsAndMatches } from '@/lib/supabase/realtime';
+import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
+import { patchMatchWithSnapshot } from '@/domain/lan/match-patch';
+import { getStationSessionId } from '@/lib/browser/station-storage';
 import type { BoardRow, MatchRow } from '@/types/rows';
 
 const byBoardNumber = (a: BoardRow, b: BoardRow) => a.board_number - b.board_number;
@@ -11,14 +14,32 @@ const byBoardNumber = (a: BoardRow, b: BoardRow) => a.board_number - b.board_num
  * Boards and matches of a tournament, kept in sync with the server props and realtime updates.
  * Updates are handled purely via local state and realtime subscriptions to prevent full-page
  * router refreshes from interrupting the organizer or stealing input focus.
+ *
+ * Automatically activates a WebRTC LAN Hub when isOrganizerHost is true, receiving
+ * throws directly from scorer devices over local Wi-Fi with < 5ms latency.
  */
 export function useLiveBoardsAndMatches(
   tournamentId: string,
   initialBoards: BoardRow[],
-  initialMatches: MatchRow[]
+  initialMatches: MatchRow[],
+  isOrganizerHost = false
 ) {
   const [boards, setBoards] = useState(initialBoards);
   const [matches, setMatches] = useState(initialMatches);
+
+  const hostSessionId = useMemo(() => getStationSessionId(), []);
+
+  // WebRTC Local-first direct Wi-Fi mesh hub for organizer devices
+  const lanHub = useOrganizerLanHub({
+    tournamentId,
+    hostSessionId,
+    enabled: isOrganizerHost && Boolean(tournamentId),
+    onSnapshotReceived: (snapshot) => {
+      setMatches((prev) =>
+        prev.map((m) => (m.id === snapshot.matchId ? patchMatchWithSnapshot(m, snapshot) : m))
+      );
+    },
+  });
 
   useEffect(() => setBoards(initialBoards), [initialBoards]);
   useEffect(() => setMatches(initialMatches), [initialMatches]);
@@ -79,5 +100,14 @@ export function useLiveBoardsAndMatches(
   const removeBoard = (boardId: string) =>
     setBoards((prev) => applyChange(prev, { type: 'DELETE', id: boardId }, byBoardNumber));
 
-  return { boards, matches, updateBoard, updateMatch, addBoard, removeBoard };
+  return {
+    boards,
+    matches,
+    updateBoard,
+    updateMatch,
+    addBoard,
+    removeBoard,
+    lanConnectedCount: lanHub.connectedCount,
+    lanPeers: lanHub.peers,
+  };
 }

@@ -1,8 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { applyAdChange, applyChange, isMatchNewlySettled } from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToTournament } from '@/lib/supabase/realtime';
+import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
+import { patchMatchWithSnapshot } from '@/domain/lan/match-patch';
+import { getStationSessionId } from '@/lib/browser/station-storage';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface TournamentSnapshot {
@@ -162,5 +165,25 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     });
   }, [tournamentId, announceSettled]);
 
-  return { tournament, players, boards, matches, ads, isOffline, settledMatch };
+  const hostSessionId = useMemo(() => `tv_${getStationSessionId()}`, []);
+
+  // WebRTC Local-first direct Wi-Fi mesh hub for TV scoreboard (< 5ms latency directly from scorers)
+  const lanHub = useOrganizerLanHub({
+    tournamentId,
+    hostSessionId,
+    enabled: Boolean(tournamentId),
+    onSnapshotReceived: (snapshot) => {
+      setMatches((prev) => {
+        const existing = prev.find((m) => m.id === snapshot.matchId);
+        if (!existing) return prev;
+        const updated = patchMatchWithSnapshot(existing, snapshot);
+        if (isMatchNewlySettled(existing.status, updated.status)) {
+          announceSettled(updated);
+        }
+        return prev.map((m) => (m.id === snapshot.matchId ? updated : m));
+      });
+    },
+  });
+
+  return { tournament, players, boards, matches, ads, isOffline, settledMatch, lanConnectedCount: lanHub.connectedCount };
 }

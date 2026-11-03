@@ -229,6 +229,9 @@ export function MatchScorerClient({
     setShowTakeOverDialog,
     isTakingOver,
     handleTakeOverScoring,
+    isLanConnected,
+    lanRttMs,
+    isOffline,
   } = useMatchScorer({
     initialMatch,
     tournament,
@@ -302,6 +305,9 @@ export function MatchScorerClient({
         backHref={fallbackHref}
         onBack={handleBack}
         onOpenMenu={() => setMobileMenuOpen(true)}
+        isLanConnected={isLanConnected}
+        lanRttMs={lanRttMs}
+        isOffline={isOffline}
       />
 
       {/* Viewer / Spectator Takeover Banner */}

@@ -81,7 +81,7 @@ export function BoardMonitor({
   const t = useTranslations('Tournament');
   const tMonitor = useTranslations('Tournament.boardMonitor');
 
-  const liveState = useLiveBoardsAndMatches(tournamentId, initialBoards, matches);
+  const liveState = useLiveBoardsAndMatches(tournamentId, initialBoards, matches, true);
   const localBoards = controlledBoards ?? liveState.boards;
   const localMatches = controlledMatches ?? liveState.matches;
   const updateBoard = liveState.updateBoard;

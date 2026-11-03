@@ -20,6 +20,7 @@ import { verifyTournamentPassword } from '@/domain/tournament/join';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { reopenMatchResult, resetMatchResult } from '@/infrastructure/supabase/tournament-engine';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
+import type { SyncSnapshotPayload } from '@/domain/match/types';
 
 export const tournamentAuthCookie = (tournamentId: string) => `dartify_tourn_auth_${tournamentId}`;
 
@@ -181,26 +182,7 @@ export async function finalizeMatchScorerAction(
   return { success: true };
 }
 
-export interface SyncSnapshotPayload {
-  matchId: string;
-  tournamentId: string;
-  stationSessionId: string;
-  stationVersion: number;
-  leaseEpoch: number;
-  stationName?: string;
-  status: 'pending' | 'calling' | 'in_progress' | 'completed' | 'walkover';
-  winnerId: string | null;
-  currentLeg: number;
-  currentTurnPlayerId: string | null;
-  currentThrowerSlot: 1 | 2 | null;
-  player1Score: number;
-  player2Score: number;
-  player1LegsWon: number;
-  player2LegsWon: number;
-  starterPlayerId: string | null;
-  throws: ThrowRow[];
-  isCompleted?: boolean;
-}
+export type { SyncSnapshotPayload } from '@/domain/match/types';
 
 export interface SyncSnapshotActionResult {
   success: boolean;
