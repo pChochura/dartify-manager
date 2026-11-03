@@ -71,9 +71,10 @@ export function MatchThrowsModal({
       getMatchThrowsAction(match.id)
         .then((data) => {
           if (isMounted) {
-            setThrows(data);
+            const safeData = data ?? [];
+            setThrows(safeData);
             if (match.status === 'completed' || match.status === 'walkover') {
-              const maxLeg = Math.max(1, ...data.map((th) => th.leg_number || 1));
+              const maxLeg = Math.max(1, ...safeData.map((th) => th.leg_number || 1));
               setSelectedLeg(maxLeg);
             }
           }
@@ -87,10 +88,11 @@ export function MatchThrowsModal({
           if (isMounted && details) {
             setFetchedData(details);
             setLiveMatch(details.match);
-            setThrows(details.throws);
+            const safeThrows = details.throws ?? [];
+            setThrows(safeThrows);
             const m = details.match;
             if (m.status === 'completed' || m.status === 'walkover') {
-              const maxLeg = Math.max(1, ...details.throws.map((th) => th.leg_number || 1));
+              const maxLeg = Math.max(1, ...safeThrows.map((th) => th.leg_number || 1));
               setSelectedLeg(maxLeg);
             } else {
               setSelectedLeg(m.current_leg || 1);
@@ -200,14 +202,16 @@ export function MatchThrowsModal({
 
   // Available legs
   const availableLegs = useMemo(() => {
-    const recordedLegs = throws.map((th) => th.leg_number || 1);
+    const safeThrows = throws ?? [];
+    const recordedLegs = safeThrows.map((th) => th.leg_number || 1);
     const maxLeg = Math.max(1, currentMatch?.current_leg || 1, ...recordedLegs);
     return Array.from({ length: maxLeg }, (_, i) => i + 1);
   }, [throws, currentMatch?.current_leg]);
 
   // Turn-by-turn visits for the selected leg
   const roundRows = useMemo(() => {
-    const p1Throws = throws
+    const safeThrows = throws ?? [];
+    const p1Throws = safeThrows
       .filter((th) => th.leg_number === selectedLeg && th.player_id === p1?.id)
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;
@@ -216,7 +220,7 @@ export function MatchThrowsModal({
         return aT - bT;
       });
 
-    const p2Throws = throws
+    const p2Throws = safeThrows
       .filter((th) => th.leg_number === selectedLeg && th.player_id === p2?.id)
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;

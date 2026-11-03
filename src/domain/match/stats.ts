@@ -202,20 +202,21 @@ export interface MatchLiveStats {
 export function calculateMatchLiveStats(
   player1Id: string | null | undefined,
   player2Id: string | null | undefined,
-  throws: RawOrDomainThrow[],
+  throws: RawOrDomainThrow[] | null | undefined,
   currentLegNumber: number = 1
 ): MatchLiveStats {
-  const hasDoublesThrows = throws.some((t) => (t.throwerSlot ?? t.thrower_slot) != null);
+  const safeThrows = Array.isArray(throws) ? throws : [];
+  const hasDoublesThrows = safeThrows.some((t) => (t.throwerSlot ?? t.thrower_slot) != null);
 
   return {
-    player1: calculatePlayerLiveStats(player1Id, throws, currentLegNumber),
-    player2: calculatePlayerLiveStats(player2Id, throws, currentLegNumber),
+    player1: calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber),
+    player2: calculatePlayerLiveStats(player2Id, safeThrows, currentLegNumber),
     ...(hasDoublesThrows
       ? {
-          player1A: calculatePlayerLiveStats(player1Id, throws, currentLegNumber, 1),
-          player1B: calculatePlayerLiveStats(player1Id, throws, currentLegNumber, 2),
-          player2A: calculatePlayerLiveStats(player2Id, throws, currentLegNumber, 1),
-          player2B: calculatePlayerLiveStats(player2Id, throws, currentLegNumber, 2),
+          player1A: calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber, 1),
+          player1B: calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber, 2),
+          player2A: calculatePlayerLiveStats(player2Id, safeThrows, currentLegNumber, 1),
+          player2B: calculatePlayerLiveStats(player2Id, safeThrows, currentLegNumber, 2),
         }
       : {}),
   };

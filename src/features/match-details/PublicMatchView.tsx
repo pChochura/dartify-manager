@@ -50,14 +50,14 @@ export function PublicMatchView({
   const locale = useLocale();
 
   const [match, setMatch] = useState<MatchRow>(initialMatch);
-  const [throws, setThrows] = useState<ThrowRow[]>(initialThrows);
+  const [throws, setThrows] = useState<ThrowRow[]>(initialThrows ?? []);
 
   useEffect(() => {
     setMatch(initialMatch);
   }, [initialMatch]);
 
   useEffect(() => {
-    setThrows(initialThrows);
+    setThrows(initialThrows ?? []);
   }, [initialThrows]);
 
   useEffect(() => {

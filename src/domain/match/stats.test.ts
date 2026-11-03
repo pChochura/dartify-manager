@@ -3,12 +3,30 @@ import {
   calculatePlayerLiveStats,
   calculateMatchLiveStats,
   EMPTY_PLAYER_STATS,
+  type RawOrDomainThrow,
 } from './stats';
 
 describe('Match Live Stats Domain', () => {
   it('returns empty stats for null player or empty throws', () => {
     expect(calculatePlayerLiveStats(null, [])).toEqual(EMPTY_PLAYER_STATS);
     expect(calculatePlayerLiveStats('p1', [])).toEqual(EMPTY_PLAYER_STATS);
+    expect(calculatePlayerLiveStats('p1', null as unknown as RawOrDomainThrow[])).toEqual(EMPTY_PLAYER_STATS);
+    expect(calculatePlayerLiveStats('p1', undefined as unknown as RawOrDomainThrow[])).toEqual(EMPTY_PLAYER_STATS);
+  });
+
+  it('safely handles undefined, null, or empty throws in calculateMatchLiveStats without throwing', () => {
+    expect(calculateMatchLiveStats('p1', 'p2', undefined as unknown as RawOrDomainThrow[])).toEqual({
+      player1: EMPTY_PLAYER_STATS,
+      player2: EMPTY_PLAYER_STATS,
+    });
+    expect(calculateMatchLiveStats('p1', 'p2', null as unknown as RawOrDomainThrow[])).toEqual({
+      player1: EMPTY_PLAYER_STATS,
+      player2: EMPTY_PLAYER_STATS,
+    });
+    expect(calculateMatchLiveStats('p1', 'p2', [])).toEqual({
+      player1: EMPTY_PLAYER_STATS,
+      player2: EMPTY_PLAYER_STATS,
+    });
   });
 
   it('calculates accurate single player stats across visits', () => {
