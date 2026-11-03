@@ -111,13 +111,13 @@ export function PlayerStatsTab({
                       {tPlay('vs')}
                     </span>
 
-                    <span className="font-medium text-foreground truncate min-w-0">
+                    <span className="font-medium text-foreground truncate min-w-0 flex-1 block">
                       {m.opponent ? (
                         <Link
                           href={`/player/${m.opponent.user_id || m.opponent.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:underline hover:text-primary transition-colors"
+                          className="hover:underline hover:text-primary transition-colors truncate block"
                         >
                           {opponentName}
                         </Link>

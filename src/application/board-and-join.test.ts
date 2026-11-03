@@ -138,6 +138,14 @@ describe('join rules', () => {
     expect(res).toMatchObject({ ok: true, value: { tournamentId: 't', player: { nickname: 'NewNick' } } });
   });
 
+  it('syncs profile identity when updating player registration for a logged-in user', async () => {
+    const synced: unknown[] = [];
+    const r = repo({ syncProfileIdentity: async (id, identity) => void synced.push([id, identity]) });
+    const identity = { firstName: 'Jane', lastName: 'Doe', nickname: '@Shadow' };
+    await updatePlayerRegistration(r, 's', 'p', 'Jane Doe', undefined, undefined, 'u2', identity);
+    expect(synced).toEqual([['u2', { fullName: 'Jane Doe', nickname: 'Shadow' }]]);
+  });
+
   it('reports taken nicknames, unknown tournaments and bad nicknames', async () => {
     expect((await joinTournament(repo({ nicknameTaken: async () => true }), 's', 'Ann')).ok).toBe(false);
     expect((await joinTournament(repo({ findBySlug: async () => null }), 's', 'Ann')).ok).toBe(false);

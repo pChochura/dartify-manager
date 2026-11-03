@@ -108,44 +108,46 @@ export function MissionControlHero({
         </div>
 
         {/* Versus Matchup Section */}
-        <div className="flex items-center justify-between gap-3 py-1">
+        <div className="flex items-center justify-between gap-3 py-1 w-full min-w-0">
           {/* Player (Me) */}
-          <div className="flex flex-col min-w-0 flex-1">
-            <span className="text-base sm:text-xl font-bold text-foreground truncate">
+          <div className="flex flex-col min-w-0 flex-1 overflow-hidden">
+            <span className="text-base sm:text-xl font-bold text-foreground truncate block">
               {storedPlayer.nickname}
             </span>
-            <span className="text-xs font-mono text-primary font-medium mt-0.5">
+            <span className="text-xs font-mono text-primary font-medium mt-0.5 truncate block max-w-full">
               {activeMatch.myScore} {tPlay('pts')}
             </span>
           </div>
 
           {/* Legs Score */}
-          <div className="flex flex-col items-center justify-center shrink-0 px-3.5 py-1.5 rounded-xl bg-muted/20 border border-border/40">
-            <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-foreground">
+          <div className="flex flex-col items-center justify-center shrink-0 px-3.5 py-1.5 rounded-xl bg-muted/20 border border-border/40 min-w-[72px]">
+            <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-foreground whitespace-nowrap">
               {activeMatch.myLegsWon} : {activeMatch.opponentLegsWon}
             </span>
-            <span className="text-[9px] uppercase font-semibold text-muted-foreground tracking-wider">
+            <span className="text-[9px] uppercase font-semibold text-muted-foreground tracking-wider whitespace-nowrap">
               {tPlay('legsToWin', { count: activeMatch.legsToWin })}
             </span>
           </div>
 
           {/* Opponent */}
-          <div className="flex flex-col items-end min-w-0 flex-1 text-right">
-            <span className="text-base sm:text-xl font-bold text-foreground truncate">
+          <div className="flex flex-col items-end min-w-0 flex-1 text-right overflow-hidden">
+            <div className="w-full min-w-0 truncate text-right">
               {activeMatch.opponent ? (
                 <Link
                   href={`/player/${activeMatch.opponent.user_id || activeMatch.opponent.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:underline hover:text-primary transition-colors"
+                  className="text-base sm:text-xl font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
                 >
                   {opponentName}
                 </Link>
               ) : (
-                tPlay('tbd')
+                <span className="text-base sm:text-xl font-bold text-foreground truncate block">
+                  {opponentName}
+                </span>
               )}
-            </span>
-            <span className="text-xs font-mono text-muted-foreground font-medium mt-0.5">
+            </div>
+            <span className="text-xs font-mono text-muted-foreground font-medium mt-0.5 truncate block max-w-full">
               {activeMatch.opponentScore} {tPlay('pts')}
             </span>
           </div>
@@ -153,14 +155,14 @@ export function MissionControlHero({
 
         {/* Turn Status */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/30 text-xs">
-          <div>
+          <div className="min-w-0 truncate">
             {activeMatch.isMyTurn ? (
               <span className="inline-flex items-center gap-1.5 font-bold text-primary">
                 <Target className="size-3.5" />
                 <span>{tPlay('yourTurn')}</span>
               </span>
             ) : (
-              <span className="text-muted-foreground">
+              <span className="text-muted-foreground truncate block">
                 {tPlay('opponentTurn', { name: opponentName })}
               </span>
             )}
@@ -285,27 +287,29 @@ export function MissionControlHero({
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-3 py-0.5">
-          <span className="text-sm sm:text-base font-bold text-foreground truncate min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-3 py-0.5 w-full min-w-0">
+          <span className="text-sm sm:text-base font-bold text-foreground truncate min-w-0 flex-1 block">
             {storedPlayer.nickname}
           </span>
           <span className="text-xs font-semibold text-muted-foreground px-2 py-0.5 rounded-md bg-muted/20 border border-border/30 shrink-0">
             {tPlay('vs')}
           </span>
-          <span className="text-sm sm:text-base font-bold text-foreground truncate min-w-0 flex-1 text-right">
+          <div className="min-w-0 flex-1 text-right truncate">
             {nextMatch.opponent ? (
               <Link
                 href={`/player/${nextMatch.opponent.user_id || nextMatch.opponent.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline hover:text-primary transition-colors"
+                className="text-sm sm:text-base font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
               >
                 {opponentName}
               </Link>
             ) : (
-              opponentName
+              <span className="text-sm sm:text-base font-bold text-foreground truncate block">
+                {opponentName}
+              </span>
             )}
-          </span>
+          </div>
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/20 text-xs text-muted-foreground">

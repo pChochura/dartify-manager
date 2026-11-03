@@ -1652,6 +1652,7 @@
     "formatDoubles": "Debel (2v2)",
     "formatDoublesBadge": "Debel (2v2)",
     "errors": {
+      "nameRequired": "Imię i nazwisko są wymagane.",
       "tooShort": "Nick musi mieć co najmniej 2 znaki.",
       "tooLong": "Nick nie może przekraczać 30 znaków.",
       "taken": "Pseudonim \"{name}\" jest już zajęty. Wybierz inny.",

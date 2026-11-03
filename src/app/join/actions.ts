@@ -98,7 +98,8 @@ export async function updatePlayerRegistrationAction(
   playerId: string,
   nickname: string,
   registrationData?: Record<string, unknown>,
-  extra?: Partial<JoinPlayerExtra>
+  extra?: Partial<JoinPlayerExtra>,
+  identity?: PlayerIdentity
 ): Promise<JoinResult> {
   const supabase = createClient();
   const {
@@ -111,7 +112,9 @@ export async function updatePlayerRegistrationAction(
     playerId,
     nickname,
     registrationData,
-    extra
+    extra,
+    user?.id,
+    identity
   );
   if (!result.ok) return { error: result.error.message };
 

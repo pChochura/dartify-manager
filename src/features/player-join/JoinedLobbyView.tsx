@@ -23,6 +23,7 @@ import { EditRegistrationDialog } from './EditRegistrationDialog';
 import type { Translator } from './model';
 import type { StoredPlayer } from './usePlayerLobby';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
+import type { PlayerIdentity } from '@/domain/player/identity';
 
 interface Props {
   t: Translator;
@@ -32,7 +33,7 @@ interface Props {
   isOpen: boolean;
   isInProgress: boolean;
   modeLabel: string;
-  currentUser?: { id: string; nickname?: string | null } | null;
+  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
   onRequestLeave: () => void;
   onUpdateRegistration?: (
     newNickname: string,
@@ -41,7 +42,8 @@ interface Props {
       teamName?: string;
       teamPlayer1Name?: string;
       teamPlayer2Name?: string;
-    }
+    },
+    identity?: PlayerIdentity
   ) => Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -391,6 +393,7 @@ export function JoinedLobbyView({
         <EditRegistrationDialog
           storedPlayer={storedPlayer}
           tournament={tournament}
+          currentUser={currentUser}
           open={showEditDialog}
           onOpenChange={setShowEditDialog}
           onSave={onUpdateRegistration}

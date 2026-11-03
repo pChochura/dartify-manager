@@ -104,7 +104,9 @@ export async function updatePlayerRegistration(
   playerId: string,
   nickname: string,
   registrationData?: Record<string, unknown>,
-  extra?: Partial<JoinPlayerExtra>
+  extra?: Partial<JoinPlayerExtra>,
+  userId?: string | null,
+  identity?: PlayerIdentity
 ): Promise<Result<{ player: JoinedPlayer; tournamentId: string }>> {
   let effectiveNickname = nickname;
   if (extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired) {
@@ -145,6 +147,16 @@ export async function updatePlayerRegistration(
     extra
   );
   if (!updated.ok) return updated;
+
+  if (userId && identity) {
+    const fullName = mergePlayerName(identity.firstName, identity.lastName);
+    if (fullName) {
+      await repo.syncProfileIdentity(userId, {
+        fullName,
+        nickname: normalizeNickname(identity.nickname) || null,
+      });
+    }
+  }
 
   return ok({ player: updated.value, tournamentId: tournament.id });
 }

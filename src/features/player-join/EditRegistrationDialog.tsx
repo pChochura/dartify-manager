@@ -8,6 +8,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
+import { mergePlayerName, normalizeNickname, resolveProfileIdentity, splitFullName, type PlayerIdentity } from '@/domain/player/identity';
+import { PlayerIdentityFields } from './PlayerIdentityFields';
 import {
   Dialog,
   DialogContent,
@@ -23,6 +25,7 @@ import type { Translator } from './model';
 interface Props {
   storedPlayer: StoredPlayer;
   tournament: TournamentRow;
+  currentUser?: { id: string; nickname?: string | null; fullName?: string | null } | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (
@@ -32,7 +35,8 @@ interface Props {
       teamName?: string;
       teamPlayer1Name?: string;
       teamPlayer2Name?: string;
-    }
+    },
+    identity?: PlayerIdentity
   ) => Promise<{ ok: boolean; error?: string }>;
   t: Translator;
 }
@@ -40,15 +44,30 @@ interface Props {
 export function EditRegistrationDialog({
   storedPlayer,
   tournament,
+  currentUser,
   open,
   onOpenChange,
   onSave,
   t,
 }: Props) {
   const isDoubles = tournament.team_format === 'doubles';
+  const isTeam = isDoubles && !storedPlayer.is_unpaired;
   const registrationFields = parseRegistrationFieldsJson(tournament.registration_fields);
 
-  const [nickname, setNickname] = useState(storedPlayer.nickname);
+  const profileIdentity = resolveProfileIdentity(currentUser);
+  const split = splitFullName(storedPlayer.nickname);
+  const isProfileMatch = Boolean(
+    currentUser?.fullName && currentUser.fullName === storedPlayer.nickname
+  );
+
+  const [firstName, setFirstName] = useState(
+    (isProfileMatch ? profileIdentity.firstName : split.firstName) || profileIdentity.firstName || ''
+  );
+  const [lastName, setLastName] = useState(
+    (isProfileMatch ? profileIdentity.lastName : split.lastName) || profileIdentity.lastName || ''
+  );
+  const [nicknameHandle, setNicknameHandle] = useState(profileIdentity.nickname || '');
+
   const [teamName, setTeamName] = useState(storedPlayer.team_name || '');
   const [teamPlayer1Name, setTeamPlayer1Name] = useState(storedPlayer.team_player1_name || '');
   const [teamPlayer2Name, setTeamPlayer2Name] = useState(storedPlayer.team_player2_name || '');
@@ -60,7 +79,15 @@ export function EditRegistrationDialog({
 
   useEffect(() => {
     if (open) {
-      setNickname(storedPlayer.nickname);
+      const pid = resolveProfileIdentity(currentUser);
+      const s = splitFullName(storedPlayer.nickname);
+      const match = Boolean(
+        currentUser?.fullName && currentUser.fullName === storedPlayer.nickname
+      );
+      setFirstName((match ? pid.firstName : s.firstName) || pid.firstName || '');
+      setLastName((match ? pid.lastName : s.lastName) || pid.lastName || '');
+      setNicknameHandle(pid.nickname || '');
+
       setTeamName(storedPlayer.team_name || '');
       setTeamPlayer1Name(storedPlayer.team_player1_name || storedPlayer.nickname || '');
       setTeamPlayer2Name(storedPlayer.team_player2_name || '');
@@ -69,7 +96,7 @@ export function EditRegistrationDialog({
       );
       setError(null);
     }
-  }, [open, storedPlayer]);
+  }, [open, storedPlayer, currentUser]);
 
   const handleFieldChange = (fieldId: string, value: string | number | boolean) => {
     setFieldsData((prev) => ({ ...prev, [fieldId]: value }));
@@ -89,7 +116,7 @@ export function EditRegistrationDialog({
     setError(null);
 
     try {
-      if (isDoubles && !storedPlayer.is_unpaired) {
+      if (isTeam) {
         const p1 = teamPlayer1Name.trim();
         const p2 = teamPlayer2Name.trim();
         if (!p1 || !p2) {
@@ -109,10 +136,39 @@ export function EditRegistrationDialog({
           onOpenChange(false);
         }
       } else {
-        if (!nickname.trim()) return;
-        const res = await onSave(nickname.trim(), fieldsData, {
-          teamPlayer1Name: nickname.trim(),
-        });
+        const first = firstName.trim();
+        const last = lastName.trim();
+        if (!first || !last) {
+          setError(t('errors.nameRequired') || 'First and last name are required.');
+          setIsSaving(false);
+          return;
+        }
+        const effectiveNickname = mergePlayerName(first, last);
+        if (effectiveNickname.length < 2) {
+          setError(t('errors.tooShort') || 'Name is too short.');
+          setIsSaving(false);
+          return;
+        }
+        if (effectiveNickname.length > 30) {
+          setError(t('errors.tooLong') || 'Name is too long.');
+          setIsSaving(false);
+          return;
+        }
+
+        const identity: PlayerIdentity = {
+          firstName: first,
+          lastName: last,
+          nickname: normalizeNickname(nicknameHandle),
+        };
+
+        const res = await onSave(
+          effectiveNickname,
+          fieldsData,
+          {
+            teamPlayer1Name: effectiveNickname,
+          },
+          identity
+        );
         if (!res.ok) {
           setError(res.error || 'Failed to update registration.');
         } else {
@@ -195,20 +251,22 @@ export function EditRegistrationDialog({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-nickname" className="text-xs font-semibold text-foreground">
-                  {t('nicknameLabel')} <span className="text-destructive">*</span>
-                </label>
-                <Input
-                  id="edit-nickname"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
-                  disabled={isSaving}
-                  maxLength={30}
-                  required
-                  className="h-10 text-xs"
-                />
-              </div>
+              <PlayerIdentityFields
+                t={t}
+                firstName={firstName}
+                lastName={lastName}
+                nickname={nicknameHandle}
+                disabled={isSaving}
+                idPrefix="edit-"
+                inputClassName="h-10 text-xs sm:text-sm rounded-xl"
+                autoFocus={false}
+                onChange={(field, val) => {
+                  if (field === 'firstName') setFirstName(val);
+                  else if (field === 'lastName') setLastName(val);
+                  else setNicknameHandle(val);
+                  if (error) setError(null);
+                }}
+              />
             )}
 
             {/* Dynamic custom fields */}
@@ -384,7 +442,13 @@ export function EditRegistrationDialog({
             <Button
               type="submit"
               size="sm"
-              disabled={isSaving || !nickname.trim() || hasMissingRequiredField}
+              disabled={
+                isSaving ||
+                (isTeam
+                  ? !teamPlayer1Name.trim() || !teamPlayer2Name.trim()
+                  : !firstName.trim() || !lastName.trim()) ||
+                hasMissingRequiredField
+              }
               className="gap-1.5"
             >
               {isSaving ? (

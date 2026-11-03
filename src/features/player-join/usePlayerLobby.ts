@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { mergePlayerName, normalizeNickname, resolveProfileIdentity } from '@/domain/player/identity';
+import { mergePlayerName, normalizeNickname, resolveProfileIdentity, type PlayerIdentity } from '@/domain/player/identity';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { applyChange } from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToLobby } from '@/lib/supabase/realtime';
@@ -301,7 +301,8 @@ export function usePlayerLobby({
       teamName?: string;
       teamPlayer1Name?: string;
       teamPlayer2Name?: string;
-    }
+    },
+    identity?: PlayerIdentity
   ): Promise<{ ok: boolean; error?: string }> => {
     if (!storedPlayer) return { ok: false, error: 'No player registered.' };
     const trimmed = newNickname.trim();
@@ -317,7 +318,8 @@ export function usePlayerLobby({
         storedPlayer.id,
         trimmed,
         newRegistrationData,
-        extra
+        extra,
+        identity
       );
       if (res?.error) {
         setUpdateError(res.error);
