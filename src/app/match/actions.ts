@@ -169,8 +169,12 @@ export async function editThrowAction(
   };
 }
 
-export async function finalizeMatchScorerAction(matchId: string, winnerId: string) {
-  const result = await finalizeMatch(createMatchDeps(createClient()), matchId, winnerId);
+export async function finalizeMatchScorerAction(
+  matchId: string,
+  winnerId: string,
+  options?: { player1LegsWon?: number; player2LegsWon?: number }
+) {
+  const result = await finalizeMatch(createMatchDeps(createClient()), matchId, winnerId, options);
   if (!result.ok) return { error: result.error.message };
 
   revalidateMatchPaths(matchId, result.value.tournamentId);

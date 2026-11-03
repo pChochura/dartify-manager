@@ -796,10 +796,16 @@ export function useStationController({
     const winnerId = cur?.winnerId || matchWonDataRef.current?.winnerId;
     if (!currentMatch?.id || !winnerId) return;
 
+    const p1Legs = matchWonDataRef.current?.p1Legs ?? cur?.player1LegsWon;
+    const p2Legs = matchWonDataRef.current?.p2Legs ?? cur?.player2LegsWon;
+
     matchWonDataRef.current = null;
     setMatchWonData(null);
 
-    const res = await finalizeMatchScorerAction(currentMatch.id, winnerId);
+    const res = await finalizeMatchScorerAction(currentMatch.id, winnerId, {
+      player1LegsWon: p1Legs,
+      player2LegsWon: p2Legs,
+    });
     if (res.success) {
       setSession(null);
       setCurrentMatch(null);

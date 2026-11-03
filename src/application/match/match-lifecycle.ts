@@ -26,7 +26,8 @@ export async function startMatch(
 export async function finalizeMatch(
   deps: MatchDeps,
   matchId: string,
-  winnerId: string
+  winnerId: string,
+  options?: { player1LegsWon?: number; player2LegsWon?: number }
 ): Promise<Result<{ tournamentId: string }>> {
   const match = await deps.matches.findById(matchId);
   if (!match) return err('not_found', 'Match not found.');
@@ -35,8 +36,8 @@ export async function finalizeMatch(
     tournamentId: match.tournamentId,
     matchId,
     winnerId,
-    player1LegsWon: match.player1LegsWon,
-    player2LegsWon: match.player2LegsWon,
+    player1LegsWon: options?.player1LegsWon ?? match.player1LegsWon,
+    player2LegsWon: options?.player2LegsWon ?? match.player2LegsWon,
   });
   if (completed.error) return err('unexpected', completed.error);
 

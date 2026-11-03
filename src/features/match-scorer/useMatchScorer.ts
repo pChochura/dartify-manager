@@ -762,12 +762,17 @@ export function useMatchScorer({
     if (!matchWonData || isFinalizing) return;
     setIsFinalizing(true);
     try {
-      if (session.status !== 'completed' && session.status !== 'walkover') {
-        const res = await finalizeMatchScorerAction(session.matchId, matchWonData.winnerId);
-        if (res.error) {
-          setErrorMessage(res.error);
-          return;
+      const res = await finalizeMatchScorerAction(
+        session.matchId,
+        matchWonData.winnerId,
+        {
+          player1LegsWon: matchWonData.p1Legs ?? session.player1LegsWon,
+          player2LegsWon: matchWonData.p2Legs ?? session.player2LegsWon,
         }
+      );
+      if (res.error) {
+        setErrorMessage(res.error);
+        return;
       }
       await deleteMatchSession(session.matchId);
       setMatchWonData(null);

@@ -242,6 +242,14 @@ describe('match lifecycle', () => {
     ]);
   });
 
+  it('finalizes with explicit leg counts override if provided', async () => {
+    const { deps, completions } = createFakes(createMatch({ player1LegsWon: 0, player2LegsWon: 0 }));
+    await finalizeMatch(deps, 'm1', 'p1', { player1LegsWon: 3, player2LegsWon: 1 });
+    expect(completions).toEqual([
+      { tournamentId: 't1', matchId: 'm1', winnerId: 'p1', player1LegsWon: 3, player2LegsWon: 1 },
+    ]);
+  });
+
   it('reports a missing match', async () => {
     const { deps } = createFakes(createMatch());
     expect(await finalizeMatch(deps, 'x', 'p1')).toMatchObject({ ok: false, error: { code: 'not_found' } });
