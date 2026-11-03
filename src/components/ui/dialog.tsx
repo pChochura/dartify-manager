@@ -48,7 +48,7 @@ function DialogOverlay({
         onClick?.(e);
       }}
       className={cn(
-        "fixed inset-0 isolate z-50 bg-background/60 backdrop-blur-sm transition-opacity duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 outline-none focus:outline-none",
+        "fixed inset-0 isolate z-50 bg-background/60 backdrop-blur-sm transition-opacity duration-150 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0",
         className
       )}
       {...props}

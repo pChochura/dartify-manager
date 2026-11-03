@@ -318,15 +318,23 @@ input[type="number"].no-spinners {
   height: 0 !important;
 }
 
-/* Ensure modals/dialogs never show scrollbars under any circumstance and prevent horizontal scroll */
+/* Ensure modals/dialogs never show scrollbars under any circumstance, prevent horizontal overflow, and suppress browser focus rings on outside click */
 [data-slot="dialog-content"] {
-  overflow-x: hidden !important;
-  max-width: min(calc(100vw - 2rem), 32rem);
   box-sizing: border-box;
-  --tw-enter-translate-x: -50% !important;
-  --tw-enter-translate-y: -50% !important;
-  --tw-exit-translate-x: -50% !important;
-  --tw-exit-translate-y: -50% !important;
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slot="dialog-content"]:focus,
+[data-slot="dialog-content"]:focus-visible,
+[data-slot="dialog-content"]:focus-within {
+  outline: none !important;
+  box-shadow: var(--shadow-overlay) !important;
+}
+[data-slot="dialog-overlay"],
+[data-slot="dialog-overlay"]:focus,
+[data-slot="dialog-overlay"]:focus-visible {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
 }
 [data-slot="dialog-content"],
 [data-slot="dialog-content"] * {
