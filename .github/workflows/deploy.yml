@@ -56,6 +56,7 @@ jobs:
     name: Deploy to Vercel
     needs: validate
     runs-on: ubuntu-latest
+    environment: ${{ (github.ref_name == 'production' || inputs.environment == 'production') && 'production' || 'preview' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -81,6 +82,24 @@ jobs:
           fi
           echo "target=$TARGET" >> "$GITHUB_OUTPUT"
           echo "Target deployment environment is: $TARGET"
+
+      # --- Database Migration ---
+      - name: Setup Supabase CLI
+        if: github.event_name != 'pull_request'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Run Supabase Migrations
+        if: github.event_name != 'pull_request'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Missing SUPABASE_DB_URL secret in GitHub environment '${{ steps.env-check.outputs.target }}'."
+            exit 1
+          fi
+          supabase db push --db-url "$DB_URL" --yes
 
       # --- Preview Deployment ---
       - name: Pull Vercel Environment (Preview)
@@ -124,6 +143,9 @@ jobs:
           echo "- **Target Environment:** \`${{ steps.env-check.outputs.target }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Branch:** \`${{ github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Commit:** \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "- **Database Migration:** Applied to \`${{ steps.env-check.outputs.target }}\` via Supabase CLI" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -n "${{ steps.deploy-preview.outputs.deployment_url }}" ]; then
             echo "- **Preview URL:** ${{ steps.deploy-preview.outputs.deployment_url }}" >> "$GITHUB_STEP_SUMMARY"
           fi
