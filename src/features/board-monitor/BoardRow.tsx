@@ -163,16 +163,16 @@ export function BoardRowItem({
       {/* 2. Match Details (Clean typography, no badges) */}
       <div className="flex flex-col min-w-0 flex-1 justify-center px-1 sm:px-2">
         {isActive && currentMatch ? (
-          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 gap-0.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 gap-0.5 min-w-0">
             {/* Players & Score */}
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground truncate">
-              <span className="truncate max-w-[120px] sm:max-w-[180px] font-semibold">
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground truncate min-w-0">
+              <span className="truncate max-w-[100px] sm:max-w-[180px] min-w-0 font-semibold">
                 {player1?.nickname || 'P1'}
               </span>
               <span className="font-mono text-sm sm:text-base font-bold text-primary tabular-nums shrink-0">
                 {currentMatch.player1_legs_won} : {currentMatch.player2_legs_won}
               </span>
-              <span className="truncate max-w-[120px] sm:max-w-[180px] font-semibold">
+              <span className="truncate max-w-[100px] sm:max-w-[180px] min-w-0 font-semibold">
                 {player2?.nickname || 'P2'}
               </span>
             </div>

@@ -93,8 +93,9 @@
     padding-top: 0px !important;
     margin-top: 0px !important;
     position: static !important;
-    overflow: visible !important;
+    overflow-x: clip !important;
     overflow-y: visible !important;
+    max-width: 100vw !important;
   }
 
   /* Suppress outline and ring when using mouse instead of keyboard */

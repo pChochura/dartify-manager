@@ -324,7 +324,7 @@ function LiveTournamentDashboardInner({
   const formattedActionError = lifecycle.actionError ? formatTournamentError(lifecycle.actionError, t) : null;
 
   return (
-    <div className="flex flex-col min-h-screen w-full bg-background text-foreground">
+    <div className="flex flex-col min-h-screen w-full max-w-full min-w-0 overflow-x-clip bg-background text-foreground">
       {/* 1. Global Site Top Bar (Full Width, standard consistency) */}
       <AppHeader
         fullWidth
@@ -384,7 +384,7 @@ function LiveTournamentDashboardInner({
         />
 
         {/* Tab Content Canvas */}
-        <main className="flex-1 min-w-0 p-3 sm:p-5 md:p-6 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-8 flex flex-col">
+        <main className="flex-1 w-full max-w-full min-w-0 p-3 sm:p-5 md:p-6 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:pb-8 flex flex-col overflow-x-clip">
           {/* TAB 1: Boards (Setup & Venue Boards on open; Live Board Monitor on in_progress) */}
           {currentTab === 'organizer' && (
             <div className="w-full min-w-0 animate-in fade-in duration-150">

@@ -292,15 +292,25 @@ export function BoardMonitor({
         {/* Left Column: Boards Toolbar and Full-Width Rows */}
         <div className="flex min-w-0 flex-col gap-3 lg:order-1">
           {/* Boards Toolbar Header */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
-            <div className="flex items-center gap-2">
-              <Target className="size-4 text-muted-foreground" />
-              <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
-                {tMonitor('boardsSectionTitle')}
-              </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pb-1 w-full min-w-0">
+            <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+              <div className="flex items-center gap-2">
+                <Target className="size-4 text-muted-foreground" />
+                <h3 className="text-xs font-bold tracking-tight uppercase text-muted-foreground">
+                  {tMonitor('boardsSectionTitle')}
+                </h3>
+              </div>
+
+              {/* Active Boards Count (Mobile: shown top-right of section header) */}
+              <span className="text-xs font-mono text-muted-foreground sm:hidden px-1">
+                {tMonitor('boardsSectionCount', {
+                  active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
+                  total: localBoards.length,
+                })}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2 ml-auto shrink-0 flex-wrap">
+            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap min-w-0">
               {/* Sort Pills */}
               <div className="flex items-center gap-1.5" role="group" aria-label={tMonitor('boardsSortLabel')}>
                 <button
@@ -308,7 +318,7 @@ export function BoardMonitor({
                   aria-pressed={boardSort === 'order'}
                   onClick={() => setBoardSort('order')}
                   className={cn(
-                    'h-8 px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
+                    'h-8 px-2.5 sm:px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
                     boardSort === 'order'
                       ? 'bg-card text-foreground shadow-xs border border-border/60'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -321,7 +331,7 @@ export function BoardMonitor({
                   aria-pressed={boardSort === 'attention'}
                   onClick={() => setBoardSort('attention')}
                   className={cn(
-                    'h-8 px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
+                    'h-8 px-2.5 sm:px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
                     boardSort === 'attention'
                       ? 'bg-card text-foreground shadow-xs border border-border/60'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
@@ -338,7 +348,7 @@ export function BoardMonitor({
                 size="sm"
                 disabled={isAddingBoard}
                 onClick={handleAddBoard}
-                className="h-8 px-3 rounded-xl border-border/40 hover:bg-card hover:border-border text-foreground font-semibold text-xs gap-1.5 cursor-pointer shadow-2xs"
+                className="h-8 px-2.5 sm:px-3 rounded-xl border-border/40 hover:bg-card hover:border-border text-foreground font-semibold text-xs gap-1.5 cursor-pointer shadow-2xs"
               >
                 {isAddingBoard ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -348,8 +358,8 @@ export function BoardMonitor({
                 <span>{isAddingBoard ? tMonitor('addingBoard') : tMonitor('addBoardBtn')}</span>
               </Button>
 
-              {/* Active Boards Count */}
-              <span className="text-xs font-mono text-muted-foreground shrink-0 px-1">
+              {/* Active Boards Count (Desktop) */}
+              <span className="hidden sm:inline text-xs font-mono text-muted-foreground shrink-0 px-1">
                 {tMonitor('boardsSectionCount', {
                   active: localBoards.filter((b) => b.status === 'active' || b.status === 'calling').length,
                   total: localBoards.length,
