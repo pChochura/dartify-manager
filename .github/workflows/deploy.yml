@@ -99,7 +99,7 @@ jobs:
             echo "::error::Missing SUPABASE_DB_URL secret in GitHub environment '${{ steps.env-check.outputs.target }}'."
             exit 1
           fi
-          supabase db push --db-url "$DB_URL" --yes
+          supabase db push --remote "$DB_URL" --yes
 
       # --- Preview Deployment ---
       - name: Pull Vercel Environment (Preview)
