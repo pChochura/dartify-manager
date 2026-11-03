@@ -76,30 +76,46 @@ export function createLanSignalingChannel(
     config: { broadcast: { self: false } },
   });
 
+  const flushQueue = () => {
+    while (queuedSignals.length > 0) {
+      const item = queuedSignals.shift();
+      if (item) {
+        void dispatchSignal(item.type, item.payload, item.toPeerId).then(item.resolve);
+      }
+    }
+  };
+
+  const markSubscribed = () => {
+    if (!isChannelSubscribed) {
+      isChannelSubscribed = true;
+      console.log(`[Dartify LAN Signaling] Channel ${channelName} is SUBSCRIBED (${myPeerId})`);
+      onSubscribed?.();
+      flushQueue();
+    }
+  };
+
   channel
     .on('broadcast', { event: 'lan_signal' }, (envelope) => {
       const signal = envelope?.payload as LanSignal | undefined;
       if (!signal || signal.tournamentId !== tournamentId) return;
       // Filter out messages directed to a different peer
       if (signal.toPeerId && signal.toPeerId !== myPeerId) return;
+      console.log(`[Dartify LAN Signaling] Received ${signal.type} from ${signal.fromPeerId} to ${signal.toPeerId || 'broadcast'}`);
       onSignal(signal);
     })
-    .subscribe((status) => {
+    .subscribe((status, err) => {
+      console.log(`[Dartify LAN Signaling] Channel ${channelName} status: ${status}`, err || '');
       if (status === 'SUBSCRIBED') {
-        isChannelSubscribed = true;
-        onSubscribed?.();
-
-        // Flush any signals queued before subscription was established
-        while (queuedSignals.length > 0) {
-          const item = queuedSignals.shift();
-          if (item) {
-            void dispatchSignal(item.type, item.payload, item.toPeerId).then(item.resolve);
-          }
-        }
+        markSubscribed();
       } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
         isChannelSubscribed = false;
       }
     });
+
+  // If the channel is already joined on an existing instance, trigger immediately
+  if ((channel as unknown as { state?: string }).state === 'joined') {
+    markSubscribed();
+  }
 
   const dispatchSignal = async <T>(
     type: LanSignalType,
@@ -115,6 +131,7 @@ export function createLanSignalingChannel(
       timestamp: Date.now(),
     };
 
+    console.log(`[Dartify LAN Signaling] Dispatching ${type} from ${myPeerId} to ${toPeerId || 'broadcast'}`);
     try {
       const res = await channel.send({
         type: 'broadcast',
@@ -122,7 +139,8 @@ export function createLanSignalingChannel(
         payload: signal,
       });
       return res === 'ok';
-    } catch {
+    } catch (err) {
+      console.warn(`[Dartify LAN Signaling] Failed to send ${type}:`, err);
       return false;
     }
   };
@@ -182,6 +200,7 @@ export const DEFAULT_RTC_CONFIGURATION: RTCConfiguration = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
   ],
-  iceCandidatePoolSize: 2,
 };

@@ -160,16 +160,17 @@ export function useScorerLanClient({
         case 'offer': {
           const { sdp } = signal.payload as SdpPayload;
           const hostPeerId = signal.fromPeerId;
+          console.log('[Dartify LAN Scorer] Received WebRTC offer from host:', hostPeerId);
 
           try {
             cleanupConnection();
 
             const pc = new RTCPeerConnection(DEFAULT_RTC_CONFIGURATION);
             pcRef.current = pc;
-            earlyCandidatesRef.current = [];
 
             pc.onicecandidate = (event) => {
               if (event.candidate) {
+                console.log('[Dartify LAN Scorer] Gathered local ICE candidate:', event.candidate.candidate);
                 void signaling.sendSignal<CandidatePayload>(
                   'candidate',
                   { candidate: serializeIceCandidate(event.candidate) },
@@ -178,22 +179,30 @@ export function useScorerLanClient({
               }
             };
 
-            pc.onconnectionstatechange = () => {
+            const handleStateChange = () => {
+              const conn = pc.connectionState;
+              const ice = pc.iceConnectionState;
+              console.log(`[Dartify LAN Scorer] State: connectionState=${conn}, iceConnectionState=${ice}`);
               if (
-                pc.connectionState === 'disconnected' ||
-                pc.connectionState === 'failed' ||
-                pc.connectionState === 'closed'
+                conn === 'disconnected' ||
+                conn === 'failed' ||
+                conn === 'closed' ||
+                ice === 'failed'
               ) {
                 setConnectionState('disconnected');
                 scheduleReconnect();
               }
             };
 
+            pc.onconnectionstatechange = handleStateChange;
+            pc.oniceconnectionstatechange = handleStateChange;
+
             pc.ondatachannel = (event) => {
               const dc = event.channel;
               dataChannelRef.current = dc;
 
               dc.onopen = () => {
+                console.log('[Dartify LAN Scorer] DataChannel OPEN! Connected directly to Organizer Host over LAN.');
                 setConnectionState('connected');
 
                 // Send immediate hello handshake with station metadata
@@ -213,11 +222,13 @@ export function useScorerLanClient({
               };
 
               dc.onclose = () => {
+                console.log('[Dartify LAN Scorer] DataChannel closed');
                 setConnectionState('disconnected');
                 scheduleReconnect();
               };
 
-              dc.onerror = () => {
+              dc.onerror = (err) => {
+                console.warn('[Dartify LAN Scorer] DataChannel error:', err);
                 setConnectionState('disconnected');
                 scheduleReconnect();
               };
@@ -262,21 +273,23 @@ export function useScorerLanClient({
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
 
             // Flush any early candidates that arrived before the offer's remote description was set
-            for (const c of earlyCandidatesRef.current) {
+            const early = [...earlyCandidatesRef.current];
+            earlyCandidatesRef.current = [];
+            for (const c of early) {
               try {
-                await pc.addIceCandidate(new RTCIceCandidate(c));
-              } catch {
-                // Ignore candidate error
+                await pc.addIceCandidate(c);
+              } catch (err) {
+                console.warn('[Dartify LAN Scorer] Error flushing early candidate:', err);
               }
             }
-            earlyCandidatesRef.current = [];
 
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
 
             await signaling.sendSignal<SdpPayload>('answer', { sdp: answer }, hostPeerId);
+            console.log('[Dartify LAN Scorer] Sent WebRTC answer to host:', hostPeerId);
           } catch (err) {
-            console.warn('[LAN Scorer] Failed to handle host offer:', err);
+            console.warn('[Dartify LAN Scorer] Failed to handle host offer:', err);
             setConnectionState('disconnected');
             scheduleReconnect();
           }
@@ -288,14 +301,15 @@ export function useScorerLanClient({
           const { candidate } = signal.payload as CandidatePayload;
           if (!candidate?.candidate) return;
 
+          console.log('[Dartify LAN Scorer] Received candidate from host:', candidate.candidate);
           try {
             if (pc && pc.remoteDescription) {
-              await pc.addIceCandidate(new RTCIceCandidate(candidate));
+              await pc.addIceCandidate(candidate);
             } else {
               earlyCandidatesRef.current.push(candidate);
             }
-          } catch {
-            // Ignore candidate error
+          } catch (err) {
+            console.warn('[Dartify LAN Scorer] Error adding candidate:', err);
           }
           break;
         }

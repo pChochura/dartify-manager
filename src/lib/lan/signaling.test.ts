@@ -26,12 +26,13 @@ vi.mock('@/lib/supabase/client', () => ({
 }));
 
 describe('lib/lan/signaling', () => {
-  it('exposes default RTC configuration with Google STUN servers and pool size', () => {
+  it('exposes default RTC configuration with STUN servers', () => {
     expect(DEFAULT_RTC_CONFIGURATION.iceServers).toEqual([
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
     ]);
-    expect(DEFAULT_RTC_CONFIGURATION.iceCandidatePoolSize).toBe(2);
   });
 
   it('subscribes to broadcast signals and sends typed messages', async () => {
