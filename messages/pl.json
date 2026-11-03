@@ -1489,7 +1489,19 @@
       "updateBoardError": "Nie udało się zaktualizować przypisania tarczy.",
       "updateFormatError": "Nie udało się zaktualizować formatu meczu.",
       "resetMatchError": "Nie udało się zresetować wyniku meczu.",
-      "reopenMatchError": "Nie udało się wznowić meczu."
+      "reopenMatchError": "Nie udało się wznowić meczu.",
+      "refereeSection": "Sędzia meczu",
+      "noReferee": "Bez sędziego (samoobsługa)",
+      "noRefereeDesc": "Zawodnicy wpisują wyniki sami",
+      "refereeAssigned": "Wyznaczony sędzia: {name}",
+      "recommendedFromGroup": "Zalecani z grupy {group}",
+      "recommendedReferees": "Zalecani sędziowie",
+      "otherTournamentPlayers": "Pozostali gracze turnieju",
+      "refereePlayingOnBoard": "Gra na tarczy #{number}",
+      "refereePlaying": "Aktualnie gra",
+      "refereeIdle": "Wolny",
+      "refereeDutiesCount": "{count, plural, =0 {0 dyżurów} one {1 dyżur} few {# dyżury} other {# dyżurów}}",
+      "updateRefereeError": "Nie udało się zaktualizować sędziego meczu."
     }
   },
   "Player": {

@@ -10,6 +10,7 @@ import {
   createTournament,
   deleteTournament,
   reassignMatchBoard,
+  reassignMatchReferee,
   removePlayer,
   resetTournament,
   restoreTournamentSnapshot,
@@ -99,6 +100,11 @@ function createFakes(options: { status?: string; owned?: boolean; slugTaken?: bo
       unassignBoard: async (id) => log(`unassign:${id}`),
       assignBoard: async (id, board) => log(`assign:${id}:${board}`),
       deleteAll: async () => log('matches.deleteAll'),
+      findRefereeTarget: async (_t, id) =>
+        id === 'm1'
+          ? { id: 'm1', player1_id: 'p1', player2_id: 'p2', referee_id: null }
+          : null,
+      reassignReferee: async (_t, mId, rId) => (log(`reassignReferee:${mId}:${rId}`), ok(true as const)),
       getSnapshot: async () => [{
         id: 'm1',
         round: 1,
@@ -273,6 +279,32 @@ describe('tournament use-cases', () => {
     if (!result.ok) {
       expect(result.error.code).toBe('conflict');
     }
+  });
+
+  it('reassigns match referee or clears it', async () => {
+    const { deps, calls } = createFakes();
+    const result = await reassignMatchReferee(deps, 'u1', 't1', 'm1', 'p3');
+    expect(result).toEqual(ok(true));
+    expect(calls).toContain('reassignReferee:m1:p3');
+
+    const clearResult = await reassignMatchReferee(deps, 'u1', 't1', 'm1', null);
+    expect(clearResult).toEqual(ok(true));
+    expect(calls).toContain('reassignReferee:m1:null');
+  });
+
+  it('rejects match referee assignment if referee is player1 or player2', async () => {
+    const { deps } = createFakes();
+    const res1 = await reassignMatchReferee(deps, 'u1', 't1', 'm1', 'p1');
+    expect(res1).toEqual(err('invalid_input', 'A player cannot referee their own match.'));
+
+    const res2 = await reassignMatchReferee(deps, 'u1', 't1', 'm1', 'p2');
+    expect(res2).toEqual(err('invalid_input', 'A player cannot referee their own match.'));
+  });
+
+  it('rejects match referee assignment if match is not found', async () => {
+    const { deps } = createFakes();
+    const res = await reassignMatchReferee(deps, 'u1', 't1', 'nope', 'p3');
+    expect(res).toEqual(err('not_found', 'Match not found.'));
   });
 
   it('clones an existing tournament with default (Copy) name', async () => {

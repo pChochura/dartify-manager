@@ -432,3 +432,30 @@ export async function reassignMatchBoard(
 
   return ok(true);
 }
+
+export async function reassignMatchReferee(
+  deps: TournamentDeps,
+  ownerId: string,
+  tournamentId: string,
+  matchId: string,
+  targetRefereeId: string | null
+): Promise<Result<true>> {
+  const tournament = await requireOwned(deps, tournamentId, ownerId);
+  if (!tournament.ok) return tournament;
+
+  if (!deps.matches.findRefereeTarget || !deps.matches.reassignReferee) {
+    return err('unexpected', 'Referee reassignment is not supported by this repository.');
+  }
+
+  const match = await deps.matches.findRefereeTarget(tournamentId, matchId);
+  if (!match) return err('not_found', 'Match not found.');
+
+  if (targetRefereeId) {
+    if (targetRefereeId === match.player1_id || targetRefereeId === match.player2_id) {
+      return err('invalid_input', 'A player cannot referee their own match.');
+    }
+  }
+
+  const now = deps.clock.now();
+  return deps.matches.reassignReferee(tournamentId, matchId, targetRefereeId, now);
+}

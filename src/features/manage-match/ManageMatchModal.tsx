@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   AlertCircle,
@@ -11,7 +11,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Counter } from '@/components/ui/counter';
-import { Select } from '@/components/ui/select';
+import {
+  Select,
+  SelectRoot,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectLabel,
+  SelectItem,
+  SelectSeparator,
+} from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -21,6 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { isMatchSettled } from '@/domain/tournament/manage-match';
+import { getGroupedRefereeCandidates } from '@/domain/tournament/referee-selection';
 import { substitutePlayerAction } from '@/app/dashboard/tournaments/actions';
 import { SubstitutePlayerDialog } from '@/features/roster-manager/SubstitutePlayerDialog';
 import type { Translator } from './model';
@@ -48,6 +59,7 @@ export function ManageMatchModal({
   legsToWin,
   players,
   boards,
+  allMatches = [],
   onMatchUpdated,
 }: ManageMatchModalProps) {
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
@@ -57,11 +69,22 @@ export function ManageMatchModal({
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<PlayerRow | null>(null);
 
+  const groupedReferees = useMemo(() => {
+    if (!match) return { recommended: [], others: [] };
+    return getGroupedRefereeCandidates({
+      match,
+      allMatches,
+      players,
+      boards,
+    });
+  }, [match, allMatches, players, boards]);
+
   if (!match) return null;
 
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+  const currentReferee = state.selectedRefereeId ? playerMap.get(state.selectedRefereeId) : null;
   const isCompleted = isMatchSettled(match);
   const scoreOptions = Array.from({ length: state.currentLegsToWin + 1 }, (_, i) => i);
   const currentAssignedBoard = boards.find((b) => b.id === state.selectedBoardId);
@@ -337,7 +360,86 @@ export function ManageMatchModal({
                 </Select>
               </div>
 
-              {/* Setting 4: Match Format (Legs to Win) */}
+              {/* Setting 4: Match Referee */}
+              <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <label htmlFor="referee-setting-select" className="text-xs font-semibold text-foreground block">
+                    {tModal('refereeSection')}
+                  </label>
+                  <span className="text-[11px] text-muted-foreground">
+                    {currentReferee
+                      ? tModal('refereeAssigned', { name: currentReferee.nickname })
+                      : tModal('noRefereeDesc')}
+                  </span>
+                </div>
+
+                <SelectRoot
+                  value={state.selectedRefereeId ?? '__none__'}
+                  onValueChange={(val) => state.selectReferee(val === '__none__' ? null : val)}
+                >
+                  <SelectTrigger
+                    id="referee-setting-select"
+                    className="w-full sm:w-[260px] text-xs sm:text-sm font-medium h-9"
+                  >
+                    <SelectValue placeholder={tModal('noReferee')}>
+                      {currentReferee ? currentReferee.nickname : tModal('noReferee')}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    <SelectItem value="__none__">
+                      <span className="text-muted-foreground">{tModal('noReferee')}</span>
+                    </SelectItem>
+
+                    {groupedReferees.recommended.length > 0 && (
+                      <SelectGroup>
+                        <SelectSeparator />
+                        <SelectLabel>
+                          {match.group_number !== null && match.group_number !== undefined
+                            ? tModal('recommendedFromGroup', { group: formatGroupLetter(match.group_number) })
+                            : tModal('recommendedReferees')}
+                        </SelectLabel>
+                        {groupedReferees.recommended.map((c) => (
+                          <SelectItem key={c.playerId} value={c.playerId}>
+                            <div className="flex items-center justify-between w-full gap-2">
+                              <span className="font-medium truncate">{c.nickname}</span>
+                              <span className="text-[10px] text-muted-foreground font-mono shrink-0">
+                                {c.isCurrentlyPlaying
+                                  ? c.currentBoardNumber
+                                    ? tModal('refereePlayingOnBoard', { number: c.currentBoardNumber })
+                                    : tModal('refereePlaying')
+                                  : tModal('refereeDutiesCount', { count: c.dutyCount })}
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
+
+                    {groupedReferees.others.length > 0 && (
+                      <SelectGroup>
+                        <SelectSeparator />
+                        <SelectLabel>{tModal('otherTournamentPlayers')}</SelectLabel>
+                        {groupedReferees.others.map((c) => (
+                          <SelectItem key={c.playerId} value={c.playerId}>
+                            <div className="flex items-center justify-between w-full gap-2">
+                              <span className="truncate">{c.nickname}</span>
+                              <span className="text-[10px] text-muted-foreground font-mono shrink-0">
+                                {c.isCurrentlyPlaying
+                                  ? c.currentBoardNumber
+                                    ? tModal('refereePlayingOnBoard', { number: c.currentBoardNumber })
+                                    : tModal('refereePlaying')
+                                  : tModal('refereeDutiesCount', { count: c.dutyCount })}
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
+                  </SelectContent>
+                </SelectRoot>
+              </div>
+
+              {/* Setting 5: Match Format (Legs to Win) */}
               <div className="py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div>
                   <span className="text-xs font-semibold text-foreground block">

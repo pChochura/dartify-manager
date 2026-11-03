@@ -578,6 +578,26 @@ export function createMatchAdminRepository(db: Db): MatchAdminRepository {
       await db.from('matches').delete().eq('tournament_id', tournamentId);
     },
 
+    async findRefereeTarget(tournamentId, matchId) {
+      const { data } = await db
+        .from('matches')
+        .select('id, player1_id, player2_id, referee_id')
+        .eq('id', matchId)
+        .eq('tournament_id', tournamentId)
+        .single();
+      return data ?? null;
+    },
+
+    async reassignReferee(tournamentId, matchId, refereeId, now) {
+      const { error } = await db
+        .from('matches')
+        .update({ referee_id: refereeId, updated_at: now })
+        .eq('id', matchId)
+        .eq('tournament_id', tournamentId);
+      if (error) return err('unexpected', error.message);
+      return ok(true as const);
+    },
+
     async getSnapshot(tournamentId) {
       const { data } = await db
         .from('matches')

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import {
   advanceMatchWinnerAction,
   reassignMatchBoardAction,
+  reassignMatchRefereeAction,
   resetMatchResultAction,
   reopenMatchResultAction,
   walkoverMatchAction,
@@ -35,6 +36,7 @@ type ActionResult = { error?: string } | undefined | void;
 export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatchUpdated }: Options) {
   const t = useTranslations('Tournament.manageMatchModal');
   const [selectedBoardId, setSelectedBoardId] = useState('');
+  const [selectedRefereeId, setSelectedRefereeId] = useState<string | null>(match?.referee_id ?? null);
   const [isSavingBoard, setIsSavingBoard] = useState(false);
   const [boardSavedSuccess, setBoardSavedSuccess] = useState(false);
   const [currentLegsToWin, setCurrentLegsToWin] = useState(match?.legs_to_win ?? legsToWin);
@@ -49,6 +51,7 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
   useEffect(() => {
     if (!match) return;
     setSelectedBoardId(match.board_id || '');
+    setSelectedRefereeId(match.referee_id ?? null);
     setSettlement(initialSettlement(match));
     setCurrentLegsToWin(match.legs_to_win ?? legsToWin);
     setApplyToAllPending(false);
@@ -80,6 +83,10 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
   const selectBoard = (boardId: string) => {
     setSelectedBoardId(boardId);
     setBoardSavedSuccess(false);
+  };
+
+  const selectReferee = (refereeId: string | null) => {
+    setSelectedRefereeId(refereeId);
   };
 
   const saveBoard = async () => {
@@ -257,7 +264,18 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
         updatedMatch.legs_to_win = currentLegsToWin;
       }
 
-      // 3. Walkover or Score Settlement
+      // 3. Referee change
+      const targetRefereeId = selectedRefereeId || null;
+      if (targetRefereeId !== (match.referee_id || null)) {
+        const refRes = await reassignMatchRefereeAction(tournamentId, match.id, targetRefereeId);
+        if (refRes?.error) {
+          setActionError(refRes.error);
+          return;
+        }
+        updatedMatch.referee_id = targetRefereeId;
+      }
+
+      // 4. Walkover or Score Settlement
       if (settlement.mode === 'walkover') {
         if (settlement.winnerId) {
           const woRes = await walkoverMatchAction(tournamentId, match.id, settlement.winnerId);
@@ -305,6 +323,8 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
     isSavingBoard,
     boardSavedSuccess,
     saveBoard,
+    selectedRefereeId,
+    selectReferee,
     currentLegsToWin,
     setCurrentLegsToWin,
     applyToAllPending,

@@ -20,6 +20,7 @@ import {
   markAllPlayersFeePaid,
   permanentDeleteTournament,
   reassignMatchBoard,
+  reassignMatchReferee,
   removePlayer,
   resetTournament,
   restorePlayer,
@@ -792,6 +793,21 @@ export async function reassignMatchBoardAction(
   if (!user) return { error: UNAUTHORIZED };
 
   const result = await reassignMatchBoard(deps, user.id, tournamentId, matchId, targetBoardId);
+  if (!result.ok) return { error: result.error.message };
+
+  revalidateTournament(tournamentId);
+  return { success: true };
+}
+
+export async function reassignMatchRefereeAction(
+  tournamentId: string,
+  matchId: string,
+  targetRefereeId: string | null
+) {
+  const { user, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+
+  const result = await reassignMatchReferee(deps, user.id, tournamentId, matchId, targetRefereeId);
   if (!result.ok) return { error: result.error.message };
 
   revalidateTournament(tournamentId);

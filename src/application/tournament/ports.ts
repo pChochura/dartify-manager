@@ -141,6 +141,16 @@ export interface MatchAdminRepository {
   deleteAll(tournamentId: string): Promise<void>;
   getSnapshot?(tournamentId: string): Promise<MatchSnapshot[]>;
   restoreSnapshot?(tournamentId: string, matches: MatchSnapshot[]): Promise<Result<true>>;
+  findRefereeTarget?(
+    tournamentId: string,
+    matchId: string
+  ): Promise<{ id: string; player1_id: string | null; player2_id: string | null; referee_id: string | null } | null>;
+  reassignReferee?(
+    tournamentId: string,
+    matchId: string,
+    refereeId: string | null,
+    now: string
+  ): Promise<Result<true>>;
 }
 
 export interface BoardDistributor {

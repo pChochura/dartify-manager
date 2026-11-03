@@ -1489,7 +1489,19 @@
       "updateBoardError": "Failed to update board assignment.",
       "updateFormatError": "Failed to update match format.",
       "resetMatchError": "Failed to reset match result.",
-      "reopenMatchError": "Failed to reopen match."
+      "reopenMatchError": "Failed to reopen match.",
+      "refereeSection": "Match Referee",
+      "noReferee": "No referee (self-scored)",
+      "noRefereeDesc": "Players score the match themselves",
+      "refereeAssigned": "Designated referee: {name}",
+      "recommendedFromGroup": "Recommended from Group {group}",
+      "recommendedReferees": "Recommended Referees",
+      "otherTournamentPlayers": "Other Tournament Players",
+      "refereePlayingOnBoard": "Playing on #{number}",
+      "refereePlaying": "Currently playing",
+      "refereeIdle": "Idle",
+      "refereeDutiesCount": "{count, plural, =0 {0 duties} one {1 duty} other {# duties}}",
+      "updateRefereeError": "Failed to update match referee."
     }
   },
   "Player": {
