@@ -195,8 +195,8 @@ export function CloneTournamentDialog({
                       {t('cloneDialog.clonedSpecsTitle')}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border/40 divide-y sm:divide-y-0 text-center">
-                    <div className="p-2.5 flex flex-col items-center justify-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 text-center">
+                    <div className="p-2.5 flex flex-col items-center justify-center border-r border-b sm:border-b-0 border-border/40">
                       <span className="text-xs sm:text-sm font-bold text-foreground">
                         {getModeLabel(tournament.game_mode)}
                       </span>
@@ -204,7 +204,7 @@ export function CloneTournamentDialog({
                         {t('cloneDialog.specsGameMode')}
                       </span>
                     </div>
-                    <div className="p-2.5 flex flex-col items-center justify-center">
+                    <div className="p-2.5 flex flex-col items-center justify-center border-b sm:border-b-0 sm:border-r border-border/40">
                       <span className="text-xs sm:text-sm font-bold text-foreground truncate max-w-full">
                         {getBracketLabel(tournament.bracket_type)}
                       </span>
@@ -212,7 +212,7 @@ export function CloneTournamentDialog({
                         {t('cloneDialog.specsBracket')}
                       </span>
                     </div>
-                    <div className="p-2.5 flex flex-col items-center justify-center">
+                    <div className="p-2.5 flex flex-col items-center justify-center border-r border-border/40">
                       <span className="text-xs sm:text-sm font-bold font-mono text-foreground">
                         {tournament.boards_count}
                       </span>

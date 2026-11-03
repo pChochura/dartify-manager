@@ -162,8 +162,8 @@ export function TournamentDetailsOverlay({
           {/* Content: Flat sections with hairline dividers */}
           <DialogBody className="p-0 gap-0 divide-y divide-border/40 overflow-y-auto max-h-[70dvh] stylized-scrollbar">
             {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
-            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-border/40 text-center min-w-0 w-full bg-muted/5">
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
+            <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 text-center min-w-0 w-full bg-muted/5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('gameModeLabel')}
                 </span>
@@ -175,7 +175,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-b sm:border-b-0 sm:border-r border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('matchLength')}
                 </span>
@@ -187,7 +187,7 @@ export function TournamentDetailsOverlay({
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
+              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-border/40">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
                   {tTourn('boardsCountLabel')}
                 </span>

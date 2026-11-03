@@ -168,9 +168,9 @@ export function ShareAccessDialog({
           />
 
           <DialogBody className="p-0 gap-0">
-            <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-border/40 overflow-y-auto max-h-[75dvh] stylized-scrollbar">
+            <div className="grid grid-cols-1 md:grid-cols-12 overflow-y-auto max-h-[75dvh] stylized-scrollbar">
               {/* Left Column: Access Controls & Share Links */}
-              <div className="md:col-span-7 flex flex-col divide-y divide-border/40">
+              <div className="md:col-span-7 flex flex-col divide-y divide-border/40 border-b md:border-b-0 md:border-r border-border/40">
                 {/* Access & Security */}
                 <div className="p-4 sm:p-5 flex flex-col gap-4">
                   <div className="flex items-center justify-between">
