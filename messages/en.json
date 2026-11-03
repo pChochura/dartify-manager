@@ -307,10 +307,18 @@
       "confirmDeleteDesc": "Are you sure you want to permanently delete \"{name}\"? All matches, player records, board allocations, and statistics will be erased forever. This cannot be undone.",
       "confirmDeleteAction": "Delete forever",
       "restoreError": "Failed to restore tournament.",
-      "permanentDeleteError": "Failed to permanently delete tournament."
+      "permanentDeleteError": "Failed to permanently delete tournament.",
+      "deletingPermanent": "Deleting permanently..."
     }
   },
   "Tournament": {
+    "editTournament": "Edit in Dashboard",
+    "fields": {
+      "venue": "Venue",
+      "startsAt": "Date & Time",
+      "players": "Players",
+      "gameMode": "Format"
+    },
     "notifications": {
       "hubTitle": "Notifications",
       "newBadge": "new",
@@ -1870,6 +1878,7 @@
     "pairStationConnectionError": "Connection error while pairing station."
   },
   "MatchScorer": {
+    "menuTitle": "Options",
     "title": "Match Scorer",
     "board": "Board #{number}",
     "noBoard": "Unassigned Board",
@@ -2203,6 +2212,7 @@
     }
   },
   "GroupStage": {
+    "vs": "vs",
     "title": "Group Stage",
     "subtitle": "Standings, qualification thresholds, and match fixtures",
     "groupTitle": "Group {letter}",

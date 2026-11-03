@@ -307,10 +307,18 @@
       "confirmDeleteDesc": "Czy na pewno chcesz bezpowrotnie usunąć turniej \"{name}\"? Wszystkie mecze, gracze, tarcze i statystyki zostaną trwale skasowane. Tej operacji nie można cofnąć.",
       "confirmDeleteAction": "Usuń trwale",
       "restoreError": "Nie udało się przywrócić turnieju.",
-      "permanentDeleteError": "Nie udało się trwale usunąć turnieju."
+      "permanentDeleteError": "Nie udało się trwale usunąć turnieju.",
+      "deletingPermanent": "Trwa usuwanie..."
     }
   },
   "Tournament": {
+    "editTournament": "Edytuj w panelu",
+    "fields": {
+      "venue": "Lokalizacja",
+      "startsAt": "Data i godzina",
+      "players": "Liczba graczy",
+      "gameMode": "Format gry"
+    },
     "notifications": {
       "hubTitle": "Powiadomienia",
       "newBadge": "nowe",
@@ -1870,6 +1878,7 @@
     "pairStationConnectionError": "Błąd połączenia podczas parowania stacji."
   },
   "MatchScorer": {
+    "menuTitle": "Opcje",
     "title": "Protokół meczu",
     "board": "Tarcza #{number}",
     "noBoard": "Brak przypisanej tarczy",
@@ -2203,6 +2212,7 @@
     }
   },
   "GroupStage": {
+    "vs": "vs",
     "title": "Faza grupowa",
     "subtitle": "Tabele, strefy awansu i wyniki meczów",
     "groupTitle": "Grupa {letter}",
