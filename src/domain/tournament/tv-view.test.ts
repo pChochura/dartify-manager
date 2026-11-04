@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applyAdChange, applyChange, isMatchNewlySettled } from './live-state';
+import {
+  applyAdChange,
+  applyChange,
+  applyMatchChange,
+  isMatchNewlySettled,
+  isMatchUpdateAuthoritative,
+  reconcileMatchList,
+} from './live-state';
 import { countRounds, deriveTvBoardView, getFinalMatch, getRoundTitleKey } from './tv-view';
 import { createTournamentPhase } from './phases';
 import { boardRow, matchRow, playerRow } from './test-fixtures';
@@ -59,6 +66,95 @@ describe('isMatchNewlySettled', () => {
     expect(isMatchNewlySettled('pending', 'walkover')).toBe(true);
     expect(isMatchNewlySettled('completed', 'completed')).toBe(false);
     expect(isMatchNewlySettled(undefined, 'completed')).toBe(false);
+  });
+});
+
+describe('applyMatchChange and isMatchUpdateAuthoritative', () => {
+  const baseMatch = {
+    id: 'm1',
+    status: 'in_progress',
+    station_lease_epoch: 1,
+    station_version: 5,
+    player1_score: 301,
+  };
+
+  it('rejects stale cloud updates with lower station_version from same epoch', () => {
+    const list = [baseMatch];
+    const staleCloudUpdate = {
+      id: 'm1',
+      status: 'in_progress',
+      station_lease_epoch: 1,
+      station_version: 4, // older
+      player1_score: 361, // old score
+    };
+
+    expect(isMatchUpdateAuthoritative(baseMatch, staleCloudUpdate)).toBe(false);
+    const result = applyMatchChange(list, { type: 'UPDATE', row: staleCloudUpdate });
+    expect(result[0].player1_score).toBe(301); // Preserves newer LAN score
+    expect(result[0].station_version).toBe(5);
+  });
+
+  it('accepts fresh cloud updates with equal or greater station_version', () => {
+    const list = [baseMatch];
+    const freshCloudUpdate = {
+      id: 'm1',
+      status: 'in_progress',
+      station_lease_epoch: 1,
+      station_version: 6,
+      player1_score: 241,
+    };
+
+    expect(isMatchUpdateAuthoritative(baseMatch, freshCloudUpdate)).toBe(true);
+    const result = applyMatchChange(list, { type: 'UPDATE', row: freshCloudUpdate });
+    expect(result[0].player1_score).toBe(241);
+    expect(result[0].station_version).toBe(6);
+  });
+
+  it('accepts updates from a newer lease epoch', () => {
+    const list = [baseMatch];
+    const newLeaseUpdate = {
+      id: 'm1',
+      status: 'in_progress',
+      station_lease_epoch: 2,
+      station_version: 1,
+      player1_score: 501,
+    };
+
+    expect(isMatchUpdateAuthoritative(baseMatch, newLeaseUpdate)).toBe(true);
+    const result = applyMatchChange(list, { type: 'UPDATE', row: newLeaseUpdate });
+    expect(result[0].station_lease_epoch).toBe(2);
+  });
+
+  it('accepts admin lifecycle changes like reset to pending or walkover regardless of version', () => {
+    const list = [baseMatch];
+    const adminReset = {
+      id: 'm1',
+      status: 'pending',
+      station_lease_epoch: 1,
+      station_version: 0,
+      player1_score: 501,
+    };
+
+    expect(isMatchUpdateAuthoritative(baseMatch, adminReset)).toBe(true);
+    const result = applyMatchChange(list, { type: 'UPDATE', row: adminReset });
+    expect(result[0].status).toBe('pending');
+  });
+
+  it('reconcileMatchList keeps ahead in-memory match over lagging database snapshot', () => {
+    const inMemoryList = [baseMatch];
+    const laggingDbSnapshot = [
+      {
+        id: 'm1',
+        status: 'in_progress',
+        station_lease_epoch: 1,
+        station_version: 4,
+        player1_score: 361,
+      },
+    ];
+
+    const reconciled = reconcileMatchList(inMemoryList, laggingDbSnapshot);
+    expect(reconciled[0].player1_score).toBe(301);
+    expect(reconciled[0].station_version).toBe(5);
   });
 });
 

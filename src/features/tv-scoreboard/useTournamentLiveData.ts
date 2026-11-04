@@ -1,7 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { applyAdChange, applyChange, isMatchNewlySettled } from '@/domain/tournament/live-state';
+import {
+  applyAdChange,
+  applyChange,
+  applyMatchChange,
+  isMatchNewlySettled,
+  isMatchUpdateAuthoritative,
+  reconcileMatchList,
+} from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToTournament } from '@/lib/supabase/realtime';
 import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
 import { patchMatchWithSnapshot } from '@/domain/lan/match-patch';
@@ -52,7 +59,7 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       const { tournament: freshTournament, matches: freshMatches, boards: freshBoards, players: freshPlayers } =
         await fetchTournamentLiveDataClient(tournamentId);
       if (freshTournament) setTournament(freshTournament);
-      if (freshMatches) setMatches(freshMatches);
+      if (freshMatches) setMatches((prev) => reconcileMatchList(prev, freshMatches));
       if (freshBoards) setBoards(freshBoards);
       if (freshPlayers) setPlayers(freshPlayers);
     } catch {
@@ -147,10 +154,15 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       onMatches: (event) => {
         if (event.type === 'UPDATE') {
           const previous = matchesRef.current.find((m) => m.id === event.row.id);
-          if (isMatchNewlySettled(previous?.status, event.row.status)) announceSettled(event.row);
+          if (
+            isMatchUpdateAuthoritative(previous, event.row) &&
+            isMatchNewlySettled(previous?.status, event.row.status)
+          ) {
+            announceSettled(event.row);
+          }
         }
         setMatches((prev) =>
-          applyChange(
+          applyMatchChange(
             prev,
             event,
             (a, b) => (a.round === b.round ? a.match_order - b.match_order : a.round - b.round)

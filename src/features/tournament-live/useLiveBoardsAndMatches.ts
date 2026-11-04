@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { applyChange } from '@/domain/tournament/live-state';
+import { applyChange, applyMatchChange, reconcileMatchList } from '@/domain/tournament/live-state';
 import { fetchBoardsAndMatchesClient, subscribeToBoardsAndMatches } from '@/lib/supabase/realtime';
 import { useOrganizerLanHub } from '@/lib/lan/useOrganizerLanHub';
 import { patchMatchWithSnapshot } from '@/domain/lan/match-patch';
@@ -51,7 +51,8 @@ export function useLiveBoardsAndMatches(
         const fresh = await fetchBoardsAndMatchesClient(tournamentId);
         if (!active) return;
         if (fresh.boards) setBoards(fresh.boards);
-        if (fresh.matches) setMatches(fresh.matches);
+        const freshMatches = fresh.matches;
+        if (freshMatches) setMatches((prev) => reconcileMatchList(prev, freshMatches));
       } catch {
         // A background network blip is retried on the next tick.
       }
@@ -65,7 +66,7 @@ export function useLiveBoardsAndMatches(
         setBoards((prev) => applyChange(prev, event, byBoardNumber));
       },
       onMatches: (event) => {
-        setMatches((prev) => applyChange(prev, event));
+        setMatches((prev) => applyMatchChange(prev, event));
       },
       onSubscribed: reconcile,
     });

@@ -62,3 +62,83 @@ export function isMatchNewlySettled(previousStatus: string | undefined, nextStat
     SETTLED_STATUSES.includes(nextStatus)
   );
 }
+
+export interface MatchVersionable {
+  id: string;
+  status?: string | null;
+  station_lease_epoch?: number | null;
+  station_version?: number | null;
+}
+
+/**
+ * Determines whether an incoming match update is newer than or equal to the current match state.
+ * Returns true if the incoming update should be applied, or false if it is stale and should be discarded.
+ */
+export function isMatchUpdateAuthoritative<T extends MatchVersionable>(
+  current: T | undefined,
+  incoming: T
+): boolean {
+  if (!current) return true;
+
+  // Administrative lifecycle overrides (walkover, reset to pending, cancellation) always take precedence
+  const incomingStatus = incoming.status ?? undefined;
+  const currentStatus = current.status ?? undefined;
+  if (
+    incomingStatus !== currentStatus &&
+    (incomingStatus === 'pending' || incomingStatus === 'walkover' || incomingStatus === 'cancelled')
+  ) {
+    return true;
+  }
+
+  const currentEpoch = current.station_lease_epoch != null ? Number(current.station_lease_epoch) : 1;
+  const incomingEpoch = incoming.station_lease_epoch != null ? Number(incoming.station_lease_epoch) : 1;
+
+  if (incomingEpoch < currentEpoch) {
+    return false;
+  }
+  if (incomingEpoch > currentEpoch) {
+    return true;
+  }
+
+  const currentVersion = current.station_version != null ? Number(current.station_version) : 0;
+  const incomingVersion = incoming.station_version != null ? Number(incoming.station_version) : 0;
+
+  // Stale replication from cloud: in-memory state is already ahead via LAN WebRTC
+  return incomingVersion >= currentVersion;
+}
+
+/**
+ * Applies a realtime match change while discarding stale cloud replication events
+ * that have a strictly lower station_version than the in-memory LAN state.
+ */
+export function applyMatchChange<T extends MatchVersionable>(
+  list: T[],
+  event: ChangeEvent<T>,
+  sortBy?: (a: T, b: T) => number
+): T[] {
+  if (event.type === 'UPDATE') {
+    const existing = list.find((item) => item.id === event.row.id);
+    if (existing && !isMatchUpdateAuthoritative(existing, event.row)) {
+      return list;
+    }
+  }
+  return applyChange(list, event, sortBy);
+}
+
+/**
+ * Reconciles a fresh list of matches (e.g. from background polling or HTTP fetch)
+ * while preserving any in-memory match whose station_version is ahead of the database.
+ */
+export function reconcileMatchList<T extends MatchVersionable>(
+  currentList: T[],
+  freshList: T[]
+): T[] {
+  const currentMap = new Map(currentList.map((m) => [m.id, m]));
+  return freshList.map((fresh) => {
+    const existing = currentMap.get(fresh.id);
+    if (existing && !isMatchUpdateAuthoritative(existing, fresh)) {
+      return existing;
+    }
+    return fresh;
+  });
+}
