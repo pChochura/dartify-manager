@@ -20,6 +20,7 @@ If these documents conflict with your instinct, the documents win. If they confl
 ### 0.2 Non-negotiable rules
 - **Reuse before you build.** Use the shared primitives in `src/components/ui/` (`Button`, `IconButton`, `Dialog*`, `Sheet`, `Tabs`, `SegmentedControl`, `Select`, `Input`, `Field`, `Checkbox`, `Badge`, `Card`, `MoreMenu`, `DropdownMenu`, `Tooltip`, `Counter`, `DateTimePicker`, ...) and shared patterns in `src/components/` (`StatusBadge`, `TournamentCard`, `EmptyState`, `InlineNotice`, ...). Check these directories first.
 - **Never hand-roll** a primitive that already exists: no raw `<button>` styled as a button, no custom `fixed inset-0` modal shells, no custom dropdowns, tabs, toggles, badges, or checkboxes, no `MoreHorizontal` menus (use `MoreMenu`).
+- **Icons from `@/components/icons` only.** Strictly use ONLY existing icons exported by `@/components/icons` (`icons/style-spec.json`). Never import from external icon packages (e.g. `lucide-react`), never hand-roll raw inline `<svg>` elements, never create ad-hoc SVG files inside features, and never use unicode icons/emojis in UI or translations.
 - **Tokens only.** Semantic Tailwind tokens (see section 3 and `docs/DESIGN_SYSTEM.md` §1). No hex/rgb/hsl literals, no arbitrary one-off colors, no raw palette colors (`bg-red-500`, `text-gray-400`). Filled surfaces carrying text use `bg-primary-solid text-primary-foreground`; `--primary` is for accents/borders/indicators only (contrast).
 - **Equivalent actions look and behave identically** across screens. Same intent → same component, variant, size, icon, placement, and copy pattern.
 - **Control heights** are `h-9` (default), `h-8` (dense/filter/table), `h-11` (touch/scorer). All controls sharing a row share one height.
@@ -43,6 +44,7 @@ If these documents conflict with your instinct, the documents win. If they confl
 - [ ] No new hand-rolled primitives; shared components used
 - [ ] No hex/raw palette colors; semantic tokens only
 - [ ] Heights, spacing, radius, and typography match the spec
+- [ ] Only existing icons from `@/components/icons` used (no raw SVGs, no external icon packages, no unicode emojis)
 - [ ] Same action = same component/variant as elsewhere in the app
 - [ ] Strings localized in both `en.json` and `pl.json`
 - [ ] Dark + light + mobile checked

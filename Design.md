@@ -106,10 +106,39 @@ The shared radius token is `--radius: 0.875rem` (14px); the Tailwind `lg`, `md`,
 
 ### Iconography and motion
 
-- Use the existing **Lucide** icon set. Pair an icon with a visible text label when its meaning is not immediately clear.
-- Keep icons optically aligned with their text and use a consistent size within a control or information row.
-- Motion should confirm an interaction or communicate a meaningful live state. Keep hover/focus transitions short and subtle.
-- Do not communicate a state only with pulsing or animation; the state must remain clear when motion is reduced or unavailable.
+- **Strictly closed, centralized icon set**: Dartify uses a curated, custom icon set defined in `icons/style-spec.json`, stored in `icons/`, and exported exclusively from `@/components/icons` (`src/components/icons/index.tsx`).
+  - **Agents must ONLY use existing icons exported from `@/components/icons`**.
+  - **NEVER** import from external icon packages (e.g. `lucide-react`, `@tabler/icons`, `@heroicons`, `react-icons`).
+  - **NEVER** hand-roll raw inline `<svg>` elements inside components, pages, or features.
+  - **NEVER** create new SVG icon files or introduce one-off icons inside feature folders. If an icon is missing, you must compose from or reuse an existing semantic icon from the set, or ask the user.
+- **Zero unicode icons or emojis**: Never use unicode emojis (🏆, 🥇, 🥈, 🥉, ⭐, etc.), unicode arrows (→, ⇄, ←), or graphical symbols (✓, ✕, ➕) in JSX, component templates, or translation dictionaries (`messages/en.json`, `messages/pl.json`). Every graphical indicator must be an SVG icon component from `@/components/icons`.
+- **Restricted icons (scope locks)**:
+  - `Crown`: Strictly reserved and locked to the TV scoreboard avatar badge (`TVPlayerAvatar.tsx`) and the TV scoreboard all-stats table (`PlayerStatsTableView.tsx`). It must **NEVER** be placed on winner badges, tournament cards, podium headers, or regular management screens.
+- **Action and semantic parity**: Equivalent concepts and actions must use the identical icon across all screens:
+  - Double Elimination format: `GitMerge`
+  - Round Robin format: `RotateCw`
+  - Single Elimination format: `Trophy`
+  - Edit score / Rename: `Pencil`
+  - Clubs / Leagues: `Shield`
+  - Tournaments / Champions: `Trophy`
+  - Player: `User`
+  - Add / Create: `Plus`
+  - Delete / Trash: `Trash2`
+  - Walkover / Kick / Remove player: `UserX`
+  - More actions: `MoreVertical` (via `MoreMenu`)
+  - Date / Schedule: `Calendar`
+  - Time / Duration: `Clock`
+  - Venue / Location: `Building2` or `MapPin`
+- **Sizing and alignment**:
+  - `size-3.5` (14px) for compact tags, sub-pills, and table badges.
+  - `size-4` (16px) for standard buttons (`h-9`), dense buttons (`h-8`), tabs, and inputs.
+  - `size-4.5` (18px) for standalone control rows and medium headers.
+  - `size-5` (20px) for `DialogHeader` bare icons, touch buttons (`h-11`), and primary headers.
+  - `size-6` (24px) for empty states (`EmptyState`).
+  - All controls sharing a row must have uniform icon sizes. Always pair an icon with a visible text label or use `IconButton` with a mandatory `label` for accessible tooltip and `aria-label`. Never place icons inside arbitrary decorative colored boxes or tiles.
+- **Motion**:
+  - Motion should confirm an interaction or communicate a meaningful live state. Keep hover/focus transitions short and subtle.
+  - Do not communicate a state only with pulsing or animation; the state must remain clear when motion is reduced or unavailable (respect `motion-reduce:`).
 
 ## Layout and responsive behavior
 
@@ -211,6 +240,7 @@ The implementation sources for this system are:
 - `tailwind.config.ts` — token mappings, container defaults, and radius scale.
 - `src/app/layout.tsx` — global typefaces, document locale, and root theme.
 - `src/components/` and `src/components/ui/` — shared presentational layouts, cross-workflow state patterns, and interaction primitives.
+- `icons/style-spec.json` & `src/components/icons/index.tsx` — canonical unified icon set specification and exports. Agents must strictly use existing icons from this set.
 - `src/features/` — workflow-specific screens, feature components, and UI hooks.
 - `src/domain/` — pure business rules and view models that prepare data for presentation.
 - `src/application/` and `src/infrastructure/` — use cases/ports and their data-access implementations; these define behavior and data boundaries, not visual styling.
@@ -227,3 +257,4 @@ Before adding a new pattern, check whether an existing token, shared component, 
 - Interactive, pending, empty, error, and live states are visible and understandable.
 - English and Polish copy fit without clipping or breaking alignment.
 - Status color, terminology, focus behavior, and control styling agree with the same pattern elsewhere.
+- Only existing icons from `@/components/icons` are used (no raw SVGs, no external icon packages, no unicode emojis/symbols).

@@ -97,6 +97,7 @@ One primary per view/overlay. Raw `<button>` is forbidden except inside primitiv
 
 **Icon buttons**: `IconButton` (`ui/icon-button.tsx`) only. `label` is mandatory → tooltip + `aria-label`.
 Icons are never placed inside a decorative box/tile.
+**Iconography**: Strictly closed set exported exclusively from `@/components/icons`. Never import from external icon packages (e.g. `lucide-react`), never hand-roll raw inline `<svg>` elements, and never use unicode emojis/icons (🏆, 🥇, 🥈, 🥉, etc.) in UI or localization messages.
 
 ---
 
@@ -122,6 +123,7 @@ Icons are never placed inside a decorative box/tile.
 | Tooltip | `TooltipGuide`; required for every icon-only control |
 | Loading | skeletons only; spinners `Loader2` inside buttons |
 | Page header | `AppHeader` with back button (`ArrowLeft`, ghost icon button) on sub-pages |
+| Icons | Strictly closed set from `@/components/icons`; no external icon libraries, no raw `<svg>`, no unicode emojis/symbols |
 
 ---
 
