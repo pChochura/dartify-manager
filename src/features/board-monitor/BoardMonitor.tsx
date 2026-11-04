@@ -471,6 +471,7 @@ export function BoardMonitor({
           onClose={() => setPairStationBoard(null)}
           tournamentId={tournamentId}
           boardNumber={pairStationBoard.board_number}
+          boards={localBoards}
         />
       )}
 

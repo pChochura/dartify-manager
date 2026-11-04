@@ -32,10 +32,12 @@ interface PairStationDialogProps {
   onSuccess?: (boardNumber: number) => void;
 }
 
+const EMPTY_BOARDS: BoardRow[] = [];
+
 export function PairStationDialog({
   tournamentId,
   boardNumber: initialBoardNumber,
-  boards = [],
+  boards = EMPTY_BOARDS,
   isOpen,
   onClose,
   onSuccess,
@@ -49,9 +51,16 @@ export function PairStationDialog({
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  // Reset when dialog opens with a new initialBoardNumber
+  const prevOpenRef = React.useRef(false);
+  const prevBoardNumberRef = React.useRef(initialBoardNumber);
+
+  // Reset when dialog transitions from closed to open
   React.useEffect(() => {
-    if (isOpen) {
+    const wasOpen = prevOpenRef.current;
+    prevOpenRef.current = isOpen;
+
+    // Transition from closed to open: reset form state
+    if (!wasOpen && isOpen) {
       if (initialBoardNumber) {
         setSelectedBoard(initialBoardNumber);
       } else if (boards.length > 0) {
@@ -60,13 +69,21 @@ export function PairStationDialog({
       setCode('');
       setError(null);
       setSuccess(false);
+      prevBoardNumberRef.current = initialBoardNumber;
+      return;
+    }
+
+    // While already open, only update selected board if initialBoardNumber prop changed
+    if (isOpen && initialBoardNumber && initialBoardNumber !== prevBoardNumberRef.current) {
+      setSelectedBoard(initialBoardNumber);
+      prevBoardNumberRef.current = initialBoardNumber;
     }
   }, [isOpen, initialBoardNumber, boards]);
 
   const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError(null);
     const cleaned = cleanStationPairingCode(e.target.value);
-    setCode(cleaned);
+    setCode(cleaned.slice(0, 4));
   };
 
   const handlePair = (e: React.FormEvent) => {
