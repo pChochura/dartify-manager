@@ -32,4 +32,5 @@ export interface TvViewModel {
   bracketScoreFontSize: string;
   autoScroll?: boolean;
   isCastReceiver?: boolean;
+  venueName?: string | null;
 }

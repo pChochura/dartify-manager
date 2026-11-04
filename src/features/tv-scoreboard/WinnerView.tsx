@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown, Sparkles } from '@/components/icons';
+import { Building2, Crown, Sparkles } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVPlayerAvatar } from './TVPlayerAvatar';
 import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
@@ -53,9 +53,18 @@ export function WinnerView({ model }: { model: TvViewModel }) {
               </span>
             )}
 
-            <span className="text-xs sm:text-sm font-bold text-muted-foreground/80 mt-0.5">
-              {tournament.name} {tournament.division_name ? `· ${tournament.division_name}` : ''}
-            </span>
+            <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-muted-foreground/80 mt-0.5">
+              <span>{tournament.name}{tournament.division_name ? ` · ${tournament.division_name}` : ''}</span>
+              {model.venueName && (
+                <>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1 text-foreground font-black">
+                    <Building2 className="size-3.5 text-primary shrink-0" />
+                    <span>{model.venueName}</span>
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -139,12 +148,12 @@ export function WinnerView({ model }: { model: TvViewModel }) {
                   <span
                     key={i}
                     className={cn(
-                      'inline-flex items-center px-3 py-1 rounded-xl text-sm sm:text-base font-mono font-black border',
+                      'inline-flex items-center px-3 py-1 rounded-xl text-sm sm:text-base font-mono font-black border shadow-xs',
                       is180
-                        ? 'bg-amber-500/20 text-amber-500 border-amber-400/60 shadow-xs'
+                        ? 'bg-amber-400 text-amber-950 border-amber-300'
                         : is140Plus
-                        ? 'bg-primary/15 text-primary border-primary/40'
-                        : 'bg-muted/40 text-foreground border-border/60'
+                        ? 'bg-primary-solid text-primary-foreground border-primary'
+                        : 'bg-muted/80 text-foreground border-border font-black'
                     )}
                   >
                     {score}

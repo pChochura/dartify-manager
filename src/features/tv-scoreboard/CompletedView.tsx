@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Sparkles, BarChart2 } from '@/components/icons';
+import { BarChart2, Building2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVPlayerAvatar } from './TVPlayerAvatar';
@@ -100,23 +100,27 @@ export function CompletedView({ model }: { model: TvViewModel }) {
   ].filter((item) => item.entry !== null);
 
   return (
-    <AutoFitContainer key="completed" autoScroll={model.autoScroll}>
-      <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-between min-h-[calc(100vh-8rem)] py-3 sm:py-6 px-4 gap-6 select-none">
+    <AutoFitContainer key="completed" autoScroll={false}>
+      <div className="w-full max-w-7xl mx-auto flex flex-col items-center justify-between min-h-[calc(100vh-8rem)] py-3 sm:py-6 px-4 gap-4 select-none">
         
-        {/* Top Celebration Masthead (Visible above real players' heads) */}
-        <header className="flex flex-col items-center text-center gap-2 shrink-0 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs sm:text-sm font-black tracking-widest uppercase">
-            <Sparkles className="size-4 shrink-0" />
-            <span>{t('podiumTitle')}</span>
-          </div>
-
+        {/* Top Celebration Masthead */}
+        <header className="flex flex-col items-center text-center gap-1.5 shrink-0 max-w-4xl mx-auto">
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-foreground tracking-tight max-w-3xl truncate">
             {tournament.name}
           </h1>
 
-          <p className="text-sm sm:text-base font-bold text-muted-foreground uppercase tracking-wider">
-            {t('tournamentFinished')} {tournament.division_name ? `• ${tournament.division_name}` : ''}
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2 text-sm sm:text-base font-bold text-muted-foreground uppercase tracking-wider">
+            <span>{t('tournamentFinished')}{tournament.division_name ? ` • ${tournament.division_name}` : ''}</span>
+            {model.venueName && (
+              <>
+                <span>•</span>
+                <span className="inline-flex items-center gap-1.5 text-foreground font-black normal-case">
+                  <Building2 className="size-4 text-primary shrink-0" />
+                  <span>{model.venueName}</span>
+                </span>
+              </>
+            )}
+          </div>
         </header>
 
         {/* View Mode Switcher (Backdrop vs Stats) */}
@@ -189,12 +193,12 @@ export function CompletedView({ model }: { model: TvViewModel }) {
                     <div className="mb-4 z-10 shrink-0">
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-black text-xs sm:text-sm tracking-wider uppercase',
+                          'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-black text-sm sm:text-base tracking-wider uppercase border-2 shadow-xs',
                           isChampion
-                            ? 'bg-amber-500/25 border border-amber-400 text-amber-700 dark:text-amber-300'
+                            ? 'bg-amber-400 text-amber-950 border-amber-300'
                             : isRunnerUp
-                            ? 'bg-slate-400/25 border border-slate-300 text-slate-800 dark:text-slate-200'
-                            : 'bg-amber-800/20 border border-amber-700/60 text-amber-700 dark:text-amber-400'
+                            ? 'bg-slate-200 text-slate-950 border-slate-300 dark:bg-slate-200 dark:text-slate-950 dark:border-slate-300'
+                            : 'bg-amber-800 text-amber-50 border-amber-700'
                         )}
                       >
                         {isChampion ? '🥇' : isRunnerUp ? '🥈' : '🥉'} {label}
@@ -266,12 +270,12 @@ export function CompletedView({ model }: { model: TvViewModel }) {
                                       <span
                                         key={i}
                                         className={cn(
-                                          'inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-black border',
+                                          'inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-black border shadow-xs',
                                           is180
-                                            ? 'bg-amber-500/20 text-amber-500 border-amber-400/50'
+                                            ? 'bg-amber-400 text-amber-950 border-amber-300'
                                             : is140Plus
-                                            ? 'bg-primary/15 text-primary border-primary/30'
-                                            : 'bg-muted/40 text-foreground border-border/60'
+                                            ? 'bg-primary-solid text-primary-foreground border-primary'
+                                            : 'bg-card text-foreground border-border/80'
                                         )}
                                       >
                                         {score}

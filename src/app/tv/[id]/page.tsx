@@ -4,6 +4,7 @@ import { TVScoreboardClient } from '@/features/tv-scoreboard/TVScoreboardClient'
 import {
   findTournamentByIdOrSlug,
   loadActiveAds,
+  loadOrganizerVenueProfile,
   loadTournamentLiveData,
 } from '@/infrastructure/supabase/read-models/tournament-views';
 import Link from 'next/link';
@@ -41,10 +42,13 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
     );
   }
 
-  const [{ players, boards, matches }, ads] = await Promise.all([
+  const [{ players, boards, matches }, ads, organizerProfile] = await Promise.all([
     loadTournamentLiveData(supabase, tournament),
     loadActiveAds(supabase, tournament.id),
+    loadOrganizerVenueProfile(supabase, tournament.organizer_id),
   ]);
+
+  const venueName = organizerProfile?.venue_name || organizerProfile?.full_name || null;
 
   return (
     <TVScoreboardClient
@@ -53,6 +57,7 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
       initialBoards={boards}
       initialMatches={matches}
       initialAds={ads}
+      venueName={venueName}
     />
   );
 }

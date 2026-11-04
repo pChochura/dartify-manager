@@ -22,22 +22,22 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
   return (
     <AutoFitContainer key="player-stats-table" autoScroll={model.autoScroll}>
       <div className="w-full flex-1 flex flex-col justify-between py-2 px-3 sm:px-6 md:px-8 select-none">
-        {/* Unboxed Full-Screen Leaderboard Table */}
-        <div className="w-full overflow-x-auto stylized-scrollbar flex-1 flex flex-col">
-          <table className="w-full text-left border-collapse my-auto">
+        {/* Unboxed Leaderboard Table scaling to content width */}
+        <div className="w-full overflow-x-auto stylized-scrollbar flex-1 flex flex-col items-center">
+          <table className="w-auto mx-auto text-left border-collapse my-auto">
             <thead>
-              <tr className="border-b-2 border-border/60 text-xs sm:text-sm uppercase font-black tracking-wider text-muted-foreground">
+              <tr className="border-b-2 border-border/60 text-xs sm:text-sm uppercase font-black tracking-wider text-muted-foreground whitespace-nowrap">
                 <th className="py-3 px-3 text-center w-14">{t('completedStats.rank')}</th>
-                <th className="py-3 px-3 min-w-[180px]">{t('completedStats.player')}</th>
-                <th className="py-3 px-2 text-center w-14" title={t('completedStats.played')}>{t('completedStats.played')}</th>
-                <th className="py-3 px-2 text-center w-14" title={t('completedStats.won')}>{t('completedStats.won')}</th>
-                <th className="py-3 px-2 text-center w-14" title={t('completedStats.lost')}>{t('completedStats.lost')}</th>
-                <th className="py-3 px-2.5 text-center w-20" title={t('completedStats.winRate')}>{t('completedStats.winRateShort')}</th>
-                <th className="py-3 px-3 text-center w-24" title={t('completedStats.legs')}>{t('completedStats.legs')}</th>
-                <th className="py-3 px-2.5 text-center w-16" title={t('completedStats.legDiff')}>{t('completedStats.legDiff')}</th>
-                <th className="py-3 px-3 text-center w-28" title={t('completedStats.threeDartAvg')}>{t('completedStats.threeDartAvg')}</th>
-                <th className="py-3 px-3 text-center w-28" title={t('completedStats.bestAvg')}>{t('completedStats.bestAvg')}</th>
-                <th className="py-3 px-3 min-w-[200px]" title={t('completedStats.highThrows')}>{t('completedStats.highThrows')}</th>
+                <th className="py-3 px-4 min-w-[180px]">{t('completedStats.player')}</th>
+                <th className="py-3 px-3 text-center w-14" title={t('completedStats.played')}>{t('completedStats.played')}</th>
+                <th className="py-3 px-3 text-center w-14" title={t('completedStats.won')}>{t('completedStats.won')}</th>
+                <th className="py-3 px-3 text-center w-14" title={t('completedStats.lost')}>{t('completedStats.lost')}</th>
+                <th className="py-3 px-3.5 text-center w-20" title={t('completedStats.winRate')}>{t('completedStats.winRateShort')}</th>
+                <th className="py-3 px-4 text-center w-24" title={t('completedStats.legs')}>{t('completedStats.legs')}</th>
+                <th className="py-3 px-3.5 text-center w-16" title={t('completedStats.legDiff')}>{t('completedStats.legDiff')}</th>
+                <th className="py-3 px-4 text-center w-28" title={t('completedStats.threeDartAvg')}>{t('completedStats.threeDartAvg')}</th>
+                <th className="py-3 px-4 text-center w-28" title={t('completedStats.bestAvg')}>{t('completedStats.bestAvg')}</th>
+                <th className="py-3 px-4 min-w-[200px]" title={t('completedStats.highThrows')}>{t('completedStats.highThrows')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -138,7 +138,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     </td>
 
                     {/* High Throws (All 100+) */}
-                    <td className="py-3 px-3">
+                    <td className="py-3 px-4">
                       {hasHighThrows ? (
                         <div className="flex flex-wrap items-center gap-1.5 max-w-xl">
                           {st.highThrows.map((score, i) => {
@@ -148,12 +148,12 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                               <span
                                 key={i}
                                 className={cn(
-                                  'inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-mono font-black border',
+                                  'inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-mono font-black border shadow-xs',
                                   is180
-                                    ? 'bg-amber-500/20 text-amber-500 border-amber-400/50'
+                                    ? 'bg-amber-400 text-amber-950 border-amber-300 font-black'
                                     : is140Plus
-                                    ? 'bg-primary/15 text-primary border-primary/30'
-                                    : 'bg-muted/40 text-foreground border-border/60'
+                                    ? 'bg-primary-solid text-primary-foreground border-primary font-black'
+                                    : 'bg-card text-foreground border-border/80 font-black'
                                 )}
                               >
                                 {score}

@@ -32,6 +32,7 @@ interface TVScoreboardClientProps {
   initialBoards: BoardRow[];
   initialMatches: MatchRow[];
   initialAds: AdRow[];
+  venueName?: string | null;
 }
 
 interface ScoreboardErrorBoundaryProps {
@@ -74,6 +75,7 @@ export function TVScoreboardClient({
   initialBoards,
   initialMatches,
   initialAds,
+  venueName,
 }: TVScoreboardClientProps) {
   const t = useTranslations('TV') as unknown as Translator;
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
@@ -224,6 +226,7 @@ export function TVScoreboardClient({
       bracketScoreFontSize: density.scoreFontSize,
       autoScroll: presentation.autoScroll,
       isCastReceiver: presentation.isCastReceiver,
+      venueName,
     };
   }, [
     t,
@@ -234,6 +237,7 @@ export function TVScoreboardClient({
     boards,
     matches,
     tournamentThrows,
+    venueName,
     presentation.origin,
     presentation.autoScroll,
     presentation.isCastReceiver,
