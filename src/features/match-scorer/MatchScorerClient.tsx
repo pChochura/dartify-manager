@@ -218,6 +218,8 @@ export function MatchScorerClient({
     handleSubmitScore,
     handleManualBust,
     handleUndo,
+    handleRedo,
+    canRedo,
     handleEditThrow,
     handleFinalizeMatch,
     handleReopenMatch,
@@ -258,6 +260,7 @@ export function MatchScorerClient({
     isFinalizing,
     isMatchCompleted: match.status === 'completed',
     canUndo: throws.length > 0,
+    canRedo,
     isModalOpen: Boolean(
       showGroupStandings ||
       showStats ||
@@ -275,6 +278,7 @@ export function MatchScorerClient({
     onManualBust: handleManualBust,
     onUndo: () => handleUndo(),
     onUndoToInput: () => handleUndo(true),
+    onRedo: handleRedo,
     onDismissLegWon: () => setLegWonData(null),
     onSwitchColumn: handleSelectInputColumn,
     onToggleColumn: handleToggleInputColumn,
@@ -419,6 +423,8 @@ export function MatchScorerClient({
               onQuickScore={handleQuickScore}
               onManualBust={handleManualBust}
               onUndo={() => handleUndo()}
+              canRedo={canRedo}
+              onRedo={handleRedo}
               onSubmit={handleSubmitScore}
             />
           </>

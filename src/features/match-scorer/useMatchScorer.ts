@@ -532,6 +532,14 @@ export function useMatchScorer({
   // Input column target: 'scored' (default turn score) or 'toGo' (remaining score)
   const [inputColumn, setInputColumn] = useState<ScoreInputMode>('scored');
 
+  // Forward-filling redo queue of undone inputs
+  const [redoStack, setRedoStack] = useState<Array<{
+    points: number;
+    rawExpression?: string;
+    mode: ScoreInputMode;
+  }>>([]);
+  const throwExpressionMapRef = useRef<Map<string, { rawExpression: string; mode: ScoreInputMode }>>(new Map());
+
   // Live calculation of remaining score preview and expression evaluation
   const parsedExpression = useMemo(() => {
     if (inputScore === '') return null;
@@ -656,6 +664,8 @@ export function useMatchScorer({
 
     setErrorMessage(null);
     triggerHaptic(15);
+    const submittedExpression = inputScore;
+    const submittedMode = inputColumn;
     setInputScore('');
     setInputColumn('scored');
 
@@ -669,6 +679,15 @@ export function useMatchScorer({
       setErrorMessage(res.error);
       return;
     }
+
+    if (res.state.throws[0]) {
+      throwExpressionMapRef.current.set(res.state.throws[0].id, {
+        rawExpression: submittedExpression,
+        mode: submittedMode,
+      });
+    }
+    // Submitting a new score creates a new timeline branch, resetting forward redo queue
+    setRedoStack([]);
 
     setSession(res.state);
 
@@ -750,6 +769,9 @@ export function useMatchScorer({
     }
     if (session.throws.length === 0) return;
 
+    const throwToUndo = session.throws[0];
+    const meta = throwToUndo ? throwExpressionMapRef.current.get(throwToUndo.id) : undefined;
+
     isUndoingRef.current = true;
     setIsUndoing(true);
     try {
@@ -762,6 +784,18 @@ export function useMatchScorer({
         return;
       }
 
+      // Push onto forward-filling redoStack
+      if (throwToUndo) {
+        setRedoStack((prev) => [
+          {
+            points: throwToUndo.pointsScored,
+            rawExpression: meta?.rawExpression || String(throwToUndo.pointsScored),
+            mode: meta?.mode || 'scored',
+          },
+          ...prev,
+        ]);
+      }
+
       setSession(res.state);
       setLegWonData(null);
       setMatchWonData(null);
@@ -769,14 +803,105 @@ export function useMatchScorer({
       setBustAlert(null);
 
       if (restoreToInput === true && res.event?.kind === 'undone' && res.event.restoredPoints != null) {
-        setInputScore(String(res.event.restoredPoints));
+        setInputScore(meta?.rawExpression || String(res.event.restoredPoints));
+        setInputColumn(meta?.mode || 'scored');
         inputIsRestoredRef.current = true;
       } else {
         setInputScore('');
+        setInputColumn('scored');
       }
     } finally {
       isUndoingRef.current = false;
       setIsUndoing(false);
+    }
+  };
+
+  // Redo Handler (Re-commits the undone throw and advances focus forward)
+  const handleRedo = async () => {
+    if (isViewerMode || isUndoingRef.current) {
+      if (isViewerMode) setShowTakeOverDialog(true);
+      return;
+    }
+    if (redoStack.length === 0) return;
+
+    triggerHaptic(15);
+    setErrorMessage(null);
+
+    const [nextRedo, ...remaining] = redoStack;
+    setRedoStack(remaining);
+
+    // Commit the undone throw back into the match session
+    const res = reduceMatchSession(session, {
+      type: 'RECORD_THROW',
+      points: nextRedo.points,
+    });
+
+    if (res.error) {
+      triggerHaptic(50);
+      setErrorMessage(res.error);
+      return;
+    }
+
+    if (res.state.throws[0]) {
+      throwExpressionMapRef.current.set(res.state.throws[0].id, {
+        rawExpression: nextRedo.rawExpression || String(nextRedo.points),
+        mode: nextRedo.mode || 'scored',
+      });
+    }
+
+    setSession(res.state);
+
+    // If there is another undone throw forward in the queue, forward-fill the newly focused input
+    if (remaining.length > 0) {
+      const nextForward = remaining[0];
+      setInputColumn(nextForward.mode || 'scored');
+      setInputScore(nextForward.rawExpression || String(nextForward.points));
+      inputIsRestoredRef.current = true;
+    } else {
+      setInputScore('');
+      setInputColumn('scored');
+      inputIsRestoredRef.current = false;
+    }
+
+    // Handle session events
+    if (res.event) {
+      switch (res.event.kind) {
+        case 'bust':
+          triggerHaptic(40);
+          setBustAlert({
+            restoredScore: res.event.restoredScore,
+            playerNickname: activePlayer?.nickname || 'Player',
+          });
+          setTimeout(() => setBustAlert(null), 2500);
+          break;
+
+        case 'leg_won':
+          triggerHaptic(30);
+          setLegWonData({
+            winnerName: activePlayer?.nickname || 'Player',
+            legNumber: res.event.legNumber,
+            checkoutScore: res.event.checkoutScore,
+          });
+          break;
+
+        case 'match_won':
+          triggerHaptic(60);
+          setMatchWonData({
+            winnerName: activePlayer?.nickname || 'Champion',
+            winnerId: res.event.winnerId,
+            p1Legs: res.event.p1Legs,
+            p2Legs: res.event.p2Legs,
+          });
+          break;
+
+        case 'leg_draw':
+          triggerHaptic(40);
+          setDrawTiebreakerData({
+            tiedScore: res.event.tiedScore,
+            roundNumber: res.event.roundNumber,
+          });
+          break;
+      }
     }
   };
 
@@ -801,6 +926,8 @@ export function useMatchScorer({
       return false;
     }
 
+    // Committing an out-of-order past throw edit resets the redo queue (Option 1)
+    setRedoStack([]);
     setSession(res.state);
     return true;
   };
@@ -1083,6 +1210,8 @@ export function useMatchScorer({
     handleSubmitScore,
     handleManualBust,
     handleUndo,
+    handleRedo,
+    canRedo: redoStack.length > 0,
     handleEditThrow,
     handleStartMatch,
     handleFinalizeMatch,

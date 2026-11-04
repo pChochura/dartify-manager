@@ -1973,6 +1973,7 @@
     "manualBust": "Bust",
     "undo": "Cofnij",
     "undoWithScore": "Cofnij ({score})",
+    "redo": "Ponów",
     "confirmScore": "Zatwierdź wynik",
     "confirmScoreWithPoints": "Zatwierdź {points} pkt",
     "switchToRemaining": "Wpisz pozostały wynik",

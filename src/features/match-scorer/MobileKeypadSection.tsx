@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { RotateCcw, Check, Delete, Loader2, ArrowRight } from '@/components/icons';
+import { RotateCcw, RotateCw, Check, Delete, Loader2, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { ThrowRow } from '@/app/match/actions';
@@ -25,12 +25,14 @@ interface MobileKeypadSectionProps {
   throwsCount: number;
   isSubmitting: boolean;
   isUndoing: boolean;
+  canRedo?: boolean;
   onDigitPress: (digit: string) => void;
   onBackspace: () => void;
   onClear: () => void;
   onQuickScore: (score: number) => void;
   onManualBust: () => void;
   onUndo: () => void;
+  onRedo?: () => void;
   onSubmit: () => void;
 }
 
@@ -44,12 +46,14 @@ export function MobileKeypadSection({
   throwsCount,
   isSubmitting,
   isUndoing,
+  canRedo = false,
   onDigitPress,
   onBackspace,
   onClear,
   onQuickScore,
   onManualBust,
   onUndo,
+  onRedo,
   onSubmit,
 }: MobileKeypadSectionProps) {
   const t = useTranslations('MatchScorer');
@@ -270,14 +274,19 @@ export function MobileKeypadSection({
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="grid grid-cols-[auto_1fr] gap-2 pt-2.5 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full">
+      <div
+        className={cn(
+          'grid gap-2 pt-2.5 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full',
+          canRedo && onRedo ? 'grid-cols-[auto_auto_1fr]' : 'grid-cols-[auto_1fr]'
+        )}
+      >
         <Button
           type="button"
           variant="outline"
           size="touch"
           disabled={isUndoing || throwsCount === 0}
           onClick={onUndo}
-          className="h-14 sm:h-16 py-3.5 sm:py-4 px-4 sm:px-6 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-2 text-xs sm:text-sm disabled:opacity-40 shadow-xs"
+          className="h-14 sm:h-16 py-3.5 sm:py-4 px-3 sm:px-5 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm disabled:opacity-40 shadow-xs"
         >
           {isUndoing ? (
             <Loader2 className="size-4 animate-spin" />
@@ -286,6 +295,20 @@ export function MobileKeypadSection({
           )}
           <span>{undoLabel}</span>
         </Button>
+
+        {canRedo && onRedo && (
+          <Button
+            type="button"
+            variant="outline"
+            size="touch"
+            onClick={onRedo}
+            className="h-14 sm:h-16 py-3.5 sm:py-4 px-3 sm:px-4 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm shadow-xs"
+            title={t('redo')}
+          >
+            <RotateCw className="size-4 text-primary" />
+            <span className="hidden sm:inline">{t('redo')}</span>
+          </Button>
+        )}
 
         <Button
           type="button"

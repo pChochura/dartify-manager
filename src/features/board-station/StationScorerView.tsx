@@ -397,6 +397,8 @@ export function StationScorerView({
             onQuickScore={controller.handleQuickScore}
             onManualBust={controller.manualBust}
             onUndo={controller.undoLastThrow}
+            canRedo={controller.canRedo}
+            onRedo={controller.handleRedo}
             onSubmit={() => controller.submitScore()}
           />
         </main>

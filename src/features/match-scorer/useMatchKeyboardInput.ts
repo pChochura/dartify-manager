@@ -12,6 +12,7 @@ export interface UseMatchKeyboardInputOptions extends ScorerKeyboardState {
   onManualBust: () => void;
   onUndo: () => void;
   onUndoToInput: () => void;
+  onRedo?: () => void;
   onDismissLegWon?: () => void;
   onSwitchColumn?: (column: 'scored' | 'toGo') => void;
   onToggleColumn?: () => void;
@@ -27,6 +28,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     isFinalizing,
     isMatchCompleted,
     canUndo,
+    canRedo,
     isModalOpen,
     hasLegWonData,
     onDigitPress,
@@ -36,6 +38,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onManualBust,
     onUndo,
     onUndoToInput,
+    onRedo,
     onDismissLegWon,
     onSwitchColumn,
     onToggleColumn,
@@ -65,6 +68,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
         isFinalizing,
         isMatchCompleted,
         canUndo,
+        canRedo,
         isModalOpen,
         hasLegWonData,
       };
@@ -96,6 +100,9 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
         case 'undo_to_input':
           onUndoToInput();
           break;
+        case 'redo':
+          onRedo?.();
+          break;
         case 'dismiss_leg_won':
           onDismissLegWon?.();
           break;
@@ -121,6 +128,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     isFinalizing,
     isMatchCompleted,
     canUndo,
+    canRedo,
     isModalOpen,
     hasLegWonData,
     onDigitPress,
@@ -130,6 +138,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onManualBust,
     onUndo,
     onUndoToInput,
+    onRedo,
     onDismissLegWon,
     onSwitchColumn,
     onToggleColumn,

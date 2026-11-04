@@ -120,6 +120,33 @@ describe('resolveScorerKeyAction', () => {
     expect(actionCmd).toEqual({ type: 'undo' });
   });
 
+  it('resolves Redo with Ctrl+Shift+Z, Cmd+Shift+Z, and Ctrl+Y', () => {
+    const actionCtrl = resolveScorerKeyAction(
+      { key: 'z', ctrlKey: true, shiftKey: true },
+      { ...defaultState, canRedo: true }
+    );
+    expect(actionCtrl).toEqual({ type: 'redo' });
+
+    const actionCmd = resolveScorerKeyAction(
+      { key: 'Z', metaKey: true, shiftKey: true },
+      { ...defaultState, canRedo: true }
+    );
+    expect(actionCmd).toEqual({ type: 'redo' });
+
+    const actionCtrlY = resolveScorerKeyAction(
+      { key: 'y', ctrlKey: true },
+      { ...defaultState, canRedo: true }
+    );
+    expect(actionCtrlY).toEqual({ type: 'redo' });
+
+    expect(
+      resolveScorerKeyAction(
+        { key: 'z', ctrlKey: true, shiftKey: true },
+        { ...defaultState, canRedo: false }
+      )
+    ).toBeNull();
+  });
+
   it('does not trigger Undo with Ctrl+Z if canUndo is false', () => {
     const action = resolveScorerKeyAction(
       { key: 'z', ctrlKey: true },

@@ -6,6 +6,7 @@ export type ScorerAction =
   | { type: 'bust' }
   | { type: 'undo' }
   | { type: 'undo_to_input' }
+  | { type: 'redo' }
   | { type: 'dismiss_leg_won' }
   | { type: 'switch_column'; column: 'scored' | 'toGo' }
   | { type: 'toggle_column' };
@@ -18,6 +19,7 @@ export interface ScorerKeyboardState {
   isFinalizing: boolean;
   isMatchCompleted: boolean;
   canUndo: boolean;
+  canRedo?: boolean;
   isModalOpen: boolean;
   hasLegWonData: boolean;
 }
@@ -68,11 +70,25 @@ export function resolveScorerKeyAction(
 
   // Ctrl / Cmd modifier shortcuts
   if (event.ctrlKey || event.metaKey) {
-    // Ctrl+Z or Cmd+Z for Undo
-    if (!event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
+    const lowerKey = event.key.toLowerCase();
+
+    // Redo: Ctrl+Shift+Z or Cmd+Shift+Z, or Ctrl+Y / Cmd+Y
+    if (
+      !event.altKey &&
+      ((event.shiftKey && lowerKey === 'z') || (!event.shiftKey && lowerKey === 'y'))
+    ) {
+      if (state.canRedo && !state.isUndoing && !state.isSubmitting) {
+        return { type: 'redo' };
+      }
+      return null;
+    }
+
+    // Undo: Ctrl+Z or Cmd+Z
+    if (!event.altKey && !event.shiftKey && lowerKey === 'z') {
       if (state.canUndo && !state.isUndoing && !state.isSubmitting) {
         return { type: 'undo' };
       }
+      return null;
     }
     // Do not interfere with browser/system shortcuts (Ctrl+C, Cmd+R, Cmd+T, etc.)
     return null;

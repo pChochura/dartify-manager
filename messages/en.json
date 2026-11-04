@@ -1973,6 +1973,7 @@
     "manualBust": "Bust",
     "undo": "Undo",
     "undoWithScore": "Undo ({score})",
+    "redo": "Redo",
     "confirmScore": "Submit Score",
     "confirmScoreWithPoints": "Submit {points} pts",
     "switchToRemaining": "Enter remaining score",

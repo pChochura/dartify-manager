@@ -149,6 +149,14 @@ export function useStationController({
   const [selectedLeg, setSelectedLeg] = useState<number>(1);
   const [starterResolvedLocally, setStarterResolvedLocally] = useState<boolean>(false);
 
+  // Forward-filling redo queue of undone inputs
+  const [redoStack, setRedoStack] = useState<Array<{
+    points: number;
+    rawExpression?: string;
+    mode: ScoreInputMode;
+  }>>([]);
+  const throwExpressionMapRef = useRef<Map<string, { rawExpression: string; mode: ScoreInputMode }>>(new Map());
+
   // Active session state (pure domain engine)
   const [session, setSession] = useState<MatchSessionState | null>(() => {
     if (!initialMatch || initialMatch.status === 'calling' || initialMatch.status === 'pending') {
@@ -517,6 +525,9 @@ export function useStationController({
     const cur = sessionRef.current;
     if (!cur || cur.throws.length === 0) return;
 
+    const throwToUndo = cur.throws[0];
+    const meta = throwToUndo ? throwExpressionMapRef.current.get(throwToUndo.id) : undefined;
+
     isUndoingRef.current = true;
     try {
       triggerHaptic(20);
@@ -528,11 +539,26 @@ export function useStationController({
         sessionRef.current = res.state;
         setLegWonData(null);
         setDrawTiebreakerData(null);
+
+        // Push onto forward-filling redoStack
+        if (throwToUndo) {
+          setRedoStack((prev) => [
+            {
+              points: throwToUndo.pointsScored,
+              rawExpression: meta?.rawExpression || String(throwToUndo.pointsScored),
+              mode: meta?.mode || 'scored',
+            },
+            ...prev,
+          ]);
+        }
+
         // If undone throw had points, restore to input for quick correction
         if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
-          setInputScore(String(res.event.restoredPoints));
+          setInputScore(meta?.rawExpression || String(res.event.restoredPoints));
+          setInputColumn(meta?.mode || 'scored');
         } else {
           setInputScore('');
+          setInputColumn('scored');
         }
         void flushSync();
       }
@@ -540,6 +566,95 @@ export function useStationController({
       isUndoingRef.current = false;
     }
   }, [flushSync]);
+
+  const handleRedo = useCallback(() => {
+    if (isUndoingRef.current) return;
+    if (redoStack.length === 0) return;
+
+    const cur = sessionRef.current;
+    if (!cur) return;
+
+    triggerHaptic(15);
+    const [nextRedo, ...remaining] = redoStack;
+    setRedoStack(remaining);
+
+    const res = reduceMatchSession(cur, {
+      type: 'RECORD_THROW',
+      points: nextRedo.points,
+    });
+
+    if (res.error) {
+      triggerHaptic(50);
+      return;
+    }
+
+    if (res.state.throws[0]) {
+      throwExpressionMapRef.current.set(res.state.throws[0].id, {
+        rawExpression: nextRedo.rawExpression || String(nextRedo.points),
+        mode: nextRedo.mode || 'scored',
+      });
+    }
+
+    setSession(res.state);
+    sessionRef.current = res.state;
+
+    // If there is another undone throw forward in the queue, forward-fill the newly focused input
+    if (remaining.length > 0) {
+      const nextForward = remaining[0];
+      setInputColumn(nextForward.mode || 'scored');
+      setInputScore(nextForward.rawExpression || String(nextForward.points));
+    } else {
+      setInputScore('');
+      setInputColumn('scored');
+    }
+
+    if (res.event) {
+      if (res.event.kind === 'bust') {
+        setBustAlert({
+          restoredScore: res.event.restoredScore,
+          playerNickname:
+            res.event.playerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2',
+        });
+      } else if (res.event.kind === 'leg_won') {
+        const winName =
+          res.event.winnerId === (player1?.id ?? cur.player1Id)
+            ? player1?.nickname || 'Player 1'
+            : player2?.nickname || 'Player 2';
+        setLegWonData({
+          winnerName: winName,
+          legNumber: res.event.legNumber,
+          checkoutScore: res.event.checkoutScore,
+          p1Legs: res.state.player1LegsWon,
+          p2Legs: res.state.player2LegsWon,
+        });
+      } else if (res.event.kind === 'leg_draw') {
+        triggerHaptic(40);
+        setDrawTiebreakerData({
+          tiedScore: res.event.tiedScore,
+          roundNumber: res.event.roundNumber,
+        });
+      } else if (res.event.kind === 'match_won') {
+        const winName =
+          res.event.winnerId === (player1?.id ?? cur.player1Id)
+            ? player1?.nickname || 'Player 1'
+            : player2?.nickname || 'Player 2';
+        const wonData = {
+          winnerId: res.event.winnerId,
+          winnerName: winName,
+          p1Legs: res.event.p1Legs,
+          p2Legs: res.event.p2Legs,
+          checkoutScore: res.event.checkoutScore ?? nextRedo.points,
+          legNumber: res.event.legNumber ?? cur.currentLeg,
+        };
+        matchWonDataRef.current = wonData;
+        setMatchWonData(wonData);
+      }
+    }
+
+    void flushSync();
+  }, [flushSync, player1, player2, redoStack]);
 
   const deleteDigit = useCallback(() => {
     triggerHaptic(10);
@@ -625,6 +740,13 @@ export function useStationController({
 
       triggerHaptic(20);
       setSession(res.state);
+      if (res.state.throws[0]) {
+        throwExpressionMapRef.current.set(res.state.throws[0].id, {
+          rawExpression: inputScore || String(raw),
+          mode: inputColumn,
+        });
+      }
+      setRedoStack([]); // Submitting a new score creates a new timeline branch, resetting forward redo queue
       setInputScore('');
       setInputColumn('scored');
 
@@ -673,7 +795,7 @@ export function useStationController({
         }
       }
     },
-    [parsedExpression, player1, player2]
+    [inputColumn, inputScore, parsedExpression, player1, player2]
   );
 
   const editThrow = useCallback(async (throwId: string, newPoints: number): Promise<boolean> => {
@@ -692,6 +814,7 @@ export function useStationController({
     }
 
     triggerHaptic(20);
+    setRedoStack([]); // Committing an out-of-order past throw edit resets the redo queue (Option 1)
     setSession(res.state);
     return true;
   }, []);
@@ -955,6 +1078,7 @@ export function useStationController({
         isFinalizing: false,
         isMatchCompleted: session?.status === 'completed',
         canUndo: (session?.throws.length ?? 0) > 0,
+        canRedo: redoStack.length > 0,
         isModalOpen: Boolean(
           showStarterResolver ||
           drawTiebreakerData ||
@@ -994,6 +1118,9 @@ export function useStationController({
         case 'undo_to_input':
           undoLastThrow();
           break;
+        case 'redo':
+          handleRedo();
+          break;
         case 'dismiss_leg_won':
           setLegWonData(null);
           break;
@@ -1030,6 +1157,8 @@ export function useStationController({
     submitScore,
     manualBust,
     undoLastThrow,
+    handleRedo,
+    redoStack.length,
   ]);
 
   return {
@@ -1099,6 +1228,8 @@ export function useStationController({
     manualBust,
     submitScore,
     undoLastThrow,
+    handleRedo,
+    canRedo: redoStack.length > 0,
     editThrow,
     setStarter,
     swapScores,
