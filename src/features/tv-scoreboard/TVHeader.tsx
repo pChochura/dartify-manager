@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
   Tv,
+  Wifi,
   WifiOff,
   X,
 } from '@/components/icons';
@@ -208,16 +209,6 @@ export function TVHeader({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              {lanConnectedCount != null && lanConnectedCount > 0 && (
-                <div
-                  className="h-9 hidden md:flex items-center gap-1.5 px-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs font-bold shrink-0 cursor-default"
-                  title="LAN Mesh Active: Receiving real-time scores directly over local Wi-Fi"
-                >
-                  <span className="size-2 rounded-full bg-primary animate-pulse" />
-                  <span className="font-mono text-[11px]">LAN: {lanConnectedCount}</span>
-                </div>
-              )}
-
               {/* Option 1: Fullscreen Toggle */}
               <TooltipGuide content={isFullscreen ? t('exitFullscreen') : t('fullscreen')}>
                 <Button
@@ -450,6 +441,24 @@ export function TVHeader({
                     <span>{isFullscreen ? t('exitFullscreen') : t('fullscreen')}</span>
                   </div>
                 </button>
+              </div>
+            </div>
+
+            {/* Connection Status: icon and text only, no colored dots, no distracting colors */}
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border/40 bg-card/30 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 min-w-0">
+                {isOffline ? (
+                  <WifiOff className="size-4 shrink-0 text-muted-foreground" />
+                ) : (
+                  <Wifi className="size-4 shrink-0 text-muted-foreground" />
+                )}
+                <span className="truncate">
+                  {lanConnectedCount != null && lanConnectedCount > 0
+                    ? `LAN: ${lanConnectedCount}`
+                    : isOffline
+                    ? t('offline')
+                    : t('cloudSync')}
+                </span>
               </div>
             </div>
 

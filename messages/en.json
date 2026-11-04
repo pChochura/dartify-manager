@@ -1707,6 +1707,7 @@
     "offlineCache": "Offline Cache",
     "offlineCacheTooltip": "Working in local buffer mode (Offline Resilient)",
     "offline": "Offline",
+    "cloudSync": "Cloud",
     "tvMenu": "TV Scoreboard Menu",
     "viewMode": "View Mode",
     "displayControls": "Display Controls",

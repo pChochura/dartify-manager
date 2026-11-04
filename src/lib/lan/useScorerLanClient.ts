@@ -59,6 +59,15 @@ export function useScorerLanClient({
   const onAckReceivedRef = useRef(onAckReceived);
   onAckReceivedRef.current = onAckReceived;
 
+  const stationNameRef = useRef(stationName);
+  stationNameRef.current = stationName;
+  const boardNumberRef = useRef(boardNumber);
+  boardNumberRef.current = boardNumber;
+  const boardIdRef = useRef(boardId);
+  boardIdRef.current = boardId;
+  const matchIdRef = useRef(matchId);
+  matchIdRef.current = matchId;
+
   const myPeerId = `scorer_${stationSessionId}_${tournamentId}`;
   const tournamentIdRef = useRef(tournamentId);
   tournamentIdRef.current = tournamentId;
@@ -73,6 +82,7 @@ export function useScorerLanClient({
         return false;
       }
 
+      setConnectionState('connected');
       try {
         const message = createLanMessage(
           'MATCH_SNAPSHOT',
@@ -89,6 +99,30 @@ export function useScorerLanClient({
     },
     []
   );
+
+  // Send updated metadata over active DataChannel without tearing down the WebRTC connection
+  useEffect(() => {
+    const dc = dataChannelRef.current;
+    if (dc && dc.readyState === 'open') {
+      const hello = createLanMessage<PeerHelloPayload>(
+        'PEER_HELLO',
+        tournamentId,
+        myPeerId,
+        {
+          stationSessionId,
+          stationName,
+          boardNumber,
+          boardId,
+          matchId,
+        }
+      );
+      try {
+        dc.send(serializeLanMessage(hello));
+      } catch {
+        // Ignore send errors
+      }
+    }
+  }, [stationName, boardNumber, boardId, matchId, tournamentId, myPeerId, stationSessionId]);
 
   useEffect(() => {
     if (!enabled || !tournamentId || !stationSessionId || typeof window === 'undefined') {
@@ -114,10 +148,10 @@ export function useScorerLanClient({
       const joinPayload: PeerJoinPayload = {
         role: 'scorer',
         stationSessionId,
-        stationName,
-        boardNumber,
-        boardId,
-        matchId,
+        stationName: stationNameRef.current,
+        boardNumber: boardNumberRef.current,
+        boardId: boardIdRef.current,
+        matchId: matchIdRef.current,
       };
 
       void signaling.sendSignal<PeerJoinPayload>('peer_join', joinPayload);
@@ -197,7 +231,9 @@ export function useScorerLanClient({
               const conn = pc.connectionState;
               const ice = pc.iceConnectionState;
               console.log(`[Dartify LAN Scorer] State: connectionState=${conn}, iceConnectionState=${ice}`);
-              if (
+              if ((conn === 'connected' || ice === 'connected') && dataChannelRef.current?.readyState === 'open') {
+                setConnectionState('connected');
+              } else if (
                 conn === 'disconnected' ||
                 conn === 'failed' ||
                 conn === 'closed' ||
@@ -215,25 +251,34 @@ export function useScorerLanClient({
               const dc = event.channel;
               dataChannelRef.current = dc;
 
-              dc.onopen = () => {
+              const handleOpen = () => {
                 console.log('[Dartify LAN Scorer] DataChannel OPEN! Connected directly to Organizer Host over LAN.');
                 setConnectionState('connected');
 
                 // Send immediate hello handshake with station metadata
                 const hello = createLanMessage<PeerHelloPayload>(
                   'PEER_HELLO',
-                  tournamentId,
-                  myPeerId,
+                  tournamentIdRef.current,
+                  myPeerIdRef.current,
                   {
                     stationSessionId,
-                    stationName,
-                    boardNumber,
-                    boardId,
-                    matchId,
+                    stationName: stationNameRef.current,
+                    boardNumber: boardNumberRef.current,
+                    boardId: boardIdRef.current,
+                    matchId: matchIdRef.current,
                   }
                 );
-                dc.send(serializeLanMessage(hello));
+                try {
+                  dc.send(serializeLanMessage(hello));
+                } catch (e) {
+                  console.warn('[Dartify LAN Scorer] Failed to send PEER_HELLO:', e);
+                }
               };
+
+              dc.onopen = handleOpen;
+              if (dc.readyState === 'open') {
+                handleOpen();
+              }
 
               dc.onclose = () => {
                 console.log('[Dartify LAN Scorer] DataChannel closed');
@@ -248,10 +293,20 @@ export function useScorerLanClient({
               };
 
               dc.onmessage = (msgEvent) => {
+                if (dataChannelRef.current?.readyState === 'open') {
+                  setConnectionState('connected');
+                }
+
                 const message = parseLanMessage(msgEvent.data);
                 if (!message) return;
 
                 switch (message.type) {
+                  case 'PEER_WELCOME': {
+                    console.log('[Dartify LAN Scorer] Received PEER_WELCOME from organizer host');
+                    setConnectionState('connected');
+                    break;
+                  }
+
                   case 'SNAPSHOT_ACK': {
                     const ack = message.payload as SnapshotAckPayload;
                     onAckReceivedRef.current?.(ack);
@@ -262,8 +317,8 @@ export function useScorerLanClient({
                     const ping = message.payload as HeartbeatPayload;
                     const pong = createLanMessage<HeartbeatPayload>(
                       'HEARTBEAT_PONG',
-                      tournamentId,
-                      myPeerId,
+                      tournamentIdRef.current,
+                      myPeerIdRef.current,
                       {
                         sentAt: ping.sentAt,
                         receivedAt: Date.now(),
@@ -383,10 +438,6 @@ export function useScorerLanClient({
   }, [
     tournamentId,
     stationSessionId,
-    stationName,
-    boardNumber,
-    boardId,
-    matchId,
     enabled,
     myPeerId,
   ]);

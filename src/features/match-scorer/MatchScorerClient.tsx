@@ -54,6 +54,8 @@ import {
   Undo2,
   Eye,
   Layers,
+  Wifi,
+  WifiOff,
 } from '@/components/icons';
 
 interface MatchScorerClientProps {
@@ -305,9 +307,6 @@ export function MatchScorerClient({
         backHref={fallbackHref}
         onBack={handleBack}
         onOpenMenu={() => setMobileMenuOpen(true)}
-        isLanConnected={isLanConnected}
-        lanRttMs={lanRttMs}
-        isOffline={isOffline}
       />
 
       {/* Viewer / Spectator Takeover Banner */}
@@ -624,6 +623,23 @@ export function MatchScorerClient({
                 </div>
                 <span className="text-[10px] text-muted-foreground">↗</span>
               </Link>
+            </div>
+
+            {/* Connection Status: icon and text only, no colored dots, no distracting colors */}
+            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border/40 bg-card/30 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 min-w-0">
+                {isOffline ? (
+                  <WifiOff className="size-4 shrink-0 text-muted-foreground" />
+                ) : (
+                  <Wifi className="size-4 shrink-0 text-muted-foreground" />
+                )}
+                <span className="truncate">
+                  {isLanConnected ? 'LAN' : isOffline ? t('offlineStatus') : t('cloudRelay')}
+                </span>
+              </div>
+              {isLanConnected && lanRttMs != null && (
+                <span className="font-mono text-[11px] text-muted-foreground shrink-0">{lanRttMs}ms</span>
+              )}
             </div>
 
             <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-3">

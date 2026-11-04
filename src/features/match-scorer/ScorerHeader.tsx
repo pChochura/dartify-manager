@@ -16,9 +16,6 @@ interface ScorerHeaderProps {
   onBack?: (e: React.MouseEvent) => void;
   onOpenMenu: () => void;
   onOpenBoardSwitcher?: () => void;
-  isLanConnected?: boolean;
-  lanRttMs?: number | null;
-  isOffline?: boolean;
 }
 
 export function ScorerHeader({
@@ -30,9 +27,6 @@ export function ScorerHeader({
   onBack,
   onOpenMenu,
   onOpenBoardSwitcher,
-  isLanConnected,
-  lanRttMs,
-  isOffline,
 }: ScorerHeaderProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const t = useTranslations('MatchScorer');
@@ -140,29 +134,6 @@ export function ScorerHeader({
               {refereeName}
             </span>
           </div>
-        )}
-
-        {isLanConnected ? (
-          <TooltipGuide content={t('lanTooltip')}>
-            <div className="flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-primary/40 bg-primary/10 text-primary text-xs font-semibold shrink-0 cursor-default">
-              <span className="size-2 rounded-full bg-primary animate-pulse" />
-              <span className="font-mono text-[11px] font-bold">LAN{lanRttMs ? ` ${lanRttMs}ms` : ''}</span>
-            </div>
-          </TooltipGuide>
-        ) : isOffline ? (
-          <TooltipGuide content={t('offlineBannerDesc')}>
-            <div className="flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-destructive/40 bg-destructive/10 text-destructive text-xs font-semibold shrink-0 cursor-default">
-              <span className="size-2 rounded-full bg-destructive" />
-              <span className="text-[11px] font-bold">{t('offlineStatus')}</span>
-            </div>
-          </TooltipGuide>
-        ) : (
-          <TooltipGuide content={t('cloudTooltip')}>
-            <div className="flex items-center gap-1.5 h-9 px-2 rounded-xl border border-border/40 bg-muted/20 text-muted-foreground text-xs font-medium shrink-0 cursor-default">
-              <span className="size-2 rounded-full bg-muted-foreground/60" />
-              <span className="text-[11px] hidden sm:inline">{t('cloudRelay')}</span>
-            </div>
-          </TooltipGuide>
         )}
 
         <Button

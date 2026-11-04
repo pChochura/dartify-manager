@@ -1707,6 +1707,7 @@
     "offlineCache": "Bufor offline",
     "offlineCacheTooltip": "Praca w trybie lokalnego bufora (odporność na brak sieci)",
     "offline": "Offline",
+    "cloudSync": "Chmura",
     "tvMenu": "Menu tablicy TV",
     "viewMode": "Tryb widoku",
     "displayControls": "Sterowanie tablicą",
