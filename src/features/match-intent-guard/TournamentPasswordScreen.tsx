@@ -16,12 +16,14 @@ interface TournamentPasswordScreenProps {
   tournament: TournamentRow;
   boardNumber?: number | null;
   onAuthorized: () => void;
+  onOpenBoardSwitcher?: () => void;
 }
 
 export function TournamentPasswordScreen({
   tournament,
   boardNumber,
   onAuthorized,
+  onOpenBoardSwitcher,
 }: TournamentPasswordScreenProps) {
   const t = useTranslations('Tournament.boardPanel');
   const [password, setPassword] = useState('');
@@ -71,6 +73,7 @@ export function TournamentPasswordScreen({
       <IdleHeader
         boardNumber={boardNumber}
         tournamentName={tournament.name}
+        onOpenBoardSwitcher={onOpenBoardSwitcher}
         t={t}
       />
 
@@ -95,7 +98,7 @@ export function TournamentPasswordScreen({
                 if (error) setError(null);
               }}
               placeholder={t('tournamentPasswordPlaceholder')}
-              className="w-full h-14 sm:h-16 px-4 rounded-xl sm:rounded-2xl bg-card border-2 border-border/80 text-foreground font-mono text-2xl sm:text-3xl font-black text-center tracking-widest uppercase placeholder:normal-case placeholder:font-sans placeholder:font-normal placeholder:text-muted-foreground/50 placeholder:text-base placeholder:tracking-normal shadow-xs focus-visible:border-primary-solid"
+              className="w-full h-14 sm:h-16 px-4 rounded-xl sm:rounded-2xl bg-card border-2 border-border/80 text-foreground font-mono text-xl sm:text-2xl md:text-3xl font-black text-center tracking-widest uppercase placeholder:font-mono placeholder:font-black placeholder:tracking-widest placeholder:uppercase placeholder:text-muted-foreground/30 placeholder:text-center placeholder:text-xl sm:placeholder:text-2xl md:placeholder:text-3xl shadow-xs focus-visible:border-primary-solid"
               disabled={isPending}
             />
           </div>

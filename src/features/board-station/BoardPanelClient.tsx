@@ -100,11 +100,28 @@ export function BoardPanelClient({
   // Password guard
   if (!controller.isAuthorized) {
     return (
-      <TournamentPasswordScreen
-        tournament={tournament}
-        boardNumber={controller.board.board_number}
-        onAuthorized={() => controller.setIsAuthorized(true)}
-      />
+      <>
+        <TournamentPasswordScreen
+          tournament={tournament}
+          boardNumber={controller.board.board_number}
+          onAuthorized={() => controller.setIsAuthorized(true)}
+          onOpenBoardSwitcher={() => controller.setShowBoardSwitcher(true)}
+        />
+
+        <BoardSwitcherDialog
+          open={controller.showBoardSwitcher}
+          onOpenChange={controller.setShowBoardSwitcher}
+          currentBoardNumber={controller.board.board_number}
+          tournamentId={tournament.id}
+          tournamentBoards={tournamentBoards}
+          totalBoardsCount={tournament.boards_count}
+          authToken={
+            tournament.password
+              ? createTournamentAuthToken(tournament.id, tournament.password)
+              : undefined
+          }
+        />
+      </>
     );
   }
 

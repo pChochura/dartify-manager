@@ -1305,7 +1305,7 @@
       "playerFallback2": "Player 2",
       "tournamentPasswordRequired": "Tournament Access Required",
       "tournamentPasswordSubtitle": "Enter the tournament password to authorize this device for scorekeeping.",
-      "tournamentPasswordPlaceholder": "Tournament password...",
+      "tournamentPasswordPlaceholder": "Tournament password",
       "authorizeDevice": "Authorize Device",
       "deviceAuthorized": "Device Authorized",
       "invalidTournamentPassword": "Incorrect tournament password. Please try again.",

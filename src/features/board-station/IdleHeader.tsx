@@ -76,21 +76,24 @@ export function IdleHeader({
       <header className="h-14 border-b border-border/60 bg-background/75 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 select-none">
         {/* Left: Board Identification & Tournament Name */}
         <div className="flex items-center gap-2.5 min-w-0">
-          {onOpenBoardSwitcher ? (
-            <button
-              type="button"
-              onClick={onOpenBoardSwitcher}
-              className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
-              title={t('switchBoard')}
-              aria-label={t('switchBoard')}
-            >
-              <Target className="size-3.5" />
-              <span>#{boardNumber}</span>
-            </button>
-          ) : (
-            <span className="font-mono text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0">
-              #{boardNumber}
-            </span>
+          {boardNumber != null && (
+            onOpenBoardSwitcher ? (
+              <button
+                type="button"
+                onClick={onOpenBoardSwitcher}
+                className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                title={t('switchBoard')}
+                aria-label={t('switchBoard')}
+              >
+                <Target className="size-3.5" />
+                <span>#{boardNumber}</span>
+              </button>
+            ) : (
+              <span className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 flex items-center gap-1.5">
+                <Target className="size-3.5" />
+                <span>#{boardNumber}</span>
+              </span>
+            )
           )}
           <div className="flex items-baseline gap-2 min-w-0">
             <h1 className="font-extrabold text-sm sm:text-base tracking-tight text-foreground truncate">

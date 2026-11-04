@@ -1305,7 +1305,7 @@
       "playerFallback2": "Gracz 2",
       "tournamentPasswordRequired": "Wymagane hasło turnieju",
       "tournamentPasswordSubtitle": "Wprowadź hasło turnieju, aby autoryzować to urządzenie do wprowadzania wyników.",
-      "tournamentPasswordPlaceholder": "Hasło turnieju...",
+      "tournamentPasswordPlaceholder": "Hasło turnieju",
       "authorizeDevice": "Autoryzuj urządzenie",
       "deviceAuthorized": "Urządzenie autoryzowane",
       "invalidTournamentPassword": "Nieprawidłowe hasło turnieju. Spróbuj ponownie.",
