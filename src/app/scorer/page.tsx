@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { cleanStationPairingCode, resolveStationBinding, validateBoardNumber } from '@/domain/board/station';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { tournamentAuthCookie } from '@/app/match/actions';
 import {
   findNearbyWifiTournaments,
   loadStationByBoardNumber,
@@ -129,10 +130,13 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
       const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
       const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+      const cookieAuthToken = cookieStore.get(tournamentAuthCookie(tournament.id))?.value;
+      const isCookieAuthorized = Boolean(cookieAuthToken) && cookieAuthToken === expectedToken;
       const isInitiallyAuthorized =
         !tournament.password ||
         isOrganizer ||
-        (Boolean(queryKey) && queryKey === expectedToken);
+        (Boolean(queryKey) && queryKey === expectedToken) ||
+        isCookieAuthorized;
 
       const sanitizedBoard = {
         ...stationResult.boardView.board,

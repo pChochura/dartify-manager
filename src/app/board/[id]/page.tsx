@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Target, ArrowLeft } from '@/components/icons';
@@ -8,6 +9,7 @@ import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { loadBoardStationView } from '@/infrastructure/supabase/read-models/match-views';
 import { BoardPanelClient } from '@/features/board-station/BoardPanelClient';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { tournamentAuthCookie } from '@/app/match/actions';
 
 interface BoardPageProps {
   params: {
@@ -62,11 +64,14 @@ export default async function BoardStationPage({ params, searchParams }: BoardPa
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
 
-  // Verify tournament session from pre-authorized URL key or organizer
+  // Verify tournament session from pre-authorized URL key, organizer, or remembered auth cookie
   const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+  const cookieStore = cookies();
+  const cookieAuthToken = cookieStore.get(tournamentAuthCookie(tournament.id))?.value;
+  const isCookieAuthorized = Boolean(cookieAuthToken) && cookieAuthToken === expectedToken;
   const isKeyAuthorized = Boolean(searchParams?.key) && searchParams?.key === expectedToken;
   const isInitiallyAuthorized =
-    !tournament.password || isOrganizer || isKeyAuthorized;
+    !tournament.password || isOrganizer || isKeyAuthorized || isCookieAuthorized;
 
   // Sanitize board object so secret pin and session token are never exposed in client props
   const sanitizedBoard = {

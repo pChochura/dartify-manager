@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 import { createClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +12,8 @@ import { PublicMatchView } from '@/features/match-details/PublicMatchView';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Smartphone, ArrowLeft } from '@/components/icons';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { tournamentAuthCookie } from '@/app/match/actions';
 
 interface MatchPageProps {
   params: {
@@ -74,7 +77,11 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     data: { user },
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
-  const isInitiallyAuthorized = !tournament.password || isOrganizer;
+  const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+  const cookieStore = cookies();
+  const cookieAuthToken = cookieStore.get(tournamentAuthCookie(tournament.id))?.value;
+  const isCookieAuthorized = Boolean(cookieAuthToken) && cookieAuthToken === expectedToken;
+  const isInitiallyAuthorized = !tournament.password || isOrganizer || isCookieAuthorized;
 
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';

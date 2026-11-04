@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
+import { revokeTournamentAccessAction } from '@/app/match/actions';
+import { forgetTournamentDevice } from '@/lib/browser/tournament-auth-storage';
 import { IdleStationScreen } from './IdleStationScreen';
 import { StationScorerView } from './StationScorerView';
 import { ScorerSkeletonScreen } from './ScorerSkeletonScreen';
@@ -135,7 +137,11 @@ export function BoardPanelClient({
           void controller.startMatch(matchId);
         }}
         onOpenBoardSwitcher={() => controller.setShowBoardSwitcher(true)}
-        onLock={() => controller.setIsAuthorized(false)}
+        onLock={() => {
+          forgetTournamentDevice(tournament.id);
+          void revokeTournamentAccessAction(tournament.id);
+          controller.setIsAuthorized(false);
+        }}
       />
 
       <BoardSwitcherDialog

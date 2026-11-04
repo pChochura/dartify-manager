@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { DartifyLogo } from '@/components/DartifyLogo';
 import { AlertCircle, KeyRound, Loader2, Lock } from '@/components/icons';
@@ -10,6 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { verifyTournamentAccessAction } from '@/app/match/actions';
+import { bindStationDeviceAction } from '@/app/scorer/actions';
+import { rememberStationBoard, rememberStationBinding } from '@/lib/browser/station-storage';
 import { rememberTournamentDevice } from '@/lib/browser/tournament-auth-storage';
 import type { TournamentRow } from '@/types/rows';
 
@@ -31,14 +34,31 @@ export function TournamentPasswordScreen({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password.trim() || isPending) return;
+    const cleanPassword = password.trim();
+    if (!cleanPassword || isPending) return;
 
     setError(null);
     startTransition(async () => {
       try {
-        const res = await verifyTournamentAccessAction(tournament.id, password.trim());
-        if (res.success) {
+        const res = await verifyTournamentAccessAction(tournament.id, cleanPassword);
+        if (res.success && res.authToken) {
           rememberTournamentDevice(tournament.id, res.authToken);
+          if (boardNumber != null) {
+            rememberStationBoard(boardNumber);
+            rememberStationBinding({
+              boardNumber,
+              tournamentId: tournament.id,
+              venueId: tournament.organizer_id,
+              isSticky: true,
+            });
+            await bindStationDeviceAction({
+              boardNumber,
+              tournamentId: tournament.id,
+              authToken: res.authToken,
+              venueId: tournament.organizer_id,
+              isSticky: true,
+            });
+          }
           onAuthorized();
         } else {
           setError(res.error || t('invalidTournamentPassword'));
@@ -50,16 +70,16 @@ export function TournamentPasswordScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-transparent text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 overflow-y-auto pb-safe">
+    <div className="min-h-[100dvh] bg-background text-foreground flex flex-col justify-between selection:bg-primary/20 select-none font-sans relative z-10 overflow-y-auto pb-safe">
       {/* Top Header */}
       <header className="w-full border-b border-border/40 bg-background/80 backdrop-blur-md pt-safe shrink-0">
-        <div className="w-full max-w-[480px] mx-auto h-14 sm:h-16 flex items-center justify-between px-3.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="w-full max-w-xl mx-auto h-14 sm:h-16 flex items-center justify-between px-4 sm:px-6">
+          <Link href="/scorer" className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
             <DartifyLogo size={28} />
             <span className="font-extrabold tracking-tight text-base sm:text-lg text-foreground">
               Dartify
             </span>
-          </div>
+          </Link>
 
           <div className="flex items-center gap-1.5">
             <ThemeToggle />
@@ -68,31 +88,37 @@ export function TournamentPasswordScreen({
         </div>
       </header>
 
-      {/* Center Glass Card */}
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-3.5 sm:p-6 my-auto shrink-0">
-        <div className="w-full max-w-[480px] mx-auto rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] p-4 sm:p-7 flex flex-col items-center gap-5 sm:gap-6">
-          <div className="flex flex-col items-center gap-2 text-center">
+      {/* Main Center Area */}
+      <main className="w-full flex-1 flex flex-col items-center justify-center px-4 py-8 sm:py-12 my-auto shrink-0">
+        <div className="w-full max-w-md mx-auto flex flex-col items-center gap-6 sm:gap-8">
+          {/* Visual Header */}
+          <div className="flex flex-col items-center gap-3 sm:gap-4 text-center">
+            <div className="size-16 sm:size-20 rounded-2xl bg-muted/40 border border-border/60 flex items-center justify-center text-primary shadow-xs">
+              <Lock className="size-8 sm:size-10" />
+            </div>
+
             <Badge
               variant="outline"
-              className="font-mono text-xs font-bold px-3 py-1 bg-primary/10 border-primary/30 text-primary gap-1.5"
+              className="font-mono text-xs sm:text-sm font-bold px-3.5 py-1 bg-primary/10 border-primary/30 text-primary gap-1.5 rounded-full"
             >
-              <Lock className="size-3.5" />
               <span>
                 {boardNumber != null ? t('boardTitle', { number: boardNumber }) : tournament.name}
               </span>
             </Badge>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 text-foreground">
-              {t('tournamentPasswordRequired')}
-            </h1>
-            <p className="text-xs text-muted-foreground leading-relaxed max-w-sm">
-              {t('tournamentPasswordSubtitle')}
-            </p>
+            <div className="flex flex-col gap-1.5 sm:gap-2">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground text-center">
+                {t('tournamentPasswordRequired')}
+              </h1>
+              <p className="text-sm sm:text-base text-muted-foreground text-center max-w-sm sm:max-w-md leading-relaxed">
+                {t('tournamentPasswordSubtitle')}
+              </p>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
-            <div className="relative">
-              <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          {/* Large Simple Password Form */}
+          <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 sm:gap-5">
+            <div className="relative w-full">
               <Input
                 type="text"
                 autoFocus
@@ -102,13 +128,13 @@ export function TournamentPasswordScreen({
                   if (error) setError(null);
                 }}
                 placeholder={t('tournamentPasswordPlaceholder')}
-                className="h-11 pl-10 rounded-xl bg-card/40 border-border/60 font-mono text-sm tracking-wider uppercase"
+                className="h-14 sm:h-16 px-4 rounded-2xl bg-muted/20 border-2 border-border/60 focus:border-primary-solid font-mono text-xl sm:text-2xl text-center tracking-widest uppercase placeholder:normal-case placeholder:text-muted-foreground/50 placeholder:text-sm sm:placeholder:text-base placeholder:tracking-normal"
                 disabled={isPending}
               />
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-semibold flex items-center gap-2">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 text-center">
                 <AlertCircle className="size-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -117,15 +143,18 @@ export function TournamentPasswordScreen({
             <Button
               type="submit"
               disabled={!password.trim() || isPending}
-              className="h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground gap-2 enabled:active:scale-[0.97]"
+              className="h-12 sm:h-14 rounded-xl sm:rounded-2xl text-base sm:text-lg font-bold bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground gap-2 enabled:active:scale-[0.98] shadow-sm"
             >
               {isPending ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 className="size-5 animate-spin" />
                   <span>{t('verifying')}</span>
                 </>
               ) : (
-                <span>{t('authorizeDevice')}</span>
+                <>
+                  <KeyRound className="size-5" />
+                  <span>{t('authorizeDevice')}</span>
+                </>
               )}
             </Button>
           </form>
@@ -133,8 +162,8 @@ export function TournamentPasswordScreen({
       </main>
 
       {/* Footer info */}
-      <footer className="w-full max-w-[480px] mx-auto text-center px-4 py-3">
-        <p className="text-[11px] text-muted-foreground font-mono">
+      <footer className="w-full max-w-md mx-auto text-center px-4 py-4 shrink-0">
+        <p className="text-xs text-muted-foreground font-mono">
           {tournament.name} • {t('refereeStation')}
         </p>
       </footer>

@@ -16,6 +16,8 @@ import {
   type ScoreInputMode,
 } from '@/domain/match/scorer-expression';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { isTournamentDeviceAuthorized } from '@/lib/browser/tournament-auth-storage';
 import { triggerHaptic } from '@/lib/audio/haptics';
 import { getStationSessionId, getStationDeviceName } from '@/lib/browser/station-storage';
 import {
@@ -93,9 +95,22 @@ export function useStationController({
     if (!currentMatch?.referee_id || !tournamentPlayers.length) return null;
     return tournamentPlayers.find((p) => p.id === currentMatch.referee_id) ?? null;
   }, [referee, currentMatch?.referee_id, tournamentPlayers]);
-  const [isAuthorized, setIsAuthorized] = useState<boolean>(
-    !tournament.password || isOrganizer || isInitiallyAuthorized
-  );
+  const [isAuthorized, setIsAuthorized] = useState<boolean>(() => {
+    if (!tournament.password || isOrganizer || isInitiallyAuthorized) return true;
+    const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+    return isTournamentDeviceAuthorized(tournament.id, expectedToken);
+  });
+
+  useEffect(() => {
+    if (!tournament.password || isOrganizer) {
+      setIsAuthorized(true);
+      return;
+    }
+    const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
+    if (isTournamentDeviceAuthorized(tournament.id, expectedToken)) {
+      setIsAuthorized(true);
+    }
+  }, [tournament.id, tournament.password, isOrganizer]);
 
   // Sync state
   const [isSyncing, setIsSyncing] = useState(false);
