@@ -318,7 +318,7 @@ export function LiveCommandBar({
           </div>
         )}
 
-        {/* Overflow Menu (⋯) */}
+        {/* Overflow Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton label={tMonitor('moreActions')}>

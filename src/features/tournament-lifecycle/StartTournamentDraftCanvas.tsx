@@ -9,7 +9,6 @@ import {
   ArrowLeftRight,
   CheckCircle2,
   Clock,
-  Crown,
   Dices,
   Layers,
   Loader2,
@@ -1040,7 +1039,6 @@ export function StartTournamentDraftCanvas({
                 className="relative z-10 flex flex-col w-[200px] justify-center items-center shrink-0"
               >
                 <div className="p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60">
-                  <Crown className="size-8 text-muted-foreground/50" />
                   <div className="flex flex-col gap-0.5">
                     <span className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">
                       {tBracket('champion')}

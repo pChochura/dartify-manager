@@ -13,6 +13,7 @@ import {
   Target,
   Flame,
   Trophy,
+  X,
   Plus,
   Clock,
   Ban,
@@ -245,7 +246,7 @@ export function RegistrationView({
                 onClick={() => onDismissRemovedNotice()}
                 className="h-7 text-xs px-2 text-destructive hover:bg-destructive/20 shrink-0 rounded-lg"
               >
-                ✕
+                <X className="size-3.5" />
               </Button>
             </div>
           )}

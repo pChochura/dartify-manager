@@ -7,11 +7,13 @@ import {
   Calendar,
   Clock,
   Flame, 
+  GitMerge,
   Globe, 
   KeyRound, 
   Layers, 
   Lock, 
   RotateCcw, 
+  RotateCw,
   ShieldAlert,
   Target, 
   Trophy, 
@@ -44,9 +46,9 @@ const MAX_TURNS_PRESETS = [15, 20, 25, 30];
 
 const BRACKET_OPTIONS = [
   { value: 'single_elimination', icon: Trophy },
-  { value: 'double_elimination', icon: RotateCcw },
+  { value: 'double_elimination', icon: GitMerge },
   { value: 'groups', icon: Users },
-  { value: 'round_robin', icon: Layers },
+  { value: 'round_robin', icon: RotateCw },
 ];
 
 function getDefaultScheduledStartsAt(): string {

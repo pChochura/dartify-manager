@@ -1371,7 +1371,7 @@
       "unconfirmedBannerSubtitle": "{count} players in the lobby have not confirmed attendance yet.",
       "confirmedBadge": "Confirmed",
       "pendingBadge": "Pending check-in",
-      "clickToSwapHint": "Click ⇄ on a player to swap positions, or drag & drop.",
+      "clickToSwapHint": "Click the swap button on a player to swap positions, or drag & drop.",
       "swapSelected": "Selected for swap (click another player)",
       "starting": "Generating bracket...",
       "modeLabel": "Seeding Mode",
@@ -1406,9 +1406,9 @@
       "round1MatchesTitle": "Round 1 Matchups",
       "round1MatchesSubtitle": "Players who will compete in the opening round",
       "noByesNotice": "Clean bracket — all players compete in Round 1",
-      "dragHintBracket": "Drag card over another player or tap ⇄ to swap",
+      "dragHintBracket": "Drag card over another player or tap the swap button",
       "dragHintGroup": "Drag card over another player to swap, or drop onto 'Move to Group' to reassign",
-      "dragHint": "Drag card over another player or tap ⇄",
+      "dragHint": "Drag card over another player or tap the swap button",
       "confirmAndStart": "Confirm & Start Tournament"
     },
     "errors": {
@@ -1720,7 +1720,7 @@
       "searchDevices": "Select Chromecast / TV",
       "searchHint": "Opens the device picker for Chromecast and Google TV devices on Wi-Fi",
       "browserCastTitle": "Alternative: Cast Tab in Chrome / Edge",
-      "browserCastDesc": "You can also right-click anywhere on this page and choose \"Cast...\" (Menu ⋮ → Save and Share → Cast...).",
+      "browserCastDesc": "You can also right-click anywhere on this page and choose \"Cast...\" (Chrome menu > Save and Share > Cast...).",
       "smartTvScan": "Direct Smart TV & Google TV Browser",
       "smartTvScanDesc": "Scan or open this address on your TV browser for a standalone 1080p/4K screen with infinite auto-scroll.",
       "copyLink": "Copy TV Link",
@@ -1733,7 +1733,7 @@
       "androidMirrorTitle": "Quick Screen Cast from Android",
       "androidMirrorDesc": "If your mobile browser does not open the device picker, swipe down from the top of your phone and tap \"Cast\" or \"Smart View\" to mirror your screen to the TV.",
       "mobileIosNoticeTitle": "Screen Mirroring on Apple (iOS / iPhone)",
-      "mobileIosNoticeDesc": "Safari on iOS does not permit websites to control Chromecast directly. To display the scoreboard: open Control Center (swipe down from top-right) → tap \"Screen Mirroring\" (AirPlay), or scan the QR code below on your Smart TV."
+      "mobileIosNoticeDesc": "Safari on iOS does not permit websites to control Chromecast directly. To display the scoreboard: open Control Center (swipe down from top-right), tap \"Screen Mirroring\" (AirPlay), or scan the QR code below on your Smart TV."
     },
     "views": {
       "boards": "Boards",
@@ -2144,9 +2144,9 @@
       "openConsole": "Open Console",
       "viewBracket": "View Bracket",
       "viewTournament": "View Tournament",
-      "winner": "Winner 🏆",
-      "runnerUp": "Runner-Up 🥈",
-      "semifinals": "Semifinalist 🥉",
+      "winner": "Winner",
+      "runnerUp": "Runner-Up",
+      "semifinals": "Semifinalist",
       "quarterfinals": "Quarterfinalist",
       "roundOf16": "Round of 16",
       "groupStage": "Group Stage",

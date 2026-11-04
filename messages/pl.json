@@ -1371,7 +1371,7 @@
       "unconfirmedBannerSubtitle": "{count} graczy w poczekalni nie potwierdziło jeszcze obecności.",
       "confirmedBadge": "Potwierdzony",
       "pendingBadge": "Oczekuje na odprawę",
-      "clickToSwapHint": "Kliknij ⇄ przy graczu, aby zamienić go miejscami, lub przeciągnij.",
+      "clickToSwapHint": "Kliknij przycisk zamiany przy graczu, aby zamienić go miejscami, lub przeciągnij.",
       "swapSelected": "Wybrany do zamiany (kliknij innego gracza)",
       "starting": "Generowanie drabinki...",
       "modeLabel": "Sposób rozstawienia",
@@ -1406,9 +1406,9 @@
       "round1MatchesTitle": "Mecze I rundy",
       "round1MatchesSubtitle": "Pary zawodników, którzy rozegrają mecze w rundzie otwarcia",
       "noByesNotice": "Pełna drabinka — wszyscy zawodnicy rywalizują w I rundzie",
-      "dragHintBracket": "Przeciągnij kartę na innego gracza lub kliknij ⇄, aby zamienić",
+      "dragHintBracket": "Przeciągnij kartę na innego gracza lub kliknij przycisk zamiany",
       "dragHintGroup": "Przeciągnij na gracza, aby zamienić, lub upuść na pole grupy, aby przenieść",
-      "dragHint": "Przeciągnij kartę na innego gracza lub kliknij ⇄",
+      "dragHint": "Przeciągnij kartę na innego gracza lub kliknij przycisk zamiany",
       "confirmAndStart": "Zatwierdź pary i wystartuj turniej"
     },
     "errors": {
@@ -1720,7 +1720,7 @@
       "searchDevices": "Wybierz Chromecast / Telewizor",
       "searchHint": "Otwiera okno wyboru urządzeń Chromecast i Google TV w sieci Wi-Fi",
       "browserCastTitle": "Alternatywnie: Przesyłanie karty w Chrome / Edge",
-      "browserCastDesc": "Możesz także kliknąć prawym przyciskiem myszy na stronie i wybrać „Przesyłaj...” (menu ⋮ → Zapisz i udostępnij → Przesyłaj...).",
+      "browserCastDesc": "Możesz także kliknąć prawym przyciskiem myszy na stronie i wybrać „Przesyłaj...” (menu Chrome > Zapisz i udostępnij > Przesyłaj...).",
       "smartTvScan": "Przeglądarka Smart TV i Google TV",
       "smartTvScanDesc": "Zeskanuj telefonem lub wpisz adres w przeglądarce telewizora, aby uzyskać samodzielny widok 1080p/4K z automatycznym przewijaniem.",
       "copyLink": "Kopiuj link TV",
@@ -1733,7 +1733,7 @@
       "androidMirrorTitle": "Szybkie przesyłanie z telefonu (Android)",
       "androidMirrorDesc": "Jeśli przeglądarka nie wyświetla okna wyboru, rozwiń górny panel telefonu i kliknij „Przesyłaj” lub „Smart View”, aby klonować ekran na telewizor.",
       "mobileIosNoticeTitle": "Klonowanie ekranu na Apple (iOS / iPhone)",
-      "mobileIosNoticeDesc": "Przeglądarka Safari na iPhone nie pozwala stronom na bezpośrednie sterowanie Chromecast. Aby wyświetlić tablicę: Otwórz Centrum sterowania (przesuń z prawego górnego rogu) → wybierz „Klonowanie ekranu” (AirPlay), lub zeskanuj poniższy kod QR na Smart TV."
+      "mobileIosNoticeDesc": "Przeglądarka Safari na iPhone nie pozwala stronom na bezpośrednie sterowanie Chromecast. Aby wyświetlić tablicę: Otwórz Centrum sterowania (przesuń z prawego górnego rogu), wybierz „Klonowanie ekranu” (AirPlay), lub zeskanuj poniższy kod QR na Smart TV."
     },
     "views": {
       "boards": "Tarcze",
@@ -2144,9 +2144,9 @@
       "openConsole": "Wejdź do konsoli",
       "viewBracket": "Zobacz drabinkę",
       "viewTournament": "Zobacz turniej",
-      "winner": "Zwycięzca 🏆",
-      "runnerUp": "Finalista 🥈",
-      "semifinals": "Półfinalista 🥉",
+      "winner": "Zwycięzca",
+      "runnerUp": "Finalista",
+      "semifinals": "Półfinalista",
       "quarterfinals": "Ćwierćfinalista",
       "roundOf16": "1/8 Finału",
       "groupStage": "Faza grupowa",

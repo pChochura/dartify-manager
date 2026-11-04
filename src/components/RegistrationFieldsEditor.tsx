@@ -11,7 +11,7 @@ import {
   Phone,
   Plus,
   Sparkles,
-  Text,
+  Type,
   Trash2,
   Users,
 } from '@/components/icons';
@@ -37,7 +37,7 @@ interface Props {
 }
 
 const TYPE_ICONS: Record<RegistrationFieldType, React.ReactNode> = {
-  text: <Text className="size-3.5 text-muted-foreground" />,
+  text: <Type className="size-3.5 text-muted-foreground" />,
   number: <Hash className="size-3.5 text-muted-foreground" />,
   date: <Calendar className="size-3.5 text-muted-foreground" />,
   tel: <Phone className="size-3.5 text-muted-foreground" />,
@@ -195,7 +195,7 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
                 {/* Field Label Input */}
                 <div className="sm:col-span-6 flex flex-col gap-1.5">
                   <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                    <Text className="size-3.5 text-muted-foreground" />
+                    <Type className="size-3.5 text-muted-foreground" />
                     <span>{tr('registrationFields.labelTitle', 'Nazwa pola', 'Field Label')}</span>
                   </Label>
                   <Input

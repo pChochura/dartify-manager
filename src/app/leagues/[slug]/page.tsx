@@ -259,8 +259,9 @@ export default async function LeagueDetailPage({ params }: Props) {
                         </td>
                         <td className="py-3 px-4 text-right font-mono">
                           {row.tournamentsWon > 0 ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-amber-800 dark:text-amber-400">
-                              🏆 {row.tournamentsWon}
+                            <span className="inline-flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-400">
+                              <Trophy className="size-3.5 shrink-0" />
+                              <span>{row.tournamentsWon}</span>
                             </span>
                           ) : (
                             '—'

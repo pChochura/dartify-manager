@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { Crown, Trophy } from '@/components/icons';
+import { Trophy } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
@@ -247,7 +247,6 @@ export function BracketView({ model }: { model: TvViewModel }) {
                   <span className="truncate text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-500 dark:text-amber-400">
                     {tBracket('champion')}
                   </span>
-                  <Crown className="size-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
                 </div>
 
                 {/* Champion Podium aligned with final match */}
@@ -267,7 +266,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                         champion ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-400" : "bg-muted/40 text-muted-foreground"
                       )}
                     >
-                      <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
+                      <Trophy className="w-5 h-5 sm:w-6 sm:h-6" />
                     </div>
                     <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground mb-1">
                       {tBracket('champion')}

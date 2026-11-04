@@ -7,7 +7,7 @@ import {
 } from '@/infrastructure/supabase/league-repositories';
 import { getSeasonDetailViewUseCase } from '@/application/league/league-use-cases';
 import { DartifyLogo } from '@/components/DartifyLogo';
-import { Shield } from '@/components/icons';
+import { Shield, Trophy } from '@/components/icons';
 import type { Metadata } from 'next';
 
 interface Props {
@@ -125,7 +125,14 @@ export default async function LeagueTvPage({ params }: Props) {
                     {row.roundsPlayed}
                   </td>
                   <td className="py-3 px-6 text-right font-mono">
-                    {row.tournamentsWon > 0 ? `🏆 ${row.tournamentsWon}` : '—'}
+                    {row.tournamentsWon > 0 ? (
+                      <span className="inline-flex items-center justify-end gap-1.5 font-bold text-amber-500">
+                        <Trophy className="size-4 shrink-0" />
+                        <span>{row.tournamentsWon}</span>
+                      </span>
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td className="py-3 px-6 text-right font-mono font-semibold">
                     <span

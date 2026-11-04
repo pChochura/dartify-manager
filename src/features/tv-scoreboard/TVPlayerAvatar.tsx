@@ -86,11 +86,11 @@ export function TVPlayerAvatar({
         title={`Rank #${rank}`}
       >
         {rank === 1 ? (
-          <Crown className={cn('fill-current', isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
+          <Crown className={cn(isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
         ) : rank === 2 ? (
-          <Trophy className={cn('fill-current', isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
+          <Trophy className={cn(isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
         ) : (
-          <Medal className={cn('fill-current', isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
+          <Medal className={cn(isHero ? 'size-5 sm:size-6' : 'size-4 sm:size-5')} />
         )}
       </div>
     </div>

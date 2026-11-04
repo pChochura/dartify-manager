@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Crown, Trophy } from '@/components/icons';
+import { Crown, Trophy, Medal } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { AutoFitContainer } from './AutoFitContainer';
 import type { TvViewModel } from './model';
@@ -81,6 +81,8 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     <td className="py-3 px-3 font-bold text-base sm:text-lg md:text-xl text-foreground truncate max-w-[240px] sm:max-w-none">
                       <div className="flex items-center gap-2.5">
                         {is1st && <Crown className="size-5 text-amber-500 shrink-0" />}
+                        {is2nd && <Trophy className="size-5 text-slate-400 shrink-0" />}
+                        {is3rd && <Medal className="size-5 text-amber-700 dark:text-amber-500 shrink-0" />}
                         <span className="truncate">{st.player.team_name || st.player.nickname}</span>
                       </div>
                     </td>

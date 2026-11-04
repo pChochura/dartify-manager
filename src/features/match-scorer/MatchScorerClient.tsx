@@ -40,6 +40,7 @@ import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows'
 import {
   Trophy,
   ArrowLeftRight,
+  ArrowRight,
   RotateCcw,
   Check,
   History,
@@ -52,6 +53,7 @@ import {
   LayoutGrid,
   Tv,
   Undo2,
+  ExternalLink,
   Eye,
   Layers,
   Wifi,
@@ -460,9 +462,10 @@ export function MatchScorerClient({
                   href={`/player/${referee.user_id || referee.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-bold text-primary hover:underline"
+                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
                 >
-                  Profil →
+                  <span>{t('profile') || 'Profil'}</span>
+                  <ArrowRight className="size-3 shrink-0 rtl:-scale-x-100" />
                 </Link>
               </div>
             )}
@@ -622,7 +625,7 @@ export function MatchScorerClient({
                   <Tv className="size-4" />
                   <span>{t('tvLink')}</span>
                 </div>
-                <span className="text-[10px] text-muted-foreground">↗</span>
+                <ExternalLink className="size-3.5 text-muted-foreground shrink-0" />
               </Link>
             </div>
 

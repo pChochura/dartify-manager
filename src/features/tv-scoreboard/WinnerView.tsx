@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Building2, Crown, Sparkles } from '@/components/icons';
+import { Building2, Sparkles, Trophy } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVPlayerAvatar } from './TVPlayerAvatar';
 import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
@@ -15,7 +15,7 @@ export function WinnerView({ model }: { model: TvViewModel }) {
   if (!champion) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
-        <Crown className="size-16 mb-4 text-muted-foreground/30" />
+        <Trophy className="size-16 mb-4 text-muted-foreground/30" />
         <h3 className="text-xl font-bold text-foreground">{tBracket('champion')}</h3>
         <p className="text-sm text-muted-foreground mt-1">{t('completedStats.noStatsAvailable')}</p>
       </div>
@@ -29,7 +29,6 @@ export function WinnerView({ model }: { model: TvViewModel }) {
       <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center gap-6 sm:gap-8 py-4 sm:py-6 select-none">
         {/* Top Trophy Banner */}
         <div className="flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-amber-500/15 border-2 border-amber-400 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-black tracking-wider uppercase">
-          <Crown className="size-4 sm:size-5 text-amber-500" />
           <span>{tBracket('champion')}</span>
         </div>
 

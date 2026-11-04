@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   AlertCircle,
   Banknote,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -353,7 +354,7 @@ export function ManualPlayerManager({
                 >
                   <User className="size-3.5 text-muted-foreground" />
                   <span>{player.team_player1_name || player.nickname}</span>
-                  {isSelected && <span className="text-[10px] text-primary">✓</span>}
+                  {isSelected && <Check className="size-3 text-primary shrink-0" />}
                 </button>
               );
             })}

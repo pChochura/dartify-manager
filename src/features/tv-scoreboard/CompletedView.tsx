@@ -201,7 +201,7 @@ export function CompletedView({ model }: { model: TvViewModel }) {
                             : 'bg-amber-800 text-amber-50 border-amber-700'
                         )}
                       >
-                        {isChampion ? '🥇' : isRunnerUp ? '🥈' : '🥉'} {label}
+                        <span>{label}</span>
                       </span>
                     </div>
 

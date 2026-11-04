@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { RotateCcw, Check, Delete, Loader2 } from '@/components/icons';
+import { RotateCcw, Check, Delete, Loader2, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { ThrowRow } from '@/app/match/actions';
@@ -68,8 +68,9 @@ export function MobileKeypadSection({
                   Checkout!
                 </span>
               ) : (
-                <span className="text-muted-foreground">
-                  → <strong className="text-foreground font-mono text-sm sm:text-base">{previewCalculation.scoreAfter}</strong>
+                <span className="text-muted-foreground inline-flex items-center gap-1">
+                  <ArrowRight className="size-3 shrink-0 rtl:-scale-x-100" />
+                  <strong className="text-foreground font-mono text-sm sm:text-base">{previewCalculation.scoreAfter}</strong>
                 </span>
               )}
             </span>
@@ -162,7 +163,7 @@ export function MobileKeypadSection({
         </button>
       </div>
 
-      {/* Bottom Action Bar: [ ↶ Cofnij (pts) ] | [ ✓ ZATWIERDŹ WYNIK ] (stretching full width) */}
+      {/* Bottom Action Bar: [ Cofnij (pts) ] | [ ZATWIERDŹ WYNIK ] (stretching full width) */}
       <div className="grid grid-cols-[auto_1fr] gap-2 pt-2.5 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full">
         <Button
           type="button"

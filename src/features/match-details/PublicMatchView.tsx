@@ -11,7 +11,7 @@ import {
   TrendingUp,
   Share2,
   Check,
-  Edit3,
+  Pencil,
 } from '@/components/icons';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
@@ -287,7 +287,7 @@ export function PublicMatchView({
               className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
             >
               <Link href={`/match/${match.id}?scorer=true`}>
-                <Edit3 className="size-3.5 text-muted-foreground" />
+                <Pencil className="size-3.5 text-muted-foreground" />
                 <span className="hidden sm:inline">{t('openScorer')}</span>
               </Link>
             </Button>

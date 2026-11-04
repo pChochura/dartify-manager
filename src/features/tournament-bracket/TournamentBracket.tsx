@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Swords, Crown } from '@/components/icons';
+import { Swords, Trophy } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
@@ -122,8 +122,7 @@ export function TournamentBracket({
         </div>
 
         {champion && (
-          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 gap-1.5 text-xs inline-flex items-center shrink-0">
-            <Crown className="size-3.5 shrink-0" />
+          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
             <span className="line-clamp-2">
               {tBracket('champion')}:{' '}
               <Link
@@ -213,7 +212,6 @@ export function TournamentBracket({
               className="relative z-10 flex flex-col w-[220px] justify-center items-center shrink-0"
             >
               <div className="p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5">
-                <Crown className="size-10 text-amber-500 dark:text-amber-400" />
                 <div className="flex flex-col gap-1">
                   <span className="text-xs uppercase font-extrabold tracking-wider text-amber-800 dark:text-amber-400">
                     {tBracket('champion')}
@@ -235,7 +233,7 @@ export function TournamentBracket({
               className="relative z-10 flex flex-col w-[200px] justify-center items-center shrink-0"
             >
               <div className="p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60">
-                <Crown className="size-8 text-muted-foreground/50" />
+                <Trophy className="size-8 text-muted-foreground/50" />
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">
                     {tBracket('champion')}
