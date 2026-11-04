@@ -14,7 +14,6 @@ export function BracketView({ model }: { model: TvViewModel }) {
   const {
     t,
     tBracket,
-    tournament,
     playerMap,
     boardMap,
     visibleBracketRounds,
@@ -61,25 +60,6 @@ export function BracketView({ model }: { model: TvViewModel }) {
   return (
     <AutoFitContainer key="bracket" minimumScale={0} autoScroll={model.autoScroll}>
       <div className="w-full flex flex-col justify-between py-1">
-        {/* Compact Section Header */}
-        <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/40 shrink-0 w-full">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base sm:text-lg font-black text-foreground uppercase tracking-wider">
-              {t('views.bracket')}
-            </h2>
-            <span className="text-xs font-bold text-muted-foreground hidden sm:inline">
-              • {tournament.name}
-            </span>
-          </div>
-
-          {champion && (
-            <div className="flex items-center gap-1.5 px-3 py-0.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-black">
-              <Crown className="size-3.5" />
-              <span>{t('champion')}: {champion.nickname}</span>
-            </div>
-          )}
-        </div>
-
         {/* All Rounds Columns */}
         {visibleBracketRounds.length === 0 ? (
           <div className="w-full flex-1 flex flex-col items-center justify-center p-12 text-center text-muted-foreground">
@@ -145,27 +125,27 @@ export function BracketView({ model }: { model: TvViewModel }) {
                           key={match.id}
                           data-bracket-match={match.id}
                           className={cn(
-                            "relative z-10 flex flex-col justify-between overflow-hidden rounded-xl border backdrop-blur-[2px] transition-colors",
+                            "relative z-10 flex flex-col justify-between overflow-hidden rounded-xl border-2 transition-colors select-none",
                             isCalling
-                              ? 'border-amber-500/50 bg-card/40 ring-1 ring-amber-500/20'
+                              ? 'border-amber-400 bg-card'
                               : isLive
-                              ? 'border-emerald-500/50 bg-card/35 ring-1 ring-emerald-500/20'
+                              ? 'border-emerald-500/80 bg-card'
                               : isCompleted
-                              ? 'border-border/40 bg-card/20'
+                              ? 'border-border/80 bg-card'
                               : isBye
-                              ? 'border-border/30 bg-card/10 opacity-70'
-                              : 'border-border/40 bg-card/15'
+                              ? 'border-border/50 bg-card/40 opacity-70'
+                              : 'border-border/60 bg-card'
                           )}
                         >
                           {/* Match Header: Label, Live Board, and State */}
                           <div
                             className={cn(
-                              "flex min-w-0 items-center justify-between gap-1.5 border-b px-2.5 py-1 text-[10px] font-bold leading-tight",
+                              "flex min-w-0 items-center justify-between gap-1.5 border-b border-border/50 px-2.5 py-1 text-[10px] font-bold leading-tight",
                               isCalling
-                                ? 'border-amber-500/30 bg-amber-500/10'
+                                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                                 : isLive
-                                ? 'border-emerald-500/30 bg-emerald-500/10'
-                                : 'border-border/30 bg-muted/5'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-muted/20 text-muted-foreground'
                             )}
                           >
                             <span className="truncate text-muted-foreground">
@@ -275,16 +255,16 @@ export function BracketView({ model }: { model: TvViewModel }) {
                   <div
                     data-champion-podium="true"
                     className={cn(
-                      "relative z-10 w-full flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border text-center transition-all duration-300",
+                      "relative z-10 w-full flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 text-center transition-all duration-300 bg-card select-none",
                       champion
-                        ? "bg-amber-500/10 border-amber-500/40"
-                        : "border-dashed border-border/40 bg-card/20 opacity-60"
+                        ? "border-amber-400"
+                        : "border-dashed border-border/60"
                     )}
                   >
                     <div
                       className={cn(
                         "w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 sm:mb-3",
-                        champion ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40" : "bg-muted/40 text-muted-foreground"
+                        champion ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-400" : "bg-muted/40 text-muted-foreground"
                       )}
                     >
                       <Crown className="w-5 h-5 sm:w-6 sm:h-6" />

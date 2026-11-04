@@ -7,7 +7,7 @@ import type { TvViewModel } from './model';
 
 /** Live boards focus with deterministic board slots. */
 export function BoardsView({ model }: { model: TvViewModel }) {
-  const { t, boards, matches, playerMap, activeBoardsCount, getRoundTitle } = model;
+  const { t, boards, matches, playerMap, getRoundTitle } = model;
 
   // Strict ascending board ordering ensures Board 1, 2, 3.. maintain fixed slots
   const sortedBoards = [...boards].sort((a, b) => a.board_number - b.board_number);
@@ -15,15 +15,6 @@ export function BoardsView({ model }: { model: TvViewModel }) {
   return (
     <AutoFitContainer key="boards" autoScroll={model.autoScroll}>
       <div className="flex flex-col gap-4 w-full max-w-7xl mx-auto py-2">
-        <div className="flex items-center justify-between shrink-0">
-          <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-            {t('boardsTitle')}
-            <span className="px-3 py-1 rounded-xl bg-card border border-border/70 text-xs sm:text-sm font-mono font-black text-foreground">
-              {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
-            </span>
-          </h2>
-        </div>
-
         {/* Boards Deterministic Grid */}
         <div
           className={`grid gap-3.5 sm:gap-4 w-full ${

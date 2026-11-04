@@ -2,9 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { QrCode, Trophy, Crown, CheckCircle2 } from '@/components/icons';
-import { QRCodeSVG } from 'qrcode.react';
-import { Badge } from '@/components/ui/badge';
+import { CheckCircle2 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVBoardCard } from './TVBoardCard';
@@ -14,8 +12,7 @@ import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament
 import type { TvViewModel } from './model';
 
 /**
- * SplitView: Active boards on the left, live stage standings/progression on the right,
- * with mobile follow companion QR code.
+ * SplitView: Active boards on the left, live stage standings/progression on the right.
  */
 export function SplitView({ model }: { model: TvViewModel }) {
   const {
@@ -25,11 +22,6 @@ export function SplitView({ model }: { model: TvViewModel }) {
     matches,
     players,
     playerMap,
-    activeBoardsCount,
-    finalMatch,
-    championPlayer,
-    joinUrl,
-    origin,
     getRoundTitle,
   } = model;
 
@@ -85,15 +77,6 @@ export function SplitView({ model }: { model: TvViewModel }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 w-full py-1 items-start">
         {/* Left 7 cols: Active Dartboards Tiles */}
         <div className="lg:col-span-7 flex flex-col gap-3.5">
-          <div className="flex items-center justify-between shrink-0">
-            <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2.5">
-              {t('boardsTitle')}
-              <span className="px-2.5 py-0.5 rounded-xl bg-card border border-border/70 text-xs font-mono font-black text-foreground">
-                {t('activeBoards', { active: activeBoardsCount, total: boards.length })}
-              </span>
-            </h2>
-          </div>
-
           <div className={cn('grid grid-cols-1 sm:grid-cols-2 gap-3.5', sortedBoards.length > 8 && '2xl:grid-cols-3')}>
             {sortedBoards.map((board) => {
               const match = board.current_match_id
@@ -121,50 +104,38 @@ export function SplitView({ model }: { model: TvViewModel }) {
           </div>
         </div>
 
-        {/* Right 5 cols: Live Stage Information (Groups or Bracket Progression) + Mobile QR */}
+        {/* Right 5 cols: Live Stage Information (Groups or Bracket Progression) */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           {hasActiveGroups ? (
             /* Group Stage Standings Overview */
             <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between shrink-0">
-                <h2 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2">
-                  <Trophy className="size-4 text-primary shrink-0" />
-                  <span>{t('views.groups')}</span>
-                </h2>
-                <Badge variant="outline" className="font-mono text-xs border-border/60 text-muted-foreground">
-                  {tGroup('groupsCount', { count: allGroupStandings.length })}
-                </Badge>
-              </div>
-
-              <div className={cn('grid gap-3 grid-cols-1', allGroupStandings.length > 2 && '2xl:grid-cols-2')}>
+              <div className={cn('grid gap-3.5 grid-cols-1', allGroupStandings.length > 2 && '2xl:grid-cols-2')}>
                 {allGroupStandings.map((standings, idx) => {
                   const groupNumber = idx + 1;
                   return (
                     <div
                       key={groupNumber}
-                      className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-3.5 flex flex-col gap-2 overflow-hidden"
+                      className="rounded-2xl border-2 border-border/80 bg-card p-3.5 sm:p-4 flex flex-col gap-2.5 overflow-hidden select-none"
                     >
-                      <div className="flex items-center justify-between border-b border-border/40 pb-1.5">
-                        <span className="font-extrabold text-sm text-foreground">
+                      <div className="border-b border-border/50 pb-2">
+                        <h3 className="font-black text-base sm:text-lg text-foreground tracking-tight">
                           {tGroup('groupTitle', { letter: formatGroupLetter(groupNumber) })}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">
-                          {tGroup('advancementCutoff', { count: qualifiersPerGroup })}
-                        </span>
+                        </h3>
                       </div>
 
                       <div className="overflow-x-auto stylized-scrollbar">
-                        <table className="w-full text-left border-collapse text-xs">
+                        <table className="w-full text-left border-collapse">
                           <thead>
-                            <tr className="border-b border-border/40 text-[9px] uppercase font-bold text-muted-foreground bg-muted/5">
-                              <th className="py-1 px-1.5 text-center w-6">#</th>
-                              <th className="py-1 px-2">{tGroup('player')}</th>
-                              <th className="py-1 px-1 text-center w-6" title={tGroup('played')}>{tGroup('playedShort')}</th>
-                              <th className="py-1 px-1 text-center w-6" title={tGroup('won')}>{tGroup('wonShort')}</th>
-                              <th className="py-1 px-1.5 text-center w-8" title={tGroup('legDiff')}>{tGroup('legDiffShort')}</th>
+                            <tr className="border-b border-border/50 text-[11px] sm:text-xs uppercase font-bold text-muted-foreground bg-muted/20">
+                              <th className="py-2 px-2 text-center w-7">#</th>
+                              <th className="py-2 px-2.5">{tGroup('player')}</th>
+                              <th className="py-2 px-1.5 text-center w-8" title={tGroup('played')}>{tGroup('playedShort')}</th>
+                              <th className="py-2 px-1.5 text-center w-8" title={tGroup('won')}>{tGroup('wonShort')}</th>
+                              <th className="py-2 px-2 text-center w-12" title={tGroup('legs')}>{tGroup('legsShort')}</th>
+                              <th className="py-2 px-2 text-center w-10" title={tGroup('legDiff')}>{tGroup('legDiffShort')}</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-border/25">
+                          <tbody className="divide-y divide-border/40">
                             {standings.map((st, pos) => {
                               const rank = pos + 1;
                               const isQualifying = rank <= qualifiersPerGroup;
@@ -181,31 +152,34 @@ export function SplitView({ model }: { model: TvViewModel }) {
                                       : ''
                                   }
                                 >
-                                  <td className="py-1.5 px-1.5 text-center font-mono text-[10px] font-bold">
+                                  <td className="py-2 px-2 text-center font-mono">
                                     <span
-                                      className={`inline-flex items-center justify-center size-4 rounded-full ${
+                                      className={`inline-flex items-center justify-center size-6 sm:size-7 rounded-full text-xs sm:text-sm font-black ${
                                         isQualifying
-                                          ? 'bg-emerald-500/15 text-emerald-400 font-black'
-                                          : 'text-muted-foreground'
+                                          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                          : 'text-muted-foreground bg-muted/30'
                                       }`}
                                     >
                                       {rank}
                                     </span>
                                   </td>
-                                  <td className="py-1.5 px-2 font-semibold text-foreground truncate max-w-[120px] 2xl:max-w-none">
+                                  <td className="py-2 px-2.5 font-bold text-sm sm:text-base text-foreground truncate max-w-[130px] 2xl:max-w-none">
                                     {st.player.nickname}
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-mono text-muted-foreground">
+                                  <td className="py-2 px-1.5 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
                                     {st.played}
                                   </td>
-                                  <td className="py-1.5 px-1 text-center font-mono font-bold text-foreground">
+                                  <td className="py-2 px-1.5 text-center font-mono text-sm sm:text-base font-black text-foreground">
                                     {st.wins}
                                   </td>
-                                  <td className="py-1.5 px-1.5 text-center font-mono text-[11px] font-bold">
+                                  <td className="py-2 px-2 text-center font-mono text-xs sm:text-sm font-bold text-muted-foreground">
+                                    {st.legsFor}:{st.legsAgainst}
+                                  </td>
+                                  <td className="py-2 px-2 text-center font-mono text-sm sm:text-base font-black">
                                     <span
                                       className={
                                         legDiff > 0
-                                          ? 'text-emerald-400'
+                                          ? 'text-emerald-600 dark:text-emerald-400'
                                           : legDiff < 0
                                           ? 'text-destructive'
                                           : 'text-muted-foreground'
@@ -228,36 +202,19 @@ export function SplitView({ model }: { model: TvViewModel }) {
           ) : (
             /* Knockout Bracket Stage Progression Overview */
             <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between shrink-0">
-                <h2 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2">
-                  <Trophy className="size-4 text-primary shrink-0" />
-                  <span>{t('views.bracket')}</span>
-                </h2>
-                {championPlayer ? (
-                  <div className="flex items-center gap-1 text-xs font-black text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-lg">
-                    <Crown className="size-3" />
-                    <span>{championPlayer.nickname}</span>
-                  </div>
-                ) : finalMatch ? (
-                  <Badge variant="outline" className="text-xs border-border/60 font-bold">
-                    {getRoundTitle(finalMatch.round, finalMatch.phase_index ?? 0)}
-                  </Badge>
-                ) : null}
-              </div>
-
               {/* Recent Results Strip */}
               <div className="flex flex-col gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <CheckCircle2 className="size-3 text-emerald-400" />
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <CheckCircle2 className="size-3.5 text-emerald-400" />
                   <span>{tBracket('recentResults')}</span>
                 </span>
 
                 {recentCompletedMatches.length === 0 ? (
-                  <div className="p-5 rounded-2xl border border-dashed border-border/50 bg-card/15 text-center text-muted-foreground text-xs">
+                  <div className="p-6 rounded-2xl border-2 border-dashed border-border/60 bg-card text-center text-muted-foreground text-sm">
                     {tBracket('noMatchesInRound')}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] divide-y divide-border/40 overflow-hidden">
+                  <div className="rounded-2xl border-2 border-border/80 bg-card divide-y divide-border/50 overflow-hidden select-none">
                     {recentCompletedMatches.map((rcm) => {
                       const p1 = rcm.player1_id ? playerMap.get(rcm.player1_id) : null;
                       const p2 = rcm.player2_id ? playerMap.get(rcm.player2_id) : null;
@@ -265,22 +222,22 @@ export function SplitView({ model }: { model: TvViewModel }) {
                       const isP2Winner = rcm.winner_id === rcm.player2_id;
 
                       return (
-                        <div key={rcm.id} className="p-2.5 flex flex-col gap-1 hover:bg-card/30 transition-colors">
-                          <div className="flex items-center justify-between text-[10px] text-muted-foreground">
+                        <div key={rcm.id} className="p-3 flex flex-col gap-1.5 hover:bg-muted/10 transition-colors">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground">
                             <span className="font-extrabold uppercase tracking-wider text-sky-400">
                               {getRoundTitle(rcm.round, rcm.phase_index ?? 0)}
                             </span>
-                            <span className="font-mono">
+                            <span className="font-mono font-bold">
                               {rcm.player1_legs_won} : {rcm.player2_legs_won}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-xs font-bold text-foreground gap-2">
-                            <span className={`truncate flex-1 ${isP1Winner ? 'text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
+                          <div className="flex items-center justify-between text-sm font-bold text-foreground gap-2">
+                            <span className={`truncate flex-1 ${isP1Winner ? 'text-emerald-500 dark:text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
                               {p1?.nickname || '—'}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground/40 uppercase">{t('vs')}</span>
-                            <span className={`truncate flex-1 text-right ${isP2Winner ? 'text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
+                            <span className="text-xs font-mono text-muted-foreground/40 uppercase">{t('vs')}</span>
+                            <span className={`truncate flex-1 text-right ${isP2Winner ? 'text-emerald-500 dark:text-emerald-400 font-extrabold' : 'text-muted-foreground'}`}>
                               {p2?.nickname || '—'}
                             </span>
                           </div>
@@ -292,26 +249,6 @@ export function SplitView({ model }: { model: TvViewModel }) {
               </div>
             </div>
           )}
-
-          {/* Compact Mobile Follow Companion Card */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-card/25 border border-border/50 backdrop-blur-[2px] flex items-center gap-3.5 shrink-0 mt-auto">
-            <div className="p-2 bg-white rounded-xl shrink-0">
-              <QRCodeSVG value={joinUrl} size={76} level="M" />
-            </div>
-
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <span className="text-xs font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <QrCode className="size-3.5" />
-                {t('scanToFollow')}
-              </span>
-              <span className="text-xs text-muted-foreground line-clamp-1">
-                {origin ? `${origin.replace(/^https?:\/\//, '')}/join/${tournament.public_slug}` : `/join/${tournament.public_slug}`}
-              </span>
-              <span className="text-xs font-mono font-bold text-foreground/80 truncate">
-                {joinUrl}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </AutoFitContainer>

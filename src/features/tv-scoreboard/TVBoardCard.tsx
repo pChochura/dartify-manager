@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Target, ChevronRight } from '@/components/icons';
+import { Target } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 
@@ -94,7 +94,7 @@ export function TVBoardCard({
           {/* Player 1 Row */}
           <div
             className={cn(
-              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative',
+              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative gap-3',
               isP1Active
                 ? 'bg-primary/[0.12] dark:bg-primary/[0.18] border-l-4 border-l-primary'
                 : isP1Leading
@@ -102,11 +102,19 @@ export function TVBoardCard({
                 : ''
             )}
           >
-            <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
-              {isP1Active && (
-                <ChevronRight className="size-5 text-primary shrink-0 animate-pulse" />
-              )}
-              <div className="flex flex-col min-w-0">
+            {/* Score before player name */}
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+              <span
+                className={cn(
+                  'font-mono tabular-nums font-black tracking-tight shrink-0 text-left',
+                  isP1Active ? 'text-primary' : 'text-foreground',
+                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl min-w-[3.5ch]' : 'text-2xl sm:text-3xl md:text-4xl min-w-[3ch]'
+                )}
+              >
+                {p1Score}
+              </span>
+
+              <div className="flex flex-col min-w-0 flex-1">
                 <span
                   className={cn(
                     'font-black text-foreground tracking-tight truncate',
@@ -129,38 +137,24 @@ export function TVBoardCard({
               </div>
             </div>
 
-            {/* Score & Legs Cluster */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-              {/* Remaining Points (Live Countdown) */}
-              <span
-                className={cn(
-                  'font-mono tabular-nums font-black text-right tracking-tight',
-                  isP1Active ? 'text-primary' : 'text-foreground',
-                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-2xl sm:text-3xl md:text-4xl'
-                )}
-              >
-                {p1Score}
-              </span>
-
-              {/* Legs Won Pill */}
-              <span
-                className={cn(
-                  'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
-                  isP1Leading
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-muted/40 border-border/60 text-muted-foreground'
-                )}
-                title={t('legs')}
-              >
-                {p1Legs}
-              </span>
-            </div>
+            {/* Legs Won Pill */}
+            <span
+              className={cn(
+                'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
+                isP1Leading
+                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-muted/40 border-border/60 text-muted-foreground'
+              )}
+              title={t('legs')}
+            >
+              {p1Legs}
+            </span>
           </div>
 
           {/* Player 2 Row */}
           <div
             className={cn(
-              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative',
+              'flex items-center justify-between px-3 sm:px-4 py-3 sm:py-3.5 transition-colors relative gap-3',
               isP2Active
                 ? 'bg-primary/[0.12] dark:bg-primary/[0.18] border-l-4 border-l-primary'
                 : isP2Leading
@@ -168,11 +162,19 @@ export function TVBoardCard({
                 : ''
             )}
           >
-            <div className="flex items-center gap-2 min-w-0 max-w-[62%]">
-              {isP2Active && (
-                <ChevronRight className="size-5 text-primary shrink-0 animate-pulse" />
-              )}
-              <div className="flex flex-col min-w-0">
+            {/* Score before player name */}
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+              <span
+                className={cn(
+                  'font-mono tabular-nums font-black tracking-tight shrink-0 text-left',
+                  isP2Active ? 'text-primary' : 'text-foreground',
+                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl min-w-[3.5ch]' : 'text-2xl sm:text-3xl md:text-4xl min-w-[3ch]'
+                )}
+              >
+                {p2Score}
+              </span>
+
+              <div className="flex flex-col min-w-0 flex-1">
                 <span
                   className={cn(
                     'font-black text-foreground tracking-tight truncate',
@@ -195,32 +197,18 @@ export function TVBoardCard({
               </div>
             </div>
 
-            {/* Score & Legs Cluster */}
-            <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-              {/* Remaining Points (Live Countdown) */}
-              <span
-                className={cn(
-                  'font-mono tabular-nums font-black text-right tracking-tight',
-                  isP2Active ? 'text-primary' : 'text-foreground',
-                  isLarge ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-2xl sm:text-3xl md:text-4xl'
-                )}
-              >
-                {p2Score}
-              </span>
-
-              {/* Legs Won Pill */}
-              <span
-                className={cn(
-                  'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
-                  isP2Leading
-                    ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-muted/40 border-border/60 text-muted-foreground'
-                )}
-                title={t('legs')}
-              >
-                {p2Legs}
-              </span>
-            </div>
+            {/* Legs Won Pill */}
+            <span
+              className={cn(
+                'font-mono tabular-nums font-black px-2.5 py-1 rounded-xl text-sm sm:text-base border text-center min-w-8 shrink-0',
+                isP2Leading
+                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-muted/40 border-border/60 text-muted-foreground'
+              )}
+              title={t('legs')}
+            >
+              {p2Legs}
+            </span>
           </div>
 
           {/* Referee Footer if assigned */}

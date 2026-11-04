@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { Users, Trophy } from '@/components/icons';
+import { Users } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { AutoFitContainer } from './AutoFitContainer';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
@@ -15,7 +15,7 @@ interface GroupsViewProps {
 }
 
 export function GroupsView({ model }: GroupsViewProps) {
-  const { tournament, players, matches, playerMap, boardMap } = model;
+  const { tournament, players, matches } = model;
   const t = useTranslations('GroupStage');
   const tBracket = useTranslations('Tournament.bracket');
 
@@ -78,48 +78,34 @@ export function GroupsView({ model }: GroupsViewProps) {
       <div className={`grid ${gridColsClass} gap-5 w-full items-start`}>
         {allGroupStandings.map((standings, idx) => {
           const groupNumber = idx + 1;
-          const currentGroupMatches = phaseMatches.filter((m) => m.group_number === groupNumber);
-          const activeMatch = currentGroupMatches.find((m) => m.status === 'in_progress' || m.status === 'calling');
 
           return (
             <div
               key={groupNumber}
-              className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 flex flex-col gap-4 overflow-hidden"
+              className="rounded-2xl border-2 border-border/80 bg-card p-4 sm:p-5 flex flex-col gap-3 overflow-hidden select-none"
             >
-              {/* Group Header */}
-              <div className="flex items-center justify-between border-b border-border/40 pb-3">
-                <div className="flex items-center gap-2">
-                  <Trophy className="size-5 text-muted-foreground shrink-0" />
-                  <div>
-                    <h3 className="text-base font-extrabold text-foreground">
-                      {t('groupTitle', { letter: formatGroupLetter(groupNumber) })}
-                    </h3>
-                    <span className="text-[11px] text-muted-foreground">
-                      {t('advancementCutoff', { count: qualifiersPerGroup })}
-                    </span>
-                  </div>
-                </div>
-
-                <Badge variant="outline" className="font-mono text-xs border-border/60 text-muted-foreground">
-                  {standings.length} {t('playersCountShort')}
-                </Badge>
+              {/* Group Header - Pure and bold without subtext */}
+              <div className="border-b border-border/50 pb-2">
+                <h3 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
+                  {t('groupTitle', { letter: formatGroupLetter(groupNumber) })}
+                </h3>
               </div>
 
-              {/* Standings Table */}
+              {/* Standings Table with high-contrast, large typography */}
               <div className="overflow-x-auto stylized-scrollbar">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-border/40 text-[10px] uppercase font-bold text-muted-foreground bg-muted/5">
-                      <th className="py-2 px-2.5 text-center w-7">#</th>
-                      <th className="py-2 px-2.5">{t('player')}</th>
-                      <th className="py-2 px-1.5 text-center w-8" title={t('played')}>{t('playedShort')}</th>
-                      <th className="py-2 px-1.5 text-center w-8" title={t('won')}>{t('wonShort')}</th>
-                      <th className="py-2 px-2 text-center w-12" title={t('legs')}>{t('legsShort')}</th>
-                      <th className="py-2 px-1.5 text-center w-10" title={t('legDiff')}>{t('legDiffShort')}</th>
-                      <th className="py-2 px-2 text-center w-16">{t('status')}</th>
+                    <tr className="border-b border-border/50 text-xs sm:text-sm uppercase font-bold text-muted-foreground bg-muted/20">
+                      <th className="py-2.5 px-3 text-center w-9">#</th>
+                      <th className="py-2.5 px-3">{t('player')}</th>
+                      <th className="py-2.5 px-2 text-center w-10" title={t('played')}>{t('playedShort')}</th>
+                      <th className="py-2.5 px-2 text-center w-10" title={t('won')}>{t('wonShort')}</th>
+                      <th className="py-2.5 px-3 text-center w-16" title={t('legs')}>{t('legsShort')}</th>
+                      <th className="py-2.5 px-2.5 text-center w-12" title={t('legDiff')}>{t('legDiffShort')}</th>
+                      <th className="py-2.5 px-3 text-center w-20">{t('status')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/25">
+                  <tbody className="divide-y divide-border/40">
                     {standings.map((standing, pos) => {
                       const rank = pos + 1;
                       const isQualifying = rank <= qualifiersPerGroup;
@@ -136,41 +122,41 @@ export function GroupsView({ model }: GroupsViewProps) {
                               : isWildcard
                               ? 'bg-amber-500/[0.04]'
                               : ''
-                          } ${isLastQualifier ? 'border-b-2 border-b-emerald-500/40' : ''}`}
+                          } ${isLastQualifier ? 'border-b-2 border-b-emerald-500/50' : ''}`}
                         >
-                          <td className="py-2 px-2.5 text-center font-mono">
+                          <td className="py-3 px-3 text-center font-mono">
                             <span
-                              className={`inline-flex items-center justify-center size-5 rounded-full text-[11px] font-bold ${
+                              className={`inline-flex items-center justify-center size-7 sm:size-8 rounded-full text-sm sm:text-base font-black ${
                                 isQualifying
-                                  ? 'bg-emerald-500/15 text-emerald-400 font-black'
-                                  : 'text-muted-foreground'
+                                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                  : 'text-muted-foreground bg-muted/30'
                               }`}
                             >
                               {rank}
                             </span>
                           </td>
 
-                          <td className="py-2 px-2.5 font-semibold text-foreground truncate max-w-[140px]">
+                          <td className="py-3 px-3 font-bold text-base sm:text-lg md:text-xl text-foreground truncate max-w-[180px] sm:max-w-none">
                             {standing.player.nickname}
                           </td>
 
-                          <td className="py-2 px-1.5 text-center font-mono text-muted-foreground">
+                          <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
                             {standing.played}
                           </td>
 
-                          <td className="py-2 px-1.5 text-center font-mono font-bold text-foreground">
+                          <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-black text-foreground">
                             {standing.wins}
                           </td>
 
-                          <td className="py-2 px-2 text-center font-mono text-[11px]">
+                          <td className="py-3 px-3 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
                             {standing.legsFor}:{standing.legsAgainst}
                           </td>
 
-                          <td className="py-2 px-1.5 text-center font-mono font-bold">
+                          <td className="py-3 px-2.5 text-center font-mono text-base sm:text-lg font-black">
                             <span
                               className={
                                 legDiff > 0
-                                  ? 'text-emerald-400'
+                                  ? 'text-emerald-600 dark:text-emerald-400'
                                   : legDiff < 0
                                   ? 'text-destructive'
                                   : 'text-muted-foreground'
@@ -180,16 +166,16 @@ export function GroupsView({ model }: GroupsViewProps) {
                             </span>
                           </td>
 
-                          <td className="py-2 px-2 text-center">
+                          <td className="py-3 px-3 text-center">
                             {isQualifying ? (
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 text-[9px] font-semibold border-emerald-500/30 text-emerald-400 bg-emerald-500/10 rounded"
+                                className="px-2 py-0.5 text-xs font-bold border-emerald-500/40 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg"
                               >
                                 {tBracket('qualifying')}
                               </Badge>
                             ) : (
-                              <span className="text-[10px] text-muted-foreground/50">
+                              <span className="text-xs text-muted-foreground/40 font-mono">
                                 —
                               </span>
                             )}
@@ -200,24 +186,6 @@ export function GroupsView({ model }: GroupsViewProps) {
                   </tbody>
                 </table>
               </div>
-
-              {/* Active Match Banner if present in this group */}
-              {activeMatch && (
-                <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-1.5 font-bold text-primary truncate">
-                    <span className="truncate">
-                      {playerMap.get(activeMatch.player1_id || '')?.nickname || tBracket('tbd')} {model.t('vs')}{' '}
-                      {playerMap.get(activeMatch.player2_id || '')?.nickname || tBracket('tbd')}
-                    </span>
-                  </div>
-
-                  {activeMatch.board_id && boardMap.get(activeMatch.board_id) && (
-                    <Badge className="bg-primary/10 text-primary border border-primary/20 font-mono text-[10px] px-2 py-0.5 rounded-md shrink-0">
-                      {model.t('board', { number: boardMap.get(activeMatch.board_id)!.board_number })}
-                    </Badge>
-                  )}
-                </div>
-              )}
             </div>
           );
         })}
