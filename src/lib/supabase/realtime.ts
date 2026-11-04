@@ -174,6 +174,23 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
   return { tournament, matches, boards, players };
 }
 
+/** Fetches all completed match throws for a tournament (used for completed ceremony stats: 100+ visits, checkouts). */
+export async function fetchTournamentThrowsClient(
+  matchIds: string[]
+): Promise<ThrowRow[]> {
+  if (!matchIds || matchIds.length === 0) return [];
+  const supabase = createClient();
+  const { data: throws, error } = await supabase
+    .from('throws')
+    .select('*')
+    .in('match_id', matchIds)
+    .gte('points_scored', 100)
+    .eq('is_bust', false);
+
+  if (error || !throws) return [];
+  return throws as ThrowRow[];
+}
+
 export interface LobbyRealtimeHandlers {
   onPlayerChange: (event: ChangeEvent<PlayerRow>) => void;
   onTournamentUpdate: (tournament: TournamentRow) => void;

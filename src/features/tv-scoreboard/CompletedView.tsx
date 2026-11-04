@@ -239,15 +239,50 @@ export function CompletedView({ model }: { model: TvViewModel }) {
                             : playerStats?.average != null && playerStats.average > 0
                             ? playerStats.average
                             : null;
+                        const hasHighThrows = Boolean(playerStats?.highThrows && playerStats.highThrows.length > 0);
 
-                        return avg != null ? (
-                          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-card border border-border/60 text-xs sm:text-sm font-mono font-bold text-foreground">
-                            <span className="text-[10px] font-sans font-bold uppercase text-muted-foreground">
-                              {t('statAvg')}:
-                            </span>
-                            <span className="font-black text-foreground">{avg.toFixed(1)}</span>
+                        return (
+                          <div className="flex flex-col items-center gap-2 mt-2 w-full">
+                            {avg != null && (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-card border border-border/60 text-xs sm:text-sm font-mono font-bold text-foreground">
+                                <span className="text-[10px] font-sans font-bold uppercase text-muted-foreground">
+                                  {t('statAvg')}:
+                                </span>
+                                <span className="font-black text-foreground">{avg.toFixed(1)}</span>
+                              </div>
+                            )}
+
+                            {/* Highest Throws (100+) */}
+                            {hasHighThrows && (
+                              <div className="w-full flex flex-col items-center gap-1 mt-1">
+                                <span className="text-[10px] font-sans uppercase font-bold tracking-wider text-muted-foreground">
+                                  {t('completedStats.highThrows')}
+                                </span>
+                                <div className="flex flex-wrap items-center justify-center gap-1 max-w-[200px]">
+                                  {playerStats!.highThrows.map((score, i) => {
+                                    const is180 = score === 180;
+                                    const is140Plus = score >= 140;
+                                    return (
+                                      <span
+                                        key={i}
+                                        className={cn(
+                                          'inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-black border',
+                                          is180
+                                            ? 'bg-amber-500/20 text-amber-500 border-amber-400/50'
+                                            : is140Plus
+                                            ? 'bg-primary/15 text-primary border-primary/30'
+                                            : 'bg-muted/40 text-foreground border-border/60'
+                                        )}
+                                      >
+                                        {score}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        ) : null;
+                        );
                       })()}
                     </div>
                   </div>

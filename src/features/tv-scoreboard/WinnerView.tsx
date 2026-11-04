@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Crown } from '@/components/icons';
+import { Crown, Sparkles } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVPlayerAvatar } from './TVPlayerAvatar';
 import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
+import { cn } from '@/lib/utils';
 import type { TvViewModel } from './model';
 
 export function WinnerView({ model }: { model: TvViewModel }) {
@@ -117,6 +118,39 @@ export function WinnerView({ model }: { model: TvViewModel }) {
               <span className="text-[11px] sm:text-xs font-bold text-muted-foreground/70">
                 {t('completedStats.bestAvg')}
               </span>
+            </div>
+          </div>
+        )}
+
+        {/* High Throws Strip (100+) */}
+        {winnerStats && Boolean(winnerStats.highThrows && winnerStats.highThrows.length > 0) && (
+          <div className="w-full rounded-2xl border-2 border-border/80 bg-card p-4 sm:p-5 flex flex-col items-center gap-3 text-center">
+            <div className="flex items-center gap-2 text-xs uppercase font-extrabold tracking-wider text-muted-foreground">
+              <Sparkles className="size-3.5 text-amber-500" />
+              <span>{t('completedStats.highThrows')}</span>
+              <span className="font-mono text-foreground font-black">({winnerStats.highThrows.length})</span>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl">
+              {winnerStats.highThrows.map((score, i) => {
+                const is180 = score === 180;
+                const is140Plus = score >= 140;
+                return (
+                  <span
+                    key={i}
+                    className={cn(
+                      'inline-flex items-center px-3 py-1 rounded-xl text-sm sm:text-base font-mono font-black border',
+                      is180
+                        ? 'bg-amber-500/20 text-amber-500 border-amber-400/60 shadow-xs'
+                        : is140Plus
+                        ? 'bg-primary/15 text-primary border-primary/40'
+                        : 'bg-muted/40 text-foreground border-border/60'
+                    )}
+                  >
+                    {score}
+                  </span>
+                );
+              })}
             </div>
           </div>
         )}

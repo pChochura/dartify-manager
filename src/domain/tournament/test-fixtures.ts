@@ -1,4 +1,4 @@
-import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
+import type { BoardRow, MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 
 export function matchRow(overrides: Partial<MatchRow> = {}): MatchRow {
   return {
@@ -62,4 +62,21 @@ export function playerRow(id: string, overrides: Partial<PlayerRow> = {}): Playe
 
 export function boardRow(id: string, boardNumber: number, overrides: Partial<BoardRow> = {}): BoardRow {
   return { id, tournament_id: 't1', board_number: boardNumber, status: 'idle', current_match_id: null, ...overrides } as BoardRow;
+}
+
+export function throwRow(overrides: Partial<ThrowRow> = {}): ThrowRow {
+  return {
+    id: 'th-1',
+    match_id: 'm1',
+    player_id: 'p1',
+    leg_number: 1,
+    round_number: 1,
+    score_before: 501,
+    points_scored: 100,
+    score_after: 401,
+    is_bust: false,
+    thrower_slot: 1,
+    created_at: new Date().toISOString(),
+    ...overrides,
+  } as ThrowRow;
 }

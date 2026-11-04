@@ -1768,7 +1768,9 @@
       "lost": "P",
       "legsWon": "LW",
       "legsLost": "LP",
-      "winRateShort": "%Zw"
+      "winRateShort": "%Zw",
+      "highThrows": "Rzuty 100+",
+      "noHighThrows": "Brak"
     },
     "boardsTitle": "Tarcze Meczowe",
     "activeBoards": "{active} z {total} w grze",

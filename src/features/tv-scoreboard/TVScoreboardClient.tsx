@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
+import { fetchTournamentThrowsClient } from '@/lib/supabase/realtime';
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CastDialog } from './CastDialog';
@@ -23,7 +24,7 @@ import { useTournamentLiveData } from './useTournamentLiveData';
 import { useTvCast } from './useTvCast';
 import { useTvPresentation } from './useTvPresentation';
 import { cn } from '@/lib/utils';
-import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 interface TVScoreboardClientProps {
   tournament: TournamentRow;
@@ -120,6 +121,24 @@ export function TVScoreboardClient({
     ads: initialAds,
   });
 
+  const [tournamentThrows, setTournamentThrows] = useState<ThrowRow[]>([]);
+
+  useEffect(() => {
+    if (tournament.status !== 'completed' || matches.length === 0) return;
+    let cancelled = false;
+    const matchIds = matches.map((m) => m.id);
+    fetchTournamentThrowsClient(matchIds)
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) {
+          setTournamentThrows(rows);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [tournament.status, matches]);
+
   const phases = useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
     return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
@@ -169,7 +188,12 @@ export function TVScoreboardClient({
       return key === 'round' ? tBracket('round', { round }) : tBracket(key);
     };
 
-    const { podium, winnerStats, allPlayerStats } = computeTournamentPlayerStats(matches, players, phases);
+    const { podium, winnerStats, allPlayerStats } = computeTournamentPlayerStats(
+      matches,
+      players,
+      phases,
+      tournamentThrows
+    );
 
     return {
       t,
@@ -191,6 +215,7 @@ export function TVScoreboardClient({
       podium,
       winnerStats,
       allPlayerStats,
+      tournamentThrows,
       joinUrl: `${presentation.origin}/join/${tournament.public_slug}`,
       origin: presentation.origin,
       getRoundTitle,
@@ -208,6 +233,7 @@ export function TVScoreboardClient({
     players,
     boards,
     matches,
+    tournamentThrows,
     presentation.origin,
     presentation.autoScroll,
     presentation.isCastReceiver,

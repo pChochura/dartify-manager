@@ -1,4 +1,4 @@
-import type { MatchRow, PlayerRow } from '@/types/rows';
+import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 import type { TournamentPhase } from './phases';
 import { getTournamentPodium, type TournamentPodium } from './podium';
 
@@ -14,6 +14,12 @@ export interface PlayerTournamentStats {
   legDiff: number;
   average: number | null; // Overall mean 3-dart average
   highestAverage: number | null; // Best match 3-dart average
+  /** All recorded visits of 100+ points in descending order (e.g. [180, 180, 140, 125, 100]) */
+  highThrows: number[];
+  /** Breakdown counts of high visits */
+  tons: number; // 100 - 139
+  highTons: number; // 140 - 179
+  maxes: number; // 180
 }
 
 export interface TournamentCompletedSummary {
@@ -29,7 +35,8 @@ export interface TournamentCompletedSummary {
 export function computeTournamentPlayerStats(
   matches: MatchRow[],
   players: PlayerRow[],
-  phases: TournamentPhase[] = []
+  phases: TournamentPhase[] = [],
+  throws: ThrowRow[] = []
 ): TournamentCompletedSummary {
   const podium = getTournamentPodium(matches, players, phases);
 
@@ -86,6 +93,28 @@ export function computeTournamentPlayerStats(
       }
     }
 
+    // High throws calculation from throws (points_scored >= 100, not bust)
+    const playerThrows = throws.filter((th) => th.player_id === player.id && !th.is_bust);
+    const highThrows: number[] = [];
+    let tons = 0;
+    let highTons = 0;
+    let maxes = 0;
+
+    for (const th of playerThrows) {
+      const pts = Number(th.points_scored ?? 0);
+      if (pts >= 100) {
+        highThrows.push(pts);
+        if (pts === 180) {
+          maxes += 1;
+        } else if (pts >= 140) {
+          highTons += 1;
+        } else {
+          tons += 1;
+        }
+      }
+    }
+    highThrows.sort((a, b) => b - a);
+
     const matchesLost = Math.max(0, matchesPlayed - matchesWon);
     const winRate = matchesPlayed > 0 ? Number(((matchesWon / matchesPlayed) * 100).toFixed(1)) : 0;
     const legDiff = legsWon - legsLost;
@@ -107,6 +136,10 @@ export function computeTournamentPlayerStats(
       legDiff,
       average,
       highestAverage,
+      highThrows,
+      tons,
+      highTons,
+      maxes,
     };
   });
 

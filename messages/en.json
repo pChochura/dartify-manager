@@ -1768,7 +1768,9 @@
       "lost": "L",
       "legsWon": "LW",
       "legsLost": "LL",
-      "winRateShort": "Win%"
+      "winRateShort": "Win%",
+      "highThrows": "High Throws (100+)",
+      "noHighThrows": "None"
     },
     "boardsTitle": "Venue Boards",
     "activeBoards": "{active} of {total} in play",

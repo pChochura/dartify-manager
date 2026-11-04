@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Crown, Trophy } from '@/components/icons';
+import { cn } from '@/lib/utils';
 import { AutoFitContainer } from './AutoFitContainer';
 import type { TvViewModel } from './model';
 
@@ -20,14 +21,14 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
 
   return (
     <AutoFitContainer key="player-stats-table" autoScroll={model.autoScroll}>
-      <div className="w-full max-w-7xl mx-auto py-2 select-none">
-        {/* Unboxed Full-Width Leaderboard Table */}
-        <div className="overflow-x-auto stylized-scrollbar">
-          <table className="w-full text-left border-collapse">
+      <div className="w-full flex-1 flex flex-col justify-between py-2 px-3 sm:px-6 md:px-8 select-none">
+        {/* Unboxed Full-Screen Leaderboard Table */}
+        <div className="w-full overflow-x-auto stylized-scrollbar flex-1 flex flex-col">
+          <table className="w-full text-left border-collapse my-auto">
             <thead>
               <tr className="border-b-2 border-border/60 text-xs sm:text-sm uppercase font-black tracking-wider text-muted-foreground">
                 <th className="py-3 px-3 text-center w-14">{t('completedStats.rank')}</th>
-                <th className="py-3 px-3">{t('completedStats.player')}</th>
+                <th className="py-3 px-3 min-w-[180px]">{t('completedStats.player')}</th>
                 <th className="py-3 px-2 text-center w-14" title={t('completedStats.played')}>{t('completedStats.played')}</th>
                 <th className="py-3 px-2 text-center w-14" title={t('completedStats.won')}>{t('completedStats.won')}</th>
                 <th className="py-3 px-2 text-center w-14" title={t('completedStats.lost')}>{t('completedStats.lost')}</th>
@@ -36,6 +37,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                 <th className="py-3 px-2.5 text-center w-16" title={t('completedStats.legDiff')}>{t('completedStats.legDiff')}</th>
                 <th className="py-3 px-3 text-center w-28" title={t('completedStats.threeDartAvg')}>{t('completedStats.threeDartAvg')}</th>
                 <th className="py-3 px-3 text-center w-28" title={t('completedStats.bestAvg')}>{t('completedStats.bestAvg')}</th>
+                <th className="py-3 px-3 min-w-[200px]" title={t('completedStats.highThrows')}>{t('completedStats.highThrows')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30">
@@ -43,6 +45,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                 const is1st = st.rank === 1;
                 const is2nd = st.rank === 2;
                 const is3rd = st.rank === 3;
+                const hasHighThrows = Boolean(st.highThrows && st.highThrows.length > 0);
 
                 return (
                   <tr
@@ -58,7 +61,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     }`}
                   >
                     {/* Rank */}
-                    <td className="py-3.5 px-3 text-center font-mono">
+                    <td className="py-3 px-3 text-center font-mono">
                       <span
                         className={`inline-flex items-center justify-center size-8 sm:size-9 rounded-full text-sm sm:text-base font-black ${
                           is1st
@@ -75,7 +78,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     </td>
 
                     {/* Player */}
-                    <td className="py-3.5 px-3 font-bold text-base sm:text-lg md:text-xl text-foreground truncate max-w-[220px] sm:max-w-none">
+                    <td className="py-3 px-3 font-bold text-base sm:text-lg md:text-xl text-foreground truncate max-w-[240px] sm:max-w-none">
                       <div className="flex items-center gap-2.5">
                         {is1st && <Crown className="size-5 text-amber-500 shrink-0" />}
                         <span className="truncate">{st.player.team_name || st.player.nickname}</span>
@@ -83,34 +86,34 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     </td>
 
                     {/* Matches Played */}
-                    <td className="py-3.5 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
+                    <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
                       {st.matchesPlayed}
                     </td>
 
                     {/* Won */}
-                    <td className="py-3.5 px-2 text-center font-mono text-base sm:text-lg font-black text-foreground">
+                    <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-black text-foreground">
                       {st.matchesWon}
                     </td>
 
                     {/* Lost */}
-                    <td className="py-3.5 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground/70">
+                    <td className="py-3 px-2 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground/70">
                       {st.matchesLost}
                     </td>
 
                     {/* Win Rate */}
-                    <td className="py-3.5 px-2.5 text-center font-mono text-sm sm:text-base font-bold">
+                    <td className="py-3 px-2.5 text-center font-mono text-sm sm:text-base font-bold">
                       <span className={st.winRate >= 50 ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'}>
                         {st.winRate}%
                       </span>
                     </td>
 
                     {/* Legs Won : Lost */}
-                    <td className="py-3.5 px-3 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
+                    <td className="py-3 px-3 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
                       {st.legsWon}:{st.legsLost}
                     </td>
 
                     {/* Leg Diff */}
-                    <td className="py-3.5 px-2.5 text-center font-mono text-base sm:text-lg font-black">
+                    <td className="py-3 px-2.5 text-center font-mono text-base sm:text-lg font-black">
                       <span
                         className={
                           st.legDiff > 0
@@ -125,13 +128,44 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                     </td>
 
                     {/* 3-Dart Avg */}
-                    <td className="py-3.5 px-3 text-center font-mono text-base sm:text-lg font-black text-foreground">
+                    <td className="py-3 px-3 text-center font-mono text-base sm:text-lg font-black text-foreground">
                       {st.average != null ? st.average.toFixed(1) : '—'}
                     </td>
 
                     {/* Best Avg */}
-                    <td className="py-3.5 px-3 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
+                    <td className="py-3 px-3 text-center font-mono text-base sm:text-lg font-bold text-muted-foreground">
                       {st.highestAverage != null ? st.highestAverage.toFixed(1) : '—'}
+                    </td>
+
+                    {/* High Throws (All 100+) */}
+                    <td className="py-3 px-3">
+                      {hasHighThrows ? (
+                        <div className="flex flex-wrap items-center gap-1.5 max-w-xl">
+                          {st.highThrows.map((score, i) => {
+                            const is180 = score === 180;
+                            const is140Plus = score >= 140;
+                            return (
+                              <span
+                                key={i}
+                                className={cn(
+                                  'inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-mono font-black border',
+                                  is180
+                                    ? 'bg-amber-500/20 text-amber-500 border-amber-400/50'
+                                    : is140Plus
+                                    ? 'bg-primary/15 text-primary border-primary/30'
+                                    : 'bg-muted/40 text-foreground border-border/60'
+                                )}
+                              >
+                                {score}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground/60 italic font-mono">
+                          {t('completedStats.noHighThrows')}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 );
