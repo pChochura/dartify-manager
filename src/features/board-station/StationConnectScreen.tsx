@@ -8,10 +8,12 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   AlertCircle,
   ArrowRight,
@@ -143,113 +145,147 @@ export function StationConnectScreen({
           </div>
         )}
 
-        {/* 1. Quick Connect: Logged-in Organizer's Venue */}
-        {userVenue && (
-          <div className="w-full p-4 rounded-xl border border-border/60 bg-card/40 flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Building2 className="size-4 text-primary shrink-0" />
-              <span className="text-xs font-bold text-foreground">
-                {userVenue.name}
-              </span>
-            </div>
-
-            <Button
-              type="button"
-              disabled={isPending}
-              onClick={() => handleConnectVenue(userVenue.id)}
-              className="h-9 w-full rounded-xl font-bold text-xs bg-primary text-primary-foreground gap-1.5"
-            >
-              {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-              <span>{t('connectYourVenue', { venue: userVenue.name })}</span>
-            </Button>
+        {/* Mode Switcher Tabs */}
+        <Tabs defaultValue={userVenue || activeVenues.length > 0 ? 'venue' : 'slug'} className="w-full flex flex-col gap-3">
+          <div className="flex items-center justify-center w-full">
+            <TabsList variant="default" className="grid grid-cols-2 w-full">
+              <TabsTrigger value="venue" className="gap-2">
+                <Building2 className="size-3.5" />
+                <span>{t('tabVenue')}</span>
+              </TabsTrigger>
+              <TabsTrigger value="slug" className="gap-2">
+                <Search className="size-3.5" />
+                <span>{t('tabTournament')}</span>
+              </TabsTrigger>
+            </TabsList>
           </div>
-        )}
 
-        {/* 2. Connect by Active Venue Dropdown */}
-        {activeVenues.length > 0 && (
-          <div className="w-full flex flex-col gap-2 pt-2 border-t border-border/40">
-            <Label htmlFor="venue-select" className="text-xs font-semibold text-foreground">
-              {t('selectVenueLabel')}
-            </Label>
+          {/* Tab 1: Connect by Venue */}
+          <TabsContent value="venue" className="mt-0 w-full flex flex-col gap-4">
+            {/* Quick Connect: Logged-in Organizer's Venue */}
+            {userVenue && (
+              <div className="w-full p-4 rounded-xl border border-border/60 bg-card/40 flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <Building2 className="size-4 text-primary shrink-0" />
+                  <span className="text-xs font-bold text-foreground">
+                    {userVenue.name}
+                  </span>
+                </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <Select
-                id="venue-select"
-                value={selectedVenueId}
-                onChange={(e) => setSelectedVenueId(e.target.value)}
-                disabled={isPending}
-                className="h-9 text-xs"
-              >
-                {activeVenues.map((v) => (
-                  <option key={v.id} value={v.id}>
-                    {v.name} {v.activeTournamentName ? `• ${v.activeTournamentName}` : ''}
-                  </option>
-                ))}
-              </Select>
-
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!selectedVenueId || isPending}
-                onClick={() => handleConnectVenue(selectedVenueId)}
-                className="h-9 px-3.5 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 shrink-0 gap-1.5 w-full sm:w-auto justify-center"
-              >
-                {isPending ? <Loader2 className="size-3 animate-spin" /> : <Building2 className="size-3.5" />}
-                <span>{t('connectVenueBtn')}</span>
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* 3. Connect by Tournament Slug or Code */}
-        <form onSubmit={handleConnectSlug} className="w-full flex flex-col gap-2 pt-2 border-t border-border/40">
-          <Label htmlFor="station-slug-input" className="text-xs font-semibold text-foreground">
-            {t('tournamentSlugLabel')}
-          </Label>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <div className="relative w-full sm:flex-1">
-              <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <Input
-                id="station-slug-input"
-                type="text"
-                value={slugInput}
-                onChange={(e) => setSlugInput(e.target.value)}
-                placeholder={t('tournamentSlugPlaceholder')}
-                disabled={isPending}
-                className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-border text-sm font-medium placeholder:text-muted-foreground/60 transition-colors font-mono"
-              />
-              {slugInput ? (
-                <button
+                <Button
                   type="button"
-                  onClick={() => setSlugInput('')}
-                  aria-label="Clear"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
+                  disabled={isPending}
+                  onClick={() => handleConnectVenue(userVenue.id)}
+                  className="h-9 w-full rounded-xl font-bold text-xs bg-primary text-primary-foreground gap-1.5"
                 >
-                  <X className="size-4" />
-                </button>
-              ) : null}
-            </div>
+                  {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                  <span>{t('connectYourVenue', { venue: userVenue.name })}</span>
+                </Button>
+              </div>
+            )}
 
-            <Button
-              type="submit"
-              disabled={!slugInput.trim() || isPending}
-              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 enabled:active:scale-[0.97] w-full sm:w-auto justify-center"
-            >
-              {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
-              <span>{t('connectSlugBtn')}</span>
-            </Button>
-          </div>
-        </form>
+            {/* Connect by Active Venue Dropdown */}
+            {activeVenues.length > 0 && (
+              <div className={`w-full flex flex-col gap-2 ${userVenue ? 'pt-2 border-t border-border/40' : ''}`}>
+                <Label htmlFor="venue-select" className="text-xs font-semibold text-foreground">
+                  {t('selectVenueLabel')}
+                </Label>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <Select
+                    id="venue-select"
+                    value={selectedVenueId}
+                    onChange={(e) => setSelectedVenueId(e.target.value)}
+                    disabled={isPending}
+                    className="h-9 text-xs"
+                  >
+                    {activeVenues.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} {v.activeTournamentName ? `• ${v.activeTournamentName}` : ''}
+                      </option>
+                    ))}
+                  </Select>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={!selectedVenueId || isPending}
+                    onClick={() => handleConnectVenue(selectedVenueId)}
+                    className="h-9 px-3.5 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 shrink-0 gap-1.5 w-full sm:w-auto justify-center"
+                  >
+                    {isPending ? <Loader2 className="size-3 animate-spin" /> : <Building2 className="size-3.5" />}
+                    <span>{t('connectVenueBtn')}</span>
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {!userVenue && activeVenues.length === 0 && (
+              <p className="text-xs text-muted-foreground text-center py-4">
+                {t('noActiveVenues')}
+              </p>
+            )}
+          </TabsContent>
+
+          {/* Tab 2: Connect by Tournament Slug or Code */}
+          <TabsContent value="slug" className="mt-0 w-full">
+            <form onSubmit={handleConnectSlug} className="w-full flex flex-col gap-2">
+              <Label htmlFor="station-slug-input" className="text-xs font-semibold text-foreground">
+                {t('tournamentSlugLabel')}
+              </Label>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <div className="relative w-full sm:flex-1">
+                  <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                  <Input
+                    id="station-slug-input"
+                    type="text"
+                    value={slugInput}
+                    onChange={(e) => setSlugInput(e.target.value)}
+                    placeholder={t('tournamentSlugPlaceholder')}
+                    disabled={isPending}
+                    className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-border text-sm font-medium placeholder:text-muted-foreground/60 transition-colors font-mono"
+                  />
+                  {slugInput ? (
+                    <IconButton
+                      label={t('clear')}
+                      size="sm"
+                      onClick={() => setSlugInput('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3.5" />
+                    </IconButton>
+                  ) : null}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={!slugInput.trim() || isPending}
+                  className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5 enabled:active:scale-[0.97] w-full sm:w-auto justify-center"
+                >
+                  {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ArrowRight className="size-3.5 rtl:-scale-x-100" />}
+                  <span>{t('connectSlugBtn')}</span>
+                </Button>
+              </div>
+            </form>
+          </TabsContent>
+        </Tabs>
 
         {/* Remember station checkbox (rounded circular style per guardrails) */}
-        <label className="flex items-center gap-2.5 self-start cursor-pointer text-xs text-muted-foreground hover:text-foreground select-none pt-1">
+        <div className="flex items-center gap-2.5 self-start pt-1">
           <Checkbox
+            id="station-remember-checkbox"
             checked={rememberDevice}
             onCheckedChange={(checked) => setRememberDevice(Boolean(checked))}
+            className="rounded-full"
           />
-          <span>{t('rememberStation')}</span>
-        </label>
+          <Label
+            htmlFor="station-remember-checkbox"
+            className="text-xs text-muted-foreground hover:text-foreground cursor-pointer select-none"
+          >
+            {t('rememberStation')}
+          </Label>
+        </div>
         </div>
       </main>
 

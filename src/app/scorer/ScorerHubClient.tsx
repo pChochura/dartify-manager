@@ -6,10 +6,12 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   ArrowRight,
   Check,
@@ -410,136 +412,52 @@ export function ScorerHubClient({
         </section>
       )}
 
-      {/* 3. Hero: Zero-Typing Remote Station Pairing (Ad-Hoc Pub Kiosks & Laptops) */}
-      <section className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] overflow-hidden flex flex-col w-full">
-        {/* Unified Card Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Radio className="size-5 text-primary shrink-0" />
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <h3 className="text-base font-bold text-foreground truncate">
-                {t('stationPairTitle')}
-              </h3>
-              <p className="text-xs text-muted-foreground truncate">
-                {t('stationPairDesc')}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/20 border border-border/40 text-[11px] font-mono text-muted-foreground shrink-0">
-            <Loader2 className="size-3 text-primary animate-spin shrink-0" />
-            <span>{t('listeningPairing')}</span>
-          </div>
-        </div>
-
-        {pairedSuccessData ? (
-          <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center gap-3 animate-in fade-in zoom-in-95 duration-200">
-            <CheckCircle2 className="size-10 text-primary" />
-            <h3 className="text-xl font-bold text-foreground">
-              {t('pairedSuccess', { number: pairedSuccessData.boardNumber })}
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              {pairedSuccessData.tournamentName}
-            </p>
-          </div>
-        ) : (
-          <div className="flex flex-col">
-            {/* Two-Column Pairing Code & QR Hero (Using Hairline Dividers, Never Nested Boxes) */}
-            <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40">
-              {/* Column 1: Pairing Code & Actions */}
-              <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 flex-1">
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    {t('pairingCodeLabel')}
-                  </span>
-                  <div className="font-mono text-4xl sm:text-5xl font-black tracking-widest text-foreground select-all py-1">
-                    {pairingCode || '••••'}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCopyCode}
-                    className="h-9 px-4 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5"
-                  >
-                    {isCopiedCode ? (
-                      <>
-                        <Check className="size-3.5 text-emerald-400" />
-                        <span className="text-emerald-400 font-semibold">{t('copiedCode')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="size-3.5 text-muted-foreground" />
-                        <span>{t('copyCode')}</span>
-                      </>
-                    )}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleRegeneratePairingCode}
-                    className="h-9 px-3 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5"
-                    title={t('regenerateCode')}
-                  >
-                    <RotateCcw className="size-3.5 text-muted-foreground" />
-                    <span>{t('regenerateCode')}</span>
-                  </Button>
-                </div>
+      {/* 3. Sticky / Saved Device Quick Resume (High-Priority Direct Entry for Returning Tablets) */}
+      {savedVenue && savedBoardNumber && (
+        <section className="rounded-2xl border border-primary/30 bg-card/40 backdrop-blur-[2px] overflow-hidden flex flex-col w-full shadow-xs">
+          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="size-11 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center font-mono font-bold text-primary text-base shrink-0">
+                #{savedBoardNumber}
               </div>
-
-              {/* Column 2: Crisp QR Code Section (Matching TournamentQRCodeCard) */}
-              <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3.5 flex-1">
-                <div className="p-3 rounded-2xl bg-white border border-border/40 flex items-center justify-center shrink-0">
-                  <QRCodeSVG
-                    value={pairUrl}
-                    size={144}
-                    level="H"
-                    includeMargin={true}
-                    bgColor="#ffffff"
-                    fgColor="#09090b"
-                    className="max-w-full h-auto"
-                  />
-                </div>
-
-                <p className="text-xs text-muted-foreground text-center leading-relaxed max-w-xs">
-                  {t('pairFromPhoneHint')}
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h3 className="text-base font-bold text-foreground truncate">
+                  {t('resumeSavedBoard', { number: savedBoardNumber, venue: savedVenue.name })}
+                </h3>
+                <p className="text-xs text-muted-foreground truncate">
+                  {t('stickyDeviceLabel', { number: savedBoardNumber })}
                 </p>
               </div>
             </div>
 
-            {/* Bottom URL Strip (Full Width, Matching TournamentQRCodeCard Pattern) */}
-            <div className="w-full flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 border-t border-border/40 bg-muted/5 min-w-0">
-              <span className="font-mono text-xs text-muted-foreground truncate select-all px-1 min-w-0">
-                {pairUrl}
-              </span>
+            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+              <Button
+                asChild
+                size="sm"
+                className="h-9 px-4 rounded-xl text-xs font-bold gap-1.5 bg-primary text-primary-foreground"
+              >
+                <Link href={`/scorer?board=${savedBoardNumber}&venue=${encodeURIComponent(savedVenue.id)}`}>
+                  <span>{t('launchStationBtn')}</span>
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                onClick={handleCopyPairUrl}
-                className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
+                disabled={isDisconnecting}
+                onClick={handleClearStation}
+                className="h-9 px-2.5 rounded-xl border-border/60 text-xs font-semibold text-muted-foreground hover:text-destructive"
+                title={t('forgetDevice')}
+                aria-label={t('forgetDevice')}
               >
-                {isCopiedPairUrl ? (
-                  <>
-                    <Check className="size-3.5 text-emerald-400" />
-                    <span className="text-emerald-400 font-semibold">{t('linkCopied')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="size-3.5" />
-                    <span>{t('copyLink')}</span>
-                  </>
-                )}
+                {isDisconnecting ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
               </Button>
             </div>
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* 4. Wi-Fi Proximity Detected Tournaments (Auto-Discovered from Shared IP) */}
       {nearbyWifiTournaments.length > 0 && (
@@ -602,146 +520,273 @@ export function ScorerHubClient({
         </section>
       )}
 
-      {/* 5. Sticky / Saved Device Quick Resume */}
-      {savedVenue && savedBoardNumber && (
-        <section className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] overflow-hidden flex flex-col w-full">
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="size-10 rounded-xl bg-muted/20 border border-border/40 flex items-center justify-center font-mono font-bold text-foreground shrink-0">
-                #{savedBoardNumber}
-              </div>
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <h3 className="text-base font-bold text-foreground truncate">
-                  {t('resumeSavedBoard', { number: savedBoardNumber, venue: savedVenue.name })}
-                </h3>
-                <p className="text-xs text-muted-foreground truncate">
-                  {t('stickyDeviceLabel', { number: savedBoardNumber })}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-              <Button
-                asChild
-                size="sm"
-                className="h-9 px-4 rounded-xl text-xs font-bold gap-1.5 bg-primary text-primary-foreground"
-              >
-                <Link href={`/scorer?board=${savedBoardNumber}&venue=${encodeURIComponent(savedVenue.id)}`}>
-                  <span>{t('launchStationBtn')}</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isDisconnecting}
-                onClick={handleClearStation}
-                className="h-9 px-2.5 rounded-xl border-border/60 text-xs font-semibold text-muted-foreground hover:text-destructive"
-                title={t('forgetDevice')}
-                aria-label={t('forgetDevice')}
-              >
-                {isDisconnecting ? <Loader2 className="size-3.5 animate-spin" /> : <X className="size-3.5" />}
-              </Button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 6. Manual Setup Fallback: Slug / Code + Board Selector */}
-      <section className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] overflow-hidden flex flex-col w-full">
-        {/* Unified Card Header */}
-        <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Smartphone className="size-5 text-primary shrink-0" />
-            <div className="flex flex-col gap-0.5 min-w-0">
-              <h3 className="text-base font-bold text-foreground truncate">
-                {t('directLaunchTitle')}
-              </h3>
-              <p className="text-xs text-muted-foreground truncate">
-                {t('directConnectDesc')}
-              </p>
-            </div>
-          </div>
+      {/* 5. Station Connect Mode Switcher (Tier 2 Tabs: Wireless Pair vs Manual Connect) */}
+      <Tabs defaultValue="pair" className="w-full flex flex-col gap-3">
+        <div className="flex items-center justify-center w-full">
+          <TabsList variant="default" className="grid grid-cols-2 w-full sm:w-auto">
+            <TabsTrigger value="pair" className="gap-2">
+              <Radio className="size-3.5" />
+              <span>{t('tabWirelessPair')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="manual" className="gap-2">
+              <Search className="size-3.5" />
+              <span>{t('tabManualConnect')}</span>
+            </TabsTrigger>
+          </TabsList>
         </div>
 
-        {/* Body with Hairline Dividers */}
-        <form onSubmit={handleConnectManual} className="p-5 flex flex-col gap-5">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <div className="relative flex-1">
-              <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
-                type="text"
-                value={slugQuery}
-                onChange={(e) => setSlugQuery(e.target.value)}
-                placeholder={t('slugPlaceholder')}
-                className="pl-10 pr-9 h-11 rounded-xl bg-card/50 border border-border/60 hover:border-border/80 focus-visible:border-border text-sm font-medium font-mono"
-              />
-              {slugQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSlugQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
+        {/* Tab 1: Zero-Typing Remote Station Pairing */}
+        <TabsContent value="pair" className="mt-0 w-full">
+          <section className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] overflow-hidden flex flex-col w-full">
+            {/* Unified Card Header */}
+            <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Radio className="size-5 text-primary shrink-0" />
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <h3 className="text-base font-bold text-foreground truncate">
+                    {t('stationPairTitle')}
+                  </h3>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {t('stationPairDesc')}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/20 border border-border/40 text-[11px] font-mono text-muted-foreground shrink-0">
+                <Loader2 className="size-3 text-primary animate-spin shrink-0" />
+                <span>{t('listeningPairing')}</span>
+              </div>
             </div>
 
-            <Button
-              type="submit"
-              disabled={!slugQuery.trim() || isDisconnecting}
-              className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5"
-            >
-              <span>{t('connectBtn')}</span>
-              <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-            </Button>
-          </div>
+            {pairedSuccessData ? (
+              <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center gap-3 animate-in fade-in zoom-in-95 duration-200">
+                <CheckCircle2 className="size-10 text-primary" />
+                <h3 className="text-xl font-bold text-foreground">
+                  {t('pairedSuccess', { number: pairedSuccessData.boardNumber })}
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  {pairedSuccessData.tournamentName}
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col">
+                {/* Two-Column Pairing Code & QR Hero (Using Hairline Dividers, Never Nested Boxes) */}
+                <div className="flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border/40">
+                  {/* Column 1: Pairing Code & Actions */}
+                  <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-4 flex-1">
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {t('pairingCodeLabel')}
+                      </span>
+                      <div className="font-mono text-4xl sm:text-5xl font-black tracking-widest text-foreground select-all py-1">
+                        {pairingCode || '••••'}
+                      </div>
+                    </div>
 
-          {/* Board Selector Pills with Divider */}
-          <div className="flex flex-col gap-2.5 pt-4 border-t border-border/40">
-            <span className="text-xs font-semibold text-muted-foreground">
-              {t('orManualBoard')}
-            </span>
-            <div className="grid grid-cols-4 sm:flex sm:items-center gap-1.5">
-              {presetBoards.map((bNum) => {
-                const isSelected = selectedManualBoard === bNum;
-                return (
-                  <button
-                    key={bNum}
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleCopyCode}
+                        className="h-9 px-4 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5"
+                      >
+                        {isCopiedCode ? (
+                          <>
+                            <Check className="size-3.5 text-emerald-400" />
+                            <span className="text-emerald-400 font-semibold">{t('copiedCode')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="size-3.5 text-muted-foreground" />
+                            <span>{t('copyCode')}</span>
+                          </>
+                        )}
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleRegeneratePairingCode}
+                        className="h-9 px-3 rounded-xl border-border/60 hover:bg-muted/30 text-xs font-semibold gap-1.5"
+                        title={t('regenerateCode')}
+                      >
+                        <RotateCcw className="size-3.5 text-muted-foreground" />
+                        <span>{t('regenerateCode')}</span>
+                      </Button>
+                    </div>
+
+                    <p className="text-xs text-muted-foreground text-center leading-relaxed max-w-xs">
+                      {t('pairCodeHelper')}
+                    </p>
+                  </div>
+
+                  {/* Column 2: Crisp QR Code Section */}
+                  <div className="p-6 sm:p-8 flex flex-col items-center justify-center text-center gap-3.5 flex-1">
+                    <div className="p-3 rounded-2xl bg-white border border-border/40 flex items-center justify-center shrink-0">
+                      <QRCodeSVG
+                        value={pairUrl}
+                        size={144}
+                        level="H"
+                        includeMargin={true}
+                        bgColor="#ffffff"
+                        fgColor="#09090b"
+                        className="max-w-full h-auto"
+                      />
+                    </div>
+
+                    <p className="text-xs text-muted-foreground text-center leading-relaxed max-w-xs">
+                      {t('pairFromPhoneHint')}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Bottom URL Strip */}
+                <div className="w-full flex items-center justify-between gap-2 px-4 sm:px-5 py-2.5 border-t border-border/40 bg-muted/5 min-w-0">
+                  <span className="font-mono text-xs text-muted-foreground truncate select-all px-1 min-w-0">
+                    {pairUrl}
+                  </span>
+                  <Button
                     type="button"
-                    onClick={() => setSelectedManualBoard(bNum)}
-                    className={`h-8 px-3.5 rounded-xl font-mono text-xs font-bold transition-all border ${
-                      isSelected
-                        ? 'bg-card text-foreground font-semibold border-border/60'
-                        : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                    }`}
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCopyPairUrl}
+                    className="rounded-lg shrink-0 gap-1 text-xs h-7 px-2.5 enabled:active:scale-[0.96]"
                   >
-                    #{bNum}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                    {isCopiedPairUrl ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-400" />
+                        <span className="text-emerald-400 font-semibold">{t('linkCopied')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5" />
+                        <span>{t('copyLink')}</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
 
-          {/* Sticky Device Checkbox with Divider */}
-          <div className="flex items-center gap-2 pt-4 border-t border-border/40">
-            <Checkbox
-              id="sticky-checkbox"
-              checked={isPermanentStation}
-              onCheckedChange={(checked) => setIsPermanentStation(Boolean(checked))}
-              className="rounded-full"
-            />
-            <Label
-              htmlFor="sticky-checkbox"
-              className="text-xs text-muted-foreground cursor-pointer select-none"
-            >
-              {t('rememberPermanently')}
-            </Label>
-          </div>
-        </form>
-      </section>
+                {/* Sticky Device Checkbox for Wireless Mode */}
+                <div className="flex items-center justify-center gap-2 px-4 py-3 border-t border-border/40 bg-muted/5">
+                  <Checkbox
+                    id="sticky-checkbox-pair"
+                    checked={isPermanentStation}
+                    onCheckedChange={(checked) => setIsPermanentStation(Boolean(checked))}
+                    className="rounded-full"
+                  />
+                  <Label
+                    htmlFor="sticky-checkbox-pair"
+                    className="text-xs text-muted-foreground cursor-pointer select-none"
+                  >
+                    {t('rememberPermanently')}
+                  </Label>
+                </div>
+              </div>
+            )}
+          </section>
+        </TabsContent>
+
+        {/* Tab 2: Manual Setup Fallback: Slug / Code + Board Selector */}
+        <TabsContent value="manual" className="mt-0 w-full">
+          <section className="rounded-2xl border border-border/40 bg-card/20 backdrop-blur-[2px] overflow-hidden flex flex-col w-full">
+            {/* Unified Card Header */}
+            <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Smartphone className="size-5 text-primary shrink-0" />
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <h3 className="text-base font-bold text-foreground truncate">
+                    {t('directLaunchTitle')}
+                  </h3>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {t('directConnectDesc')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Body with Hairline Dividers */}
+            <form onSubmit={handleConnectManual} className="p-5 flex flex-col gap-5">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div className="relative flex-1">
+                  <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    type="text"
+                    value={slugQuery}
+                    onChange={(e) => setSlugQuery(e.target.value)}
+                    placeholder={t('slugPlaceholder')}
+                    className="pl-10 pr-9 h-11 rounded-xl bg-card/50 border border-border/60 hover:border-border/80 focus-visible:border-border text-sm font-medium font-mono"
+                  />
+                  {slugQuery && (
+                    <IconButton
+                      label={t('clear')}
+                      size="sm"
+                      onClick={() => setSlugQuery('')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3.5" />
+                    </IconButton>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={!slugQuery.trim() || isDisconnecting}
+                  className="h-11 px-5 rounded-xl text-xs font-bold shrink-0 gap-1.5"
+                >
+                  <span>{t('connectBtn')}</span>
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Button>
+              </div>
+
+              {/* Board Selector Pills with Divider */}
+              <div className="flex flex-col gap-2.5 pt-4 border-t border-border/40">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {t('orManualBoard')}
+                </span>
+                <div className="grid grid-cols-4 sm:flex sm:items-center gap-1.5">
+                  {presetBoards.map((bNum) => {
+                    const isSelected = selectedManualBoard === bNum;
+                    return (
+                      <Button
+                        key={bNum}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedManualBoard(bNum)}
+                        className={`h-8 px-3.5 rounded-xl font-mono text-xs font-bold transition-all ${
+                          isSelected
+                            ? 'bg-card text-foreground font-semibold border-border/60 shadow-xs'
+                            : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                        }`}
+                      >
+                        #{bNum}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Sticky Device Checkbox with Divider */}
+              <div className="flex items-center gap-2 pt-4 border-t border-border/40">
+                <Checkbox
+                  id="sticky-checkbox-manual"
+                  checked={isPermanentStation}
+                  onCheckedChange={(checked) => setIsPermanentStation(Boolean(checked))}
+                  className="rounded-full"
+                />
+                <Label
+                  htmlFor="sticky-checkbox-manual"
+                  className="text-xs text-muted-foreground cursor-pointer select-none"
+                >
+                  {t('rememberPermanently')}
+                </Label>
+              </div>
+            </form>
+          </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
