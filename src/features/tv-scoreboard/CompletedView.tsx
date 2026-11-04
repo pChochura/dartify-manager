@@ -230,14 +230,25 @@ export function CompletedView({ model }: { model: TvViewModel }) {
                         </span>
                       )}
 
-                      {/* Legs score badge if available from match */}
-                      {entry.legsWon !== undefined && entry.legsLost !== undefined && (
-                        <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-card/60 border border-border/50 text-xs sm:text-sm font-mono font-black text-foreground">
-                          <span>{entry.legsWon}</span>
-                          <span className="text-muted-foreground">:</span>
-                          <span>{entry.legsLost}</span>
-                        </div>
-                      )}
+                      {/* 3-Dart Average Badge */}
+                      {(() => {
+                        const playerStats = model.allPlayerStats?.find((st) => st.player.id === entry.player.id);
+                        const avg =
+                          entry.average != null && entry.average > 0
+                            ? entry.average
+                            : playerStats?.average != null && playerStats.average > 0
+                            ? playerStats.average
+                            : null;
+
+                        return avg != null ? (
+                          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-card border border-border/60 text-xs sm:text-sm font-mono font-bold text-foreground">
+                            <span className="text-[10px] font-sans font-bold uppercase text-muted-foreground">
+                              {t('statAvg')}:
+                            </span>
+                            <span className="font-black text-foreground">{avg.toFixed(1)}</span>
+                          </div>
+                        ) : null;
+                      })()}
                     </div>
                   </div>
                 );
@@ -288,14 +299,6 @@ export function CompletedView({ model }: { model: TvViewModel }) {
             </div>
           </section>
         )}
-
-        {/* Clear Lower Stage Area: Leaves ample clean space for people standing in front */}
-        <footer className="text-center shrink-0 pt-2 pb-1">
-          <p className="text-xs sm:text-sm font-bold text-muted-foreground/80 tracking-wider uppercase">
-            {t('photoStageHint')} • Dartify TV
-          </p>
-        </footer>
-
       </div>
     </AutoFitContainer>
   );
