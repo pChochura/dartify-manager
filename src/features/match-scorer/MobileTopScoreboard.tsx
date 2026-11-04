@@ -47,7 +47,7 @@ export function MobileTopScoreboard({
       <div
         onClick={() => onSelectPlayer?.(1)}
         className={cn(
-          'p-3 sm:p-4 border-r border-border/60 border-b-2 flex flex-col justify-between transition-colors relative cursor-pointer',
+          'p-2 sm:p-4 border-r border-border/60 border-b-2 flex flex-col justify-between transition-colors relative cursor-pointer',
           isP1Active ? 'bg-card border-b-primary shadow-xs' : 'bg-transparent border-b-transparent opacity-75',
           canChangeStarter && !isP1Active && 'hover:bg-muted/15'
         )}
@@ -56,13 +56,13 @@ export function MobileTopScoreboard({
           <div className="flex items-center gap-1.5 min-w-0">
             {isP1Active && (
               <span
-                className="size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-2 sm:size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
             <span
               className={cn(
-                'text-sm sm:text-base font-bold truncate transition-colors',
+                'text-xs sm:text-base font-bold truncate transition-colors',
                 isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
               )}
             >
@@ -76,10 +76,10 @@ export function MobileTopScoreboard({
           )}
         </div>
 
-        <div className="py-1 text-center">
+        <div className="py-0.5 sm:py-1 text-center">
           <span
             className={cn(
-              'font-mono font-black text-4xl sm:text-5xl lg:text-6xl leading-none tracking-tight block transition-all',
+              'font-mono font-black text-3xl sm:text-5xl lg:text-6xl leading-none tracking-tight block transition-all',
               isP1Active ? 'text-foreground' : 'text-muted-foreground/50'
             )}
           >
@@ -87,19 +87,19 @@ export function MobileTopScoreboard({
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground pt-1">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-muted-foreground pt-0.5 sm:pt-1">
           <span>{t('avgShort')}: {p1Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
           <span>{t('dartsShort')}: {p1Stats?.currentLegDarts ?? 0}</span>
         </div>
 
-        <div className="flex items-center justify-between pt-1.5">
+        <div className="flex items-center justify-between pt-0.5 sm:pt-1.5">
           {/* Leg dots */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {Array.from({ length: legsToWin }).map((_, i) => (
               <span
                 key={i}
                 className={cn(
-                  'size-2.5 rounded-full transition-all',
+                  'size-2 sm:size-2.5 rounded-full transition-all',
                   i < p1LegsWon ? 'bg-primary' : 'border border-border/60 bg-transparent'
                 )}
               />
@@ -107,12 +107,12 @@ export function MobileTopScoreboard({
           </div>
 
           {p1Checkout ? (
-            <span className="text-[11px] font-mono font-black text-foreground px-1.5 py-0.5 rounded-md bg-card border border-border/80 shadow-xs flex items-center gap-1">
-              <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider">{t('checkout')}:</span>
+            <span className="text-[10px] sm:text-[11px] font-mono font-black text-foreground px-1 sm:px-1.5 py-0.5 rounded-md bg-card border border-border/80 shadow-xs flex items-center gap-1">
+              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-muted-foreground tracking-wider">{t('checkout')}:</span>
               <span>{p1Checkout}</span>
             </span>
           ) : (
-            <span className="text-[11px] font-mono text-muted-foreground/60">—</span>
+            <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground/60">—</span>
           )}
         </div>
       </div>
@@ -121,7 +121,7 @@ export function MobileTopScoreboard({
       <div
         onClick={() => onSelectPlayer?.(2)}
         className={cn(
-          'p-3 sm:p-4 border-b-2 flex flex-col justify-between transition-colors relative cursor-pointer',
+          'p-2 sm:p-4 border-b-2 flex flex-col justify-between transition-colors relative cursor-pointer',
           !isP1Active ? 'bg-card border-b-primary shadow-xs' : 'bg-transparent border-b-transparent opacity-75',
           canChangeStarter && isP1Active && 'hover:bg-muted/15'
         )}
@@ -137,7 +137,7 @@ export function MobileTopScoreboard({
           <div className="flex items-center gap-1.5 min-w-0 justify-end">
             <span
               className={cn(
-                'text-sm sm:text-base font-bold text-right truncate transition-colors',
+                'text-xs sm:text-base font-bold text-right truncate transition-colors',
                 !isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
               )}
             >
@@ -145,17 +145,17 @@ export function MobileTopScoreboard({
             </span>
             {!isP1Active && (
               <span
-                className="size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-2 sm:size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
           </div>
         </div>
 
-        <div className="py-1 text-center">
+        <div className="py-0.5 sm:py-1 text-center">
           <span
             className={cn(
-              'font-mono font-black text-4xl sm:text-5xl lg:text-6xl leading-none tracking-tight block transition-all',
+              'font-mono font-black text-3xl sm:text-5xl lg:text-6xl leading-none tracking-tight block transition-all',
               !isP1Active ? 'text-foreground' : 'text-muted-foreground/50'
             )}
           >
@@ -163,19 +163,19 @@ export function MobileTopScoreboard({
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground pt-1">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-muted-foreground pt-0.5 sm:pt-1">
           <span>{t('avgShort')}: {p2Stats?.threeDartAvg.toFixed(1) ?? '0.0'}</span>
           <span>{t('dartsShort')}: {p2Stats?.currentLegDarts ?? 0}</span>
         </div>
 
-        <div className="flex items-center justify-between pt-1.5">
+        <div className="flex items-center justify-between pt-0.5 sm:pt-1.5">
           {/* Leg dots */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {Array.from({ length: legsToWin }).map((_, i) => (
               <span
                 key={i}
                 className={cn(
-                  'size-2.5 rounded-full transition-all',
+                  'size-2 sm:size-2.5 rounded-full transition-all',
                   i < p2LegsWon ? 'bg-primary' : 'border border-border/60 bg-transparent'
                 )}
               />
@@ -183,12 +183,12 @@ export function MobileTopScoreboard({
           </div>
 
           {p2Checkout ? (
-            <span className="text-[11px] font-mono font-black text-foreground px-1.5 py-0.5 rounded-md bg-card border border-border/80 shadow-xs flex items-center gap-1">
-              <span className="text-[9px] uppercase font-bold text-muted-foreground tracking-wider">{t('checkout')}:</span>
+            <span className="text-[10px] sm:text-[11px] font-mono font-black text-foreground px-1 sm:px-1.5 py-0.5 rounded-md bg-card border border-border/80 shadow-xs flex items-center gap-1">
+              <span className="text-[8px] sm:text-[9px] uppercase font-bold text-muted-foreground tracking-wider">{t('checkout')}:</span>
               <span>{p2Checkout}</span>
             </span>
           ) : (
-            <span className="text-[11px] font-mono text-muted-foreground/60">—</span>
+            <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground/60">—</span>
           )}
         </div>
       </div>

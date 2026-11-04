@@ -78,9 +78,9 @@ export function MobileKeypadSection({
   const isEqualsDisabled = inputScore !== '' && !inputScore.startsWith('=');
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col justify-between p-2 sm:p-3 select-none w-full gap-1.5 sm:gap-2">
+    <div className="flex-1 min-h-0 flex flex-col justify-between p-1.5 sm:p-3 select-none w-full gap-1 sm:gap-2 overflow-hidden">
       {/* Input Display Bar */}
-      <div className="h-14 sm:h-16 px-4 sm:px-5 rounded-md border-2 border-border/80 bg-card backdrop-blur-md flex items-center justify-between font-mono shrink-0 w-full shadow-sm">
+      <div className="h-11 sm:h-16 px-3 sm:px-5 rounded-md border-2 border-border/80 bg-card backdrop-blur-md flex items-center justify-between font-mono shrink-0 w-full shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           {previewCalculation && inputScore !== '' && (
             <span className="text-xs sm:text-sm font-bold truncate">
@@ -108,7 +108,7 @@ export function MobileKeypadSection({
               ) : (
                 <span className="text-muted-foreground inline-flex items-center gap-1">
                   <ArrowRight className="size-3 shrink-0 rtl:-scale-x-100" />
-                  <strong className="text-foreground font-mono text-sm sm:text-base">
+                  <strong className="text-foreground font-mono text-xs sm:text-base">
                     {previewCalculation.scoreAfter}
                   </strong>
                   {previewCalculation.pointsScored !== null && inputScore.includes('+') && (
@@ -122,15 +122,15 @@ export function MobileKeypadSection({
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="inline-flex items-center font-mono font-black text-4xl sm:text-5xl tracking-wide text-foreground">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="inline-flex items-center font-mono font-black text-2xl sm:text-5xl tracking-wide text-foreground">
             {inputScore !== '' ? (
               <>
                 <span>{inputScore}</span>
-                <span className="inline-block w-[3.5px] sm:w-[4px] h-8 sm:h-10 bg-primary rounded-[1px] animate-[pulse_1.2s_ease-in-out_infinite] ml-1.5" />
+                <span className="inline-block w-[3px] sm:w-[4px] h-6 sm:h-10 bg-primary rounded-[1px] animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
               </>
             ) : (
-              <span className="inline-block w-[3.5px] sm:w-[4px] h-8 sm:h-10 bg-primary rounded-[1px] animate-[pulse_1.2s_ease-in-out_infinite]" />
+              <span className="inline-block w-[3px] sm:w-[4px] h-6 sm:h-10 bg-primary rounded-[1px] animate-[pulse_1.2s_ease-in-out_infinite]" />
             )}
           </span>
 
@@ -140,7 +140,7 @@ export function MobileKeypadSection({
               variant="ghost"
               size="sm"
               onClick={onClear}
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground px-2 py-1 h-7 rounded hover:bg-muted/30 ml-1"
+              className="text-xs font-semibold text-muted-foreground hover:text-foreground px-1.5 py-0.5 sm:px-2 sm:py-1 h-6 sm:h-7 rounded hover:bg-muted/30 ml-0.5"
             >
               {t('clear')}
             </Button>
@@ -149,7 +149,7 @@ export function MobileKeypadSection({
       </div>
 
       {/* Quick Modifier Strip & Presets (5x2 Grid) */}
-      <div className="grid grid-cols-5 gap-1.5 sm:gap-2 shrink-0 w-full">
+      <div className="grid grid-cols-5 gap-1 sm:gap-2 shrink-0 w-full">
         {/* Row 1: Expression Modifiers (=, +, T, D, BULL) */}
         <Button
           type="button"
@@ -157,7 +157,7 @@ export function MobileKeypadSection({
           disabled={isEqualsDisabled}
           onClick={() => onDigitPress('=')}
           className={cn(
-            'h-10 sm:h-11 w-full rounded-md text-xs sm:text-sm font-mono font-bold border transition-all shadow-xs',
+            'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border transition-all shadow-xs',
             isRemainingMode
               ? 'border-primary bg-primary text-primary-foreground font-black'
               : 'border-border/70 bg-card hover:bg-card/90 text-foreground'
@@ -172,7 +172,7 @@ export function MobileKeypadSection({
           variant="outline"
           disabled={isPlusDisabled}
           onClick={() => onDigitPress('+')}
-          className="h-10 sm:h-11 w-full rounded-md text-xs sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
         >
           +
         </Button>
@@ -182,7 +182,7 @@ export function MobileKeypadSection({
           variant="outline"
           disabled={isModifierDisabled}
           onClick={() => onDigitPress('T')}
-          className="h-10 sm:h-11 w-full rounded-md text-xs sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
         >
           T
         </Button>
@@ -192,7 +192,7 @@ export function MobileKeypadSection({
           variant="outline"
           disabled={isModifierDisabled}
           onClick={() => onDigitPress('D')}
-          className="h-10 sm:h-11 w-full rounded-md text-xs sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
         >
           D
         </Button>
@@ -202,7 +202,7 @@ export function MobileKeypadSection({
           variant="outline"
           disabled={isRemainingMode}
           onClick={() => onDigitPress('BULL')}
-          className="h-10 sm:h-11 w-full rounded-md text-[11px] sm:text-xs font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[10px] sm:text-xs font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
         >
           BULL
         </Button>
@@ -215,7 +215,7 @@ export function MobileKeypadSection({
             variant="outline"
             onClick={() => onQuickScore(val)}
             className={cn(
-              'h-10 sm:h-11 w-full rounded-md text-xs sm:text-sm font-mono font-bold border flex items-center justify-center transition-all shadow-xs',
+              'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border flex items-center justify-center transition-all shadow-xs',
               inputScore === val.toString()
                 ? 'border-primary bg-primary text-primary-foreground font-black'
                 : 'border-border/70 bg-card hover:bg-card/90 text-foreground'
@@ -227,14 +227,14 @@ export function MobileKeypadSection({
       </div>
 
       {/* 3x4 Tactile Keypad */}
-      <div className="grid grid-cols-3 grid-rows-4 gap-1.5 sm:gap-2 flex-1 min-h-0 w-full">
+      <div className="grid grid-cols-3 grid-rows-4 gap-1 sm:gap-2 flex-1 min-h-0 w-full">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
           <Button
             key={digit}
             type="button"
             variant="outline"
             onClick={() => onDigitPress(digit)}
-            className="h-full w-full min-h-[48px] rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-2xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
+            className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
           >
             {digit}
           </Button>
@@ -245,7 +245,7 @@ export function MobileKeypadSection({
           type="button"
           variant="outline"
           onClick={onManualBust}
-          className="h-full w-full min-h-[48px] rounded-lg sm:rounded-xl bg-destructive/15 hover:bg-destructive/25 border border-destructive/30 font-black text-xs sm:text-sm uppercase text-destructive flex items-center justify-center transition-all shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-destructive/15 hover:bg-destructive/25 border border-destructive/30 font-black text-[11px] sm:text-sm uppercase text-destructive flex items-center justify-center transition-all shadow-xs"
         >
           {t('manualBust')}
         </Button>
@@ -255,7 +255,7 @@ export function MobileKeypadSection({
           type="button"
           variant="outline"
           onClick={() => onDigitPress('0')}
-          className="h-full w-full min-h-[48px] rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-2xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
         >
           0
         </Button>
@@ -267,16 +267,16 @@ export function MobileKeypadSection({
           disabled={inputScore === '' && throwsCount === 0}
           onClick={onBackspace}
           aria-label={t('backspace')}
-          className="h-full w-full min-h-[48px] rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-40 shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-40 shadow-xs"
         >
-          <Delete className="size-5 sm:size-6 text-foreground" />
+          <Delete className="size-4 sm:size-6 text-foreground" />
         </Button>
       </div>
 
       {/* Bottom Action Bar */}
       <div
         className={cn(
-          'grid gap-2 pt-2.5 sm:pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full',
+          'grid gap-1.5 sm:gap-2 pt-1 sm:pt-2.5 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shrink-0 w-full',
           canRedo && onRedo ? 'grid-cols-[auto_auto_1fr]' : 'grid-cols-[auto_1fr]'
         )}
       >
@@ -286,7 +286,7 @@ export function MobileKeypadSection({
           size="touch"
           disabled={isUndoing || throwsCount === 0}
           onClick={onUndo}
-          className="h-14 sm:h-16 py-3.5 sm:py-4 px-3 sm:px-5 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm disabled:opacity-40 shadow-xs"
+          className="h-11 sm:h-16 py-2 sm:py-4 px-2.5 sm:px-5 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm disabled:opacity-40 shadow-xs"
         >
           {isUndoing ? (
             <Loader2 className="size-4 animate-spin" />
@@ -302,7 +302,7 @@ export function MobileKeypadSection({
             variant="outline"
             size="touch"
             onClick={onRedo}
-            className="h-14 sm:h-16 py-3.5 sm:py-4 px-3 sm:px-4 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm shadow-xs"
+            className="h-11 sm:h-16 py-2 sm:py-4 px-2.5 sm:px-4 rounded-lg sm:rounded-xl border-border/80 bg-card hover:bg-card/90 text-foreground font-bold flex items-center justify-center gap-1.5 text-xs sm:text-sm shadow-xs"
             title={t('redo')}
           >
             <RotateCw className="size-4 text-primary" />
@@ -319,12 +319,12 @@ export function MobileKeypadSection({
             (previewCalculation != null && previewCalculation.isValid === false)
           }
           onClick={onSubmit}
-          className="h-14 sm:h-16 py-3.5 sm:py-4 w-full rounded-lg sm:rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
+          className="h-11 sm:h-16 py-2 sm:py-4 w-full rounded-lg sm:rounded-xl bg-primary-solid hover:bg-primary-solid/90 text-primary-foreground font-black text-xs sm:text-base uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm disabled:opacity-40"
         >
           {isSubmitting ? (
-            <Loader2 className="size-5 animate-spin" />
+            <Loader2 className="size-4 sm:size-5 animate-spin" />
           ) : (
-            <Check className="size-5" />
+            <Check className="size-4 sm:size-5" />
           )}
           <span>
             {previewCalculation?.pointsScored !== null &&

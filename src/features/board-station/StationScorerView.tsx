@@ -308,7 +308,7 @@ export function StationScorerView({
   }, [drawTiebreakerData, isP1FirstBull, player1, player2, resolveDraw, undoLastThrow]);
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden font-sans relative z-10 pl-safe pr-safe [&_*]:shadow-none">
+    <div className="fixed inset-0 h-[100dvh] max-h-[100dvh] w-full bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-hidden overscroll-none font-sans z-10 pl-safe pr-safe [&_*]:shadow-none">
       {/* Top Scorer Header */}
       <ScorerHeader
         title={matchTitle}

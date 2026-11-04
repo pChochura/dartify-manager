@@ -56,7 +56,7 @@ export function ScorerHeader({
   };
 
   return (
-    <header className="h-14 border-b border-border/60 bg-background/75 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 select-none">
+    <header className="h-11 sm:h-14 border-b border-border/60 bg-background/75 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3 shrink-0 select-none">
       <div className="flex items-center gap-2.5 min-w-0">
         {backHref ? (
           <TooltipGuide content={tCommon('back')}>
@@ -64,7 +64,7 @@ export function ScorerHeader({
               asChild
               variant="outline"
               size="icon"
-              className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
+              className="size-8 sm:size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
             >
               <Link
                 href={backHref}
@@ -82,7 +82,7 @@ export function ScorerHeader({
               variant="outline"
               size="icon"
               onClick={onBack}
-              className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
+              className="size-8 sm:size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground shrink-0"
               aria-label={tCommon('back')}
             >
               <ArrowLeft className="size-4" />
@@ -95,7 +95,7 @@ export function ScorerHeader({
             <button
               type="button"
               onClick={onOpenBoardSwitcher}
-              className="h-9 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
               title={tBoard('switchBoard')}
               aria-label={tBoard('switchBoard')}
             >
@@ -103,7 +103,7 @@ export function ScorerHeader({
               <span>#{boardNumber}</span>
             </button>
           ) : (
-            <span className="h-9 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 flex items-center justify-center">
+            <span className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 flex items-center justify-center">
               #{boardNumber}
             </span>
           )
@@ -141,7 +141,7 @@ export function ScorerHeader({
           variant="outline"
           size="icon"
           onClick={toggleFullscreen}
-          className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground"
+          className="size-8 sm:size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground"
           aria-label={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
         >
           {isFullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}
@@ -152,7 +152,7 @@ export function ScorerHeader({
           variant="outline"
           size="icon"
           onClick={onOpenMenu}
-          className="size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground"
+          className="size-8 sm:size-9 rounded-xl border-border/50 bg-transparent hover:bg-muted/30 text-foreground"
           aria-label="Menu"
         >
           <Menu className="size-4" />
