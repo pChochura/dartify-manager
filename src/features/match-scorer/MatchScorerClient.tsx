@@ -284,7 +284,8 @@ export function MatchScorerClient({
     tScorer: (key, vals) => t(key as unknown as Parameters<typeof t>[0], vals),
   });
 
-  const lastThrow = throws.length > 0 ? throws[throws.length - 1] : null;
+  // throws are stored in reverse chronological order (newest first at index 0)
+  const lastThrow = throws.length > 0 ? throws[0] : null;
 
   const firstBullThrowerId = useMemo(() => {
     if (!drawTiebreakerData) return null;

@@ -109,8 +109,9 @@ export function StationScorerView({
     );
   }, [controller.session?.startingScore, controller.tournament.game_mode]);
 
+  // throws are stored in reverse chronological order (newest first at index 0)
   const lastThrow =
-    controller.throws.length > 0 ? controller.throws[controller.throws.length - 1] : null;
+    controller.throws.length > 0 ? controller.throws[0] : null;
 
   // Group standings overviews if tournament has groups
   const phases = useMemo(() => {
