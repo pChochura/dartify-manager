@@ -9,8 +9,12 @@ import {
   type ThrowRow,
 } from '@/app/match/actions';
 import { getStationSessionId, getStationDeviceName } from '@/lib/browser/station-storage';
-import { appendScoreDigit } from '@/domain/match/keypad';
-import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import {
+  appendScoreInput,
+  evaluateScoreExpression,
+  type ScoreInputMode,
+} from '@/domain/match/scorer-expression';
+import { getCheckoutGuide } from '@/domain/tournament/checkouts';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { getDoublesActiveTurn } from '@/domain/match/doubles-rotation';
 import {
@@ -525,12 +529,30 @@ export function useMatchScorer({
     }
   };
 
-  // Live calculation of remaining score preview
-  const enteredNum = inputScore === '' ? null : parseInt(inputScore, 10);
+  // Input column target: 'scored' (default turn score) or 'toGo' (remaining score)
+  const [inputColumn, setInputColumn] = useState<ScoreInputMode>('scored');
+
+  // Live calculation of remaining score preview and expression evaluation
+  const parsedExpression = useMemo(() => {
+    if (inputScore === '') return null;
+    return evaluateScoreExpression(inputScore, activeScore, { mode: inputColumn });
+  }, [inputScore, activeScore, inputColumn]);
+
+  const enteredNum = parsedExpression?.pointsScored ?? null;
+
   const previewCalculation = useMemo(() => {
-    if (enteredNum === null || isNaN(enteredNum)) return null;
-    return validateDartThrow(activeScore, enteredNum);
-  }, [activeScore, enteredNum]);
+    if (!parsedExpression) return null;
+    return {
+      isValid: parsedExpression.isValid,
+      isBust: parsedExpression.isBust,
+      isWinningCheckout: parsedExpression.isWinningCheckout,
+      scoreAfter: parsedExpression.scoreAfter ?? activeScore,
+      reason: parsedExpression.errorMessage,
+      mode: parsedExpression.mode,
+      pointsScored: parsedExpression.pointsScored,
+      targetRemaining: parsedExpression.targetRemaining,
+    };
+  }, [parsedExpression, activeScore]);
 
   // Checkout hints
   const p1Checkout = getCheckoutGuide(session.player1Score);
@@ -545,7 +567,10 @@ export function useMatchScorer({
     triggerHaptic(10);
     setErrorMessage(null);
     const base = inputIsRestoredRef.current ? '' : inputScore;
-    setInputScore(appendScoreDigit(base, digit));
+    if (digit === '=' && base === '') {
+      setInputColumn('toGo');
+    }
+    setInputScore(appendScoreInput(base, digit, { mode: inputColumn }));
   };
 
   const handleClear = () => {
@@ -555,6 +580,7 @@ export function useMatchScorer({
     }
     triggerHaptic(12);
     setInputScore('');
+    setInputColumn('scored');
     setErrorMessage(null);
   };
 
@@ -575,7 +601,23 @@ export function useMatchScorer({
     }
     triggerHaptic(12);
     setErrorMessage(null);
+    setInputColumn('scored');
     setInputScore(val.toString());
+  };
+
+  const handleSelectInputColumn = (col: ScoreInputMode) => {
+    if (isViewerMode) {
+      setShowTakeOverDialog(true);
+      return;
+    }
+    if (col === inputColumn) return;
+    triggerHaptic(10);
+    setInputColumn(col);
+    setErrorMessage(null);
+  };
+
+  const handleToggleInputColumn = () => {
+    handleSelectInputColumn(inputColumn === 'scored' ? 'toGo' : 'scored');
   };
 
   // Start match handler for calling matches (0ms local transition)
@@ -602,6 +644,11 @@ export function useMatchScorer({
     }
     if (inputScore === '' || enteredNum === null) return;
 
+    if (!parsedExpression?.isValid) {
+      setErrorMessage(parsedExpression?.errorMessage || 'Invalid score.');
+      return;
+    }
+
     if (enteredNum < 0 || enteredNum > 180) {
       setErrorMessage('Score must be between 0 and 180.');
       return;
@@ -610,6 +657,7 @@ export function useMatchScorer({
     setErrorMessage(null);
     triggerHaptic(15);
     setInputScore('');
+    setInputColumn('scored');
 
     const res = reduceMatchSession(session, {
       type: 'RECORD_THROW',
@@ -1020,6 +1068,8 @@ export function useMatchScorer({
     isP1Active,
     activePlayer,
     activeScore,
+    inputColumn,
+    parsedExpression,
     previewCalculation,
     enteredNum,
     p1Checkout,
@@ -1028,6 +1078,8 @@ export function useMatchScorer({
     handleClear,
     handleBackspace,
     handleQuickScore,
+    handleSelectInputColumn,
+    handleToggleInputColumn,
     handleSubmitScore,
     handleManualBust,
     handleUndo,

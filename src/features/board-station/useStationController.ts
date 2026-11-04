@@ -9,7 +9,12 @@ import {
   type MatchSessionState,
 } from '@/domain/match/session-engine';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
-import { getCheckoutGuide, validateDartThrow } from '@/domain/tournament/checkouts';
+import { getCheckoutGuide } from '@/domain/tournament/checkouts';
+import {
+  appendScoreInput,
+  evaluateScoreExpression,
+  type ScoreInputMode,
+} from '@/domain/match/scorer-expression';
 import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import { triggerHaptic } from '@/lib/audio/haptics';
 import { getStationSessionId, getStationDeviceName } from '@/lib/browser/station-storage';
@@ -28,6 +33,10 @@ import {
 } from '@/app/match/actions';
 import { subscribeToStation, fetchBoardStationSnapshotClient } from '@/lib/supabase/realtime';
 import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
+import {
+  resolveScorerKeyAction,
+  type ScorerKeyboardState,
+} from '@/features/match-scorer/keyboard-handler';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type StationPhase = 'idle' | 'scoring' | 'completed';
@@ -136,6 +145,7 @@ export function useStationController({
 
   // Scorer Input Buffer (0ms latency)
   const [inputScore, setInputScore] = useState<string>('');
+  const [inputColumn, setInputColumn] = useState<ScoreInputMode>('scored');
   const [selectedLeg, setSelectedLeg] = useState<number>(1);
   const [starterResolvedLocally, setStarterResolvedLocally] = useState<boolean>(false);
 
@@ -276,18 +286,25 @@ export function useStationController({
     );
   }, [player1?.id, player2?.id, throws, session?.currentLeg]);
 
-  // Preview score calculation
-  const previewCalculation = useMemo(() => {
+  // Expression evaluation and preview score calculation
+  const parsedExpression = useMemo(() => {
     if (inputScore === '') return null;
-    const points = Number(inputScore);
-    if (Number.isNaN(points) || points < 0 || points > 180) return null;
-    const validation = validateDartThrow(activeScore, points);
+    return evaluateScoreExpression(inputScore, activeScore, { mode: inputColumn });
+  }, [inputScore, activeScore, inputColumn]);
+
+  const previewCalculation = useMemo(() => {
+    if (!parsedExpression) return null;
     return {
-      isBust: validation.isBust,
-      isWinningCheckout: validation.isWinningCheckout,
-      scoreAfter: validation.scoreAfter,
+      isValid: parsedExpression.isValid,
+      isBust: parsedExpression.isBust,
+      isWinningCheckout: parsedExpression.isWinningCheckout,
+      scoreAfter: parsedExpression.scoreAfter ?? activeScore,
+      mode: parsedExpression.mode,
+      pointsScored: parsedExpression.pointsScored,
+      targetRemaining: parsedExpression.targetRemaining,
+      reason: parsedExpression.errorMessage,
     };
-  }, [inputScore, activeScore]);
+  }, [parsedExpression, activeScore]);
 
   // Outbox background snapshot sync
   const lastSyncedVersionRef = useRef<number>(session?.stationVersion ?? 0);
@@ -482,15 +499,16 @@ export function useStationController({
   }, [board.id, currentMatch?.id, localSessionId]);
 
   // Synchronous Input & Scoring Actions
-  const appendDigit = useCallback((digit: string) => {
-    triggerHaptic(10);
-    setInputScore((prev) => {
-      const next = prev + digit;
-      const num = Number(next);
-      if (num > 180 || next.length > 3) return prev;
-      return next;
-    });
-  }, []);
+  const appendDigit = useCallback(
+    (digit: string) => {
+      triggerHaptic(10);
+      if (digit === '=' && inputScore === '') {
+        setInputColumn('toGo');
+      }
+      setInputScore((prev) => appendScoreInput(prev, digit, { mode: inputColumn }));
+    },
+    [inputColumn, inputScore]
+  );
 
   const isUndoingRef = useRef(false);
 
@@ -536,15 +554,61 @@ export function useStationController({
   const clearInput = useCallback(() => {
     triggerHaptic(15);
     setInputScore('');
+    setInputColumn('scored');
   }, []);
+
+  const handleQuickScore = useCallback((score: number) => {
+    triggerHaptic(12);
+    setInputColumn('scored');
+    setInputScore(score.toString());
+  }, []);
+
+  const manualBust = useCallback(() => {
+    const cur = sessionRef.current;
+    if (!cur) return;
+    triggerHaptic(30);
+    setInputScore('');
+    setInputColumn('scored');
+
+    const res = reduceMatchSession(cur, {
+      type: 'RECORD_THROW',
+      points: 0,
+      isManualBust: true,
+    });
+
+    if (res.error) {
+      triggerHaptic(50);
+      return;
+    }
+
+    setSession(res.state);
+    setBustAlert({
+      restoredScore: activeScore,
+      playerNickname: isP1Active
+        ? player1?.nickname || 'Player 1'
+        : player2?.nickname || 'Player 2',
+    });
+    setTimeout(() => setBustAlert(null), 2500);
+    void flushSync();
+  }, [activeScore, flushSync, isP1Active, player1, player2]);
 
   const submitScore = useCallback(
     (customScore?: number) => {
       const cur = sessionRef.current;
       if (!cur) return;
 
-      const raw = customScore !== undefined ? customScore : Number(inputScore);
-      if (Number.isNaN(raw) || raw < 0 || raw > 180) {
+      let raw: number;
+      if (customScore !== undefined) {
+        raw = customScore;
+      } else {
+        if (!parsedExpression || !parsedExpression.isValid || parsedExpression.pointsScored === null) {
+          triggerHaptic(50);
+          return;
+        }
+        raw = parsedExpression.pointsScored;
+      }
+
+      if (raw < 0 || raw > 180) {
         triggerHaptic(50);
         return;
       }
@@ -562,6 +626,7 @@ export function useStationController({
       triggerHaptic(20);
       setSession(res.state);
       setInputScore('');
+      setInputColumn('scored');
 
       if (res.event) {
         if (res.event.kind === 'bust') {
@@ -608,7 +673,7 @@ export function useStationController({
         }
       }
     },
-    [inputScore, player1, player2]
+    [parsedExpression, player1, player2]
   );
 
   const editThrow = useCallback(async (throwId: string, newPoints: number): Promise<boolean> => {
@@ -873,7 +938,7 @@ export function useStationController({
     }
   }, [currentMatch?.id]);
 
-  // Physical Keyboard Listener (0ms latency)
+  // Physical Keyboard Listener (0ms latency, parity with MatchScorerClient)
   useEffect(() => {
     if (phase !== 'scoring') return;
 
@@ -882,37 +947,62 @@ export function useStationController({
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-      if (legWonData) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
+      const keyboardState: ScorerKeyboardState = {
+        inputScore,
+        inputColumn,
+        isSubmitting: isSyncing,
+        isUndoing: isUndoingRef.current,
+        isFinalizing: false,
+        isMatchCompleted: session?.status === 'completed',
+        canUndo: (session?.throws.length ?? 0) > 0,
+        isModalOpen: Boolean(
+          showStarterResolver ||
+          drawTiebreakerData ||
+          matchWonData ||
+          showResetDialog ||
+          showSwapScoresDialog ||
+          showGroupStandings ||
+          showHistory ||
+          showStats ||
+          showBoardSwitcher
+        ),
+        hasLegWonData: Boolean(legWonData),
+      };
+
+      const action = resolveScorerKeyAction(e, keyboardState);
+      if (!action) return;
+
+      e.preventDefault();
+
+      switch (action.type) {
+        case 'digit':
+          appendDigit(action.digit);
+          break;
+        case 'backspace':
+          deleteDigit();
+          break;
+        case 'clear':
+          clearInput();
+          break;
+        case 'submit':
+          submitScore();
+          break;
+        case 'bust':
+          manualBust();
+          break;
+        case 'undo':
+        case 'undo_to_input':
+          undoLastThrow();
+          break;
+        case 'dismiss_leg_won':
           setLegWonData(null);
-        }
-        return;
-      }
-
-      if (
-        showStarterResolver ||
-        drawTiebreakerData ||
-        matchWonData ||
-        showResetDialog ||
-        showSwapScoresDialog
-      ) {
-        return;
-      }
-
-      if (e.key >= '0' && e.key <= '9') {
-        e.preventDefault();
-        appendDigit(e.key);
-      } else if (e.key === 'Backspace') {
-        if (e.repeat && inputScore.length === 0) return;
-        e.preventDefault();
-        deleteDigit();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        clearInput();
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        submitScore();
+          break;
+        case 'switch_column':
+          setInputColumn(action.column);
+          break;
+        case 'toggle_column':
+          setInputColumn((prev) => (prev === 'scored' ? 'toGo' : 'scored'));
+          break;
       }
     };
 
@@ -920,17 +1010,26 @@ export function useStationController({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     phase,
-    appendDigit,
-    deleteDigit,
-    clearInput,
-    submitScore,
-    legWonData,
+    inputScore,
+    inputColumn,
+    isSyncing,
+    session,
     showStarterResolver,
     drawTiebreakerData,
     matchWonData,
     showResetDialog,
     showSwapScoresDialog,
-    inputScore,
+    showGroupStandings,
+    showHistory,
+    showStats,
+    showBoardSwitcher,
+    legWonData,
+    appendDigit,
+    deleteDigit,
+    clearInput,
+    submitScore,
+    manualBust,
+    undoLastThrow,
   ]);
 
   return {
@@ -949,6 +1048,8 @@ export function useStationController({
     session,
     throws,
     inputScore,
+    inputColumn,
+    setInputColumn,
     selectedLeg,
     setSelectedLeg,
     previewCalculation,
@@ -994,6 +1095,8 @@ export function useStationController({
     appendDigit,
     deleteDigit,
     clearInput,
+    handleQuickScore,
+    manualBust,
     submitScore,
     undoLastThrow,
     editThrow,

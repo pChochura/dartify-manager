@@ -334,6 +334,8 @@ export function StationScorerView({
             onSelectLeg={controller.setSelectedLeg}
             isP1Active={controller.isP1Active}
             inputScore={controller.inputScore}
+            inputColumn={controller.inputColumn}
+            onSelectInputColumn={controller.setInputColumn}
             previewCalculation={controller.previewCalculation}
             canEdit={true}
             onEditThrow={controller.editThrow}
@@ -383,6 +385,7 @@ export function StationScorerView({
 
           <MobileKeypadSection
             inputScore={controller.inputScore}
+            inputColumn={controller.inputColumn}
             previewCalculation={controller.previewCalculation}
             lastThrow={lastThrow}
             throwsCount={controller.throws.length}
@@ -391,8 +394,8 @@ export function StationScorerView({
             onDigitPress={controller.appendDigit}
             onBackspace={controller.deleteDigit}
             onClear={controller.clearInput}
-            onQuickScore={(score) => controller.submitScore(score)}
-            onManualBust={() => controller.submitScore(controller.activeScore)}
+            onQuickScore={controller.handleQuickScore}
+            onManualBust={controller.manualBust}
             onUndo={controller.undoLastThrow}
             onSubmit={() => controller.submitScore()}
           />

@@ -7,6 +7,8 @@ import type { PlayerRow } from '@/types/rows';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
+import type { ScoreInputMode } from '@/domain/match/scorer-expression';
+
 interface ChalkboardHistoryTableProps {
   player1: PlayerRow | null;
   player2: PlayerRow | null;
@@ -17,10 +19,16 @@ interface ChalkboardHistoryTableProps {
   onSelectLeg?: (leg: number) => void;
   isP1Active: boolean;
   inputScore: string;
+  inputColumn?: ScoreInputMode;
+  onSelectInputColumn?: (col: ScoreInputMode) => void;
   previewCalculation?: {
+    isValid?: boolean;
     isBust: boolean;
     isWinningCheckout: boolean;
     scoreAfter: number;
+    mode?: ScoreInputMode;
+    pointsScored?: number | null;
+    targetRemaining?: number;
   } | null;
   canEdit?: boolean;
   onEditThrow?: (throwId: string, points: number) => Promise<boolean>;
@@ -50,6 +58,16 @@ interface EditableScoredCellProps {
   onStartEdit: () => void;
   onCommit: (points: number) => Promise<boolean>;
   onCancel: () => void;
+}
+
+function getInputTextSize(value: string): string {
+  if (value.length >= 8) {
+    return 'text-base sm:text-lg lg:text-xl font-bold tracking-tight';
+  }
+  if (value.length >= 5) {
+    return 'text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight';
+  }
+  return 'text-3xl sm:text-4xl lg:text-5xl font-black';
 }
 
 function EditableScoredCell({
@@ -141,6 +159,8 @@ export function ChalkboardHistoryTable({
   selectedLeg,
   isP1Active,
   inputScore,
+  inputColumn = 'scored',
+  onSelectInputColumn,
   previewCalculation,
   canEdit = false,
   onEditThrow,
@@ -188,11 +208,103 @@ export function ChalkboardHistoryTable({
     <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-background">
       {/* 5-Column Table Header */}
       <div className="grid grid-cols-[2fr_2fr_1.5fr_2fr_2fr] border-b border-border/40 bg-muted/5 text-xs sm:text-sm uppercase font-bold tracking-wider text-muted-foreground text-center py-2 sm:py-2.5 shrink-0">
-        <div>{t('scored')}</div>
-        <div>{t('toGo')}</div>
-        <div className="text-foreground/80">{t('dartsShort')}</div>
-        <div>{t('scored')}</div>
-        <div>{t('toGo')}</div>
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelectInputColumn?.('scored')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectInputColumn?.('scored');
+            }
+          }}
+          className={cn(
+            'flex items-center justify-center gap-1.5 hover:text-foreground transition-colors cursor-pointer select-none',
+            inputColumn === 'scored' && 'text-primary font-black'
+          )}
+          title={t('switchToScored')}
+        >
+          <span>{t('scored')}</span>
+        </div>
+
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelectInputColumn?.('toGo')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectInputColumn?.('toGo');
+            }
+          }}
+          className={cn(
+            'flex items-center justify-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group select-none',
+            inputColumn === 'toGo' && 'text-primary font-black'
+          )}
+          title={t('toGoColumnHint')}
+        >
+          <span>{t('toGo')}</span>
+          <span
+            className={cn(
+              'text-[10px] lowercase font-mono font-normal px-1 py-0.5 rounded border leading-none transition-colors',
+              inputColumn === 'toGo'
+                ? 'border-primary/60 bg-primary/10 text-primary'
+                : 'border-border/60 bg-muted/20 text-muted-foreground/80 group-hover:border-primary/50 group-hover:text-foreground'
+            )}
+          >
+            =
+          </span>
+        </div>
+
+        <div className="text-foreground/80 flex items-center justify-center">{t('dartsShort')}</div>
+
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelectInputColumn?.('scored')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectInputColumn?.('scored');
+            }
+          }}
+          className={cn(
+            'flex items-center justify-center gap-1.5 hover:text-foreground transition-colors cursor-pointer select-none',
+            inputColumn === 'scored' && 'text-primary font-black'
+          )}
+          title={t('switchToScored')}
+        >
+          <span>{t('scored')}</span>
+        </div>
+
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => onSelectInputColumn?.('toGo')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectInputColumn?.('toGo');
+            }
+          }}
+          className={cn(
+            'flex items-center justify-center gap-1.5 hover:text-foreground transition-colors cursor-pointer group select-none',
+            inputColumn === 'toGo' && 'text-primary font-black'
+          )}
+          title={t('toGoColumnHint')}
+        >
+          <span>{t('toGo')}</span>
+          <span
+            className={cn(
+              'text-[10px] lowercase font-mono font-normal px-1 py-0.5 rounded border leading-none transition-colors',
+              inputColumn === 'toGo'
+                ? 'border-primary/60 bg-primary/10 text-primary'
+                : 'border-border/60 bg-muted/20 text-muted-foreground/80 group-hover:border-primary/50 group-hover:text-foreground'
+            )}
+          >
+            =
+          </span>
+        </div>
       </div>
 
       {/* Table Body (Scrollable) */}
@@ -235,15 +347,49 @@ export function ChalkboardHistoryTable({
               {/* Player 1 Scored */}
               <div className="flex items-center justify-center h-16 sm:h-20 lg:h-22">
                 {isP1Pending ? (
-                  <div className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border-2 border-primary bg-card text-foreground font-black text-3xl sm:text-4xl lg:text-5xl font-mono shadow-sm">
-                    {inputScore !== '' && <span>{inputScore}</span>}
-                    <span className="inline-block w-[3.5px] h-7 sm:h-8 lg:h-9 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
-                  </div>
+                  inputColumn === 'toGo' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('scored')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('scored');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border border-dashed border-border/80 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground font-mono text-2xl sm:text-3xl lg:text-4xl font-bold cursor-pointer transition-all select-none"
+                      title={t('switchToScored')}
+                    >
+                      {previewCalculation?.pointsScored !== null && previewCalculation?.pointsScored !== undefined
+                        ? `-${previewCalculation.pointsScored}`
+                        : '---'}
+                    </div>
+                  ) : (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('scored')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('scored');
+                        }
+                      }}
+                      className={cn(
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        getInputTextSize(inputScore)
+                      )}
+                    >
+                      {inputScore !== '' && <span className="truncate">{inputScore}</span>}
+                      <span className="inline-block w-[3px] h-[1.1em] bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1 shrink-0" />
+                    </div>
+                  )
                 ) : canChangeStarter && i === 0 && player1 ? (
                   <button
                     type="button"
                     onClick={() => onSelectStarter?.(player1.id)}
-                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
@@ -265,15 +411,77 @@ export function ChalkboardHistoryTable({
               {/* Player 1 Remaining */}
               <div
                 className={cn(
-                  'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight h-16 sm:h-20 lg:h-22 flex items-center justify-center',
+                  'h-16 sm:h-20 lg:h-22 flex items-center justify-center',
                   a?.score_after === 0 ? 'text-primary' : 'text-foreground/90'
                 )}
               >
-                {isP1Pending && previewCalculation && !previewCalculation.isBust
-                  ? previewCalculation.scoreAfter
-                  : a
-                  ? a.score_after
-                  : ''}
+                {isP1Pending ? (
+                  inputColumn === 'toGo' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className={cn(
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        getInputTextSize(inputScore)
+                      )}
+                    >
+                      {inputScore !== '' && <span className="truncate">{inputScore}</span>}
+                      <span className="inline-block w-[3px] h-[1.1em] bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1 shrink-0" />
+                    </div>
+                  ) : inputScore !== '' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border border-dashed border-border/70 hover:border-primary/80 hover:bg-primary/5 text-muted-foreground hover:text-foreground font-mono text-3xl sm:text-4xl lg:text-5xl font-black cursor-pointer transition-all select-none"
+                      title={t('switchToRemaining')}
+                    >
+                      {previewCalculation && !previewCalculation.isBust
+                        ? previewCalculation.scoreAfter
+                        : ''}
+                    </div>
+                  ) : (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-2.5 rounded-xl border border-dashed border-border/80 hover:border-primary/80 hover:bg-primary/5 text-muted-foreground hover:text-primary cursor-pointer transition-all group/hint select-none"
+                      title={t('toGoColumnHint')}
+                    >
+                      <span className="font-mono text-sm sm:text-base font-bold text-primary/80 group-hover/hint:text-primary leading-none">
+                        =
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold tracking-normal text-muted-foreground group-hover/hint:text-foreground transition-colors truncate">
+                        {t('clickToEnterRemaining')}
+                      </span>
+                    </div>
+                  )
+                ) : a ? (
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight font-mono">
+                    {a.score_after}
+                  </span>
+                ) : (
+                  ''
+                )}
               </div>
 
               {/* Darts Count (Center) */}
@@ -284,15 +492,49 @@ export function ChalkboardHistoryTable({
               {/* Player 2 Scored */}
               <div className="flex items-center justify-center h-16 sm:h-20 lg:h-22">
                 {isP2Pending ? (
-                  <div className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border-2 border-primary bg-card text-foreground font-black text-3xl sm:text-4xl lg:text-5xl font-mono shadow-sm">
-                    {inputScore !== '' && <span>{inputScore}</span>}
-                    <span className="inline-block w-[3.5px] h-7 sm:h-8 lg:h-9 bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1" />
-                  </div>
+                  inputColumn === 'toGo' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('scored')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('scored');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border border-dashed border-border/80 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground font-mono text-2xl sm:text-3xl lg:text-4xl font-bold cursor-pointer transition-all select-none"
+                      title={t('switchToScored')}
+                    >
+                      {previewCalculation?.pointsScored !== null && previewCalculation?.pointsScored !== undefined
+                        ? `-${previewCalculation.pointsScored}`
+                        : '---'}
+                    </div>
+                  ) : (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('scored')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('scored');
+                        }
+                      }}
+                      className={cn(
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        getInputTextSize(inputScore)
+                      )}
+                    >
+                      {inputScore !== '' && <span className="truncate">{inputScore}</span>}
+                      <span className="inline-block w-[3px] h-[1.1em] bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1 shrink-0" />
+                    </div>
+                  )
                 ) : canChangeStarter && i === 0 && player2 ? (
                   <button
                     type="button"
                     onClick={() => onSelectStarter?.(player2.id)}
-                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-28 sm:w-36 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
@@ -314,15 +556,77 @@ export function ChalkboardHistoryTable({
               {/* Player 2 Remaining */}
               <div
                 className={cn(
-                  'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight h-16 sm:h-20 lg:h-22 flex items-center justify-center',
+                  'h-16 sm:h-20 lg:h-22 flex items-center justify-center',
                   b?.score_after === 0 ? 'text-primary' : 'text-foreground/90'
                 )}
               >
-                {isP2Pending && previewCalculation && !previewCalculation.isBust
-                  ? previewCalculation.scoreAfter
-                  : b
-                  ? b.score_after
-                  : ''}
+                {isP2Pending ? (
+                  inputColumn === 'toGo' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className={cn(
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        getInputTextSize(inputScore)
+                      )}
+                    >
+                      {inputScore !== '' && <span className="truncate">{inputScore}</span>}
+                      <span className="inline-block w-[3px] h-[1.1em] bg-primary animate-[pulse_1.2s_ease-in-out_infinite] ml-1 shrink-0" />
+                    </div>
+                  ) : inputScore !== '' ? (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border border-dashed border-border/70 hover:border-primary/80 hover:bg-primary/5 text-muted-foreground hover:text-foreground font-mono text-3xl sm:text-4xl lg:text-5xl font-black cursor-pointer transition-all select-none"
+                      title={t('switchToRemaining')}
+                    >
+                      {previewCalculation && !previewCalculation.isBust
+                        ? previewCalculation.scoreAfter
+                        : ''}
+                    </div>
+                  ) : (
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => onSelectInputColumn?.('toGo')}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectInputColumn?.('toGo');
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-2.5 rounded-xl border border-dashed border-border/80 hover:border-primary/80 hover:bg-primary/5 text-muted-foreground hover:text-primary cursor-pointer transition-all group/hint select-none"
+                      title={t('toGoColumnHint')}
+                    >
+                      <span className="font-mono text-sm sm:text-base font-bold text-primary/80 group-hover/hint:text-primary leading-none">
+                        =
+                      </span>
+                      <span className="text-xs sm:text-sm font-semibold tracking-normal text-muted-foreground group-hover/hint:text-foreground transition-colors truncate">
+                        {t('clickToEnterRemaining')}
+                      </span>
+                    </div>
+                  )
+                ) : b ? (
+                  <span className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight font-mono">
+                    {b.score_after}
+                  </span>
+                ) : (
+                  ''
+                )}
               </div>
             </div>
           );

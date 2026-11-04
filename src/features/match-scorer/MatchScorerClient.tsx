@@ -205,6 +205,7 @@ export function MatchScorerClient({
     p2AStats,
     p2BStats,
     isP1Active,
+    inputColumn,
     previewCalculation,
     p1Checkout,
     p2Checkout,
@@ -212,6 +213,8 @@ export function MatchScorerClient({
     handleClear,
     handleBackspace,
     handleQuickScore,
+    handleSelectInputColumn,
+    handleToggleInputColumn,
     handleSubmitScore,
     handleManualBust,
     handleUndo,
@@ -249,6 +252,7 @@ export function MatchScorerClient({
   useMatchKeyboardInput({
     enabled: true,
     inputScore,
+    inputColumn,
     isSubmitting,
     isUndoing,
     isFinalizing,
@@ -272,6 +276,8 @@ export function MatchScorerClient({
     onUndo: () => handleUndo(),
     onUndoToInput: () => handleUndo(true),
     onDismissLegWon: () => setLegWonData(null),
+    onSwitchColumn: handleSelectInputColumn,
+    onToggleColumn: handleToggleInputColumn,
   });
 
   const [selectedLeg, setSelectedLeg] = useState<number>(initialMatch.current_leg);
@@ -347,6 +353,8 @@ export function MatchScorerClient({
               onSelectLeg={setSelectedLeg}
               isP1Active={isP1Active}
               inputScore={inputScore}
+              inputColumn={inputColumn}
+              onSelectInputColumn={handleSelectInputColumn}
               previewCalculation={previewCalculation}
               canEdit={match.status === 'in_progress'}
               onEditThrow={handleEditThrow}
@@ -399,6 +407,7 @@ export function MatchScorerClient({
 
             <MobileKeypadSection
               inputScore={inputScore}
+              inputColumn={inputColumn}
               previewCalculation={previewCalculation}
               lastThrow={lastThrow}
               throwsCount={throws.length}

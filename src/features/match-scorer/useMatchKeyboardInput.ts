@@ -13,12 +13,15 @@ export interface UseMatchKeyboardInputOptions extends ScorerKeyboardState {
   onUndo: () => void;
   onUndoToInput: () => void;
   onDismissLegWon?: () => void;
+  onSwitchColumn?: (column: 'scored' | 'toGo') => void;
+  onToggleColumn?: () => void;
 }
 
 export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
   const {
     enabled = true,
     inputScore,
+    inputColumn,
     isSubmitting,
     isUndoing,
     isFinalizing,
@@ -34,6 +37,8 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onUndo,
     onUndoToInput,
     onDismissLegWon,
+    onSwitchColumn,
+    onToggleColumn,
   } = options;
 
   useEffect(() => {
@@ -54,6 +59,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
 
       const state: ScorerKeyboardState = {
         inputScore,
+        inputColumn,
         isSubmitting,
         isUndoing,
         isFinalizing,
@@ -93,6 +99,12 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
         case 'dismiss_leg_won':
           onDismissLegWon?.();
           break;
+        case 'switch_column':
+          onSwitchColumn?.(action.column);
+          break;
+        case 'toggle_column':
+          onToggleColumn?.();
+          break;
       }
     };
 
@@ -103,6 +115,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
   }, [
     enabled,
     inputScore,
+    inputColumn,
     isSubmitting,
     isUndoing,
     isFinalizing,
@@ -118,5 +131,7 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     onUndo,
     onUndoToInput,
     onDismissLegWon,
+    onSwitchColumn,
+    onToggleColumn,
   ]);
 }

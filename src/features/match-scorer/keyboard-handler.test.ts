@@ -203,4 +203,76 @@ describe('resolveScorerKeyAction', () => {
     expect(resolveScorerKeyAction({ key: 'r', metaKey: true }, defaultState)).toBeNull();
     expect(resolveScorerKeyAction({ key: 'a', ctrlKey: true }, defaultState)).toBeNull();
   });
+
+  it('resolves + as plus digit when inputScore is not empty', () => {
+    expect(
+      resolveScorerKeyAction({ key: '+' }, { ...defaultState, inputScore: '60' })
+    ).toEqual({ type: 'digit', digit: '+' });
+
+    expect(
+      resolveScorerKeyAction(
+        { key: '+', code: 'NumpadAdd' },
+        { ...defaultState, inputScore: 'T20' }
+      )
+    ).toEqual({ type: 'digit', digit: '+' });
+  });
+
+  it('resolves = for remaining score mode', () => {
+    expect(resolveScorerKeyAction({ key: '=' }, defaultState)).toEqual({
+      type: 'digit',
+      digit: '=',
+    });
+    expect(
+      resolveScorerKeyAction({ key: '=', code: 'NumpadEqual' }, defaultState)
+    ).toEqual({ type: 'digit', digit: '=' });
+  });
+
+  it('resolves dart modifier keys T, D, S', () => {
+    expect(resolveScorerKeyAction({ key: 't' }, defaultState)).toEqual({
+      type: 'digit',
+      digit: 'T',
+    });
+    expect(resolveScorerKeyAction({ key: 'D' }, defaultState)).toEqual({
+      type: 'digit',
+      digit: 'D',
+    });
+    expect(resolveScorerKeyAction({ key: 's' }, defaultState)).toEqual({
+      type: 'digit',
+      digit: 'S',
+    });
+  });
+
+  it('resolves column navigation via Tab and Arrow keys', () => {
+    expect(resolveScorerKeyAction({ key: 'Tab' }, defaultState)).toEqual({
+      type: 'toggle_column',
+    });
+    expect(resolveScorerKeyAction({ key: 'ArrowRight' }, defaultState)).toEqual({
+      type: 'switch_column',
+      column: 'toGo',
+    });
+    expect(resolveScorerKeyAction({ key: 'ArrowLeft' }, defaultState)).toEqual({
+      type: 'switch_column',
+      column: 'scored',
+    });
+
+    // Does not re-trigger column switch if focus is already in that column
+    expect(
+      resolveScorerKeyAction({ key: 'ArrowLeft' }, { ...defaultState, inputColumn: 'scored', inputScore: '60' })
+    ).toBeNull();
+    expect(
+      resolveScorerKeyAction({ key: 'ArrowRight' }, { ...defaultState, inputColumn: 'toGo', inputScore: '241' })
+    ).toBeNull();
+    expect(
+      resolveScorerKeyAction({ key: 'ArrowRight' }, { ...defaultState, inputColumn: 'scored', inputScore: '60' })
+    ).toEqual({
+      type: 'switch_column',
+      column: 'toGo',
+    });
+    expect(
+      resolveScorerKeyAction({ key: 'ArrowLeft' }, { ...defaultState, inputColumn: 'toGo', inputScore: '241' })
+    ).toEqual({
+      type: 'switch_column',
+      column: 'scored',
+    });
+  });
 });

@@ -6,10 +6,13 @@ export type ScorerAction =
   | { type: 'bust' }
   | { type: 'undo' }
   | { type: 'undo_to_input' }
-  | { type: 'dismiss_leg_won' };
+  | { type: 'dismiss_leg_won' }
+  | { type: 'switch_column'; column: 'scored' | 'toGo' }
+  | { type: 'toggle_column' };
 
 export interface ScorerKeyboardState {
   inputScore: string;
+  inputColumn?: 'scored' | 'toGo';
   isSubmitting: boolean;
   isUndoing: boolean;
   isFinalizing: boolean;
@@ -80,10 +83,53 @@ export function resolveScorerKeyAction(
     return null;
   }
 
+  // Column navigation: Tab or Arrow keys
+  if (event.key === 'Tab') {
+    if (!state.isSubmitting) {
+      return { type: 'toggle_column' };
+    }
+    return null;
+  }
+  if (event.key === 'ArrowRight') {
+    if (!state.isSubmitting) {
+      if (state.inputColumn === 'toGo') {
+        return null;
+      }
+      return { type: 'switch_column', column: 'toGo' };
+    }
+    return null;
+  }
+  if (event.key === 'ArrowLeft') {
+    if (!state.isSubmitting) {
+      if (state.inputColumn === 'scored') {
+        return null;
+      }
+      return { type: 'switch_column', column: 'scored' };
+    }
+    return null;
+  }
+
   // Digits (0 - 9, includes Numpad)
   if (event.key >= '0' && event.key <= '9') {
     if (!state.isSubmitting) {
       return { type: 'digit', digit: event.key };
+    }
+    return null;
+  }
+
+  // Equals (= or NumpadEqual) for Remaining Score mode
+  if (event.key === '=' || event.code === 'NumpadEqual') {
+    if (!state.isSubmitting) {
+      return { type: 'digit', digit: '=' };
+    }
+    return null;
+  }
+
+  // Dart modifiers: T, D, S (case-insensitive)
+  const lowerKey = event.key.toLowerCase();
+  if (lowerKey === 't' || lowerKey === 'd' || lowerKey === 's') {
+    if (!state.isSubmitting) {
+      return { type: 'digit', digit: lowerKey.toUpperCase() };
     }
     return null;
   }
@@ -96,7 +142,7 @@ export function resolveScorerKeyAction(
     return null;
   }
 
-  // Backspace deletes the last entered digit; with an empty input it undoes
+  // Backspace deletes the last entered character; with an empty input it undoes
   // the last throw and moves its score back into the input
   if (event.key === 'Backspace') {
     if (state.isSubmitting) return null;
@@ -107,7 +153,7 @@ export function resolveScorerKeyAction(
   }
 
   // Escape, 'c' or 'C' clears the input
-  if (event.key === 'Escape' || event.key.toLowerCase() === 'c') {
+  if (event.key === 'Escape' || lowerKey === 'c') {
     if (!state.isSubmitting && state.inputScore !== '') {
       return { type: 'clear' };
     }
@@ -116,7 +162,7 @@ export function resolveScorerKeyAction(
 
   // Undo: 'u' / 'U', or '-' / NumpadSubtract when input is empty (for wireless numpad users)
   if (
-    event.key.toLowerCase() === 'u' ||
+    lowerKey === 'u' ||
     ((event.key === '-' || event.code === 'NumpadSubtract') && state.inputScore === '')
   ) {
     if (state.canUndo && !state.isUndoing && !state.isSubmitting) {
@@ -125,11 +171,24 @@ export function resolveScorerKeyAction(
     return null;
   }
 
-  // Bust: 'b' / 'B', or '+' / NumpadAdd when input is empty (for wireless numpad users)
-  if (
-    event.key.toLowerCase() === 'b' ||
-    ((event.key === '+' || event.code === 'NumpadAdd') && state.inputScore === '')
-  ) {
+  // Plus key:
+  // - When inputScore is empty: triggers Bust (for wireless numpad users)
+  // - When inputScore is not empty: enters '+' operator for dart summing
+  if (event.key === '+' || event.code === 'NumpadAdd') {
+    if (state.inputScore === '') {
+      if (!state.isSubmitting) {
+        return { type: 'bust' };
+      }
+      return null;
+    }
+    if (!state.isSubmitting) {
+      return { type: 'digit', digit: '+' };
+    }
+    return null;
+  }
+
+  // Bust: 'b' / 'B'
+  if (lowerKey === 'b') {
     if (!state.isSubmitting) {
       return { type: 'bust' };
     }
