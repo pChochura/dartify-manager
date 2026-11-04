@@ -11,7 +11,7 @@ import { lockPageScroll } from '@/lib/browser/scroll-lock';
 import type { Translator } from './model';
 
 interface IdleHeaderProps {
-  boardNumber: number;
+  boardNumber?: number | null;
   tournamentName: string;
   onLock?: () => void;
   onOpenBoardSwitcher?: () => void;
@@ -94,7 +94,7 @@ export function IdleHeader({
           )}
           <div className="flex items-baseline gap-2 min-w-0">
             <h1 className="font-extrabold text-sm sm:text-base tracking-tight text-foreground truncate">
-              {t('boardTitle', { number: boardNumber })}
+              {boardNumber != null ? t('boardTitle', { number: boardNumber }) : tournamentName}
             </h1>
             <span className="text-muted-foreground/40 text-xs hidden sm:inline">•</span>
             <span className="text-xs text-muted-foreground truncate max-w-[160px] sm:max-w-xs hidden sm:inline">
@@ -147,16 +147,24 @@ export function IdleHeader({
             {/* Header: Station & Close */}
             <div className="flex items-center justify-between pb-3 border-b border-border/40">
               <div className="flex items-center gap-2.5">
-                <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary">
-                  #{boardNumber}
-                </span>
+                {boardNumber != null ? (
+                  <span className="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-primary/10 border border-primary/25 text-primary">
+                    #{boardNumber}
+                  </span>
+                ) : (
+                  <span className="font-mono text-xs font-black p-1 rounded-lg bg-primary/10 border border-primary/25 text-primary flex items-center justify-center">
+                    <Target className="size-3.5" />
+                  </span>
+                )}
                 <div className="flex flex-col min-w-0">
                   <span className="text-xs font-bold truncate text-foreground">
-                    {t('boardTitle', { number: boardNumber })}
+                    {boardNumber != null ? t('boardTitle', { number: boardNumber }) : tournamentName}
                   </span>
-                  <span className="text-[10px] text-muted-foreground truncate max-w-[200px]">
-                    {tournamentName}
-                  </span>
+                  {boardNumber != null && (
+                    <span className="text-[10px] text-muted-foreground truncate max-w-[200px]">
+                      {tournamentName}
+                    </span>
+                  )}
                 </div>
               </div>
               <Button
