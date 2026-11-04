@@ -4,10 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { useTheme } from 'next-themes';
 
 export type TVViewMode = 'split' | 'boards' | 'bracket' | 'groups';
+export type TVCompletedViewMode = 'podium' | 'winner' | 'table' | 'bracket';
 
 const DEFAULT_ROTATION: TVViewMode[] = ['split', 'boards', 'bracket'];
 const GROUPS_ROTATION: TVViewMode[] = ['split', 'boards', 'groups', 'bracket'];
 const GROUPS_ONLY_ROTATION: TVViewMode[] = ['split', 'boards', 'groups'];
+const COMPLETED_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'table', 'bracket'];
+const COMPLETED_NO_BRACKET_ROTATION: TVCompletedViewMode[] = ['podium', 'winner', 'table'];
 const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
@@ -97,7 +100,7 @@ export function useTvPresentation(options: {
   const { setTheme } = useTheme();
 
   const [viewMode, setViewMode] = useState<TVViewMode>('split');
-  const [completedViewMode, setCompletedViewMode] = useState<'podium' | 'bracket'>('podium');
+  const [completedViewMode, setCompletedViewMode] = useState<TVCompletedViewMode>('podium');
   const [isIdle, setIsIdle] = useState(false);
 
   useEffect(() => {
@@ -150,6 +153,13 @@ export function useTvPresentation(options: {
 
   const rotationModesRef = useRef(rotationModes);
   rotationModesRef.current = rotationModes;
+
+  const completedRotationModes = useMemo(() => {
+    return hasBracket ? COMPLETED_ROTATION : COMPLETED_NO_BRACKET_ROTATION;
+  }, [hasBracket]);
+
+  const completedRotationModesRef = useRef(completedRotationModes);
+  completedRotationModesRef.current = completedRotationModes;
 
   const adCountRef = useRef(adCount);
   adCountRef.current = adCount;
@@ -279,7 +289,14 @@ export function useTvPresentation(options: {
         } else if (isCompletedRef.current) {
           if (now - lastViewRotationTimeRef.current >= rotateIntervalMs) {
             lastViewRotationTimeRef.current = now;
-            setCompletedViewMode((prev) => (prev === 'podium' ? 'bracket' : 'podium'));
+            const cModes = completedRotationModesRef.current;
+            if (cModes.length > 0) {
+              setCompletedViewMode((current) => {
+                const idx = cModes.indexOf(current);
+                const nextIdx = idx >= 0 ? (idx + 1) % cModes.length : 0;
+                return cModes[nextIdx];
+              });
+            }
           }
         }
       }
@@ -341,6 +358,12 @@ export function useTvPresentation(options: {
     lastViewRotationTimeRef.current = Date.now();
   }, []);
 
+  const selectCompletedView = useCallback((mode: TVCompletedViewMode) => {
+    setCompletedViewMode(mode);
+    setAutoRotate(false);
+    lastViewRotationTimeRef.current = Date.now();
+  }, []);
+
   const toggleAutoRotate = useCallback(() => {
     setAutoRotate((prev) => {
       const next = !prev;
@@ -364,6 +387,7 @@ export function useTvPresentation(options: {
     isIdle,
     toggleFullscreen,
     selectView,
+    selectCompletedView,
     toggleAutoRotate,
     toggleAutoScroll,
   };

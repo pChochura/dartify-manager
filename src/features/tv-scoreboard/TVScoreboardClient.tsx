@@ -4,11 +4,13 @@ import React, { useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
-import { getTournamentPodium } from '@/domain/tournament/podium';
+import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CastDialog } from './CastDialog';
 import { CompletedView } from './CompletedView';
+import { WinnerView } from './WinnerView';
+import { PlayerStatsTableView } from './PlayerStatsTableView';
 import { GroupsView } from './GroupsView';
 import { OpenLobbyView } from './OpenLobbyView';
 import { SplitView } from './SplitView';
@@ -167,7 +169,7 @@ export function TVScoreboardClient({
       return key === 'round' ? tBracket('round', { round }) : tBracket(key);
     };
 
-    const podium = getTournamentPodium(matches, players, phases);
+    const { podium, winnerStats, allPlayerStats } = computeTournamentPlayerStats(matches, players, phases);
 
     return {
       t,
@@ -187,6 +189,8 @@ export function TVScoreboardClient({
       finalMatch: view.finalMatch,
       championPlayer: podium.champion?.player || (view.finalMatch?.winner_id ? playerMap.get(view.finalMatch.winner_id) : null),
       podium,
+      winnerStats,
+      allPlayerStats,
       joinUrl: `${presentation.origin}/join/${tournament.public_slug}`,
       origin: presentation.origin,
       getRoundTitle,
@@ -224,6 +228,7 @@ export function TVScoreboardClient({
         tournament={tournament}
         isOffline={isOffline}
         viewMode={viewMode}
+        completedViewMode={presentation.completedViewMode}
         autoRotate={presentation.autoRotate}
         autoScroll={presentation.autoScroll}
         isCastReceiver={presentation.isCastReceiver}
@@ -233,9 +238,11 @@ export function TVScoreboardClient({
         isFullscreen={presentation.isFullscreen}
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
+        hasBracket={hasBracket}
         lanConnectedCount={lanConnectedCount}
         isIdle={presentation.isIdle}
         onSelectView={presentation.selectView}
+        onSelectCompletedView={presentation.selectCompletedView}
         onToggleAutoRotate={presentation.toggleAutoRotate}
         onToggleAutoScroll={presentation.toggleAutoScroll}
         onToggleFullscreen={presentation.toggleFullscreen}
@@ -297,11 +304,10 @@ export function TVScoreboardClient({
             <div
               className="w-full h-full flex-1 min-h-0 flex flex-col min-w-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-50 motion-safe:duration-300"
             >
-              {presentation.completedViewMode === 'podium' ? (
-                <CompletedView model={model} />
-              ) : (
-                <BracketView model={model} />
-              )}
+              {presentation.completedViewMode === 'podium' && <CompletedView model={model} />}
+              {presentation.completedViewMode === 'winner' && <WinnerView model={model} />}
+              {presentation.completedViewMode === 'table' && <PlayerStatsTableView model={model} />}
+              {presentation.completedViewMode === 'bracket' && <BracketView model={model} />}
             </div>
           </ScoreboardViewErrorBoundary>
         )}

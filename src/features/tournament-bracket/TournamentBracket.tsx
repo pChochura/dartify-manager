@@ -241,7 +241,7 @@ export function TournamentBracket({
                     {tBracket('champion')}
                   </span>
                   <span className="text-xs font-semibold text-muted-foreground italic">
-                    {tBracket('tbd')}
+                    {tBracket('waitingForWinner')}
                   </span>
                 </div>
               </div>

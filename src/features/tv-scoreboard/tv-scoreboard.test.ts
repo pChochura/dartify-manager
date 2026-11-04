@@ -139,5 +139,38 @@ describe('TV Scoreboard & Presentation Logic', () => {
       const nextMode = idx >= 0 ? modes[(idx + 1) % modes.length] : modes[0];
       expect(nextMode).toBe('split');
     });
+
+    it('advances completed tournament view mode cyclically through podium, winner, table, bracket', () => {
+      const completedModes = ['podium', 'winner', 'table', 'bracket'];
+      let current = 'podium';
+
+      const advance = (curr: string) => {
+        const idx = completedModes.indexOf(curr);
+        return completedModes[(idx + 1) % completedModes.length];
+      };
+
+      current = advance(current);
+      expect(current).toBe('winner');
+
+      current = advance(current);
+      expect(current).toBe('table');
+
+      current = advance(current);
+      expect(current).toBe('bracket');
+
+      current = advance(current);
+      expect(current).toBe('podium');
+    });
+
+    it('ensures translation parity for completed views and statistics', () => {
+      expect(enMessages.TV.completedViews.podium).toBeDefined();
+      expect(plMessages.TV.completedViews.podium).toBeDefined();
+      expect(enMessages.TV.completedViews.winner).toBeDefined();
+      expect(plMessages.TV.completedViews.winner).toBeDefined();
+      expect(enMessages.TV.completedViews.table).toBeDefined();
+      expect(plMessages.TV.completedViews.table).toBeDefined();
+      expect(enMessages.Tournament.bracket.waitingForWinner).toBeDefined();
+      expect(plMessages.Tournament.bracket.waitingForWinner).toBeDefined();
+    });
   });
 });

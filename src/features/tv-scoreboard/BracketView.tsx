@@ -278,7 +278,7 @@ export function BracketView({ model }: { model: TvViewModel }) {
                       </span>
                     ) : (
                       <span className="text-xs font-semibold text-muted-foreground italic">
-                        {tBracket('tbd')}
+                        {tBracket('waitingForWinner')}
                       </span>
                     )}
                   </div>

@@ -27,7 +27,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { cn } from '@/lib/utils';
-import type { TVViewMode } from './useTvPresentation';
+import type { TVViewMode, TVCompletedViewMode } from './useTvPresentation';
 import type { Translator } from './model';
 import type { TournamentRow } from '@/types/rows';
 
@@ -36,6 +36,7 @@ interface TVHeaderProps {
   tournament: TournamentRow;
   isOffline: boolean;
   viewMode: TVViewMode;
+  completedViewMode?: TVCompletedViewMode;
   autoRotate: boolean;
   autoScroll?: boolean;
   isCastReceiver?: boolean;
@@ -45,9 +46,11 @@ interface TVHeaderProps {
   isFullscreen: boolean;
   currentTime: string;
   hasGroups?: boolean;
+  hasBracket?: boolean;
   lanConnectedCount?: number;
   isIdle?: boolean;
   onSelectView: (mode: TVViewMode) => void;
+  onSelectCompletedView?: (mode: TVCompletedViewMode) => void;
   onToggleAutoRotate: () => void;
   onToggleAutoScroll?: () => void;
   onToggleFullscreen: () => void;
@@ -59,6 +62,7 @@ export function TVHeader({
   tournament,
   isOffline,
   viewMode,
+  completedViewMode,
   autoRotate,
   autoScroll = true,
   isCastReceiver = false,
@@ -68,9 +72,11 @@ export function TVHeader({
   isFullscreen,
   currentTime,
   hasGroups = false,
+  hasBracket = true,
   lanConnectedCount,
   isIdle = false,
   onSelectView,
+  onSelectCompletedView,
   onToggleAutoRotate,
   onToggleAutoScroll,
   onToggleFullscreen,
@@ -159,6 +165,11 @@ export function TVHeader({
               {t(`views.${viewMode}`)}
             </span>
           )}
+          {tournament.status === 'completed' && completedViewMode && (
+            <span className="hidden sm:inline-flex items-center text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xl bg-card/60 border border-border/50 text-muted-foreground shrink-0">
+              {t(`completedViews.${completedViewMode}`)}
+            </span>
+          )}
         </div>
 
         {/* Right Controls: Max 2 options + Menu button on all screen sizes */}
@@ -222,8 +233,8 @@ export function TVHeader({
                 </Button>
               </TooltipGuide>
 
-              {/* Option 2: Auto-Rotate (when tournament is in progress) */}
-              {tournament.status === 'in_progress' && (
+              {/* Option 2: Auto-Rotate (when tournament is in progress or completed) */}
+              {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
                 <TooltipGuide content={t('autoRotate')}>
                   <Button
                     variant="outline"
@@ -335,9 +346,10 @@ export function TVHeader({
                 </span>
                 <div className="grid grid-cols-2 gap-2">
                   {modes.map((mode) => (
-                    <button
+                    <Button
                       key={mode}
                       type="button"
+                      variant="ghost"
                       onClick={() => {
                         onSelectView(mode);
                         setMobileMenuOpen(false);
@@ -349,7 +361,39 @@ export function TVHeader({
                       }`}
                     >
                       <span className="truncate">{t(`views.${mode}`)}</span>
-                    </button>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Section 1b: Completed View Modes (when finished) */}
+            {tournament.status === 'completed' && (
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {t('viewMode')}
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(hasBracket
+                    ? (['podium', 'winner', 'table', 'bracket'] as const)
+                    : (['podium', 'winner', 'table'] as const)
+                  ).map((mode) => (
+                    <Button
+                      key={mode}
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        onSelectCompletedView?.(mode);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`h-11 px-3.5 rounded-xl text-xs font-bold tracking-wide flex items-center justify-between border transition-all enabled:active:scale-[0.97] ${
+                        completedViewMode === mode
+                          ? 'bg-card text-foreground font-semibold border-border/50'
+                          : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      }`}
+                    >
+                      <span className="truncate">{t(`completedViews.${mode}`)}</span>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -363,7 +407,7 @@ export function TVHeader({
 
               <div className="flex flex-col gap-2">
                 {/* Auto-Rotate */}
-                {tournament.status === 'in_progress' && (
+                {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
                   <button
                     type="button"
                     onClick={() => onToggleAutoRotate()}
