@@ -343,21 +343,23 @@ export function TournamentConfigurationFields({
                 {PLAYER_PRESETS.map((preset) => {
                   const isSelected = maxPlayers === preset;
                   return (
-                    <button
+                    <Button
                       key={preset}
                       type="button"
+                      variant="outline"
+                      size="sm"
                       disabled={disabledFields.maxPlayers}
                       onClick={() => setMaxPlayers?.(preset)}
                       className={cn(
-                        "h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center cursor-pointer w-full",
+                        "h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center w-full",
                         isSelected
-                          ? "bg-card text-foreground font-bold border-border/60"
-                          : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                          ? "bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground"
+                          : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                       )}
                       title={disabledFields.maxPlayers ? t('structuralSettingsLocked') : undefined}
                     >
                       {preset}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -382,28 +384,31 @@ export function TournamentConfigurationFields({
               {STANDARD_MODES.map((modeKey) => {
                 const isSelected = !isCustomMode && gameMode === modeKey;
                 return (
-                  <button
+                  <Button
                     key={modeKey}
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={disabledFields.gameMode}
                     onClick={() => setGameMode?.(modeKey)}
                     className={cn(
-                      "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2",
-                      disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                      "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full h-auto whitespace-normal line-clamp-2",
                       isSelected
-                        ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                        ? "bg-card text-foreground font-bold shadow-xs border-border/50 hover:bg-card hover:text-foreground"
+                        : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                     )}
                     title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
                   >
                     {t(`modesShort.${modeKey}`)}
-                  </button>
+                  </Button>
                 );
               })}
 
               {/* Custom Mode Toggle Button */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 disabled={disabledFields.gameMode}
                 onClick={() => {
                   if (!isCustomMode) {
@@ -411,16 +416,15 @@ export function TournamentConfigurationFields({
                   }
                 }}
                 className={cn(
-                  "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2",
-                  disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                  "min-h-9 py-1.5 px-2.5 rounded-xl text-xs sm:text-sm font-medium leading-tight transition-all border flex items-center justify-center text-center w-full h-auto whitespace-normal line-clamp-2",
                   isCustomMode
-                    ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                    : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                    ? "bg-card text-foreground font-bold shadow-xs border-border/50 hover:bg-card hover:text-foreground"
+                    : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                 )}
                 title={disabledFields.gameMode ? t('structuralSettingsLocked') : undefined}
               >
                 {t('modesShort.custom')}
-              </button>
+              </Button>
             </div>
 
             {/* Custom Mode Starting Score Input */}
@@ -447,21 +451,22 @@ export function TournamentConfigurationFields({
                   <span className="text-[11px] font-semibold text-muted-foreground">{t('quickSelect')}</span>
                   <div className="grid grid-cols-4 gap-1.5 sm:gap-2 w-full">
                     {CUSTOM_PRESETS.map((preset) => (
-                      <button
+                      <Button
                         key={preset}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={disabledFields.gameMode}
                         onClick={() => setGameMode?.(String(preset))}
                         className={cn(
                           "h-8 px-2.5 rounded-xl text-xs font-mono font-semibold transition-all border flex items-center justify-center text-center w-full",
-                          disabledFields.gameMode ? "cursor-not-allowed opacity-60" : "cursor-pointer",
                           gameMode === String(preset)
-                            ? "bg-card text-foreground font-bold shadow-xs border-border/50"
-                            : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                            ? "bg-card text-foreground font-bold shadow-xs border-border/50 hover:bg-card hover:text-foreground"
+                            : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                         )}
                       >
                         {preset}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -481,17 +486,17 @@ export function TournamentConfigurationFields({
               {BRACKET_OPTIONS.map(({ value, icon: Icon }) => {
                 const isSelected = bracketType === value;
                 return (
-                  <button
+                  <Button
                     key={value}
                     type="button"
+                    variant="outline"
                     disabled={disabledFields.bracketType}
                     onClick={() => setBracketType?.(value)}
                     className={cn(
-                      "flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 px-3 py-2.5 rounded-xl border text-center sm:text-left transition-all group w-full",
-                      disabledFields.bracketType ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                      "flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 px-3 py-2.5 rounded-xl border text-center sm:text-left transition-all group w-full h-auto whitespace-normal font-normal",
                       isSelected
-                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
+                        : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                     )}
                     title={disabledFields.bracketType ? t('structuralSettingsLocked') : undefined}
                   >
@@ -504,7 +509,7 @@ export function TournamentConfigurationFields({
                     <span className="text-xs sm:text-sm font-medium leading-tight line-clamp-2">
                       {t(`bracketsShort.${value}`)}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -549,19 +554,21 @@ export function TournamentConfigurationFields({
                     {LEGS_PRESETS.map((preset) => {
                       const isSelected = legsToWin === preset;
                       return (
-                        <button
+                        <Button
                           key={preset}
                           type="button"
+                          variant="outline"
+                          size="sm"
                           onClick={() => setLegsToWin?.(preset)}
                           className={cn(
-                            "min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
+                            "min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 h-auto whitespace-normal",
                             isSelected
-                              ? "bg-card text-foreground font-bold border-border/60"
-                              : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                              ? "bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground"
+                              : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                           )}
                         >
                           {t(`legsPresets.${preset}`)}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -587,48 +594,52 @@ export function TournamentConfigurationFields({
                 </div>
 
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={disabledFields.maxTurnsPerLeg}
                     onClick={() => {
                       setIsCustomMaxTurns(false);
                       setMaxTurnsPerLeg?.(null);
                     }}
                     className={cn(
-                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
-                      disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
+                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 h-auto whitespace-normal",
                       !isCustomTurnsActive && maxTurnsPerLeg === null
-                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
+                        : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                     )}
                   >
                     {t('maxTurnsUnlimited')}
-                  </button>
+                  </Button>
                   {MAX_TURNS_PRESETS.map((rounds) => {
                     const isSelected = !isCustomTurnsActive && maxTurnsPerLeg === rounds;
                     return (
-                      <button
+                      <Button
                         key={rounds}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={disabledFields.maxTurnsPerLeg}
                         onClick={() => {
                           setIsCustomMaxTurns(false);
                           setMaxTurnsPerLeg?.(rounds);
                         }}
                         className={cn(
-                          "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2 font-mono",
-                          disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
+                          "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 font-mono h-auto whitespace-normal",
                           isSelected
-                            ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                            : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                            ? "bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
+                            : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                         )}
                       >
                         {formatTurnsRounds(rounds)}
-                      </button>
+                      </Button>
                     );
                   })}
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={disabledFields.maxTurnsPerLeg}
                     onClick={() => {
                       setIsCustomMaxTurns(true);
@@ -637,15 +648,14 @@ export function TournamentConfigurationFields({
                       }
                     }}
                     className={cn(
-                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full line-clamp-2",
-                      disabledFields.maxTurnsPerLeg && "opacity-60 cursor-not-allowed",
+                      "min-h-9 sm:min-h-8 py-1.5 px-2 sm:px-3 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 h-auto whitespace-normal",
                       isCustomTurnsActive
-                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                        : "border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
+                        ? "bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
+                        : "border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60"
                     )}
                   >
                     {t('maxTurnsCustom')}
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Custom Rounds Input Container */}
@@ -833,22 +843,24 @@ export function TournamentConfigurationFields({
                           ? t('preset30mBefore')
                           : t('preset1hBefore');
                       return (
-                        <button
+                        <Button
                           key={offset}
                           type="button"
+                          variant="outline"
+                          size="sm"
                           disabled={disabledFields.schedule || !startsAt}
                           onClick={() => handleApplyDeadlineOffset(offset)}
                           className={cn(
-                            "min-h-9 py-1.5 px-2.5 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer",
+                            "min-h-9 py-1.5 px-2.5 rounded-xl text-xs font-medium leading-tight transition-all border flex items-center justify-center text-center w-full line-clamp-2 h-auto whitespace-normal",
                             disabledFields.schedule || !startsAt
-                              ? "opacity-50 cursor-not-allowed border-transparent text-muted-foreground"
+                              ? "opacity-50 border-transparent text-muted-foreground"
                               : isSelected
-                              ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
-                              : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                              ? "bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
+                              : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                           )}
                         >
                           {label}
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
@@ -1099,19 +1111,21 @@ export function TournamentConfigurationFields({
 
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {['10 zł', '20 zł', '30 zł', '50 zł'].map((preset) => (
-                        <button
+                        <Button
                           key={preset}
                           type="button"
+                          variant="outline"
+                          size="sm"
                           onClick={() => setEntryFeeAmount?.(entryFeeAmount === preset ? '' : preset)}
                           className={cn(
-                            "h-8 px-2.5 rounded-xl border text-xs font-mono font-medium transition-all cursor-pointer shrink-0",
+                            "h-8 px-2.5 rounded-xl border text-xs font-mono font-medium transition-all shrink-0",
                             entryFeeAmount === preset
-                              ? "bg-card text-foreground font-bold shadow-xs border-border/60"
+                              ? "bg-card text-foreground font-bold shadow-xs border-border/60 hover:bg-card hover:text-foreground"
                               : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
                           )}
                         >
                           {preset}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </div>

@@ -268,21 +268,22 @@ export function TournamentPhasesEditor({
                           {/* Quick Chips (dropped to next line) */}
                           <div className="grid grid-cols-3 gap-1.5 w-full">
                             {GROUP_PRESETS.map((preset) => (
-                              <button
+                              <Button
                                 key={preset}
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={disabled || preset > Math.max(2, Math.floor(playerCount / 2))}
                                 onClick={() => updatePhase(index, { groupCount: preset })}
                                 className={cn(
                                   'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
-                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   phase.groupCount === preset
-                                    ? 'bg-card text-foreground font-bold border-border/60'
-                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
                                 {preset}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </div>
@@ -314,21 +315,22 @@ export function TournamentPhasesEditor({
                           {/* Quick Chips (dropped to next line) */}
                           <div className="grid grid-cols-4 gap-1.5 w-full">
                             {QUALIFIER_PRESETS.map((preset) => (
-                              <button
+                              <Button
                                 key={preset}
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={disabled}
                                 onClick={() => updatePhase(index, { qualifiersPerGroup: preset })}
                                 className={cn(
                                   'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
-                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   phase.qualifiersPerGroup === preset
-                                    ? 'bg-card text-foreground font-bold border-border/60'
-                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
                                 {preset}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </div>
@@ -345,17 +347,17 @@ export function TournamentPhasesEditor({
                           <span>{t('phases.qualifierModeLabel')}</span>
                         </Label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             disabled={disabled}
                             onClick={() => {
                               updatePhase(index, { extraQualifierForLargerGroups: false });
                             }}
                             className={cn(
-                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
-                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
                               !phase.extraQualifierForLargerGroups
-                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
                                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                             )}
                           >
@@ -365,19 +367,19 @@ export function TournamentPhasesEditor({
                             <span className="text-[11px] text-muted-foreground leading-tight">
                               {t('phases.qualifierModeEqualDesc')}
                             </span>
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             disabled={disabled}
                             onClick={() => {
                               updatePhase(index, { extraQualifierForLargerGroups: true });
                             }}
                             className={cn(
-                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
-                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
                               phase.extraQualifierForLargerGroups
-                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
                                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                             )}
                           >
@@ -387,7 +389,7 @@ export function TournamentPhasesEditor({
                             <span className="text-[11px] text-muted-foreground leading-tight">
                               {t('phases.qualifierModeExtraDesc')}
                             </span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
 
@@ -444,21 +446,22 @@ export function TournamentPhasesEditor({
                           {/* Quick Chips (dropped to next line) */}
                           <div className="grid grid-cols-4 gap-1.5 w-full">
                             {WILDCARD_PRESETS.map((preset) => (
-                              <button
+                              <Button
                                 key={preset}
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={disabled}
                                 onClick={() => updatePhase(index, { wildcardCount: preset })}
                                 className={cn(
                                   'h-8 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
-                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
                                   (phase.wildcardCount ?? 0) === preset
-                                    ? 'bg-card text-foreground font-bold border-border/60'
-                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
                                 {preset}
-                              </button>
+                              </Button>
                             ))}
                           </div>
                         </div>
@@ -474,15 +477,15 @@ export function TournamentPhasesEditor({
                           <span>{t('phases.advancementModeLabel')}</span>
                         </Label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             disabled={disabled}
                             onClick={() => updatePhase(index, { manualAdvancementReview: false })}
                             className={cn(
-                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
-                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
                               !phase.manualAdvancementReview
-                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
                                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                             )}
                           >
@@ -492,17 +495,17 @@ export function TournamentPhasesEditor({
                             <span className="text-[11px] text-muted-foreground leading-tight">
                               {t('phases.advancementAutomaticDesc')}
                             </span>
-                          </button>
+                          </Button>
 
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
                             disabled={disabled}
                             onClick={() => updatePhase(index, { manualAdvancementReview: true })}
                             className={cn(
-                              'p-2.5 rounded-xl border text-left flex flex-col gap-0.5 transition-all',
-                              disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
                               phase.manualAdvancementReview
-                                ? 'bg-card text-foreground border-border/60 shadow-xs'
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
                                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                             )}
                           >
@@ -512,7 +515,7 @@ export function TournamentPhasesEditor({
                             <span className="text-[11px] text-muted-foreground leading-tight">
                               {t('phases.advancementReviewDesc')}
                             </span>
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -544,16 +547,18 @@ export function TournamentPhasesEditor({
                           >
                             {t(`modesShort.${currentPhaseGameMode}`) || currentPhaseGameMode}
                           </div>
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             disabled={disabled}
                             onClick={() =>
                               setModeDialogTarget({ type: 'phase', phaseIndex: index })
                             }
-                            className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-border/40 hover:border-border/60 transition-colors flex items-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground border-border/40 hover:border-border/60"
                           >
                             {t('change')}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -583,24 +588,25 @@ export function TournamentPhasesEditor({
                           {LEGS_PRESETS.map((preset) => {
                             const isSelected = (phase.legsToWin ?? baseLegsToWin) === preset;
                             return (
-                              <button
+                              <Button
                                 key={preset}
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={disabled}
                                 onClick={() => {
                                   updatePhase(index, { legsToWin: preset });
                                   if (index === 0) onUpdateBaseLegs?.(preset);
                                 }}
                                 className={cn(
-                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
-                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full h-auto',
                                   isSelected
-                                    ? 'bg-card text-foreground font-bold border-border/60'
-                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
                                 {preset}
-                              </button>
+                              </Button>
                             );
                           })}
                         </div>
@@ -637,16 +643,18 @@ export function TournamentPhasesEditor({
                           >
                             {t(`modesShort.${currentPhaseGameMode}`) || currentPhaseGameMode}
                           </div>
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             disabled={disabled}
                             onClick={() =>
                               setModeDialogTarget({ type: 'phase', phaseIndex: index })
                             }
-                            className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-border/40 hover:border-border/60 transition-colors flex items-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="h-9 px-3 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground border-border/40 hover:border-border/60"
                           >
                             {t('change')}
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     )}
@@ -659,8 +667,10 @@ export function TournamentPhasesEditor({
                       </Label>
 
                       <div className="grid grid-cols-2 gap-2 w-full">
-                        <button
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="sm"
                           disabled={disabled}
                           onClick={() => {
                             updatePhase(index, {
@@ -669,17 +679,18 @@ export function TournamentPhasesEditor({
                             });
                           }}
                           className={cn(
-                            'min-h-9 sm:min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full',
-                            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                            'min-h-9 sm:min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full h-auto',
                             !isGranular
-                              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                           )}
                         >
                           {t('phases.legsUnified')}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="sm"
                           disabled={disabled}
                           onClick={() => {
                             const defaultRounds: Record<number, number> = {};
@@ -692,15 +703,14 @@ export function TournamentPhasesEditor({
                             });
                           }}
                           className={cn(
-                            'min-h-9 sm:min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight transition-all border flex items-center justify-center text-center cursor-pointer w-full',
-                            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                            'min-h-9 sm:min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full h-auto',
                             isGranular
-                              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
-                              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                           )}
                         >
                           {t('phases.legsGranular')}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -730,24 +740,25 @@ export function TournamentPhasesEditor({
                           {LEGS_PRESETS.map((preset) => {
                             const isSelected = (phase.legsToWin ?? baseLegsToWin) === preset;
                             return (
-                              <button
+                              <Button
                                 key={preset}
                                 type="button"
+                                variant="outline"
+                                size="sm"
                                 disabled={disabled}
                                 onClick={() => {
                                   updatePhase(index, { legsToWin: preset });
                                   if (index === 0) onUpdateBaseLegs?.(preset);
                                 }}
                                 className={cn(
-                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full',
-                                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                  'min-h-8 py-1.5 px-2 sm:px-3 rounded-control text-xs font-mono font-semibold leading-tight transition-all border flex items-center justify-center text-center w-full h-auto',
                                   isSelected
-                                    ? 'bg-card text-foreground font-bold border-border/60'
-                                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                    ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                 )}
                               >
                                 {preset}
-                              </button>
+                              </Button>
                             );
                           })}
                         </div>
@@ -829,9 +840,11 @@ export function TournamentPhasesEditor({
                                     {[2, 3, 4, 5].map((preset) => {
                                       const isSelected = roundLegs === preset;
                                       return (
-                                        <button
+                                        <Button
                                           key={preset}
                                           type="button"
+                                          variant="outline"
+                                          size="sm"
                                           disabled={disabled}
                                           onClick={() => {
                                             updatePhase(index, {
@@ -842,15 +855,14 @@ export function TournamentPhasesEditor({
                                             });
                                           }}
                                           className={cn(
-                                            'size-8 rounded-control text-xs font-mono font-semibold flex items-center justify-center transition-all border',
-                                            disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                            'size-8 p-0 rounded-control text-xs font-mono font-semibold flex items-center justify-center transition-all border',
                                             isSelected
-                                              ? 'bg-card text-foreground font-bold border-border/60'
-                                              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                                              ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
+                                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                                           )}
                                         >
                                           {preset}
-                                        </button>
+                                        </Button>
                                       );
                                     })}
                                   </div>
@@ -872,8 +884,10 @@ export function TournamentPhasesEditor({
                                     >
                                       {t(`modesShort.${activeMode}`) || activeMode}
                                     </span>
-                                    <button
+                                    <Button
                                       type="button"
+                                      variant="outline"
+                                      size="sm"
                                       disabled={disabled}
                                       onClick={() =>
                                         setModeDialogTarget({
@@ -886,10 +900,10 @@ export function TournamentPhasesEditor({
                                             }) || round.roundNameFallback,
                                         })
                                       }
-                                      className="h-8 px-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-border/40 hover:border-border/60 transition-colors flex items-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                      className="h-8 px-2.5 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground border-border/40 hover:border-border/60"
                                     >
                                       {t('change')}
-                                    </button>
+                                    </Button>
                                   </div>
                                 </div>
                               </div>
@@ -936,15 +950,16 @@ export function TournamentPhasesEditor({
               {STANDARD_MODES.map((modeKey) => {
                 const isSelected = currentDialogSelectedMode === modeKey;
                 return (
-                  <button
+                  <Button
                     key={modeKey}
                     type="button"
+                    variant="outline"
                     onClick={() => handleSelectDialogMode(modeKey)}
                     className={cn(
-                      'flex items-center justify-between p-3 rounded-xl border text-left transition-all cursor-pointer',
+                      'flex items-center justify-between p-3 rounded-xl border text-left transition-all h-auto w-full font-normal',
                       isSelected
-                        ? 'bg-card text-foreground border-border/80 ring-1 ring-border/50 shadow-xs'
-                        : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                        ? 'bg-card text-foreground border-border/80 ring-1 ring-border/50 shadow-xs hover:bg-card hover:text-foreground'
+                        : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                     )}
                   >
                     <div className="flex flex-col gap-0.5">
@@ -958,7 +973,7 @@ export function TournamentPhasesEditor({
                     {isSelected && (
                       <Check className="size-4 text-primary shrink-0" />
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

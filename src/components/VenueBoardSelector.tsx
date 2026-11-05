@@ -3,6 +3,8 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Flame, Lock, Tv, AlertCircle, Plus, X } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export interface AllocatedBoardInfo {
   boardNumber: number;
@@ -136,23 +138,27 @@ export function VenueBoardSelector({
 
         {/* Right: Quick select/clear buttons */}
         <div className="flex flex-wrap items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={handleSelectAllFree}
             disabled={disabled || availableBoards.length === 0 || allFreeSelected}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center cursor-pointer"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap"
           >
             {t('venueBoards.selectAll')}
-          </button>
+          </Button>
           <span className="text-border/60 text-xs select-none">•</span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="xs"
             onClick={handleDeselectAll}
             disabled={disabled || selectedBoardNumbers.length === 0}
-            className="h-7 px-2.5 rounded-lg text-xs font-semibold border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap inline-flex items-center cursor-pointer"
+            className="h-7 px-2.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground whitespace-nowrap"
           >
             {t('venueBoards.deselectAll')}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -172,19 +178,21 @@ export function VenueBoardSelector({
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
         {boardItems.map(({ boardNumber, isAllocated, allocation, isSelected, isTemporary }) => {
           return (
-            <button
+            <Button
               key={boardNumber}
               id={`${idPrefix}-board-${boardNumber}`}
               type="button"
+              variant="outline"
               disabled={disabled || isAllocated}
               onClick={() => handleToggleBoard(boardNumber, isAllocated)}
-              className={`group relative flex flex-col justify-between p-3 rounded-xl border text-left transition-all ${
+              className={cn(
+                'group relative flex flex-col justify-between p-3 rounded-xl border text-left transition-all h-auto w-full font-normal whitespace-normal',
                 isAllocated
                   ? 'bg-muted/5 border-dashed border-border/40 opacity-70 cursor-not-allowed'
                   : isSelected
                   ? 'bg-card text-foreground border-primary shadow-xs ring-1 ring-primary/40'
-                  : 'bg-muted/10 border-border/40 text-muted-foreground hover:bg-muted/20 hover:text-foreground hover:border-border/80 cursor-pointer'
-              }`}
+                  : 'bg-muted/10 border-border/40 text-muted-foreground hover:bg-muted/20 hover:text-foreground hover:border-border/80'
+              )}
             >
               {/* Top row: Board number & custom round indicator */}
               <div className="flex items-center justify-between w-full mb-2">
@@ -261,17 +269,18 @@ export function VenueBoardSelector({
                   </span>
                 )}
               </div>
-            </button>
+            </Button>
           );
         })}
 
         {/* Add board button formatted as a matching card */}
         {allowTemporaryBoards && (
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={disabled}
             onClick={handleAddTemporaryBoard}
-            className="group relative flex flex-col justify-between p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/60 bg-muted/10 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all cursor-pointer text-left min-h-[76px]"
+            className="group relative flex flex-col justify-between p-3 rounded-xl border border-dashed border-border/60 hover:border-primary/60 bg-muted/10 hover:bg-primary/5 text-muted-foreground hover:text-foreground transition-all text-left min-h-[76px] h-auto w-full font-normal whitespace-normal"
           >
             <div className="flex items-center justify-between w-full mb-2">
               <div className="flex items-center gap-2 min-w-0">
@@ -287,7 +296,7 @@ export function VenueBoardSelector({
                 {t('venueBoards.temporaryBadge')}
               </span>
             </div>
-          </button>
+          </Button>
         )}
       </div>
     </div>

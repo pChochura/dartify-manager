@@ -3,6 +3,7 @@
 import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { Check, Target, Layers, Lock } from '@/components/icons';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
 
@@ -66,23 +67,25 @@ export function DivisionBoardPicker({
     <div className="flex flex-col gap-3 w-full">
       {/* Mode Switcher: Shared Pool vs Specific Boards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-        <button
+        <Button
           type="button"
+          variant="outline"
           disabled={disabled}
           onClick={() => onChange(null)}
           className={cn(
-            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold gap-2 w-full',
             isShared
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+              : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Layers className="size-3.5 text-primary" />
           <span>{t('allBoardsShared')}</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
           type="button"
+          variant="outline"
           disabled={disabled}
           onClick={() => {
             if (isShared || !selectedBoards || selectedBoards.length === 0) {
@@ -91,10 +94,10 @@ export function DivisionBoardPicker({
             }
           }}
           className={cn(
-            'h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-2 transition-all w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed',
+            'h-9 px-3.5 rounded-xl text-xs font-semibold gap-2 w-full',
             !isShared
-              ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-              : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+              ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+              : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
           )}
         >
           <Target className="size-3.5 text-primary" />
@@ -104,7 +107,7 @@ export function DivisionBoardPicker({
               ({selectedBoards.length})
             </span>
           )}
-        </button>
+        </Button>
       </div>
 
       {/* Board Selector Grid / Strip (shown when specific boards are chosen) */}
@@ -119,23 +122,27 @@ export function DivisionBoardPicker({
             </span>
 
             <div className="flex items-center gap-2">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 disabled={disabled || (availableVenueBoards.length === 0 && venueBoards.length === 0)}
                 onClick={() => onChange(availableVenueBoards.length > 0 ? availableVenueBoards : venueBoards)}
-                className="text-[11px] text-primary hover:text-primary/80 font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-auto p-0 text-[11px] text-primary hover:text-primary/80 font-semibold hover:bg-transparent"
               >
                 {t('selectAll')}
-              </button>
+              </Button>
               <span className="text-muted-foreground/40 text-[10px]">|</span>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 disabled={disabled || !selectedBoards || selectedBoards.length === 0}
                 onClick={() => onChange([])}
-                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="h-auto p-0 text-[11px] text-muted-foreground hover:text-foreground hover:bg-transparent"
               >
                 {t('clearAll')}
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -150,9 +157,11 @@ export function DivisionBoardPicker({
               );
 
               return (
-                <button
+                <Button
                   key={boardNum}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   disabled={disabled || isOccupied}
                   onClick={() => handleToggleBoard(boardNum)}
                   title={
@@ -161,7 +170,7 @@ export function DivisionBoardPicker({
                       : undefined
                   }
                   className={cn(
-                    'h-8 w-full px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center transition-all border cursor-pointer',
+                    'h-8 w-full px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center p-0',
                     isOccupied
                       ? 'bg-muted/10 border-dashed border-border/40 opacity-60 cursor-not-allowed text-muted-foreground'
                       : isSelected
@@ -189,7 +198,7 @@ export function DivisionBoardPicker({
                       {claimingDivisions[0].divisionName}
                     </span>
                   ) : null}
-                </button>
+                </Button>
               );
             })}
           </div>
