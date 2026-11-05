@@ -237,7 +237,7 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "sessionRevokedNotice": "You were signed out because this session was revoked from your account settings.",
-    "termsNotice": "By creating an account, you agree to our {terms} and acknowledge our {privacy}.",
+    "termsNotice": "By creating an account, you agree to our <terms>Terms of Use</terms> and acknowledge our <privacy>Privacy Policy</privacy>.",
     "termsOfUse": "Terms of Use",
     "privacyPolicy": "Privacy Policy"
   },

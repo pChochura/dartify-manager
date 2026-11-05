@@ -320,14 +320,24 @@ function RegisterForm() {
         {/* Legal Consent Notice */}
         <p className="text-center text-xs text-muted-foreground/80 leading-relaxed px-1 pt-1">
           {t.rich('termsNotice', {
-            terms: () => (
-              <Link href="/terms" target="_blank" className="font-semibold text-primary hover:underline">
-                {t('termsOfUse')}
+            terms: (chunks) => (
+              <Link
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary hover:underline"
+              >
+                {chunks}
               </Link>
             ),
-            privacy: () => (
-              <Link href="/privacy" target="_blank" className="font-semibold text-primary hover:underline">
-                {t('privacyPolicy')}
+            privacy: (chunks) => (
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary hover:underline"
+              >
+                {chunks}
               </Link>
             ),
           })}

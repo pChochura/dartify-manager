@@ -237,7 +237,7 @@
     "showPassword": "Pokaż hasło",
     "hidePassword": "Ukryj hasło",
     "sessionRevokedNotice": "Zostałeś wylogowany, ponieważ ta sesja została zakończona w ustawieniach konta.",
-    "termsNotice": "Rejestrując konto, akceptujesz nasz {terms} oraz przyjmujesz do wiadomości {privacy}.",
+    "termsNotice": "Rejestrując konto, akceptujesz nasz <terms>Regulamin</terms> oraz przyjmujesz do wiadomości <privacy>Politykę prywatności</privacy>.",
     "termsOfUse": "Regulamin",
     "privacyPolicy": "Politykę prywatności"
   },
