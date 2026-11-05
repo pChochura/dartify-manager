@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Copy, Check, Share2 } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export interface TournamentSlugBadgeProps {
@@ -74,10 +75,12 @@ export function TournamentSlugBadge({
   return (
     <div className={cn('inline-flex items-center gap-1.5 flex-wrap', className)}>
       {/* Tournament Identifier / Slug Pill */}
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleCopySlug}
-        className="h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 hover:bg-muted/35 hover:text-foreground hover:border-border/60 text-muted-foreground transition-all flex items-center gap-1.5 text-xs font-mono select-none cursor-pointer group shrink-0 active:scale-[0.98]"
+        className="h-8 px-2.5 rounded-xl border-border/40 bg-muted/20 hover:bg-muted/35 hover:text-foreground hover:border-border/60 text-muted-foreground font-mono font-normal gap-1.5 text-xs select-none group shrink-0 active:scale-[0.98]"
         title={copiedSlug ? t('slugCopied') : t('copySlug')}
         aria-label={copiedSlug ? t('slugCopied') : t('copySlug')}
       >
@@ -97,14 +100,16 @@ export function TournamentSlugBadge({
         ) : (
           <Copy className="size-3.5 text-muted-foreground/70 shrink-0 group-hover:text-foreground transition-colors" />
         )}
-      </button>
+      </Button>
 
       {/* Share / Copy Link Button */}
       {showShareButton && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={handleShare}
-          className="h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 hover:bg-muted/35 hover:text-foreground hover:border-border/60 text-muted-foreground transition-all flex items-center gap-1.5 text-xs font-semibold select-none cursor-pointer shrink-0 active:scale-[0.98]"
+          className="h-8 px-2.5 rounded-xl border-border/40 bg-muted/20 hover:bg-muted/35 hover:text-foreground hover:border-border/60 text-muted-foreground font-semibold gap-1.5 text-xs select-none shrink-0 active:scale-[0.98]"
           title={copiedLink ? t('linkCopied') : t('copyLink')}
           aria-label={copiedLink ? t('linkCopied') : t('copyLink')}
         >
@@ -119,7 +124,7 @@ export function TournamentSlugBadge({
               <span>{t('share')}</span>
             </>
           )}
-        </button>
+        </Button>
       )}
     </div>
   );

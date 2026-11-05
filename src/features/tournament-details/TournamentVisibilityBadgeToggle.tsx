@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Globe, Lock } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { updateTournamentVisibilityAction } from '@/app/dashboard/tournaments/actions';
 
@@ -43,14 +44,16 @@ export function TournamentVisibilityBadgeToggle({ tournamentId, isPrivate }: Tou
       : t('visibilityPublicDesc');
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="xs"
       onClick={handleToggle}
       disabled={isPending}
       title={title}
       aria-label={`${t('visibilityLabel')}: ${value ? t('visibilityPrivate') : t('visibilityPublic')}`}
       className={cn(
-        'inline-flex items-center gap-1.5 shrink-0 rounded-lg border px-2.5 py-0.5 text-xs font-mono transition-colors cursor-pointer disabled:opacity-60',
+        'h-6 px-2.5 rounded-lg border text-xs font-mono gap-1.5 shrink-0',
         error && 'border-destructive/40 bg-destructive/10 text-destructive',
         !error && value && 'border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/15',
         !error && !value && 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
@@ -58,6 +61,6 @@ export function TournamentVisibilityBadgeToggle({ tournamentId, isPrivate }: Tou
     >
       <Icon className="size-3 shrink-0" />
       <span className="whitespace-nowrap">{value ? t('visibilityPrivate') : t('visibilityPublic')}</span>
-    </button>
+    </Button>
   );
 }

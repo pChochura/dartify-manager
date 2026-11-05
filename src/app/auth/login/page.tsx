@@ -7,6 +7,7 @@ import { signInAction } from '../actions';
 import { validateEmail } from '@/lib/auth-validation';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
@@ -166,16 +167,15 @@ function LoginForm() {
               className="pl-10 pr-11 h-11 rounded-xl bg-background/35 border-border/70"
             />
             <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
-              <TooltipGuide content={showPassword ? t('hidePassword') : t('showPassword')} side="left">
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? t('hidePassword') : t('showPassword')}
-                  className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </TooltipGuide>
+              <IconButton
+                label={showPassword ? t('hidePassword') : t('showPassword')}
+                size="sm"
+                tooltipSide="left"
+                onClick={() => setShowPassword(!showPassword)}
+                className="size-8 text-muted-foreground hover:text-foreground hover:bg-muted/30"
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </IconButton>
             </div>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { EmptyState } from '@/components/EmptyState';
 import { getTournamentStatusTone, StatusBadge } from '@/components/StatusBadge';
@@ -104,14 +105,14 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
             className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs"
           />
           {searchQuery ? (
-            <button
-              type="button"
+            <IconButton
+              label={t('clearFilters')}
+              size="sm"
               onClick={() => setSearchQuery('')}
-              aria-label={t('clearFilters')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-7 text-muted-foreground hover:text-foreground [&_svg]:size-4"
             >
-              <X className="size-4" />
-            </button>
+              <X />
+            </IconButton>
           ) : null}
         </div>
 
@@ -129,15 +130,17 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
             ).map((filter) => {
               const isSelected = statusFilter === filter.id;
               return (
-                <button
+                <Button
                   key={filter.id}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setStatusFilter(filter.id)}
                   className={cn(
-                    'h-8 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center text-center gap-1.5 transition-all w-full sm:w-auto cursor-pointer',
+                    'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 w-full sm:w-auto',
                     isSelected
-                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {'live' in filter && filter.live && filter.count > 0 ? (
@@ -152,7 +155,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   >
                     ({filter.count})
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -169,19 +172,21 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
             ).map((mode) => {
               const isSelected = gameModeFilter === mode.id;
               return (
-                <button
+                <Button
                   key={mode.id}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setGameModeFilter(mode.id)}
                   className={cn(
-                    'h-8 px-3 rounded-xl text-xs font-medium inline-flex items-center justify-center text-center gap-1 transition-all w-full sm:w-auto cursor-pointer',
+                    'h-8 px-3 rounded-xl text-xs font-medium gap-1 w-full sm:w-auto',
                     isSelected
-                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {mode.label}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -198,13 +203,15 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
 
           <div className="flex items-center gap-3">
             {hasActiveFilters ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleClearFilters}
-                className="text-xs text-primary hover:text-primary/80 font-semibold transition-colors"
+                className="h-auto p-0 text-xs text-primary hover:text-primary/80 font-semibold hover:bg-transparent"
               >
                 {t('clearFilters')}
-              </button>
+              </Button>
             ) : null}
             <span className="text-xs text-muted-foreground font-mono font-medium">
               {t('filterResultsCount', { count: filteredTournaments.length })}

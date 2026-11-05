@@ -519,14 +519,14 @@ export function ManageMatchModal({
           </DialogBody>
 
           {/* Footer: Exactly 2 buttons (Cancel on left, Save on right) */}
-          <DialogFooter className="grid grid-cols-2 sm:flex sm:justify-end gap-2.5 w-full">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={state.isSavingAll}
               onClick={onClose}
-              className="h-9 w-full sm:w-auto"
+              className="w-full sm:w-auto"
             >
               {tCommon('cancel')}
             </Button>
@@ -535,7 +535,7 @@ export function ManageMatchModal({
               size="sm"
               disabled={state.isSavingAll}
               onClick={state.saveAll}
-              className="h-9 gap-2 w-full sm:w-auto"
+              className="gap-2 w-full sm:w-auto"
             >
               {state.isSavingAll ? (
                 <>

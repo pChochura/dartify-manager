@@ -143,8 +143,8 @@ export function BoardQRCodeModal({
         </DialogBody>
 
         {/* Footer Actions */}
-        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-          <Button asChild variant="outline" size="sm" className="h-9 px-3.5 text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30">
+        <DialogFooter>
+          <Button asChild variant="outline" size="sm">
             <a href={`/board/${board.id}`} target="_blank" rel="noopener noreferrer">
               <span>{t('openPanel')}</span>
             </a>
@@ -155,7 +155,7 @@ export function BoardQRCodeModal({
             variant="default"
             size="sm"
             onClick={handleDownloadSticker}
-            className="h-9 px-3.5 text-xs sm:text-sm font-bold gap-1.5"
+            className="gap-1.5"
           >
             <Download className="size-4 shrink-0" />
             <span>{t('downloadSticker')}</span>

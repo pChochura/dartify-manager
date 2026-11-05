@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { Search, Shield, Globe, X } from '@/components/icons';
 import { Input } from '@/components/ui/input';
+import { IconButton } from '@/components/ui/icon-button';
 import { Tabs, TabsList, TabsTrigger, TabsCount } from '@/components/ui/tabs';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { ClubCard } from './ClubCard';
@@ -54,14 +55,14 @@ export function ClubDirectoryClient({
             className="pl-10 pr-9 h-11 rounded-xl bg-card/50 dark:bg-card/20 border border-border/60 hover:border-border/80 focus-visible:border-primary/60 text-sm font-medium placeholder:text-muted-foreground/60 transition-colors shadow-2xs"
           />
           {search ? (
-            <button
-              type="button"
+            <IconButton
+              label={t('emptySearchTitle')}
+              size="sm"
               onClick={() => setSearch('')}
-              aria-label={t('emptySearchTitle')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-lg hover:bg-muted/40 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 size-7 text-muted-foreground hover:text-foreground [&_svg]:size-4"
             >
-              <X className="size-4" />
-            </button>
+              <X />
+            </IconButton>
           ) : null}
         </div>
 

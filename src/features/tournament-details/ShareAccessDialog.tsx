@@ -189,13 +189,15 @@ export function ShareAccessDialog({
                         <Lock className="size-3.5 text-muted-foreground" />
                         <span>{t('passwordLabel')}</span>
                       </label>
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={handleOpenPasswordDialog}
-                        className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                        className="h-auto p-0 text-xs font-semibold text-primary hover:underline hover:bg-transparent"
                       >
                         {t('changePassword')}
-                      </button>
+                      </Button>
                     </div>
 
                     <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-border/40 bg-muted/20">
@@ -360,13 +362,12 @@ export function ShareAccessDialog({
             </div>
           </DialogBody>
 
-          <DialogFooter className="px-5 py-3 border-t border-border/40 bg-muted/10 shrink-0 flex items-center justify-end">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => onOpenChange(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('close')}
             </Button>

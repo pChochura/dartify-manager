@@ -685,10 +685,11 @@ export function EditTournamentClient({
 
           {/* Section 2: Advanced Settings Card (Progressive Disclosure) */}
           <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-              className="flex items-center justify-between gap-4 py-1 text-left group hover:opacity-90 transition-opacity cursor-pointer"
+              className="h-auto p-0 flex items-center justify-between gap-4 py-1 text-left w-full hover:bg-transparent font-normal group"
               aria-expanded={isAdvancedOpen}
             >
               <div className="flex items-center gap-3">
@@ -712,7 +713,7 @@ export function EditTournamentClient({
                   <ChevronDown className="size-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                 )}
               </div>
-            </button>
+            </Button>
 
             {isAdvancedOpen && (
               <div className="flex flex-col gap-6 pt-4 border-t border-border/40">

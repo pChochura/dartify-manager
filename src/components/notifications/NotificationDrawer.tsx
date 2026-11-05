@@ -165,17 +165,17 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
                       {!item.isRead && (
                         <span className="size-2 rounded-full bg-primary shrink-0" />
                       )}
-                      <button
-                        type="button"
+                      <IconButton
+                        label={tCommon('close')}
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           removeNotification(item.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 size-6 flex items-center justify-center rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-opacity"
-                        aria-label={tCommon('close')}
+                        className="opacity-0 group-hover:opacity-100 size-6 text-muted-foreground hover:text-destructive hover:bg-muted/40 transition-opacity [&_svg]:size-3.5"
                       >
-                        <X className="size-3.5" />
-                      </button>
+                        <X />
+                      </IconButton>
                     </div>
                   </div>
 
@@ -220,13 +220,12 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
         </DialogBody>
 
         {/* Standard Overlay Footer: one primary (filled), one secondary (outlined) */}
-        <DialogFooter className="px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0 flex items-center justify-end gap-2.5">
+        <DialogFooter>
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
           >
             {tCommon('close')}
           </Button>
@@ -236,7 +235,7 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
             size="sm"
             onClick={markAllAsRead}
             disabled={unreadCount === 0}
-            className="h-9 px-4 rounded-xl text-xs sm:text-sm font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+            className="gap-1.5"
           >
             <Check className="size-4" />
             <span>{tTourn('notifications.markAllRead')}</span>

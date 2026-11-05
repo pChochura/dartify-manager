@@ -357,33 +357,33 @@ export function TournamentDetailsOverlay({
                   onChange={setIsPrivate}
                 />
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => {
                   setDeleteError(null);
                   setConfirmDeleteOpen(true);
                 }}
-                className="w-full p-3 sm:px-5 sm:py-3 flex items-center gap-2 text-destructive font-medium hover:bg-destructive/10 transition-colors cursor-pointer text-left"
+                className="w-full h-auto p-3 sm:px-5 sm:py-3 justify-start gap-2 rounded-none text-destructive hover:text-destructive hover:bg-destructive/10"
               >
                 <Trash2 className="size-4 shrink-0" />
                 <span>{tTourn('deleteTournament')}</span>
-              </button>
+              </Button>
             </div>
           </DialogBody>
 
           {/* Footer - at most 2 actions: Secondary Close on left/right, Primary Manage Bracket */}
-          <DialogFooter className="px-5 py-3.5 border-t border-border/40 bg-muted/10 shrink-0 flex items-center justify-end gap-2.5">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={() => setOpen(false)}
-              className="h-9 px-4 rounded-xl text-xs sm:text-sm font-semibold border-border/60 hover:bg-muted/30"
             >
               {tCommon('close')}
             </Button>
 
-            <Button asChild size="sm" className="h-9 px-4 rounded-xl text-xs sm:text-sm font-bold gap-2">
+            <Button asChild size="sm">
               <Link href={`/dashboard/tournaments/${tournament.id}`}>
                 <span>{t('manageBracket')}</span>
                 <ArrowRight className="size-4 rtl:-scale-x-100" />
