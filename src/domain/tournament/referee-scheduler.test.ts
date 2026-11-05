@@ -198,6 +198,51 @@ describe('assignKnockoutRound1RefereesFromGroups', () => {
     });
     expect(result[0].referee_id).toBeNull();
   });
+
+  it('never assigns a player who is competing in Round 1 (e.g. wildcard qualifier erroneously in eliminated list)', () => {
+    const playerGroupMap = new Map([
+      ['p1', 1],
+      ['p2', 2],
+      ['p_wc', 1],
+      ['p4', 2],
+    ]);
+    // Group 1 eliminatedByGroup erroneously contains p_wc, who is actually playing in m2
+    const eliminatedByGroup = new Map<number, RefereeCandidate[]>([
+      [1, [{ id: 'p_wc', seed_number: 3 }, { id: 'true_elim', seed_number: 4 }]],
+    ]);
+
+    const matches: MatchRefereeTarget[] = [
+      { id: 'm1', round: 1, player1_id: 'p1', player2_id: 'p2' },
+      { id: 'm2', round: 1, player1_id: 'p_wc', player2_id: 'p4' },
+    ];
+
+    const result = assignKnockoutRound1RefereesFromGroups(matches, playerGroupMap, eliminatedByGroup);
+    // m1 should pick true_elim, NOT p_wc who is competing in m2
+    expect(result[0].referee_id).toBe('true_elim');
+    // m2 referee cannot be p_wc or p4
+    expect(result[1].referee_id).not.toBe('p_wc');
+    expect(result[1].referee_id).not.toBe('p4');
+  });
+
+  it('draws idle players still in the game (Round 1 BYE) before drawing eliminated players', () => {
+    const playerGroupMap = new Map([
+      ['p1', 1],
+      ['p2', 2],
+    ]);
+    const eliminatedByGroup = new Map<number, RefereeCandidate[]>([
+      [1, [{ id: 'elim1', seed_number: 3 }]],
+    ]);
+
+    const matches: MatchRefereeTarget[] = [
+      { id: 'm_bye', round: 1, status: 'bye', player1_id: 'active_bye_player' },
+      { id: 'm_contested', round: 1, status: 'pending', player1_id: 'p1', player2_id: 'p2' },
+    ];
+
+    const result = assignKnockoutRound1RefereesFromGroups(matches, playerGroupMap, eliminatedByGroup);
+    const contested = result.find((m) => m.id === 'm_contested');
+    // Active BYE player should be prioritized first
+    expect(contested?.referee_id).toBe('active_bye_player');
+  });
 });
 
 describe('assignKnockoutRound1RefereesDirect', () => {

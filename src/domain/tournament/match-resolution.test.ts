@@ -171,5 +171,31 @@ describe('planMatchResolution', () => {
     expect(lowerWins.ok && lowerWins.value.matchUpdates.get('reset')?.status).toBe('pending');
     expect(upperWins.ok && upperWins.value.matchUpdates.get('reset')?.status).toBe('cancelled');
   });
+
+  it('does not assign loser as referee if loser is already playing in the parent match', () => {
+    const matches = bracket();
+    // f has player2_id = 'p2', and match 'a' has player1_id = 'p1', player2_id = 'p2'
+    matches[2] = { ...matches[2], player2_id: 'p2' };
+
+    // When p1 wins 'a', the loser is 'p2'. But 'p2' is already player2 of match 'f'
+    const result = plan(matches, 'a', { type: 'settle', winnerId: 'p1' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.matchUpdates.get('f')?.referee_id).toBeUndefined();
+  });
+
+  it('clears referee in downstream parent match if an advancing player matches designated referee', () => {
+    const matches = bracket();
+    // Parent match 'f' had referee_id assigned to 'p1'
+    matches[2] = { ...matches[2], referee_id: 'p1', player1_id: null };
+
+    // Now match 'a' settles with winner 'p1', who advances into 'f'
+    const result = plan(matches, 'a', { type: 'settle', winnerId: 'p1' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.matchUpdates.get('f')?.referee_id).toBeNull();
+  });
 });
 

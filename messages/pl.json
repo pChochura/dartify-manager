@@ -1504,6 +1504,7 @@
       "refereePlayingOnBoard": "Gra na tarczy #{number}",
       "refereePlaying": "Aktualnie gra",
       "refereeIdle": "Wolny",
+      "refereeFinished": "Zakończył turniej",
       "refereeDutiesCount": "{count, plural, =0 {0 dyżurów} one {1 dyżur} few {# dyżury} other {# dyżurów}}",
       "updateRefereeError": "Nie udało się zaktualizować sędziego meczu."
     }

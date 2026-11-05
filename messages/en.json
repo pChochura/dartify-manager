@@ -1504,6 +1504,7 @@
       "refereePlayingOnBoard": "Playing on #{number}",
       "refereePlaying": "Currently playing",
       "refereeIdle": "Idle",
+      "refereeFinished": "Finished tournament",
       "refereeDutiesCount": "{count, plural, =0 {0 duties} one {1 duty} other {# duties}}",
       "updateRefereeError": "Failed to update match referee."
     }

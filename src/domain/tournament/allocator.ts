@@ -192,7 +192,10 @@ export function dispatchIdleStations(
         !assignedMatchIds.has(c.match.id) &&
         !newlyBusyPlayers.has(c.match.player1_id!) &&
         !newlyBusyPlayers.has(c.match.player2_id!) &&
-        (!c.match.referee_id || !newlyBusyPlayers.has(c.match.referee_id)) &&
+        (!c.match.referee_id ||
+          c.match.referee_id === c.match.player1_id ||
+          c.match.referee_id === c.match.player2_id ||
+          !newlyBusyPlayers.has(c.match.referee_id)) &&
         (!canAssignBoardToMatch || canAssignBoardToMatch(board, c.match))
     );
 
@@ -201,7 +204,11 @@ export function dispatchIdleStations(
       assignedMatchIds.add(candidate.match.id);
       newlyBusyPlayers.add(candidate.match.player1_id!);
       newlyBusyPlayers.add(candidate.match.player2_id!);
-      if (candidate.match.referee_id) {
+      if (
+        candidate.match.referee_id &&
+        candidate.match.referee_id !== candidate.match.player1_id &&
+        candidate.match.referee_id !== candidate.match.player2_id
+      ) {
         newlyBusyPlayers.add(candidate.match.referee_id);
       }
 

@@ -166,4 +166,88 @@ describe('getGroupedRefereeCandidates', () => {
     // p2 was not in either group
     expect(result.others.map((c) => c.playerId)).toEqual(['p2']);
   });
+
+  it('prioritizes players still in the game over players who have finished the tournament', () => {
+    const match: RefereeSelectionMatch = {
+      id: 'ko2',
+      round: 2,
+      player1_id: 'p1',
+      player2_id: 'p2',
+    };
+
+    // p3 has an upcoming match in round 3 (still in the game, bye in round 2)
+    // p4 lost their round 1 match and has completed all their games (finished tournament)
+    const allMatches: RefereeSelectionMatch[] = [
+      match,
+      { id: 'm_p3_r3', round: 3, player1_id: 'p3', player2_id: 'p5', status: 'pending' },
+      {
+        id: 'm_p4_r1',
+        round: 1,
+        player1_id: 'p4',
+        player2_id: 'p1',
+        status: 'completed',
+        winner_id: 'p1',
+        ended_at: '2026-11-05T10:00:00Z',
+      },
+    ];
+
+    const result = getGroupedRefereeCandidates({ match, allMatches, players, boards });
+    const all = [...result.recommended, ...result.others];
+
+    const p3Option = all.find((c) => c.playerId === 'p3')!;
+    const p4Option = all.find((c) => c.playerId === 'p4')!;
+
+    expect(p3Option.isStillInGame).toBe(true);
+    expect(p3Option.isRecentlyFinished).toBe(false);
+
+    expect(p4Option.isStillInGame).toBe(false);
+    expect(p4Option.isRecentlyFinished).toBe(true);
+    expect(p4Option.finishedAt).toBe('2026-11-05T10:00:00Z');
+
+    // p3 should be ranked higher than p4
+    const p3Index = all.findIndex((c) => c.playerId === 'p3');
+    const p4Index = all.findIndex((c) => c.playerId === 'p4');
+    expect(p3Index).toBeLessThan(p4Index);
+  });
+
+  it('ranks players who recently finished tournament by finishedAt descending', () => {
+    const match: RefereeSelectionMatch = {
+      id: 'ko3',
+      round: 3,
+      player1_id: 'p1',
+      player2_id: 'p2',
+    };
+
+    // p3 finished at 12:00, p4 finished at 14:00 (more recently)
+    const allMatches: RefereeSelectionMatch[] = [
+      match,
+      {
+        id: 'm_p3',
+        round: 1,
+        player1_id: 'p3',
+        player2_id: 'p1',
+        status: 'completed',
+        winner_id: 'p1',
+        ended_at: '2026-11-05T12:00:00Z',
+      },
+      {
+        id: 'm_p4',
+        round: 2,
+        player1_id: 'p4',
+        player2_id: 'p2',
+        status: 'completed',
+        winner_id: 'p2',
+        ended_at: '2026-11-05T14:00:00Z',
+      },
+    ];
+
+    const result = getGroupedRefereeCandidates({ match, allMatches, players, boards });
+    const all = [...result.recommended, ...result.others];
+
+    const p3Index = all.findIndex((c) => c.playerId === 'p3');
+    const p4Index = all.findIndex((c) => c.playerId === 'p4');
+
+    // p4 finished more recently (14:00 > 12:00), so p4 should rank ahead of p3
+    expect(p4Index).toBeLessThan(p3Index);
+  });
 });

@@ -49,6 +49,7 @@ function assignNextMatchRefereeIfEligible(
 
   const parentMatch = matchMap.get(source.next_match_id);
   if (!parentMatch || parentMatch.referee_id) return;
+  if (parentMatch.player1_id === loserId || parentMatch.player2_id === loserId) return;
 
   parentMatch.referee_id = loserId;
   matchUpdates.set(parentMatch.id, {
@@ -148,6 +149,15 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     targetMatch.winner_id = newWinnerId;
     targetMatch.status = targetUpdate.status!;
     targetMatch.board_id = null;
+    if (originalMatchMap.get(targetMatch.id)!.winner_id) {
+      clearNextMatchRefereeIfAssignedBySource(
+        targetMatch,
+        originalMatchMap.get(targetMatch.id)!.winner_id,
+        matchMap,
+        matchUpdates,
+        now
+      );
+    }
     assignNextMatchRefereeIfEligible(targetMatch, newWinnerId, matchMap, matchUpdates, now, hasReferees);
   } else if (resolution.type === 'reopen') {
     const targetUpdate: Partial<MatchRow> = {
@@ -214,10 +224,19 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
       if (parentMatch.board_id) boardsToFree.add(parentMatch.board_id);
       const parentStartingScore = getStartingScore(parentMatch.game_mode || tournamentGameMode);
 
+      const shouldClearReferee =
+        parentMatch.referee_id &&
+        (parentMatch.referee_id === newPlayer1Id || parentMatch.referee_id === newPlayer2Id);
+
+      if (shouldClearReferee) {
+        parentMatch.referee_id = null;
+      }
+
       matchUpdates.set(parentMatch.id, {
         ...(matchUpdates.get(parentMatch.id) || {}),
         player1_id: newPlayer1Id,
         player2_id: newPlayer2Id,
+        ...(shouldClearReferee ? { referee_id: null } : {}),
         player1_legs_won: 0,
         player2_legs_won: 0,
         player1_score: parentStartingScore,

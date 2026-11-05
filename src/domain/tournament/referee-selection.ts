@@ -14,6 +14,9 @@ export interface RefereeSelectionMatch {
   referee_id?: string | null;
   status?: string | null;
   board_id?: string | null;
+  winner_id?: string | null;
+  ended_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface RefereeSelectionBoard {
@@ -31,6 +34,9 @@ export interface RefereeOption {
   isCurrentlyPlaying: boolean;
   currentBoardNumber: number | null;
   dutyCount: number;
+  isStillInGame: boolean;
+  isRecentlyFinished: boolean;
+  finishedAt: string | null;
 }
 
 export interface GroupedRefereeOptions {
@@ -168,15 +174,45 @@ export function getGroupedRefereeCandidates({
       });
     }
 
-    const isRecommended =
-      recommendedGroupNumbers.size > 0
-        ? hasRecommendedGroup
-        : !playingThisRoundPlayerIds.has(player.id); // In pure knockout with no groups, idle/bye players are recommended
-
     const isByeInRound = !playingThisRoundPlayerIds.has(player.id);
     const isCurrentlyPlaying = activePlayingMap.has(player.id);
     const currentBoardNumber = activePlayingMap.get(player.id) ?? null;
     const dutyCount = dutyCounts.get(player.id) ?? 0;
+
+    const playerMatches = allMatches.filter(
+      (m) => m.player1_id === player.id || m.player2_id === player.id
+    );
+
+    const hasSettledMatches = playerMatches.some(
+      (m) => m.status === 'completed' || m.status === 'walkover'
+    );
+    const hasUnsettledMatches = playerMatches.some(
+      (m) =>
+        m.status !== 'completed' &&
+        m.status !== 'walkover' &&
+        m.status !== 'cancelled' &&
+        m.status !== 'bye'
+    );
+
+    const isRecentlyFinished = hasSettledMatches && !hasUnsettledMatches;
+    const isStillInGame = !isRecentlyFinished;
+
+    let finishedAt: string | null = null;
+    if (isRecentlyFinished) {
+      for (const m of playerMatches) {
+        if (m.status === 'completed' || m.status === 'walkover') {
+          const t = m.ended_at || m.updated_at || null;
+          if (t && (!finishedAt || t > finishedAt)) {
+            finishedAt = t;
+          }
+        }
+      }
+    }
+
+    const isRecommended =
+      recommendedGroupNumbers.size > 0
+        ? hasRecommendedGroup
+        : (isByeInRound && isStillInGame) || isRecentlyFinished;
 
     return {
       playerId: player.id,
@@ -188,6 +224,9 @@ export function getGroupedRefereeCandidates({
       isCurrentlyPlaying,
       currentBoardNumber,
       dutyCount,
+      isStillInGame,
+      isRecentlyFinished,
+      finishedAt,
     };
   };
 
@@ -197,24 +236,38 @@ export function getGroupedRefereeCandidates({
       return a.isCurrentlyPlaying ? 1 : -1;
     }
 
-    // 2. Bye in this round
-    if (a.isByeInRound !== b.isByeInRound) {
+    // 2. Players still in the game prioritized over players who finished
+    if (a.isStillInGame !== b.isStillInGame) {
+      return a.isStillInGame ? -1 : 1;
+    }
+
+    // 3. For players still in the game: prioritize bye/idle in this round
+    if (a.isStillInGame && a.isByeInRound !== b.isByeInRound) {
       return a.isByeInRound ? -1 : 1;
     }
 
-    // 3. Lowest cumulative duty count
+    // 4. For players who finished the tournament: prioritize who recently finished (latest finishedAt first)
+    if (a.isRecentlyFinished && b.isRecentlyFinished) {
+      if (a.finishedAt && b.finishedAt && a.finishedAt !== b.finishedAt) {
+        return b.finishedAt.localeCompare(a.finishedAt);
+      }
+      if (a.finishedAt && !b.finishedAt) return -1;
+      if (!a.finishedAt && b.finishedAt) return 1;
+    }
+
+    // 5. Fairness: Lowest cumulative referee duty count
     if (a.dutyCount !== b.dutyCount) {
       return a.dutyCount - b.dutyCount;
     }
 
-    // 4. Seed number tiebreak
+    // 6. Seed number tiebreak
     const seedA = a.seedNumber ?? Number.MAX_SAFE_INTEGER;
     const seedB = b.seedNumber ?? Number.MAX_SAFE_INTEGER;
     if (seedA !== seedB) {
       return seedA - seedB;
     }
 
-    // 5. Alphabetical tiebreak
+    // 7. Alphabetical tiebreak
     return a.nickname.localeCompare(b.nickname);
   };
 

@@ -635,9 +635,15 @@ async function advanceTournamentPhaseIfComplete(
       }
     }
 
+    const qualifierIds = new Set(qualifiers.map((q) => q.id));
+    const cleanedEliminatedByGroup = new Map<number, PlayerRow[]>();
+    partition.eliminatedByGroup.forEach((pList: PlayerRow[], grp: number) => {
+      cleanedEliminatedByGroup.set(grp, pList.filter((p: PlayerRow) => !qualifierIds.has(p.id)));
+    });
+
     groupContext = {
       playerGroupMap: partition.playerGroupMap,
-      eliminatedByGroup: partition.eliminatedByGroup,
+      eliminatedByGroup: cleanedEliminatedByGroup,
     };
   } else {
     const winnerId = getEliminationPhaseWinnerId(currentPhaseMatches);
@@ -829,11 +835,6 @@ export async function advanceTournamentPhaseManually(
       priorPhase.qualifiersPerGroup,
       Boolean(priorPhase.extraQualifierForLargerGroups)
     );
-    groupContext = {
-      playerGroupMap: partition.playerGroupMap,
-      eliminatedByGroup: partition.eliminatedByGroup,
-    };
-
     if (options?.qualifierPlayerIds && options.qualifierPlayerIds.length >= 2) {
       const playerMap = new Map(players.map((p) => [p.id, p]));
       for (const id of options.qualifierPlayerIds) {
@@ -857,6 +858,17 @@ export async function advanceTournamentPhaseManually(
         }
       }
     }
+
+    const qualifierIds = new Set(qualifiers.map((q) => q.id));
+    const cleanedEliminatedByGroup = new Map<number, PlayerRow[]>();
+    partition.eliminatedByGroup.forEach((pList: PlayerRow[], grp: number) => {
+      cleanedEliminatedByGroup.set(grp, pList.filter((p: PlayerRow) => !qualifierIds.has(p.id)));
+    });
+
+    groupContext = {
+      playerGroupMap: partition.playerGroupMap,
+      eliminatedByGroup: cleanedEliminatedByGroup,
+    };
   } else {
     if (options?.qualifierPlayerIds && options.qualifierPlayerIds.length >= 2) {
       const playerMap = new Map(players.map((p) => [p.id, p]));

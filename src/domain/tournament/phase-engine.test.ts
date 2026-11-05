@@ -450,71 +450,7 @@ describe('rankWildcardCandidates and wildcards integration', () => {
     // Total advancing: 3 players (2 direct + 1 wildcard)
     const pl = players(8);
 
-    // Group 1:
-    // p1 wins all 3 matches (3 wins -> 1st place direct qualifier)
-    // p2 and p3 both win 1 match and have identical leg stats
-    // But p3 beat p2 in their direct match!
-    // p4 wins 1 match (against p3)
-    const g1 = [
-      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      { group_number: 1, player1_id: 'p1', player2_id: 'p4', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      // p3 beats p2 head-to-head
-      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
-      // p2 beats p4
-      { group_number: 1, player1_id: 'p2', player2_id: 'p4', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
-      // p4 beats p3
-      { group_number: 1, player1_id: 'p3', player2_id: 'p4', winner_id: 'p4', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
-    ];
-    // In G1:
-    // p1: 3 wins (diff +6)
-    // p2: 1 win, legs 3:5 (diff -2)
-    // p3: 1 win, legs 3:5 (diff -2)
-    // p4: 1 win, legs 3:5 (diff -2)
-    // Mini-league among {p2, p3, p4}: each has 1 win against each other.
-    // Let's make it a clean 2-player tie between p2 and p3 by having p2 and p3 beat p4:
-    const cleanG1 = [
-      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      { group_number: 1, player1_id: 'p1', player2_id: 'p4', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      // p3 beats p2 2-1
-      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
-      // p2 beats p4 2-0
-      { group_number: 1, player1_id: 'p2', player2_id: 'p4', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
-      // p3 beats p4 2-1 -> p3 has 2 wins, p2 has 1 win
-    ];
-
-    // Let's set identical stats between p2 (seed 2) and p3 (seed 3):
-    // p1 beats p2 (2-0) and p3 (2-0), p4 (2-0)
-    // p2 beats p4 (2-1) -> 1 win, 3 legs for, 4 legs against (diff -1)
-    // p3 beats p4 (2-1) -> 1 win, 3 legs for, 4 legs against (diff -1)
-    // p3 beats p2 (2-1):
-    // Overall with p2 vs p3 (2-1 for p3):
-    // p2: legs against p1: 0-2, against p4: 2-0 -> 2:2. Against p3: 1-2. Total p2: 1 win, legs 3:4 (diff -1).
-    // p3: legs against p1: 0-2, against p4: 1-2 -> 1:4. Against p2: 2-1. Total p3: 1 win, legs 3:5 (diff -2).
-    // To have exact identical stats:
-    // Both play 3 matches, each gets 1 win, 3 legs for, 4 legs against (diff -1):
-    // p1 beats p2 (2:0) -> p2 has 0:2
-    // p1 beats p3 (2:0) -> p3 has 0:2
-    // p4 loses to p2 (0:2) and loses to p3 (0:2) -> but then they would have 2 wins!
-    // Instead:
-    // p1 beats p2 (2:1), p1 beats p3 (2:1).
-    // p2 vs p3: p3 beats p2 (2:1).
-    // p4 beats p2 (2:0) -> p2 total legs: 1-2 + 1-2 + 0-2 = 2:6 (diff -4).
-    // p4 beats p3 (2:0) -> p3 total legs: 1-2 + 2-1 + 0-2 = 3:5 (diff -2).
-    // To make legs exactly equal:
-    // p1 beats p2 (2:1) -> p2 (1:2)
-    // p1 beats p3 (2:0) -> p3 (0:2)
-    // p4 beats p2 (2:1) -> p2 (1:2)
-    // p4 beats p3 (2:1) -> p3 (1:2)
-    // Now before p2 vs p3:
-    // p2: 0 wins, legs 2:4 (diff -2)
-    // p3: 0 wins, legs 1:4 (diff -3)
-    // Now p3 beats p2 (2:1):
-    // p2: 0+0+0 = 0 wins, legs (2+1):(4+2) = 3:6 (diff -3)
-    // p3: 0+0+1 = 1 win, legs (1+2):(4+1) = 3:5 (diff -2)
-    // Notice how head-to-head directly determines wins too when one beats the other!
-    // Now let's test directly with tied contenders across groups:
+    // Let's test tied contenders across groups:
     const matches = [
       // Group 1: p1 wins group (2-0)
       { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },

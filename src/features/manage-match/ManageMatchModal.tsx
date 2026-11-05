@@ -399,7 +399,7 @@ export function ManageMatchModal({
                             : tModal('recommendedReferees')}
                         </SelectLabel>
                         {groupedReferees.recommended.map((c) => (
-                          <SelectItem key={c.playerId} value={c.playerId}>
+                          <SelectItem key={c.playerId} value={c.playerId} disabled={c.isCurrentlyPlaying}>
                             <div className="flex items-center justify-between w-full gap-2">
                               <span className="font-medium truncate">{c.nickname}</span>
                               <span className="text-[10px] text-muted-foreground font-mono shrink-0">
@@ -407,6 +407,8 @@ export function ManageMatchModal({
                                   ? c.currentBoardNumber
                                     ? tModal('refereePlayingOnBoard', { number: c.currentBoardNumber })
                                     : tModal('refereePlaying')
+                                  : c.isRecentlyFinished
+                                  ? tModal('refereeFinished')
                                   : tModal('refereeDutiesCount', { count: c.dutyCount })}
                               </span>
                             </div>
@@ -420,7 +422,7 @@ export function ManageMatchModal({
                         <SelectSeparator />
                         <SelectLabel>{tModal('otherTournamentPlayers')}</SelectLabel>
                         {groupedReferees.others.map((c) => (
-                          <SelectItem key={c.playerId} value={c.playerId}>
+                          <SelectItem key={c.playerId} value={c.playerId} disabled={c.isCurrentlyPlaying}>
                             <div className="flex items-center justify-between w-full gap-2">
                               <span className="truncate">{c.nickname}</span>
                               <span className="text-[10px] text-muted-foreground font-mono shrink-0">
@@ -428,6 +430,8 @@ export function ManageMatchModal({
                                   ? c.currentBoardNumber
                                     ? tModal('refereePlayingOnBoard', { number: c.currentBoardNumber })
                                     : tModal('refereePlaying')
+                                  : c.isRecentlyFinished
+                                  ? tModal('refereeFinished')
                                   : tModal('refereeDutiesCount', { count: c.dutyCount })}
                               </span>
                             </div>

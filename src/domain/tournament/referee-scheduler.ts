@@ -172,8 +172,10 @@ export interface AssignKnockoutRound1Options {
 
 /**
  * Assigns referees to the first round of an elimination bracket immediately after groups.
- * For each contested match, randomly selects between the groups of that match's two players,
- * then picks an eliminated player from that group balancing least duties and highest standings rank.
+ * Preference order:
+ * 1. Players STILL IN THE GAME who are idle (e.g. Round 1 BYE players).
+ * 2. Players who RECENTLY FINISHED the tournament (eliminated players from groups, balancing least duties and highest standings rank).
+ * Guarantees that a referee is NEVER a player currently playing in that match or in Round 1.
  */
 export function assignKnockoutRound1RefereesFromGroups<T extends MatchRefereeTarget, P extends RefereeCandidate = RefereeCandidate>(
   matches: T[],
@@ -186,17 +188,47 @@ export function assignKnockoutRound1RefereesFromGroups<T extends MatchRefereeTar
     return matches.map((match) => ({ ...match, referee_id: null }));
   }
 
+  // Identify all players competing in Round 1
+  const round1PlayingIds = new Set<string>();
+  for (const m of matches) {
+    if ((m.round ?? 1) === 1 && m.status !== 'bye') {
+      if (m.player1_id) round1PlayingIds.add(m.player1_id);
+      if (m.player2_id) round1PlayingIds.add(m.player2_id);
+    }
+  }
+
+  // 1. Players still in the game who have a Round 1 BYE (idle in Round 1)
+  const byePlayerIds: string[] = [];
+  for (const m of matches) {
+    if ((m.round ?? 1) === 1 && m.status === 'bye') {
+      const winnerId = m.player1_id || m.player2_id;
+      if (winnerId && !round1PlayingIds.has(winnerId)) {
+        byePlayerIds.push(winnerId);
+      }
+    }
+  }
+
   const dutyCounts = new Map<string, number>();
   for (const list of Array.from(eliminatedByGroup.values())) {
     for (const player of list) {
       dutyCounts.set(player.id, 0);
     }
   }
+  for (const id of byePlayerIds) {
+    if (!dutyCounts.has(id)) dutyCounts.set(id, 0);
+  }
 
+  // 2. Players who recently finished the tournament (eliminated in groups and not in round 1)
   const allEliminated: P[] = [];
   for (const list of Array.from(eliminatedByGroup.values())) {
-    allEliminated.push(...list);
+    for (const player of list) {
+      if (!round1PlayingIds.has(player.id)) {
+        allEliminated.push(player);
+      }
+    }
   }
+
+  const assignedThisRound = new Set<string>();
 
   return matches.map((match) => {
     // Only assign to Round 1 contested matches
@@ -204,11 +236,39 @@ export function assignKnockoutRound1RefereesFromGroups<T extends MatchRefereeTar
       return match;
     }
 
-    const g1 = playerGroupMap.get(match.player1_id);
-    const g2 = playerGroupMap.get(match.player2_id);
+    const p1 = match.player1_id;
+    const p2 = match.player2_id;
 
-    const losers1 = g1 !== undefined ? (eliminatedByGroup.get(g1) ?? []) : [];
-    const losers2 = g2 !== undefined ? (eliminatedByGroup.get(g2) ?? []) : [];
+    // First: draw someone STILL IN THE GAME (Round 1 BYE player) who is not playing currently
+    const availableBye = byePlayerIds.find(
+      (id) => id !== p1 && id !== p2 && !assignedThisRound.has(id)
+    );
+    if (availableBye) {
+      dutyCounts.set(availableBye, (dutyCounts.get(availableBye) ?? 0) + 1);
+      assignedThisRound.add(availableBye);
+      return { ...match, referee_id: availableBye };
+    }
+
+    // If not possible to draw someone still in the game, draw a player who recently finished the tournament
+    const g1 = playerGroupMap.get(p1);
+    const g2 = playerGroupMap.get(p2);
+
+    const filterEligible = (list: P[]) =>
+      list.filter((p) => p.id !== p1 && p.id !== p2 && !round1PlayingIds.has(p.id) && !assignedThisRound.has(p.id));
+
+    const filterEligibleAllowingRepeat = (list: P[]) =>
+      list.filter((p) => p.id !== p1 && p.id !== p2 && !round1PlayingIds.has(p.id));
+
+    let losers1 = g1 !== undefined ? filterEligible(eliminatedByGroup.get(g1) ?? []) : [];
+    let losers2 = g2 !== undefined ? filterEligible(eliminatedByGroup.get(g2) ?? []) : [];
+
+    // If all eliminated players in group were already assigned once this round, relax assignedThisRound
+    if (losers1.length === 0 && g1 !== undefined) {
+      losers1 = filterEligibleAllowingRepeat(eliminatedByGroup.get(g1) ?? []);
+    }
+    if (losers2.length === 0 && g2 !== undefined) {
+      losers2 = filterEligibleAllowingRepeat(eliminatedByGroup.get(g2) ?? []);
+    }
 
     let candidatePool: P[];
     if (losers1.length > 0 && losers2.length > 0) {
@@ -217,9 +277,15 @@ export function assignKnockoutRound1RefereesFromGroups<T extends MatchRefereeTar
       candidatePool = losers1;
     } else if (losers2.length > 0) {
       candidatePool = losers2;
-    } else if (allEliminated.length > 0) {
-      candidatePool = allEliminated;
     } else {
+      let fallback = filterEligible(allEliminated);
+      if (fallback.length === 0) {
+        fallback = filterEligibleAllowingRepeat(allEliminated);
+      }
+      candidatePool = fallback;
+    }
+
+    if (candidatePool.length === 0) {
       return { ...match, referee_id: null };
     }
 
@@ -249,6 +315,7 @@ export function assignKnockoutRound1RefereesFromGroups<T extends MatchRefereeTar
 
     const chosen = sorted[0];
     dutyCounts.set(chosen.id, (dutyCounts.get(chosen.id) ?? 0) + 1);
+    assignedThisRound.add(chosen.id);
 
     return { ...match, referee_id: chosen.id };
   });
@@ -273,18 +340,26 @@ export function assignKnockoutRound1RefereesDirect<T extends MatchRefereeTarget>
     return matches.map((match) => ({ ...match, referee_id: null }));
   }
 
+  const round1Contested = matches.filter(
+    (m) => (m.round ?? 1) === 1 && m.status !== 'bye' && m.player1_id && m.player2_id
+  );
+
+  const round1ContestedPlayers = new Set<string>();
+  for (const m of round1Contested) {
+    if (m.player1_id) round1ContestedPlayers.add(m.player1_id);
+    if (m.player2_id) round1ContestedPlayers.add(m.player2_id);
+  }
+
   // Identify players with a Round 1 BYE
   const byePlayerIds: string[] = [];
   for (const m of matches) {
     if ((m.round ?? 1) === 1 && m.status === 'bye') {
       const winnerId = m.player1_id || m.player2_id;
-      if (winnerId) byePlayerIds.push(winnerId);
+      if (winnerId && !round1ContestedPlayers.has(winnerId)) {
+        byePlayerIds.push(winnerId);
+      }
     }
   }
-
-  const round1Contested = matches.filter(
-    (m) => (m.round ?? 1) === 1 && m.status !== 'bye' && m.player1_id && m.player2_id
-  );
 
   const updatedMatches = matches.map((m) => ({ ...m }));
   const matchMap = new Map<string, T>();
@@ -294,9 +369,12 @@ export function assignKnockoutRound1RefereesDirect<T extends MatchRefereeTarget>
 
   if (byePlayerIds.length > 0) {
     round1Contested.forEach((m, idx) => {
-      const refId = byePlayerIds[idx % byePlayerIds.length];
-      const target = m.id ? matchMap.get(m.id) : null;
-      if (target) target.referee_id = refId;
+      const eligibleByes = byePlayerIds.filter((id) => id !== m.player1_id && id !== m.player2_id);
+      if (eligibleByes.length > 0) {
+        const refId = eligibleByes[idx % eligibleByes.length];
+        const target = m.id ? matchMap.get(m.id) : null;
+        if (target) target.referee_id = refId;
+      }
     });
     return updatedMatches;
   }
@@ -315,9 +393,12 @@ export function assignKnockoutRound1RefereesDirect<T extends MatchRefereeTarget>
 
     if (wave2PlayerIds.length > 0) {
       wave1.forEach((m, idx) => {
-        const refId = wave2PlayerIds[idx % wave2PlayerIds.length];
-        const target = m.id ? matchMap.get(m.id) : null;
-        if (target) target.referee_id = refId;
+        const eligibleWave2 = wave2PlayerIds.filter((id) => id !== m.player1_id && id !== m.player2_id);
+        if (eligibleWave2.length > 0) {
+          const refId = eligibleWave2[idx % eligibleWave2.length];
+          const target = m.id ? matchMap.get(m.id) : null;
+          if (target) target.referee_id = refId;
+        }
       });
     }
   }
