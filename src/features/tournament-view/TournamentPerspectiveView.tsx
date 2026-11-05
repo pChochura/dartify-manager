@@ -249,104 +249,110 @@ export function TournamentPerspectiveView({
           {isOpen ? (
             /* Open Tournament Tabs: 1. Draw/Bracket -> 2. Player Roster -> 3. Setup & Boards */
             <>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'viewer'}
                 onClick={() => handleSelectMode('viewer')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'viewer'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Layers className="size-3.5 shrink-0" />
                 <span>{t('perspectiveOpenDraw')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'roster'}
                 onClick={() => handleSelectMode('roster')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'roster'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Users className="size-3.5 shrink-0" />
                 <span>{t('roster.tabTitle')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'organizer'}
                 onClick={() => handleSelectMode('organizer')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'organizer'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Sliders className="size-3.5 shrink-0" />
                 <span>{t('perspectiveOpenSetup')}</span>
-              </button>
+              </Button>
             </>
           ) : (
             /* In-Progress / Completed Tournament Tabs: 1. Board Monitor -> 2. Viewer -> 3. Roster */
             <>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'organizer'}
                 onClick={() => handleSelectMode('organizer')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'organizer'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Sliders className="size-3.5 shrink-0" />
                 <span>{t('perspectiveOrganizer')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'viewer'}
                 onClick={() => handleSelectMode('viewer')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'viewer'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Eye className="size-3.5 shrink-0" />
                 <span>{t('perspectiveViewer')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="tab"
                 aria-selected={mode === 'roster'}
                 onClick={() => handleSelectMode('roster')}
                 className={cn(
                   'flex items-center gap-2 h-9 px-3.5 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap',
                   mode === 'roster'
-                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                 )}
               >
                 <Users className="size-3.5 shrink-0" />
                 <span>{t('roster.tabTitle')}</span>
-              </button>
+              </Button>
             </>
           )}
         </div>

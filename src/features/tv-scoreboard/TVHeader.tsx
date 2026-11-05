@@ -408,14 +408,16 @@ export function TVHeader({
               <div className="flex flex-col gap-2">
                 {/* Auto-Rotate */}
                 {(tournament.status === 'in_progress' || tournament.status === 'completed') && (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => onToggleAutoRotate()}
-                    className={`h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border transition-all enabled:active:scale-[0.97] ${
+                    className={cn(
+                      'h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between w-full border transition-all enabled:active:scale-[0.97]',
                       autoRotate
                         ? 'bg-primary/15 border-primary/40 text-primary'
                         : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground'
-                    }`}
+                    )}
                   >
                     <div className="flex items-center gap-2.5">
                       {autoRotate ? <Pause className="size-4" /> : <Play className="size-4 fill-current" />}
@@ -424,19 +426,21 @@ export function TVHeader({
                     <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-background/50 border border-border/40">
                       {autoRotate ? t('autoRotateOn') : t('autoRotateOff')}
                     </span>
-                  </button>
+                  </Button>
                 )}
 
                 {/* Auto-Scroll */}
                 {onToggleAutoScroll && (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => onToggleAutoScroll()}
-                    className={`h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border transition-all enabled:active:scale-[0.97] ${
+                    className={cn(
+                      'h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between w-full border transition-all enabled:active:scale-[0.97]',
                       autoScroll
                         ? 'bg-primary/15 border-primary/40 text-primary'
                         : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground'
-                    }`}
+                    )}
                   >
                     <div className="flex items-center gap-2.5">
                       <ArrowDownUp className="size-4" />
@@ -445,46 +449,49 @@ export function TVHeader({
                     <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-background/50 border border-border/40">
                       {autoScroll ? t('autoRotateOn') : t('autoRotateOff')}
                     </span>
-                  </button>
+                  </Button>
                 )}
 
                 {/* Cast to TV */}
                 {onOpenCast && (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenCast();
                     }}
-                    className={`h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border transition-all enabled:active:scale-[0.97] ${
+                    className={cn(
+                      'h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between w-full border transition-all enabled:active:scale-[0.97]',
                       isCasting
                         ? 'bg-primary/15 border-primary/40 text-primary'
                         : isCastConnecting
                         ? 'bg-primary/10 border-primary/30 text-primary'
                         : 'bg-card/30 border-border/40 text-muted-foreground hover:text-foreground'
-                    }`}
+                    )}
                   >
                     <div className="flex items-center gap-2.5">
                       <Cast className="size-4" />
                       <span>{isCasting ? deviceName || t('cast') : t('castToTv')}</span>
                     </div>
-                  </button>
+                  </Button>
                 )}
 
                 {/* Fullscreen */}
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     onToggleFullscreen();
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-muted-foreground hover:text-foreground transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between w-full border border-border/40 bg-card/30 text-muted-foreground hover:text-foreground transition-all enabled:active:scale-[0.97]"
                 >
                   <div className="flex items-center gap-2.5">
                     {isFullscreen ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
                     <span>{isFullscreen ? t('exitFullscreen') : t('fullscreen')}</span>
                   </div>
-                </button>
+                </Button>
               </div>
             </div>
 

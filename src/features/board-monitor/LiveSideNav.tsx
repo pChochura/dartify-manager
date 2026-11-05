@@ -62,12 +62,14 @@ export function LiveSideNav({
             const isActive = currentTab === item.id;
             return (
               <TooltipGuide key={item.id} content={item.label} side="right">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onSelectTab(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative size-10 rounded-xl flex flex-col items-center justify-center transition-all duration-150 cursor-pointer group',
+                    'relative size-10 rounded-xl p-0 flex flex-col items-center justify-center transition-all duration-150 cursor-pointer group',
                     isActive
                       ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
                       : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
@@ -87,7 +89,7 @@ export function LiveSideNav({
                       {item.badge}
                     </span>
                   )}
-                </button>
+                </Button>
               </TooltipGuide>
             );
           })}
@@ -118,13 +120,14 @@ export function LiveSideNav({
         {navItems.map((item) => {
           const isActive = currentTab === item.id;
           return (
-            <button
+            <Button
               key={item.id}
               type="button"
+              variant="ghost"
               onClick={() => onSelectTab(item.id)}
               className={cn(
-                'flex flex-col items-center justify-center flex-1 h-full py-1 text-[10px] font-semibold transition-colors cursor-pointer relative',
-                isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                'flex flex-col items-center justify-center flex-1 h-full py-1 px-0 text-[10px] font-semibold transition-colors cursor-pointer relative rounded-none hover:bg-transparent',
+                isActive ? 'text-primary hover:text-primary' : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {isActive && (
@@ -137,7 +140,7 @@ export function LiveSideNav({
                   {item.badge}
                 </span>
               )}
-            </button>
+            </Button>
           );
         })}
 

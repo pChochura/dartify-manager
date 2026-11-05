@@ -320,32 +320,36 @@ export function BoardMonitor({
             <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto flex-wrap min-w-0">
               {/* Sort Pills */}
               <div className="flex items-center gap-1.5" role="group" aria-label={tMonitor('boardsSortLabel')}>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   aria-pressed={boardSort === 'order'}
                   onClick={() => setBoardSort('order')}
                   className={cn(
                     'h-8 px-2.5 sm:px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
                     boardSort === 'order'
-                      ? 'bg-card text-foreground shadow-xs border border-border/60'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      ? 'bg-card text-foreground shadow-xs border-border/60'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {tMonitor('boardsSortOrder')}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   aria-pressed={boardSort === 'attention'}
                   onClick={() => setBoardSort('attention')}
                   className={cn(
                     'h-8 px-2.5 sm:px-3 text-xs font-semibold rounded-xl transition-all duration-150 cursor-pointer whitespace-nowrap',
                     boardSort === 'attention'
-                      ? 'bg-card text-foreground shadow-xs border border-border/60'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      ? 'bg-card text-foreground shadow-xs border-border/60'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {tMonitor('boardsSortAttention')}
-                </button>
+                </Button>
               </div>
 
               {/* Add Board Button */}
