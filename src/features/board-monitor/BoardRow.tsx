@@ -16,6 +16,7 @@ import {
   Layers,
   Trash2,
   Check,
+  ArrowLeftRight,
 } from '@/components/icons';
 import {
   DropdownMenu,
@@ -45,6 +46,7 @@ export interface BoardRowItemProps {
   onStartMatch: (matchId: string, boardId: string) => void;
   onSettleMatch: (match: MatchRow) => void;
   onAssignMatch: (board: BoardRow) => void;
+  onReplaceMatch?: (board: BoardRow, match: MatchRow) => void;
   onRecallMatch?: (matchId: string, boardId: string) => void;
   onPairStation?: (board: BoardRow) => void;
   onShowQr?: (board: BoardRow) => void;
@@ -66,6 +68,7 @@ export function BoardRowItem({
   onStartMatch,
   onSettleMatch,
   onAssignMatch,
+  onReplaceMatch,
   onRecallMatch,
   onPairStation,
   onShowQr,
@@ -278,6 +281,15 @@ export function BoardRowItem({
                     </span>
                   </div>
                 </DropdownMenuItem>
+
+                {onReplaceMatch && (
+                  <DropdownMenuItem
+                    onClick={() => onReplaceMatch(board, currentMatch)}
+                  >
+                    <ArrowLeftRight className="size-4 text-muted-foreground shrink-0" />
+                    <span>{tMonitor('replaceMatchBtn')}</span>
+                  </DropdownMenuItem>
+                )}
 
                 {isCalling && onRecallMatch && (
                   <DropdownMenuItem

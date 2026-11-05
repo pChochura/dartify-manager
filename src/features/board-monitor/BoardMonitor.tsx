@@ -33,10 +33,12 @@ import {
   resolveDispatchMode,
   type BoardDispatchMode,
 } from '@/domain/tournament/board-allocation';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import {
   updateBoardGroupAssignmentsAction,
   recallCallingMatchAction,
   callMatchToBoardAction,
+  replaceBoardMatchAction,
   addLiveBoardAction,
   removeLiveBoardAction,
 } from '@/app/dashboard/tournaments/actions';
@@ -67,6 +69,7 @@ export function BoardMonitor({
   tournamentId,
   tournamentName,
   tournamentPassword,
+  gameMode,
   initialBoards,
   matches,
   players,
@@ -135,8 +138,11 @@ export function BoardMonitor({
   const [qrModalBoard, setQrModalBoard] = useState<BoardRow | null>(null);
   // Remote Station Pairing modal state
   const [pairStationBoard, setPairStationBoard] = useState<BoardRow | null>(null);
-  // Manual match assignment modal state
-  const [assignModalBoard, setAssignModalBoard] = useState<BoardRow | null>(null);
+  // Manual match assignment / replacement modal state
+  const [assignModalState, setAssignModalState] = useState<{
+    board: BoardRow;
+    replacingMatch?: MatchRow | null;
+  } | null>(null);
 
   const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
 
@@ -420,7 +426,8 @@ export function BoardMonitor({
                   totalBoards={localBoards.length}
                   onStartMatch={(mId, bId) => handleStartMatch(mId, bId)}
                   onSettleMatch={(m) => setSelectedMatch(m)}
-                  onAssignMatch={(b) => setAssignModalBoard(b)}
+                  onAssignMatch={(b) => setAssignModalState({ board: b })}
+                  onReplaceMatch={(b, m) => setAssignModalState({ board: b, replacingMatch: m })}
                   onRecallMatch={(mId, bId) => handleRecallMatch(mId, bId)}
                   onPairStation={(b) => setPairStationBoard(b)}
                   onShowQr={(b) => setQrModalBoard(b)}
@@ -475,19 +482,53 @@ export function BoardMonitor({
         />
       )}
 
-      {/* Manual Match Assignment Modal */}
-      {assignModalBoard && (
+      {/* Manual Match Assignment / Replacement Modal */}
+      {assignModalState && (
         <AssignMatchToBoardModal
-          board={assignModalBoard}
-          isOpen={Boolean(assignModalBoard)}
-          onClose={() => setAssignModalBoard(null)}
+          board={assignModalState.board}
+          isOpen={Boolean(assignModalState)}
+          onClose={() => setAssignModalState(null)}
           queue={queue}
           playerMap={playerMap}
+          isReplacing={Boolean(assignModalState.replacingMatch)}
           onAssignMatch={async (matchId: string, boardId: string) => {
-            const res = await callMatchToBoardAction(tournamentId, matchId, boardId);
-            if (!res.error) {
-              updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
-              updateMatch(matchId, (m) => ({ ...m, status: 'calling', board_id: boardId }));
+            const replacingMatch = assignModalState.replacingMatch;
+            if (replacingMatch) {
+              const res = await replaceBoardMatchAction(
+                tournamentId,
+                boardId,
+                replacingMatch.id,
+                matchId
+              );
+              if (res?.error) {
+                setBoardActionError(res.error);
+              } else {
+                const startingScore = getStartingScore(replacingMatch.game_mode || gameMode || '501');
+                updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
+                updateMatch(replacingMatch.id, (m) => ({
+                  ...m,
+                  status: 'pending',
+                  board_id: null,
+                  player1_legs_won: 0,
+                  player2_legs_won: 0,
+                  player1_score: startingScore,
+                  player2_score: startingScore,
+                  current_leg: 1,
+                  current_turn_player_id: m.player1_id || null,
+                  winner_id: null,
+                  started_at: null,
+                  ended_at: null,
+                }));
+                updateMatch(matchId, (m) => ({ ...m, status: 'calling', board_id: boardId }));
+              }
+            } else {
+              const res = await callMatchToBoardAction(tournamentId, matchId, boardId);
+              if (res?.error) {
+                setBoardActionError(res.error);
+              } else {
+                updateBoard(boardId, (b) => ({ ...b, status: 'calling', current_match_id: matchId }));
+                updateMatch(matchId, (m) => ({ ...m, status: 'calling', board_id: boardId }));
+              }
             }
           }}
         />

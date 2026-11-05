@@ -1384,6 +1384,45 @@ export async function callMatchToBoardAction(
   return { success: true };
 }
 
+export async function replaceBoardMatchAction(
+  tournamentId: string,
+  boardId: string,
+  currentMatchId: string,
+  replacementMatchId: string
+) {
+  const { user, supabase, deps } = await organizerContext();
+  if (!user) return { error: UNAUTHORIZED };
+  if (!(await deps.tournaments.findOwned(tournamentId, user.id))) return { error: UNAUTHORIZED };
+
+  if (currentMatchId === replacementMatchId) {
+    return { error: 'Cannot replace match with itself.' };
+  }
+
+  const resetResult = await resetMatchResult(supabase, tournamentId, currentMatchId);
+  if (resetResult.error) return { error: resetResult.error };
+
+  const now = new Date().toISOString();
+  const { error: matchError } = await supabase
+    .from('matches')
+    .update({ board_id: boardId, status: 'calling', updated_at: now })
+    .eq('id', replacementMatchId)
+    .eq('tournament_id', tournamentId);
+  if (matchError) return { error: matchError.message };
+
+  const { error: boardError } = await supabase
+    .from('boards')
+    .update({ current_match_id: replacementMatchId, status: 'calling', updated_at: now })
+    .eq('id', boardId)
+    .eq('tournament_id', tournamentId);
+  if (boardError) return { error: boardError.message };
+
+  revalidateTournament(tournamentId);
+  revalidatePath(`/match/${currentMatchId}`);
+  revalidatePath(`/match/${replacementMatchId}`);
+  revalidatePath(`/tournaments/${tournamentId}`);
+  return { success: true };
+}
+
 export async function updateTournamentVisibilityAction(
   tournamentId: string,
   isPrivate: boolean

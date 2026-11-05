@@ -15,6 +15,7 @@ import {
   Play,
   Loader2,
   User,
+  ArrowLeftRight,
 } from '@/components/icons';
 import type { QueueItem } from '@/domain/tournament/board-allocation';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
@@ -28,6 +29,7 @@ interface AssignMatchToBoardModalProps {
   queue: QueueItem[];
   playerMap: Map<string, PlayerRow>;
   onAssignMatch: (matchId: string, boardId: string) => Promise<void>;
+  isReplacing?: boolean;
 }
 
 export function AssignMatchToBoardModal({
@@ -37,6 +39,7 @@ export function AssignMatchToBoardModal({
   queue,
   playerMap,
   onAssignMatch,
+  isReplacing = false,
 }: AssignMatchToBoardModalProps) {
   const t = useTranslations('Tournament.boardMonitor');
   const tBracket = useTranslations('Tournament.bracket');
@@ -59,9 +62,19 @@ export function AssignMatchToBoardModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && !assigningMatchId && onClose()}>
       <DialogContent size="md">
         <DialogHeader
-          icon={<Clock className="size-5 text-muted-foreground shrink-0" />}
-          title={t('assignModalTitle', { number: board.board_number })}
-          description={t('assignModalSubtitle')}
+          icon={
+            isReplacing ? (
+              <ArrowLeftRight className="size-5 text-muted-foreground shrink-0" />
+            ) : (
+              <Clock className="size-5 text-muted-foreground shrink-0" />
+            )
+          }
+          title={
+            isReplacing
+              ? t('replaceModalTitle', { number: board.board_number })
+              : t('assignModalTitle', { number: board.board_number })
+          }
+          description={isReplacing ? t('replaceModalSubtitle') : t('assignModalSubtitle')}
           onClose={assigningMatchId ? undefined : onClose}
         />
 
@@ -204,12 +217,16 @@ export function AssignMatchToBoardModal({
                       {isAssigningThis ? (
                         <>
                           <Loader2 className="size-3.5 animate-spin" />
-                          <span>{t('callingToBoard')}</span>
+                          <span>{isReplacing ? t('replacingToBoard') : t('callingToBoard')}</span>
                         </>
                       ) : (
                         <>
-                          <Play className="size-3 fill-current" />
-                          <span>{t('callToBoardBtn')}</span>
+                          {isReplacing ? (
+                            <ArrowLeftRight className="size-3" />
+                          ) : (
+                            <Play className="size-3 fill-current" />
+                          )}
+                          <span>{isReplacing ? t('replaceToBoardBtn') : t('callToBoardBtn')}</span>
                         </>
                       )}
                     </Button>
