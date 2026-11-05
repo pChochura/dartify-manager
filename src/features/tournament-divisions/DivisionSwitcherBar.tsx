@@ -236,8 +236,10 @@ export function DivisionSwitcherBar({
         </div>
 
         {/* Add Division Button */}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={() => {
             applyPreset('women');
             setIsAddOpen(true);
@@ -246,7 +248,7 @@ export function DivisionSwitcherBar({
         >
           <Plus className="size-3.5 text-primary" />
           <span>{t('addDivision')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Add Division Modal */}
@@ -272,54 +274,62 @@ export function DivisionSwitcherBar({
                 {t('presetsTitle')}
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => applyPreset('women')}
                   className={cn(
-                    'min-h-8 py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer',
+                    'min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 whitespace-normal cursor-pointer',
                     divisionName === t('divisionWomen')
                       ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('divisionWomen')}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => applyPreset('juniors')}
                   className={cn(
-                    'min-h-8 py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer',
+                    'min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 whitespace-normal cursor-pointer',
                     divisionName === t('divisionJuniors')
                       ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   {t('divisionJuniors')}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => applyPreset('lucky_loser')}
                   className={cn(
-                    'min-h-8 py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer',
+                    'min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 whitespace-normal cursor-pointer',
                     isConsolation
                       ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
                       : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   )}
                 >
                   {t('divisionLuckyLoser')}
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => applyPreset('custom')}
                   className={cn(
-                    'min-h-8 py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 cursor-pointer',
+                    'min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-medium leading-tight border transition-colors flex items-center justify-center text-center w-full line-clamp-2 whitespace-normal cursor-pointer',
                     !isConsolation && divisionName !== t('divisionWomen') && divisionName !== t('divisionJuniors')
                       ? 'bg-card text-foreground font-bold border-border/70 shadow-xs'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
+                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                   )}
                 >
                   {t('customPreset')}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -420,10 +430,11 @@ export function DivisionSwitcherBar({
 
             {/* Phases Configurator Accordion */}
             <div className="flex flex-col gap-2.5">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => setIsPhasesOpen(!isPhasesOpen)}
-                className="flex items-center justify-between gap-3 text-left py-1 group cursor-pointer hover:opacity-90 transition-opacity"
+                className="flex items-center justify-between gap-3 text-left py-1 px-0 h-auto w-full group cursor-pointer hover:bg-transparent hover:opacity-90 transition-opacity"
               >
                 <div className="flex items-center gap-2">
                   <Layers className="size-4 text-primary shrink-0" />
@@ -442,7 +453,7 @@ export function DivisionSwitcherBar({
                     <ChevronDown className="size-3.5" />
                   )}
                 </div>
-              </button>
+              </Button>
 
               {isPhasesOpen && (
                 <div className="pt-2 flex flex-col gap-2.5">

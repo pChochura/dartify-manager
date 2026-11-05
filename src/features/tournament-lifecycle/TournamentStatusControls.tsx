@@ -281,14 +281,16 @@ export function TournamentStatusControls({
               <div className="text-xs text-destructive flex items-center justify-start sm:justify-end gap-1.5 py-0.5 animate-in fade-in duration-150">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span className="text-left sm:text-right">{formattedActionError}</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={lifecycle.clearActionError}
-                  className="text-destructive/70 hover:text-destructive p-0.5 rounded transition-colors ml-0.5"
+                  className="size-5 p-0 text-destructive/70 hover:text-destructive hover:bg-destructive/10 rounded transition-colors ml-0.5"
                   aria-label={tCommon('cancel')}
                 >
                   <X className="size-3" />
-                </button>
+                </Button>
               </div>
             )}
 

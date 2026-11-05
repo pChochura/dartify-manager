@@ -18,7 +18,9 @@ import {
 } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -139,31 +141,33 @@ export function PlayerRosterList({
 
               {player.team_name && player.team_player1_name && player.team_player2_name ? (
                 <div className="flex flex-col min-w-0">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => onSelectPlayer?.(player)}
-                    className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
+                    className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground justify-start"
                     title={t('playerDetails.open') || 'Szczegóły zawodnika'}
                   >
                     <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
                       {player.team_name}
                     </span>
-                  </button>
+                  </Button>
                   <span className="text-[11px] text-muted-foreground truncate">
                     {player.team_player1_name} & {player.team_player2_name}
                   </span>
                 </div>
               ) : (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   onClick={() => onSelectPlayer?.(player)}
-                  className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground"
+                  className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground justify-start"
                   title={t('playerDetails.open') || 'Szczegóły zawodnika'}
                 >
                   <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
                     {player.nickname}
                   </span>
-                </button>
+                </Button>
               )}
 
               <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
@@ -192,17 +196,20 @@ export function PlayerRosterList({
                       : t('checkIn.toggleConfirmed') || 'Potwierdź obecność'
                   }
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={isUpdatingCheckIn}
                     onClick={() => onToggleCheckIn(player.id)}
-                    className={`h-8 px-3 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer enabled:active:scale-[0.96] ${
+                    className={cn(
+                      'h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
                       isConfirmed
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                         : isAbsent
                         ? 'border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:border-destructive/40'
                         : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20 hover:border-amber-500/40'
-                    }`}
+                    )}
                   >
                     {isUpdatingCheckIn ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -220,7 +227,7 @@ export function PlayerRosterList({
                         ? t('checkIn.absent') || 'Nieobecny'
                         : t('checkIn.registered') || 'Oczekujący'}
                     </span>
-                  </button>
+                  </Button>
                 </TooltipGuide>
               ) : (
                 <Badge
@@ -260,15 +267,18 @@ export function PlayerRosterList({
                         : t('feeStatusUnpaidToggle') || 'Oznacz wpisowe jako opłacone'
                     }
                   >
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       disabled={isUpdatingFee}
                       onClick={() => onToggleFee(player.id)}
-                      className={`h-8 px-3 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer enabled:active:scale-[0.96] ${
+                      className={cn(
+                        'h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
                         hasFeePaid
                           ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                           : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
-                      }`}
+                      )}
                     >
                       {isUpdatingFee ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -278,7 +288,7 @@ export function PlayerRosterList({
                       <span className="hidden sm:inline">
                         {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
                       </span>
-                    </button>
+                    </Button>
                   </TooltipGuide>
                 ) : hasFeePaid ? (
                   <Badge

@@ -682,8 +682,10 @@ export function StartTournamentDraftCanvas({
           </div>
 
           <div className="flex items-center gap-1 shrink-0 relative z-20">
-            <button
+            <Button
               type="button"
+              variant={isOpen ? 'default' : 'ghost'}
+              size="icon-sm"
               data-swap-trigger={player.id}
               onPointerDown={(e) => {
                 e.stopPropagation();
@@ -695,7 +697,7 @@ export function StartTournamentDraftCanvas({
               }}
               onClick={(e) => handleToggleSwapOverlay(e, player.id)}
               className={cn(
-                'size-7 sm:size-6 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer touch-manipulation',
+                'size-7 sm:size-6 rounded-lg p-0 flex items-center justify-center transition-all shrink-0 cursor-pointer touch-manipulation',
                 isOpen
                   ? 'bg-primary text-primary-foreground shadow-xs ring-1 ring-primary'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent hover:border-border/60'
@@ -704,7 +706,7 @@ export function StartTournamentDraftCanvas({
               aria-label={t('startDialog.swapAction')}
             >
               <ArrowLeftRight className="size-3.5 sm:size-3 pointer-events-none" />
-            </button>
+            </Button>
           </div>
         </div>
       );
@@ -774,17 +776,18 @@ export function StartTournamentDraftCanvas({
 
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {/* Seeded Mode */}
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => handleRequestDraftMode('seeded')}
             className={cn(
-              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
+              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal',
               draftMode === 'seeded'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
+            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start w-full">
               <Trophy
                 className={cn(
                   'size-3.5 sm:size-4 shrink-0',
@@ -796,20 +799,21 @@ export function StartTournamentDraftCanvas({
             <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
               {t('startDialog.modeSeededDesc')}
             </span>
-          </button>
+          </Button>
 
           {/* Random Mode */}
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => handleRequestDraftMode('random')}
             className={cn(
-              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
+              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal',
               draftMode === 'random'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
+            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start w-full">
               <Dices
                 className={cn(
                   'size-3.5 sm:size-4 shrink-0',
@@ -821,20 +825,21 @@ export function StartTournamentDraftCanvas({
             <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
               {t('startDialog.modeRandomDesc')}
             </span>
-          </button>
+          </Button>
 
           {/* Registration Order Mode */}
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => handleRequestDraftMode('registration')}
             className={cn(
-              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group',
+              'flex flex-col p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal',
               draftMode === 'registration'
                 ? 'bg-card text-foreground font-semibold shadow-xs border-border/60'
                 : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
             )}
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start">
+            <div className="flex items-center gap-1.5 sm:gap-2 justify-center sm:justify-start w-full">
               <Clock
                 className={cn(
                   'size-3.5 sm:size-4 shrink-0',
@@ -846,7 +851,7 @@ export function StartTournamentDraftCanvas({
             <span className="text-[10px] text-muted-foreground leading-normal mt-1 pl-6 hidden sm:block">
               {t('startDialog.modeRegistrationDesc')}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -1101,8 +1106,10 @@ export function StartTournamentDraftCanvas({
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0 relative z-20">
-                        <button
+                        <Button
                           type="button"
+                          variant={isOpen ? 'default' : 'ghost'}
+                          size="icon-sm"
                           data-swap-trigger={player.id}
                           onPointerDown={(e) => {
                             e.stopPropagation();
@@ -1114,7 +1121,7 @@ export function StartTournamentDraftCanvas({
                           }}
                           onClick={(e) => handleToggleSwapOverlay(e, player.id)}
                           className={cn(
-                            'size-7 sm:size-6 rounded-md flex items-center justify-center transition-all shrink-0 cursor-pointer touch-manipulation',
+                            'size-7 sm:size-6 rounded-md p-0 flex items-center justify-center transition-all shrink-0 cursor-pointer touch-manipulation',
                             isOpen
                               ? 'bg-primary text-primary-foreground shadow-xs ring-1 ring-primary'
                               : 'text-muted-foreground hover:text-foreground hover:bg-muted/40 border border-transparent hover:border-border/60'
@@ -1123,7 +1130,7 @@ export function StartTournamentDraftCanvas({
                           aria-label={t('startDialog.swapAction')}
                         >
                           <ArrowLeftRight className="size-3.5 sm:size-3 pointer-events-none" />
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   );
@@ -1235,14 +1242,16 @@ export function StartTournamentDraftCanvas({
                   <span className="font-mono text-muted-foreground/70">
                     {getPlayerLocationLabel(targetPlayer.id)}
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={() => setSwapOverlay(null)}
-                    className="size-4 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
+                    className="size-4 p-0 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors cursor-pointer"
                     aria-label={t('close')}
                   >
                     <X className="size-3" />
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -1255,18 +1264,20 @@ export function StartTournamentDraftCanvas({
                   {currentGroups
                     .filter((g) => g.groupIndex !== playerGroup?.groupIndex)
                     .map((targetGrp) => (
-                      <button
+                      <Button
                         key={`move-to-${targetGrp.groupIndex}`}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => {
                           handleMovePlayer(targetPlayer.id, targetGrp.groupIndex);
                           setSwapOverlay(null);
                         }}
-                        className="flex items-center gap-2 w-full px-2 py-1.5 rounded-lg text-left text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                        className="flex items-center justify-start gap-2 w-full px-2 py-1.5 rounded-lg text-left text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer h-auto whitespace-normal"
                       >
                         <ArrowLeftRight className="size-3 shrink-0" />
                         <span>{t('startDialog.moveToGroup', { letter: targetGrp.groupLetter })}</span>
-                      </button>
+                      </Button>
                     ))}
                 </div>
               )}
@@ -1280,14 +1291,16 @@ export function StartTournamentDraftCanvas({
                       otherPlayer.seed_number ??
                       orderedPlayers.findIndex((p) => p.id === otherPlayer.id) + 1;
                     return (
-                      <button
+                      <Button
                         key={otherPlayer.id}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => {
                           handleSwap(targetPlayer.id, otherPlayer.id);
                           setSwapOverlay(null);
                         }}
-                        className="flex items-center justify-between gap-2 w-full px-2 py-1.5 rounded-lg text-left text-xs hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer group"
+                        className="flex items-center justify-between gap-2 w-full px-2 py-1.5 rounded-lg text-left text-xs hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer group h-auto whitespace-normal font-normal"
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground group-hover:text-primary border border-border/40 shrink-0">
@@ -1299,7 +1312,7 @@ export function StartTournamentDraftCanvas({
                         <span className="text-[10px] font-mono text-muted-foreground shrink-0">
                           {getPlayerLocationLabel(otherPlayer.id)}
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
               </div>

@@ -22,6 +22,7 @@ import {
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -242,14 +243,14 @@ export function ManualPlayerManager({
               className="pl-8 pr-8 text-xs h-8 rounded-xl bg-background/40 border-border/40"
             />
             {roster.searchQuery ? (
-              <button
-                type="button"
+              <IconButton
+                label={tCommon('clear')}
+                size="sm"
                 onClick={() => roster.setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded-md"
-                aria-label={tCommon('clear')}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 size-6 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
               >
-                <X className="size-3.5" />
-              </button>
+                <X />
+              </IconButton>
             ) : null}
           </div>
         )}
@@ -333,9 +334,11 @@ export function ManualPlayerManager({
             {unpairedPlayers.map((player) => {
               const isSelected = selectedSoloIds.includes(player.id);
               return (
-                <button
+                <Button
                   key={player.id}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setSelectedSoloIds((prev) =>
                       isSelected
@@ -348,14 +351,14 @@ export function ManualPlayerManager({
                   className={cn(
                     'h-8 px-3 rounded-xl text-xs font-semibold border inline-flex items-center gap-2 transition-all cursor-pointer',
                     isSelected
-                      ? 'border-primary/60 bg-primary/20 text-primary shadow-xs'
+                      ? 'border-primary/60 bg-primary/20 text-primary shadow-xs hover:bg-primary/25 hover:text-primary'
                       : 'border-border/40 bg-muted/20 text-foreground hover:bg-muted/35 hover:border-border/60'
                   )}
                 >
                   <User className="size-3.5 text-muted-foreground" />
                   <span>{player.team_player1_name || player.nickname}</span>
                   {isSelected && <Check className="size-3 text-primary shrink-0" />}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -387,10 +390,11 @@ export function ManualPlayerManager({
       {/* Removed Players Drawer */}
       {roster.archivedPlayers.length > 0 && (
         <div className="border-t border-border/40 bg-muted/5">
-          <button
+          <Button
             type="button"
+            variant="ghost"
             onClick={() => setShowArchived((prev) => !prev)}
-            className="w-full px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-muted-foreground hover:text-foreground transition-colors"
+            className="w-full h-auto px-4 sm:px-5 py-3 flex items-center justify-between text-xs text-muted-foreground hover:text-foreground hover:bg-transparent font-normal rounded-none"
           >
             <div className="flex items-center gap-2 font-medium">
               <Trash2 className="size-3.5 text-muted-foreground/70" />
@@ -400,7 +404,7 @@ export function ManualPlayerManager({
               </span>
             </div>
             {showArchived ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-          </button>
+          </Button>
 
           {showArchived && (
             <div className="px-4 sm:px-5 pb-4 flex flex-col divide-y divide-border/20">
@@ -414,14 +418,15 @@ export function ManualPlayerManager({
                       {player.seed_number ? `#${player.seed_number}` : '-'}
                     </span>
 
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
                       onClick={() => roster.setEditingPlayer(player)}
-                      className="text-left font-semibold text-sm truncate hover:text-primary transition-colors cursor-pointer group-hover:text-foreground line-through text-muted-foreground"
+                      className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground line-through text-muted-foreground"
                       title={t('playerDetails.open')}
                     >
                       <span>{player.nickname}</span>
-                    </button>
+                    </Button>
 
                     <TooltipGuide content={t('playerDetails.viewProfile')}>
                       <Link

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 import {
   CheckCircle2,
   Clock,
@@ -17,6 +18,7 @@ import {
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -233,15 +235,14 @@ export function PlayerDetailsDialog({
                         className="h-10 text-sm font-mono font-bold text-center"
                       />
                       {seedNumber !== null && (
-                        <button
-                          type="button"
+                        <IconButton
+                          label={t('playerDetails.clearSeed')}
+                          size="sm"
                           onClick={() => setSeedNumber(null)}
-                          className="absolute right-2 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
-                          title={t('playerDetails.clearSeed')}
-                          aria-label={t('playerDetails.clearSeed')}
+                          className="absolute right-1 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
                         >
-                          <X className="size-3.5" />
-                        </button>
+                          <X />
+                        </IconButton>
                       )}
                     </div>
                   </div>
@@ -307,15 +308,14 @@ export function PlayerDetailsDialog({
                       className="h-10 text-sm font-mono font-bold text-center"
                     />
                     {seedNumber !== null && (
-                      <button
-                        type="button"
+                      <IconButton
+                        label={t('playerDetails.clearSeed')}
+                        size="sm"
                         onClick={() => setSeedNumber(null)}
-                        className="absolute right-2 text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors cursor-pointer"
-                        title={t('playerDetails.clearSeed')}
-                        aria-label={t('playerDetails.clearSeed')}
+                        className="absolute right-1 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
                       >
-                        <X className="size-3.5" />
-                      </button>
+                        <X />
+                      </IconButton>
                     )}
                   </div>
                 </div>
@@ -328,44 +328,53 @@ export function PlayerDetailsDialog({
                 {t('playerDetails.checkInStatus')}
               </Label>
               <div className="grid grid-cols-3 gap-1.5 p-0 bg-transparent border-0">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCheckInStatus('confirmed')}
-                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={cn(
+                    'h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all',
                     checkInStatus === 'confirmed'
-                      ? 'bg-card text-emerald-400 border border-emerald-500/30'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                  }`}
+                      ? 'bg-card text-emerald-400 border-emerald-500/30 hover:bg-card hover:text-emerald-400'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                  )}
                 >
                   <CheckCircle2 className="size-3.5" />
                   <span>{t('checkIn.confirmed')}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCheckInStatus('registered')}
-                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={cn(
+                    'h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all',
                     checkInStatus === 'registered'
-                      ? 'bg-card text-amber-400 border border-amber-500/30'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                  }`}
+                      ? 'bg-card text-amber-400 border-amber-500/30 hover:bg-card hover:text-amber-400'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                  )}
                 >
                   <Clock className="size-3.5" />
                   <span>{t('checkIn.registered')}</span>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setCheckInStatus('absent')}
-                  className={`h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] cursor-pointer ${
+                  className={cn(
+                    'h-9 rounded-control text-xs font-semibold flex items-center justify-center gap-1.5 transition-all',
                     checkInStatus === 'absent'
-                      ? 'bg-card text-destructive border border-destructive/30'
-                      : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-                  }`}
+                      ? 'bg-card text-destructive border-destructive/30 hover:bg-card hover:text-destructive'
+                      : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                  )}
                 >
                   <UserX className="size-3.5" />
                   <span>{t('checkIn.absent')}</span>
-                </button>
+                </Button>
               </div>
             </div>
 

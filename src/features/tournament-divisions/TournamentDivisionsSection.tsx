@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
@@ -148,11 +149,12 @@ export function TournamentDivisionsSection({
         {/* 2-State Choice Banner: Distinct & Unambiguous */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {/* Option A: Disabled (Default) */}
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => setEnableLuckyLoser(false)}
             className={cn(
-              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
+              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal",
               !enableLuckyLoser
                 ? "bg-card text-foreground font-semibold shadow-xs border-border/60"
                 : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
@@ -178,14 +180,15 @@ export function TournamentDivisionsSection({
             <p className="text-[11px] text-muted-foreground font-normal leading-relaxed mt-1.5 pl-6.5">
               {t('luckyLoserOffDesc')}
             </p>
-          </button>
+          </Button>
 
           {/* Option B: Enabled (Consolation Bracket) */}
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => setEnableLuckyLoser(true)}
             className={cn(
-              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group",
+              "flex flex-col p-4 rounded-2xl border text-left transition-all cursor-pointer group h-auto whitespace-normal items-start justify-start w-full font-normal",
               enableLuckyLoser
                 ? "bg-amber-500/10 border-amber-500/40 text-foreground shadow-xs"
                 : "border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
@@ -211,7 +214,7 @@ export function TournamentDivisionsSection({
             <p className="text-[11px] text-muted-foreground font-normal leading-relaxed mt-1.5 pl-6.5">
               {t('luckyLoserOnDesc')}
             </p>
-          </button>
+          </Button>
         </div>
 
         {/* Board Picker for Lucky Loser (only when turned on) */}
@@ -285,15 +288,17 @@ export function TournamentDivisionsSection({
                       </span>
                     )}
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleRemoveDivision(division.id)}
-                    className="h-7 px-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 text-destructive hover:bg-destructive/10 transition-colors"
+                    className="h-7 px-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors"
                     title={t('removeDivision')}
                   >
                     <Trash2 className="size-3.5" />
                     <span className="hidden sm:inline">{t('removeDivision')}</span>
-                  </button>
+                  </Button>
                 </div>
 
                 {/* Division Settings Grid: 2-column compact standard h-9 controls */}
@@ -381,14 +386,15 @@ export function TournamentDivisionsSection({
 
                 {/* Phases Configurator Accordion */}
                 <div className="flex flex-col gap-2.5">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() =>
                       handleUpdateDivision(division.id, {
                         isPhasesOpen: !division.isPhasesOpen,
                       })
                     }
-                    className="flex items-center justify-between gap-3 text-left py-1 group cursor-pointer hover:opacity-90 transition-opacity"
+                    className="flex items-center justify-between gap-3 text-left py-1 px-0 h-auto w-full group cursor-pointer hover:bg-transparent hover:opacity-90 transition-opacity"
                   >
                     <div className="flex items-center gap-2">
                       <Layers className="size-4 text-primary shrink-0" />
@@ -411,7 +417,7 @@ export function TournamentDivisionsSection({
                         <ChevronDown className="size-3.5" />
                       )}
                     </div>
-                  </button>
+                  </Button>
 
                   {division.isPhasesOpen && (
                     <div className="pt-2 flex flex-col gap-2.5">
@@ -466,36 +472,42 @@ export function TournamentDivisionsSection({
           {t('presetsTitle')}:
         </span>
         <div className="grid grid-cols-3 gap-2 w-full sm:flex sm:items-center sm:gap-2">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() =>
               handleAddDivision(t('divisionWomen'), '501', 'single_elimination')
             }
-            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer whitespace-normal"
           >
             <Plus className="size-3.5 text-primary shrink-0" />
             <span className="line-clamp-2">{t('divisionWomen')}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() =>
               handleAddDivision(t('divisionJuniors'), '301', 'single_elimination')
             }
-            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer whitespace-normal"
           >
             <Plus className="size-3.5 text-primary shrink-0" />
             <span className="line-clamp-2">{t('divisionJuniors')}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => handleAddDivision('', '501', 'groups')}
-            className="min-h-8 py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer"
+            className="min-h-8 h-auto py-1.5 px-3 rounded-xl text-xs font-semibold leading-tight inline-flex items-center justify-center text-center gap-1.5 border border-border/60 bg-card/40 text-foreground hover:bg-card hover:border-border transition-colors w-full sm:w-auto cursor-pointer whitespace-normal"
           >
             <Plus className="size-3.5 text-primary shrink-0" />
             <span className="line-clamp-2">{t('customPreset')}</span>
-          </button>
+          </Button>
         </div>
       </div>
       </div>
