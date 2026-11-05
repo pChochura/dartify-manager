@@ -35,10 +35,7 @@ import {
 } from '@/app/match/actions';
 import { subscribeToStation, fetchBoardStationSnapshotClient } from '@/lib/supabase/realtime';
 import { useScorerLanClient } from '@/lib/lan/useScorerLanClient';
-import {
-  resolveScorerKeyAction,
-  type ScorerKeyboardState,
-} from '@/features/match-scorer/keyboard-handler';
+import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
 export type StationPhase = 'idle' | 'scoring' | 'completed';
@@ -525,62 +522,67 @@ export function useStationController({
   const appendDigit = useCallback(
     (digit: string) => {
       triggerHaptic(10);
-      if (digit === '=' && inputScore === '') {
-        setInputColumn('toGo');
-      }
-      setInputScore((prev) => appendScoreInput(prev, digit, { mode: inputColumn }));
+      setInputScore((prev) => {
+        if (digit === '=' && prev === '') {
+          setInputColumn('toGo');
+        }
+        return appendScoreInput(prev, digit, { mode: inputColumn });
+      });
     },
-    [inputColumn, inputScore]
+    [inputColumn]
   );
 
   const isUndoingRef = useRef(false);
 
-  const undoLastThrow = useCallback(() => {
-    if (isUndoingRef.current) return;
-    const cur = sessionRef.current;
-    if (!cur || cur.throws.length === 0) return;
+  const undoLastThrow = useCallback(
+    (restoreToInput = false) => {
+      if (isUndoingRef.current) return;
+      const cur = sessionRef.current;
+      if (!cur || cur.throws.length === 0) return;
 
-    const throwToUndo = cur.throws[0];
-    const meta = throwToUndo ? throwExpressionMapRef.current.get(throwToUndo.id) : undefined;
+      const throwToUndo = cur.throws[0];
+      const meta = throwToUndo ? throwExpressionMapRef.current.get(throwToUndo.id) : undefined;
 
-    isUndoingRef.current = true;
-    try {
-      triggerHaptic(20);
-      const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
-      if (!res.error) {
-        matchWonDataRef.current = null;
-        setMatchWonData(null);
-        setSession(res.state);
-        sessionRef.current = res.state;
-        setLegWonData(null);
-        setDrawTiebreakerData(null);
+      isUndoingRef.current = true;
+      try {
+        triggerHaptic(20);
+        const res = reduceMatchSession(cur, { type: 'UNDO_LAST_THROW' });
+        if (!res.error) {
+          matchWonDataRef.current = null;
+          setMatchWonData(null);
+          setSession(res.state);
+          sessionRef.current = res.state;
+          setLegWonData(null);
+          setDrawTiebreakerData(null);
 
-        // Push onto forward-filling redoStack
-        if (throwToUndo) {
-          setRedoStack((prev) => [
-            {
-              points: throwToUndo.pointsScored,
-              rawExpression: meta?.rawExpression || String(throwToUndo.pointsScored),
-              mode: meta?.mode || 'scored',
-            },
-            ...prev,
-          ]);
+          // Push onto forward-filling redoStack
+          if (throwToUndo) {
+            setRedoStack((prev) => [
+              {
+                points: throwToUndo.pointsScored,
+                rawExpression: meta?.rawExpression || String(throwToUndo.pointsScored),
+                mode: meta?.mode || 'scored',
+              },
+              ...prev,
+            ]);
+          }
+
+          // If undone throw had points and restoration requested, restore to input for quick correction
+          if (restoreToInput && res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
+            setInputScore(meta?.rawExpression || String(res.event.restoredPoints));
+            setInputColumn(meta?.mode || 'scored');
+          } else {
+            setInputScore('');
+            setInputColumn('scored');
+          }
+          void flushSync();
         }
-
-        // If undone throw had points, restore to input for quick correction
-        if (res.event?.kind === 'undone' && res.event.restoredPoints !== null) {
-          setInputScore(meta?.rawExpression || String(res.event.restoredPoints));
-          setInputColumn(meta?.mode || 'scored');
-        } else {
-          setInputScore('');
-          setInputColumn('scored');
-        }
-        void flushSync();
+      } finally {
+        isUndoingRef.current = false;
       }
-    } finally {
-      isUndoingRef.current = false;
-    }
-  }, [flushSync]);
+    },
+    [flushSync]
+  );
 
   const handleRedo = useCallback(() => {
     if (isUndoingRef.current) return;
@@ -677,8 +679,8 @@ export function useStationController({
       setInputScore((prev) => prev.slice(0, -1));
       return;
     }
-    // When input buffer is empty, backspace undoes the last throw
-    undoLastThrow();
+    // When input buffer is empty, backspace undoes the last throw and restores score
+    undoLastThrow(true);
   }, [inputScore, undoLastThrow]);
 
   const clearInput = useCallback(() => {
@@ -1076,105 +1078,41 @@ export function useStationController({
     }
   }, [currentMatch?.id]);
 
-  // Physical Keyboard Listener (0ms latency, parity with MatchScorerClient)
-  useEffect(() => {
-    if (phase !== 'scoring') return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if typing inside an active HTML input/textarea
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-      const keyboardState: ScorerKeyboardState = {
-        inputScore,
-        inputColumn,
-        isSubmitting: isSyncing,
-        isUndoing: isUndoingRef.current,
-        isFinalizing: false,
-        isMatchCompleted: session?.status === 'completed',
-        canUndo: (session?.throws.length ?? 0) > 0,
-        canRedo: redoStack.length > 0,
-        isModalOpen: Boolean(
-          showStarterResolver ||
-          drawTiebreakerData ||
-          matchWonData ||
-          showResetDialog ||
-          showSwapScoresDialog ||
-          showGroupStandings ||
-          showHistory ||
-          showStats ||
-          showBoardSwitcher
-        ),
-        hasLegWonData: Boolean(legWonData),
-      };
-
-      const action = resolveScorerKeyAction(e, keyboardState);
-      if (!action) return;
-
-      e.preventDefault();
-
-      switch (action.type) {
-        case 'digit':
-          appendDigit(action.digit);
-          break;
-        case 'backspace':
-          deleteDigit();
-          break;
-        case 'clear':
-          clearInput();
-          break;
-        case 'submit':
-          submitScore();
-          break;
-        case 'bust':
-          manualBust();
-          break;
-        case 'undo':
-        case 'undo_to_input':
-          undoLastThrow();
-          break;
-        case 'redo':
-          handleRedo();
-          break;
-        case 'dismiss_leg_won':
-          setLegWonData(null);
-          break;
-        case 'switch_column':
-          setInputColumn(action.column);
-          break;
-        case 'toggle_column':
-          setInputColumn((prev) => (prev === 'scored' ? 'toGo' : 'scored'));
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [
-    phase,
+  // Physical Keyboard Listener (0ms latency, unified with MatchScorerClient)
+  useMatchKeyboardInput({
+    enabled: phase === 'scoring',
     inputScore,
     inputColumn,
-    isSyncing,
-    session,
-    showStarterResolver,
-    drawTiebreakerData,
-    matchWonData,
-    showResetDialog,
-    showSwapScoresDialog,
-    showGroupStandings,
-    showHistory,
-    showStats,
-    showBoardSwitcher,
-    legWonData,
-    appendDigit,
-    deleteDigit,
-    clearInput,
-    submitScore,
-    manualBust,
-    undoLastThrow,
-    handleRedo,
-    redoStack.length,
-  ]);
+    isSubmitting: false,
+    isUndoing: isUndoingRef.current,
+    isFinalizing: false,
+    isMatchCompleted: session?.status === 'completed',
+    canUndo: (session?.throws.length ?? 0) > 0,
+    canRedo: redoStack.length > 0,
+    isModalOpen: Boolean(
+      showStarterResolver ||
+      drawTiebreakerData ||
+      matchWonData ||
+      showResetDialog ||
+      showSwapScoresDialog ||
+      showGroupStandings ||
+      showHistory ||
+      showStats ||
+      showBoardSwitcher
+    ),
+    hasLegWonData: Boolean(legWonData),
+    onDigitPress: appendDigit,
+    onBackspace: deleteDigit,
+    onClear: clearInput,
+    onSubmitScore: submitScore,
+    onManualBust: manualBust,
+    onUndo: () => undoLastThrow(false),
+    onUndoToInput: () => undoLastThrow(true),
+    onRedo: handleRedo,
+    onDismissLegWon: () => setLegWonData(null),
+    onSwitchColumn: (column) => setInputColumn(column),
+    onToggleColumn: () => setInputColumn((prev) => (prev === 'scored' ? 'toGo' : 'scored')),
+  });
 
   return {
     // Phase & Identity

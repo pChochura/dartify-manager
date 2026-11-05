@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { resolveScorerKeyAction, type ScorerKeyboardState } from './keyboard-handler';
 
 export interface UseMatchKeyboardInputOptions extends ScorerKeyboardState {
@@ -19,30 +19,10 @@ export interface UseMatchKeyboardInputOptions extends ScorerKeyboardState {
 }
 
 export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
-  const {
-    enabled = true,
-    inputScore,
-    inputColumn,
-    isSubmitting,
-    isUndoing,
-    isFinalizing,
-    isMatchCompleted,
-    canUndo,
-    canRedo,
-    isModalOpen,
-    hasLegWonData,
-    onDigitPress,
-    onBackspace,
-    onClear,
-    onSubmitScore,
-    onManualBust,
-    onUndo,
-    onUndoToInput,
-    onRedo,
-    onDismissLegWon,
-    onSwitchColumn,
-    onToggleColumn,
-  } = options;
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
+  const enabled = options.enabled !== false;
 
   useEffect(() => {
     if (!enabled) return;
@@ -60,17 +40,18 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
         return;
       }
 
+      const opts = optionsRef.current;
       const state: ScorerKeyboardState = {
-        inputScore,
-        inputColumn,
-        isSubmitting,
-        isUndoing,
-        isFinalizing,
-        isMatchCompleted,
-        canUndo,
-        canRedo,
-        isModalOpen,
-        hasLegWonData,
+        inputScore: opts.inputScore,
+        inputColumn: opts.inputColumn,
+        isSubmitting: opts.isSubmitting,
+        isUndoing: opts.isUndoing,
+        isFinalizing: opts.isFinalizing,
+        isMatchCompleted: opts.isMatchCompleted,
+        canUndo: opts.canUndo,
+        canRedo: opts.canRedo,
+        isModalOpen: opts.isModalOpen,
+        hasLegWonData: opts.hasLegWonData,
       };
 
       const action = resolveScorerKeyAction(e, state);
@@ -80,37 +61,37 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
 
       switch (action.type) {
         case 'digit':
-          onDigitPress(action.digit);
+          opts.onDigitPress(action.digit);
           break;
         case 'backspace':
-          onBackspace();
+          opts.onBackspace();
           break;
         case 'clear':
-          onClear();
+          opts.onClear();
           break;
         case 'submit':
-          onSubmitScore();
+          opts.onSubmitScore();
           break;
         case 'bust':
-          onManualBust();
+          opts.onManualBust();
           break;
         case 'undo':
-          onUndo();
+          opts.onUndo();
           break;
         case 'undo_to_input':
-          onUndoToInput();
+          opts.onUndoToInput();
           break;
         case 'redo':
-          onRedo?.();
+          opts.onRedo?.();
           break;
         case 'dismiss_leg_won':
-          onDismissLegWon?.();
+          opts.onDismissLegWon?.();
           break;
         case 'switch_column':
-          onSwitchColumn?.(action.column);
+          opts.onSwitchColumn?.(action.column);
           break;
         case 'toggle_column':
-          onToggleColumn?.();
+          opts.onToggleColumn?.();
           break;
       }
     };
@@ -119,28 +100,5 @@ export function useMatchKeyboardInput(options: UseMatchKeyboardInputOptions) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [
-    enabled,
-    inputScore,
-    inputColumn,
-    isSubmitting,
-    isUndoing,
-    isFinalizing,
-    isMatchCompleted,
-    canUndo,
-    canRedo,
-    isModalOpen,
-    hasLegWonData,
-    onDigitPress,
-    onBackspace,
-    onClear,
-    onSubmitScore,
-    onManualBust,
-    onUndo,
-    onUndoToInput,
-    onRedo,
-    onDismissLegWon,
-    onSwitchColumn,
-    onToggleColumn,
-  ]);
+  }, [enabled]);
 }

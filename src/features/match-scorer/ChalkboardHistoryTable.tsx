@@ -203,8 +203,8 @@ export function ChalkboardHistoryTable({
   const rows = Array.from({ length: totalTurns }, (_, i) => i);
 
   useEffect(() => {
-    activeRowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [p1Throws.length, p2Throws.length, inputScore, selectedLeg]);
+    activeRowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+  }, [p1Throws.length, p2Throws.length, selectedLeg, isP1Active]);
 
   return (
     <div className="flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-background">
@@ -379,7 +379,7 @@ export function ChalkboardHistoryTable({
                         }
                       }}
                       className={cn(
-                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text select-none overflow-hidden',
                         getInputTextSize(inputScore)
                       )}
                     >
@@ -431,7 +431,7 @@ export function ChalkboardHistoryTable({
                         }
                       }}
                       className={cn(
-                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text select-none overflow-hidden',
                         getInputTextSize(inputScore)
                       )}
                     >
@@ -525,7 +525,7 @@ export function ChalkboardHistoryTable({
                         }
                       }}
                       className={cn(
-                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text select-none overflow-hidden',
                         getInputTextSize(inputScore)
                       )}
                     >
@@ -577,7 +577,7 @@ export function ChalkboardHistoryTable({
                         }
                       }}
                       className={cn(
-                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text transition-all select-none overflow-hidden',
+                        'inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 sm:px-3 rounded-xl border-2 border-primary bg-card text-foreground font-mono shadow-sm cursor-text select-none overflow-hidden',
                         getInputTextSize(inputScore)
                       )}
                     >
