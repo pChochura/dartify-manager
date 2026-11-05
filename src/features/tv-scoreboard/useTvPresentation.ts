@@ -15,64 +15,25 @@ const ROTATE_EVERY_MS = 16_000;
 const AD_ROTATE_EVERY_MS = 12_000;
 
 /**
- * Creates an unthrottled Web Worker heartbeat timer that bypasses Chromium's
- * aggressive timer clamping in backgrounded contexts and Chromecast iframes (e.g. DashCast).
+ * Creates a rock-solid, resilient heartbeat timer that ticks reliably across all browsers,
+ * kiosks, Chromecast devices, and Smart TVs without Content Security Policy (CSP) worker restrictions.
  */
 function createResilientHeartbeat(callback: () => void, intervalMs: number): () => void {
   if (typeof window === 'undefined') return () => {};
 
-  let worker: Worker | null = null;
-  let objectUrl: string | null = null;
-  let fallbackId: ReturnType<typeof setInterval> | null = null;
+  let lastTick = Date.now();
+  const safeTick = () => {
+    const now = Date.now();
+    if (now - lastTick >= intervalMs * 0.7) {
+      lastTick = now;
+      callback();
+    }
+  };
 
-  try {
-    const workerScript = `
-      let timer = null;
-      self.onmessage = function(e) {
-        if (e.data === 'start') {
-          if (timer) clearInterval(timer);
-          timer = setInterval(function() {
-            self.postMessage('tick');
-          }, ${intervalMs});
-        } else if (e.data === 'stop') {
-          if (timer) clearInterval(timer);
-          timer = null;
-        }
-      };
-    `;
-    const blob = new Blob([workerScript], { type: 'application/javascript' });
-    objectUrl = URL.createObjectURL(blob);
-    worker = new Worker(objectUrl);
-    worker.onmessage = (e) => {
-      if (e.data === 'tick') {
-        callback();
-      }
-    };
-    worker.postMessage('start');
-  } catch {
-    // If Web Worker or Blob URL creation is blocked, fallback safely to standard setInterval
-    fallbackId = setInterval(callback, intervalMs);
-  }
+  const intervalId = setInterval(safeTick, intervalMs);
 
   return () => {
-    if (fallbackId != null) {
-      clearInterval(fallbackId);
-    }
-    if (worker) {
-      try {
-        worker.postMessage('stop');
-        worker.terminate();
-      } catch {
-        // ignore
-      }
-    }
-    if (objectUrl) {
-      try {
-        URL.revokeObjectURL(objectUrl);
-      } catch {
-        // ignore
-      }
-    }
+    clearInterval(intervalId);
   };
 }
 
@@ -175,8 +136,6 @@ export function useTvPresentation(options: {
     const isCast =
       params.get('mode') === 'cast' ||
       params.get('cast') === 'true' ||
-      params.get('autoscroll') === 'true' ||
-      params.get('autorotate') === 'true' ||
       window.self !== window.top ||
       /CrKey|Chromecast|GoogleTV|SmartTV|Tizen|WebOS|Android TV/i.test(navigator.userAgent);
 
@@ -189,18 +148,18 @@ export function useTvPresentation(options: {
       } catch {
         // ignore
       }
-    } else {
-      if (params.get('autoscroll') === 'false') {
-        setAutoScroll(false);
-      } else if (params.get('autoscroll') === 'true') {
-        setAutoScroll(true);
-      }
+    }
 
-      if (params.get('autorotate') === 'false') {
-        setAutoRotate(false);
-      } else if (params.get('autorotate') === 'true') {
-        setAutoRotate(true);
-      }
+    if (params.get('autoscroll') === 'false') {
+      setAutoScroll(false);
+    } else if (params.get('autoscroll') === 'true') {
+      setAutoScroll(true);
+    }
+
+    if (params.get('autorotate') === 'false') {
+      setAutoRotate(false);
+    } else if (params.get('autorotate') === 'true') {
+      setAutoRotate(true);
     }
 
     // Custom rotation interval override if specified (e.g. ?interval=16)
@@ -241,10 +200,9 @@ export function useTvPresentation(options: {
     lastAdRotationTimeRef.current = Date.now();
   }, [setTheme]);
 
-  // When active casting is triggered from the local device, automatically engage TV mode, auto-scroll and rotation
+  // When active casting is triggered from the local device, engage auto-scroll and rotation
   useEffect(() => {
     if (isCasting) {
-      setIsCastReceiver(true);
       setAutoRotate(true);
       setAutoScroll(true);
       lastViewRotationTimeRef.current = Date.now();

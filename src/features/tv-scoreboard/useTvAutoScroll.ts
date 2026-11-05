@@ -142,10 +142,10 @@ export function useTvAutoScroll(
     // The heartbeat guarantees continuous scrolling even under rAF throttling.
     heartbeatIntervalId = setInterval(() => {
       const now = performance.now();
-      if (lastTimestamp && now - lastTimestamp > 120) {
+      if (!lastTimestamp || now - lastTimestamp > 90) {
         tick(now);
       }
-    }, 60);
+    }, 50);
 
     return () => {
       if (animationFrameId !== null) {

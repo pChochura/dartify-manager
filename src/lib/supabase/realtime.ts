@@ -79,6 +79,7 @@ export interface TournamentRealtimeHandlers {
   onTournament: (tournament: TournamentRow) => void;
   onAds: (event: ChangeEvent<AdRow>) => void;
   onConnectionChange: (connected: boolean) => void;
+  onReconnected?: () => void;
 }
 
 function toChangeEvent<T extends { id: string }>(payload: {
@@ -98,9 +99,15 @@ function toChangeEvent<T extends { id: string }>(payload: {
   }
 }
 
-/** Streams every table the TV scoreboard displays; returns an unsubscribe function. */
+/** Streams every table the TV scoreboard displays; automatically reconnects with backoff on drops. */
 export function subscribeToTournament(tournamentId: string, handlers: TournamentRealtimeHandlers): () => void {
   const supabase = createClient();
+  let channel: ReturnType<typeof supabase.channel> | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let attempt = 0;
+  let disposed = false;
+  let wasDisconnected = false;
+
   const forwarder =
     <T extends { id: string }>(handle: (event: ChangeEvent<T>) => void) =>
     (payload: { eventType: string; new: unknown; old: unknown }) => {
@@ -108,38 +115,73 @@ export function subscribeToTournament(tournamentId: string, handlers: Tournament
       if (event) handle(event);
     };
 
-  const channel = supabase
-    .channel(createUniqueChannelName(`tv_stream_${tournamentId}`))
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
-      forwarder<MatchRow>(handlers.onMatches)
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'boards', filter: `tournament_id=eq.${tournamentId}` },
-      forwarder<BoardRow>(handlers.onBoards)
-    )
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'players', filter: `tournament_id=eq.${tournamentId}` },
-      forwarder<PlayerRow>(handlers.onPlayers)
-    )
-    .on(
-      'postgres_changes',
-      { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
-      (payload) => handlers.onTournament(payload.new as TournamentRow)
-    )
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'ads' }, forwarder<AdRow>(handlers.onAds))
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') handlers.onConnectionChange(true);
-      else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
-        handlers.onConnectionChange(false);
-      }
-    });
+  const connect = () => {
+    if (disposed) return;
+    const current = supabase
+      .channel(createUniqueChannelName(`tv_stream_${tournamentId}`))
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'matches', filter: `tournament_id=eq.${tournamentId}` },
+        forwarder<MatchRow>(handlers.onMatches)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'boards', filter: `tournament_id=eq.${tournamentId}` },
+        forwarder<BoardRow>(handlers.onBoards)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'players', filter: `tournament_id=eq.${tournamentId}` },
+        forwarder<PlayerRow>(handlers.onPlayers)
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'tournaments', filter: `id=eq.${tournamentId}` },
+        (payload) => handlers.onTournament(payload.new as TournamentRow)
+      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ads' }, forwarder<AdRow>(handlers.onAds))
+      .subscribe((status) => {
+        if (disposed || channel !== current) return;
+        if (status === 'SUBSCRIBED') {
+          attempt = 0;
+          handlers.onConnectionChange(true);
+          if (wasDisconnected) {
+            wasDisconnected = false;
+            handlers.onReconnected?.();
+          }
+        } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR' || status === 'CLOSED') {
+          handlers.onConnectionChange(false);
+          wasDisconnected = true;
+          try {
+            supabase.removeChannel(current);
+          } catch {
+            // ignore
+          }
+          channel = null;
+          if (retryTimer) return;
+          const delay = Math.min(1000 * 2 ** attempt, 15000);
+          attempt += 1;
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            connect();
+          }, delay);
+        }
+      });
+    channel = current;
+  };
+
+  connect();
 
   return () => {
-    supabase.removeChannel(channel);
+    disposed = true;
+    if (retryTimer) clearTimeout(retryTimer);
+    if (channel) {
+      try {
+        supabase.removeChannel(channel);
+      } catch {
+        // ignore
+      }
+    }
   };
 }
 
@@ -149,7 +191,31 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
   matches: MatchRow[] | null;
   boards: BoardRow[] | null;
   players: PlayerRow[] | null;
+  ads?: AdRow[] | null;
 }> {
+  if (typeof window !== 'undefined') {
+    try {
+      const res = await fetch(`/api/tv/live?id=${encodeURIComponent(tournamentId)}`, {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && (json.tournament || json.matches)) {
+          return {
+            tournament: json.tournament ?? null,
+            matches: json.matches ?? null,
+            boards: json.boards ?? null,
+            players: json.players ?? null,
+            ads: json.ads ?? null,
+          };
+        }
+      }
+    } catch {
+      // Fallback to direct client on fetch failure
+    }
+  }
+
   const supabase = createClient();
   const [{ data: tournament }, { data: matches }, { data: boards }, { data: players }] = await Promise.all([
     supabase.from('tournaments').select('*').eq('id', tournamentId).maybeSingle(),

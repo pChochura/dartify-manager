@@ -280,6 +280,7 @@ export function TVScoreboardClient({
         onToggleAutoScroll={presentation.toggleAutoScroll}
         onToggleFullscreen={presentation.toggleFullscreen}
         onOpenCast={() => cast.setIsDialogOpen(true)}
+        onStopCast={cast.stopCast}
       />
 
       <CastDialog

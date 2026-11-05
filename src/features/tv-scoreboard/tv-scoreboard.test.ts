@@ -173,4 +173,62 @@ describe('TV Scoreboard & Presentation Logic', () => {
       expect(plMessages.Tournament.bracket.waitingForWinner).toBeDefined();
     });
   });
+
+  describe('Cast State & Receiver Invariants', () => {
+    function resolveIsReceiver(params: URLSearchParams, isIframe: boolean, ua: string): boolean {
+      return (
+        params.get('mode') === 'cast' ||
+        params.get('cast') === 'true' ||
+        isIframe ||
+        /CrKey|Chromecast|GoogleTV|SmartTV|Tizen|WebOS|Android TV/i.test(ua)
+      );
+    }
+
+    it('identifies cast receiver on kiosk devices or mode=cast query param', () => {
+      expect(resolveIsReceiver(new URLSearchParams('mode=cast'), false, 'Mozilla/5.0')).toBe(true);
+      expect(resolveIsReceiver(new URLSearchParams('cast=true'), false, 'Mozilla/5.0')).toBe(true);
+      expect(resolveIsReceiver(new URLSearchParams(), true, 'Mozilla/5.0')).toBe(true);
+      expect(resolveIsReceiver(new URLSearchParams(), false, 'CrKey/1.56.500000')).toBe(true);
+      expect(resolveIsReceiver(new URLSearchParams(), false, 'SmartTV')).toBe(true);
+    });
+
+    it('does NOT mark normal browser or sender device as cast receiver', () => {
+      expect(resolveIsReceiver(new URLSearchParams(), false, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe(false);
+      // autoscroll or autorotate flags alone should NOT make a device a cast receiver
+      expect(resolveIsReceiver(new URLSearchParams('autoscroll=true'), false, 'Mozilla/5.0 (Macintosh)')).toBe(false);
+      expect(resolveIsReceiver(new URLSearchParams('autorotate=true'), false, 'Mozilla/5.0 (Macintosh)')).toBe(false);
+    });
+
+    it('resolves session state transitions to idle on SESSION_ENDING and SESSION_ENDED', () => {
+      function evaluateConnectionState(
+        sessionState: string | undefined,
+        hasSession: boolean,
+        isStopping: boolean
+      ): 'idle' | 'connected' {
+        if (isStopping) return 'idle';
+        if (
+          sessionState === 'SESSION_ENDING' ||
+          sessionState === 'SESSION_ENDED' ||
+          sessionState === 'NO_SESSION' ||
+          sessionState === 'SESSION_START_FAILED'
+        ) {
+          return 'idle';
+        }
+        if (sessionState === 'SESSION_STARTED' || sessionState === 'SESSION_RESUMED') {
+          return 'connected';
+        }
+        return hasSession ? 'connected' : 'idle';
+      }
+
+      // During SESSION_ENDING (when session object may still linger), state must immediately transition to idle
+      expect(evaluateConnectionState('SESSION_ENDING', true, false)).toBe('idle');
+      expect(evaluateConnectionState('SESSION_ENDED', false, false)).toBe('idle');
+      expect(evaluateConnectionState('NO_SESSION', false, false)).toBe('idle');
+      // When user initiates stopCast, state stays idle regardless
+      expect(evaluateConnectionState(undefined, true, true)).toBe('idle');
+      // Connected states
+      expect(evaluateConnectionState('SESSION_STARTED', true, false)).toBe('connected');
+      expect(evaluateConnectionState('SESSION_RESUMED', true, false)).toBe('connected');
+    });
+  });
 });

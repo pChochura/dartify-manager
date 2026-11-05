@@ -33,10 +33,13 @@ interface WindowWithCast extends Window {
         SESSION_STATE_CHANGED: string;
       };
       SessionState: {
+        NO_SESSION: string;
+        SESSION_STARTING: string;
         SESSION_STARTED: string;
-        SESSION_RESUMED: string;
-        SESSION_ENDED: string;
         SESSION_START_FAILED: string;
+        SESSION_ENDING: string;
+        SESSION_ENDED: string;
+        SESSION_RESUMED: string;
       };
     };
   };
@@ -86,9 +89,43 @@ export function useTvCast(tournamentSlugOrId: string) {
   const [isCastSupported, setIsCastSupported] = useState(false);
 
   const activePresentationConn = useRef<{ terminate?: () => void; close?: () => void } | null>(null);
+  const isStoppingRef = useRef(false);
+  const hasSentCastRef = useRef(false);
+
+  const sendDashCastMessage = useCallback((session: CastSessionLike, url: string) => {
+    if (!session?.sendMessage || !url || hasSentCastRef.current) return;
+    // Set synchronously to prevent concurrent duplicate invocations
+    hasSentCastRef.current = true;
+
+    let attempts = 0;
+    const maxAttempts = 12;
+
+    const transmit = async () => {
+      if (isStoppingRef.current || !session?.sendMessage) return;
+      try {
+        await session.sendMessage(DASHCAST_NAMESPACE, JSON.stringify({ url, force: true }));
+      } catch {
+        attempts += 1;
+        if (attempts < maxAttempts && !isStoppingRef.current) {
+          setTimeout(transmit, 500);
+        }
+      }
+    };
+
+    // Give DashCast receiver 350ms initial boot window to register its message bus, then transmit with retry until acknowledged
+    setTimeout(transmit, 350);
+  }, []);
+
+  const resolvedOrigin = useMemo(() => {
+    if (!effectiveOrigin) return '';
+    if (lanIp && (effectiveOrigin.includes('localhost') || effectiveOrigin.includes('127.0.0.1'))) {
+      return effectiveOrigin.replace(/localhost|127\.0\.0\.1/, lanIp);
+    }
+    return effectiveOrigin;
+  }, [effectiveOrigin, lanIp]);
 
   const castUrl = useMemo(() => {
-    if (!effectiveOrigin) return '';
+    if (!resolvedOrigin) return '';
     const params = new URLSearchParams({
       mode: 'cast',
       autoscroll: 'true',
@@ -96,39 +133,14 @@ export function useTvCast(tournamentSlugOrId: string) {
       theme: activeTheme,
       lang: activeLocale,
     });
-    return `${effectiveOrigin}/tv/${tournamentSlugOrId}?${params.toString()}`;
-  }, [effectiveOrigin, tournamentSlugOrId, activeTheme, activeLocale]);
+    return `${resolvedOrigin}/tv/${tournamentSlugOrId}?${params.toString()}`;
+  }, [resolvedOrigin, tournamentSlugOrId, activeTheme, activeLocale]);
 
-  // Dynamically synchronize theme / language changes with the active Cast session
+  // Track active Cast URL reference
   const prevCastUrlRef = useRef(castUrl);
   useEffect(() => {
-    if (connectionState === 'connected' && castUrl && castUrl !== prevCastUrlRef.current) {
-      prevCastUrlRef.current = castUrl;
-      const win = typeof window !== 'undefined' ? (window as WindowWithCast) : null;
-      if (!win) return;
-
-      if (win.cast?.framework?.CastContext) {
-        try {
-          const session = win.cast.framework.CastContext.getInstance().getCurrentSession();
-          if (session?.sendMessage) {
-            session.sendMessage(DASHCAST_NAMESPACE, JSON.stringify({ url: castUrl, force: true }));
-          }
-        } catch {
-          // ignore
-        }
-      } else if (activePresentationConn.current) {
-        try {
-          (activePresentationConn.current as { send?: (data: string) => void }).send?.(
-            JSON.stringify({ url: castUrl, force: true })
-          );
-        } catch {
-          // ignore
-        }
-      }
-    } else {
-      prevCastUrlRef.current = castUrl;
-    }
-  }, [castUrl, connectionState]);
+    prevCastUrlRef.current = castUrl;
+  }, [castUrl]);
 
   // Detect platform capabilities and setup Google Cast Web Sender SDK if available
   useEffect(() => {
@@ -211,6 +223,8 @@ export function useTvCast(tournamentSlugOrId: string) {
       }
     }
 
+    let cleanupContextListener: (() => void) | null = null;
+
     const setupCastContext = () => {
       if (!win.cast?.framework?.CastContext) return;
       try {
@@ -224,7 +238,38 @@ export function useTvCast(tournamentSlugOrId: string) {
 
         setIsCastSupported(true);
 
-        const onSessionChange = () => {
+        const onSessionChange = (event: unknown) => {
+          const castFramework = win.cast?.framework;
+          const SessionState = castFramework?.SessionState;
+          const state = (event as { sessionState?: string } | undefined)?.sessionState;
+
+          if (isStoppingRef.current) {
+            setConnectionState('idle');
+            setDeviceName(null);
+            return;
+          }
+
+          if (
+            state === SessionState?.SESSION_ENDING ||
+            state === SessionState?.SESSION_ENDED ||
+            state === SessionState?.NO_SESSION ||
+            state === SessionState?.SESSION_START_FAILED
+          ) {
+            setConnectionState('idle');
+            setDeviceName(null);
+            return;
+          }
+
+          if (
+            state === SessionState?.SESSION_STARTED ||
+            state === SessionState?.SESSION_RESUMED
+          ) {
+            const session = context.getCurrentSession();
+            setConnectionState('connected');
+            setDeviceName(session?.getCastDevice?.()?.friendlyName || 'Chromecast');
+            return;
+          }
+
           const session = context.getCurrentSession();
           if (session) {
             setConnectionState('connected');
@@ -237,9 +282,16 @@ export function useTvCast(tournamentSlugOrId: string) {
 
         const eventType = win.cast.framework.CastContextEventType.SESSION_STATE_CHANGED;
         context.addEventListener(eventType, onSessionChange);
+        cleanupContextListener = () => {
+          try {
+            context.removeEventListener(eventType, onSessionChange);
+          } catch {
+            // ignore
+          }
+        };
 
         const existing = context.getCurrentSession();
-        if (existing) {
+        if (existing && !isStoppingRef.current) {
           setConnectionState('connected');
           setDeviceName(existing.getCastDevice?.()?.friendlyName || 'Chromecast');
         }
@@ -264,6 +316,12 @@ export function useTvCast(tournamentSlugOrId: string) {
       script.async = true;
       document.head.appendChild(script);
     }
+
+    return () => {
+      if (cleanupContextListener) {
+        cleanupContextListener();
+      }
+    };
   }, [castUrl]);
 
   const startCast = useCallback(async () => {
@@ -276,6 +334,29 @@ export function useTvCast(tournamentSlugOrId: string) {
     if (currentPlatform === 'ios') {
       setConnectionState('idle');
       return;
+    }
+
+    // Reset transmission guard for the new session
+    hasSentCastRef.current = false;
+    isStoppingRef.current = false;
+
+    // Resolve URL target to remote-accessible IP if currently localhost
+    let targetUrl = castUrl;
+    if (targetUrl && (targetUrl.includes('localhost') || targetUrl.includes('127.0.0.1'))) {
+      if (lanIp) {
+        targetUrl = targetUrl.replace(/localhost|127\.0\.0\.1/, lanIp);
+      } else {
+        try {
+          const res = await fetch('/api/hub/status');
+          const data = await res.json();
+          const ip = data?.config?.primaryIp;
+          if (ip && ip !== '127.0.0.1') {
+            targetUrl = targetUrl.replace(/localhost|127\.0\.0\.1/, ip);
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
 
     setConnectionState('connecting');
@@ -300,20 +381,10 @@ export function useTvCast(tournamentSlugOrId: string) {
         if (session) {
           setConnectionState('connected');
           setDeviceName(session.getCastDevice?.()?.friendlyName || 'Chromecast');
+          prevCastUrlRef.current = targetUrl;
 
-          if (castUrl && session.sendMessage) {
-            try {
-              // DashCast receiver parses message with JSON.parse(event.data)
-              await session.sendMessage(
-                DASHCAST_NAMESPACE,
-                JSON.stringify({
-                  url: castUrl,
-                  force: true,
-                })
-              );
-            } catch (msgErr) {
-              console.warn('[Dartify Cast] DashCast sendMessage failed:', msgErr);
-            }
+          if (targetUrl) {
+            sendDashCastMessage(session, targetUrl);
           }
           return;
         }
@@ -332,8 +403,8 @@ export function useTvCast(tournamentSlugOrId: string) {
       try {
         // Crucial: Must include cast: scheme so Chromium/Android MediaRouter discovers Cast devices!
         const requestUrls = [`cast:${appId}`, 'cast:CC1AD845'];
-        if (castUrl) {
-          requestUrls.push(castUrl);
+        if (targetUrl) {
+          requestUrls.push(targetUrl);
         }
 
         let request: InstanceType<typeof win.PresentationRequest>;
@@ -353,10 +424,10 @@ export function useTvCast(tournamentSlugOrId: string) {
         setDeviceName('Chromecast');
 
         const sendUrl = () => {
-          if (castUrl && (connection as unknown as { send?: (data: string) => void }).send) {
+          if (targetUrl && (connection as unknown as { send?: (data: string) => void }).send) {
             try {
               (connection as unknown as { send: (data: string) => void }).send(
-                JSON.stringify({ url: castUrl, force: true })
+                JSON.stringify({ url: targetUrl, force: true })
               );
             } catch {
               // ignore
@@ -395,11 +466,16 @@ export function useTvCast(tournamentSlugOrId: string) {
 
     // 3. Fallback when neither Cast SDK nor Presentation API is available (e.g. insecure HTTP)
     setConnectionState('error');
-  }, [castUrl]);
+  }, [castUrl, lanIp, sendDashCastMessage]);
 
   const stopCast = useCallback(() => {
     if (typeof window === 'undefined') return;
     const win = window as WindowWithCast;
+
+    isStoppingRef.current = true;
+    hasSentCastRef.current = false;
+    setConnectionState('idle');
+    setDeviceName(null);
 
     if (win.cast?.framework?.CastContext) {
       try {
@@ -423,8 +499,9 @@ export function useTvCast(tournamentSlugOrId: string) {
       activePresentationConn.current = null;
     }
 
-    setConnectionState('idle');
-    setDeviceName(null);
+    setTimeout(() => {
+      isStoppingRef.current = false;
+    }, 1500);
   }, []);
 
   return {

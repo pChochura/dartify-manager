@@ -54,18 +54,63 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const tournamentId = initial.tournament.id;
   const hadInitialMatches = initial.matches.length > 0;
 
+  const celebrationTimer = useRef<ReturnType<typeof setTimeout>>();
+  const announceSettled = useCallback((match: MatchRow) => {
+    const winner = playersRef.current.find((p) => p.id === match.winner_id);
+    const side = (playerId: string | null, legs: number | null, average: number | string | null | undefined) => {
+      const player = playersRef.current.find((p) => p.id === playerId);
+      return {
+        name: player?.team_name || player?.nickname || '—',
+        legs: legs ?? 0,
+        average: average != null && Number(average) > 0 ? Number(average) : null,
+        isWinner: playerId != null && playerId === match.winner_id,
+      };
+    };
+    setSettledMatch({
+      winnerNickname: winner?.nickname ?? null,
+      matchOrder: match.match_order ?? 1,
+      players: [
+        side(match.player1_id, match.player1_legs_won, match.player1_average),
+        side(match.player2_id, match.player2_legs_won, match.player2_average),
+      ],
+    });
+    clearTimeout(celebrationTimer.current);
+    celebrationTimer.current = setTimeout(() => setSettledMatch(null), CELEBRATION_MS);
+  }, []);
+
+  useEffect(() => () => clearTimeout(celebrationTimer.current), []);
+
   const reconcileFreshData = useCallback(async () => {
     try {
-      const { tournament: freshTournament, matches: freshMatches, boards: freshBoards, players: freshPlayers } =
-        await fetchTournamentLiveDataClient(tournamentId);
+      const {
+        tournament: freshTournament,
+        matches: freshMatches,
+        boards: freshBoards,
+        players: freshPlayers,
+        ads: freshAds,
+      } = await fetchTournamentLiveDataClient(tournamentId);
+
       if (freshTournament) setTournament(freshTournament);
-      if (freshMatches) setMatches((prev) => reconcileMatchList(prev, freshMatches));
+      if (freshMatches) {
+        for (const fresh of freshMatches) {
+          const previous = matchesRef.current.find((m) => m.id === fresh.id);
+          if (
+            previous &&
+            isMatchUpdateAuthoritative(previous, fresh) &&
+            isMatchNewlySettled(previous.status, fresh.status)
+          ) {
+            announceSettled(fresh);
+          }
+        }
+        setMatches((prev) => reconcileMatchList(prev, freshMatches));
+      }
       if (freshBoards) setBoards(freshBoards);
       if (freshPlayers) setPlayers(freshPlayers);
+      if (freshAds) setAds(freshAds);
     } catch {
       // Ignore background network blip
     }
-  }, [tournamentId]);
+  }, [tournamentId, announceSettled]);
 
   useEffect(() => {
     if (!navigator.onLine) setIsOffline(true);
@@ -85,8 +130,11 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     window.addEventListener('offline', goOffline);
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Resilient periodic background poll every 15 seconds to guard against dropped WebSocket frames on venue Wi-Fi
-    const pollTimer = setInterval(reconcileFreshData, 15000);
+    // Initial reconciliation immediately upon mount to catch any state changes during hydration
+    reconcileFreshData();
+
+    // Resilient periodic background poll every 3 seconds to guard against dropped WebSocket frames on venue Wi-Fi
+    const pollTimer = setInterval(reconcileFreshData, 3000);
 
     if (!hadInitialMatches) {
       try {
@@ -123,32 +171,6 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     }
   }, [tournament, players, boards, matches, ads]);
 
-  const celebrationTimer = useRef<ReturnType<typeof setTimeout>>();
-  const announceSettled = useCallback((match: MatchRow) => {
-    const winner = playersRef.current.find((p) => p.id === match.winner_id);
-    const side = (playerId: string | null, legs: number | null, average: number | string | null | undefined) => {
-      const player = playersRef.current.find((p) => p.id === playerId);
-      return {
-        name: player?.team_name || player?.nickname || '—',
-        legs: legs ?? 0,
-        average: average != null && Number(average) > 0 ? Number(average) : null,
-        isWinner: playerId != null && playerId === match.winner_id,
-      };
-    };
-    setSettledMatch({
-      winnerNickname: winner?.nickname ?? null,
-      matchOrder: match.match_order ?? 1,
-      players: [
-        side(match.player1_id, match.player1_legs_won, match.player1_average),
-        side(match.player2_id, match.player2_legs_won, match.player2_average),
-      ],
-    });
-    clearTimeout(celebrationTimer.current);
-    celebrationTimer.current = setTimeout(() => setSettledMatch(null), CELEBRATION_MS);
-  }, []);
-
-  useEffect(() => () => clearTimeout(celebrationTimer.current), []);
-
   useEffect(() => {
     return subscribeToTournament(tournamentId, {
       onMatches: (event) => {
@@ -174,8 +196,9 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
       onTournament: setTournament,
       onAds: (event) => setAds((prev) => applyAdChange(prev, event, tournamentId)),
       onConnectionChange: (connected) => setIsOffline(!connected),
+      onReconnected: reconcileFreshData,
     });
-  }, [tournamentId, announceSettled]);
+  }, [tournamentId, announceSettled, reconcileFreshData]);
 
   const hostSessionId = useMemo(() => `tv_${getStationSessionId()}`, []);
 

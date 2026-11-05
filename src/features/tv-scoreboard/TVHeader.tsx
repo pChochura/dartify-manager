@@ -55,6 +55,7 @@ interface TVHeaderProps {
   onToggleAutoScroll?: () => void;
   onToggleFullscreen: () => void;
   onOpenCast?: () => void;
+  onStopCast?: () => void;
 }
 
 export function TVHeader({
@@ -81,6 +82,7 @@ export function TVHeader({
   onToggleAutoScroll,
   onToggleFullscreen,
   onOpenCast,
+  onStopCast,
 }: TVHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const tNav = useTranslations('Nav');
@@ -174,15 +176,13 @@ export function TVHeader({
 
         {/* Right Controls: Max 2 options + Menu button on all screen sizes */}
         <div className={cn("flex items-center gap-2 shrink-0 transition-opacity duration-500", isIdle && "opacity-25 hover:opacity-100 focus-within:opacity-100")}>
-          {/* In Cast Receiver Kiosk mode or when casting, present a clean non-interactive broadcast header */}
-          {(isCastReceiver || isCasting) ? (
+          {/* In Cast Receiver Kiosk mode, present a clean non-interactive broadcast header */}
+          {isCastReceiver ? (
             <div className="flex items-center gap-2">
               <div className="h-9 flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs font-extrabold">
                 <Tv className="size-3.5" />
                 <span className="uppercase tracking-wider">
-                  {isCasting
-                    ? t('castingActive', { device: deviceName || 'TV' })
-                    : t('castReceiverBadge')}
+                  {t('castReceiverBadge')}
                 </span>
               </div>
 
@@ -202,21 +202,6 @@ export function TVHeader({
                 <Clock className="size-3.5 text-primary" />
                 <span suppressHydrationWarning>{currentTime}</span>
               </div>
-
-              {/* Subtle disconnect button on the casting device */}
-              {isCasting && onOpenCast && (
-                <TooltipGuide content={t('castDialog.stopCasting')}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={onOpenCast}
-                    className="h-9 px-2 rounded-xl text-xs text-muted-foreground hover:text-foreground hover:bg-muted/30"
-                    aria-label={t('castDialog.stopCasting')}
-                  >
-                    <X className="size-4" />
-                  </Button>
-                </TooltipGuide>
-              )}
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -248,6 +233,23 @@ export function TVHeader({
                     }`}
                   >
                     {autoRotate ? <Pause className="size-3.5" /> : <Play className="size-3.5 fill-current" />}
+                  </Button>
+                </TooltipGuide>
+              )}
+
+              {/* Active Casting Badge (Click to disconnect or open Cast dialog) */}
+              {isCasting && (
+                <TooltipGuide content={t('castDialog.stopCasting')}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={onStopCast || onOpenCast}
+                    className="h-9 hidden md:inline-flex items-center gap-1.5 px-3 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs font-bold hover:bg-primary/15 enabled:active:scale-[0.98]"
+                  >
+                    <Tv className="size-3.5" />
+                    <span className="truncate max-w-[140px]">
+                      {t('castingActive', { device: deviceName || 'Chromecast' })}
+                    </span>
                   </Button>
                 </TooltipGuide>
               )}

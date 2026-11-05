@@ -19,18 +19,26 @@ function generateUuidV4(): string {
   });
 }
 
+let inMemorySessionId: string | null = null;
+let inMemoryDeviceToken: string | null = null;
+
 /**
  * Returns or initializes a persistent device token uniquely identifying this physical screen.
  */
 export function getStationDeviceToken(): string {
   if (typeof window === 'undefined') return 'device-ssr';
-  let token = localStorage.getItem(STATION_DEVICE_TOKEN_KEY);
-  if (!token) {
-    token = generateUuidV4();
-    localStorage.setItem(STATION_DEVICE_TOKEN_KEY, token);
-    document.cookie = `${STATION_DEVICE_TOKEN_KEY}=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
+  try {
+    let token = localStorage.getItem(STATION_DEVICE_TOKEN_KEY);
+    if (!token) {
+      token = generateUuidV4();
+      localStorage.setItem(STATION_DEVICE_TOKEN_KEY, token);
+      document.cookie = `${STATION_DEVICE_TOKEN_KEY}=${encodeURIComponent(token)}; path=/; max-age=31536000; SameSite=Lax`;
+    }
+    return token;
+  } catch {
+    if (!inMemoryDeviceToken) inMemoryDeviceToken = generateUuidV4();
+    return inMemoryDeviceToken;
   }
-  return token;
 }
 
 /**
@@ -39,12 +47,17 @@ export function getStationDeviceToken(): string {
  */
 export function getStationSessionId(): string {
   if (typeof window === 'undefined') return '00000000-0000-0000-0000-000000000000';
-  let id = localStorage.getItem(STATION_SESSION_ID_KEY);
-  if (!id || !UUID_REGEX.test(id)) {
-    id = generateUuidV4();
-    localStorage.setItem(STATION_SESSION_ID_KEY, id);
+  try {
+    let id = localStorage.getItem(STATION_SESSION_ID_KEY);
+    if (!id || !UUID_REGEX.test(id)) {
+      id = generateUuidV4();
+      localStorage.setItem(STATION_SESSION_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    if (!inMemorySessionId) inMemorySessionId = generateUuidV4();
+    return inMemorySessionId;
   }
-  return id;
 }
 
 /**
@@ -52,8 +65,12 @@ export function getStationSessionId(): string {
  */
 export function getStationDeviceName(): string {
   if (typeof window === 'undefined') return 'Station';
-  const stored = localStorage.getItem(STATION_DEVICE_NAME_KEY);
-  if (stored?.trim()) return stored.trim();
+  try {
+    const stored = localStorage.getItem(STATION_DEVICE_NAME_KEY);
+    if (stored?.trim()) return stored.trim();
+  } catch {
+    // ignore
+  }
 
   const ua = window.navigator?.userAgent || '';
   if (/iPad/i.test(ua)) return 'iPad';
@@ -80,7 +97,11 @@ export function setStationDeviceName(name: string): void {
  */
 export function getStationVenue(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STATION_VENUE_KEY);
+  try {
+    return localStorage.getItem(STATION_VENUE_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -88,10 +109,14 @@ export function getStationVenue(): string | null {
  */
 export function getStationBoard(): number | null {
   if (typeof window === 'undefined') return null;
-  const raw = localStorage.getItem(STATION_BOARD_KEY);
-  if (!raw) return null;
-  const num = Number(raw);
-  return Number.isInteger(num) && num > 0 ? num : null;
+  try {
+    const raw = localStorage.getItem(STATION_BOARD_KEY);
+    if (!raw) return null;
+    const num = Number(raw);
+    return Number.isInteger(num) && num > 0 ? num : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -106,12 +131,16 @@ export function getStationBinding(): {
   if (typeof window === 'undefined') {
     return { venueId: null, boardNumber: null, tournamentId: null, isSticky: false };
   }
-  return {
-    venueId: localStorage.getItem(STATION_VENUE_KEY),
-    boardNumber: getStationBoard(),
-    tournamentId: localStorage.getItem(STATION_TOURNAMENT_KEY),
-    isSticky: localStorage.getItem(STATION_STICKY_KEY) === 'true',
-  };
+  try {
+    return {
+      venueId: localStorage.getItem(STATION_VENUE_KEY),
+      boardNumber: getStationBoard(),
+      tournamentId: localStorage.getItem(STATION_TOURNAMENT_KEY),
+      isSticky: localStorage.getItem(STATION_STICKY_KEY) === 'true',
+    };
+  } catch {
+    return { venueId: null, boardNumber: null, tournamentId: null, isSticky: false };
+  }
 }
 
 /**
