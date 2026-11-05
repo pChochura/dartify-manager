@@ -170,7 +170,10 @@ export function TVScoreboardClient({
   });
 
   const model = useMemo<TvViewModel>(() => {
-    const view = deriveTvBoardView(matches, boards, phases, players);
+    const view = deriveTvBoardView(matches, boards, phases, players, {
+      maxPlayers: tournament.max_players,
+      tournamentId: tournament.id,
+    });
     const playerMap = new Map(players.map((p) => [p.id, p]));
     const density = getBracketDensity(view.maxMatchesInRound);
 

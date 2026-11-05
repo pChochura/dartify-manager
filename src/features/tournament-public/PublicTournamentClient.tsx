@@ -226,6 +226,7 @@ export function PublicTournamentClient({
             players={initialPlayers}
             boards={boards}
             mode="public"
+            maxPlayers={tournament.max_players}
           />
         </div>
       </PageContainer>

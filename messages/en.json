@@ -1363,6 +1363,8 @@
       "unconfirmedWarningTitle": "Unconfirmed players in lobby",
       "unconfirmedWarningDesc": "{count} players have not confirmed attendance yet. Only confirmed players ({confirmed}) will be seeded into the bracket.",
       "minConfirmedNotice": "At least 2 confirmed players are required to generate the bracket and start the tournament.",
+      "waitingForPlayersToJoin": "Waiting for players to join",
+      "bracketPopulateHint": "The bracket is projected and will populate as players register and confirm.",
       "earlyStartTitle": "Early Tournament Start",
       "earlyStartDesc": "Scheduled start is at {time} (in {diff} min). Starting now will launch matches earlier than planned for registered players.",
       "lateStartTitle": "Delayed Tournament Start",

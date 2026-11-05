@@ -248,8 +248,110 @@ export function projectSecondStageColumns(
   return columns;
 }
 
+export interface BuildBracketViewOptions {
+  maxPlayers?: number | null;
+  tournamentId?: string;
+}
+
+export function projectSinglePhaseColumns(
+  players: PlayerRow[],
+  phase: TournamentPhase,
+  tournamentId: string,
+  maxPlayers?: number | null
+): BracketColumn[] {
+  if (isGroupFormat(phase)) return [];
+
+  const targetCapacity = Math.max(2, maxPlayers || (players.length >= 2 ? players.length : 8));
+  const dimensions = calculateBracketDimensions(targetCapacity);
+  const { bracketSize, totalRounds } = dimensions;
+
+  const dummyTournamentId = tournamentId || 'projected';
+  const byRound: MatchRow[][] = [];
+
+  for (let r = 1; r <= totalRounds; r++) {
+    const roundMatchCount = bracketSize / Math.pow(2, r);
+    byRound[r] = Array.from({ length: roundMatchCount }, (_, idx) => ({
+      id: `projected-0-${r}-${idx + 1}`,
+      tournament_id: dummyTournamentId,
+      phase_index: 0,
+      group_number: null,
+      round: r,
+      match_order: idx + 1,
+      player1_id: null,
+      player2_id: null,
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      current_leg: 1,
+      current_turn_player_id: null,
+      board_id: null,
+      referee_id: null,
+      status: 'pending',
+      winner_id: null,
+      game_mode: phase.gameMode || '501',
+      legs_to_win: phase.legsToWin || 2,
+      player1_score: 501,
+      player2_score: 501,
+      next_match_id: null,
+      next_match_slot: null,
+      next_loser_match_id: null,
+      next_loser_match_slot: null,
+      starter_player_id: null,
+      max_turns_per_leg: null,
+      started_at: null,
+      ended_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    }));
+  }
+
+  // Link rounds together: match idx in round r feeds into round r+1, match floor(idx/2)
+  for (let r = 1; r < totalRounds; r++) {
+    byRound[r].forEach((match, idx) => {
+      const nextMatch = byRound[r + 1][Math.floor(idx / 2)];
+      if (nextMatch) {
+        match.next_match_id = nextMatch.id;
+        match.next_match_slot = (idx % 2 === 0 ? 1 : 2) as 1 | 2;
+      }
+    });
+  }
+
+  // Seed Round 1 matches using standard bracket seed order
+  const seeds = getBracketSeedOrder(bracketSize);
+  byRound[1].forEach((match, idx) => {
+    const seed1 = seeds[2 * idx];
+    const seed2 = seeds[2 * idx + 1];
+
+    const p1 = seed1 <= players.length ? players[seed1 - 1] : null;
+    const p2 = seed2 <= players.length ? players[seed2 - 1] : null;
+
+    match.player1_id = p1?.id || null;
+    match.player2_id = p2?.id || null;
+    match.current_turn_player_id = p1?.id || p2?.id || null;
+    (match as unknown as { seed1: number; seed2: number }).seed1 = seed1;
+    (match as unknown as { seed1: number; seed2: number }).seed2 = seed2;
+  });
+
+  const columns: BracketColumn[] = [];
+  for (let r = 1; r <= totalRounds; r++) {
+    columns.push({
+      phaseIndex: 0,
+      round: r,
+      phase,
+      title: knockoutRoundTitle(r, totalRounds),
+      matches: byRound[r],
+    });
+  }
+
+  return columns;
+}
+
 /** Derives everything the bracket screen displays (standings, round columns, champion) from raw matches. */
-export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phases: TournamentPhase[]): BracketView {
+export function buildBracketView(
+  matches: MatchRow[],
+  players: PlayerRow[],
+  phases: TournamentPhase[],
+  options?: BuildBracketViewOptions
+): BracketView {
   const phaseIndexes =
     matches.length > 0
       ? Array.from(new Set(matches.map(phaseOf))).sort((a, b) => a - b)
@@ -268,7 +370,7 @@ export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phas
         phaseIndex,
         phase,
         groups: getGroupStandings(phaseMatches, players, groupCount),
-        isComplete: phaseMatches.every((m) => SETTLED_STATUSES.includes(m.status)),
+        isComplete: phaseMatches.length > 0 && phaseMatches.every((m) => SETTLED_STATUSES.includes(m.status)),
       },
     ];
   });
@@ -288,10 +390,27 @@ export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phas
     }));
   });
 
-  const columns =
-    rawColumns.length > 0
-      ? rawColumns
-      : projectSecondStageColumns(standings, phases, activePhaseIndex, matches[0]?.tournament_id || '', matches);
+  let columns: BracketColumn[];
+  if (rawColumns.length > 0) {
+    columns = rawColumns;
+  } else if (phases.length > 1) {
+    columns = projectSecondStageColumns(
+      standings,
+      phases,
+      activePhaseIndex,
+      options?.tournamentId || matches[0]?.tournament_id || '',
+      matches
+    );
+  } else if (phases.length === 1 && !isGroupFormat(phases[0])) {
+    columns = projectSinglePhaseColumns(
+      players,
+      phases[0],
+      options?.tournamentId || matches[0]?.tournament_id || '',
+      options?.maxPlayers
+    );
+  } else {
+    columns = [];
+  }
 
   return { activePhaseIndex, standings, columns, championId: findChampionId(phases, activePhaseIndex, matches) };
 }

@@ -240,4 +240,22 @@ describe('tv view derivation', () => {
     // Group stage still doesn't crown a bracket finalMatch
     expect(updatedView.finalMatch).toBeUndefined();
   });
+
+  it('projects visible elimination rounds on TV scoreboard before tournament start', () => {
+    const singlePhases = [createTournamentPhase('single_elimination', 8, 0)];
+    const p1 = playerRow('p1');
+    const p2 = playerRow('p2');
+
+    const view = deriveTvBoardView([], [], singlePhases, [p1, p2], {
+      maxPlayers: 8,
+      tournamentId: 't-pre-start',
+    });
+
+    expect(view.rounds).toHaveLength(3);
+    expect(view.visibleRounds).toHaveLength(3);
+    expect(view.rounds.map((r) => r.title?.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    // Seed 1 populated, others pending/TBD
+    expect(view.rounds[0].matches[0].player1_id).toBe('p1');
+    expect(view.rounds[0].matches[0].player2_id).toBeNull();
+  });
 });

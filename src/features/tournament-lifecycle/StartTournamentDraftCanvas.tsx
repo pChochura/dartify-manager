@@ -3,7 +3,7 @@
 import React, { useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import type { PlayerRow, MatchRow, TournamentRow } from '@/types/rows';
+import type { PlayerRow, TournamentRow } from '@/types/rows';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -36,7 +36,7 @@ import {
 } from '@/domain/tournament/seeding';
 import { useTournamentDraftSafe } from '@/features/tournament-lifecycle/TournamentDraftContext';
 import { buildBracketView, type RoundTitle } from '@/domain/tournament/bracket-view';
-import { buildTournamentPhaseMatches } from '@/domain/tournament/phase-engine';
+import { InlineNotice } from '@/components/InlineNotice';
 import {
   useBracketConnectorLines,
   BracketConnectorSvg,
@@ -64,6 +64,7 @@ interface StartTournamentDraftCanvasProps {
   groups?: GroupDraft[];
   onGroupsChange?: (groups: GroupDraft[]) => void;
   teamFormat?: 'singles' | 'doubles';
+  maxPlayers?: number | null;
 }
 
 export function StartTournamentDraftCanvas({
@@ -78,6 +79,7 @@ export function StartTournamentDraftCanvas({
   groups: externalGroups,
   onGroupsChange,
   teamFormat = 'singles',
+  maxPlayers,
 }: StartTournamentDraftCanvasProps) {
   const t = useTranslations('Tournament');
   const tBracket = useTranslations('Tournament.bracket');
@@ -246,57 +248,28 @@ export function StartTournamentDraftCanvas({
     [effectivePhase]
   );
 
-  // Generate full elimination matches for the entire bracket tree with deterministic IDs
-  // so React never unmounts and remounts match cards or draggable slots when players swap.
-  const draftMatches = useMemo(() => {
-    if (isGroupStage || orderedPlayers.length < 2) return [];
-    try {
-      const rawMatches = buildTournamentPhaseMatches(
-        dummyTournament,
-        effectivePhase,
-        0,
-        orderedPlayers
-      );
-      const idMap = new Map<string, string>();
-      for (const m of rawMatches) {
-        if (m.id) {
-          idMap.set(m.id, `draft-match-${m.phase_index ?? 0}-${m.round}-${m.match_order}`);
-        }
-      }
-      return rawMatches.map((m) => {
-        const stableId =
-          (m.id && idMap.get(m.id)) ||
-          `draft-match-${m.phase_index ?? 0}-${m.round}-${m.match_order}`;
-        return {
-          ...m,
-          id: stableId,
-          next_match_id: m.next_match_id ? idMap.get(m.next_match_id) ?? m.next_match_id : null,
-          next_loser_match_id: m.next_loser_match_id
-            ? idMap.get(m.next_loser_match_id) ?? m.next_loser_match_id
-            : null,
-          created_at: '2026-01-01T00:00:00.000Z',
-        };
-      }) as MatchRow[];
-    } catch (err) {
-      console.error('Failed to generate draft matches:', err);
-      return [];
-    }
-  }, [isGroupStage, orderedPlayers, dummyTournament, effectivePhase]);
+  const targetCapacity = Math.max(
+    2,
+    maxPlayers || (orderedPlayers.length >= 2 ? orderedPlayers.length : 8)
+  );
 
-  // Derive round columns and bracket view
+  // Derive round columns and bracket view with full pre-start projection & TBD slots
   const bracketView = useMemo(() => {
-    if (isGroupStage || draftMatches.length === 0) {
+    if (isGroupStage) {
       return { columns: [], championId: null };
     }
-    return buildBracketView(draftMatches, orderedPlayers, [effectivePhase]);
-  }, [isGroupStage, draftMatches, orderedPlayers, effectivePhase]);
+    return buildBracketView([], orderedPlayers, [effectivePhase], {
+      maxPlayers: targetCapacity,
+      tournamentId: dummyTournament.id,
+    });
+  }, [isGroupStage, orderedPlayers, effectivePhase, targetCapacity, dummyTournament.id]);
 
   const { lines } = useBracketConnectorLines({
     containerRef: bracketContainerRef,
     columns: bracketView.columns,
     championId: bracketView.championId,
     hasChampionPodium: true,
-    isVisible: !isGroupStage && orderedPlayers.length >= 2,
+    isVisible: !isGroupStage,
   });
 
   const playerMap = useMemo(() => {
@@ -646,7 +619,8 @@ export function StartTournamentDraftCanvas({
   const renderDraftSlot = (
     player: PlayerRow | null | undefined,
     isByeSlot: boolean,
-    slotKey: string
+    slotKey: string,
+    seedNumber?: number | null
   ) => {
     if (player) {
       const isDragOver = dragOverPlayerId === player.id;
@@ -752,7 +726,7 @@ export function StartTournamentDraftCanvas({
       );
     }
 
-    // Awaiting previous round winner
+    // Awaiting previous round winner or player registration
     return (
       <div
         key={slotKey}
@@ -760,7 +734,7 @@ export function StartTournamentDraftCanvas({
       >
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-[10px] font-mono text-muted-foreground/40 shrink-0 px-1.5 py-0.5 rounded-md border border-border/20">
-            —
+            {seedNumber ? `#${seedNumber}` : '—'}
           </span>
           <span className="truncate italic flex items-center gap-1">
             <Clock className="size-2.5 text-muted-foreground/40 shrink-0" />
@@ -906,7 +880,7 @@ export function StartTournamentDraftCanvas({
       </div>
 
       {/* 3. Interactive Content */}
-      {orderedPlayers.length === 0 ? (
+      {orderedPlayers.length === 0 && isGroupStage ? (
         <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/5 gap-3">
           <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
             <Users className="size-6" />
@@ -917,21 +891,22 @@ export function StartTournamentDraftCanvas({
         </div>
       ) : !isGroupStage ? (
         /* Elimination Bracket Draft: Whole Interactive Tournament Bracket Tree */
-        orderedPlayers.length === 1 ? (
-          <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/[0.04] gap-3">
-            <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <Users className="size-6" />
-            </div>
-            <div className="flex flex-col gap-1 max-w-sm">
-              <span className="text-sm font-semibold text-foreground">
-                {t('startDialog.minConfirmedNotice')}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {orderedPlayers[0].nickname} (#{orderedPlayers[0].seed_number ?? 1})
-              </span>
-            </div>
-          </div>
-        ) : (
+        <div className="flex flex-col gap-3 w-full">
+          {orderedPlayers.length < 2 && (
+            <InlineNotice tone="information" className="text-xs">
+              <div className="flex flex-col gap-0.5">
+                <span className="font-semibold">
+                  {orderedPlayers.length === 0
+                    ? t('startDialog.waitingForPlayersToJoin')
+                    : t('startDialog.minConfirmedNotice')}
+                </span>
+                <span className="text-[11px] opacity-80">
+                  {t('startDialog.bracketPopulateHint')}
+                </span>
+              </div>
+            </InlineNotice>
+          )}
+
           <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar">
             <div
               ref={bracketContainerRef}
@@ -1023,8 +998,8 @@ export function StartTournamentDraftCanvas({
 
                           {/* Player Slots Stack (stable slot keys so DOM nodes never unmount on swap) */}
                           <div className="divide-y divide-border/40">
-                            {renderDraftSlot(p1, isBye && !p1, `${match.id}-slot-1`)}
-                            {renderDraftSlot(p2, isBye && !p2, `${match.id}-slot-2`)}
+                            {renderDraftSlot(p1, isBye && !p1, `${match.id}-slot-1`, (match as unknown as { seed1?: number }).seed1)}
+                            {renderDraftSlot(p2, isBye && !p2, `${match.id}-slot-2`, (match as unknown as { seed2?: number }).seed2)}
                           </div>
                         </div>
                       );
@@ -1051,7 +1026,7 @@ export function StartTournamentDraftCanvas({
               </div>
             </div>
           </div>
-        )
+        </div>
       ) : (
         /* Group Stage Draft */
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">

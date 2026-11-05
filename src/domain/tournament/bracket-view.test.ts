@@ -169,4 +169,73 @@ describe('buildBracketView', () => {
     expect(r1Matches.every((m) => m.status === 'pending')).toBe(true);
     expect(r1Matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
   });
+
+  it('projects single phase elimination bracket before start when matches are empty', () => {
+    const registeredPlayers = [playerRow('p1'), playerRow('p2')];
+    const phases = [createTournamentPhase('single_elimination', 8, 0)];
+
+    const view = buildBracketView([], registeredPlayers, phases, {
+      maxPlayers: 8,
+      tournamentId: 't1',
+    });
+
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    expect(view.columns[0].matches).toHaveLength(4);
+    expect(view.columns[1].matches).toHaveLength(2);
+    expect(view.columns[2].matches).toHaveLength(1);
+
+    const r1Matches = view.columns[0].matches;
+    expect(r1Matches.every((m) => m.status === 'pending')).toBe(true);
+
+    // Seeds in 8-player bracket: Match 1: 1 vs 8, Match 2: 4 vs 5, Match 3: 2 vs 7, Match 4: 3 vs 6
+    const m1 = r1Matches[0] as unknown as { player1_id: string | null; player2_id: string | null; seed1: number; seed2: number };
+    const m2 = r1Matches[1] as unknown as { player1_id: string | null; player2_id: string | null; seed1: number; seed2: number };
+    const m3 = r1Matches[2] as unknown as { player1_id: string | null; player2_id: string | null; seed1: number; seed2: number };
+    const m4 = r1Matches[3] as unknown as { player1_id: string | null; player2_id: string | null; seed1: number; seed2: number };
+
+    expect(m1.seed1).toBe(1);
+    expect(m1.seed2).toBe(8);
+    expect(m1.player1_id).toBe('p1');
+    expect(m1.player2_id).toBeNull();
+
+    expect(m2.seed1).toBe(4);
+    expect(m2.seed2).toBe(5);
+    expect(m2.player1_id).toBeNull();
+    expect(m2.player2_id).toBeNull();
+
+    expect(m3.seed1).toBe(2);
+    expect(m3.seed2).toBe(7);
+    expect(m3.player1_id).toBe('p2');
+    expect(m3.player2_id).toBeNull();
+
+    expect(m4.seed1).toBe(3);
+    expect(m4.seed2).toBe(6);
+    expect(m4.player1_id).toBeNull();
+    expect(m4.player2_id).toBeNull();
+
+    // Linkages
+    expect(r1Matches[0].next_match_id).toBe(view.columns[1].matches[0].id);
+    expect(r1Matches[0].next_match_slot).toBe(1);
+    expect(r1Matches[1].next_match_id).toBe(view.columns[1].matches[0].id);
+    expect(r1Matches[1].next_match_slot).toBe(2);
+
+    // Later rounds have no players assigned yet
+    expect(view.columns[1].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+    expect(view.columns[2].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+  });
+
+  it('projects single phase bracket with all TBD slots when 0 players have joined yet', () => {
+    const phases = [createTournamentPhase('single_elimination', 4, 0)];
+    const view = buildBracketView([], [], phases, {
+      maxPlayers: 4,
+      tournamentId: 't1',
+    });
+
+    expect(view.columns.map((c) => c.title.kind)).toEqual(['semifinals', 'final']);
+    expect(view.columns[0].matches).toHaveLength(2);
+    expect(view.columns[0].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+    const m1 = view.columns[0].matches[0] as unknown as { seed1: number; seed2: number };
+    expect(m1.seed1).toBe(1);
+    expect(m1.seed2).toBe(4);
+  });
 });

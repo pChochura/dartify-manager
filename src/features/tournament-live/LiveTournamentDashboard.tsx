@@ -435,6 +435,7 @@ function LiveTournamentDashboardInner({
                   groups={draft?.customGroups ?? []}
                   onGroupsChange={draft?.setCustomGroups ?? (() => {})}
                   teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
+                  maxPlayers={tournament.max_players}
                 />
               ) : (
                 <TournamentBracket
@@ -447,6 +448,7 @@ function LiveTournamentDashboardInner({
                   players={livePlayers}
                   boards={liveBoards}
                   isVisible={true}
+                  maxPlayers={tournament.max_players}
                 />
               )}
             </div>

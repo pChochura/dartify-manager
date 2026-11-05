@@ -46,9 +46,10 @@ export function getFinalMatch(matches: MatchRow[], phases: TournamentPhase[]) {
 export function groupMatchesByRound(
   matches: MatchRow[],
   phases: TournamentPhase[],
-  players: PlayerRow[] = []
+  players: PlayerRow[] = [],
+  options?: { maxPlayers?: number | null; tournamentId?: string }
 ): BracketRound[] {
-  const bracketView = buildBracketView(matches, players, phases);
+  const bracketView = buildBracketView(matches, players, phases, options);
   return bracketView.columns.map((col) => ({
     phaseIndex: col.phaseIndex,
     round: col.round,
@@ -63,9 +64,10 @@ export function deriveTvBoardView(
   matches: MatchRow[],
   boards: BoardRow[],
   phases: TournamentPhase[],
-  players: PlayerRow[] = []
+  players: PlayerRow[] = [],
+  options?: { maxPlayers?: number | null; tournamentId?: string }
 ): TvBoardView {
-  const rounds = groupMatchesByRound(matches, phases, players);
+  const rounds = groupMatchesByRound(matches, phases, players, options);
   const firstUpcoming = rounds.findIndex(({ matches: roundMatches }) =>
     roundMatches.some((match) => !FINISHED_STATUSES.includes(match.status))
   );

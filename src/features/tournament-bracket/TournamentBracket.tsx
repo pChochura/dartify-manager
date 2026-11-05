@@ -27,6 +27,7 @@ interface TournamentBracketProps {
   boards: BoardRow[];
   mode?: 'organizer' | 'public';
   isVisible?: boolean;
+  maxPlayers?: number | null;
 }
 
 export function TournamentBracket({
@@ -39,6 +40,7 @@ export function TournamentBracket({
   boards,
   mode = 'organizer',
   isVisible = true,
+  maxPlayers,
 }: TournamentBracketProps) {
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
 
@@ -51,7 +53,12 @@ export function TournamentBracket({
   const playerMap = new Map(players.map((p) => [p.id, p]));
   const boardMap = new Map(localBoards.map((b) => [b.id, b]));
 
-  const { activePhaseIndex, standings, columns, championId } = buildBracketView(localMatches, players, phases);
+  const { activePhaseIndex, standings, columns, championId } = buildBracketView(
+    localMatches,
+    players,
+    phases,
+    { maxPlayers, tournamentId }
+  );
   const champion = championId ? playerMap.get(championId) : null;
 
   const { lines } = useBracketConnectorLines({

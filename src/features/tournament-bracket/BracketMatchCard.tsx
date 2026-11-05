@@ -27,6 +27,8 @@ export function BracketMatchCard({
 }: Props) {
   const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
   const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
+  const seed1 = (match as unknown as { seed1?: number }).seed1 ?? (p1?.seed_number || null);
+  const seed2 = (match as unknown as { seed2?: number }).seed2 ?? (p2?.seed_number || null);
   const referee = match.referee_id ? playerMap.get(match.referee_id) : null;
   const board = match.board_id ? boardMap.get(match.board_id) : null;
 
@@ -133,20 +135,22 @@ export function BracketMatchCard({
           }`}
         >
           <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
-            {p1?.seed_number && (
-              <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                #{p1.seed_number}
-              </span>
-            )}
             {p1 ? (
               <div className="flex flex-col min-w-0">
-                <Link
-                  href={`/player/${p1.user_id || p1.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                >
-                  {p1.team_name || p1.nickname}
-                </Link>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {seed1 && (
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                      #{seed1}
+                    </span>
+                  )}
+                  <Link
+                    href={`/player/${p1.user_id || p1.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                  >
+                    {p1.team_name || p1.nickname}
+                  </Link>
+                </div>
                 {p1.team_name && p1.team_player1_name && p1.team_player2_name && (
                   <span className="text-[10px] text-muted-foreground truncate">
                     {p1.team_player1_name} & {p1.team_player2_name}
@@ -154,7 +158,14 @@ export function BracketMatchCard({
                 )}
               </div>
             ) : (
-              <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                {match.round === 1 && seed1 && (
+                  <span className="text-[10px] font-mono text-muted-foreground/60 shrink-0">
+                    #{seed1}
+                  </span>
+                )}
+                <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
+              </div>
             )}
           </div>
 
@@ -177,24 +188,26 @@ export function BracketMatchCard({
           }`}
         >
           <div className="flex items-center gap-1.5 min-w-0 flex-1 mr-2">
-            {p2?.seed_number && (
-              <span className="text-[10px] font-mono text-muted-foreground shrink-0">
-                #{p2.seed_number}
-              </span>
-            )}
             {isBye ? (
               <span className="truncate italic text-muted-foreground">
                 {tBracket('bye')}
               </span>
             ) : p2 ? (
               <div className="flex flex-col min-w-0">
-                <Link
-                  href={`/player/${p2.user_id || p2.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                >
-                  {p2.team_name || p2.nickname}
-                </Link>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {seed2 && (
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                      #{seed2}
+                    </span>
+                  )}
+                  <Link
+                    href={`/player/${p2.user_id || p2.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                  >
+                    {p2.team_name || p2.nickname}
+                  </Link>
+                </div>
                 {p2.team_name && p2.team_player1_name && p2.team_player2_name && (
                   <span className="text-[10px] text-muted-foreground truncate">
                     {p2.team_player1_name} & {p2.team_player2_name}
@@ -202,7 +215,14 @@ export function BracketMatchCard({
                 )}
               </div>
             ) : (
-              <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                {match.round === 1 && seed2 && (
+                  <span className="text-[10px] font-mono text-muted-foreground/60 shrink-0">
+                    #{seed2}
+                  </span>
+                )}
+                <span className="truncate text-muted-foreground italic">{tBracket('tbd')}</span>
+              </div>
             )}
           </div>
 

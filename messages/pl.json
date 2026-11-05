@@ -1363,6 +1363,8 @@
       "unconfirmedWarningTitle": "Niepotwierdzeni gracze w poczekalni",
       "unconfirmedWarningDesc": "{count} graczy oczekuje na potwierdzenie obecności. Tylko potwierdzeni zawodnicy ({confirmed}) zostaną uwzględnieni w losowaniu.",
       "minConfirmedNotice": "Wymagane co najmniej 2 potwierdzonych graczy, aby wygenerować drabinkę i rozpocząć turniej.",
+      "waitingForPlayersToJoin": "Oczekiwanie na dołączenie graczy",
+      "bracketPopulateHint": "Drabinka jest widoczna i uzupełni się automatycznie w miarę dołączania i potwierdzania graczy.",
       "earlyStartTitle": "Wczesny start turnieju",
       "earlyStartDesc": "Planowany start to {time} (za {diff} min). Rozpoczęcie teraz uruchomi mecze przed planowanym czasem dla zarejestrowanych graczy.",
       "lateStartTitle": "Opóźniony start turnieju",
