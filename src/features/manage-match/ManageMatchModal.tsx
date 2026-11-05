@@ -136,30 +136,32 @@ export function ManageMatchModal({
 
                 {/* Segmented Control for Mode Selection */}
                 <div className="p-1 rounded-xl bg-muted/20 border border-border/40 grid grid-cols-2 gap-1.5 w-full sm:w-auto sm:min-w-[280px]">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => state.setMode('score')}
                     className={cn(
-                      'min-h-[2.75rem] sm:min-h-[2.5rem] py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
+                      'min-h-[2.75rem] sm:min-h-[2.5rem] h-auto py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
                       state.settlement.mode === 'score'
-                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
+                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs hover:bg-card hover:text-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'
                     )}
                   >
                     {tModal('modeScore')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => state.setMode('walkover')}
                     className={cn(
-                      'min-h-[2.75rem] sm:min-h-[2.5rem] py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
+                      'min-h-[2.75rem] sm:min-h-[2.5rem] h-auto py-2.5 px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center text-center leading-snug active:scale-[0.98]',
                       state.settlement.mode === 'walkover'
-                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs'
+                        ? 'bg-card text-foreground border border-border/70 font-black shadow-xs hover:bg-card hover:text-foreground'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/30 font-semibold'
                     )}
                   >
                     {tModal('modeWalkover')}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -203,33 +205,37 @@ export function ManageMatchModal({
                           )}
                         </div>
                         {!isCompleted && p1 && (
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => setSubstitutingPlayer(p1)}
-                            className="h-7 px-2 rounded-lg bg-muted/20 border border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                            className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                             title={tModal('substitutePlayerDesc')}
                           >
                             <ArrowLeftRight className="size-3" />
                             <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
-                          </button>
+                          </Button>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
                         {scoreOptions.map((num) => (
-                          <button
+                          <Button
                             key={num}
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => state.setLegs('p1', num)}
                             className={cn(
                               'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
                               state.settlement.p1Legs === num
-                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25'
-                                : 'border border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
+                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25 border-primary hover:bg-primary hover:text-primary-foreground'
+                                : 'border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
                             )}
                           >
                             {num}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>
@@ -253,33 +259,37 @@ export function ManageMatchModal({
                           )}
                         </div>
                         {!isCompleted && p2 && (
-                          <button
+                          <Button
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => setSubstitutingPlayer(p2)}
-                            className="h-7 px-2 rounded-lg bg-muted/20 border border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                            className="h-7 px-2 rounded-lg bg-muted/20 border-border/40 hover:bg-muted/40 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                             title={tModal('substitutePlayerDesc')}
                           >
                             <ArrowLeftRight className="size-3" />
                             <span className="hidden xs:inline sm:inline">{tModal('substitutePlayer')}</span>
-                          </button>
+                          </Button>
                         )}
                       </div>
 
                       <div className="flex items-center gap-1.5 overflow-x-auto stylized-scrollbar py-0.5">
                         {scoreOptions.map((num) => (
-                          <button
+                          <Button
                             key={num}
                             type="button"
+                            variant="outline"
+                            size="sm"
                             onClick={() => state.setLegs('p2', num)}
                             className={cn(
                               'h-10 min-w-10 sm:h-9 sm:min-w-9 px-2 rounded-xl font-mono text-sm font-bold transition-all cursor-pointer flex items-center justify-center shrink-0 active:scale-95',
                               state.settlement.p2Legs === num
-                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25'
-                                : 'border border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
+                                ? 'bg-primary text-primary-foreground font-black shadow-xs ring-2 ring-primary/25 border-primary hover:bg-primary hover:text-primary-foreground'
+                                : 'border-border/40 bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
                             )}
                           >
                             {num}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>
@@ -292,13 +302,14 @@ export function ManageMatchModal({
                     {tModal('walkoverPrompt')}
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
                       onClick={() => state.setWinner(match.player1_id || null)}
                       className={cn(
-                        'h-11 sm:h-12 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-2 cursor-pointer border',
+                        'h-11 sm:h-12 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-2 cursor-pointer border w-full',
                         state.settlement.winnerId === match.player1_id
-                          ? 'bg-card text-foreground border-primary/80 shadow-xs ring-1 ring-primary/30'
+                          ? 'bg-card text-foreground border-primary/80 shadow-xs ring-1 ring-primary/30 hover:bg-card hover:text-foreground'
                           : 'bg-card/40 border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/30'
                       )}
                     >
@@ -308,14 +319,15 @@ export function ManageMatchModal({
                           {tModal('winnerBadge')}
                         </span>
                       )}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="outline"
                       onClick={() => state.setWinner(match.player2_id || null)}
                       className={cn(
-                        'h-11 sm:h-12 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-2 cursor-pointer border',
+                        'h-11 sm:h-12 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-between gap-2 cursor-pointer border w-full',
                         state.settlement.winnerId === match.player2_id
-                          ? 'bg-card text-foreground border-primary/80 shadow-xs ring-1 ring-primary/30'
+                          ? 'bg-card text-foreground border-primary/80 shadow-xs ring-1 ring-primary/30 hover:bg-card hover:text-foreground'
                           : 'bg-card/40 border-border/40 text-muted-foreground hover:text-foreground hover:bg-muted/30'
                       )}
                     >
@@ -325,7 +337,7 @@ export function ManageMatchModal({
                           {tModal('winnerBadge')}
                         </span>
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}

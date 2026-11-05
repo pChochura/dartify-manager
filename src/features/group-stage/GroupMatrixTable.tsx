@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trophy, Tv } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/group-matrix';
@@ -221,10 +222,12 @@ export function GroupMatrixTable({
                               opponent: opponent.nickname,
                             })}
                           >
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="sm"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className={`w-full py-1 rounded-lg font-mono text-xs font-bold transition-all flex items-center justify-center gap-0.5 ${
+                              className={`w-full h-auto py-1 px-1 rounded-lg font-mono text-xs font-bold transition-all flex items-center justify-center gap-0.5 ${
                                 cell.isWinner
                                   ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30'
                                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
@@ -233,7 +236,7 @@ export function GroupMatrixTable({
                               <span>{cell.myLegsWon}</span>
                               <span className="opacity-40 text-[10px]">:</span>
                               <span>{cell.opponentLegsWon}</span>
-                            </button>
+                            </Button>
                           </TooltipGuide>
                         </td>
                       );
@@ -255,10 +258,12 @@ export function GroupMatrixTable({
                           <TooltipGuide
                             content={t('inProgress')}
                           >
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="sm"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className="w-full py-0.5 rounded-lg font-mono text-[11px] font-bold bg-primary/10 text-primary border border-primary/30 flex flex-col items-center justify-center leading-tight hover:bg-primary/20"
+                              className="w-full h-auto py-0.5 px-1 rounded-lg font-mono text-[11px] font-bold bg-primary/10 text-primary border border-primary/30 flex flex-col items-center justify-center leading-tight hover:bg-primary/20 hover:text-primary"
                             >
                               <div className="flex items-center gap-0.5">
                                 <span>{cell.myLegsWon}</span>
@@ -271,7 +276,7 @@ export function GroupMatrixTable({
                                   <span>T{board.board_number}</span>
                                 </span>
                               )}
-                            </button>
+                            </Button>
                           </TooltipGuide>
                         </td>
                       );
@@ -291,13 +296,15 @@ export function GroupMatrixTable({
                                 : t('pending')
                             }
                           >
-                            <button
+                            <Button
                               type="button"
+                              variant="ghost"
+                              size="sm"
                               onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
-                              className="w-full py-1 text-muted-foreground/60 hover:text-foreground text-[11px] font-mono font-medium rounded hover:bg-muted/30 transition-colors"
+                              className="w-full h-auto py-1 px-1 text-muted-foreground/60 hover:text-foreground text-[11px] font-mono font-medium rounded hover:bg-muted/30 transition-colors"
                             >
                               {cell.matchOrder != null ? cell.matchOrder : 'vs'}
-                            </button>
+                            </Button>
                           </TooltipGuide>
                         ) : (
                           '—'

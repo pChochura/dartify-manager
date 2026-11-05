@@ -554,9 +554,11 @@ export function PublicMatchView({
                 {availableLegs.map((leg) => {
                   const isSelected = selectedLeg === leg;
                   return (
-                    <button
+                    <Button
                       key={leg}
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => setSelectedLeg(leg)}
                       className={`h-8 px-3 rounded-xl text-xs transition-all font-mono ${
                         isSelected
@@ -565,7 +567,7 @@ export function PublicMatchView({
                       }`}
                     >
                       {t('legTab', { number: leg })}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

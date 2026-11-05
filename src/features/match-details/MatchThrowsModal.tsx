@@ -12,6 +12,7 @@ import {
 } from '@/components/icons';
 import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
@@ -657,9 +658,11 @@ export function MatchThrowsModal({
                   {availableLegs.map((leg) => {
                     const isSelected = selectedLeg === leg;
                     return (
-                      <button
+                      <Button
                         key={leg}
                         type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => setSelectedLeg(leg)}
                         className={`h-8 px-3 rounded-control text-xs transition-all font-mono ${
                           isSelected
@@ -668,7 +671,7 @@ export function MatchThrowsModal({
                         }`}
                       >
                         {t('legTab', { number: leg })}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>

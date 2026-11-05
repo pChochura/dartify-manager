@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Users } from '@/components/icons';
+import { Button } from '@/components/ui/button';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { GroupMatrixTable } from './GroupMatrixTable';
 import type { GroupOverview } from '@/domain/tournament/player-in-play';
@@ -73,9 +74,11 @@ export function GroupStandingsView({
               : false;
 
             return (
-              <button
+              <Button
                 key={group.groupNumber}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setSelectedGroupNumber(group.groupNumber)}
                 className={`h-8 px-3 rounded-control text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ${
                   isSelected
@@ -90,7 +93,7 @@ export function GroupStandingsView({
                 <span className="text-[10px] opacity-70 font-mono">
                   ({group.standings.length})
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
