@@ -621,21 +621,21 @@ export function NewTournamentClient({
             </div>
 
             {/* Section 2: Advanced Settings Card (Progressive Disclosure) */}
-            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5">
+            <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-5 overflow-hidden">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => setIsAdvancedOpen(!isAdvancedOpen)}
-                className="h-auto p-0 flex items-center justify-between gap-4 py-1 text-left w-full hover:bg-transparent font-normal group"
+                className="h-auto p-0 flex items-center justify-between gap-4 py-1 text-left w-full hover:bg-transparent font-normal group whitespace-normal"
                 aria-expanded={isAdvancedOpen}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <Sliders className="size-5 text-muted-foreground group-hover:text-foreground shrink-0 transition-colors" />
-                  <div className="flex flex-col">
+                  <div className="flex flex-col min-w-0 text-left">
                     <span className="text-sm font-bold text-foreground">
                       {t('advancedSettings')}
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground leading-relaxed">
                       {t('advancedSettingsSubtitle')}
                     </span>
                   </div>

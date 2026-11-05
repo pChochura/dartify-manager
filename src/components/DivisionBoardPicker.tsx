@@ -170,7 +170,7 @@ export function DivisionBoardPicker({
                       : undefined
                   }
                   className={cn(
-                    'h-8 w-full px-2 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center p-0',
+                    'h-11 w-full px-1.5 py-1 rounded-xl text-xs font-mono font-bold flex flex-col items-center justify-center gap-0.5 whitespace-normal leading-none',
                     isOccupied
                       ? 'bg-muted/10 border-dashed border-border/40 opacity-60 cursor-not-allowed text-muted-foreground'
                       : isSelected
@@ -188,13 +188,16 @@ export function DivisionBoardPicker({
                   </div>
                   {isOccupied && allocation ? (
                     <span
-                      className="text-[8px] font-sans font-medium text-amber-400/90 truncate max-w-[50px] leading-tight"
+                      className="text-[8px] font-sans font-medium text-amber-400/90 truncate max-w-full px-1 leading-tight text-center"
                       title={allocation.tournamentName}
                     >
                       {allocation.tournamentName}
                     </span>
                   ) : claimingDivisions.length > 0 && !isSelected ? (
-                    <span className="text-[9px] font-sans font-normal text-muted-foreground/70 truncate max-w-[40px]">
+                    <span
+                      className="text-[9px] font-sans font-normal text-muted-foreground/80 truncate max-w-full px-1 leading-tight text-center"
+                      title={claimingDivisions[0].divisionName}
+                    >
                       {claimingDivisions[0].divisionName}
                     </span>
                   ) : null}
