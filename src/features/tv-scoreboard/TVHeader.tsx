@@ -238,7 +238,7 @@ export function TVHeader({
               )}
 
               {/* Active Casting Badge (Click to disconnect or open Cast dialog) */}
-              {isCasting && (
+              {isCasting && onOpenCast && (
                 <TooltipGuide content={t('castDialog.stopCasting')}>
                   <Button
                     variant="outline"

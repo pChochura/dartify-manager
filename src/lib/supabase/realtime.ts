@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import type { ChangeEvent } from '@/domain/tournament/live-state';
-import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow, OrganizerApplicationRow } from '@/types/rows';
+import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow, OrganizerApplicationRow, FeatureFlagRow } from '@/types/rows';
 import { cleanStationPairingCode, type StationPairingPayload } from '@/domain/board/station';
 
 let channelSequence = 0;
@@ -192,6 +192,7 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
   boards: BoardRow[] | null;
   players: PlayerRow[] | null;
   ads?: AdRow[] | null;
+  isChromecastEnabled?: boolean;
 }> {
   if (typeof window !== 'undefined') {
     try {
@@ -208,6 +209,7 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
             boards: json.boards ?? null,
             players: json.players ?? null,
             ads: json.ads ?? null,
+            isChromecastEnabled: json.isChromecastEnabled,
           };
         }
       }
@@ -736,6 +738,33 @@ export function subscribeToAllOrganizerApplications(handlers: {
           handlers.onInsert(payload.new as OrganizerApplicationRow);
         } else if (payload.eventType === 'UPDATE' && handlers.onUpdate) {
           handlers.onUpdate(payload.new as OrganizerApplicationRow);
+        }
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+/**
+ * Subscribes to realtime updates for system feature flags.
+ */
+export function subscribeToFeatureFlags(onUpdate: (flag: FeatureFlagRow) => void): () => void {
+  const supabase = createClient();
+  const channel = supabase
+    .channel(createUniqueChannelName('system_feature_flags'))
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'feature_flags',
+      },
+      (payload) => {
+        if (payload.new) {
+          onUpdate(payload.new as FeatureFlagRow);
         }
       }
     )

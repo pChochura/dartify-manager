@@ -5,6 +5,7 @@ import {
   loadActiveAds,
   loadTournamentLiveData,
 } from '@/infrastructure/supabase/read-models/tournament-views';
+import { isFeatureFlagEnabled } from '@/infrastructure/supabase/feature-flag-repository';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,9 +25,10 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Tournament not found' }, { status: 404 });
     }
 
-    const [{ players, boards, matches }, ads] = await Promise.all([
+    const [{ players, boards, matches }, ads, isChromecastEnabled] = await Promise.all([
       loadTournamentLiveData(supabase, tournament),
       loadActiveAds(supabase, tournament.id),
+      isFeatureFlagEnabled(supabase, 'chromecast_button'),
     ]);
 
     return NextResponse.json(
@@ -36,6 +38,7 @@ export async function GET(request: NextRequest) {
         boards,
         matches,
         ads,
+        isChromecastEnabled,
       },
       {
         headers: {

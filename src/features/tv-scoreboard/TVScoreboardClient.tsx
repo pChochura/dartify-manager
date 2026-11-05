@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
-import { fetchTournamentThrowsClient } from '@/lib/supabase/realtime';
+import { fetchTournamentThrowsClient, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
 import { BoardsView } from './BoardsView';
 import { BracketView } from './BracketView';
 import { CastDialog } from './CastDialog';
@@ -33,6 +33,7 @@ interface TVScoreboardClientProps {
   initialMatches: MatchRow[];
   initialAds: AdRow[];
   venueName?: string | null;
+  isChromecastEnabled?: boolean;
 }
 
 interface ScoreboardErrorBoundaryProps {
@@ -76,10 +77,25 @@ export function TVScoreboardClient({
   initialMatches,
   initialAds,
   venueName,
+  isChromecastEnabled = false,
 }: TVScoreboardClientProps) {
   const t = useTranslations('TV') as unknown as Translator;
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
   const containerRef = useRef<HTMLDivElement>(null);
+
+  const [isCastEnabled, setIsCastEnabled] = useState(isChromecastEnabled);
+
+  useEffect(() => {
+    setIsCastEnabled(isChromecastEnabled);
+  }, [isChromecastEnabled]);
+
+  useEffect(() => {
+    return subscribeToFeatureFlags((flag) => {
+      if (flag.id === 'chromecast_button') {
+        setIsCastEnabled(flag.enabled);
+      }
+    });
+  }, []);
 
   // Suppress benign browser ResizeObserver loop notification events from bubbling to Next.js error boundary
   React.useEffect(() => {
@@ -115,13 +131,29 @@ export function TVScoreboardClient({
     };
   }, []);
 
-  const { tournament, players, boards, matches, ads, isOffline, settledMatch, lanConnectedCount } = useTournamentLiveData({
+  const {
+    tournament,
+    players,
+    boards,
+    matches,
+    ads,
+    isOffline,
+    settledMatch,
+    isChromecastEnabled: liveChromecastEnabled,
+    lanConnectedCount,
+  } = useTournamentLiveData({
     tournament: initialTournament,
     players: initialPlayers,
     boards: initialBoards,
     matches: initialMatches,
     ads: initialAds,
   });
+
+  useEffect(() => {
+    if (liveChromecastEnabled !== undefined) {
+      setIsCastEnabled(liveChromecastEnabled);
+    }
+  }, [liveChromecastEnabled]);
 
   const [tournamentThrows, setTournamentThrows] = useState<ThrowRow[]>([]);
 
@@ -166,7 +198,7 @@ export function TVScoreboardClient({
     fullscreenTarget: containerRef,
     hasGroups,
     hasBracket,
-    onTriggerCast: () => cast.setIsDialogOpen(true),
+    onTriggerCast: isCastEnabled ? () => cast.setIsDialogOpen(true) : undefined,
   });
 
   const model = useMemo<TvViewModel>(() => {
@@ -279,24 +311,26 @@ export function TVScoreboardClient({
         onToggleAutoRotate={presentation.toggleAutoRotate}
         onToggleAutoScroll={presentation.toggleAutoScroll}
         onToggleFullscreen={presentation.toggleFullscreen}
-        onOpenCast={() => cast.setIsDialogOpen(true)}
-        onStopCast={cast.stopCast}
+        onOpenCast={isCastEnabled ? () => cast.setIsDialogOpen(true) : undefined}
+        onStopCast={isCastEnabled ? cast.stopCast : undefined}
       />
 
-      <CastDialog
-        isOpen={cast.isDialogOpen}
-        onClose={() => cast.setIsDialogOpen(false)}
-        tournamentName={tournament.name}
-        isCasting={cast.isCasting}
-        connectionState={cast.connectionState}
-        deviceName={cast.deviceName}
-        castUrl={cast.castUrl}
-        lanIp={cast.lanIp}
-        platform={cast.platform}
-        isCastSupported={cast.isCastSupported}
-        onStartCast={cast.startCast}
-        onStopCast={cast.stopCast}
-      />
+      {isCastEnabled && (
+        <CastDialog
+          isOpen={cast.isDialogOpen}
+          onClose={() => cast.setIsDialogOpen(false)}
+          tournamentName={tournament.name}
+          isCasting={cast.isCasting}
+          connectionState={cast.connectionState}
+          deviceName={cast.deviceName}
+          castUrl={cast.castUrl}
+          lanIp={cast.lanIp}
+          platform={cast.platform}
+          isCastSupported={cast.isCastSupported}
+          onStartCast={cast.startCast}
+          onStopCast={cast.stopCast}
+        />
+      )}
 
       {settledMatch && (
         <VictoryToast

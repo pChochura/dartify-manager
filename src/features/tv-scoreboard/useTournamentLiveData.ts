@@ -44,6 +44,7 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
   const [ads, setAds] = useState(initial.ads);
   const [isOffline, setIsOffline] = useState(false);
   const [settledMatch, setSettledMatch] = useState<SettledMatch | null>(null);
+  const [isChromecastEnabled, setIsChromecastEnabled] = useState(false);
 
   // Handlers read the latest rows through refs so the subscription is not recreated on every change.
   const playersRef = useRef(players);
@@ -88,9 +89,11 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
         boards: freshBoards,
         players: freshPlayers,
         ads: freshAds,
+        isChromecastEnabled: freshChromecastEnabled,
       } = await fetchTournamentLiveDataClient(tournamentId);
 
       if (freshTournament) setTournament(freshTournament);
+      if (freshChromecastEnabled !== undefined) setIsChromecastEnabled(freshChromecastEnabled);
       if (freshMatches) {
         for (const fresh of freshMatches) {
           const previous = matchesRef.current.find((m) => m.id === fresh.id);
@@ -220,5 +223,15 @@ export function useTournamentLiveData(initial: TournamentSnapshot) {
     },
   });
 
-  return { tournament, players, boards, matches, ads, isOffline, settledMatch, lanConnectedCount: lanHub.connectedCount };
+  return {
+    tournament,
+    players,
+    boards,
+    matches,
+    ads,
+    isOffline,
+    settledMatch,
+    isChromecastEnabled,
+    lanConnectedCount: lanHub.connectedCount,
+  };
 }

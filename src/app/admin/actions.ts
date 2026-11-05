@@ -9,6 +9,12 @@ import {
   listOrganizerApplicationsUseCase,
 } from '@/application/admin/organizer-application-use-cases';
 import { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
+import { createSupabaseFeatureFlagRepository } from '@/infrastructure/supabase/feature-flag-repository';
+import {
+  listFeatureFlagsUseCase,
+  updateFeatureFlagUseCase,
+} from '@/application/admin/feature-flag-use-cases';
+import type { FeatureFlag } from '@/domain/feature-flags/types';
 
 export interface OrganizerApplicationActionResult {
   success?: boolean;
@@ -113,4 +119,69 @@ export async function fetchOrganizerApplicationsAction(
   }
 
   return { data: result.value };
+}
+
+export async function fetchFeatureFlagsAction(): Promise<{ data: FeatureFlag[]; error?: string }> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { data: [], error: 'unauthorized' };
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profile?.role !== 'admin') {
+    return { data: [], error: 'forbidden' };
+  }
+
+  const repo = createSupabaseFeatureFlagRepository(supabase);
+  const result = await listFeatureFlagsUseCase(repo);
+
+  if (!result.ok) {
+    return { data: [], error: result.error.message };
+  }
+
+  return { data: result.value };
+}
+
+export async function updateFeatureFlagAction(
+  key: string,
+  enabled: boolean
+): Promise<{ success?: boolean; error?: string }> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'unauthorized' };
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (profile?.role !== 'admin') {
+    return { error: 'forbidden' };
+  }
+
+  const repo = createSupabaseFeatureFlagRepository(supabase);
+  const result = await updateFeatureFlagUseCase(repo, key, enabled);
+
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  revalidatePath('/admin');
+  revalidatePath('/tv', 'layout');
+  return { success: true };
 }

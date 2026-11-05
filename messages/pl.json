@@ -2799,6 +2799,24 @@
   "Admin": {
     "title": "Panel administratora",
     "subtitle": "Weryfikacja wniosków organizatorów i zarządzanie uprawnieniami",
+    "sections": {
+      "applications": "Wnioski organizatorów",
+      "featureFlags": "Flagi funkcji"
+    },
+    "featureFlags": {
+      "title": "Flagi funkcji systemu",
+      "subtitle": "Zarządzaj dostępnością eksperymentalnych funkcji i integracji w całej platformie.",
+      "enabled": "Włączona",
+      "disabled": "Wyłączona",
+      "enable": "Włącz",
+      "disable": "Wyłącz",
+      "updating": "Aktualizowanie...",
+      "toasts": {
+        "updatedSuccess": "Flaga funkcji została pomyślnie zaktualizowana.",
+        "error": "Nie udało się zaktualizować flagi funkcji."
+      },
+      "empty": "Brak skonfigurowanych flag funkcji."
+    },
     "tabs": {
       "pending": "Do weryfikacji",
       "approved": "Zatwierdzone",

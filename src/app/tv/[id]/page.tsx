@@ -7,6 +7,7 @@ import {
   loadOrganizerVenueProfile,
   loadTournamentLiveData,
 } from '@/infrastructure/supabase/read-models/tournament-views';
+import { isFeatureFlagEnabled } from '@/infrastructure/supabase/feature-flag-repository';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Tv } from '@/components/icons';
@@ -42,10 +43,11 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
     );
   }
 
-  const [{ players, boards, matches }, ads, organizerProfile] = await Promise.all([
+  const [{ players, boards, matches }, ads, organizerProfile, isChromecastEnabled] = await Promise.all([
     loadTournamentLiveData(supabase, tournament),
     loadActiveAds(supabase, tournament.id),
     loadOrganizerVenueProfile(supabase, tournament.organizer_id),
+    isFeatureFlagEnabled(supabase, 'chromecast_button'),
   ]);
 
   const venueName = organizerProfile?.venue_name || organizerProfile?.full_name || null;
@@ -58,6 +60,7 @@ export default async function TVScoreboardPage({ params }: TVPageProps) {
       initialMatches={matches}
       initialAds={ads}
       venueName={venueName}
+      isChromecastEnabled={isChromecastEnabled}
     />
   );
 }

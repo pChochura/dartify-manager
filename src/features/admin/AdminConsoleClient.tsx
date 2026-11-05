@@ -15,6 +15,7 @@ import {
   Loader2,
   Check,
   X,
+  Sliders,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -29,21 +30,29 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
 import { InlineNotice } from '@/components/InlineNotice';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
-import { subscribeToAllOrganizerApplications } from '@/lib/supabase/realtime';
-import { reviewOrganizerApplicationAction } from '@/app/admin/actions';
+import { subscribeToAllOrganizerApplications, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
+import { reviewOrganizerApplicationAction, updateFeatureFlagAction } from '@/app/admin/actions';
 import type { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
+import type { FeatureFlag } from '@/domain/feature-flags/types';
+import { cn } from '@/lib/utils';
 
 interface AdminConsoleClientProps {
   initialApplications: OrganizerApplicationRecord[];
+  initialFeatureFlags?: FeatureFlag[];
 }
 
-export function AdminConsoleClient({ initialApplications }: AdminConsoleClientProps) {
+export function AdminConsoleClient({
+  initialApplications,
+  initialFeatureFlags = [],
+}: AdminConsoleClientProps) {
   const t = useTranslations('Admin');
   const tCommon = useTranslations('Common');
   const router = useRouter();
   const { addNotification } = useNotificationInbox();
 
+  const [adminSection, setAdminSection] = useState<'applications' | 'feature_flags'>('applications');
   const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
+  const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>(initialFeatureFlags);
   const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'all'>('pending');
 
   // Review states
@@ -51,6 +60,7 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
   const [rejectModalApp, setRejectModalApp] = useState<OrganizerApplicationRecord | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [updatingFlagKey, setUpdatingFlagKey] = useState<string | null>(null);
 
   // Realtime subscription for incoming organizer applications
   useEffect(() => {
@@ -69,6 +79,58 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
 
     return unsubscribe;
   }, [addNotification, t, router]);
+
+  // Realtime subscription for feature flags
+  useEffect(() => {
+    const unsubscribe = subscribeToFeatureFlags((updatedRow) => {
+      setFeatureFlags((prev) =>
+        prev.map((f) =>
+          f.id === updatedRow.id
+            ? {
+                ...f,
+                enabled: updatedRow.enabled,
+                name: updatedRow.name,
+                description: updatedRow.description,
+                updatedAt: updatedRow.updated_at,
+              }
+            : f
+        )
+      );
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const handleToggleFlag = async (key: string, nextEnabled: boolean) => {
+    setUpdatingFlagKey(key);
+    setFeedback(null);
+
+    // Optimistic update
+    setFeatureFlags((prev) =>
+      prev.map((f) => (f.id === key ? { ...f, enabled: nextEnabled } : f))
+    );
+
+    try {
+      const res = await updateFeatureFlagAction(key, nextEnabled);
+      if (res?.error) {
+        // Rollback
+        setFeatureFlags((prev) =>
+          prev.map((f) => (f.id === key ? { ...f, enabled: !nextEnabled } : f))
+        );
+        setFeedback({ type: 'error', message: t('featureFlags.toasts.error') });
+      } else {
+        setFeedback({ type: 'success', message: t('featureFlags.toasts.updatedSuccess') });
+        setTimeout(() => setFeedback(null), 3000);
+      }
+    } catch {
+      setFeatureFlags((prev) =>
+        prev.map((f) => (f.id === key ? { ...f, enabled: !nextEnabled } : f))
+      );
+      setFeedback({ type: 'error', message: t('featureFlags.toasts.error') });
+    } finally {
+      setUpdatingFlagKey(null);
+    }
+  };
 
   const pendingCount = applications.filter((a) => a.status === 'pending').length;
   const approvedCount = applications.filter((a) => a.status === 'approved').length;
@@ -166,8 +228,30 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
         </InlineNotice>
       )}
 
-      {/* Tier 2 Filter Tabs */}
+      {/* Tier 1 Navigation Tabs: Applications vs Feature Flags */}
       <Tabs
+        value={adminSection}
+        onValueChange={(val) => setAdminSection(val as 'applications' | 'feature_flags')}
+        className="w-full"
+      >
+        <TabsList variant="line" className="w-full border-b border-border/40 gap-6">
+          <TabsTrigger value="applications" className="py-2.5 sm:py-3 text-sm gap-2">
+            <Shield className="size-4" />
+            <span>{t('sections.applications')}</span>
+            {pendingCount > 0 && <TabsBadge>{pendingCount}</TabsBadge>}
+          </TabsTrigger>
+          <TabsTrigger value="feature_flags" className="py-2.5 sm:py-3 text-sm gap-2">
+            <Sliders className="size-4" />
+            <span>{t('sections.featureFlags')}</span>
+            <TabsBadge>{featureFlags.filter((f) => f.enabled).length}</TabsBadge>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {adminSection === 'applications' && (
+        <>
+          {/* Tier 2 Filter Tabs */}
+          <Tabs
         value={activeTab}
         onValueChange={(val) => setActiveTab(val as 'pending' | 'approved' | 'all')}
         className="w-full min-w-0 max-w-full"
@@ -406,6 +490,101 @@ export function AdminConsoleClient({ initialApplications }: AdminConsoleClientPr
           </form>
         </DialogContent>
       </Dialog>
+        </>
+      )}
+
+      {adminSection === 'feature_flags' && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-base font-bold text-foreground">
+              {t('featureFlags.title')}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {t('featureFlags.subtitle')}
+            </p>
+          </div>
+
+          {featureFlags.length === 0 ? (
+            <div className="rounded-2xl border border-border/40 bg-card/20 p-12 text-center flex flex-col items-center justify-center gap-2">
+              <Sliders className="size-8 text-muted-foreground/60" />
+              <p className="text-sm font-semibold text-foreground">
+                {t('featureFlags.empty')}
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col divide-y divide-border/40 rounded-2xl border border-border/40 bg-card/15 overflow-hidden">
+              {featureFlags.map((flag) => {
+                const isUpdating = updatingFlagKey === flag.id;
+                return (
+                  <div
+                    key={flag.id}
+                    className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-card/30 transition-colors"
+                  >
+                    <div className="flex flex-col gap-2 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="text-base font-bold text-foreground">
+                          {flag.name}
+                        </span>
+                        <code className="text-[11px] font-mono text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md border border-border/40">
+                          {flag.id}
+                        </code>
+                        {flag.enabled ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                            <CheckCircle2 className="size-3" />
+                            <span>{t('featureFlags.enabled')}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-muted/40 text-muted-foreground border border-border/60">
+                            <span>{t('featureFlags.disabled')}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {flag.description && (
+                        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
+                          {flag.description}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0 self-start sm:self-auto">
+                      <Button
+                        variant={flag.enabled ? 'default' : 'outline'}
+                        size="sm"
+                        disabled={isUpdating}
+                        onClick={() => handleToggleFlag(flag.id, !flag.enabled)}
+                        className={cn(
+                          'h-9 px-4 rounded-xl font-semibold gap-2 transition-all',
+                          flag.enabled
+                            ? 'bg-primary-solid text-primary-foreground hover:bg-primary-solid/90'
+                            : 'border-border/60 text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        {isUpdating ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" />
+                            <span>{t('featureFlags.updating')}</span>
+                          </>
+                        ) : flag.enabled ? (
+                          <>
+                            <Check className="size-4" />
+                            <span>{t('featureFlags.enabled')}</span>
+                          </>
+                        ) : (
+                          <>
+                            <X className="size-4" />
+                            <span>{t('featureFlags.disabled')}</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
