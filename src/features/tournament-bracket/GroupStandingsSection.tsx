@@ -32,9 +32,10 @@ export function GroupStandingsSection({
       groups,
       phase.qualifiersPerGroup,
       Boolean(phase.extraQualifierForLargerGroups),
-      phase.wildcardCount
+      phase.wildcardCount,
+      matches
     );
-  }, [groups, phase.qualifiersPerGroup, phase.extraQualifierForLargerGroups, phase.wildcardCount]);
+  }, [groups, phase.qualifiersPerGroup, phase.extraQualifierForLargerGroups, phase.wildcardCount, matches]);
 
   return (
     <section className="flex flex-col gap-6">

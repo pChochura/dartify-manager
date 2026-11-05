@@ -101,7 +101,8 @@ export function KnockoutAdvancementDialog({
       const candidates = rankWildcardCandidates(
         groupStandings,
         prior.qualifiersPerGroup,
-        Boolean(prior.extraQualifierForLargerGroups)
+        Boolean(prior.extraQualifierForLargerGroups),
+        progress.currentPhaseMatches
       );
 
       return {

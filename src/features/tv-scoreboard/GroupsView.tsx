@@ -50,9 +50,10 @@ export function GroupsView({ model }: GroupsViewProps) {
       allGroupStandings,
       qualifiersPerGroup,
       Boolean(phase.extraQualifierForLargerGroups),
-      phase.wildcardCount
+      phase.wildcardCount,
+      phaseMatches
     );
-  }, [allGroupStandings, qualifiersPerGroup, phase?.extraQualifierForLargerGroups, phase?.wildcardCount]);
+  }, [allGroupStandings, qualifiersPerGroup, phase?.extraQualifierForLargerGroups, phase?.wildcardCount, phaseMatches]);
 
   if (groupMatches.length === 0) {
     return (

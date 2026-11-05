@@ -62,9 +62,10 @@ export function SplitView({ model }: { model: TvViewModel }) {
       allGroupStandings,
       qualifiersPerGroup,
       Boolean(groupPhase.extraQualifierForLargerGroups),
-      groupPhase.wildcardCount
+      groupPhase.wildcardCount,
+      groupPhaseMatches
     );
-  }, [allGroupStandings, qualifiersPerGroup, groupPhase?.extraQualifierForLargerGroups, groupPhase?.wildcardCount]);
+  }, [allGroupStandings, qualifiersPerGroup, groupPhase?.extraQualifierForLargerGroups, groupPhase?.wildcardCount, groupPhaseMatches]);
 
   // Recent completed matches for knockout progression
   const recentCompletedMatches = matches

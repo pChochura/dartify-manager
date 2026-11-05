@@ -309,7 +309,8 @@ export function derivePlayerInPlayState(
             groupStandings,
             qualifiersPerGroup,
             Boolean(phase.extraQualifierForLargerGroups),
-            phase.wildcardCount
+            phase.wildcardCount,
+            phaseMatches
           ))
         : undefined;
 

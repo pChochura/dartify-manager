@@ -413,9 +413,78 @@ export interface GroupStanding {
   legsAgainst: number;
 }
 
+export type MatchStandingRecord = Pick<
+  Database['public']['Tables']['matches']['Row'],
+  'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'
+>;
+
+/**
+ * Returns head-to-head record (wins and leg difference) between a player and a set of tied opponents.
+ */
+function getHeadToHeadStats(
+  playerId: string,
+  tiedPlayerIds: Set<string>,
+  matches?: MatchStandingRecord[],
+  groupNumber?: number
+): { wins: number; legDiff: number } {
+  if (!matches || matches.length === 0 || tiedPlayerIds.size < 2) {
+    return { wins: 0, legDiff: 0 };
+  }
+
+  let wins = 0;
+  let legDiff = 0;
+
+  for (const match of matches) {
+    if (match.status !== 'completed' && match.status !== 'walkover') continue;
+    if (typeof groupNumber === 'number' && match.group_number && match.group_number !== groupNumber) continue;
+    if (!match.player1_id || !match.player2_id) continue;
+
+    const isP1 = match.player1_id === playerId;
+    const isP2 = match.player2_id === playerId;
+    if (!isP1 && !isP2) continue;
+
+    const opponentId = isP1 ? match.player2_id : match.player1_id;
+    if (!tiedPlayerIds.has(opponentId)) continue;
+
+    if (match.winner_id === playerId) {
+      wins++;
+    }
+    const forLegs = (isP1 ? match.player1_legs_won : match.player2_legs_won) ?? 0;
+    const againstLegs = (isP1 ? match.player2_legs_won : match.player1_legs_won) ?? 0;
+    legDiff += (forLegs - againstLegs);
+  }
+
+  return { wins, legDiff };
+}
+
+/**
+ * Returns the direct match winner between two players if a completed match exists between them.
+ */
+function getDirectMatchWinner(
+  playerAId: string,
+  playerBId: string,
+  matches?: MatchStandingRecord[]
+): string | null {
+  if (!matches || matches.length === 0) return null;
+  let aWins = 0;
+  let bWins = 0;
+  for (const match of matches) {
+    if (match.status !== 'completed' && match.status !== 'walkover') continue;
+    if (
+      (match.player1_id === playerAId && match.player2_id === playerBId) ||
+      (match.player1_id === playerBId && match.player2_id === playerAId)
+    ) {
+      if (match.winner_id === playerAId) aWins++;
+      else if (match.winner_id === playerBId) bWins++;
+    }
+  }
+  if (aWins > bWins) return playerAId;
+  if (bWins > aWins) return playerBId;
+  return null;
+}
+
 export function getGroupStandings(
-  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
-    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  matches: MatchStandingRecord[],
   players: PlayerRow[],
   groupCount: number
 ): GroupStanding[][] {
@@ -447,11 +516,38 @@ export function getGroupStandings(
         const player = playerMap.get(id);
         return player ? [{ groupNumber, player, ...standing }] : [];
       });
+
+    // Group players with tied wins and leg difference to resolve via head-to-head
+    const tiedGroups = new Map<string, Set<string>>();
+    for (const s of groupStandings) {
+      const key = `${s.wins}_${s.legsFor - s.legsAgainst}`;
+      if (!tiedGroups.has(key)) tiedGroups.set(key, new Set());
+      tiedGroups.get(key)!.add(s.player.id);
+    }
+
     groupStandings.sort((a, b) => {
+      // 1. Most wins
+      if (a.wins !== b.wins) return b.wins - a.wins;
+
+      // 2. Highest leg difference
       const legsDifferenceA = a.legsFor - a.legsAgainst;
       const legsDifferenceB = b.legsFor - b.legsAgainst;
-      if (a.wins !== b.wins) return b.wins - a.wins;
       if (legsDifferenceA !== legsDifferenceB) return legsDifferenceB - legsDifferenceA;
+
+      // 3. Head-to-head match between tied players (winner higher)
+      const tiedKey = `${a.wins}_${legsDifferenceA}`;
+      const tiedSet = tiedGroups.get(tiedKey);
+      if (tiedSet && tiedSet.size >= 2) {
+        const h2hA = getHeadToHeadStats(a.player.id, tiedSet, matches, groupNumber);
+        const h2hB = getHeadToHeadStats(b.player.id, tiedSet, matches, groupNumber);
+        if (h2hA.wins !== h2hB.wins) return h2hB.wins - h2hA.wins;
+        if (h2hA.legDiff !== h2hB.legDiff) return h2hB.legDiff - h2hA.legDiff;
+      }
+
+      // 4. Most legs won (legsFor)
+      if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
+
+      // 5. Seed number (lower seed wins)
       return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
     });
     groups.push(groupStandings);
@@ -461,8 +557,7 @@ export function getGroupStandings(
 }
 
 export function getGroupStandingsForGroup(
-  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
-    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  matches: MatchStandingRecord[],
   players: PlayerRow[],
   groupNumber: number
 ): GroupStanding[] {
@@ -470,8 +565,7 @@ export function getGroupStandingsForGroup(
 }
 
 export function rankGroupPlayers(
-  matches: Array<Pick<Database['public']['Tables']['matches']['Row'],
-    'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'>>,
+  matches: MatchStandingRecord[],
   players: PlayerRow[],
   groupCount: number,
   qualifiersPerGroup: number,
@@ -483,7 +577,7 @@ export function rankGroupPlayers(
   const qualifiers = [...partition.qualifiers];
 
   if (wildcardCount > 0) {
-    const candidates = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
+    const candidates = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups, matches);
     const topWildcards = candidates.slice(0, wildcardCount);
     for (const candidate of topWildcards) {
       if (!qualifiers.some((q) => q.id === candidate.player.id)) {
@@ -513,11 +607,21 @@ export interface WildcardCandidate {
 /**
  * Extracts and ranks non-qualifying players across all groups to determine
  * provisional wildcard / lucky-loser spots for the knockout bracket.
+ * Sorting priority:
+ * 1. Win rate (fair across groups of differing match counts)
+ * 2. Total wins
+ * 3. Leg difference per match
+ * 4. Total leg difference
+ * 5. Total legs won
+ * 6. Head-to-head match between tied players (winner higher)
+ * 7. Group finish position (3rd places outrank 4th places when stats are tied)
+ * 8. Seed number (lower seed wins)
  */
 export function rankWildcardCandidates(
   standings: GroupStanding[][],
   qualifiersPerGroup: number,
-  extraQualifierForLargerGroups = false
+  extraQualifierForLargerGroups = false,
+  matches?: MatchStandingRecord[]
 ): WildcardCandidate[] {
   const minGroupSize = standings.length > 0
     ? Math.min(...standings.map((g) => g.length))
@@ -555,36 +659,66 @@ export function rankWildcardCandidates(
     });
   }
 
+  // Pre-calculate tie sets across performance stats
+  const tiedKeyForCandidate = (c: WildcardCandidate) =>
+    `${c.winRate.toFixed(4)}_${c.wins}_${c.legDiffPerMatch.toFixed(4)}_${c.legDifference}_${c.legsFor}`;
+
+  const tiedCandidates = new Map<string, Set<string>>();
+  for (const c of candidates) {
+    const key = tiedKeyForCandidate(c);
+    if (!tiedCandidates.has(key)) tiedCandidates.set(key, new Set());
+    tiedCandidates.get(key)!.add(c.player.id);
+  }
+
   // Multi-tier comparative sorting:
-  // 1. Group finish position (3rd places always outrank 4th places)
-  // 2. Win rate (fair across groups of differing match counts)
-  // 3. Total wins
-  // 4. Leg difference per match
-  // 5. Total leg difference
-  // 6. Total legs won
-  // 7. Seed number (lower seed wins)
+  // 1. Win rate (fair across groups of differing match counts)
+  // 2. Total wins
+  // 3. Leg difference per match
+  // 4. Total leg difference
+  // 5. Total legs won
+  // 6. Head-to-head match between tied players (winner higher)
+  // 7. Group finish position (3rd places outrank 4th places when stats are tied)
+  // 8. Seed number (lower seed wins)
   candidates.sort((a, b) => {
-    if (a.groupRank !== b.groupRank) return a.groupRank - b.groupRank;
     if (Math.abs(a.winRate - b.winRate) > 0.0001) return b.winRate - a.winRate;
     if (a.wins !== b.wins) return b.wins - a.wins;
     if (Math.abs(a.legDiffPerMatch - b.legDiffPerMatch) > 0.0001) return b.legDiffPerMatch - a.legDiffPerMatch;
     if (a.legDifference !== b.legDifference) return b.legDifference - a.legDifference;
     if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
+
+    // Head-to-head between tied candidates if direct match exists
+    if (matches && matches.length > 0) {
+      const tiedKey = tiedKeyForCandidate(a);
+      const tiedSet = tiedCandidates.get(tiedKey);
+      if (tiedSet && tiedSet.size >= 2) {
+        const h2hA = getHeadToHeadStats(a.player.id, tiedSet, matches);
+        const h2hB = getHeadToHeadStats(b.player.id, tiedSet, matches);
+        if (h2hA.wins !== h2hB.wins) return h2hB.wins - h2hA.wins;
+        if (h2hA.legDiff !== h2hB.legDiff) return h2hB.legDiff - h2hA.legDiff;
+      }
+    }
+
+    if (a.groupRank !== b.groupRank) return a.groupRank - b.groupRank;
     return (a.player.seed_number ?? 9999) - (b.player.seed_number ?? 9999);
   });
 
-  // Identify exact statistical ties
+  // Identify exact statistical ties requiring organizer resolution
   for (let i = 0; i < candidates.length - 1; i++) {
     const cur = candidates[i];
     const nxt = candidates[i + 1];
-    if (
-      cur.groupRank === nxt.groupRank &&
-      cur.played === nxt.played &&
+
+    const statsTied =
+      Math.abs(cur.winRate - nxt.winRate) < 0.0001 &&
       cur.wins === nxt.wins &&
-      cur.legsFor === nxt.legsFor &&
-      cur.legsAgainst === nxt.legsAgainst
-    ) {
-      cur.isTiedWithNext = true;
+      Math.abs(cur.legDiffPerMatch - nxt.legDiffPerMatch) < 0.0001 &&
+      cur.legDifference === nxt.legDifference &&
+      cur.legsFor === nxt.legsFor;
+
+    if (statsTied) {
+      const directWinner = matches ? getDirectMatchWinner(cur.player.id, nxt.player.id, matches) : null;
+      if (!directWinner) {
+        cur.isTiedWithNext = true;
+      }
     }
   }
 
@@ -599,9 +733,10 @@ export function resolveWildcardPlayerIds(
   standings: GroupStanding[][],
   qualifiersPerGroup: number,
   extraQualifierForLargerGroups = false,
-  wildcardCount = 0
+  wildcardCount = 0,
+  matches?: MatchStandingRecord[]
 ): Set<string> {
   if (wildcardCount <= 0) return new Set();
-  const ranked = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups);
+  const ranked = rankWildcardCandidates(standings, qualifiersPerGroup, extraQualifierForLargerGroups, matches);
   return new Set(ranked.slice(0, wildcardCount).map((c) => c.player.id));
 }

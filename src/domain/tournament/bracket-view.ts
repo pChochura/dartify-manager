@@ -74,7 +74,8 @@ export function projectSecondStageColumns(
   standings: GroupStandingsSection[],
   phases: TournamentPhase[],
   activePhaseIndex: number,
-  tournamentId: string
+  tournamentId: string,
+  matches?: MatchRow[]
 ): BracketColumn[] {
   const nextPhaseIndex = activePhaseIndex + 1;
   const nextPhase = phases[nextPhaseIndex];
@@ -136,7 +137,7 @@ export function projectSecondStageColumns(
     }
 
     if (wildcardCount > 0) {
-      const candidates = rankWildcardCandidates(groups, qualifiersPerGroup, extraQualifier);
+      const candidates = rankWildcardCandidates(groups, qualifiersPerGroup, extraQualifier, matches);
       const topWildcards = candidates.slice(0, wildcardCount);
       for (const wc of topWildcards) {
         if (!orderedQualifiers.some((q) => q.id === wc.player.id)) {
@@ -290,7 +291,7 @@ export function buildBracketView(matches: MatchRow[], players: PlayerRow[], phas
   const columns =
     rawColumns.length > 0
       ? rawColumns
-      : projectSecondStageColumns(standings, phases, activePhaseIndex, matches[0]?.tournament_id || '');
+      : projectSecondStageColumns(standings, phases, activePhaseIndex, matches[0]?.tournament_id || '', matches);
 
   return { activePhaseIndex, standings, columns, championId: findChampionId(phases, activePhaseIndex, matches) };
 }

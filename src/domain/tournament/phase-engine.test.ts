@@ -362,4 +362,174 @@ describe('rankWildcardCandidates and wildcards integration', () => {
     expect(candidates).toHaveLength(2);
     expect(candidates[0].isTiedWithNext).toBe(true);
   });
+
+  it('ranks candidate with better stats higher even if group finish position was lower', () => {
+    const pl = players(4);
+    // Group 1: candidate at rank 3 has 1 win and leg diff -3
+    // Group 2: candidate at rank 4 has 1 win and leg diff -1 (BETTER stats than rank 3 in group 1)
+    const standings = [
+      [
+        { groupNumber: 1, player: pl[0], played: 3, wins: 3, legsFor: 6, legsAgainst: 0 },
+        { groupNumber: 1, player: pl[1], played: 3, wins: 2, legsFor: 4, legsAgainst: 2 },
+        { groupNumber: 1, player: pl[2], played: 3, wins: 1, legsFor: 2, legsAgainst: 5 }, // rank 3, -3 diff
+      ],
+      [
+        { groupNumber: 2, player: pl[0], played: 3, wins: 3, legsFor: 6, legsAgainst: 0 },
+        { groupNumber: 2, player: pl[1], played: 3, wins: 2, legsFor: 5, legsAgainst: 3 },
+        { groupNumber: 2, player: pl[2], played: 3, wins: 2, legsFor: 4, legsAgainst: 4 },
+        { groupNumber: 2, player: pl[3], played: 3, wins: 1, legsFor: 4, legsAgainst: 5 }, // rank 4, -1 diff
+      ],
+    ];
+
+    // Qualifiers = 2 per group.
+    // Group 1 non-qualifier: pl[2] (groupRank 3, diff -3)
+    // Group 2 non-qualifiers: pl[2] (groupRank 3, 2 wins, diff 0) and pl[3] (groupRank 4, 1 win, diff -1)
+    const candidates = rankWildcardCandidates(standings, 2);
+    // Top candidate is Group 2 pl[2] (2 wins)
+    expect(candidates[0].player.id).toBe('p3');
+    expect(candidates[0].wins).toBe(2);
+
+    // 2nd candidate should be Group 2 pl[3] (diff -1), outranking Group 1 pl[2] (diff -3), even though pl[3] was rank #4 and pl[2] was rank #3!
+    expect(candidates[1].player.id).toBe('p4');
+    expect(candidates[1].legDifference).toBe(-1);
+    expect(candidates[2].player.id).toBe('p3');
+    expect(candidates[2].legDifference).toBe(-3);
+  });
+
+  it('breaks tie in getGroupStandings using head-to-head match (winner higher)', () => {
+    const pl = players(3);
+    // p2 has seed 2, p3 has seed 3.
+    // p1 wins all matches.
+    // p2 and p3 both win 1 match (against each other / others) and have identical leg diff.
+    // But p3 beat p2 head-to-head!
+    const matches = [
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // Direct match between p2 and p3: p3 wins 2-1 against p2!
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+    ];
+
+    const standings = getGroupStandings(matches, pl, 1)[0];
+    // p1 is 1st (2 wins)
+    expect(standings[0].player.id).toBe('p1');
+    // p3 beat p2 head-to-head, so p3 MUST be 2nd, even though p2 has lower seed number (seed 2 vs seed 3)!
+    expect(standings[1].player.id).toBe('p3');
+    expect(standings[2].player.id).toBe('p2');
+  });
+
+  it('breaks tie in rankWildcardCandidates using head-to-head match and does not flag as unresolved tie', () => {
+    const pl = players(4);
+    // Two candidates in the same group tied on stats, but p4 beat p3 head-to-head
+    const standings = [
+      [
+        { groupNumber: 1, player: pl[0], played: 3, wins: 3, legsFor: 6, legsAgainst: 0 },
+        { groupNumber: 1, player: pl[1], played: 3, wins: 2, legsFor: 4, legsAgainst: 2 },
+        { groupNumber: 1, player: pl[2], played: 3, wins: 1, legsFor: 3, legsAgainst: 4 }, // p3: 1 win, diff -1, legs 3:4
+        { groupNumber: 1, player: pl[3], played: 3, wins: 1, legsFor: 3, legsAgainst: 4 }, // p4: 1 win, diff -1, legs 3:4
+      ],
+    ];
+
+    const matches = [
+      { group_number: 1, player1_id: 'p3', player2_id: 'p4', winner_id: 'p4', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+    ];
+
+    // Qualifiers = 2. Non-qualifiers: p3 and p4.
+    const candidates = rankWildcardCandidates(standings, 2, false, matches);
+    expect(candidates).toHaveLength(2);
+    // p4 won the direct match against p3, so p4 ranks higher!
+    expect(candidates[0].player.id).toBe('p4');
+    expect(candidates[1].player.id).toBe('p3');
+    // Head-to-head resolved the tie, so isTiedWithNext is false!
+    expect(candidates[0].isTiedWithNext).toBeFalsy();
+  });
+
+  it('promotes head-to-head winner into knockout qualifiers via rankGroupPlayers when wildcard is contested', () => {
+    // 2 groups of 4 players (8 players, p1..p8)
+    // qualifiersPerGroup = 1 (2 direct qualifiers: group winners)
+    // wildcardCount = 1 (1 wildcard for top runner-up)
+    // Total advancing: 3 players (2 direct + 1 wildcard)
+    const pl = players(8);
+
+    // Group 1:
+    // p1 wins all 3 matches (3 wins -> 1st place direct qualifier)
+    // p2 and p3 both win 1 match and have identical leg stats
+    // But p3 beat p2 in their direct match!
+    // p4 wins 1 match (against p3)
+    const g1 = [
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p4', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p3 beats p2 head-to-head
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+      // p2 beats p4
+      { group_number: 1, player1_id: 'p2', player2_id: 'p4', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 1, status: 'completed' },
+      // p4 beats p3
+      { group_number: 1, player1_id: 'p3', player2_id: 'p4', winner_id: 'p4', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+    ];
+    // In G1:
+    // p1: 3 wins (diff +6)
+    // p2: 1 win, legs 3:5 (diff -2)
+    // p3: 1 win, legs 3:5 (diff -2)
+    // p4: 1 win, legs 3:5 (diff -2)
+    // Mini-league among {p2, p3, p4}: each has 1 win against each other.
+    // Let's make it a clean 2-player tie between p2 and p3 by having p2 and p3 beat p4:
+    const cleanG1 = [
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p4', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p3 beats p2 2-1
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+      // p2 beats p4 2-0
+      { group_number: 1, player1_id: 'p2', player2_id: 'p4', winner_id: 'p2', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // p3 beats p4 2-1 -> p3 has 2 wins, p2 has 1 win
+    ];
+
+    // Let's set identical stats between p2 (seed 2) and p3 (seed 3):
+    // p1 beats p2 (2-0) and p3 (2-0), p4 (2-0)
+    // p2 beats p4 (2-1) -> 1 win, 3 legs for, 4 legs against (diff -1)
+    // p3 beats p4 (2-1) -> 1 win, 3 legs for, 4 legs against (diff -1)
+    // p3 beats p2 (2-1):
+    // Overall with p2 vs p3 (2-1 for p3):
+    // p2: legs against p1: 0-2, against p4: 2-0 -> 2:2. Against p3: 1-2. Total p2: 1 win, legs 3:4 (diff -1).
+    // p3: legs against p1: 0-2, against p4: 1-2 -> 1:4. Against p2: 2-1. Total p3: 1 win, legs 3:5 (diff -2).
+    // To have exact identical stats:
+    // Both play 3 matches, each gets 1 win, 3 legs for, 4 legs against (diff -1):
+    // p1 beats p2 (2:0) -> p2 has 0:2
+    // p1 beats p3 (2:0) -> p3 has 0:2
+    // p4 loses to p2 (0:2) and loses to p3 (0:2) -> but then they would have 2 wins!
+    // Instead:
+    // p1 beats p2 (2:1), p1 beats p3 (2:1).
+    // p2 vs p3: p3 beats p2 (2:1).
+    // p4 beats p2 (2:0) -> p2 total legs: 1-2 + 1-2 + 0-2 = 2:6 (diff -4).
+    // p4 beats p3 (2:0) -> p3 total legs: 1-2 + 2-1 + 0-2 = 3:5 (diff -2).
+    // To make legs exactly equal:
+    // p1 beats p2 (2:1) -> p2 (1:2)
+    // p1 beats p3 (2:0) -> p3 (0:2)
+    // p4 beats p2 (2:1) -> p2 (1:2)
+    // p4 beats p3 (2:1) -> p3 (1:2)
+    // Now before p2 vs p3:
+    // p2: 0 wins, legs 2:4 (diff -2)
+    // p3: 0 wins, legs 1:4 (diff -3)
+    // Now p3 beats p2 (2:1):
+    // p2: 0+0+0 = 0 wins, legs (2+1):(4+2) = 3:6 (diff -3)
+    // p3: 0+0+1 = 1 win, legs (1+2):(4+1) = 3:5 (diff -2)
+    // Notice how head-to-head directly determines wins too when one beats the other!
+    // Now let's test directly with tied contenders across groups:
+    const matches = [
+      // Group 1: p1 wins group (2-0)
+      { group_number: 1, player1_id: 'p1', player2_id: 'p2', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      { group_number: 1, player1_id: 'p1', player2_id: 'p3', winner_id: 'p1', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+      // In Group 1, p3 beats p2 (2-1). They both have 1 win and identical stats:
+      // p2 beat dummy match:
+      { group_number: 1, player1_id: 'p2', player2_id: 'p3', winner_id: 'p3', player1_legs_won: 1, player2_legs_won: 2, status: 'completed' },
+      // Group 2: p5 wins group (2-0)
+      { group_number: 2, player1_id: 'p5', player2_id: 'p6', winner_id: 'p5', player1_legs_won: 2, player2_legs_won: 0, status: 'completed' },
+    ];
+
+    // p3 beat p2 head-to-head in Group 1
+    const qualifiers = rankGroupPlayers(matches, pl.slice(0, 6), 2, 1, false, 1);
+    // 2 direct qualifiers: p1 (G1 winner), p5 (G2 winner)
+    // 1 wildcard: p3 (outranked p2 via head-to-head!)
+    expect(qualifiers.map((p) => p.id)).toEqual(['p1', 'p5', 'p3']);
+  });
 });

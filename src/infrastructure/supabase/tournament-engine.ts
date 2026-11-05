@@ -624,7 +624,8 @@ async function advanceTournamentPhaseIfComplete(
       const candidates = rankWildcardCandidates(
         standings,
         priorPhase.qualifiersPerGroup,
-        Boolean(priorPhase.extraQualifierForLargerGroups)
+        Boolean(priorPhase.extraQualifierForLargerGroups),
+        currentPhaseMatches
       );
       const topWildcards = candidates.slice(0, priorPhase.wildcardCount);
       for (const wc of topWildcards) {
@@ -845,7 +846,8 @@ export async function advanceTournamentPhaseManually(
         const candidates = rankWildcardCandidates(
           standings,
           priorPhase.qualifiersPerGroup,
-          Boolean(priorPhase.extraQualifierForLargerGroups)
+          Boolean(priorPhase.extraQualifierForLargerGroups),
+          currentPhaseMatches
         );
         const topWildcards = candidates.slice(0, priorPhase.wildcardCount);
         for (const wc of topWildcards) {
