@@ -28,7 +28,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
-import { InlineNotice } from '@/components/InlineNotice';
+import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { subscribeToAllOrganizerApplications, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
 import { reviewOrganizerApplicationAction, updateFeatureFlagAction } from '@/app/admin/actions';
@@ -50,10 +50,20 @@ export function AdminConsoleClient({
   const router = useRouter();
   const { addNotification } = useNotificationInbox();
 
-  const [adminSection, setAdminSection] = useState<'applications' | 'feature_flags'>('applications');
+  const [adminSection, setAdminSection] = useTabQueryState<'applications' | 'feature_flags'>({
+    param: 'section',
+    defaultValue: 'applications',
+    validTabs: ['applications', 'feature_flags'] as const,
+    mode: 'replace',
+  });
   const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>(initialFeatureFlags);
-  const [activeTab, setActiveTab] = useState<'pending' | 'approved' | 'all'>('pending');
+  const [activeTab, setActiveTab] = useTabQueryState<'pending' | 'approved' | 'all'>({
+    param: 'tab',
+    defaultValue: 'pending',
+    validTabs: ['pending', 'approved', 'all'] as const,
+    mode: 'replace',
+  });
 
   // Review states
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -221,13 +231,6 @@ export function AdminConsoleClient({
 
   return (
     <div className="flex flex-col gap-6 min-w-0 max-w-full w-full">
-      {/* Feedback Alert */}
-      {feedback && (
-        <InlineNotice tone={feedback.type === 'success' ? 'success' : 'error'}>
-          {feedback.message}
-        </InlineNotice>
-      )}
-
       {/* Tier 1 Navigation Tabs: Applications vs Feature Flags */}
       <Tabs
         value={adminSection}
@@ -583,6 +586,36 @@ export function AdminConsoleClient({
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Floating Feedback Toast (Zero Layout Shift) */}
+      {feedback && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-md p-3.5 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/70 shadow-2xl flex items-center justify-between gap-3 animate-in fade-in-0 slide-in-from-bottom-5 duration-200"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            {feedback.type === 'success' ? (
+              <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+            ) : (
+              <AlertCircle className="size-4 text-destructive shrink-0" />
+            )}
+            <p className="text-xs font-medium text-foreground truncate">
+              {feedback.message}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => setFeedback(null)}
+            className="size-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
+            aria-label={tCommon('close')}
+          >
+            <X className="size-3.5" />
+          </Button>
         </div>
       )}
     </div>
