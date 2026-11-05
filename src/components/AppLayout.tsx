@@ -17,6 +17,7 @@ export function AppFrame({
 
 export { BrandLink, AppHeader, type AppHeaderProps } from "./AppHeader";
 export { DartifyLogo, type DartifyLogoProps } from "./DartifyLogo";
+export { AppFooter } from "./AppFooter";
 
 export function PageContainer({
   children,

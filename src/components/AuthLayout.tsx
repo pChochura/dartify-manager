@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from "react";
-import { AppFrame, AppHeader } from "@/components/AppLayout";
+import { AppFrame, AppHeader, AppFooter } from "@/components/AppLayout";
 
 export function AuthLayout({
   title,
@@ -48,6 +48,8 @@ export function AuthLayout({
           ) : null}
         </div>
       </main>
+
+      <AppFooter />
     </AppFrame>
   );
 }

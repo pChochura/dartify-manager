@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
   Volume2,
@@ -12,6 +13,9 @@ import {
   Settings,
   Check,
   Smartphone,
+  Shield,
+  FileText,
+  Mail,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -29,6 +33,7 @@ import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { playSynthesizedTone, type SoundTone } from '@/lib/audio/sound-synthesizer';
 import { triggerVibration, type VibrationPattern } from '@/lib/audio/haptics';
 import { ActiveSessionsTab } from './ActiveSessionsTab';
+import { LEGAL_CONFIG } from '@/features/legal/legal-config';
 import type { UserDeviceSession } from '@/domain/user/user-session';
 
 export function SettingsClient({
@@ -191,6 +196,10 @@ export function SettingsClient({
             {sessionsCount > 0 ? (
               <TabsBadge className="ml-1.5">{sessionsCount}</TabsBadge>
             ) : null}
+          </TabsTrigger>
+          <TabsTrigger variant="line" value="legal">
+            <Shield className="size-4 mr-2" />
+            <span>{t('tabs.legal')}</span>
           </TabsTrigger>
         </TabsList>
 
@@ -758,6 +767,80 @@ export function SettingsClient({
           initialSessions={initialSessions}
           onCountChange={setSessionsCount}
         />
+      </TabsContent>
+
+      <TabsContent value="legal" className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Terms of Use Card */}
+          <div className="rounded-2xl border border-border/50 bg-card/25 p-5 sm:p-6 backdrop-blur-[2px] flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <FileText className="size-4 text-primary shrink-0" />
+                <h3 className="font-bold text-foreground text-base">
+                  {t('legal.termsCardTitle')}
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {t('legal.termsCardDesc')}
+              </p>
+            </div>
+            <div>
+              <Button asChild variant="outline" size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold border-border/60">
+                <Link href="/terms">
+                  <FileText className="size-3.5 me-1.5" />
+                  <span>{t('legal.readTerms')}</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Privacy Policy Card */}
+          <div className="rounded-2xl border border-border/50 bg-card/25 p-5 sm:p-6 backdrop-blur-[2px] flex flex-col justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <Shield className="size-4 text-primary shrink-0" />
+                <h3 className="font-bold text-foreground text-base">
+                  {t('legal.privacyCardTitle')}
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {t('legal.privacyCardDesc')}
+              </p>
+            </div>
+            <div>
+              <Button asChild variant="outline" size="sm" className="h-9 rounded-xl px-3.5 text-xs font-semibold border-border/60">
+                <Link href="/privacy">
+                  <Shield className="size-3.5 me-1.5" />
+                  <span>{t('legal.readPrivacy')}</span>
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Data Controller Details */}
+        <div className="rounded-2xl border border-border/50 bg-card/25 p-5 sm:p-6 backdrop-blur-[2px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+              <Mail className="size-4 text-primary" />
+              <span>{t('legal.dataController')}</span>
+            </div>
+            <div className="text-xs text-muted-foreground leading-relaxed flex flex-col gap-0.5">
+              <span className="font-semibold text-foreground">{LEGAL_CONFIG.legalEntityName}</span>
+              <span>{LEGAL_CONFIG.address.formattedPl} • NIP: {LEGAL_CONFIG.nip}</span>
+              <span>{t('legal.contactDPO')}</span>
+            </div>
+            <span className="font-mono text-xs text-primary font-medium">
+              {LEGAL_CONFIG.contact.privacyEmail}
+            </span>
+          </div>
+          <Button asChild size="sm" className="h-9 rounded-xl px-4 text-xs font-semibold shrink-0">
+            <a href={`mailto:${LEGAL_CONFIG.contact.privacyEmail}`}>
+              <Mail className="size-3.5 me-1.5" />
+              <span>{LEGAL_CONFIG.contact.privacyEmail}</span>
+            </a>
+          </Button>
+        </div>
       </TabsContent>
     </Tabs>
   </div>

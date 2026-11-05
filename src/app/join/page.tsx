@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { listJoinableTournaments } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeading, AppFooter } from '@/components/AppLayout';
 import { JoinHubClient } from './JoinHubClient';
 
 export default async function JoinHubPage() {
@@ -21,6 +21,7 @@ export default async function JoinHubPage() {
 
         <JoinHubClient initialTournaments={tournaments} />
       </PageContainer>
+      <AppFooter />
     </AppFrame>
   );
 }

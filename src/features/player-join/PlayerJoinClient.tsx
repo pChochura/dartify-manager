@@ -4,7 +4,7 @@ import { TournamentVenueInfo } from "@/components/TournamentVenueInfo";
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
+import { AppFrame, AppHeader, PageContainer, AppFooter } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
 import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
@@ -331,6 +331,8 @@ export function PlayerJoinClient({
         onConfirmLeave={lobby.leave}
         onDismissRemovedNotice={lobby.dismissRemovedNotice}
       />
+
+      <AppFooter />
     </AppFrame>
   );
 }

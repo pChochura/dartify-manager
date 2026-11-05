@@ -89,7 +89,9 @@
     "settings": "Ustawienia",
     "settingsDesc": "Personalizuj dźwięki, wibracje i powiadomienia",
     "adminConsole": "Panel administratora",
-    "adminConsoleDesc": "Weryfikacja i zatwierdzanie wniosków organizatorów"
+    "adminConsoleDesc": "Weryfikacja i zatwierdzanie wniosków organizatorów",
+    "terms": "Regulamin",
+    "privacy": "Polityka prywatności"
   },
   "Home": {
     "titlePrefix": "Turnieje i rozgrywki ligowe w Twoim pubie.",
@@ -234,7 +236,10 @@
     "passwordResetSent": "Link do resetowania hasła został wysłany na Twój adres e-mail.",
     "showPassword": "Pokaż hasło",
     "hidePassword": "Ukryj hasło",
-    "sessionRevokedNotice": "Zostałeś wylogowany, ponieważ ta sesja została zakończona w ustawieniach konta."
+    "sessionRevokedNotice": "Zostałeś wylogowany, ponieważ ta sesja została zakończona w ustawieniach konta.",
+    "termsNotice": "Rejestrując konto, akceptujesz nasz {terms} oraz przyjmujesz do wiadomości {privacy}.",
+    "termsOfUse": "Regulamin",
+    "privacyPolicy": "Politykę prywatności"
   },
   "Dashboard": {
     "welcome": "Witaj",
@@ -1032,16 +1037,16 @@
       "cancelled": "Anulowany"
     },
     "modes": {
-      "501": "501 (Standardowy Double Out)",
       "301": "301 (Szybki Double Out)",
+      "501": "501 (Standardowy Double Out)",
       "701": "701 (Mistrzowski)",
       "1001": "1001 (Super Długi)",
       "cricket": "Cricket",
       "custom": "Własny wynik punktowy..."
     },
     "modesShort": {
-      "501": "501",
       "301": "301",
+      "501": "501",
       "701": "701",
       "1001": "1001",
       "cricket": "Cricket",
@@ -1687,7 +1692,8 @@
       "passwordRequired": "Hasło do turnieju jest wymagane, aby dołączyć.",
       "invalidPassword": "Nieprawidłowe hasło turnieju. Spróbuj ponownie.",
       "checkInClosed": "Termin odprawy minął, a zapisy po terminie nie są dozwolone."
-    }
+    },
+    "termsDisclaimer": "Dołączając, akceptujesz {terms} oraz {privacy} serwisu Dartify."
   },
   "TV": {
     "startsAtPrefix": "Start: {date}",
@@ -2541,7 +2547,8 @@
     "cancel": "Anuluj",
     "tabs": {
       "notifications": "Powiadomienia i dźwięki",
-      "sessions": "Urządzenia i sesje"
+      "sessions": "Urządzenia i sesje",
+      "legal": "Prawne i prywatność"
     },
     "sessions": {
       "title": "Aktywne urządzenia i sesje",
@@ -2559,6 +2566,20 @@
       "revokeAllSuccess": "Wszystkie pozostałe sesje urządzeń zostały odłączone.",
       "revokeError": "Nie udało się odłączyć sesji. Spróbuj ponownie.",
       "noSessionsFound": "Brak aktywnych sesji."
+    },
+    "legal": {
+      "title": "Prawne i prywatność",
+      "desc": "Zapoznaj się z regulaminem świadczenia usług, polityką prywatności i danymi administratora.",
+      "termsCardTitle": "Regulamin serwisu",
+      "termsCardDesc": "Zasady korzystania z systemu zarządzania turniejami i elektronicznego liczenia punktów Dartify.",
+      "privacyCardTitle": "Polityka prywatności",
+      "privacyCardDesc": "Jak przetwarzamy dane użytkowników, wyniki turniejowe, pliki cookies oraz Twoje prawa RODO.",
+      "readTerms": "Przeczytaj regulamin",
+      "readPrivacy": "Przeczytaj politykę prywatności",
+      "dataController": "Administrator danych",
+      "dataControllerDesc": "Serwis Dartify prowadzony jest przez: Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
+      "contactDPO": "W sprawach ochrony danych osobowych lub żądań usunięcia danych napisz do nas:",
+      "contactEmail": "dartify.contact+privacy@gmail.com"
     }
   },
   "Clubs": {
@@ -2876,5 +2897,19 @@
     "fileTooLarge": "Plik przekracza limit 5 MB.",
     "invalidFileType": "Nieobsługiwany format. Użyj PNG, JPG, WEBP lub GIF.",
     "uploadError": "Nie udało się przesłać zdjęcia. Spróbuj ponownie."
+  },
+  "Legal": {
+    "pageTitlePrivacy": "Polityka prywatności",
+    "pageDescPrivacy": "W jaki sposób Dartify gromadzi, wykorzystuje i chroni Twoje dane osobowe, wyniki turniejowe i sesje urządzeń.",
+    "pageTitleTerms": "Regulamin serwisu",
+    "pageDescTerms": "Zasady i warunki korzystania z platformy organizatora turniejów oraz elektronicznej tarczy Dartify.",
+    "lastUpdated": "Ostatnia aktualizacja: Listopad 2026",
+    "tableOfContents": "Spis treści",
+    "backToHome": "Strona główna",
+    "contactTitle": "Pytania lub wnioski dotyczące danych?",
+    "contactDesc": "Jeśli masz pytania dotyczące prywatności, archiwizacji wyników lub regulaminu, skontaktuj się z naszym zespołem.",
+    "contactButton": "Napisz do administratora",
+    "dataControllerName": "Paweł Chochura Androidable",
+    "contactEmail": "dartify.contact+privacy@gmail.com"
   }
 }

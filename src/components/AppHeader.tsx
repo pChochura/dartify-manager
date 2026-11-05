@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import {
@@ -62,6 +62,8 @@ export interface AppHeaderProps {
   context?: ReactNode;
   backHref?: string;
   backLabel?: string;
+  onBack?: () => void;
+  useHistoryBack?: boolean;
   showPlayerNav?: boolean;
   hideNavLinks?: boolean; // Kept for backward compatibility
   hideLanguageSwitcher?: boolean;
@@ -79,6 +81,8 @@ export function AppHeader({
   context,
   backHref,
   backLabel,
+  onBack,
+  useHistoryBack = false,
   showPlayerNav = true,
   hideLanguageSwitcher = false,
   isAuthenticated = false,
@@ -89,6 +93,7 @@ export function AppHeader({
   fullWidth = false,
 }: AppHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const tNav = useTranslations('Nav');
   const tCommon = useTranslations('Common');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -244,19 +249,40 @@ export function AppHeader({
         )}>
           {/* Left section: Optional Contextual Back Button + Brand Logo + Context */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            {backHref && (
+            {(backHref || onBack || useHistoryBack) && (
               <TooltipGuide content={backLabel ?? tCommon('back')}>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 rounded-xl shrink-0 -ml-1 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
-                  aria-label={backLabel ?? tCommon('back')}
-                >
-                  <Link href={backHref}>
+                {onBack || useHistoryBack ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      if (onBack) {
+                        onBack();
+                      } else if (typeof window !== 'undefined' && window.history.length > 1) {
+                        router.back();
+                      } else {
+                        router.push(backHref ?? '/');
+                      }
+                    }}
+                    className="h-9 w-9 rounded-xl shrink-0 -ml-1 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                    aria-label={backLabel ?? tCommon('back')}
+                  >
                     <ArrowLeft className="size-4 rtl:-scale-x-100" />
-                  </Link>
-                </Button>
+                  </Button>
+                ) : (
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 rounded-xl shrink-0 -ml-1 text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+                    aria-label={backLabel ?? tCommon('back')}
+                  >
+                    <Link href={backHref!}>
+                      <ArrowLeft className="size-4 rtl:-scale-x-100" />
+                    </Link>
+                  </Button>
+                )}
               </TooltipGuide>
             )}
 

@@ -89,7 +89,9 @@
     "settings": "Settings",
     "settingsDesc": "Customize sounds, vibration & alerts",
     "adminConsole": "Admin Console",
-    "adminConsoleDesc": "Review and approve organizer requests"
+    "adminConsoleDesc": "Review and approve organizer requests",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy"
   },
   "Home": {
     "titlePrefix": "Run pub tournaments & league seasons.",
@@ -234,7 +236,10 @@
     "passwordResetSent": "Password reset link sent to your email.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "sessionRevokedNotice": "You were signed out because this session was revoked from your account settings."
+    "sessionRevokedNotice": "You were signed out because this session was revoked from your account settings.",
+    "termsNotice": "By creating an account, you agree to our {terms} and acknowledge our {privacy}.",
+    "termsOfUse": "Terms of Use",
+    "privacyPolicy": "Privacy Policy"
   },
   "Dashboard": {
     "welcome": "Welcome",
@@ -1032,16 +1037,16 @@
       "cancelled": "Cancelled"
     },
     "modes": {
-      "501": "501 (Standard Double Out)",
       "301": "301 (Fast Double Out)",
+      "501": "501 (Standard Double Out)",
       "701": "701 (Championship)",
       "1001": "1001 (Super Long)",
       "cricket": "Cricket",
       "custom": "Custom starting score..."
     },
     "modesShort": {
-      "501": "501",
       "301": "301",
+      "501": "501",
       "701": "701",
       "1001": "1001",
       "cricket": "Cricket",
@@ -1687,7 +1692,8 @@
       "passwordRequired": "Tournament password is required to join.",
       "invalidPassword": "Incorrect tournament password. Please try again.",
       "checkInClosed": "Check-in deadline has passed and late registrations are not allowed."
-    }
+    },
+    "termsDisclaimer": "By joining, you agree to Dartify's {terms} and {privacy}."
   },
   "TV": {
     "startsAtPrefix": "Starts: {date}",
@@ -2541,7 +2547,8 @@
     "cancel": "Cancel",
     "tabs": {
       "notifications": "Notifications & Audio",
-      "sessions": "Devices & Sessions"
+      "sessions": "Devices & Sessions",
+      "legal": "Legal & Privacy"
     },
     "sessions": {
       "title": "Active Devices & Sessions",
@@ -2559,6 +2566,20 @@
       "revokeAllSuccess": "All other device sessions have been revoked.",
       "revokeError": "Failed to revoke session. Please try again.",
       "noSessionsFound": "No active sessions found."
+    },
+    "legal": {
+      "title": "Legal & Privacy",
+      "desc": "Review terms of service, privacy practices, and data controller information.",
+      "termsCardTitle": "Terms of Use",
+      "termsCardDesc": "Rules governing the use of Dartify tournament management and scoring services.",
+      "privacyCardTitle": "Privacy Policy",
+      "privacyCardDesc": "How we process user data, tournament stats, cookies, and your GDPR/RODO rights.",
+      "readTerms": "Read Terms of Use",
+      "readPrivacy": "Read Privacy Policy",
+      "dataController": "Data Controller",
+      "dataControllerDesc": "Dartify is operated by Paweł Chochura (Androidable), Hadle Szklarskie 374, NIP: 5170429526.",
+      "contactDPO": "For data protection inquiries or data removal requests, contact:",
+      "contactEmail": "dartify.contact+privacy@gmail.com"
     }
   },
   "Clubs": {
@@ -2876,5 +2897,19 @@
     "fileTooLarge": "File exceeds the 5 MB limit.",
     "invalidFileType": "Unsupported file format. Use PNG, JPG, WEBP, or GIF.",
     "uploadError": "Failed to upload image. Please try again."
+  },
+  "Legal": {
+    "pageTitlePrivacy": "Privacy Policy",
+    "pageDescPrivacy": "How Dartify collects, uses, and safeguards your personal data, tournament records, and device sessions.",
+    "pageTitleTerms": "Terms of Use",
+    "pageDescTerms": "Terms and conditions governing the use of Dartify tournament organizer platform and live scoring.",
+    "lastUpdated": "Last updated: November 2026",
+    "tableOfContents": "Table of Contents",
+    "backToHome": "Home",
+    "contactTitle": "Questions or Data Requests?",
+    "contactDesc": "If you have questions regarding your data privacy, tournament records, or terms of service, get in touch with our team.",
+    "contactButton": "Contact Data Controller",
+    "dataControllerName": "Paweł Chochura Androidable",
+    "contactEmail": "dartify.contact+privacy@gmail.com"
   }
 }

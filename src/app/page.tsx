@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUserAccess } from "@/infrastructure/supabase/auth-guard";
 import { Button } from "@/components/ui/button";
-import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
+import { AppFrame, AppHeader, PageContainer, AppFooter } from "@/components/AppLayout";
 import {
   Trophy,
   Shield,
@@ -396,12 +396,7 @@ export default async function Home() {
       </PageContainer>
 
       {/* Clean Minimalist Footer */}
-      <footer className="border-t border-border/40 py-8 mt-auto bg-card/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{tCommon("appName")}</span>
-          <span>© {new Date().getFullYear()}</span>
-        </div>
-      </footer>
+      <AppFooter />
     </AppFrame>
   );
 }
