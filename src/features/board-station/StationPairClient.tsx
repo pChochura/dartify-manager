@@ -274,18 +274,20 @@ export function StationPairClient({
               {organizerTournaments.map((tourn) => {
                 const isSelected = tourn.id === selectedTournamentId;
                 return (
-                  <button
+                  <Button
                     key={tourn.id}
                     type="button"
+                    variant="outline"
+                    size="sm"
                     onClick={() => setSelectedTournamentId(tourn.id)}
                     className={`h-8 px-3 rounded-xl text-xs font-semibold transition-all border ${
                       isSelected
-                        ? 'bg-card text-foreground font-semibold border-border/60'
+                        ? 'bg-card text-foreground font-semibold border-border/60 hover:bg-card hover:text-foreground'
                         : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                     }`}
                   >
                     {tourn.name}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -328,12 +330,13 @@ export function StationPairClient({
               );
 
               return (
-                <button
+                <Button
                   key={board.id}
                   type="button"
+                  variant="outline"
                   disabled={isPending}
                   onClick={() => handlePair(board.board_number)}
-                  className="p-3.5 rounded-xl border border-border/40 bg-card/40 hover:bg-card/70 hover:border-border/60 transition-all flex flex-col items-center justify-center gap-1.5 text-center min-h-[84px] disabled:opacity-50"
+                  className="p-3.5 rounded-xl border border-border/40 bg-card/40 hover:bg-card/70 hover:border-border/60 transition-all flex flex-col items-center justify-center gap-1.5 text-center min-h-[84px] h-auto whitespace-normal disabled:opacity-50"
                 >
                   {isThisPairing ? (
                     <Loader2 className="size-5 animate-spin text-primary" />
@@ -354,7 +357,7 @@ export function StationPairClient({
                       t('stationStatusIdle')
                     )}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>

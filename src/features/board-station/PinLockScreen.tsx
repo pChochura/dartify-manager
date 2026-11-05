@@ -5,6 +5,7 @@ import { AlertCircle, AlertTriangle, Delete, Loader2, Target } from '@/component
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import type { Translator } from './model';
 import type { BoardRow, TournamentRow } from '@/types/rows';
 
@@ -127,44 +128,48 @@ export function PinLockScreen({
         {/* Touch Numeric Keypad with Larger Keypad Targets & Numbers */}
         <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-            <button
+            <Button
               key={digit}
               type="button"
+              variant="outline"
               disabled={isVerifying}
               onClick={() => handleDigit(digit)}
-              className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 border border-border/60 font-mono font-black text-2xl sm:text-3xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
+              className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 border-border/60 font-mono font-black text-2xl sm:text-3xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary p-0 w-full"
             >
               {digit}
-            </button>
+            </Button>
           ))}
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={isVerifying || enteredPin.length === 0}
             onClick={handleClear}
-            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/35 border border-border/60 text-xs sm:text-sm font-bold text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center uppercase tracking-wider disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/35 border-border/60 text-xs sm:text-sm font-bold text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center uppercase tracking-wider disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 p-0 w-full"
           >
             C
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={isVerifying}
             onClick={() => handleDigit('0')}
-            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 border border-border/60 font-mono font-black text-2xl sm:text-3xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary"
-            >
+            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-card/30 hover:bg-card/50 border-border/60 font-mono font-black text-2xl sm:text-3xl text-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary p-0 w-full"
+          >
             0
-          </button>
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             disabled={isVerifying || enteredPin.length === 0}
             onClick={handleDelete}
             aria-label="Delete"
-            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/35 border border-border/60 text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+            className="h-14 sm:h-16 md:h-17 rounded-xl sm:rounded-2xl bg-muted/20 hover:bg-muted/35 border-border/60 text-muted-foreground enabled:active:scale-[0.96] transition-all duration-150 ease-out flex items-center justify-center disabled:opacity-30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 p-0 w-full"
           >
             <Delete className="size-6 sm:size-7" />
-          </button>
+          </Button>
         </div>
         </div>
       </main>

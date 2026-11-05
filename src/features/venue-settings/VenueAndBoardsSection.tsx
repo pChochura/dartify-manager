@@ -304,18 +304,20 @@ export function VenueAndBoardsSection({
             {/* Quick Presets (dropped to next line) */}
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 w-full">
               {BOARD_PRESETS.map((preset) => (
-                <button
+                <Button
                   key={preset}
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => setBoardsCount(preset)}
                   className={`h-8 px-2.5 rounded-control text-xs font-mono font-semibold transition-colors duration-150 border flex items-center justify-center text-center cursor-pointer w-full ${
                     boardsCount === preset
-                      ? 'bg-card text-foreground font-bold border-border/60'
+                      ? 'bg-card text-foreground font-bold border-border/60 hover:bg-card hover:text-foreground'
                       : 'border-border/40 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/35 hover:border-border/60'
                   }`}
                 >
                   {preset}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

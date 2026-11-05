@@ -94,13 +94,15 @@ export function StationNextMatchStrip({
           <div className="flex items-center gap-1.5 truncate max-w-full">
             {nextMatch.groupNumber != null && (
               onOpenGroupStandings ? (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={onOpenGroupStandings}
-                  className="font-mono text-[9px] px-1.5 py-0 h-4 border border-border/60 bg-muted/20 hover:bg-muted/40 text-muted-foreground hover:text-foreground rounded shrink-0 transition-colors cursor-pointer"
+                  className="font-mono text-[9px] px-1.5 py-0 h-4 border-border/60 bg-muted/20 hover:bg-muted/40 text-muted-foreground hover:text-foreground rounded shrink-0 transition-colors cursor-pointer"
                 >
                   {`Gr. ${formatGroupLetter(nextMatch.groupNumber)}`}
-                </button>
+                </Button>
               ) : (
                 <Badge
                   variant="outline"

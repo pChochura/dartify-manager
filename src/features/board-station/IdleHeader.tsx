@@ -78,16 +78,18 @@ export function IdleHeader({
         <div className="flex items-center gap-2.5 min-w-0">
           {boardNumber != null && (
             onOpenBoardSwitcher ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={onOpenBoardSwitcher}
-                className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
+                className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 h-auto rounded-lg bg-primary/10 border-primary/25 text-primary shrink-0 hover:bg-primary/20 hover:text-primary transition-all flex items-center gap-1.5 cursor-pointer"
                 title={t('switchBoard')}
                 aria-label={t('switchBoard')}
               >
                 <Target className="size-3.5" />
                 <span>#{boardNumber}</span>
-              </button>
+              </Button>
             ) : (
               <span className="font-mono text-xs sm:text-sm font-black px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary shrink-0 flex items-center gap-1.5">
                 <Target className="size-3.5" />

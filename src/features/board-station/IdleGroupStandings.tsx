@@ -6,6 +6,7 @@ import { buildGroupMatrix } from '@/domain/tournament/group-matrix';
 import { getGroupStandingsForGroup } from '@/domain/tournament/phase-engine';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { parseTournamentPhases } from '@/domain/tournament/phases';
+import { Button } from '@/components/ui/button';
 import type { MatchRow, PlayerRow } from '@/types/rows';
 import type { Json } from '@/types/database';
 
@@ -103,18 +104,20 @@ export function IdleGroupStandings({
             const isSelected = g === activeGroupNumber;
             const letter = formatGroupLetter(g);
             return (
-              <button
+              <Button
                 key={g}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setUserSelectedGroup(g)}
                 className={`h-9 sm:h-8 px-3 rounded-xl text-xs font-semibold w-full sm:w-auto sm:shrink-0 flex items-center justify-center text-center transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-card text-foreground font-semibold border border-border/60'
-                    : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                    ? 'bg-card text-foreground font-semibold border-border/60 hover:bg-card hover:text-foreground'
+                    : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                 }`}
               >
                 {t('groupTitle', { number: g, letter })}
-              </button>
+              </Button>
             );
           })}
         </div>

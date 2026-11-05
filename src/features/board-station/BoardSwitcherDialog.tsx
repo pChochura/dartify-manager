@@ -118,19 +118,20 @@ export function BoardSwitcherDialog({
               const isSelected = num === selectedBoard;
 
               return (
-                <button
+                <Button
                   key={num}
                   type="button"
+                  variant="outline"
                   disabled={isPending || isCurrent}
                   onClick={() => handleSwitch(num)}
                   aria-label={`Board ${num}`}
                   className={cn(
-                    'aspect-square flex items-center justify-center rounded-2xl font-mono font-black text-xl sm:text-2xl transition-all shadow-xs',
+                    'aspect-square h-auto p-0 flex items-center justify-center rounded-2xl font-mono font-black text-xl sm:text-2xl transition-all shadow-xs',
                     isCurrent
-                      ? 'bg-card text-foreground font-black border-2 border-border/80 shadow-xs ring-1 ring-border/40 cursor-default'
+                      ? 'bg-card text-foreground font-black border-2 border-border/80 shadow-xs ring-1 ring-border/40 cursor-default hover:bg-card hover:text-foreground'
                       : isSelected && isPending
                       ? 'bg-muted/40 text-foreground border border-border/80'
-                      : 'bg-muted/20 text-muted-foreground border border-border/60 hover:bg-muted/35 hover:text-foreground hover:border-border/80 active:scale-[0.96] cursor-pointer'
+                      : 'bg-muted/20 text-muted-foreground border-border/60 hover:bg-muted/35 hover:text-foreground hover:border-border/80 active:scale-[0.96] cursor-pointer'
                   )}
                 >
                   {isSelected && isPending ? (
@@ -138,7 +139,7 @@ export function BoardSwitcherDialog({
                   ) : (
                     <span>{num}</span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>

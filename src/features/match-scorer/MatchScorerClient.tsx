@@ -487,46 +487,49 @@ export function MatchScorerClient({
 
             <div className="flex flex-col gap-2">
               {/* Change station button */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setShowBoardSwitcher(true);
                 }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
               >
                 <div className="flex items-center gap-2.5">
                   <Layers className="size-4 text-muted-foreground" />
                   <span>{tBoard('switchBoard')}</span>
                 </div>
-              </button>
+              </Button>
 
               {/* View Switcher: Chalkboard vs Keypad */}
               {!isMobile && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setPreference(isChalkboard ? 'classic' : 'simple');
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <LayoutGrid className="size-4 text-primary" />
                     <span>{isChalkboard ? t('classicView') : t('simpleView')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Group Standings */}
               {hasGroups && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setShowGroupStandings(true);
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <Trophy className="size-4 text-primary" />
@@ -535,32 +538,34 @@ export function MatchScorerClient({
                   <span className="text-[10px] font-mono text-muted-foreground">
                     {tGroup('viewStandingsBtn')}
                   </span>
-                </button>
+                </Button>
               )}
 
               {/* Match Stats */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setShowStats(true);
                 }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
               >
                 <div className="flex items-center gap-2.5">
                   <BarChart2 className="size-4 text-primary" />
                   <span>{t('matchStats')}</span>
                 </div>
-              </button>
+              </Button>
 
               {/* Throw History */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setShowHistory(true);
                 }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
               >
                 <div className="flex items-center gap-2.5">
                   <History className="size-4 text-primary" />
@@ -569,35 +574,37 @@ export function MatchScorerClient({
                 <span className="text-[10px] font-mono text-muted-foreground font-bold">
                   ({throws.length})
                 </span>
-              </button>
+              </Button>
 
               {/* Swap Scores Between Players */}
               {match.status !== 'completed' && match.status !== 'walkover' && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setShowSwapScoresDialog(true);
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <ArrowLeftRight className="size-4 text-primary" />
                     <span>{t('swapScores')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Reopen Match (if completed) */}
               {(match.status === 'completed' || match.status === 'walkover') && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={isReopeningMatch}
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleReopenMatch();
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     {isReopeningMatch ? (
@@ -607,25 +614,26 @@ export function MatchScorerClient({
                     )}
                     <span>{t('reopenMatch')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Reset Match (if in progress or completed) */}
               {(match.status === 'in_progress' || match.status === 'completed' || match.status === 'walkover') && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   disabled={isResettingMatch}
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setShowResetDialog(true);
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all enabled:active:scale-[0.97]"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all enabled:active:scale-[0.97] w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <RotateCcw className="size-4 text-destructive" />
                     <span>{t('resetMatch')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Link to TV */}
@@ -1001,12 +1009,13 @@ export function MatchScorerClient({
             </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 autoFocus
                 disabled={isSettingStarter || !player1}
                 onClick={() => player1 && handleSetStarter(player1.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div className="size-14 sm:size-18 rounded-full bg-primary text-primary-foreground font-black font-mono text-2xl sm:text-3xl shadow-lg ring-4 ring-primary/25 flex items-center justify-center">
                   1
@@ -1017,13 +1026,14 @@ export function MatchScorerClient({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {player1?.nickname || tBoard('playerFallback1')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={isSettingStarter || !player2}
                 onClick={() => player2 && handleSetStarter(player2.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div className="size-14 sm:size-18 rounded-full bg-muted/40 text-muted-foreground border-2 border-border/60 font-black font-mono text-2xl sm:text-3xl flex items-center justify-center">
                   2
@@ -1034,7 +1044,7 @@ export function MatchScorerClient({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {player2?.nickname || tBoard('playerFallback2')}
                 </span>
-              </button>
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -1058,11 +1068,12 @@ export function MatchScorerClient({
             </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={isResolvingTiebreaker || !player1}
                 onClick={() => player1 && handleResolveDraw(player1.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div
                   className={cn(
@@ -1085,13 +1096,14 @@ export function MatchScorerClient({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {player1?.nickname || tBoard('playerFallback1')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={isResolvingTiebreaker || !player2}
                 onClick={() => player2 && handleResolveDraw(player2.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div
                   className={cn(
@@ -1114,7 +1126,7 @@ export function MatchScorerClient({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {player2?.nickname || tBoard('playerFallback2')}
                 </span>
-              </button>
+              </Button>
             </div>
 
             <Button

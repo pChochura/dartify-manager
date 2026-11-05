@@ -337,32 +337,34 @@ export function RegistrationView({
                   <div className="flex flex-col gap-3.5">
                     {/* Unboxed Elevated Pill Switcher between Pair and Solo */}
                     <div className="grid grid-cols-2 gap-1.5 p-0 bg-transparent">
-                      <button
+                      <Button
                         type="button"
+                        variant="outline"
                         onClick={() => onIsSoloFreeAgentChange?.(false)}
                         className={cn(
-                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] w-full',
                           !isSoloFreeAgent
-                            ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                            : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                            : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                         )}
                       >
                         <Users className="size-3.5" />
                         <span>{t('doublesTeamTab') || 'Zgłoś parę'}</span>
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="outline"
                         onClick={() => onIsSoloFreeAgentChange?.(true)}
                         className={cn(
-                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                          'h-9 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all enabled:active:scale-[0.96] w-full',
                           isSoloFreeAgent
-                            ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                            : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            ? 'bg-card text-foreground font-semibold shadow-xs border-border/60 hover:bg-card hover:text-foreground'
+                            : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
                         )}
                       >
                         <User className="size-3.5" />
                         <span>{t('doublesSoloTab') || 'Zgłoś solo'}</span>
-                      </button>
+                      </Button>
                     </div>
 
                     {isSoloFreeAgent ? (

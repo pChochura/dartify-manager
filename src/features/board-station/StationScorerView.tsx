@@ -450,30 +450,32 @@ export function StationScorerView({
             <div className="flex flex-col gap-2">
               {/* View Switcher: Chalkboard vs Keypad (Desktop) */}
               {!isMobile && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     setPreference(isChalkboard ? 'classic' : 'simple');
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <LayoutGrid className="size-4 text-primary" />
                     <span>{isChalkboard ? t('classicView') : t('simpleView')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Group Standings */}
               {hasGroups && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     controller.setShowGroupStandings(true);
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <Trophy className="size-4 text-primary" />
@@ -482,55 +484,58 @@ export function StationScorerView({
                   <span className="text-[10px] font-mono text-muted-foreground font-bold">
                     {tGroup('viewStandingsBtn')}
                   </span>
-                </button>
+                </Button>
               )}
 
               {/* Match Stats */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   controller.setShowStats(true);
                 }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full"
               >
                 <div className="flex items-center gap-2.5">
                   <BarChart2 className="size-4 text-primary" />
                   <span>{t('matchStats')}</span>
                 </div>
-              </button>
+              </Button>
 
               {/* Swap Scores Between Players */}
               {controller.currentMatch?.status !== 'completed' && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     controller.swapScores();
                   }}
-                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer"
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full"
                 >
                   <div className="flex items-center gap-2.5">
                     <ArrowLeftRight className="size-4 text-primary" />
                     <span>{t('swapScores')}</span>
                   </div>
-                </button>
+                </Button>
               )}
 
               {/* Reset Match */}
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   controller.setShowResetDialog(true);
                 }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all cursor-pointer"
+                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive/10 transition-all cursor-pointer w-full"
               >
                 <div className="flex items-center gap-2.5">
                   <RotateCcw className="size-4 text-destructive" />
                   <span>{t('resetMatch')}</span>
                 </div>
-              </button>
+              </Button>
             </div>
 
             <div className="pt-3 border-t border-border/40 flex items-center justify-between gap-3">
@@ -649,11 +654,12 @@ export function StationScorerView({
             </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 autoFocus
                 onClick={() => controller.player1 && controller.setStarter(controller.player1.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div className="size-14 sm:size-18 rounded-full bg-primary text-primary-foreground font-black font-mono text-2xl sm:text-3xl shadow-lg ring-4 ring-primary/25 flex items-center justify-center">
                   1
@@ -664,12 +670,13 @@ export function StationScorerView({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player1?.nickname || tBoard('playerFallback1')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => controller.player2 && controller.setStarter(controller.player2.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div className="size-14 sm:size-18 rounded-full bg-muted/40 text-muted-foreground border-2 border-border/60 font-black font-mono text-2xl sm:text-3xl flex items-center justify-center">
                   2
@@ -680,7 +687,7 @@ export function StationScorerView({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player2?.nickname || tBoard('playerFallback2')}
                 </span>
-              </button>
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -706,10 +713,11 @@ export function StationScorerView({
             </p>
 
             <div className="grid grid-cols-2 gap-4 sm:gap-6 w-full">
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => controller.player1 && controller.resolveDraw(controller.player1.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div
                   className={cn(
@@ -732,12 +740,13 @@ export function StationScorerView({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player1?.nickname || tBoard('playerFallback1')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 onClick={() => controller.player2 && controller.resolveDraw(controller.player2.id)}
-                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm"
+                className="p-5 sm:p-8 rounded-3xl border-2 border-border/80 bg-card/80 hover:border-primary hover:bg-primary/5 transition-all text-center flex flex-col items-center justify-center gap-3 sm:gap-4 group cursor-pointer enabled:active:scale-[0.97] shadow-sm h-auto whitespace-normal w-full"
               >
                 <div
                   className={cn(
@@ -760,7 +769,7 @@ export function StationScorerView({
                 <span className="font-black text-xl sm:text-3xl text-foreground break-words text-center leading-tight">
                   {controller.player2?.nickname || tBoard('playerFallback2')}
                 </span>
-              </button>
+              </Button>
             </div>
 
             <Button
@@ -828,19 +837,20 @@ export function StationScorerView({
                 {possibleDartOptions.map((numDarts) => {
                   const isSelected = selectedCheckoutDarts === numDarts;
                   return (
-                    <button
+                    <Button
                       key={numDarts}
                       type="button"
+                      variant="outline"
                       onClick={() => setSelectedCheckoutDarts(numDarts)}
                       className={cn(
-                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2',
+                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
                         isSelected
-                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40'
+                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40 hover:bg-card hover:text-foreground'
                           : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
                       )}
                     >
                       <span>{t('dartsCount', { count: numDarts })}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -915,19 +925,20 @@ export function StationScorerView({
                 {possibleMatchDartOptions.map((numDarts) => {
                   const isSelected = selectedCheckoutDarts === numDarts;
                   return (
-                    <button
+                    <Button
                       key={numDarts}
                       type="button"
+                      variant="outline"
                       onClick={() => setSelectedCheckoutDarts(numDarts)}
                       className={cn(
-                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2',
+                        'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
                         isSelected
-                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40'
+                          ? 'bg-card text-foreground border-primary ring-2 ring-primary/40 hover:bg-card hover:text-foreground'
                           : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
                       )}
                     >
                       <span>{t('dartsCount', { count: numDarts })}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>

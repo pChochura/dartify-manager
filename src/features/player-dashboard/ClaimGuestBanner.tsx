@@ -94,14 +94,16 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
           </div>
         </div>
         <TooltipGuide content={t('claim.dismiss')}>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setDismissed(true)}
-            className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-lg hover:bg-white/5 active:scale-[0.96]"
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 size-7 rounded-lg hover:bg-white/5 active:scale-[0.96]"
             aria-label={t('claim.dismiss')}
           >
             <X className="size-4" />
-          </button>
+          </Button>
         </TooltipGuide>
       </div>
 

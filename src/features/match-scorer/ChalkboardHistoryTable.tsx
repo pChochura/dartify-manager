@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ThrowRow } from '@/app/match/actions';
 import type { PlayerRow } from '@/types/rows';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -139,14 +140,15 @@ function EditableScoredCell({
   if (!editable) return content;
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={onStartEdit}
       aria-label={t('editScore')}
-      className="px-2 py-0.5 rounded hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors"
+      className="px-2 py-0.5 h-auto rounded hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors font-mono"
     >
       {content}
-    </button>
+    </Button>
   );
 }
 
@@ -386,14 +388,15 @@ export function ChalkboardHistoryTable({
                     </div>
                   )
                 ) : canChangeStarter && i === 0 && player1 ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => onSelectStarter?.(player1.id)}
-                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer whitespace-normal"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
-                  </button>
+                  </Button>
                 ) : (
                   <div className="h-16 sm:h-20 lg:h-22 flex items-center justify-center text-3xl sm:text-4xl lg:text-5xl font-mono">
                     <EditableScoredCell
@@ -531,14 +534,15 @@ export function ChalkboardHistoryTable({
                     </div>
                   )
                 ) : canChangeStarter && i === 0 && player2 ? (
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => onSelectStarter?.(player2.id)}
-                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer"
+                    className="inline-flex items-center justify-center h-14 sm:h-16 lg:h-18 w-[94%] max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] px-2 rounded-xl border border-dashed border-border/60 hover:border-primary/60 hover:bg-primary/5 text-muted-foreground/60 hover:text-foreground text-xs sm:text-sm font-mono font-bold transition-all cursor-pointer whitespace-normal"
                     title={t('tapToStart')}
                   >
                     {t('tapToStart')}
-                  </button>
+                  </Button>
                 ) : (
                   <div className="h-16 sm:h-20 lg:h-22 flex items-center justify-center text-3xl sm:text-4xl lg:text-5xl font-mono">
                     <EditableScoredCell

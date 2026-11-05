@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AuthLayout } from '@/components/AuthLayout';
 import { InlineNotice } from '@/components/InlineNotice';
-import { TooltipGuide } from '@/components/ui/tooltip';
 import { Eye, EyeOff, Lock, ArrowRight, Loader2 } from '@/components/icons';
 
 export default function ResetPasswordPage() {

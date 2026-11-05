@@ -92,16 +92,18 @@ export function ScorerHeader({
 
         {boardNumber != null && (
           onOpenBoardSwitcher ? (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onOpenBoardSwitcher}
-              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 hover:bg-primary/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-primary/10 border-primary/25 text-primary hover:bg-primary/20 hover:text-primary text-xs sm:text-sm font-black font-mono shrink-0 transition-all flex items-center gap-1.5 cursor-pointer"
               title={tBoard('switchBoard')}
               aria-label={tBoard('switchBoard')}
             >
               <Target className="size-3.5" />
               <span>#{boardNumber}</span>
-            </button>
+            </Button>
           ) : (
             <span className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-black font-mono shrink-0 flex items-center justify-center">
               #{boardNumber}
