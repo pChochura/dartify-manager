@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Shield,
@@ -28,13 +28,27 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
-import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { subscribeToAllOrganizerApplications, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
 import { reviewOrganizerApplicationAction, updateFeatureFlagAction } from '@/app/admin/actions';
 import type { OrganizerApplicationRecord } from '@/application/admin/organizer-application-ports';
 import type { FeatureFlag } from '@/domain/feature-flags/types';
 import { cn } from '@/lib/utils';
+
+type AdminSection = 'applications' | 'feature_flags';
+type ApplicationTab = 'pending' | 'approved' | 'all';
+
+function parseUrlState(): { section: AdminSection; tab: ApplicationTab } {
+  if (typeof window === 'undefined') {
+    return { section: 'applications', tab: 'pending' };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawSection = params.get('section');
+  const section: AdminSection = rawSection === 'feature_flags' ? 'feature_flags' : 'applications';
+  const rawTab = params.get('tab');
+  const tab: ApplicationTab = rawTab === 'approved' || rawTab === 'all' ? rawTab : 'pending';
+  return { section, tab };
+}
 
 interface AdminConsoleClientProps {
   initialApplications: OrganizerApplicationRecord[];
@@ -48,22 +62,90 @@ export function AdminConsoleClient({
   const t = useTranslations('Admin');
   const tCommon = useTranslations('Common');
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { addNotification } = useNotificationInbox();
 
-  const [adminSection, setAdminSection] = useTabQueryState<'applications' | 'feature_flags'>({
-    param: 'section',
-    defaultValue: 'applications',
-    validTabs: ['applications', 'feature_flags'] as const,
-    mode: 'replace',
-  });
+  const initialUrlState = useMemo(() => {
+    if (typeof window !== 'undefined') {
+      return parseUrlState();
+    }
+    const rawSection = searchParams?.get('section');
+    const section: AdminSection = rawSection === 'feature_flags' ? 'feature_flags' : 'applications';
+    const rawTab = searchParams?.get('tab');
+    const tab: ApplicationTab = rawTab === 'approved' || rawTab === 'all' ? rawTab : 'pending';
+    return { section, tab };
+  }, [searchParams]);
+
+  const [adminSection, setAdminSectionState] = useState<AdminSection>(initialUrlState.section);
   const [applications, setApplications] = useState<OrganizerApplicationRecord[]>(initialApplications);
   const [featureFlags, setFeatureFlags] = useState<FeatureFlag[]>(initialFeatureFlags);
-  const [activeTab, setActiveTab] = useTabQueryState<'pending' | 'approved' | 'all'>({
-    param: 'tab',
-    defaultValue: 'pending',
-    validTabs: ['pending', 'approved', 'all'] as const,
-    mode: 'replace',
-  });
+  const [activeTab, setActiveTabState] = useState<ApplicationTab>(initialUrlState.tab);
+
+  const updateUrl = useCallback((section: AdminSection, tab: ApplicationTab) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+
+    if (section === 'feature_flags') {
+      url.searchParams.set('section', 'feature_flags');
+      url.searchParams.delete('tab');
+    } else {
+      url.searchParams.delete('section');
+      if (tab === 'pending') {
+        url.searchParams.delete('tab');
+      } else {
+        url.searchParams.set('tab', tab);
+      }
+    }
+
+    const newUrl = `${url.pathname}${url.search}${url.hash}`;
+    const nextState = {
+      ...(typeof window.history.state === 'object' && window.history.state !== null ? window.history.state : {}),
+      dartifyTab: true,
+      section,
+      tab,
+    };
+
+    window.history.replaceState(nextState, '', newUrl);
+  }, []);
+
+  const handleSectionChange = useCallback(
+    (newSection: AdminSection) => {
+      setAdminSectionState(newSection);
+      updateUrl(newSection, activeTab);
+    },
+    [activeTab, updateUrl]
+  );
+
+  const handleTabChange = useCallback(
+    (newTab: ApplicationTab) => {
+      setActiveTabState(newTab);
+      updateUrl(adminSection, newTab);
+    },
+    [adminSection, updateUrl]
+  );
+
+  // Clean up any extraneous 'tab' query param when on feature_flags
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('section') === 'feature_flags' && params.has('tab')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tab');
+      window.history.replaceState({ ...window.history.state, dartifyTab: true }, '', url.pathname + url.search);
+    }
+  }, []);
+
+  // Listen to browser back/forward navigation (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      const { section, tab } = parseUrlState();
+      setAdminSectionState(section);
+      setActiveTabState(tab);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Review states
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
@@ -234,7 +316,7 @@ export function AdminConsoleClient({
       {/* Tier 1 Navigation Tabs: Applications vs Feature Flags */}
       <Tabs
         value={adminSection}
-        onValueChange={(val) => setAdminSection(val as 'applications' | 'feature_flags')}
+        onValueChange={(val) => handleSectionChange(val as 'applications' | 'feature_flags')}
         className="w-full"
       >
         <TabsList variant="line" className="w-full border-b border-border/40 gap-6">
@@ -255,10 +337,10 @@ export function AdminConsoleClient({
         <>
           {/* Tier 2 Filter Tabs */}
           <Tabs
-        value={activeTab}
-        onValueChange={(val) => setActiveTab(val as 'pending' | 'approved' | 'all')}
-        className="w-full min-w-0 max-w-full"
-      >
+            value={activeTab}
+            onValueChange={(val) => handleTabChange(val as 'pending' | 'approved' | 'all')}
+            className="w-full min-w-0 max-w-full"
+          >
         <TabsList
           size="sm"
           className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start gap-1.5 p-0 bg-transparent border-0"
@@ -589,33 +671,35 @@ export function AdminConsoleClient({
         </div>
       )}
 
-      {/* Floating Feedback Toast (Zero Layout Shift) */}
+      {/* Floating Feedback Toast (Zero Layout Shift & Center Positioned) */}
       {feedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-50 w-[calc(100vw-2rem)] max-w-md p-3.5 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/70 shadow-2xl flex items-center justify-between gap-3 animate-in fade-in-0 slide-in-from-bottom-5 duration-200"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
-            ) : (
-              <AlertCircle className="size-4 text-destructive shrink-0" />
-            )}
-            <p className="text-xs font-medium text-foreground truncate">
-              {feedback.message}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => setFeedback(null)}
-            className="size-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
-            aria-label={tCommon('close')}
+        <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] inset-x-0 z-50 flex justify-center pointer-events-none px-4">
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-auto w-full max-w-md p-3.5 rounded-2xl bg-card/95 backdrop-blur-xl border border-border/70 shadow-2xl flex items-center justify-between gap-3 animate-in fade-in-0 slide-in-from-bottom-5 duration-200"
           >
-            <X className="size-3.5" />
-          </Button>
+            <div className="flex items-center gap-2.5 min-w-0">
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+              ) : (
+                <AlertCircle className="size-4 text-destructive shrink-0" />
+              )}
+              <p className="text-xs font-medium text-foreground truncate">
+                {feedback.message}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={() => setFeedback(null)}
+              className="size-7 rounded-lg text-muted-foreground hover:text-foreground shrink-0"
+              aria-label={tCommon('close')}
+            >
+              <X className="size-3.5" />
+            </Button>
+          </div>
         </div>
       )}
     </div>
