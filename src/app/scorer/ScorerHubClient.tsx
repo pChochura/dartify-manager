@@ -143,7 +143,7 @@ export function ScorerHubClient({
 
       // Launch board station
       setTimeout(() => {
-        router.push(`/scorer?board=${payload.boardNumber}&tournament=${encodeURIComponent(payload.tournamentId)}`);
+        router.replace(`/scorer?board=${payload.boardNumber}&tournament=${encodeURIComponent(payload.tournamentId)}`);
         router.refresh();
       }, 1000);
     });
@@ -209,7 +209,7 @@ export function ScorerHubClient({
         isSticky: isPermanentStation,
       });
 
-      router.push(`/scorer?board=${boardNum}&tournament=${encodeURIComponent(tournament.id)}`);
+      router.replace(`/scorer?board=${boardNum}&tournament=${encodeURIComponent(tournament.id)}`);
       router.refresh();
     });
   };
@@ -236,7 +236,7 @@ export function ScorerHubClient({
           isSticky: isPermanentStation,
         });
 
-        router.push(`/scorer?board=${selectedManualBoard}&tournament=${encodeURIComponent(lookup.tournamentId)}`);
+        router.replace(`/scorer?board=${selectedManualBoard}&tournament=${encodeURIComponent(lookup.tournamentId)}`);
       } else {
         router.push(`/tournaments/${encodeURIComponent(clean)}`);
       }

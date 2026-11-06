@@ -5,7 +5,7 @@ import { getAuthenticatedUserAccess } from '@/infrastructure/supabase/auth-guard
 import { validateEmail, evaluatePassword } from '@/lib/auth-validation';
 import { parseUserAgent } from '@/domain/user/user-session';
 import { headers, cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 
 export interface AuthActionResult {
   error?: string;
@@ -63,7 +63,7 @@ export async function signUpAction(formData: FormData): Promise<AuthActionResult
     return { error: 'unexpectedError' };
   }
 
-  redirect('/auth/check-email');
+  redirect('/auth/check-email', RedirectType.replace);
 }
 
 export async function signInAction(formData: FormData): Promise<AuthActionResult> {
@@ -140,7 +140,7 @@ export async function signInAction(formData: FormData): Promise<AuthActionResult
     defaultTarget = role === 'player' ? '/player' : '/dashboard';
   }
   const target = next && next.startsWith('/') && !next.startsWith('//') ? next : defaultTarget;
-  redirect(target);
+  redirect(target, RedirectType.replace);
 }
 
 export async function signOutAction(): Promise<void> {
@@ -162,7 +162,7 @@ export async function signOutAction(): Promise<void> {
 
   await supabase.auth.signOut();
   cookies().delete('dartify_session_token');
-  redirect('/');
+  redirect('/', RedirectType.replace);
 }
 
 export async function forgotPasswordAction(formData: FormData): Promise<AuthActionResult> {
@@ -210,5 +210,5 @@ export async function resetPasswordAction(formData: FormData): Promise<AuthActio
     return { error: 'unexpectedError' };
   }
 
-  redirect('/dashboard');
+  redirect('/dashboard', RedirectType.replace);
 }

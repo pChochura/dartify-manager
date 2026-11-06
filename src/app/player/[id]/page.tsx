@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, redirect, RedirectType } from 'next/navigation';
 import { loadPublicPlayerProfile } from '@/application/player/player-use-cases';
 import { createPlayerDashboardRepository } from '@/infrastructure/supabase/player-dashboard-repository';
 import { resolvePlayerUserId } from '@/infrastructure/supabase/read-models/listing-views';
@@ -37,7 +37,7 @@ export default async function PlayerPublicPage({ params }: PlayerPublicPageProps
   // If targetId is a player row ID linked to a registered user, redirect to canonical profile
   const resolvedUserId = await resolvePlayerUserId(supabase, targetId);
   if (resolvedUserId && resolvedUserId !== targetId) {
-    redirect(`/player/${resolvedUserId}`);
+    redirect(`/player/${resolvedUserId}`, RedirectType.replace);
   }
 
   const repo = createPlayerDashboardRepository(supabase);

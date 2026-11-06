@@ -37,7 +37,7 @@ export function VenueStationWaitingScreen({
     startTransition(async () => {
       forgetStationVenue();
       await unbindStationVenueAction();
-      router.push(`/scorer?board=${boardNumber}`);
+      router.replace(`/scorer?board=${boardNumber}`);
       router.refresh();
     });
   };

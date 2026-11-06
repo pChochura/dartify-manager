@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 
 interface EditClubPageProps {
   params: {
@@ -7,5 +7,5 @@ interface EditClubPageProps {
 }
 
 export default function EditClubPage({ params }: EditClubPageProps) {
-  redirect(`/dashboard/clubs/${params.id}?tab=settings`);
+  redirect(`/dashboard/clubs/${params.id}?tab=settings`, RedirectType.replace);
 }

@@ -255,7 +255,7 @@ export function MatchIntentGuardScreen({
               variant="ghost"
               className="w-full h-9 sm:h-10 rounded-xl text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/30 gap-1.5"
             >
-              <Link href={backHref}>
+              <Link href={backHref} replace>
                 <ArrowLeft className="size-3.5 rtl:-scale-x-100" />
                 <span>{t('backToTournament')}</span>
               </Link>

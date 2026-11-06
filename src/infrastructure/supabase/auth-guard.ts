@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database';
 import { isAdmin, isOrganizer, UserRole, OrganizerStatus } from '@/domain/user/role';
@@ -107,11 +107,11 @@ export async function requireApprovedOrganizer(
   const access = await getAuthenticatedUserAccess(supabase);
 
   if (!access.user) {
-    redirect(`/auth/login?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/auth/login?next=${encodeURIComponent(nextPath)}`, RedirectType.replace);
   }
 
   if (!access.isApprovedOrganizer) {
-    redirect('/player?notice=organizer_required');
+    redirect('/player?notice=organizer_required', RedirectType.replace);
   }
 
   return access as VerifiedOrganizerAccess;
@@ -127,11 +127,11 @@ export async function requireAdmin(
   const access = await getAuthenticatedUserAccess(supabase);
 
   if (!access.user) {
-    redirect(`/auth/login?next=${encodeURIComponent(nextPath)}`);
+    redirect(`/auth/login?next=${encodeURIComponent(nextPath)}`, RedirectType.replace);
   }
 
   if (!access.isAdmin) {
-    redirect('/player?notice=admin_required');
+    redirect('/player?notice=admin_required', RedirectType.replace);
   }
 
   return access as VerifiedAdminAccess;

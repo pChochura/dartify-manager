@@ -155,7 +155,7 @@ export function ClubManagementClient({
         setDeleting(false);
       } else {
         setShowDeleteDialog(false);
-        router.push('/dashboard/clubs');
+        router.replace('/dashboard/clubs');
       }
     } catch {
       setError('unexpectedError');

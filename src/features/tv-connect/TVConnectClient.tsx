@@ -102,7 +102,7 @@ export function TVConnectClient({
 
     const unsubscribe = subscribeToTVPairing(pairingCode, (slug) => {
       setConnectingSlug(slug);
-      router.push(`/tv/${encodeURIComponent(slug)}`);
+      router.replace(`/tv/${encodeURIComponent(slug)}`);
     });
 
     return () => {
@@ -114,7 +114,7 @@ export function TVConnectClient({
     if (e) e.preventDefault();
     const clean = slugInput.trim().replace(/^\/tv\//, '').replace(/^\//, '');
     if (!clean) return;
-    router.push(`/tv/${encodeURIComponent(clean)}`);
+    router.replace(`/tv/${encodeURIComponent(clean)}`);
   };
 
   const getStatusLabel = (status: string) => {
@@ -295,7 +295,7 @@ export function TVConnectClient({
                       <Button
                         type="button"
                         size="sm"
-                        onClick={() => router.push(`/tv/${encodeURIComponent(target)}`)}
+                        onClick={() => router.replace(`/tv/${encodeURIComponent(target)}`)}
                         className="h-8 px-3 rounded-lg font-bold gap-1 text-xs shrink-0 enabled:active:scale-[0.96]"
                       >
                         <Tv className="size-3.5" />

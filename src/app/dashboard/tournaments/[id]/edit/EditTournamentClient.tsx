@@ -306,7 +306,7 @@ export function EditTournamentClient({
       if (res?.error) {
         showError(res.error);
       } else {
-        router.push(`/dashboard/tournaments/${tournament.id}`);
+        router.replace(`/dashboard/tournaments/${tournament.id}`);
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {

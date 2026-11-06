@@ -134,6 +134,9 @@ Dartify strictly follows an inward-pointing layered architecture:
   - Preset pickers in creation/edit forms must only modify their targeted properties and must never reset customized tournament fields.
 - **Realtime Channel Lifecycle**:
   - When performing major lifecycle transitions (e.g. starting a tournament, reopening a completed tournament), ensure WebSocket/Realtime subscriptions are cleanly torn down and re-initialized (e.g., via `window.location.reload()`) to prevent stale channel collisions and dangling memory listeners.
+- **Terminal Flow & Navigation History Invariants**:
+  - Any navigation away from a setup, creation, configuration, terminal connection, match completion, or deletion workflow MUST prune or replace the workflow entry in history using `router.replace()`, `redirect(url, RedirectType.replace)`, or `<Link replace>`.
+  - Navigating back must NEVER return the user to a completed setup wizard, an already submitted edit form, an active hardware pairing screen, a finalized match scoring console, or an already deleted entity.
 
 ---
 

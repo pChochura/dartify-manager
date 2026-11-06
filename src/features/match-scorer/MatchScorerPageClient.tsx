@@ -122,11 +122,11 @@ export function MatchScorerPageClient({
   const handleMatchFinalized = () => {
     forgetMatchConfirmedInSession(initialMatch.id);
     if (returnHref) {
-      router.push(returnHref);
+      router.replace(returnHref);
     } else if (typeof window !== 'undefined' && window.history.length > 1) {
       router.back();
     } else {
-      router.push(
+      router.replace(
         tournament.public_slug
           ? `/join/${tournament.public_slug}`
           : `/dashboard/tournaments/${tournament.id}`

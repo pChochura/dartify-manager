@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 
 export default function TournamentsRootPage() {
-  redirect('/join');
+  redirect('/join', RedirectType.replace);
 }

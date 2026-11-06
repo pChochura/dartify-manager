@@ -224,7 +224,7 @@ export function LeagueStudioForm({
       setSubmitting(false);
 
       if (res.ok && res.league) {
-        router.push(`/leagues/${res.league.slug}`);
+        router.replace(`/leagues/${res.league.slug}`);
       } else {
         setError(res.error || t('genericError'));
       }

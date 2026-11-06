@@ -22,6 +22,9 @@ ESLint (`no-restricted-imports` in `.eslintrc.json`) enforces the domain, applic
 ## Reference slice
 Match scoring is the reference implementation: `domain/match/scoring.ts` → `application/match/*` → `infrastructure/supabase/match-repositories.ts` → `app/match/actions.ts` → `features/match-scorer/*`.
 
+## Navigation & Terminal Flows
+When navigating away from completed one-way processes (tournament creation, settings submission, hardware pairing, match finalization, entity deletion), the transition must always prune the intermediate setup state from browser history using `router.replace()`, `redirect(url, RedirectType.replace)`, or `<Link replace>`. Users navigating back must never land on completed forms, paired terminals, finished matches, or deleted entities.
+
 ## Still to migrate
 All Supabase access from the UI goes through `@/lib/supabase/realtime` helpers or server actions, and pages read data through `infrastructure/supabase/read-models` (all lint-enforced). Row types live in `@/types/rows`. `src/components` holds only shared presentational UI; tournament-specific screens live in `src/features`.
 

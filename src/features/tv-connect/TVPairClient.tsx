@@ -79,7 +79,7 @@ export function TVPairClient({
 
         <div className="w-full flex flex-col gap-2.5 pt-2">
           <Button asChild className="w-full h-11 rounded-xl font-bold bg-primary hover:bg-primary/90">
-            <Link href="/dashboard">
+            <Link href="/dashboard" replace>
               <span>{t('pair.openDashboard')}</span>
               <ArrowRight className="size-4 ml-2" />
             </Link>

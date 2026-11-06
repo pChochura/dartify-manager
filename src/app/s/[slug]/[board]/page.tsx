@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 
 interface ShortStationProps {
   params: {
@@ -13,5 +13,8 @@ interface ShortStationProps {
 export default function ShortStationRoute({ params, searchParams }: ShortStationProps) {
   const { slug, board } = params;
   const keyParam = searchParams?.key ? `&key=${encodeURIComponent(searchParams.key)}` : '';
-  redirect(`/scorer?board=${encodeURIComponent(board)}&slug=${encodeURIComponent(slug)}${keyParam}`);
+  redirect(
+    `/scorer?board=${encodeURIComponent(board)}&slug=${encodeURIComponent(slug)}${keyParam}`,
+    RedirectType.replace
+  );
 }

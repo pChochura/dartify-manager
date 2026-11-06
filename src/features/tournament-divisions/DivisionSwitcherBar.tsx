@@ -161,7 +161,7 @@ export function DivisionSwitcherBar({
       setIsAddOpen(false);
       setIsSubmitting(false);
       if (res.divisionId) {
-        router.push(`/dashboard/tournaments/${res.divisionId}`);
+        router.replace(`/dashboard/tournaments/${res.divisionId}`);
       } else {
         router.refresh();
       }

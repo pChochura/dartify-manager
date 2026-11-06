@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
+import { redirect, RedirectType } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { planPairSoloPlayers, planRandomlyPairSoloPlayers } from '@/domain/tournament/roster';
@@ -400,7 +400,7 @@ export async function createTournamentAction(formData: FormData): Promise<Create
   }
 
   revalidateTournament(result.value.id, true);
-  redirect(`/dashboard/tournaments/${result.value.id}`);
+  redirect(`/dashboard/tournaments/${result.value.id}`, RedirectType.replace);
 }
 
 export async function updateTournamentAction(
@@ -597,7 +597,7 @@ export async function updateTournamentAction(
   }
 
   revalidateTournament(tournamentId, true);
-  redirect(`/dashboard/tournaments/${tournamentId}`);
+  redirect(`/dashboard/tournaments/${tournamentId}`, RedirectType.replace);
 }
 
 export async function startTournamentAction(tournamentId: string, options?: GenerateBracketOptions) {
@@ -1252,7 +1252,7 @@ export async function deleteTournamentAction(tournamentId: string) {
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath('/dashboard');
-  redirect('/dashboard');
+  redirect('/dashboard', RedirectType.replace);
 }
 
 export async function restoreTournamentAction(tournamentId: string) {

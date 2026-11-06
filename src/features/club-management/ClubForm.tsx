@@ -87,11 +87,11 @@ export function ClubForm({ initialData }: ClubFormProps) {
         const targetId = res.clubId || initialData?.id;
         setTimeout(() => {
           if (targetId) {
-            router.push(`/dashboard/clubs/${targetId}`);
+            router.replace(`/dashboard/clubs/${targetId}`);
           } else if (targetSlug) {
-            router.push(`/clubs/${targetSlug}`);
+            router.replace(`/clubs/${targetSlug}`);
           } else {
-            router.push('/dashboard/clubs');
+            router.replace('/dashboard/clubs');
           }
         }, 600);
       }
