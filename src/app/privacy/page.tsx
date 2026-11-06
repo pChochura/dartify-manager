@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PrivacyPage() {
   const t = await getTranslations('Legal');
+  const tCommon = await getTranslations('Common');
   const locale = (await getLocale()) as 'en' | 'pl';
   const supabase = createClient();
   const access = await getAuthenticatedUserAccess(supabase);
@@ -28,7 +29,7 @@ export default async function PrivacyPage() {
         context={t('pageTitlePrivacy')}
         useHistoryBack
         backHref="/"
-        backLabel={t('backToHome')}
+        backLabel={tCommon('back')}
         isAuthenticated={Boolean(access.user)}
         user={access.user}
         isOrganizer={access.isApprovedOrganizer}
