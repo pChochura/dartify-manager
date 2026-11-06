@@ -52,14 +52,33 @@ export type PhaseProgress =
   | { status: 'advance'; currentPhaseIndex: number; currentPhaseMatches: MatchRow[] };
 
 export function getChampionId(phase: TournamentPhase, phaseMatches: MatchRow[]): string | null {
+  if (phaseMatches.length === 0) return null;
   const lastRound = Math.max(...phaseMatches.map((item) => item.round));
   if (phase.format === 'single_elimination') {
     return phaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
   }
   if (phase.format === 'double_elimination') {
-    const resetFinal = phaseMatches.find((match) => match.status === 'completed' && match.round === lastRound);
-    const grandFinal = phaseMatches.find((match) => match.round === lastRound - 1);
-    return resetFinal?.winner_id ?? grandFinal?.winner_id ?? null;
+    const hasResetFinal =
+      phase.singleEliminationCutoff === false ||
+      phaseMatches.some((m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)) ||
+      (phaseMatches.filter((m) => m.round === lastRound).length === 1 &&
+       phaseMatches.filter((m) => m.round === lastRound - 1).length === 1);
+
+    if (hasResetFinal) {
+      const resetFinal = phaseMatches.find((match) => match.round === lastRound);
+      const grandFinal = phaseMatches.find((match) => match.round === lastRound - 1);
+
+      // If a repeated final is scheduled/active (not cancelled), tournament champion is NOT decided until it finishes!
+      if (resetFinal && resetFinal.status !== 'cancelled') {
+        if (resetFinal.status === 'completed' || resetFinal.status === 'walkover') {
+          return resetFinal.winner_id ?? null;
+        }
+        return null;
+      }
+
+      return grandFinal?.winner_id ?? null;
+    }
+    return phaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
   }
   return null;
 }

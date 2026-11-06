@@ -11,7 +11,10 @@ export type RoundTitle =
   | { kind: 'resetFinal' }
   | { kind: 'semifinals' }
   | { kind: 'quarterfinals' }
-  | { kind: 'round1' };
+  | { kind: 'round1' }
+  | { kind: 'winnersFinal' }
+  | { kind: 'losersFinal' }
+  | { kind: 'grandFinal' };
 
 export interface GroupStandingsSection {
   phaseIndex: number;
@@ -28,10 +31,19 @@ export interface BracketColumn {
   title: RoundTitle;
 }
 
+export interface DoubleEliminationBracket {
+  phaseIndex: number;
+  phase: TournamentPhase;
+  winnersColumns: BracketColumn[];
+  losersColumns: BracketColumn[];
+  finalsColumns: BracketColumn[];
+}
+
 export interface BracketView {
   activePhaseIndex: number;
   standings: GroupStandingsSection[];
   columns: BracketColumn[];
+  doubleElimination?: DoubleEliminationBracket[];
   championId: string | null;
 }
 
@@ -60,13 +72,32 @@ function findChampionId(phases: TournamentPhase[], finalPhaseIndex: number, matc
   if (isGroupFormat(finalPhase)) return null;
 
   const finalPhaseMatches = matches.filter((m) => phaseOf(m) === finalPhaseIndex);
+  if (finalPhaseMatches.length === 0) return null;
   const highestRound = Math.max(0, ...finalPhaseMatches.map((m) => m.round));
-  const grandFinal = finalPhaseMatches.find((m) => m.round === highestRound - 1);
-  const resetFinal = finalPhaseMatches.find((m) => m.round === highestRound && m.status === 'completed');
-  const finalMatch =
-    finalPhase?.format === 'double_elimination'
-      ? resetFinal || grandFinal
-      : finalPhaseMatches.find((m) => m.round === highestRound && m.match_order === 1);
+
+  if (finalPhase?.format === 'double_elimination') {
+    const hasResetFinal =
+      finalPhase.singleEliminationCutoff === false ||
+      finalPhaseMatches.some((m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)) ||
+      (finalPhaseMatches.filter((m) => m.round === highestRound).length === 1 &&
+       finalPhaseMatches.filter((m) => m.round === highestRound - 1).length === 1);
+    if (hasResetFinal) {
+      const resetFinal = finalPhaseMatches.find((m) => m.round === highestRound);
+      const grandFinal = finalPhaseMatches.find((m) => m.round === highestRound - 1);
+
+      // If a repeated final is scheduled/active (not cancelled), tournament champion is NOT decided until it finishes!
+      if (resetFinal && resetFinal.status !== 'cancelled') {
+        if (resetFinal.status === 'completed' || resetFinal.status === 'walkover') {
+          return resetFinal.winner_id ?? null;
+        }
+        return null;
+      }
+
+      return grandFinal?.winner_id ?? null;
+    }
+  }
+
+  const finalMatch = finalPhaseMatches.find((m) => m.round === highestRound && m.match_order === 1);
   return finalMatch?.winner_id ?? null;
 }
 
@@ -345,6 +376,390 @@ export function projectSinglePhaseColumns(
   return columns;
 }
 
+/**
+ * Builds separate Winners Bracket, Losers Bracket, and Grand Finals sections for Double Elimination phases.
+ */
+export function buildDoubleEliminationSections(
+  phaseMatches: MatchRow[],
+  phase: TournamentPhase,
+  phaseIndex: number
+): DoubleEliminationBracket | null {
+  if (phase.format !== 'double_elimination' || phaseMatches.length === 0) {
+    return null;
+  }
+
+  const highestRound = Math.max(0, ...phaseMatches.map((m) => m.round));
+  const isTraditional =
+    phase.singleEliminationCutoff === false ||
+    phaseMatches.some((m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)) ||
+    (phaseMatches.filter((m) => m.round === highestRound).length === 1 &&
+     phaseMatches.filter((m) => m.round === highestRound - 1).length === 1 &&
+     phaseMatches.filter((m) => m.round === highestRound - 2).length === 1);
+
+  if (isTraditional) {
+    // 1. Identify Grand Final and Reset Final
+    const grandFinal = phaseMatches.find(
+      (m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)
+    );
+
+    const highestRound = Math.max(0, ...phaseMatches.map((m) => m.round));
+    const effectiveGrandFinal =
+      grandFinal ||
+      phaseMatches.find((m) => m.round === highestRound - 1 && m.match_order === 1) ||
+      phaseMatches.find((m) => m.round === highestRound && m.match_order === 1);
+
+    if (!effectiveGrandFinal) return null;
+
+    const resetFinal = effectiveGrandFinal.next_match_id
+      ? phaseMatches.find((m) => m.id === effectiveGrandFinal.next_match_id)
+      : phaseMatches.find((m) => m.round === highestRound && m.id !== effectiveGrandFinal.id);
+
+    const finalsMatchIds = new Set<string>([effectiveGrandFinal.id]);
+    if (resetFinal) finalsMatchIds.add(resetFinal.id);
+
+    // 2. Identify WB Final and LB Final feeding into Grand Final
+    let wbFinal = phaseMatches.find(
+      (m) => m.next_match_id === effectiveGrandFinal.id && m.next_match_slot === 1
+    );
+    let lbFinal = phaseMatches.find(
+      (m) => m.next_match_id === effectiveGrandFinal.id && m.next_match_slot === 2
+    );
+
+    if (!wbFinal || !lbFinal) {
+      const directFeeders = phaseMatches.filter((m) => m.next_match_id === effectiveGrandFinal.id);
+      if (!wbFinal && directFeeders[0]) wbFinal = directFeeders[0];
+      if (!lbFinal && directFeeders[1]) lbFinal = directFeeders[1];
+    }
+
+    // 3. Trace all matches belonging to the Winners Bracket (backwards from wbFinal via next_match_id)
+    const winnersMatchIds = new Set<string>();
+    if (wbFinal) {
+      const queue = [wbFinal.id];
+      winnersMatchIds.add(wbFinal.id);
+      while (queue.length > 0) {
+        const currId = queue.shift()!;
+        const predecessors = phaseMatches.filter((m) => m.next_match_id === currId);
+        for (const pred of predecessors) {
+          if (!winnersMatchIds.has(pred.id)) {
+            winnersMatchIds.add(pred.id);
+            queue.push(pred.id);
+          }
+        }
+      }
+    }
+
+    // 4. Trace all matches belonging to the Losers Bracket (remaining matches excluding Finals and WB)
+    const losersMatches = phaseMatches.filter(
+      (m) => !winnersMatchIds.has(m.id) && !finalsMatchIds.has(m.id)
+    );
+    const losersMatchIds = new Set(losersMatches.map((m) => m.id));
+
+    if (!lbFinal && losersMatches.length > 0) {
+      lbFinal = losersMatches.find((m) => !m.next_match_id || !losersMatchIds.has(m.next_match_id));
+    }
+
+    // 5. Build Winners Bracket Columns
+    const wbDistances = new Map<string, number>();
+    if (wbFinal) {
+      wbDistances.set(wbFinal.id, 0);
+      const queue = [wbFinal.id];
+      while (queue.length > 0) {
+        const currId = queue.shift()!;
+        const dist = wbDistances.get(currId)!;
+        const predecessors = phaseMatches.filter(
+          (m) => winnersMatchIds.has(m.id) && m.next_match_id === currId
+        );
+        for (const pred of predecessors) {
+          if (!wbDistances.has(pred.id)) {
+            wbDistances.set(pred.id, dist + 1);
+            queue.push(pred.id);
+          }
+        }
+      }
+    }
+    const maxWbDist = Math.max(0, ...Array.from(wbDistances.values()));
+    const totalWbRounds = maxWbDist + 1;
+
+    const winnersByRound: MatchRow[][] = Array.from({ length: totalWbRounds }, () => []);
+    for (const id of Array.from(winnersMatchIds)) {
+      const match = phaseMatches.find((m) => m.id === id);
+      if (!match) continue;
+      const dist = wbDistances.get(id) ?? 0;
+      const roundIdx = totalWbRounds - 1 - dist;
+      winnersByRound[roundIdx].push(match);
+    }
+
+    const winnersColumns: BracketColumn[] = winnersByRound.map((roundMatches, idx) => {
+      const roundNumber = idx + 1;
+      roundMatches.sort((a, b) => a.match_order - b.match_order);
+      let title: RoundTitle;
+      if (roundNumber === totalWbRounds) {
+        title = { kind: 'winnersFinal' };
+      } else if (roundNumber === totalWbRounds - 1 && totalWbRounds > 1) {
+        title = { kind: 'semifinals' };
+      } else if (roundNumber === totalWbRounds - 2 && totalWbRounds > 2) {
+        title = { kind: 'quarterfinals' };
+      } else if (roundNumber === 1) {
+        title = { kind: 'round1' };
+      } else {
+        title = { kind: 'round', round: roundNumber };
+      }
+      return {
+        phaseIndex,
+        round: roundNumber,
+        phase,
+        title,
+        matches: roundMatches,
+      };
+    });
+
+    // 6. Build Losers Bracket Columns
+    const lbDistances = new Map<string, number>();
+    if (lbFinal) {
+      lbDistances.set(lbFinal.id, 0);
+      const queue = [lbFinal.id];
+      while (queue.length > 0) {
+        const currId = queue.shift()!;
+        const dist = lbDistances.get(currId)!;
+        const predecessors = losersMatches.filter((m) => m.next_match_id === currId);
+        for (const pred of predecessors) {
+          if (!lbDistances.has(pred.id)) {
+            lbDistances.set(pred.id, dist + 1);
+            queue.push(pred.id);
+          }
+        }
+      }
+    }
+    const maxLbDist = Math.max(0, ...Array.from(lbDistances.values()));
+    const totalLbRounds = maxLbDist + 1;
+
+    const losersByRound: MatchRow[][] = Array.from({ length: totalLbRounds }, () => []);
+    for (const match of losersMatches) {
+      const dist = lbDistances.get(match.id) ?? maxLbDist;
+      const roundIdx = Math.max(0, Math.min(totalLbRounds - 1, totalLbRounds - 1 - dist));
+      losersByRound[roundIdx].push(match);
+    }
+
+    const losersColumns: BracketColumn[] = losersByRound.map((roundMatches, idx) => {
+      const roundNumber = idx + 1;
+      roundMatches.sort((a, b) => a.match_order - b.match_order);
+      let title: RoundTitle;
+      if (roundNumber === totalLbRounds) {
+        title = { kind: 'losersFinal' };
+      } else if (roundNumber === totalLbRounds - 1 && totalLbRounds > 2) {
+        title = { kind: 'semifinals' };
+      } else if (roundNumber === 1) {
+        title = { kind: 'round1' };
+      } else {
+        title = { kind: 'round', round: roundNumber };
+      }
+      return {
+        phaseIndex,
+        round: roundNumber,
+        phase,
+        title,
+        matches: roundMatches,
+      };
+    });
+
+    // 7. Build Finals Columns
+    const finalsColumns: BracketColumn[] = [
+      {
+        phaseIndex,
+        round: 1,
+        phase,
+        title: { kind: 'grandFinal' },
+        matches: [effectiveGrandFinal],
+      },
+    ];
+
+    if (resetFinal) {
+      finalsColumns.push({
+        phaseIndex,
+        round: 2,
+        phase,
+        title: { kind: 'resetFinal' },
+        matches: [resetFinal],
+      });
+    }
+
+    return {
+      phaseIndex,
+      phase,
+      winnersColumns,
+      losersColumns,
+      finalsColumns,
+    };
+  }
+
+  // Double Elimination with Cutoff to Single Elimination (Top 8 / QF)
+  const winnersMatches = phaseMatches.filter((m) => Boolean(m.next_loser_match_id));
+  const winnersMatchIds = new Set(winnersMatches.map((m) => m.id));
+
+  // Identify first round of knockout stage (fed by WB prelims via next_match_id, but not itself in WB)
+  const knockoutRound1 = phaseMatches.filter((m) =>
+    !winnersMatchIds.has(m.id) && winnersMatches.some((wb) => wb.next_match_id === m.id)
+  );
+  const knockoutMatchIds = new Set<string>();
+  const kQueue = knockoutRound1.map((m) => m.id);
+  kQueue.forEach((id) => knockoutMatchIds.add(id));
+  while (kQueue.length > 0) {
+    const currId = kQueue.shift()!;
+    const curr = phaseMatches.find((m) => m.id === currId);
+    if (curr?.next_match_id && !knockoutMatchIds.has(curr.next_match_id)) {
+      knockoutMatchIds.add(curr.next_match_id);
+      kQueue.push(curr.next_match_id);
+    }
+  }
+
+  const losersMatches = phaseMatches.filter(
+    (m) => !winnersMatchIds.has(m.id) && !knockoutMatchIds.has(m.id)
+  );
+
+  // 1. Build Winners Bracket Columns
+  const wbFinals = winnersMatches.filter((m) => m.next_match_id && knockoutMatchIds.has(m.next_match_id));
+  const wbDistances = new Map<string, number>();
+  const wbQueue = wbFinals.map((m) => m.id);
+  wbQueue.forEach((id) => wbDistances.set(id, 0));
+  while (wbQueue.length > 0) {
+    const currId = wbQueue.shift()!;
+    const dist = wbDistances.get(currId)!;
+    const predecessors = phaseMatches.filter(
+      (m) => winnersMatchIds.has(m.id) && m.next_match_id === currId
+    );
+    for (const pred of predecessors) {
+      if (!wbDistances.has(pred.id)) {
+        wbDistances.set(pred.id, dist + 1);
+        wbQueue.push(pred.id);
+      }
+    }
+  }
+  const maxWbDist = Math.max(0, ...Array.from(wbDistances.values()));
+  const totalWbRounds = maxWbDist + 1;
+
+  const winnersByRound: MatchRow[][] = Array.from({ length: totalWbRounds }, () => []);
+  for (const id of Array.from(winnersMatchIds)) {
+    const match = phaseMatches.find((m) => m.id === id);
+    if (!match) continue;
+    const dist = wbDistances.get(id) ?? 0;
+    const roundIdx = totalWbRounds - 1 - dist;
+    winnersByRound[roundIdx].push(match);
+  }
+
+  const winnersColumns: BracketColumn[] = winnersByRound.map((roundMatches, idx) => {
+    const roundNumber = idx + 1;
+    roundMatches.sort((a, b) => a.match_order - b.match_order);
+    const title: RoundTitle = roundNumber === 1 ? { kind: 'round1' } : { kind: 'round', round: roundNumber };
+    return {
+      phaseIndex,
+      round: roundNumber,
+      phase,
+      title,
+      matches: roundMatches,
+    };
+  });
+
+  // 2. Build Losers Bracket Columns
+  const lbFinals = losersMatches.filter((m) => m.next_match_id && knockoutMatchIds.has(m.next_match_id));
+  const lbDistances = new Map<string, number>();
+  const lbQueue = lbFinals.map((m) => m.id);
+  lbQueue.forEach((id) => lbDistances.set(id, 0));
+  while (lbQueue.length > 0) {
+    const currId = lbQueue.shift()!;
+    const dist = lbDistances.get(currId)!;
+    const predecessors = losersMatches.filter((m) => m.next_match_id === currId);
+    for (const pred of predecessors) {
+      if (!lbDistances.has(pred.id)) {
+        lbDistances.set(pred.id, dist + 1);
+        lbQueue.push(pred.id);
+      }
+    }
+  }
+  const maxLbDist = Math.max(0, ...Array.from(lbDistances.values()));
+  const totalLbRounds = maxLbDist + 1;
+
+  const losersByRound: MatchRow[][] = Array.from({ length: totalLbRounds }, () => []);
+  for (const match of losersMatches) {
+    const dist = lbDistances.get(match.id) ?? maxLbDist;
+    const roundIdx = Math.max(0, Math.min(totalLbRounds - 1, totalLbRounds - 1 - dist));
+    losersByRound[roundIdx].push(match);
+  }
+
+  const losersColumns: BracketColumn[] = losersByRound.map((roundMatches, idx) => {
+    const roundNumber = idx + 1;
+    roundMatches.sort((a, b) => a.match_order - b.match_order);
+    const title: RoundTitle = roundNumber === 1 ? { kind: 'round1' } : { kind: 'round', round: roundNumber };
+    return {
+      phaseIndex,
+      round: roundNumber,
+      phase,
+      title,
+      matches: roundMatches,
+    };
+  });
+
+  // 3. Build Knockout Finals Columns
+  const knockoutMatches = phaseMatches.filter((m) => knockoutMatchIds.has(m.id));
+  const terminalMatch = knockoutMatches.find((m) => m.next_match_id === null);
+
+  const kDistances = new Map<string, number>();
+  if (terminalMatch) {
+    kDistances.set(terminalMatch.id, 0);
+    const queue = [terminalMatch.id];
+    while (queue.length > 0) {
+      const currId = queue.shift()!;
+      const dist = kDistances.get(currId)!;
+      const predecessors = knockoutMatches.filter((m) => m.next_match_id === currId);
+      for (const pred of predecessors) {
+        if (!kDistances.has(pred.id)) {
+          kDistances.set(pred.id, dist + 1);
+          queue.push(pred.id);
+        }
+      }
+    }
+  }
+  const maxKDist = Math.max(0, ...Array.from(kDistances.values()));
+  const totalKRounds = maxKDist + 1;
+
+  const knockoutByRound: MatchRow[][] = Array.from({ length: totalKRounds }, () => []);
+  for (const match of knockoutMatches) {
+    const dist = kDistances.get(match.id) ?? 0;
+    const roundIdx = totalKRounds - 1 - dist;
+    knockoutByRound[roundIdx].push(match);
+  }
+
+  const finalsColumns: BracketColumn[] = knockoutByRound.map((roundMatches, idx) => {
+    const roundNumber = idx + 1;
+    roundMatches.sort((a, b) => a.match_order - b.match_order);
+    const fromEnd = totalKRounds - idx;
+    let title: RoundTitle;
+    if (fromEnd === 1) {
+      title = { kind: 'final' };
+    } else if (fromEnd === 2) {
+      title = { kind: 'semifinals' };
+    } else if (fromEnd === 3) {
+      title = { kind: 'quarterfinals' };
+    } else {
+      title = { kind: 'round', round: roundNumber };
+    }
+    return {
+      phaseIndex,
+      round: roundNumber,
+      phase,
+      title,
+      matches: roundMatches,
+    };
+  });
+
+  return {
+    phaseIndex,
+    phase,
+    winnersColumns,
+    losersColumns,
+    finalsColumns,
+  };
+}
+
 /** Derives everything the bracket screen displays (standings, round columns, champion) from raw matches. */
 export function buildBracketView(
   matches: MatchRow[],
@@ -390,6 +805,18 @@ export function buildBracketView(
     }));
   });
 
+  const doubleElimination: DoubleEliminationBracket[] = [];
+  for (const phaseIndex of phaseIndexes) {
+    const phase = phases[phaseIndex];
+    if (phase?.format === 'double_elimination') {
+      const phaseMatches = matches.filter((m) => phaseOf(m) === phaseIndex);
+      if (phaseMatches.length > 0) {
+        const de = buildDoubleEliminationSections(phaseMatches, phase, phaseIndex);
+        if (de) doubleElimination.push(de);
+      }
+    }
+  }
+
   let columns: BracketColumn[];
   if (rawColumns.length > 0) {
     columns = rawColumns;
@@ -412,5 +839,16 @@ export function buildBracketView(
     columns = [];
   }
 
-  return { activePhaseIndex, standings, columns, championId: findChampionId(phases, activePhaseIndex, matches) };
+  const result: BracketView = {
+    activePhaseIndex,
+    standings,
+    columns,
+    championId: findChampionId(phases, activePhaseIndex, matches),
+  };
+
+  if (doubleElimination.length > 0) {
+    result.doubleElimination = doubleElimination;
+  }
+
+  return result;
 }

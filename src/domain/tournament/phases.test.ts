@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createDefaultTournamentPhases,
+  createTournamentPhase,
   getEliminationRounds,
   getGroupDistribution,
   isDefaultPhaseName,
@@ -203,5 +204,19 @@ describe('advanced phase fields serialization and validation', () => {
     expect(parsed[0].extraQualifierForLargerGroups).toBe(true);
     expect(parsed[1].roundLegsToWin).toEqual({ 1: 3, 2: 4, 3: 5 });
     expect(parsed[1].roundGameModes).toEqual({ 3: '701' });
+  });
+
+  it('round-trips singleEliminationCutoff for double elimination', () => {
+    const dePhase = createTournamentPhase('double_elimination', 16, 0);
+    expect(dePhase.singleEliminationCutoff).toBe(true);
+
+    const serializedDefault = serializeTournamentPhases([dePhase]);
+    const parsedDefault = parseTournamentPhases(serializedDefault);
+    expect(parsedDefault[0].singleEliminationCutoff).toBe(true);
+
+    const dePhaseFalse = { ...dePhase, singleEliminationCutoff: false };
+    const serializedFalse = serializeTournamentPhases([dePhaseFalse]);
+    const parsedFalse = parseTournamentPhases(serializedFalse);
+    expect(parsedFalse[0].singleEliminationCutoff).toBe(false);
   });
 });

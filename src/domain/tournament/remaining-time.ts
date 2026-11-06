@@ -1,4 +1,4 @@
-import { calculateBracketDimensions } from './bracket-utils';
+import { calculateBracketDimensions, calculateDoubleEliminationStructure } from './bracket-utils';
 import type { TournamentPhase } from './phases';
 import type { MatchRow } from '@/types/rows';
 
@@ -181,9 +181,13 @@ export function calculateTournamentRemainingTime(
         currentAdvancing = 1;
       } else if (fPhase.format === 'double_elimination') {
         const dims = calculateBracketDimensions(Math.max(2, currentAdvancing));
-        const totalDouble = Math.max(3, dims.bracketSize * 2 - 1);
-        futurePhaseRounds.push({ matchesCount: totalDouble, legs: pLegs });
-        futureMatchesCount += totalDouble;
+        const isCutoff = fPhase.singleEliminationCutoff !== false;
+        const deStructure = calculateDoubleEliminationStructure(dims.bracketSize, isCutoff);
+        for (const deRound of deStructure.rounds) {
+          const rLegs = fPhase.roundLegsToWin?.[deRound.roundNumber] ?? pLegs;
+          futurePhaseRounds.push({ matchesCount: deRound.matchesCount, legs: rLegs });
+        }
+        futureMatchesCount += deStructure.totalMatches;
         currentAdvancing = 1;
       } else {
         // Groups or round robin

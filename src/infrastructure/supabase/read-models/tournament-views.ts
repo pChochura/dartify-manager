@@ -71,7 +71,19 @@ export async function loadTournamentLiveData(db: Db, tournament: TournamentRow):
     .order('round', { ascending: true })
     .order('match_order', { ascending: true });
 
-  return { players: players ?? [], boards, matches: matches ?? [] };
+  const matchesList = matches ?? [];
+  const hasUnfinishedMatches = matchesList.some(
+    (m) => m.status === 'pending' || m.status === 'in_progress' || m.status === 'called'
+  );
+  if (tournament.status === 'completed' && hasUnfinishedMatches) {
+    tournament.status = 'in_progress';
+    await db
+      .from('tournaments')
+      .update({ status: 'in_progress', updated_at: new Date().toISOString() })
+      .eq('id', tournament.id);
+  }
+
+  return { players: players ?? [], boards, matches: matchesList };
 }
 
 /** Loads players that were soft-deleted/removed from the tournament (for undo/restoration). */
@@ -190,29 +202,42 @@ export interface TournamentDivisionSummary {
 
 export interface TournamentMatchesStatusSummary {
   hasPlayedMatches: boolean;
+  hasUnfinishedMatches: boolean;
   currentPhaseIndex: number;
 }
 
 /** Summarizes played matches and active phase for safe tournament editing. */
 export async function loadTournamentMatchesStatusSummary(
   db: Db,
-  tournamentId: string
+  tournament: TournamentRow | string
 ): Promise<TournamentMatchesStatusSummary> {
+  const tournamentId = typeof tournament === 'string' ? tournament : tournament.id;
   const { data: matches } = await db
     .from('matches')
     .select('id, phase_index, status')
     .eq('tournament_id', tournamentId);
 
   if (!matches || matches.length === 0) {
-    return { hasPlayedMatches: false, currentPhaseIndex: 0 };
+    return { hasPlayedMatches: false, hasUnfinishedMatches: false, currentPhaseIndex: 0 };
   }
 
   const hasPlayedMatches = matches.some(
     (m) => m.status === 'completed' || m.status === 'in_progress' || m.status === 'walkover'
   );
+  const hasUnfinishedMatches = matches.some(
+    (m) => m.status === 'pending' || m.status === 'in_progress' || m.status === 'called'
+  );
   const currentPhaseIndex = Math.max(...matches.map((m) => m.phase_index ?? 0));
 
-  return { hasPlayedMatches, currentPhaseIndex };
+  if (typeof tournament !== 'string' && tournament.status === 'completed' && hasUnfinishedMatches) {
+    tournament.status = 'in_progress';
+    await db
+      .from('tournaments')
+      .update({ status: 'in_progress', updated_at: new Date().toISOString() })
+      .eq('id', tournament.id);
+  }
+
+  return { hasPlayedMatches, hasUnfinishedMatches, currentPhaseIndex };
 }
 
 /** Resolves all divisions in the umbrella (root tournament and its children). */

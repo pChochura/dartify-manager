@@ -37,8 +37,18 @@ export function getFinalMatch(matches: MatchRow[], phases: TournamentPhase[]) {
   const maxRound = Math.max(1, ...finalPhaseMatches.map((match) => match.round));
 
   if (phase?.format === 'double_elimination') {
-    const resetMatch = finalPhaseMatches.find((m) => m.round === maxRound && m.status === 'completed');
-    return resetMatch || finalPhaseMatches.find((m) => m.round === maxRound - 1);
+    const hasResetFinal =
+      phase.singleEliminationCutoff === false ||
+      finalPhaseMatches.some((m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)) ||
+      (finalPhaseMatches.filter((m) => m.round === maxRound).length === 1 &&
+       finalPhaseMatches.filter((m) => m.round === maxRound - 1).length === 1);
+
+    if (hasResetFinal) {
+      const resetMatch = finalPhaseMatches.find(
+        (m) => m.round === maxRound && (m.status === 'completed' || m.status === 'walkover')
+      );
+      return resetMatch || finalPhaseMatches.find((m) => m.round === maxRound - 1);
+    }
   }
   return finalPhaseMatches.find((m) => m.round === maxRound && m.match_order === 1);
 }

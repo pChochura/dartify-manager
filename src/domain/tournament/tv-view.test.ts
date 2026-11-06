@@ -190,6 +190,7 @@ describe('tv view derivation', () => {
     const reset = matchRow({ id: 'reset', round: 6, status: 'pending' });
     expect(getFinalMatch([gf, reset], double)?.id).toBe('gf');
     expect(getFinalMatch([gf, { ...reset, status: 'completed' }], double)?.id).toBe('reset');
+    expect(getFinalMatch([gf, { ...reset, status: 'walkover' }], double)?.id).toBe('reset');
   });
 
   it('labels rounds from the end of the phase', () => {

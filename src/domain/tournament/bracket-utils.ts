@@ -192,3 +192,158 @@ export function resolveMatchLegsToWin(params: ResolveMatchLegsToWinParams): numb
   }
   return 2;
 }
+
+export interface DoubleEliminationRoundPreview {
+  roundNumber: number;
+  roundName: string;
+  roundTitleKey?: 'round' | 'round1' | 'quarterfinals' | 'semifinals' | 'final' | 'resetFinal';
+  matchesCount: number;
+}
+
+export interface DoubleEliminationStructure {
+  bracketSize: number;
+  totalMatches: number;
+  totalRounds: number;
+  rounds: DoubleEliminationRoundPreview[];
+}
+
+/**
+ * Calculates the exact matches, rounds breakdown and total count for double elimination,
+ * matching phase-engine.ts for both cutoff mode and full double elimination.
+ */
+export function calculateDoubleEliminationStructure(
+  bracketSize: number,
+  singleEliminationCutoff: boolean = true
+): DoubleEliminationStructure {
+  const size = Math.max(2, bracketSize);
+  const isCutoff = singleEliminationCutoff !== false;
+
+  // If cutoff is disabled or size is 2, it is full double elimination
+  if (!isCutoff || size === 2) {
+    if (size === 2) {
+      return {
+        bracketSize: 2,
+        totalMatches: 4,
+        totalRounds: 3,
+        rounds: [
+          { roundNumber: 1, roundName: 'Round 1', roundTitleKey: 'round1', matchesCount: 2 },
+          { roundNumber: 2, roundName: 'Final', roundTitleKey: 'final', matchesCount: 1 },
+          { roundNumber: 3, roundName: 'Grand Final Reset', roundTitleKey: 'resetFinal', matchesCount: 1 },
+        ],
+      };
+    }
+
+    const fullWinnersRounds = Math.log2(size);
+    const totalRounds = fullWinnersRounds + 2;
+    const rounds: DoubleEliminationRoundPreview[] = [];
+    let totalMatches = 0;
+
+    for (let r = 1; r < fullWinnersRounds; r++) {
+      const matchesInRound = Math.floor(size / Math.pow(2, r - 1));
+      rounds.push({
+        roundNumber: r,
+        roundName: `Round ${r}`,
+        roundTitleKey: r === 1 ? 'round1' : 'round',
+        matchesCount: matchesInRound,
+      });
+      totalMatches += matchesInRound;
+    }
+
+    // Winners Final round
+    rounds.push({
+      roundNumber: fullWinnersRounds,
+      roundName: `Round ${fullWinnersRounds}`,
+      roundTitleKey: fullWinnersRounds === 2 ? 'semifinals' : 'round',
+      matchesCount: 1,
+    });
+    totalMatches += 1;
+
+    // Grand Final
+    rounds.push({
+      roundNumber: fullWinnersRounds + 1,
+      roundName: 'Final',
+      roundTitleKey: 'final',
+      matchesCount: 1,
+    });
+    totalMatches += 1;
+
+    // Reset Final
+    rounds.push({
+      roundNumber: fullWinnersRounds + 2,
+      roundName: 'Grand Final Reset',
+      roundTitleKey: 'resetFinal',
+      matchesCount: 1,
+    });
+    totalMatches += 1;
+
+    return {
+      bracketSize: size,
+      totalMatches,
+      totalRounds,
+      rounds,
+    };
+  }
+
+  // Double Elimination with Single Elimination Cutoff (Top 8 / QF)
+  const cutoffTarget = Math.min(8, Math.max(2, size / 2));
+  const wbQualifiersCount = cutoffTarget / 2;
+  const wbPrelimRounds = Math.log2(size / wbQualifiersCount);
+  const knockoutRounds = Math.log2(cutoffTarget);
+  const totalRounds = wbPrelimRounds + knockoutRounds;
+  const rounds: DoubleEliminationRoundPreview[] = [];
+  let totalMatches = 0;
+
+  // Prelim rounds with both WB and LB
+  for (let r = 1; r < wbPrelimRounds; r++) {
+    const matchesInRound = Math.floor(size / Math.pow(2, r - 1));
+    rounds.push({
+      roundNumber: r,
+      roundName: `Round ${r}`,
+      roundTitleKey: r === 1 ? 'round1' : 'round',
+      matchesCount: matchesInRound,
+    });
+    totalMatches += matchesInRound;
+  }
+
+  // Last prelim round (Winners advancing to knockout)
+  rounds.push({
+    roundNumber: wbPrelimRounds,
+    roundName: `Round ${wbPrelimRounds}`,
+    roundTitleKey: 'round',
+    matchesCount: wbQualifiersCount,
+  });
+  totalMatches += wbQualifiersCount;
+
+  // Single elimination knockout rounds
+  for (let k = 1; k <= knockoutRounds; k++) {
+    const roundNumber = wbPrelimRounds + k;
+    const matchCount = Math.floor(cutoffTarget / Math.pow(2, k));
+    const fromEnd = knockoutRounds - k + 1;
+    let roundTitleKey: DoubleEliminationRoundPreview['roundTitleKey'] = 'round';
+    let roundName = `Round ${roundNumber}`;
+    if (fromEnd === 1) {
+      roundTitleKey = 'final';
+      roundName = 'Final';
+    } else if (fromEnd === 2) {
+      roundTitleKey = 'semifinals';
+      roundName = 'Semifinals';
+    } else if (fromEnd === 3) {
+      roundTitleKey = 'quarterfinals';
+      roundName = 'Quarterfinals';
+    }
+    rounds.push({
+      roundNumber,
+      roundName,
+      roundTitleKey,
+      matchesCount: matchCount,
+    });
+    totalMatches += matchCount;
+  }
+
+  return {
+    bracketSize: size,
+    totalMatches,
+    totalRounds,
+    rounds,
+  };
+}

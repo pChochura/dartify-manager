@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Swords, Trophy } from '@/components/icons';
+import { Swords, Trophy, Flame } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
 import { ManageMatchModal } from '@/features/manage-match/ManageMatchModal';
 import { MatchThrowsModal } from '@/features/match-details/MatchThrowsModal';
-import { buildBracketView, type RoundTitle } from '@/domain/tournament/bracket-view';
+import { buildBracketView, type RoundTitle, type BracketColumn } from '@/domain/tournament/bracket-view';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import { BracketMatchCard } from './BracketMatchCard';
@@ -48,30 +48,63 @@ export function TournamentBracket({
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   const [matchForThrows, setMatchForThrows] = useState<MatchRow | null>(null);
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const defaultContainerRef = useRef<HTMLDivElement>(null);
+  const winnersContainerRef = useRef<HTMLDivElement>(null);
+  const losersContainerRef = useRef<HTMLDivElement>(null);
+  const finalsContainerRef = useRef<HTMLDivElement>(null);
 
-  const playerMap = new Map(players.map((p) => [p.id, p]));
-  const boardMap = new Map(localBoards.map((b) => [b.id, b]));
+  const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const boardMap = useMemo(() => new Map(localBoards.map((b) => [b.id, b])), [localBoards]);
 
-  const { activePhaseIndex, standings, columns, championId } = buildBracketView(
-    localMatches,
-    players,
-    phases,
-    { maxPlayers, tournamentId }
+  const { activePhaseIndex, standings, columns, doubleElimination, championId } = useMemo(
+    () => buildBracketView(localMatches, players, phases, { maxPlayers, tournamentId }),
+    [localMatches, players, phases, maxPlayers, tournamentId]
   );
   const champion = championId ? playerMap.get(championId) : null;
 
-  const { lines } = useBracketConnectorLines({
-    containerRef,
-    columns,
+  const doubleElimPhase = doubleElimination?.find((de) => de.phaseIndex === activePhaseIndex);
+  const isDoubleElim = Boolean(doubleElimPhase);
+
+  const winnersCols = useMemo(() => doubleElimPhase?.winnersColumns ?? [], [doubleElimPhase]);
+  const losersCols = useMemo(() => doubleElimPhase?.losersColumns ?? [], [doubleElimPhase]);
+  const finalsCols = useMemo(() => doubleElimPhase?.finalsColumns ?? [], [doubleElimPhase]);
+
+  const { lines: defaultLines } = useBracketConnectorLines({
+    containerRef: defaultContainerRef,
+    columns: !isDoubleElim ? columns : [],
     championId,
-    isVisible,
+    isVisible: isVisible && !isDoubleElim,
+  });
+
+  const { lines: winnersLines } = useBracketConnectorLines({
+    containerRef: winnersContainerRef,
+    columns: isDoubleElim ? winnersCols : [],
+    hasChampionPodium: false,
+    isVisible: isVisible && isDoubleElim,
+  });
+
+  const { lines: losersLines } = useBracketConnectorLines({
+    containerRef: losersContainerRef,
+    columns: isDoubleElim ? losersCols : [],
+    hasChampionPodium: false,
+    isVisible: isVisible && isDoubleElim,
+  });
+
+  const { lines: finalsLines } = useBracketConnectorLines({
+    containerRef: finalsContainerRef,
+    columns: isDoubleElim ? finalsCols : [],
+    championId,
+    hasChampionPodium: true,
+    isVisible: isVisible && isDoubleElim,
   });
 
   const roundTitleText = (title: RoundTitle) => {
     switch (title.kind) {
       case 'round': return tBracket('round', { round: title.round });
       case 'round1': return tBracket('round1');
+      case 'winnersFinal': return tBracket('winnersFinal');
+      case 'losersFinal': return tBracket('losersFinal');
+      case 'grandFinal': return tBracket('grandFinal');
       default: return tBracket(title.kind);
     }
   };
@@ -112,36 +145,142 @@ export function TournamentBracket({
     }
   };
 
-  return (
-    <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Swords className="size-5 text-muted-foreground shrink-0" />
-          <div>
-            <h2 className="text-base font-bold tracking-tight">
-              {tBracket('title')}
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              {tBracket('subtitle')}
-            </p>
-          </div>
-        </div>
-
-        {champion && (
-          <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
-            <span className="line-clamp-2">
-              {tBracket('champion')}:{' '}
+  const renderPodium = () => (
+    champion ? (
+      <div
+        data-champion-podium="true"
+        className="relative z-10 flex flex-col w-[220px] justify-center items-center shrink-0"
+      >
+        <div className="p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5">
+          <div className="flex flex-col gap-1">
+            <span className="text-xs uppercase font-extrabold tracking-wider text-amber-800 dark:text-amber-400">
+              {tBracket('champion')}
+            </span>
+            <span className="text-lg font-black tracking-tight">
               <Link
                 href={`/player/${champion.user_id || champion.id}`}
-                className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+                className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
               >
                 {champion.nickname}
               </Link>
             </span>
-          </Badge>
-        )}
+          </div>
+        </div>
       </div>
+    ) : (
+      <div
+        data-champion-podium="true"
+        className="relative z-10 flex flex-col w-[200px] justify-center items-center shrink-0"
+      >
+        <div className="p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60">
+          <Trophy className="size-8 text-muted-foreground/50" />
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">
+              {tBracket('champion')}
+            </span>
+            <span className="text-xs font-semibold text-muted-foreground italic">
+              {tBracket('waitingForWinner')}
+            </span>
+          </div>
+        </div>
+      </div>
+    )
+  );
+
+  const renderColumnsStrip = (
+    roundColumns: BracketColumn[],
+    containerRef: React.RefObject<HTMLDivElement | null>,
+    lines: typeof defaultLines,
+    markerPrefix: string,
+    showPodium: boolean = false
+  ) => (
+    <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar">
+      <div
+        ref={containerRef as React.RefObject<HTMLDivElement>}
+        className="relative flex items-stretch gap-6 sm:gap-11 min-w-max select-none"
+      >
+        {/* SVG Connector Layer */}
+        <BracketConnectorSvg lines={lines} markerPrefix={markerPrefix} />
+
+        {roundColumns.map(({ phaseIndex, round, phase, matches: roundMatches, title }) => (
+          <div key={`${phaseIndex}-${round}-${title.kind}`} className="relative z-10 flex flex-col w-[260px] sm:w-[280px]">
+            {/* Round Header */}
+            <div className="mb-4 pb-2 border-b border-border/60 flex items-center justify-between">
+              <div className="flex min-w-0 flex-col">
+                {phase ? (
+                  <span className="truncate text-[10px] font-bold uppercase tracking-wider text-primary">
+                    {resolvePhaseName(phase)}
+                  </span>
+                ) : null}
+                <span className="font-extrabold text-xs uppercase tracking-wider text-muted-foreground">
+                  {roundTitleText(title)}
+                </span>
+              </div>
+              <Badge variant="outline" className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border-border/60">
+                {roundMatches.length}
+              </Badge>
+            </div>
+
+            {/* Match Cards Stack */}
+            <div className="flex flex-col justify-around flex-1 gap-5">
+              {roundMatches.map((match) => (
+                <div
+                  key={match.id}
+                  data-bracket-match={match.id}
+                  className="w-full relative z-10 rounded-2xl bg-card/80"
+                >
+                  <BracketMatchCard
+                    match={match}
+                    playerMap={playerMap}
+                    boardMap={boardMap}
+                    activePhaseIndex={activePhaseIndex}
+                    t={tBracket}
+                    onSelect={handleOpenMatch}
+                    mode={mode}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {showPodium && renderPodium()}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-6 w-full max-w-full min-w-0">
+      {/* Header (Only shown when not double elimination, i.e., when there is a single bracket) */}
+      {!isDoubleElim && (
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Swords className="size-5 text-muted-foreground shrink-0" />
+            <div>
+              <h2 className="text-base font-bold tracking-tight">
+                {tBracket('title')}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {tBracket('subtitle')}
+              </p>
+            </div>
+          </div>
+
+          {champion && (
+            <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
+              <span className="line-clamp-2">
+                {tBracket('champion')}:{' '}
+                <Link
+                  href={`/player/${champion.user_id || champion.id}`}
+                  className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
+                >
+                  {champion.nickname}
+                </Link>
+              </span>
+            </Badge>
+          )}
+        </div>
+      )}
 
       {standings.map((section) => (
         <GroupStandingsSection
@@ -154,7 +293,7 @@ export function TournamentBracket({
         />
       ))}
 
-      {standings.length === 0 && columns.length === 0 && (
+      {standings.length === 0 && columns.length === 0 && !isDoubleElim && (
         <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/5 gap-3">
           <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
             <Swords className="size-6" />
@@ -165,95 +304,94 @@ export function TournamentBracket({
         </div>
       )}
 
-      {/* Horizontal Scrollable Bracket Canvas */}
-      <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 stylized-scrollbar">
-        <div
-          ref={containerRef}
-          className="relative flex items-stretch gap-6 sm:gap-11 min-w-max select-none"
-        >
-          {/* SVG Connector Layer */}
-          <BracketConnectorSvg lines={lines} markerPrefix="bracket" />
-
-          {columns.map(({ phaseIndex, round, phase, matches: roundMatches, title }) => (
-            <div key={`${phaseIndex}-${round}`} className="relative z-10 flex flex-col w-[260px] sm:w-[280px]">
-              {/* Round Header */}
-              <div className="mb-4 pb-2 border-b border-border/60 flex items-center justify-between">
-                <div className="flex min-w-0 flex-col">
-                  {phase ? (
-                    <span className="truncate text-[10px] font-bold uppercase tracking-wider text-primary">{resolvePhaseName(phase)}</span>
-                  ) : null}
-                  <span className="font-extrabold text-xs uppercase tracking-wider text-muted-foreground">{roundTitleText(title)}</span>
+      {/* Bracket Canvas: Double Elimination with Losers Bracket Below, or Standard Knockout */}
+      {isDoubleElim && doubleElimPhase ? (
+        <div className="flex flex-col gap-8 w-full max-w-full min-w-0">
+          {/* Winners Bracket */}
+          <div className="flex flex-col gap-2.5 w-full">
+            <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Swords className="size-5 text-muted-foreground shrink-0" />
+                <div>
+                  <h3 className="text-sm font-bold tracking-tight text-foreground">
+                    {tBracket('winnersBracket')}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {tBracket('winnersBracketDesc')}
+                  </p>
                 </div>
-                <Badge variant="outline" className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border-border/60">
-                  {roundMatches.length}
-                </Badge>
               </div>
-
-              {/* Match Cards Stack */}
-              <div className="flex flex-col justify-around flex-1 gap-5">
-                {roundMatches.map((match) => (
-                  <div
-                    key={match.id}
-                    data-bracket-match={match.id}
-                    className="w-full relative z-10 rounded-2xl bg-card/80"
-                  >
-                    <BracketMatchCard
-                      match={match}
-                      playerMap={playerMap}
-                      boardMap={boardMap}
-                      activePhaseIndex={activePhaseIndex}
-                      t={tBracket}
-                      onSelect={handleOpenMatch}
-                      mode={mode}
-                    />
-                  </div>
-                ))}
-              </div>
+              <Badge variant="outline" className="text-[11px] font-mono font-semibold text-muted-foreground border-border/60">
+                {tBracket('matchesCount', {
+                  count: doubleElimPhase.winnersColumns.reduce((acc, c) => acc + c.matches.length, 0),
+                })}
+              </Badge>
             </div>
-          ))}
+            {renderColumnsStrip(doubleElimPhase.winnersColumns, winnersContainerRef, winnersLines, 'wb', false)}
+          </div>
 
-          {/* Champion Podium Column */}
-          {champion ? (
-            <div
-              data-champion-podium="true"
-              className="relative z-10 flex flex-col w-[220px] justify-center items-center shrink-0"
-            >
-              <div className="p-6 rounded-3xl border-2 border-amber-500/40 bg-gradient-to-b from-amber-500/10 via-amber-500/5 to-transparent flex flex-col items-center text-center gap-3 shadow-lg shadow-amber-500/5">
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs uppercase font-extrabold tracking-wider text-amber-800 dark:text-amber-400">
-                    {tBracket('champion')}
-                  </span>
-                  <span className="text-lg font-black tracking-tight">
+          {/* Losers Bracket (Drawn below the winners bracket) */}
+          <div className="flex flex-col gap-2.5 w-full">
+            <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Flame className="size-5 text-muted-foreground shrink-0" />
+                <div>
+                  <h3 className="text-sm font-bold tracking-tight text-foreground">
+                    {tBracket('losersBracket')}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {tBracket('losersBracketDesc')}
+                  </p>
+                </div>
+              </div>
+              <Badge variant="outline" className="text-[11px] font-mono font-semibold text-muted-foreground border-border/60">
+                {tBracket('matchesCount', {
+                  count: doubleElimPhase.losersColumns.reduce((acc, c) => acc + c.matches.length, 0),
+                })}
+              </Badge>
+            </div>
+            {renderColumnsStrip(doubleElimPhase.losersColumns, losersContainerRef, losersLines, 'lb', false)}
+          </div>
+
+          {/* Grand Finals or Knockout Stage */}
+          <div className="flex flex-col gap-2.5 w-full">
+            <div className="flex items-center justify-between border-b border-border/40 pb-2.5">
+              <div className="flex items-center gap-2">
+                <Trophy className="size-5 text-muted-foreground shrink-0" />
+                <div>
+                  <h3 className="text-sm font-bold tracking-tight text-foreground">
+                    {doubleElimPhase.phase.singleEliminationCutoff !== false
+                      ? tBracket('knockoutStage')
+                      : tBracket('grandFinals')}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {doubleElimPhase.phase.singleEliminationCutoff !== false
+                      ? tBracket('knockoutStageDesc')
+                      : tBracket('grandFinalsDesc')}
+                  </p>
+                </div>
+              </div>
+              {champion && (
+                <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
+                  <span className="line-clamp-2">
+                    {tBracket('champion')}:{' '}
                     <Link
                       href={`/player/${champion.user_id || champion.id}`}
-                      className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
+                      className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
                     >
                       {champion.nickname}
                     </Link>
                   </span>
-                </div>
-              </div>
+                </Badge>
+              )}
             </div>
-          ) : columns.length > 0 ? (
-            <div
-              data-champion-podium="true"
-              className="relative z-10 flex flex-col w-[200px] justify-center items-center shrink-0"
-            >
-              <div className="p-5 rounded-3xl border border-dashed border-border/50 bg-card/5 flex flex-col items-center text-center gap-2 opacity-60">
-                <Trophy className="size-8 text-muted-foreground/50" />
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-muted-foreground">
-                    {tBracket('champion')}
-                  </span>
-                  <span className="text-xs font-semibold text-muted-foreground italic">
-                    {tBracket('waitingForWinner')}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : null}
+            {renderColumnsStrip(doubleElimPhase.finalsColumns, finalsContainerRef, finalsLines, 'gf', true)}
+          </div>
         </div>
-      </div>
+      ) : (
+        /* Standard Single Elimination / Knockout Canvas */
+        renderColumnsStrip(columns, defaultContainerRef, defaultLines, 'bracket', columns.length > 0)
+      )}
 
       {/* Match Throws Modal (Public Spectators & Historical Inspector) */}
       <MatchThrowsModal

@@ -19,6 +19,7 @@ export interface TournamentPhase {
   roundLegsToWin?: Record<number, number> | null;
   roundGameModes?: Record<number, string> | null;
   hasGroupReferees?: boolean | null;
+  singleEliminationCutoff?: boolean;
 }
 
 const validFormats = new Set<TournamentPhaseFormat>([
@@ -68,6 +69,7 @@ export function createTournamentPhase(
     roundLegsToWin: null,
     roundGameModes: null,
     hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
+    singleEliminationCutoff: format === 'double_elimination' ? true : undefined,
   };
 }
 
@@ -340,6 +342,11 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     if (typeof item.hasGroupReferees === 'boolean') {
       phase.hasGroupReferees = item.hasGroupReferees;
     }
+    if (typeof item.singleEliminationCutoff === 'boolean') {
+      phase.singleEliminationCutoff = item.singleEliminationCutoff;
+    } else if (item.format === 'double_elimination') {
+      phase.singleEliminationCutoff = true;
+    }
 
     return [phase];
   });
@@ -359,6 +366,7 @@ export function serializeTournamentPhases(phases: TournamentPhase[]): Json {
     roundLegsToWin: phase.roundLegsToWin ?? null,
     roundGameModes: phase.roundGameModes ?? null,
     hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
+    singleEliminationCutoff: typeof phase.singleEliminationCutoff === 'boolean' ? phase.singleEliminationCutoff : (phase.format === 'double_elimination' ? true : undefined),
   }));
 }
 
@@ -446,6 +454,9 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
       roundLegsToWin: validatedRoundLegs,
       roundGameModes: validatedRoundModes,
       hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
+      singleEliminationCutoff: phase.format === 'double_elimination'
+        ? (phase.singleEliminationCutoff !== undefined ? Boolean(phase.singleEliminationCutoff) : true)
+        : undefined,
     });
   }
 

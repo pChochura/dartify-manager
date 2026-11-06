@@ -158,6 +158,35 @@ describe('getTournamentPodium', () => {
     expect(podium.all.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('does not declare podium champion while repeat final is pending in double elimination', () => {
+    const gf = matchRow({
+      id: 'gf',
+      round: 3,
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: 'p2',
+      status: 'completed',
+    });
+    const rfPending = matchRow({
+      id: 'rf',
+      round: 4,
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: null,
+      status: 'pending',
+    });
+
+    const phases = [createTournamentPhase('double_elimination', 4, 0)];
+    const pendingPodium = getTournamentPodium([gf, rfPending], [p1, p2, p3, p4], phases);
+    expect(pendingPodium.champion).toBeNull();
+    expect(pendingPodium.runnerUp).toBeNull();
+
+    const rfCompleted = { ...rfPending, status: 'completed' as const, winner_id: 'p2' };
+    const finishedPodium = getTournamentPodium([gf, rfCompleted], [p1, p2, p3, p4], phases);
+    expect(finishedPodium.champion?.player.id).toBe('p2');
+    expect(finishedPodium.runnerUp?.player.id).toBe('p1');
+  });
+
   it('extracts player photo / avatar URL from registration data', () => {
     const playerWithPhoto = playerRow('p-photo', {
       registration_data: { photo_url: 'https://example.com/avatar.jpg' },

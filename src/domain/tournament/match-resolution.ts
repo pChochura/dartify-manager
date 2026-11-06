@@ -263,15 +263,16 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
 
   // The grand final only needs a reset match when the lower-bracket finalist wins.
   if (
-    resolution.type === 'settle' &&
     targetMatch.next_match_id &&
     targetMatch.next_match_id === targetMatch.next_loser_match_id
   ) {
     const resetMatch = matchMap.get(targetMatch.next_match_id);
     if (resetMatch) {
+      const isResetNeeded = resolution.type === 'settle' && resolution.winnerId === targetMatch.player2_id;
       matchUpdates.set(resetMatch.id, {
         ...(matchUpdates.get(resetMatch.id) || {}),
-        status: resolution.winnerId === targetMatch.player2_id ? 'pending' : 'cancelled',
+        status: isResetNeeded ? 'pending' : 'cancelled',
+        winner_id: null,
         updated_at: now,
       });
     }

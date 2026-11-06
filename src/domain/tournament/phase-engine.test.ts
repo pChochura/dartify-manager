@@ -117,6 +117,48 @@ describe('buildTournamentPhaseMatches', () => {
     expect(matches.some((m) => m.next_loser_match_id)).toBe(true);
   });
 
+  it('builds double elimination with single elimination cutoff (Top 8 for 16 players)', () => {
+    const phase = createTournamentPhase('double_elimination', 16, 0);
+    expect(phase.singleEliminationCutoff).toBe(true);
+
+    const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(16));
+    // 16 players: WB R1 (8), WB R2 (4), LB R1 (4), LB R2 (4), QF (4), SF (2), Final (1) = 27 matches
+    expect(matches).toHaveLength(27);
+
+    // Terminal match has next_match_id = null and next_loser_match_id = null
+    const finalMatch = matches.find((m) => m.next_match_id === null);
+    expect(finalMatch).toBeDefined();
+    expect(finalMatch?.next_loser_match_id).toBeNull();
+
+    // Knockout rounds: QF (4), SF (2), Final (1). All have next_loser_match_id === null
+    const knockoutMatches = matches.filter((m) => m.round >= 3);
+    expect(knockoutMatches).toHaveLength(7);
+    expect(knockoutMatches.every((m) => m.next_loser_match_id === null)).toBe(true);
+
+    // WB prelim matches: round 1 (8 matches) and round 2 (4 matches) all have next_loser_match_id !== null
+    const wbMatches = matches.filter((m) => m.round <= 2 && m.next_loser_match_id !== null);
+    expect(wbMatches).toHaveLength(12);
+  });
+
+  it('builds traditional full double elimination when singleEliminationCutoff is false', () => {
+    const phase = {
+      ...createTournamentPhase('double_elimination', 16, 0),
+      singleEliminationCutoff: false,
+    };
+    const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(16));
+    // Full double elimination: 15 WB + 14 LB + Grand Final + Reset Final = 31 matches
+    expect(matches).toHaveLength(31);
+
+    const grandFinal = matches.find(
+      (m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)
+    );
+    expect(grandFinal).toBeDefined();
+
+    const resetFinal = matches.find((m) => m.id === grandFinal?.next_match_id);
+    expect(resetFinal).toBeDefined();
+    expect(resetFinal?.status).toBe('cancelled');
+  });
+
   it('assigns group referees when has_group_referees is true', () => {
     const phase = { ...createTournamentPhase('groups', 6, 0), groupCount: 2 };
     const matches = buildTournamentPhaseMatches(

@@ -256,31 +256,10 @@ function buildDoubleElimination(
   const ordered = players;
   if (ordered.length < 2) throw new Error('At least two players must qualify for double elimination.');
 
+  const isCutoff = phase.singleEliminationCutoff !== false;
   const size = 2 ** Math.ceil(Math.log2(ordered.length));
-  const winnersRounds = Math.log2(size);
-  const winners: MatchInsert[][] = [];
-  const losers: MatchInsert[][] = [];
+  const fullWinnersRounds = Math.log2(size);
   const loserPhase = { ...phase, roundLegsToWin: null, roundGameModes: null };
-
-  for (let round = 1; round <= winnersRounds; round++) {
-    winners[round] = Array.from({ length: size / (2 ** round) }, (_, index) =>
-      createMatch(tournament, phase, phaseIndex, round, index + 1, null, null)
-    );
-  }
-
-  if (size === 2) {
-    losers[0] = [createMatch(tournament, loserPhase, phaseIndex, 1, 2, null, null)];
-  } else {
-    for (let round = 1; round < winnersRounds; round++) {
-      const count = size / (2 ** (round + 1));
-      losers.push(Array.from({ length: count }, (_, index) =>
-        createMatch(tournament, loserPhase, phaseIndex, round, winners[round].length + index + 1, null, null)
-      ));
-      losers.push(Array.from({ length: count }, (_, index) =>
-        createMatch(tournament, loserPhase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
-      ));
-    }
-  }
 
   const link = (from: MatchInsert, to: MatchInsert, slot: 1 | 2, loser: boolean) => {
     if (loser) {
@@ -292,7 +271,150 @@ function buildDoubleElimination(
     }
   };
 
-  for (let round = 1; round < winnersRounds; round++) {
+  if (!isCutoff || size === 2) {
+    const winners: MatchInsert[][] = [];
+    const losers: MatchInsert[][] = [];
+
+    for (let round = 1; round <= fullWinnersRounds; round++) {
+      winners[round] = Array.from({ length: size / (2 ** round) }, (_, index) =>
+        createMatch(tournament, phase, phaseIndex, round, index + 1, null, null)
+      );
+    }
+
+    if (size === 2) {
+      losers[0] = [createMatch(tournament, loserPhase, phaseIndex, 1, 2, null, null)];
+    } else {
+      for (let round = 1; round < fullWinnersRounds; round++) {
+        const count = size / (2 ** (round + 1));
+        losers.push(Array.from({ length: count }, (_, index) =>
+          createMatch(tournament, loserPhase, phaseIndex, round, winners[round].length + index + 1, null, null)
+        ));
+        losers.push(Array.from({ length: count }, (_, index) =>
+          createMatch(tournament, loserPhase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
+        ));
+      }
+    }
+
+    for (let round = 1; round < fullWinnersRounds; round++) {
+      winners[round].forEach((match, index) => {
+        link(match, winners[round + 1][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, false);
+      });
+    }
+
+    const seedOrder = getBracketSeedOrder(size);
+    winners[1].forEach((match, index) => {
+      const player1 = ordered[seedOrder[index * 2] - 1] || null;
+      const player2 = ordered[seedOrder[index * 2 + 1] - 1] || null;
+      match.player1_id = player1?.id ?? null;
+      match.player2_id = player2?.id ?? null;
+      match.current_turn_player_id = player1?.id ?? player2?.id ?? null;
+      if (!player1 || !player2) {
+        const winner = player1 || player2;
+        if (winner) {
+          match.status = 'bye';
+          match.winner_id = winner.id;
+          match.ended_at = new Date().toISOString();
+        } else {
+          match.status = 'cancelled';
+          match.ended_at = new Date().toISOString();
+        }
+      }
+    });
+
+    const hasReferees = phase.hasGroupReferees ?? tournament.has_group_referees ?? true;
+    if (groupContext?.playerGroupMap && groupContext?.eliminatedByGroup) {
+      winners[1] = assignKnockoutRound1RefereesFromGroups(
+        winners[1],
+        groupContext.playerGroupMap,
+        groupContext.eliminatedByGroup,
+        { hasReferees }
+      );
+    } else if (phaseIndex === 0) {
+      winners[1] = assignKnockoutRound1RefereesDirect(winners[1], {
+        hasReferees,
+        boardsCount: tournament.boards_count,
+      });
+    }
+
+    if (size === 2) {
+      link(winners[1][0], losers[0][0], 1, true);
+    } else {
+      winners[1].forEach((match, index) => {
+        link(match, losers[0][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, true);
+      });
+      for (let index = 1; index < losers.length; index++) {
+        if (index % 2 === 1) {
+          const previousRound = losers[index - 1];
+          const currentRound = losers[index];
+          previousRound.forEach((match, matchIndex) => {
+            link(match, currentRound[matchIndex], 1, false);
+          });
+          const upperRound = winners[Math.floor(index / 2) + 2];
+          upperRound.forEach((match, matchIndex) => {
+            link(match, currentRound[matchIndex], 2, true);
+          });
+        } else {
+          losers[index - 1].forEach((match, matchIndex) => {
+            link(match, losers[index][Math.floor(matchIndex / 2)], matchIndex % 2 === 0 ? 1 : 2, false);
+          });
+        }
+      }
+    }
+
+    const finalRound = winners[fullWinnersRounds][0].round + 1;
+    const grandFinal = createMatch(tournament, phase, phaseIndex, finalRound, 1, null, null);
+    const resetFinal = createMatch(tournament, phase, phaseIndex, finalRound + 1, 1, null, null);
+    resetFinal.status = 'cancelled';
+
+    link(winners[fullWinnersRounds][0], grandFinal, 1, false);
+    const lastLosersRound = losers[losers.length - 1];
+    if (lastLosersRound.length !== 1) throw new Error('Invalid double-elimination bracket structure.');
+    link(lastLosersRound[0], grandFinal, 2, false);
+    grandFinal.next_match_id = resetFinal.id!;
+    grandFinal.next_match_slot = 1;
+    grandFinal.next_loser_match_id = resetFinal.id!;
+    grandFinal.next_loser_match_slot = 2;
+
+    const matches = [
+      ...winners.slice(1).flat(),
+      ...losers.flat(),
+      grandFinal,
+      resetFinal,
+    ];
+    const nextOrderByRound = new Map<number, number>();
+    for (const match of matches) {
+      const nextOrder = (nextOrderByRound.get(match.round) || 0) + 1;
+      match.match_order = nextOrder;
+      nextOrderByRound.set(match.round, nextOrder);
+    }
+    return matches;
+  }
+
+  // Double Elimination with Single Elimination Cutoff (Top 8 / QF)
+  const cutoffTarget = Math.min(8, Math.max(2, size / 2));
+  const wbQualifiersCount = cutoffTarget / 2;
+  const wbPrelimRounds = Math.log2(size / wbQualifiersCount);
+
+  const winners: MatchInsert[][] = [];
+  const losers: MatchInsert[][] = [];
+
+  for (let round = 1; round <= wbPrelimRounds; round++) {
+    winners[round] = Array.from({ length: size / (2 ** round) }, (_, index) =>
+      createMatch(tournament, phase, phaseIndex, round, index + 1, null, null)
+    );
+  }
+
+  for (let round = 1; round < wbPrelimRounds; round++) {
+    const count = size / (2 ** (round + 1));
+    losers.push(Array.from({ length: count }, (_, index) =>
+      createMatch(tournament, loserPhase, phaseIndex, round, winners[round].length + index + 1, null, null)
+    ));
+    losers.push(Array.from({ length: count }, (_, index) =>
+      createMatch(tournament, loserPhase, phaseIndex, round, winners[round + 1].length + index + 1, null, null)
+    ));
+  }
+
+  for (let round = 1; round < wbPrelimRounds; round++) {
     winners[round].forEach((match, index) => {
       link(match, winners[round + 1][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, false);
     });
@@ -333,50 +455,56 @@ function buildDoubleElimination(
     });
   }
 
-  if (size === 2) {
-    link(winners[1][0], losers[0][0], 1, true);
-  } else {
-    winners[1].forEach((match, index) => {
-      link(match, losers[0][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, true);
-    });
-    for (let index = 1; index < losers.length; index++) {
-      if (index % 2 === 1) {
-        const previousRound = losers[index - 1];
-        const currentRound = losers[index];
-        previousRound.forEach((match, matchIndex) => {
-          link(match, currentRound[matchIndex], 1, false);
-        });
-        const upperRound = winners[Math.floor(index / 2) + 2];
-        upperRound.forEach((match, matchIndex) => {
-          link(match, currentRound[matchIndex], 2, true);
-        });
-      } else {
-        losers[index - 1].forEach((match, matchIndex) => {
-          link(match, losers[index][Math.floor(matchIndex / 2)], matchIndex % 2 === 0 ? 1 : 2, false);
-        });
-      }
+  winners[1].forEach((match, index) => {
+    link(match, losers[0][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, true);
+  });
+  for (let index = 1; index < losers.length; index++) {
+    if (index % 2 === 1) {
+      const previousRound = losers[index - 1];
+      const currentRound = losers[index];
+      previousRound.forEach((match, matchIndex) => {
+        link(match, currentRound[matchIndex], 1, false);
+      });
+      const upperRound = winners[Math.floor(index / 2) + 2];
+      upperRound.forEach((match, matchIndex) => {
+        link(match, currentRound[matchIndex], 2, true);
+      });
+    } else {
+      losers[index - 1].forEach((match, matchIndex) => {
+        link(match, losers[index][Math.floor(matchIndex / 2)], matchIndex % 2 === 0 ? 1 : 2, false);
+      });
     }
   }
 
-  const finalRound = winners[winnersRounds][0].round + 1;
-  const grandFinal = createMatch(tournament, phase, phaseIndex, finalRound, 1, null, null);
-  const resetFinal = createMatch(tournament, phase, phaseIndex, finalRound + 1, 1, null, null);
-  resetFinal.status = 'cancelled';
+  // Knockout single elimination rounds
+  const knockoutRounds = Math.log2(cutoffTarget);
+  const knockout: MatchInsert[][] = [];
+  for (let kRound = 1; kRound <= knockoutRounds; kRound++) {
+    const matchCount = cutoffTarget / (2 ** kRound);
+    const roundNumber = wbPrelimRounds + kRound;
+    knockout[kRound] = Array.from({ length: matchCount }, (_, index) =>
+      createMatch(tournament, phase, phaseIndex, roundNumber, index + 1, null, null)
+    );
+  }
 
-  link(winners[winnersRounds][0], grandFinal, 1, false);
+  for (let kRound = 1; kRound < knockoutRounds; kRound++) {
+    knockout[kRound].forEach((match, index) => {
+      link(match, knockout[kRound + 1][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, false);
+    });
+  }
+
+  // Link prelim WB and LB qualifiers to Knockout Round 1
+  const lastWinnersRound = winners[wbPrelimRounds];
   const lastLosersRound = losers[losers.length - 1];
-  if (lastLosersRound.length !== 1) throw new Error('Invalid double-elimination bracket structure.');
-  link(lastLosersRound[0], grandFinal, 2, false);
-  grandFinal.next_match_id = resetFinal.id!;
-  grandFinal.next_match_slot = 1;
-  grandFinal.next_loser_match_id = resetFinal.id!;
-  grandFinal.next_loser_match_slot = 2;
+  for (let index = 0; index < wbQualifiersCount; index++) {
+    link(lastWinnersRound[index], knockout[1][index], 1, false);
+    link(lastLosersRound[wbQualifiersCount - 1 - index], knockout[1][index], 2, false);
+  }
 
   const matches = [
     ...winners.slice(1).flat(),
     ...losers.flat(),
-    grandFinal,
-    resetFinal,
+    ...knockout.slice(1).flat(),
   ];
   const nextOrderByRound = new Map<number, number>();
   for (const match of matches) {

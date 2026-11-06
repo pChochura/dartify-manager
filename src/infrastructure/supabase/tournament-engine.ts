@@ -584,7 +584,15 @@ async function advanceTournamentPhaseIfComplete(
   }
 
   const progress = evaluatePhaseProgress(phases, matches);
-  if (progress.status === 'in_progress') return { complete: false };
+  if (progress.status === 'in_progress') {
+    if (tournament.status === 'completed') {
+      await supabase
+        .from('tournaments')
+        .update({ status: 'in_progress', updated_at: new Date().toISOString() })
+        .eq('id', tournamentId);
+    }
+    return { complete: false };
+  }
 
   if (progress.status === 'tournament_complete') {
     const { error } = await supabase

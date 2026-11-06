@@ -164,4 +164,47 @@ describe('calculateStructurePreview', () => {
     // Weighted sum = 22 legs (vs 7 matches * 2 legs = 14)
     expect(preview.pacing.estimatedMinutes).toBeGreaterThan(0);
   });
+
+  it('updates total matches and estimated time when changing double elimination cut-off', () => {
+    // 16 players on 4 boards
+    const withCutoffPhase = [
+      {
+        ...createTournamentPhase('double_elimination', 16, 0),
+        singleEliminationCutoff: true,
+      },
+    ];
+    const previewCutoff = calculateStructurePreview({
+      playerCount: 16,
+      boardsCount: 4,
+      phases: withCutoffPhase,
+      baseLegsToWin: 3,
+    });
+
+    const withoutCutoffPhase = [
+      {
+        ...createTournamentPhase('double_elimination', 16, 0),
+        singleEliminationCutoff: false,
+      },
+    ];
+    const previewClassic = calculateStructurePreview({
+      playerCount: 16,
+      boardsCount: 4,
+      phases: withoutCutoffPhase,
+      baseLegsToWin: 3,
+    });
+
+    // With cutoff (Top 8 QF): 27 matches, 5 rounds
+    expect(previewCutoff.pacing.totalMatches).toBe(27);
+    expect(previewCutoff.stages[0].totalMatches).toBe(27);
+    expect(previewCutoff.stages[0].bracket?.totalRounds).toBe(5);
+
+    // Without cutoff (Classic DE): 31 matches, 6 rounds
+    expect(previewClassic.pacing.totalMatches).toBe(31);
+    expect(previewClassic.stages[0].totalMatches).toBe(31);
+    expect(previewClassic.stages[0].bracket?.totalRounds).toBe(6);
+
+    // Pacing metrics and estimated duration change accordingly
+    expect(previewClassic.pacing.totalMatches).toBeGreaterThan(previewCutoff.pacing.totalMatches);
+    expect(previewClassic.pacing.estimatedMinutes).toBeGreaterThan(previewCutoff.pacing.estimatedMinutes);
+  });
 });

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildBracketView } from './bracket-view';
 import { createTournamentPhase } from './phases';
+import { buildTournamentPhaseMatches } from './phase-engine';
 import { matchRow, playerRow } from './test-fixtures';
+import type { TournamentRow, MatchRow } from '@/types/rows';
 
 const players = ['a', 'b', 'c', 'd'].map((id) => playerRow(id));
 
@@ -237,5 +239,130 @@ describe('buildBracketView', () => {
     const m1 = view.columns[0].matches[0] as unknown as { seed1: number; seed2: number };
     expect(m1.seed1).toBe(1);
     expect(m1.seed2).toBe(4);
+  });
+
+  it('builds structured winners, losers, and finals sections for an 8-player traditional double elimination phase', () => {
+    const doublePhase = {
+      ...createTournamentPhase('double_elimination', 8, 0),
+      singleEliminationCutoff: false,
+    };
+    const players8 = Array.from({ length: 8 }, (_, i) => playerRow(`p${i + 1}`));
+    const dummyTournament = {
+      id: 'tourn-double',
+      game_mode: '501',
+      legs_to_win: 3,
+      has_group_referees: false,
+      boards_count: 4,
+    } as unknown as TournamentRow;
+
+    const matches = buildTournamentPhaseMatches(dummyTournament, doublePhase, 0, players8) as unknown as MatchRow[];
+    const view = buildBracketView(matches, players8, [doublePhase]);
+
+    expect(view.doubleElimination).toBeDefined();
+    expect(view.doubleElimination).toHaveLength(1);
+
+    const de = view.doubleElimination![0];
+    expect(de.phaseIndex).toBe(0);
+
+    // Winners Bracket: 3 rounds (WB R1: 4 matches, WB Semis: 2 matches, WB Final: 1 match)
+    expect(de.winnersColumns).toHaveLength(3);
+    expect(de.winnersColumns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'winnersFinal']);
+    expect(de.winnersColumns[0].matches).toHaveLength(4);
+    expect(de.winnersColumns[1].matches).toHaveLength(2);
+    expect(de.winnersColumns[2].matches).toHaveLength(1);
+
+    // Losers Bracket: 4 rounds (LB R1: 2 matches, LB R2: 2 matches, LB Semis: 1 match, LB Final: 1 match)
+    expect(de.losersColumns).toHaveLength(4);
+    expect(de.losersColumns.map((c) => c.title.kind)).toEqual(['round1', 'round', 'semifinals', 'losersFinal']);
+    expect(de.losersColumns[0].matches).toHaveLength(2);
+    expect(de.losersColumns[1].matches).toHaveLength(2);
+    expect(de.losersColumns[2].matches).toHaveLength(1);
+    expect(de.losersColumns[3].matches).toHaveLength(1);
+
+    // Finals: Grand Final + Reset Final
+    expect(de.finalsColumns).toHaveLength(2);
+    expect(de.finalsColumns.map((c) => c.title.kind)).toEqual(['grandFinal', 'resetFinal']);
+    expect(de.finalsColumns[0].matches).toHaveLength(1);
+    expect(de.finalsColumns[1].matches).toHaveLength(1);
+  });
+
+  it('builds structured sections for double elimination with single elimination cutoff (16 players, Top 8)', () => {
+    const doublePhase = createTournamentPhase('double_elimination', 16, 0);
+    expect(doublePhase.singleEliminationCutoff).toBe(true);
+
+    const players16 = Array.from({ length: 16 }, (_, i) => playerRow(`p${i + 1}`));
+    const dummyTournament = {
+      id: 'tourn-de-cutoff',
+      game_mode: '501',
+      legs_to_win: 3,
+      has_group_referees: false,
+      boards_count: 8,
+    } as unknown as TournamentRow;
+
+    const matches = buildTournamentPhaseMatches(dummyTournament, doublePhase, 0, players16) as unknown as MatchRow[];
+    expect(matches).toHaveLength(27);
+
+    const view = buildBracketView(matches, players16, [doublePhase]);
+    expect(view.doubleElimination).toBeDefined();
+    expect(view.doubleElimination).toHaveLength(1);
+
+    const de = view.doubleElimination![0];
+
+    // WB Prelim: 2 rounds (R1: 8 matches, R2: 4 matches -> 4 qualifiers)
+    expect(de.winnersColumns).toHaveLength(2);
+    expect(de.winnersColumns[0].matches).toHaveLength(8);
+    expect(de.winnersColumns[1].matches).toHaveLength(4);
+
+    // LB Prelim: 2 rounds (LB R1: 4 matches, LB R2: 4 matches -> 4 qualifiers)
+    expect(de.losersColumns).toHaveLength(2);
+    expect(de.losersColumns[0].matches).toHaveLength(4);
+    expect(de.losersColumns[1].matches).toHaveLength(4);
+
+    // Knockout Stage: 3 rounds (Quarterfinals: 4 matches, Semifinals: 2 matches, Final: 1 match)
+    expect(de.finalsColumns).toHaveLength(3);
+    expect(de.finalsColumns.map((c) => c.title.kind)).toEqual(['quarterfinals', 'semifinals', 'final']);
+    expect(de.finalsColumns[0].matches).toHaveLength(4);
+    expect(de.finalsColumns[1].matches).toHaveLength(2);
+    expect(de.finalsColumns[2].matches).toHaveLength(1);
+  });
+
+  it('does not declare a tournament winner while a repeat final is in progress', () => {
+    const doublePhase = createTournamentPhase('double_elimination', 4, 0);
+    const p1 = playerRow('p1');
+    const p2 = playerRow('p2');
+
+    // Grand final completed where loser finalist (p2) beats winner finalist (p1)
+    const grandFinal = matchRow({
+      id: 'gf',
+      round: 3,
+      status: 'completed',
+      winner_id: 'p2',
+      player1_id: 'p1',
+      player2_id: 'p2',
+    });
+
+    // Reset final is scheduled and pending
+    const resetFinalPending = matchRow({
+      id: 'rf',
+      round: 4,
+      status: 'pending',
+      winner_id: null,
+      player1_id: 'p1',
+      player2_id: 'p2',
+    });
+
+    // 1. While reset final is pending, championId MUST be null!
+    const inProgressView = buildBracketView([grandFinal, resetFinalPending], [p1, p2], [doublePhase]);
+    expect(inProgressView.championId).toBeNull();
+
+    // 2. Once reset final is completed, winner of reset final is champion
+    const resetFinalCompleted = { ...resetFinalPending, status: 'completed' as const, winner_id: 'p2' };
+    const completedView = buildBracketView([grandFinal, resetFinalCompleted], [p1, p2], [doublePhase]);
+    expect(completedView.championId).toBe('p2');
+
+    // 3. If grand final was won by winner-bracket finalist and reset final is cancelled, grand final winner is champion
+    const resetFinalCancelled = { ...resetFinalPending, status: 'cancelled' as const };
+    const wbWinnerView = buildBracketView([{ ...grandFinal, winner_id: 'p1' }, resetFinalCancelled], [p1, p2], [doublePhase]);
+    expect(wbWinnerView.championId).toBe('p1');
   });
 });

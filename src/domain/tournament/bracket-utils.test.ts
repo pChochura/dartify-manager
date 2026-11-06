@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateBracketDimensions,
+  calculateDoubleEliminationStructure,
   getBracketSeedOrder,
   getStartingScore,
   resolveMatchGameMode,
@@ -188,5 +189,48 @@ describe('resolveMatchLegsToWin', () => {
     ).toBe(3);
     expect(resolveMatchLegsToWin({ tournament: { legs_to_win: 4 } })).toBe(4);
     expect(resolveMatchLegsToWin({})).toBe(2);
+  });
+});
+
+describe('calculateDoubleEliminationStructure', () => {
+  it('calculates full double elimination without cutoff (singleEliminationCutoff = false)', () => {
+    // 16 players: 31 matches, 6 rounds
+    const de16 = calculateDoubleEliminationStructure(16, false);
+    expect(de16.totalMatches).toBe(31);
+    expect(de16.totalRounds).toBe(6);
+    expect(de16.rounds.reduce((sum, r) => sum + r.matchesCount, 0)).toBe(31);
+    expect(de16.rounds[de16.rounds.length - 2].roundTitleKey).toBe('final');
+    expect(de16.rounds[de16.rounds.length - 1].roundTitleKey).toBe('resetFinal');
+
+    // 8 players: 15 matches, 5 rounds
+    const de8 = calculateDoubleEliminationStructure(8, false);
+    expect(de8.totalMatches).toBe(15);
+    expect(de8.totalRounds).toBe(5);
+
+    // 4 players: 7 matches, 4 rounds
+    const de4 = calculateDoubleEliminationStructure(4, false);
+    expect(de4.totalMatches).toBe(7);
+    expect(de4.totalRounds).toBe(4);
+  });
+
+  it('calculates double elimination with single elimination cutoff (singleEliminationCutoff = true)', () => {
+    // 16 players with cutoff at QF (Top 8): 27 matches, 5 rounds
+    const de16 = calculateDoubleEliminationStructure(16, true);
+    expect(de16.totalMatches).toBe(27);
+    expect(de16.totalRounds).toBe(5);
+    expect(de16.rounds.reduce((sum, r) => sum + r.matchesCount, 0)).toBe(27);
+    expect(de16.rounds[2].roundTitleKey).toBe('quarterfinals');
+    expect(de16.rounds[3].roundTitleKey).toBe('semifinals');
+    expect(de16.rounds[4].roundTitleKey).toBe('final');
+
+    // 8 players with cutoff at SF (Top 4): 13 matches, 4 rounds
+    const de8 = calculateDoubleEliminationStructure(8, true);
+    expect(de8.totalMatches).toBe(13);
+    expect(de8.totalRounds).toBe(4);
+
+    // 4 players: 6 matches, 3 rounds
+    const de4 = calculateDoubleEliminationStructure(4, true);
+    expect(de4.totalMatches).toBe(6);
+    expect(de4.totalRounds).toBe(3);
   });
 });

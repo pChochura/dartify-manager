@@ -63,16 +63,12 @@ export default async function EditTournamentPage({ params, searchParams }: EditT
 
   const isClone = Boolean(tournament.cloned_from_id || searchParams?.cloned === 'true');
 
+  const summary = await loadTournamentMatchesStatusSummary(supabase, tournament);
+
   const isLive = tournament.status === 'in_progress';
   const isEditable = tournament.status === 'open' || isLive;
-
-  let hasPlayedMatches = false;
-  let currentPhaseIndex = 0;
-  if (isLive) {
-    const summary = await loadTournamentMatchesStatusSummary(supabase, tournament.id);
-    hasPlayedMatches = summary.hasPlayedMatches;
-    currentPhaseIndex = summary.currentPhaseIndex;
-  }
+  const hasPlayedMatches = summary.hasPlayedMatches;
+  const currentPhaseIndex = summary.currentPhaseIndex;
 
   // Load existing boards of this tournament via read-model
   const currentBoards = await loadTournamentBoards(supabase, tournament.id);

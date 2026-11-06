@@ -120,6 +120,28 @@ export function getTournamentPodium(
 
   const finalPhaseMatches = matches.filter((m) => phaseOf(m) === finalPhaseIndex);
 
+  // In double elimination, if a repeat final is scheduled and still pending/active, tournament is not finished!
+  if (finalPhase?.format === 'double_elimination') {
+    const maxRound = Math.max(1, ...finalPhaseMatches.map((m) => m.round));
+    const hasResetFinal =
+      finalPhase.singleEliminationCutoff === false ||
+      finalPhaseMatches.some((m) => Boolean(m.next_match_id && m.next_match_id === m.next_loser_match_id)) ||
+      (finalPhaseMatches.filter((m) => m.round === maxRound).length === 1 &&
+       finalPhaseMatches.filter((m) => m.round === maxRound - 1).length === 1);
+
+    if (hasResetFinal) {
+      const resetMatch = finalPhaseMatches.find((m) => m.round === maxRound);
+      if (
+        resetMatch &&
+        resetMatch.status !== 'cancelled' &&
+        resetMatch.status !== 'completed' &&
+        resetMatch.status !== 'walkover'
+      ) {
+        return defaultResult;
+      }
+    }
+  }
+
   let championEntry: PodiumEntry | null = null;
   let runnerUpEntry: PodiumEntry | null = null;
 

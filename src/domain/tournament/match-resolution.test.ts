@@ -170,6 +170,16 @@ describe('planMatchResolution', () => {
     const upperWins = plan(matches, 'gf', { type: 'settle', winnerId: 'w' });
     expect(lowerWins.ok && lowerWins.value.matchUpdates.get('reset')?.status).toBe('pending');
     expect(upperWins.ok && upperWins.value.matchUpdates.get('reset')?.status).toBe('cancelled');
+
+    const completedMatches = [
+      matchRow({ id: 'gf', status: 'completed', winner_id: 'l', player1_id: 'w', player2_id: 'l', next_match_id: 'reset', next_match_slot: 1, next_loser_match_id: 'reset', next_loser_match_slot: 2 }),
+      matchRow({ id: 'reset', round: 2, status: 'pending' }),
+    ];
+    const reopened = plan(completedMatches, 'gf', { type: 'reopen' });
+    expect(reopened.ok && reopened.value.matchUpdates.get('reset')?.status).toBe('cancelled');
+
+    const resetGf = plan(completedMatches, 'gf', { type: 'reset' });
+    expect(resetGf.ok && resetGf.value.matchUpdates.get('reset')?.status).toBe('cancelled');
   });
 
   it('does not assign loser as referee if loser is already playing in the parent match', () => {

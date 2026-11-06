@@ -619,6 +619,57 @@ export function TournamentPhasesEditor({
               {/* Elimination Phase Controls */}
               {isElimination && (
                 <div className="flex flex-col gap-4">
+                  {/* Double Elimination Cutoff Switcher (Top 8 / Quarter-Finals vs Traditional Full DE) */}
+                  {phase.format === 'double_elimination' && (
+                    <div className="flex flex-col gap-1.5">
+                      <Label className={labelClassName}>
+                        <Trophy className="size-3.5 text-muted-foreground" />
+                        <span>{t('phases.singleEliminationCutoff')}</span>
+                      </Label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={disabled}
+                          onClick={() => updatePhase(index, { singleEliminationCutoff: true })}
+                          className={cn(
+                            'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                            phase.singleEliminationCutoff !== false
+                              ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          )}
+                        >
+                          <span className="text-xs font-semibold text-foreground">
+                            {t('phases.singleEliminationCutoffOn')}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground leading-tight">
+                            {t('phases.singleEliminationCutoffOnDesc')}
+                          </span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={disabled}
+                          onClick={() => updatePhase(index, { singleEliminationCutoff: false })}
+                          className={cn(
+                            'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                            phase.singleEliminationCutoff === false
+                              ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          )}
+                        >
+                          <span className="text-xs font-semibold text-foreground">
+                            {t('phases.singleEliminationCutoffOff')}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground leading-tight">
+                            {t('phases.singleEliminationCutoffOffDesc')}
+                          </span>
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
                   <div
                     className={cn(
                       phases.length > 1

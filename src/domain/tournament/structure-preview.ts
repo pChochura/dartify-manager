@@ -1,4 +1,4 @@
-import { calculateBracketDimensions } from './bracket-utils';
+import { calculateBracketDimensions, calculateDoubleEliminationStructure } from './bracket-utils';
 import type { TournamentPhase, TournamentPhaseFormat } from './phases';
 
 export interface GroupPreview {
@@ -10,7 +10,13 @@ export interface GroupPreview {
   matchesCount: number;
 }
 
-export type EliminationRoundKey = 'final' | 'semifinals' | 'quarterfinals' | 'round1' | 'round';
+export type EliminationRoundKey =
+  | 'final'
+  | 'semifinals'
+  | 'quarterfinals'
+  | 'round1'
+  | 'round'
+  | 'resetFinal';
 
 export interface RoundPreview {
   roundNumber: number;
@@ -213,25 +219,20 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         }
         grandTotalMatches += phaseMatches;
       } else {
-        // Double elimination: ~2 * bracketSize - 1 matches
-        phaseMatches = Math.max(3, dimensions.bracketSize * 2 - 1);
-        let winnerMatchesTotal = 0;
-        for (let r = 0; r < dimensions.totalRounds; r++) {
-          const roundNumber = r + 1;
-          const roundInfo = getEliminationRoundInfo(r, dimensions.totalRounds);
-          const rLegs = phase.roundLegsToWin?.[roundNumber] ?? legsToWin;
-          const wMatches = Math.max(1, Math.floor(dimensions.bracketSize / Math.pow(2, r + 1)));
+        const isCutoff = phase.singleEliminationCutoff !== false;
+        const deStructure = calculateDoubleEliminationStructure(dimensions.bracketSize, isCutoff);
+        phaseMatches = deStructure.totalMatches;
+
+        for (const deRound of deStructure.rounds) {
+          const rLegs = phase.roundLegsToWin?.[deRound.roundNumber] ?? legsToWin;
           rounds.push({
-            roundNumber,
-            roundName: roundInfo.roundName,
-            roundTitleKey: roundInfo.roundTitleKey,
-            matchesCount: wMatches,
+            roundNumber: deRound.roundNumber,
+            roundName: deRound.roundName,
+            roundTitleKey: deRound.roundTitleKey,
+            matchesCount: deRound.matchesCount,
           });
-          weightedLegsSum += wMatches * rLegs;
-          winnerMatchesTotal += wMatches;
+          weightedLegsSum += deRound.matchesCount * rLegs;
         }
-        const loserMatches = Math.max(0, phaseMatches - winnerMatchesTotal);
-        weightedLegsSum += loserMatches * legsToWin;
         grandTotalMatches += phaseMatches;
       }
 
@@ -247,7 +248,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
         totalMatches: phaseMatches,
         bracket: {
           bracketSize: dimensions.bracketSize,
-          totalRounds: dimensions.totalRounds,
+          totalRounds: format === 'double_elimination' ? rounds.length : dimensions.totalRounds,
           byes: dimensions.byes,
           rounds,
         },
