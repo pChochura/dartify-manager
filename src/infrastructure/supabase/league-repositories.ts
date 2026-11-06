@@ -186,9 +186,22 @@ async function syncSeasonParticipants(client: Db, seasonId: string): Promise<voi
     season_id: string;
     display_name: string;
     user_id: string | null;
+    avatar_url?: string | null;
   }> = [];
 
   const seenInBatch = new Set<string>();
+
+  const userIds = players.map((p) => p.user_id).filter(Boolean) as string[];
+  const userAvatarMap = new Map<string, string>();
+  if (userIds.length > 0) {
+    const { data: profs } = await client
+      .from('profiles')
+      .select('id, avatar_url')
+      .in('id', userIds);
+    (profs || []).forEach((p) => {
+      if (p.avatar_url) userAvatarMap.set(p.id, p.avatar_url);
+    });
+  }
 
   for (const player of players) {
     const trimmedNick = player.nickname?.trim();
@@ -208,6 +221,7 @@ async function syncSeasonParticipants(client: Db, seasonId: string): Promise<voi
         season_id: seasonId,
         display_name: trimmedNick,
         user_id: player.user_id || null,
+        avatar_url: player.user_id ? userAvatarMap.get(player.user_id) || null : null,
       });
     }
   }
@@ -327,7 +341,33 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
         .order('display_name', { ascending: true });
 
       if (error || !data) return [];
-      return (data as LeagueParticipantRow[]).map(mapLeagueParticipantRowToParticipant);
+
+      const participants = (data as LeagueParticipantRow[]).map(mapLeagueParticipantRowToParticipant);
+      const userIds = participants.map((p) => p.userId).filter(Boolean) as string[];
+
+      if (userIds.length > 0) {
+        const { data: profs } = await client
+          .from('profiles')
+          .select('id, avatar_url')
+          .in('id', userIds);
+
+        if (profs && profs.length > 0) {
+          const profileMap = new Map<string, string>();
+          profs.forEach((pr) => {
+            if (pr.avatar_url) profileMap.set(pr.id, pr.avatar_url);
+          });
+
+          return participants.map((p) => {
+            const liveAvatar = p.userId ? profileMap.get(p.userId) : null;
+            return {
+              ...p,
+              avatarUrl: liveAvatar || p.avatarUrl,
+            };
+          });
+        }
+      }
+
+      return participants;
     },
 
     async addTournamentToSeason(

@@ -243,15 +243,29 @@ export default async function LeagueDetailPage({ params }: Props) {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <div className="flex flex-col">
-                            <span className="font-bold text-foreground text-sm">
-                              {row.displayName}
-                            </span>
-                            {row.total180s > 0 && (
-                              <span className="text-[10px] text-muted-foreground font-mono">
-                                {row.total180s}x 180 • HF {row.highestCheckout}
-                              </span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {row.avatarUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={row.avatarUrl}
+                                alt={row.displayName}
+                                className="size-7 rounded-full object-cover border border-border/50 shrink-0"
+                              />
+                            ) : (
+                              <div className="size-7 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-[11px] font-bold text-foreground font-mono shrink-0">
+                                {row.displayName.charAt(0).toUpperCase()}
+                              </div>
                             )}
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-bold text-foreground text-sm truncate">
+                                {row.displayName}
+                              </span>
+                              {row.total180s > 0 && (
+                                <span className="text-[10px] text-muted-foreground font-mono truncate">
+                                  {row.total180s}x 180 • HF {row.highestCheckout}
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </td>
                         <td className="py-3 px-4 text-center font-mono">

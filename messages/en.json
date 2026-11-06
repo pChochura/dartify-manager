@@ -2272,6 +2272,8 @@
       "title": "Player Profile Settings",
       "subtitle": "Customize your default tournament nickname and personal details",
       "savedSuccess": "Profile updated successfully!",
+      "avatarLabel": "Profile Picture",
+      "avatarDesc": "Square 1:1 image. Displayed on leaderboards, club rosters, and your public profile.",
       "nicknameLabel": "Default Nickname",
       "nicknamePlaceholder": "e.g. Bullseye, Viper",
       "nicknameDesc": "This nickname will be prefilled automatically whenever you join a tournament.",

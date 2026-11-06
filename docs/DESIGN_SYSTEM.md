@@ -71,6 +71,7 @@ No custom `fixed inset-0` shells.
 | On/off feature | `Checkbox` (round) + label | no switches, no square boxes |
 | Text input | `Input` / `Textarea` inside `<Field>` ✅ | see below |
 | Numeric step | `Counter` | |
+| Image upload | `ImageUploadField` | Square/video aspect ratios; `cropShape="rounded-full"` for circular avatars; drag-and-drop, 5MB limit |
 
 **Text fields** (`ui/input.tsx`, `ui/textarea.tsx`, `ui/field.tsx`): one surface everywhere —
 `rounded-xl border-border/60 bg-muted/20`, focus ring `primary/40`, invalid `border-destructive`.

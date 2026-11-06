@@ -88,6 +88,31 @@ describe('storage server actions', () => {
       expect(res.url).toBe('http://cdn/images/clubs/user-1/badge.png');
       expect(res.path).toBe('clubs/user-1/badge.png');
     });
+
+    it('accepts avatars category', async () => {
+      vi.mocked(serverAuth.getAuthenticatedUserAccess).mockResolvedValue({
+        user: { id: 'user-1' } as any,
+        profile: null,
+        isApprovedOrganizer: false,
+        isAdmin: false,
+      });
+
+      vi.mocked(imageUseCases.uploadEntityImageUseCase).mockResolvedValue(
+        ok({
+          publicUrl: 'http://cdn/images/avatars/user-1/pic.png',
+          path: 'avatars/user-1/pic.png',
+        })
+      );
+
+      const fakeFile = new File(['content'], 'pic.png', { type: 'image/png' });
+      const fd = new FormData();
+      fd.append('category', 'avatars');
+      fd.append('file', fakeFile);
+
+      const res = await uploadImageAction(fd);
+      expect(res.success).toBe(true);
+      expect(res.url).toBe('http://cdn/images/avatars/user-1/pic.png');
+    });
   });
 
   describe('deleteImageAction', () => {

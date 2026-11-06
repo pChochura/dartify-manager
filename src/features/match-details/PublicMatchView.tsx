@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
+import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { getMatchThrowsAction } from '@/app/match/actions';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
@@ -205,6 +206,9 @@ export function PublicMatchView({
   const defaultBackUrl = `/tournaments/${tournament.public_slug || tournament.id}`;
   const effectiveBackUrl = backHref || defaultBackUrl;
 
+  const p1AvatarUrl = extractPlayerPhotoUrl(player1);
+  const p2AvatarUrl = extractPlayerPhotoUrl(player2);
+
   const roundOrGroupTitle = match.group_number
     ? `${tBracket('groupLetter', { letter: formatGroupLetter(match.group_number) })} • ${tBracket('match', { order: match.match_order })}`
     : `${tBracket('round', { round: match.round })} • ${tBracket('match', { order: match.match_order })}`;
@@ -319,20 +323,37 @@ export function PublicMatchView({
               }`}
             >
               <div className="flex items-center justify-between gap-2.5 min-w-0">
-                <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                  {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
-                  {player1 ? (
-                    <Link
-                      href={`/player/${player1.user_id || player1.id}`}
-                      className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                    >
-                      {player1.nickname}
-                    </Link>
-                  ) : (
-                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
-                      {tBracket('tbd')}
-                    </span>
-                  )}
+                <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
+                  {p1AvatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={p1AvatarUrl}
+                      alt={player1?.nickname || 'Player 1'}
+                      className="size-10 sm:size-12 rounded-full object-cover border border-primary/30 shrink-0 shadow-inner"
+                    />
+                  ) : player1 ? (
+                    <div className="size-10 sm:size-12 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center text-base sm:text-lg font-black text-primary font-mono shrink-0 shadow-inner">
+                      {player1.nickname.charAt(0).toUpperCase()}
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-col min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
+                      {player1 ? (
+                        <Link
+                          href={`/player/${player1.user_id || player1.id}`}
+                          className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                        >
+                          {player1.nickname}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
+                          {tBracket('tbd')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 {p1IsWinner && (
                   <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg shrink-0">
@@ -382,20 +403,37 @@ export function PublicMatchView({
               }`}
             >
               <div className="flex items-center justify-between gap-2.5 min-w-0">
-                <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
-                  {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
-                  {player2 ? (
-                    <Link
-                      href={`/player/${player2.user_id || player2.id}`}
-                      className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                    >
-                      {player2.nickname}
-                    </Link>
-                  ) : (
-                    <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
-                      {tBracket('tbd')}
-                    </span>
-                  )}
+                <div className="flex items-center gap-3 min-w-0 flex-1 mr-2">
+                  {p2AvatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={p2AvatarUrl}
+                      alt={player2?.nickname || 'Player 2'}
+                      className="size-10 sm:size-12 rounded-full object-cover border border-primary/30 shrink-0 shadow-inner"
+                    />
+                  ) : player2 ? (
+                    <div className="size-10 sm:size-12 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 flex items-center justify-center text-base sm:text-lg font-black text-primary font-mono shrink-0 shadow-inner">
+                      {player2.nickname.charAt(0).toUpperCase()}
+                    </div>
+                  ) : null}
+
+                  <div className="flex flex-col min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
+                      {player2 ? (
+                        <Link
+                          href={`/player/${player2.user_id || player2.id}`}
+                          className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                        >
+                          {player2.nickname}
+                        </Link>
+                      ) : (
+                        <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
+                          {tBracket('tbd')}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 {p2IsWinner && (
                   <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black uppercase px-2 py-0.5 rounded-lg shrink-0">

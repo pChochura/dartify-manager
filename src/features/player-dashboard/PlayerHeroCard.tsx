@@ -45,9 +45,18 @@ export function PlayerHeroCard({ profile, careerStats, activeLeague, isOwner = t
       {/* User Identity */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 sm:size-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 text-xl sm:text-2xl font-black text-primary font-mono shadow-inner">
-            {initial}
-          </div>
+          {profile.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatarUrl}
+              alt={displayName}
+              className="size-14 sm:size-16 shrink-0 rounded-full object-cover border border-primary/30 shadow-inner"
+            />
+          ) : (
+            <div className="flex size-14 sm:size-16 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/30 text-xl sm:text-2xl font-black text-primary font-mono shadow-inner">
+              {initial}
+            </div>
+          )}
 
           <div className="flex flex-col gap-1 min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">

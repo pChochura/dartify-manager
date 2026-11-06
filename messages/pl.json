@@ -2272,6 +2272,8 @@
       "title": "Ustawienia profilu gracza",
       "subtitle": "Dostosuj swój domyślny pseudonim turniejowy i dane personalne",
       "savedSuccess": "Profil został pomyślnie zaktualizowany!",
+      "avatarLabel": "Zdjęcie profilowe",
+      "avatarDesc": "Zalecany format 1:1 (kwadrat). Widoczne na listach wyników, w składzie klubu i na Twoim profilu.",
       "nicknameLabel": "Domyślny pseudonim",
       "nicknamePlaceholder": "np. Snajper, Viper",
       "nicknameDesc": "Ten pseudonim zostanie automatycznie wpisany podczas dołączania do turniejów.",

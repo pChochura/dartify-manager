@@ -49,12 +49,28 @@ export async function joinTournamentBySlugAction(
     data: { user },
   } = await supabase.auth.getUser();
 
+  let effectiveRegData = registrationData ?? {};
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('avatar_url')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (profile?.avatar_url && !effectiveRegData.avatar_url) {
+      effectiveRegData = {
+        ...effectiveRegData,
+        avatar_url: profile.avatar_url,
+      };
+    }
+  }
+
   const result = await joinTournament(
     createJoinRepository(supabase),
     slug,
     nickname,
     password,
-    registrationData,
+    effectiveRegData,
     user?.id,
     extra,
     identity

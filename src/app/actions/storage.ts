@@ -41,7 +41,7 @@ export async function uploadImageAction(
   }
 
   const category = (formData.get('category') as string) || 'clubs';
-  if (category !== 'clubs' && category !== 'venues') {
+  if (category !== 'clubs' && category !== 'venues' && category !== 'avatars') {
     return { error: 'invalid_category' };
   }
 

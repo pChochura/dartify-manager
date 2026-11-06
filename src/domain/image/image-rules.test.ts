@@ -141,5 +141,17 @@ describe('image-rules', () => {
       expect(path.startsWith('venues/organizer-1/')).toBe(true);
       expect(path.endsWith('.webp')).toBe(true);
     });
+
+    it('handles avatars category with user ID scoping', () => {
+      const path = generateStoragePath({
+        category: 'avatars',
+        userId: 'player-456',
+        originalName: 'profile-pic.jpeg',
+        mimeType: 'image/jpeg',
+      });
+
+      expect(path.startsWith('avatars/player-456/')).toBe(true);
+      expect(path.endsWith('.jpeg')).toBe(true);
+    });
   });
 });

@@ -68,7 +68,7 @@ export interface AppHeaderProps {
   hideNavLinks?: boolean; // Kept for backward compatibility
   hideLanguageSwitcher?: boolean;
   isAuthenticated?: boolean;
-  user?: { email?: string | null } | null;
+  user?: { email?: string | null; avatarUrl?: string | null } | null;
   className?: string;
   isOrganizer?: boolean;
   isAdmin?: boolean;
@@ -336,7 +336,16 @@ export function AppHeader({
                   className="h-9 rounded-xl border-border/60 px-2.5 sm:px-3 text-xs font-semibold gap-1.5"
                 >
                   <Link href="/player">
-                    <User className="size-3.5 text-primary" />
+                    {userAccess.avatarUrl || user?.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={userAccess.avatarUrl || user?.avatarUrl || ''}
+                        alt="Profile avatar"
+                        className="size-5 rounded-full object-cover border border-primary/40 shrink-0"
+                      />
+                    ) : (
+                      <User className="size-3.5 text-primary" />
+                    )}
                     <span className="hidden sm:inline">{tNav('playerDashboard')}</span>
                   </Link>
                 </Button>

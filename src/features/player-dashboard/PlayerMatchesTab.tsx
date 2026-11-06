@@ -52,6 +52,19 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                   {m.isWinner ? t('matches.won') : t('matches.lost')}
                 </span>
 
+                {m.opponentAvatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={m.opponentAvatarUrl}
+                    alt={m.opponentName}
+                    className="size-9 rounded-full object-cover border border-border/50 shrink-0"
+                  />
+                ) : (
+                  <div className="size-9 rounded-full bg-muted/30 border border-border/50 flex items-center justify-center text-xs font-bold text-foreground font-mono shrink-0">
+                    {m.opponentName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-0.5 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-muted-foreground font-normal text-xs">{t('matches.vs')}</span>

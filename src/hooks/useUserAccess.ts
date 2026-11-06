@@ -11,6 +11,7 @@ export interface UserAccessState {
   userId: string | null;
   role: string | null;
   organizerStatus: string | null;
+  avatarUrl: string | null;
   isLoading: boolean;
 }
 
@@ -90,6 +91,7 @@ export async function fetchClientUserAccess(): Promise<UserAccessState> {
       userId: null,
       role: null,
       organizerStatus: null,
+      avatarUrl: null,
       isLoading: false,
     };
     setStoredUserAccess(null);
@@ -100,7 +102,7 @@ export async function fetchClientUserAccess(): Promise<UserAccessState> {
   const userId = session.user.id;
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, role, organizer_status')
+    .select('id, role, organizer_status, avatar_url')
     .eq('id', userId)
     .maybeSingle();
 
@@ -116,6 +118,7 @@ export async function fetchClientUserAccess(): Promise<UserAccessState> {
     userId,
     role,
     organizerStatus,
+    avatarUrl: profile?.avatar_url || null,
     isLoading: false,
   };
 
@@ -151,6 +154,7 @@ export function useUserAccess(options?: UseUserAccessOptions): UserAccessState {
         userId: userId ?? null,
         role: admin ? 'admin' : organizer ? 'organizer' : 'player',
         organizerStatus: organizer ? 'approved' : 'none',
+        avatarUrl: null,
         isLoading: false,
       };
       setStoredUserAccess(seeded);
@@ -169,6 +173,7 @@ export function useUserAccess(options?: UseUserAccessOptions): UserAccessState {
       userId: null,
       role: null,
       organizerStatus: null,
+      avatarUrl: null,
       isLoading: true,
     };
   });
@@ -186,6 +191,7 @@ export function useUserAccess(options?: UseUserAccessOptions): UserAccessState {
         userId: userId ?? null,
         role: admin ? 'admin' : organizer ? 'organizer' : 'player',
         organizerStatus: organizer ? 'approved' : 'none',
+        avatarUrl: inMemoryCache?.avatarUrl ?? null,
         isLoading: false,
       };
       setState((prev) => ({

@@ -131,6 +131,7 @@ describe('image-use-cases', () => {
         { name: 'active.png', path: 'clubs/u1/active.png', createdAt: oldTimestamp },
         { name: 'orphan1.png', path: 'clubs/u1/orphan1.png', createdAt: oldTimestamp },
         { name: 'orphan2.jpg', path: 'venues/u2/orphan2.jpg', createdAt: oldTimestamp },
+        { name: 'orphan3.png', path: 'avatars/u3/orphan3.png', createdAt: oldTimestamp },
       ];
 
       (storage.listImages as ReturnType<typeof vi.fn>).mockImplementation(
@@ -143,14 +144,18 @@ describe('image-use-cases', () => {
 
       expect(res.ok).toBe(true);
       if (res.ok) {
-        expect(res.value.scannedCount).toBe(3);
-        expect(res.value.deletedCount).toBe(2);
-        expect(res.value.deletedPaths).toEqual(['clubs/u1/orphan1.png', 'venues/u2/orphan2.jpg']);
+        expect(res.value.scannedCount).toBe(4);
+        expect(res.value.deletedCount).toBe(3);
+        expect(res.value.deletedPaths).toEqual([
+          'clubs/u1/orphan1.png',
+          'venues/u2/orphan2.jpg',
+          'avatars/u3/orphan3.png',
+        ]);
       }
 
       expect(storage.deleteImages).toHaveBeenCalledWith({
         bucket: IMAGES_BUCKET,
-        paths: ['clubs/u1/orphan1.png', 'venues/u2/orphan2.jpg'],
+        paths: ['clubs/u1/orphan1.png', 'venues/u2/orphan2.jpg', 'avatars/u3/orphan3.png'],
       });
     });
 

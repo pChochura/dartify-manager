@@ -102,12 +102,15 @@ export function isStorageBucketUrl(
   return getStoragePathFromUrl(url, bucketName) !== null;
 }
 
+export type ImageCategory = 'clubs' | 'venues' | 'avatars';
+
 /**
- * Generates a clean, scoped storage path for a club or venue image:
- * e.g. "clubs/<userId>/<timestamp>-<sanitizedName>" or "venues/<userId>/<timestamp>-<sanitizedName>"
+ * Generates a clean, scoped storage path for a club, venue, or player avatar image:
+ * e.g. "clubs/<userId>/<timestamp>-<sanitizedName>", "venues/<userId>/<timestamp>-<sanitizedName>",
+ * or "avatars/<userId>/<timestamp>-<sanitizedName>"
  */
 export function generateStoragePath(params: {
-  category: 'clubs' | 'venues';
+  category: ImageCategory;
   userId: string;
   originalName?: string;
   mimeType?: string;

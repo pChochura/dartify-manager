@@ -345,6 +345,11 @@ export function JoinedLobbyView({
             <div className="flex flex-col gap-2">
               {players.map((player, index) => {
                 const isMe = player.id === storedPlayer.id;
+                const regData = player.registration_data && typeof player.registration_data === 'object'
+                  ? (player.registration_data as Record<string, unknown>)
+                  : null;
+                const photoUrl = (regData?.avatar_url as string) || (regData?.photo_url as string) || null;
+
                 return (
                   <Link
                     key={player.id}
@@ -357,7 +362,7 @@ export function JoinedLobbyView({
                         : 'bg-muted/15 hover:bg-muted/30 border-border/40 hover:border-border/70'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <div
                         className={`size-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
                           isMe
@@ -367,6 +372,20 @@ export function JoinedLobbyView({
                       >
                         #{index + 1}
                       </div>
+
+                      {photoUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={photoUrl}
+                          alt={player.nickname}
+                          className="size-7 rounded-full object-cover border border-border/50 shrink-0"
+                        />
+                      ) : (
+                        <div className="size-7 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-[11px] font-bold text-foreground font-mono shrink-0">
+                          {player.nickname.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+
                       <span
                         className={`text-sm truncate ${
                           isMe

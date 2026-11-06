@@ -347,6 +347,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         id: string;
         nickname: string;
         user_id?: string | null;
+        registration_data?: unknown;
         team_name?: string | null;
         team_player1_name?: string | null;
         team_player2_name?: string | null;
@@ -356,10 +357,26 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       if (opponentIds.size > 0) {
         const { data: opponentRows } = await db
           .from('players')
-          .select('id, nickname, user_id, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id')
+          .select('id, nickname, user_id, registration_data, team_name, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id')
           .in('id', Array.from(opponentIds));
         (opponentRows ?? []).forEach((row) => {
           opponentMap.set(row.id, row);
+        });
+      }
+
+      // Collect user IDs of opponents to fetch avatars
+      const opponentUserIds = Array.from(opponentIds)
+        .map((id) => opponentMap.get(id)?.user_id)
+        .filter(Boolean) as string[];
+
+      const userAvatarMap = new Map<string, string>();
+      if (opponentUserIds.length > 0) {
+        const { data: profs } = await db
+          .from('profiles')
+          .select('id, avatar_url')
+          .in('id', opponentUserIds);
+        (profs || []).forEach((p) => {
+          if (p.avatar_url) userAvatarMap.set(p.id, p.avatar_url);
         });
       }
 
@@ -429,6 +446,12 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           opponentName = 'Bye';
         }
 
+        const regAvatar = oppRow?.registration_data && typeof oppRow.registration_data === 'object'
+          ? (((oppRow.registration_data as Record<string, unknown>).avatar_url as string | null) ||
+             ((oppRow.registration_data as Record<string, unknown>).photo_url as string | null))
+          : null;
+        const opponentAvatarUrl = (opponentUserId ? userAvatarMap.get(opponentUserId) : null) || regAvatar || null;
+
         const playerScore = isP1 ? m.player1_legs_won || 0 : m.player2_legs_won || 0;
         const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
         const isWinner = m.winner_id === currentPlayerId;
@@ -489,6 +512,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           opponentName,
           opponentId,
           opponentUserId,
+          opponentAvatarUrl,
           teamFormat: isDoubles ? 'doubles' : 'singles',
           teamName,
           partnerName,

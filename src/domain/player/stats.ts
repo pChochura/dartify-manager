@@ -37,6 +37,7 @@ export interface PlayerMatchRecord {
   opponentName: string;
   opponentId?: string | null;
   opponentUserId?: string | null;
+  opponentAvatarUrl?: string | null;
   teamFormat?: 'singles' | 'doubles';
   teamName?: string | null;
   partnerName?: string | null;

@@ -4,13 +4,14 @@ import {
   getStoragePathFromUrl,
   generateStoragePath,
   MAX_IMAGE_SIZE_BYTES,
+  type ImageCategory,
 } from '@/domain/image/image-rules';
 import type { ImageStoragePort, ImageReferenceLookupPort } from './image-ports';
 
 export const IMAGES_BUCKET = 'images';
 
 export interface UploadEntityImageInput {
-  category: 'clubs' | 'venues';
+  category: ImageCategory;
   userId: string;
   fileBuffer: ArrayBuffer | Uint8Array;
   fileName: string;
@@ -119,8 +120,8 @@ export async function cleanupUnusedImagesUseCase(
     }
   }
 
-  // 3. Scan folders: 'clubs' and 'venues'
-  const prefixes = ['clubs', 'venues'];
+  // 3. Scan folders: 'clubs', 'venues', and 'avatars'
+  const prefixes = ['clubs', 'venues', 'avatars'];
   const allStoredItems = [];
 
   for (const prefix of prefixes) {

@@ -30,6 +30,7 @@ describe('useUserAccess helpers', () => {
         userId: 'user-123',
         role: 'organizer',
         organizerStatus: 'approved',
+        avatarUrl: null,
         isLoading: false,
       };
 
@@ -46,6 +47,7 @@ describe('useUserAccess helpers', () => {
         userId: 'admin-123',
         role: 'admin',
         organizerStatus: 'none',
+        avatarUrl: null,
         isLoading: false,
       };
 

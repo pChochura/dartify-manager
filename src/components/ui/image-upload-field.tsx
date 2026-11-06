@@ -19,6 +19,7 @@ export interface ImageUploadFieldProps {
   urlInputName?: string;
   removeInputName?: string;
   aspectRatio?: 'square' | 'video';
+  cropShape?: 'square' | 'rounded-full';
   onChange?: (file: File | null, previewUrl: string | null) => void;
   onRemove?: () => void;
   disabled?: boolean;
@@ -33,6 +34,7 @@ export function ImageUploadField({
   urlInputName = 'imageUrl',
   removeInputName = 'removeImage',
   aspectRatio = 'square',
+  cropShape = 'square',
   onChange,
   onRemove,
   disabled = false,
@@ -162,7 +164,9 @@ export function ImageUploadField({
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-2xl border border-border/40 bg-card/40 backdrop-blur-[2px]">
           {/* Image Thumbnail */}
           <div
-            className={`relative shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted/20 ${
+            className={`relative shrink-0 overflow-hidden border border-border/60 bg-muted/20 ${
+              cropShape === 'rounded-full' ? 'rounded-full' : 'rounded-xl'
+            } ${
               aspectRatio === 'video'
                 ? 'w-full sm:w-44 aspect-video'
                 : 'size-20 sm:size-24'

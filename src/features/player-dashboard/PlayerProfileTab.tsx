@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ImageUploadField } from '@/components/ui/image-upload-field';
 import { Check, Loader2, Save } from '@/components/icons';
 import type { PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
@@ -68,6 +69,22 @@ export function PlayerProfileTab({ profile }: Props) {
             <span>{t('settings.savedSuccess')}</span>
           </div>
         )}
+
+        {/* Profile Picture Upload */}
+        <div className="flex flex-col gap-1.5">
+          <ImageUploadField
+            id="avatar-upload"
+            label={t('settings.avatarLabel')}
+            helperText={t('settings.avatarDesc')}
+            value={profile.avatarUrl}
+            aspectRatio="square"
+            cropShape="rounded-full"
+            fileInputName="avatarFile"
+            urlInputName="avatarUrl"
+            removeInputName="removeAvatar"
+            disabled={isSaving}
+          />
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {/* Nickname field */}
