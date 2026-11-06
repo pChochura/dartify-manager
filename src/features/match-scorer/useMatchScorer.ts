@@ -22,6 +22,12 @@ import {
   type PlayerLiveStats,
 } from '@/domain/match/stats';
 import {
+  type CricketDart,
+  reconstructCricketLegState,
+  calculatePlayerMPR,
+} from '@/domain/match/cricket-engine';
+import { resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
+import {
   createInitialMatchSession,
   reduceMatchSession,
   sessionThrowFromRow,
@@ -69,6 +75,13 @@ export function useMatchScorer({
 
   // Initialize pure match session state
   const [session, setSession] = useState<MatchSessionState>(() => {
+    const effectiveGameMode = resolveMatchGameMode({
+      match: initialMatch,
+      tournament,
+      throws: initialThrows,
+    });
+    const isModeCricket = effectiveGameMode.toLowerCase() === 'cricket';
+
     const initial = createInitialMatchSession({
       matchId: initialMatch.id,
       tournamentId: tournament.id,
@@ -79,7 +92,7 @@ export function useMatchScorer({
       leaseEpoch: initialMatch.station_lease_epoch != null ? Number(initialMatch.station_lease_epoch) : 1,
       player1Id: initialMatch.player1_id || player1?.id || 'p1',
       player2Id: initialMatch.player2_id || player2?.id || 'p2',
-      gameMode: initialMatch.game_mode || tournament.game_mode,
+      gameMode: effectiveGameMode,
       legsToWin: initialMatch.legs_to_win,
       tournamentLegsToWin: tournament.legs_to_win,
       starterPlayerId: initialMatch.starter_player_id,
@@ -90,8 +103,8 @@ export function useMatchScorer({
       initialWinnerId: initialMatch.winner_id,
       initialCurrentLeg: initialMatch.current_leg,
       initialTurnPlayerId: initialMatch.current_turn_player_id,
-      initialPlayer1Score: initialMatch.player1_score,
-      initialPlayer2Score: initialMatch.player2_score,
+      initialPlayer1Score: isModeCricket && (!initialThrows || initialThrows.length === 0) ? 0 : initialMatch.player1_score,
+      initialPlayer2Score: isModeCricket && (!initialThrows || initialThrows.length === 0) ? 0 : initialMatch.player2_score,
       initialPlayer1LegsWon: initialMatch.player1_legs_won,
       initialPlayer2LegsWon: initialMatch.player2_legs_won,
       initialThrows,
@@ -566,6 +579,42 @@ export function useMatchScorer({
   const p1Checkout = getCheckoutGuide(session.player1Score);
   const p2Checkout = getCheckoutGuide(session.player2Score);
 
+  const isCricket = useMemo(() => {
+    if (session.gameMode) {
+      return session.gameMode.toLowerCase() === 'cricket';
+    }
+    return (
+      resolveMatchGameMode({
+        match: initialMatch,
+        tournament,
+        throws: session.throws,
+      }).toLowerCase() === 'cricket'
+    );
+  }, [session.gameMode, initialMatch, tournament, session.throws]);
+
+  const cricketLegState = useMemo(() => {
+    if (!isCricket) return null;
+    const currentLegThrows = session.throws.filter(
+      (th) => th.legNumber === session.currentLeg
+    );
+    const chronological = [...currentLegThrows].reverse();
+    return reconstructCricketLegState(
+      chronological,
+      session.player1Id,
+      'standard'
+    );
+  }, [isCricket, session.throws, session.currentLeg, session.player1Id]);
+
+  const cricketP1Mpr = useMemo(() => {
+    if (!isCricket) return 0;
+    return calculatePlayerMPR(session.throws, session.player1Id);
+  }, [isCricket, session.throws, session.player1Id]);
+
+  const cricketP2Mpr = useMemo(() => {
+    if (!isCricket) return 0;
+    return calculatePlayerMPR(session.throws, session.player2Id);
+  }, [isCricket, session.throws, session.player2Id]);
+
   // Keypad Handlers
   const handleDigitPress = (digit: string) => {
     if (isViewerMode) {
@@ -726,6 +775,54 @@ export function useMatchScorer({
           setDrawTiebreakerData({
             tiedScore: res.event.tiedScore,
             roundNumber: res.event.roundNumber,
+          });
+          break;
+      }
+    }
+  };
+
+  // Submit Cricket Turn Handler (0ms instant execution)
+  const handleSubmitCricketTurn = async (darts: CricketDart[]) => {
+    if (isViewerMode) {
+      setShowTakeOverDialog(true);
+      return;
+    }
+    if (darts.length === 0) return;
+
+    setErrorMessage(null);
+    triggerHaptic(15);
+
+    const res = reduceMatchSession(session, {
+      type: 'RECORD_CRICKET_TURN',
+      darts,
+    });
+
+    if (res.error) {
+      triggerHaptic(50);
+      setErrorMessage(res.error);
+      return;
+    }
+
+    setRedoStack([]);
+    setSession(res.state);
+
+    if (res.event) {
+      switch (res.event.kind) {
+        case 'leg_won':
+          triggerHaptic(30);
+          setLegWonData({
+            winnerName: activePlayer?.nickname || 'Player',
+            legNumber: res.event.legNumber,
+            checkoutScore: res.event.checkoutScore,
+          });
+          break;
+        case 'match_won':
+          triggerHaptic(60);
+          setMatchWonData({
+            winnerName: activePlayer?.nickname || 'Champion',
+            winnerId: res.event.winnerId,
+            p1Legs: res.event.p1Legs,
+            p2Legs: res.event.p2Legs,
           });
           break;
       }
@@ -1232,5 +1329,10 @@ export function useMatchScorer({
     setShowTakeOverDialog,
     isTakingOver,
     handleTakeOverScoring,
+    isCricket,
+    cricketLegState,
+    cricketP1Mpr,
+    cricketP2Mpr,
+    handleSubmitCricketTurn,
   };
 }

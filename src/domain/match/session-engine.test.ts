@@ -426,3 +426,48 @@ describe('session-engine', () => {
     });
   });
 });
+
+describe('RECORD_CRICKET_TURN', () => {
+  it('applies cricket darts, computes marks/points, and alternates turns', () => {
+    let session = createInitialMatchSession({
+      matchId: 'm1',
+      tournamentId: 't1',
+      stationSessionId: 's1',
+      player1Id: 'p1',
+      player2Id: 'p2',
+      gameMode: 'cricket',
+      legsToWin: 2,
+    });
+
+    // P1 throws T20, S19
+    const res1 = reduceMatchSession(session, {
+      type: 'RECORD_CRICKET_TURN',
+      darts: [
+        { target: 20, multiplier: 3 },
+        { target: 19, multiplier: 1 },
+      ],
+    });
+
+    expect(res1.error).toBeUndefined();
+    session = res1.state;
+    expect(session.currentTurnPlayerId).toBe('p2');
+    expect(session.player1Score).toBe(0);
+    expect(session.throws).toHaveLength(1);
+    expect(session.throws[0].cricketDarts).toHaveLength(2);
+
+    // P2 throws Miss
+    const res2 = reduceMatchSession(session, {
+      type: 'RECORD_CRICKET_TURN',
+      darts: ['miss'],
+    });
+    expect(res2.error).toBeUndefined();
+    session = res2.state;
+    expect(session.currentTurnPlayerId).toBe('p1');
+
+    // Undo P2 throw
+    const undoRes = reduceMatchSession(session, { type: 'UNDO_LAST_THROW' });
+    expect(undoRes.error).toBeUndefined();
+    expect(undoRes.state.currentTurnPlayerId).toBe('p2');
+    expect(undoRes.state.throws).toHaveLength(1);
+  });
+});

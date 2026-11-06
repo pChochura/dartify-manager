@@ -15,7 +15,12 @@ import {
   evaluateScoreExpression,
   type ScoreInputMode,
 } from '@/domain/match/scorer-expression';
-import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { getStartingScore, resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
+import {
+  type CricketDart,
+  reconstructCricketLegState,
+  calculatePlayerMPR,
+} from '@/domain/match/cricket-engine';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { isTournamentDeviceAuthorized } from '@/lib/browser/tournament-auth-storage';
 import { triggerHaptic } from '@/lib/audio/haptics';
@@ -174,6 +179,13 @@ export function useStationController({
     if (!initialMatch || initialMatch.status === 'calling' || initialMatch.status === 'pending') {
       return null;
     }
+    const effectiveGameMode = resolveMatchGameMode({
+      match: initialMatch,
+      tournament,
+      throws: initialThrows,
+    });
+    const isModeCricket = effectiveGameMode.toLowerCase() === 'cricket';
+
     const s = createInitialMatchSession({
       matchId: initialMatch.id,
       tournamentId: tournament.id,
@@ -184,7 +196,7 @@ export function useStationController({
       leaseEpoch: initialMatch.station_lease_epoch != null ? Number(initialMatch.station_lease_epoch) : 1,
       player1Id: initialMatch.player1_id || initialPlayer1?.id || 'p1',
       player2Id: initialMatch.player2_id || initialPlayer2?.id || 'p2',
-      gameMode: initialMatch.game_mode || tournament.game_mode,
+      gameMode: effectiveGameMode,
       legsToWin: initialMatch.legs_to_win,
       tournamentLegsToWin: tournament.legs_to_win,
       starterPlayerId:
@@ -197,8 +209,8 @@ export function useStationController({
       initialWinnerId: initialMatch.winner_id,
       initialCurrentLeg: initialMatch.current_leg,
       initialTurnPlayerId: initialMatch.current_turn_player_id,
-      initialPlayer1Score: initialMatch.player1_score,
-      initialPlayer2Score: initialMatch.player2_score,
+      initialPlayer1Score: isModeCricket && (!initialThrows || initialThrows.length === 0) ? 0 : initialMatch.player1_score,
+      initialPlayer2Score: isModeCricket && (!initialThrows || initialThrows.length === 0) ? 0 : initialMatch.player2_score,
       initialPlayer1LegsWon: initialMatch.player1_legs_won,
       initialPlayer2LegsWon: initialMatch.player2_legs_won,
       initialThrows,
@@ -939,6 +951,12 @@ export function useStationController({
             : null;
           if (updatedMatch) setCurrentMatch(updatedMatch);
 
+          const effectiveGameMode = resolveMatchGameMode({
+            match: updatedMatch,
+            tournament,
+          });
+          const startScore = getStartingScore(effectiveGameMode);
+
           const newSession = createInitialMatchSession({
             matchId: targetId,
             tournamentId: tournament.id,
@@ -949,7 +967,7 @@ export function useStationController({
             leaseEpoch: 1,
             player1Id: updatedMatch?.player1_id || player1?.id || 'p1',
             player2Id: updatedMatch?.player2_id || player2?.id || 'p2',
-            gameMode: updatedMatch?.game_mode || tournament.game_mode,
+            gameMode: effectiveGameMode,
             legsToWin: updatedMatch?.legs_to_win ?? tournament.legs_to_win ?? 3,
             tournamentLegsToWin: tournament.legs_to_win,
             starterPlayerId: updatedMatch?.starter_player_id ?? null,
@@ -961,8 +979,8 @@ export function useStationController({
             initialWinnerId: null,
             initialCurrentLeg: 1,
             initialTurnPlayerId: updatedMatch?.current_turn_player_id ?? updatedMatch?.player1_id ?? player1?.id,
-            initialPlayer1Score: getStartingScore(tournament.game_mode),
-            initialPlayer2Score: getStartingScore(tournament.game_mode),
+            initialPlayer1Score: startScore,
+            initialPlayer2Score: startScore,
             initialPlayer1LegsWon: 0,
             initialPlayer2LegsWon: 0,
             initialThrows: [],
@@ -983,7 +1001,11 @@ export function useStationController({
     if (res.success) {
       setShowResetDialog(false);
       setStarterResolvedLocally(false);
-      const startingScore = getStartingScore(tournament.game_mode);
+      const effectiveMode = resolveMatchGameMode({
+        match: currentMatch,
+        tournament,
+      });
+      const startingScore = getStartingScore(effectiveMode);
       const starterId = tournament.who_starts_resolver
         ? null
         : (currentMatch.starter_player_id ?? currentMatch.player1_id ?? player1?.id ?? 'p1');
@@ -1078,9 +1100,98 @@ export function useStationController({
     }
   }, [currentMatch?.id]);
 
+  const isCricket = useMemo(() => {
+    if (session?.gameMode) {
+      return session.gameMode.toLowerCase() === 'cricket';
+    }
+    return (
+      resolveMatchGameMode({
+        match: activeMatchRow,
+        tournament,
+        throws: session?.throws || initialThrows,
+      }).toLowerCase() === 'cricket'
+    );
+  }, [session?.gameMode, activeMatchRow, tournament, session?.throws, initialThrows]);
+
+  const cricketLegState = useMemo(() => {
+    if (!isCricket || !session) return null;
+    const currentLegThrows = session.throws.filter(
+      (th) => th.legNumber === session.currentLeg
+    );
+    const chronological = [...currentLegThrows].reverse();
+    return reconstructCricketLegState(
+      chronological,
+      session.player1Id,
+      'standard'
+    );
+  }, [isCricket, session]);
+
+  const cricketP1Mpr = useMemo(() => {
+    if (!isCricket || !session) return 0;
+    return calculatePlayerMPR(session.throws, session.player1Id);
+  }, [isCricket, session]);
+
+  const cricketP2Mpr = useMemo(() => {
+    if (!isCricket || !session) return 0;
+    return calculatePlayerMPR(session.throws, session.player2Id);
+  }, [isCricket, session]);
+
+  const submitCricketTurn = useCallback(
+    (darts: CricketDart[]) => {
+      const cur = sessionRef.current;
+      if (!cur || darts.length === 0) return;
+
+      const res = reduceMatchSession(cur, {
+        type: 'RECORD_CRICKET_TURN',
+        darts,
+      });
+
+      if (res.error) {
+        triggerHaptic(50);
+        return;
+      }
+
+      triggerHaptic(20);
+      setSession(res.state);
+      setRedoStack([]);
+
+      if (res.event) {
+        if (res.event.kind === 'leg_won') {
+          const winName =
+            res.event.winnerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2';
+          setLegWonData({
+            winnerName: winName,
+            legNumber: res.event.legNumber,
+            checkoutScore: res.event.checkoutScore,
+            p1Legs: res.state.player1LegsWon,
+            p2Legs: res.state.player2LegsWon,
+          });
+        } else if (res.event.kind === 'match_won') {
+          const winName =
+            res.event.winnerId === (player1?.id ?? cur.player1Id)
+              ? player1?.nickname || 'Player 1'
+              : player2?.nickname || 'Player 2';
+          const wonData = {
+            winnerName: winName,
+            winnerId: res.event.winnerId,
+            p1Legs: res.event.p1Legs,
+            p2Legs: res.event.p2Legs,
+            checkoutScore: res.event.checkoutScore,
+            legNumber: res.event.legNumber ?? cur.currentLeg,
+          };
+          matchWonDataRef.current = wonData;
+          setMatchWonData(wonData);
+        }
+      }
+    },
+    [player1, player2]
+  );
+
   // Physical Keyboard Listener (0ms latency, unified with MatchScorerClient)
   useMatchKeyboardInput({
-    enabled: phase === 'scoring',
+    enabled: !isCricket && phase === 'scoring',
     inputScore,
     inputColumn,
     isSubmitting: false,
@@ -1172,6 +1283,13 @@ export function useStationController({
     setMatchWonData,
     drawTiebreakerData,
     setDrawTiebreakerData,
+
+    // Cricket
+    isCricket,
+    cricketLegState,
+    cricketP1Mpr,
+    cricketP2Mpr,
+    submitCricketTurn,
 
     // Actions
     appendDigit,

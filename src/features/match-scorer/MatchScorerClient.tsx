@@ -5,11 +5,26 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { getStartingScore } from '@/domain/tournament/bracket-utils';
+import { getStartingScore, resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import { useScorerViewMode } from '@/features/match-scorer/useScorerViewMode';
 import { ScorerHeader } from '@/features/match-scorer/ScorerHeader';
+import { CricketScoreboard } from './CricketScoreboard';
+import { CricketKeypadSection } from './CricketKeypadSection';
+import {
+  type CricketDart,
+  type CricketMultiplier,
+  type CricketTarget,
+  createEmptyCricketMarks,
+  processCricketTurn,
+  getCricketTargetStatus,
+} from '@/domain/match/cricket-engine';
+import {
+  addCricketDart,
+  removeCricketDart,
+  resolveCricketKeyAction,
+} from './cricket-turn-handler';
 import { ChalkboardHistoryTable } from '@/features/match-scorer/ChalkboardHistoryTable';
 import { ChalkboardBottomScoreboard } from '@/features/match-scorer/ChalkboardBottomScoreboard';
 import { MobileTopScoreboard } from '@/features/match-scorer/MobileTopScoreboard';
@@ -241,6 +256,11 @@ export function MatchScorerClient({
     isLanConnected,
     lanRttMs,
     isOffline,
+    isCricket,
+    cricketLegState,
+    cricketP1Mpr,
+    cricketP2Mpr,
+    handleSubmitCricketTurn,
   } = useMatchScorer({
     initialMatch,
     tournament,
@@ -252,7 +272,7 @@ export function MatchScorerClient({
   });
 
   useMatchKeyboardInput({
-    enabled: true,
+    enabled: !isCricket,
     inputScore,
     inputColumn,
     isSubmitting,
@@ -286,11 +306,160 @@ export function MatchScorerClient({
 
   const [selectedLeg, setSelectedLeg] = useState<number>(initialMatch.current_leg);
 
+  // Local Cricket Turn State
+  const [cricketDarts, setCricketDarts] = useState<CricketDart[]>([]);
+  const [cricketSlotIndex, setCricketSlotIndex] = useState<number>(0);
+  const [cricketMultiplier, setCricketMultiplier] = useState<CricketMultiplier>(1);
+  const defaultEmptyMarks = useMemo(() => createEmptyCricketMarks(), []);
+
+  // Reset cricket turn buffer when current turn player or leg changes
+  useEffect(() => {
+    setCricketDarts([]);
+    setCricketSlotIndex(0);
+    setCricketMultiplier(1);
+  }, [match.current_turn_player_id, match.current_leg]);
+
+  const cricketPreviewResult = useMemo(() => {
+    if (!isCricket || !cricketLegState || cricketDarts.length === 0) return null;
+    return processCricketTurn(cricketLegState, isP1Active ? 1 : 2, cricketDarts);
+  }, [isCricket, cricketLegState, isP1Active, cricketDarts]);
+
+  const cricketDeadTargets = useMemo(() => {
+    if (!isCricket || !cricketLegState) return new Set<CricketTarget>();
+    const dead = new Set<CricketTarget>();
+    const targets: CricketTarget[] = [20, 19, 18, 17, 16, 15, 25];
+    for (const t of targets) {
+      if (getCricketTargetStatus(t, cricketLegState.player1Marks, cricketLegState.player2Marks) === 'dead') {
+        dead.add(t);
+      }
+    }
+    return dead;
+  }, [isCricket, cricketLegState]);
+
+  const handleCricketTargetPress = (target: CricketTarget) => {
+    const dart: CricketDart = {
+      target,
+      multiplier: target === 25 ? (Math.min(cricketMultiplier, 2) as 1 | 2) : cricketMultiplier,
+    };
+    const res = addCricketDart(cricketDarts, dart, cricketSlotIndex);
+    setCricketDarts(res.nextDarts);
+    setCricketSlotIndex(res.nextSlotIndex);
+    setCricketMultiplier(1);
+  };
+
+  const handleCricketMissPress = () => {
+    const res = addCricketDart(cricketDarts, 'miss', cricketSlotIndex);
+    setCricketDarts(res.nextDarts);
+    setCricketSlotIndex(res.nextSlotIndex);
+  };
+
+  const handleCricketBackspace = () => {
+    const res = removeCricketDart(cricketDarts, cricketSlotIndex);
+    setCricketDarts(res.nextDarts);
+    setCricketSlotIndex(res.nextSlotIndex);
+  };
+
+  const handleCricketClear = () => {
+    setCricketDarts([]);
+    setCricketSlotIndex(0);
+    setCricketMultiplier(1);
+  };
+
+  const handleCricketUndoDart = () => {
+    if (cricketDarts.length > 0) {
+      handleCricketBackspace();
+    } else {
+      handleUndo();
+    }
+  };
+
+  const handleCricketSubmitTurn = async () => {
+    if (cricketDarts.length === 0) return;
+    const dartsToSubmit = cricketDarts;
+    setCricketDarts([]);
+    setCricketSlotIndex(0);
+    setCricketMultiplier(1);
+    await handleSubmitCricketTurn(dartsToSubmit);
+  };
+
+  // Keyboard shortcut listener for Cricket
+  useEffect(() => {
+    if (!isCricket) return;
+    const isModalOpen = Boolean(
+      showHistory ||
+      showStats ||
+      showGroupStandings ||
+      showBoardSwitcher ||
+      showSwapScoresDialog ||
+      showResetDialog ||
+      matchWonData ||
+      showStarterResolver ||
+      drawTiebreakerData
+    );
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const action = resolveCricketKeyAction(e, {
+        activeDarts: cricketDarts,
+        selectedSlotIndex: cricketSlotIndex,
+        selectedMultiplier: cricketMultiplier,
+        isModalOpen,
+        isSubmitting,
+      });
+
+      if (!action) return;
+      e.preventDefault();
+
+      switch (action.type) {
+        case 'set_multiplier':
+          setCricketMultiplier(action.multiplier);
+          break;
+        case 'record_target':
+          handleCricketTargetPress(action.target);
+          break;
+        case 'record_miss':
+          handleCricketMissPress();
+          break;
+        case 'backspace':
+          handleCricketBackspace();
+          break;
+        case 'clear':
+          handleCricketClear();
+          break;
+        case 'submit':
+          handleCricketSubmitTurn();
+          break;
+        case 'select_slot':
+          setCricketSlotIndex(action.index);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isCricket,
+    cricketDarts,
+    cricketSlotIndex,
+    cricketMultiplier,
+    isSubmitting,
+    showHistory,
+    showStats,
+    showGroupStandings,
+    showBoardSwitcher,
+    showSwapScoresDialog,
+    showResetDialog,
+    matchWonData,
+    showStarterResolver,
+    drawTiebreakerData,
+  ]);
+
   useEffect(() => {
     setSelectedLeg(match.current_leg);
   }, [match.current_leg]);
 
-  const startingScore = getStartingScore(match.game_mode || tournament.game_mode || '501');
+  const startingScore = getStartingScore(
+    resolveMatchGameMode({ match, tournament, throws })
+  );
   const matchTitle = resolveMatchDisplayTitle(match, phases, tournamentMatches, {
     tBracket: (key, vals) => tBracket(key as unknown as Parameters<typeof tBracket>[0], vals),
     tScorer: (key, vals) => t(key as unknown as Parameters<typeof t>[0], vals),
@@ -344,7 +513,61 @@ export function MatchScorerClient({
 
       {/* Main Scoring Area */}
       <main className="flex-1 min-h-0 w-full flex flex-col justify-between overflow-hidden">
-        {isChalkboard ? (
+        {isCricket ? (
+          /* Cricket Game Mode View (Interactive Ladder + Quick Controls, 100% Non-scrolling) */
+          <div className="flex-1 min-h-0 w-full flex flex-col justify-between overflow-hidden">
+            <CricketScoreboard
+              player1Name={player1?.nickname || 'Player 1'}
+              player2Name={player2?.nickname || 'Player 2'}
+              player1Id={player1?.id}
+              player2Id={player2?.id}
+              player1Score={match.player1_score}
+              player2Score={match.player2_score}
+              player1Marks={cricketLegState?.player1Marks || defaultEmptyMarks}
+              player2Marks={cricketLegState?.player2Marks || defaultEmptyMarks}
+              player1LegsWon={match.player1_legs_won}
+              player2LegsWon={match.player2_legs_won}
+              player1Mpr={cricketP1Mpr}
+              player2Mpr={cricketP2Mpr}
+              activeThrowerSlot={isP1Active ? 1 : 2}
+              previewMarksP1={
+                cricketPreviewResult ? cricketPreviewResult.updatedState.player1Marks : undefined
+              }
+              previewMarksP2={
+                cricketPreviewResult ? cricketPreviewResult.updatedState.player2Marks : undefined
+              }
+              previewScoreP1={
+                cricketPreviewResult ? cricketPreviewResult.updatedState.player1Score : undefined
+              }
+              previewScoreP2={
+                cricketPreviewResult ? cricketPreviewResult.updatedState.player2Score : undefined
+              }
+              previewResult={cricketPreviewResult}
+              canChangeStarter={canChangeStarter}
+              onSelectStarter={handleSetStarter}
+              onTargetPress={handleCricketTargetPress}
+              deadTargets={cricketDeadTargets}
+            />
+
+            <CricketKeypadSection
+              activeDarts={cricketDarts}
+              selectedSlotIndex={cricketSlotIndex}
+              selectedMultiplier={cricketMultiplier}
+              previewResult={cricketPreviewResult}
+              isSubmitting={isSubmitting}
+              canUndoDart={cricketDarts.length > 0}
+              canUndoTurn={throws.length > 0}
+              onSelectSlot={setCricketSlotIndex}
+              onSelectMultiplier={setCricketMultiplier}
+              onMissPress={handleCricketMissPress}
+              onBackspace={handleCricketBackspace}
+              onClear={handleCricketClear}
+              onUndoDart={handleCricketUndoDart}
+              onSubmitTurn={handleCricketSubmitTurn}
+              className="mt-auto"
+            />
+          </div>
+        ) : isChalkboard ? (
           /* Landscape / Tablet View (Chalkboard Table + Pinned Bottom Hero Scoreboard) */
           <>
             <ChalkboardHistoryTable

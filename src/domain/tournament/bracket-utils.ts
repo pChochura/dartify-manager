@@ -63,6 +63,7 @@ export interface ResolveMatchGameModeParams {
   match?: {
     game_mode?: string | null;
     phase_index?: number | null;
+    round?: number | null;
   } | null;
   tournament?: {
     game_mode?: string | null;
@@ -70,7 +71,9 @@ export interface ResolveMatchGameModeParams {
   } | null;
   throws?: Array<{
     score_before?: number | null;
+    scoreBefore?: number | null;
     round_number?: number | null;
+    roundNumber?: number | null;
   }> | null;
   overrideGameMode?: string | null;
 }
@@ -80,46 +83,75 @@ export function resolveMatchGameMode(params: ResolveMatchGameModeParams): string
     return params.overrideGameMode.trim();
   }
 
-  if (params.match?.game_mode === 'cricket') {
+  // 1. Explicit match cricket
+  if (params.match?.game_mode?.toLowerCase() === 'cricket') {
     return 'cricket';
   }
 
-  // 1. If throws recorded for this match, infer from initial round_number 1 throw
-  if (params.throws && params.throws.length > 0) {
-    const round1Throw = params.throws.find(
-      (th) => th.round_number === 1 && typeof th.score_before === 'number' && th.score_before > 0
-    );
-    if (round1Throw && round1Throw.score_before) {
-      return String(round1Throw.score_before);
-    }
-    const maxBefore = Math.max(
-      ...params.throws.map((th) => (typeof th.score_before === 'number' ? th.score_before : 0))
-    );
-    if (maxBefore > 0) {
-      return String(maxBefore);
-    }
-  }
-
-  // 2. Explicit match.game_mode if present
-  if (params.match?.game_mode && params.match.game_mode.trim()) {
-    return params.match.game_mode.trim();
-  }
-
-  // 3. Tournament phase gameMode if configured for this phase
+  // 2. Tournament phase gameMode if configured for this phase / round
   if (params.tournament?.phases && typeof params.match?.phase_index === 'number') {
     const phases = parseTournamentPhases(params.tournament.phases as Parameters<typeof parseTournamentPhases>[0]);
     const phase = phases[params.match.phase_index];
+    const roundMode = typeof params.match?.round === 'number'
+      ? phase?.roundGameModes?.[params.match.round]
+      : undefined;
+    if (roundMode && roundMode.trim()) {
+      return roundMode.trim();
+    }
     if (phase?.gameMode && phase.gameMode.trim()) {
       return phase.gameMode.trim();
     }
   }
 
-  // 4. Tournament base game_mode
+  // 3. Tournament base game_mode is cricket
+  if (params.tournament?.game_mode?.toLowerCase() === 'cricket') {
+    return 'cricket';
+  }
+
+  // 4. Any throw contains cricketDarts -> cricket
+  if (
+    params.throws &&
+    params.throws.some(
+      (th) => 'cricketDarts' in th && Boolean((th as { cricketDarts?: unknown }).cricketDarts)
+    )
+  ) {
+    return 'cricket';
+  }
+
+  // 5. If throws recorded for this match, infer from initial round_number 1 throw (X01 modes >= 101)
+  if (params.throws && params.throws.length > 0) {
+    const round1Throw = params.throws.find(
+      (th) =>
+        (th.round_number === 1 || th.roundNumber === 1) &&
+        typeof (th.score_before ?? th.scoreBefore) === 'number' &&
+        (th.score_before ?? th.scoreBefore)! >= 101
+    );
+    if (round1Throw) {
+      const score = round1Throw.score_before ?? round1Throw.scoreBefore;
+      if (score && score >= 101) return String(score);
+    }
+    const maxBefore = Math.max(
+      ...params.throws.map((th) => {
+        const score = th.score_before ?? th.scoreBefore;
+        return typeof score === 'number' ? score : 0;
+      })
+    );
+    if (maxBefore >= 101) {
+      return String(maxBefore);
+    }
+  }
+
+  // 6. Explicit match.game_mode if present
+  if (params.match?.game_mode && params.match.game_mode.trim()) {
+    return params.match.game_mode.trim();
+  }
+
+  // 7. Tournament base game_mode
   if (params.tournament?.game_mode && params.tournament.game_mode.trim()) {
     return params.tournament.game_mode.trim();
   }
 
-  // 5. Default standard darts 501
+  // 8. Default standard darts 501
   return '501';
 }
 

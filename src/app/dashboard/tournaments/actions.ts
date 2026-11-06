@@ -47,6 +47,7 @@ import {
   type GenerateBracketOptions,
 } from '@/infrastructure/supabase/tournament-engine';
 import { validateTournamentSettings, type TournamentSettingsInput } from '@/domain/tournament/settings';
+import { getStartingScore } from '@/domain/tournament/bracket-utils';
 import type { BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { generateTournamentSlug } from '@/lib/slug';
 import { createDefaultTournamentPhases, serializeTournamentPhases, validateTournamentPhases, type TournamentPhase, type TournamentPhaseFormat } from '@/domain/tournament/phases';
@@ -560,6 +561,40 @@ export async function updateTournamentAction(
     .from('tournaments')
     .update({ club_id: validated.value.clubId ?? null })
     .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`);
+
+  // Propagate updated mode and legs to any unplayed matches in this tournament
+  const { data: unplayedMatches } = await supabase
+    .from('matches')
+    .select('id')
+    .eq('tournament_id', tournamentId)
+    .in('status', ['pending', 'calling', 'in_progress']);
+
+  if (unplayedMatches && unplayedMatches.length > 0) {
+    const matchIds = unplayedMatches.map((m) => m.id);
+    const { data: existingThrows } = await supabase
+      .from('throws')
+      .select('match_id')
+      .in('match_id', matchIds)
+      .limit(1000);
+
+    const matchesWithThrows = new Set((existingThrows || []).map((t) => t.match_id));
+    const isCricket = validated.value.gameMode.toLowerCase() === 'cricket';
+    const startScore = isCricket ? 0 : getStartingScore(validated.value.gameMode);
+
+    for (const m of unplayedMatches) {
+      if (matchesWithThrows.has(m.id)) continue;
+      await supabase
+        .from('matches')
+        .update({
+          game_mode: validated.value.gameMode,
+          legs_to_win: validated.value.legsToWin,
+          player1_score: startScore,
+          player2_score: startScore,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', m.id);
+    }
+  }
 
   revalidateTournament(tournamentId, true);
   redirect(`/dashboard/tournaments/${tournamentId}`);
@@ -1812,25 +1847,40 @@ export async function updateLiveTournamentComprehensiveAction(
     const startResult = await startTournamentWithEngine(supabase, tournamentId, user.id);
     if (startResult.error) return { error: startResult.error };
   } else {
-    // Update pending matches with any new round legs/modes or phase legs/modes
-    const { data: pendingMatches } = await supabase
+    // Update non-completed matches with any new round legs/modes or phase legs/modes
+    const { data: nonCompletedMatches } = await supabase
       .from('matches')
-      .select('id, phase_index, round')
+      .select('id, phase_index, round, status')
       .eq('tournament_id', tournamentId)
-      .eq('status', 'pending');
+      .in('status', ['pending', 'calling', 'in_progress']);
 
-    if (pendingMatches && pendingMatches.length > 0) {
-      for (const m of pendingMatches) {
+    if (nonCompletedMatches && nonCompletedMatches.length > 0) {
+      const matchIds = nonCompletedMatches.map((m) => m.id);
+      const { data: existingThrows } = await supabase
+        .from('throws')
+        .select('match_id')
+        .in('match_id', matchIds)
+        .limit(1000);
+
+      const matchesWithThrows = new Set((existingThrows || []).map((t) => t.match_id));
+
+      for (const m of nonCompletedMatches) {
+        if (matchesWithThrows.has(m.id)) continue;
+
         const pIndex = m.phase_index ?? 0;
         const phase = data.phases[pIndex] || data.phases[0];
         const mMode = phase?.roundGameModes?.[m.round] || phase?.gameMode || data.gameMode;
         const mLegs = phase?.roundLegsToWin?.[m.round] || phase?.legsToWin || data.legsToWin;
+        const isCricket = mMode.toLowerCase() === 'cricket';
+        const startScore = isCricket ? 0 : getStartingScore(mMode);
 
         await supabase
           .from('matches')
           .update({
             game_mode: mMode,
             legs_to_win: mLegs,
+            player1_score: startScore,
+            player2_score: startScore,
             updated_at: now,
           })
           .eq('id', m.id);

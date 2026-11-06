@@ -5,6 +5,12 @@ import {
   planThrowEdit,
   getLegStarterPlayerId,
 } from './scoring';
+import {
+  type CricketDart,
+  type CricketVariant,
+  reconstructCricketLegState,
+  processCricketTurn,
+} from './cricket-engine';
 import type { Match, MatchConfig, Throw } from './types';
 import type { MatchRow, ThrowRow } from '@/types/rows';
 
@@ -20,6 +26,7 @@ export interface SessionThrow {
   isBust: boolean;
   throwerSlot?: 1 | 2 | null;
   createdAt: string;
+  cricketDarts?: CricketDart[];
 }
 
 export interface MatchSessionState {
@@ -44,6 +51,7 @@ export interface MatchSessionState {
   starterPlayerId: string | null;
   legsToWin: number;
   startingScore: number;
+  gameMode?: string | null;
   maxTurnsPerLeg: number | null;
   teamFormat: 'singles' | 'doubles';
   doublesRotationMode: 'leg_reset' | 'continuous';
@@ -73,6 +81,7 @@ export type SessionEvent =
 
 export type MatchSessionAction =
   | { type: 'RECORD_THROW'; points: number; isManualBust?: boolean; throwId?: string; timestamp?: string }
+  | { type: 'RECORD_CRICKET_TURN'; darts: CricketDart[]; throwId?: string; timestamp?: string; variant?: CricketVariant }
   | { type: 'UNDO_LAST_THROW' }
   | { type: 'EDIT_THROW'; throwId: string; newPoints: number }
   | { type: 'SET_STARTER'; starterPlayerId: string }
@@ -289,6 +298,7 @@ export function createInitialMatchSession(input: CreateMatchSessionInput): Match
     starterPlayerId: input.starterPlayerId ?? null,
     legsToWin,
     startingScore,
+    gameMode: input.gameMode ?? null,
     maxTurnsPerLeg: input.maxTurnsPerLeg ?? null,
     teamFormat: input.teamFormat ?? 'singles',
     doublesRotationMode: input.doublesRotationMode ?? 'leg_reset',
@@ -401,6 +411,136 @@ export function reduceMatchSession(
           lastModifiedAt: now,
         },
         event: { kind: 'scores_swapped' },
+      };
+    }
+
+    case 'RECORD_CRICKET_TURN': {
+      if (state.status === 'completed' || state.status === 'walkover') {
+        return { state, error: 'Match is already completed.' };
+      }
+
+      const activePlayerId = state.currentTurnPlayerId || state.player1Id;
+      const isP1 = activePlayerId === state.player1Id;
+      const opponentId = isP1 ? state.player2Id : state.player1Id;
+      const currentLegThrows = state.throws.filter((th) => th.legNumber === state.currentLeg);
+
+      // Reconstruct chronological throws in current leg (state.throws is newest first)
+      const chronologicalThrows = [...currentLegThrows].reverse();
+      const variant =
+        action.variant ||
+        (state.gameMode === 'cricket_cutthroat' ? 'cut-throat' : 'standard');
+      const legStateBefore = reconstructCricketLegState(
+        chronologicalThrows,
+        state.player1Id,
+        variant
+      );
+
+      const turnResult = processCricketTurn(
+        legStateBefore,
+        isP1 ? 1 : 2,
+        action.darts
+      );
+
+      const throwId = action.throwId || generateSessionThrowId();
+      const throwTimestamp = action.timestamp || now;
+      const currentRoundNumber = Math.floor(currentLegThrows.length / 2) + 1;
+      const scoreBefore = isP1 ? state.player1Score : state.player2Score;
+      const scoreAfter = isP1
+        ? turnResult.updatedState.player1Score
+        : turnResult.updatedState.player2Score;
+      const pointsScored = scoreAfter - scoreBefore;
+
+      const newSessionThrow: SessionThrow = {
+        id: throwId,
+        matchId: state.matchId,
+        playerId: activePlayerId,
+        legNumber: state.currentLeg,
+        roundNumber: currentRoundNumber,
+        scoreBefore,
+        pointsScored,
+        scoreAfter,
+        isBust: false,
+        throwerSlot: isP1 ? 1 : 2,
+        createdAt: throwTimestamp,
+        cricketDarts: action.darts,
+      };
+
+      const baseNextState: MatchSessionState = {
+        ...state,
+        stationVersion: state.stationVersion + 1,
+        lastModifiedAt: now,
+        throws: [newSessionThrow, ...state.throws],
+      };
+
+      if (turnResult.isLegWon) {
+        const nextP1Legs = isP1 ? state.player1LegsWon + 1 : state.player1LegsWon;
+        const nextP2Legs = !isP1 ? state.player2LegsWon + 1 : state.player2LegsWon;
+        const wonMatch = nextP1Legs >= state.legsToWin || nextP2Legs >= state.legsToWin;
+
+        if (wonMatch) {
+          return {
+            state: {
+              ...baseNextState,
+              status: 'completed',
+              winnerId: activePlayerId,
+              player1LegsWon: nextP1Legs,
+              player2LegsWon: nextP2Legs,
+              player1Score: turnResult.updatedState.player1Score,
+              player2Score: turnResult.updatedState.player2Score,
+            },
+            event: {
+              kind: 'match_won',
+              throwId,
+              winnerId: activePlayerId,
+              p1Legs: nextP1Legs,
+              p2Legs: nextP2Legs,
+              checkoutScore: pointsScored,
+              legNumber: state.currentLeg,
+            },
+          };
+        }
+
+        // Leg won, advance to next leg
+        const nextLeg = state.currentLeg + 1;
+        const starterId = state.starterPlayerId || state.player1Id;
+        const opponentOfStarterId =
+          starterId === state.player1Id ? state.player2Id : state.player1Id;
+        const nextTurnPlayerId = nextLeg % 2 === 1 ? starterId : opponentOfStarterId;
+
+        return {
+          state: {
+            ...baseNextState,
+            currentLeg: nextLeg,
+            player1LegsWon: nextP1Legs,
+            player2LegsWon: nextP2Legs,
+            player1Score: 0,
+            player2Score: 0,
+            currentTurnPlayerId: nextTurnPlayerId,
+          },
+          event: {
+            kind: 'leg_won',
+            throwId,
+            winnerId: activePlayerId,
+            legNumber: state.currentLeg,
+            checkoutScore: pointsScored,
+          },
+        };
+      }
+
+      // Normal turn
+      return {
+        state: {
+          ...baseNextState,
+          player1Score: turnResult.updatedState.player1Score,
+          player2Score: turnResult.updatedState.player2Score,
+          currentTurnPlayerId: opponentId,
+        },
+        event: {
+          kind: 'normal',
+          throwId,
+          scoreAfter,
+          playerId: activePlayerId,
+        },
       };
     }
 
@@ -572,6 +712,51 @@ export function reduceMatchSession(
       }
 
       const [lastThrow, ...remainingThrows] = state.throws;
+
+      if (state.gameMode === 'cricket') {
+        const undoneLeg = lastThrow.legNumber;
+        const remainingInUndoneLeg = remainingThrows.filter(
+          (th) => th.legNumber === undoneLeg
+        );
+        const chronological = [...remainingInUndoneLeg].reverse();
+        const legState = reconstructCricketLegState(
+          chronological,
+          state.player1Id
+        );
+        const isP1Throw = lastThrow.playerId === state.player1Id;
+        const isLegReopened =
+          state.currentLeg > undoneLeg || state.status === 'completed';
+
+        return {
+          state: {
+            ...state,
+            status: 'in_progress',
+            winnerId: null,
+            currentLeg: undoneLeg,
+            player1Score: legState.player1Score,
+            player2Score: legState.player2Score,
+            player1LegsWon:
+              isLegReopened && isP1Throw
+                ? Math.max(0, state.player1LegsWon - 1)
+                : state.player1LegsWon,
+            player2LegsWon:
+              isLegReopened && !isP1Throw
+                ? Math.max(0, state.player2LegsWon - 1)
+                : state.player2LegsWon,
+            currentTurnPlayerId: lastThrow.playerId,
+            currentThrowerSlot: lastThrow.throwerSlot ?? 1,
+            throws: remainingThrows,
+            stationVersion: state.stationVersion + 1,
+            lastModifiedAt: now,
+          },
+          event: {
+            kind: 'undone',
+            undoneThrow: lastThrow,
+            restoredPoints: lastThrow.pointsScored,
+          },
+        };
+      }
+
       const legThrows = state.throws.filter((th) => th.legNumber === lastThrow.legNumber);
       const isP1Throw = lastThrow.playerId === state.player1Id;
       const opponentId = isP1Throw ? state.player2Id : state.player1Id;

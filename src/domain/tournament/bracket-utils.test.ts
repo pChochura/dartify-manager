@@ -121,6 +121,56 @@ describe('resolveMatchGameMode', () => {
     expect(resolveMatchGameMode({ tournament: { game_mode: '301' } })).toBe('301');
     expect(resolveMatchGameMode({})).toBe('501');
   });
+
+  it('resolves to cricket if tournament.game_mode is cricket even if match.game_mode was 501 when no non-zero throws exist', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: '501' },
+        tournament: { game_mode: 'cricket' },
+        throws: [],
+      })
+    ).toBe('cricket');
+  });
+
+  it('remains cricket when cricket throws with scoreBefore > 0 (e.g. 20, 40) are present', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: '501' },
+        tournament: { game_mode: 'cricket' },
+        throws: [
+          { roundNumber: 1, scoreBefore: 0 },
+          { roundNumber: 1, scoreBefore: 0 },
+          { roundNumber: 2, scoreBefore: 20 },
+        ],
+      })
+    ).toBe('cricket');
+  });
+
+  it('resolves to cricket if any throw contains cricketDarts', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: '501' },
+        tournament: { game_mode: '501' },
+        throws: [
+          {
+            roundNumber: 1,
+            scoreBefore: 20,
+            cricketDarts: [{ target: 20, multiplier: 3 }],
+          } as unknown as { score_before?: number; round_number?: number },
+        ],
+      })
+    ).toBe('cricket');
+  });
+
+  it('does not infer X01 game mode from low non-standard scores (< 101)', () => {
+    expect(
+      resolveMatchGameMode({
+        match: { game_mode: null },
+        tournament: { game_mode: '501' },
+        throws: [{ roundNumber: 1, scoreBefore: 20 }],
+      })
+    ).toBe('501');
+  });
 });
 
 describe('resolveMatchLegsToWin', () => {
