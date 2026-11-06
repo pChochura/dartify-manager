@@ -25,6 +25,7 @@ import {
   DialogBody,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/EmptyState';
 import {
   buildGroupDraft,
   groupDraftToSnakeOrderedPlayers,
@@ -886,14 +887,10 @@ export function StartTournamentDraftCanvas({
 
       {/* 3. Interactive Content */}
       {orderedPlayers.length === 0 && isGroupStage ? (
-        <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/5 gap-3">
-          <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-            <Users className="size-6" />
-          </div>
-          <div className="flex flex-col gap-1 max-w-sm">
-            <span className="text-sm font-semibold text-foreground">{t('noPlayersYet')}</span>
-          </div>
-        </div>
+        <EmptyState
+          icon={<Users />}
+          title={t('noPlayersYet')}
+        />
       ) : !isGroupStage ? (
         /* Elimination Bracket Draft: Whole Interactive Tournament Bracket Tree */
         <div className="flex flex-col gap-3 w-full">

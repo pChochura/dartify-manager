@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -121,10 +122,12 @@ export function TournamentLeagueSelector({
       </div>
 
       {flattenedSeasons.length === 0 ? (
-        <div className="flex flex-col gap-1 p-4 rounded-xl border border-border/40 bg-muted/15 text-xs text-muted-foreground">
-          <p className="font-semibold text-foreground">{t('noLeaguesAvailableTitle')}</p>
-          <p>{t('noLeaguesAvailableDesc')}</p>
-        </div>
+        <EmptyState
+          size="compact"
+          icon={<Shield />}
+          title={t('noLeaguesAvailableTitle')}
+          description={t('noLeaguesAvailableDesc')}
+        />
       ) : (
         <div className="flex flex-col gap-4">
           {/* Toggle card */}

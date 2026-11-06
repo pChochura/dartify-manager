@@ -1,10 +1,13 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { Search, Shield, Globe, X } from '@/components/icons';
+import Link from 'next/link';
+import { Search, Shield, Globe, X, Plus } from '@/components/icons';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Tabs, TabsList, TabsTrigger, TabsCount } from '@/components/ui/tabs';
+import { EmptyState } from '@/components/EmptyState';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { ClubCard } from './ClubCard';
 import type { ClubWithStats } from '@/domain/club/types';
@@ -96,15 +99,30 @@ export function ClubDirectoryClient({
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/10 gap-3">
-          <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center">
-            <Shield className="size-6 text-muted-foreground" />
-          </div>
-          <div className="flex flex-col gap-1 max-w-sm">
-            <h3 className="font-bold text-base text-foreground">{t('emptySearchTitle')}</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">{t('emptySearchDesc')}</p>
-          </div>
-        </div>
+        <EmptyState
+          icon={<Shield />}
+          title={t('emptySearchTitle')}
+          description={t('emptySearchDesc')}
+          action={
+            search ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSearch('')}
+                className="h-9 rounded-xl font-semibold text-xs border-border/60 hover:bg-muted/30"
+              >
+                {t('clearSearch')}
+              </Button>
+            ) : isAuthenticated ? (
+              <Button asChild size="sm" className="h-9 rounded-xl font-bold text-xs gap-1.5 shadow-xs">
+                <Link href="/dashboard/clubs/new">
+                  <Plus className="size-3.5" />
+                  <span>{t('createClub')}</span>
+                </Link>
+              </Button>
+            ) : null
+          }
+        />
       )}
     </div>
   );

@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { CountBadge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -117,18 +118,13 @@ export function NotificationDrawer({ isOpen, onClose }: NotificationDrawerProps)
         {/* Dialog Body with notifications list */}
         <DialogBody className="p-0 gap-0 divide-y divide-border/30 flex-1 min-h-0 overflow-y-auto overscroll-contain stylized-scrollbar">
           {notifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 px-6 text-center gap-3">
-              <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-                <Bell className="size-6 opacity-60" />
-              </div>
-              <div className="flex flex-col gap-1 max-w-xs">
-                <span className="text-sm font-bold text-foreground">
-                  {tTourn('notifications.allCaughtUpTitle')}
-                </span>
-                <span className="text-xs text-muted-foreground leading-relaxed">
-                  {tTourn('notifications.allCaughtUpDesc')}
-                </span>
-              </div>
+            <div className="p-4 sm:p-6">
+              <EmptyState
+                size="compact"
+                icon={<Bell />}
+                title={tTourn('notifications.allCaughtUpTitle')}
+                description={tTourn('notifications.allCaughtUpDesc')}
+              />
             </div>
           ) : (
             <>

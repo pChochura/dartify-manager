@@ -2,7 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { CheckCircle2 } from '@/components/icons';
+import { CheckCircle2, Swords } from '@/components/icons';
+import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVBoardCard } from './TVBoardCard';
@@ -211,9 +212,11 @@ export function SplitView({ model }: { model: TvViewModel }) {
                 </span>
 
                 {recentCompletedMatches.length === 0 ? (
-                  <div className="p-6 rounded-2xl border-2 border-dashed border-border/60 bg-card text-center text-muted-foreground text-sm">
-                    {tBracket('noMatchesInRound')}
-                  </div>
+                  <EmptyState
+                    size="compact"
+                    icon={<Swords />}
+                    title={tBracket('noMatchesInRound')}
+                  />
                 ) : (
                   <div className="rounded-2xl border-2 border-border/80 bg-card divide-y divide-border/50 overflow-hidden select-none">
                     {recentCompletedMatches.map((rcm) => {

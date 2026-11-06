@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { EmptyState } from '@/components/EmptyState';
 import {
   REGISTRATION_FIELD_PRESETS,
   type RegistrationFieldDefinition,
@@ -175,16 +176,15 @@ export function RegistrationFieldsEditor({ fields, onChange, t, locale = 'pl' }:
       {/* Configured Fields List */}
       <div className="flex flex-col gap-3.5 mt-1">
         {fields.length === 0 ? (
-          <div className="p-6 border border-dashed border-border/50 rounded-2xl bg-card/15 text-center flex flex-col items-center justify-center gap-2">
-            <Users className="size-8 text-muted-foreground/40" />
-            <p className="text-xs text-muted-foreground max-w-sm">
-              {tr(
-                'registrationFields.empty',
-                'Brak skonfigurowanych pól rejestracji. Gracze podają tylko swój pseudonim.',
-                'No custom registration fields configured. Players only enter their nickname.'
-              )}
-            </p>
-          </div>
+          <EmptyState
+            size="compact"
+            icon={<Users />}
+            title={tr(
+              'registrationFields.empty',
+              'Brak skonfigurowanych pól rejestracji. Gracze podają tylko swój pseudonim.',
+              'No custom registration fields configured. Players only enter their nickname.'
+            )}
+          />
         ) : (
           fields.map((field, index) => (
             <div

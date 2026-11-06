@@ -9,6 +9,7 @@ import {
   AlertCircle,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import type { ClubMemberView } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
 import { decideClubMembershipAction } from '@/app/clubs/actions';
@@ -59,17 +60,11 @@ export function PendingRequestsTab({
 
   if (requests.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/10 gap-3">
-        <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center">
-          <Clock className="size-6 text-muted-foreground" />
-        </div>
-        <div className="flex flex-col gap-1 max-w-sm">
-          <h3 className="font-bold text-base text-foreground">{t('membership.emptyRequestsTitle')}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t('membership.emptyRequestsDesc')}
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        icon={<Clock />}
+        title={t('membership.emptyRequestsTitle')}
+        description={t('membership.emptyRequestsDesc')}
+      />
     );
   }
 

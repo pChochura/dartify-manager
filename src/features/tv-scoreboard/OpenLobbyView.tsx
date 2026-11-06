@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Calendar, Clock, QrCode } from '@/components/icons';
+import { Calendar, Clock, QrCode, Users } from '@/components/icons';
+import { EmptyState } from '@/components/EmptyState';
 import { QRCodeSVG } from 'qrcode.react';
 import { AutoFitContainer } from './AutoFitContainer';
 import type { TvViewModel } from './model';
@@ -88,9 +89,10 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
             </span>
 
             {players.length === 0 ? (
-              <div className="p-8 rounded-2xl border border-dashed border-border/60 text-center text-muted-foreground text-sm">
-                {t('noPlayersYet')}
-              </div>
+              <EmptyState
+                icon={<Users />}
+                title={t('noPlayersYet')}
+              />
             ) : (
               <div className="rounded-2xl border border-border/40 bg-card/15 backdrop-blur-[2px] overflow-hidden">
                 <div className="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-border/40">

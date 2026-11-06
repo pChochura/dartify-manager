@@ -32,6 +32,7 @@ import {
   DialogHeader,
   DialogFooter,
 } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/EmptyState';
 import { PendingRequestsTab } from './PendingRequestsTab';
 import type { Club, ClubMemberView } from '@/domain/club/types';
 import { isKnownClubError } from '@/domain/club/validation';
@@ -241,19 +242,11 @@ export function ClubManagementClient({
         {/* Members Tab */}
         <TabsContent value="members" className="outline-none mt-0">
           {members.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/10 gap-3">
-              <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center">
-                <Users className="size-6 text-muted-foreground" />
-              </div>
-              <div className="flex flex-col gap-1 max-w-sm">
-                <h3 className="font-bold text-base text-foreground">
-                  {t('membership.emptyMembersTitle')}
-                </h3>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t('membership.emptyMembersDesc')}
-                </p>
-              </div>
-            </div>
+            <EmptyState
+              icon={<Users />}
+              title={t('membership.emptyMembersTitle')}
+              description={t('membership.emptyMembersDesc')}
+            />
           ) : (
             <div className="flex flex-col divide-y divide-border/40 rounded-2xl bg-card border border-border/40 overflow-hidden shadow-xs">
               {members.map((m) => {

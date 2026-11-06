@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trophy, Target } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/EmptyState';
 import type { PlayerInPlayStats, PlayerInPlayMatchSummary } from '@/domain/tournament/player-in-play';
 import { cn } from '@/lib/utils';
 
@@ -83,9 +84,11 @@ export function PlayerStatsTab({
         </div>
 
         {completedMatches.length === 0 ? (
-          <div className="py-6 text-center text-xs text-muted-foreground">
-            {tPlay('noCompletedMatches')}
-          </div>
+          <EmptyState
+            size="compact"
+            icon={<Target />}
+            title={tPlay('noCompletedMatches')}
+          />
         ) : (
           <div className="flex flex-col divide-y divide-border/20">
             {completedMatches.map((m) => {

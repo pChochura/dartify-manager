@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/EmptyState';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
   Tv,
@@ -14,6 +15,8 @@ import {
   Building2,
   Lock,
   CheckCircle2,
+  Shield,
+  Calendar,
 } from '@/components/icons';
 import {
   createSupabaseLeagueRepository,
@@ -68,9 +71,10 @@ export default async function LeagueDetailPage({ params }: Props) {
         <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')} />
         <PageContainer>
           <PageHeading title={league.name} description={league.description} />
-          <Card className="p-8 text-center text-muted-foreground">
-            {t('noSeasonsYet')}
-          </Card>
+          <EmptyState
+            icon={<Shield />}
+            title={t('noSeasonsYet')}
+          />
         </PageContainer>
       </AppFrame>
     );
@@ -375,9 +379,11 @@ export default async function LeagueDetailPage({ params }: Props) {
               ))}
             </div>
           ) : (
-            <Card className="p-6 text-center text-xs text-muted-foreground">
-              {t('noRoundsRecordedYet')}
-            </Card>
+            <EmptyState
+              size="compact"
+              icon={<Calendar />}
+              title={t('noRoundsRecordedYet')}
+            />
           )}
         </section>
       </PageContainer>

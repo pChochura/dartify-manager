@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Users, BarChart2, Target } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { PlayerGroupContext, GroupOverview } from '@/domain/tournament/player-in-play';
@@ -215,9 +216,11 @@ export function GroupStandingsTab({
         /* View 2: Group Matches List */
         <div className="flex flex-col gap-2">
           {matches.length === 0 ? (
-            <div className="py-6 text-center text-xs text-muted-foreground">
-              {tPlay('noGroupMatches')}
-            </div>
+            <EmptyState
+              size="compact"
+              icon={<Users />}
+              title={tPlay('noGroupMatches')}
+            />
           ) : (
             matches.map((m) => {
               const p1 = m.player1_id ? playerMap.get(m.player1_id) ?? null : null;

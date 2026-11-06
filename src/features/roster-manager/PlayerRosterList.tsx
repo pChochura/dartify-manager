@@ -15,10 +15,12 @@ import {
   UserX,
   ExternalLink,
   ArrowLeftRight,
+  Search,
 } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import {
@@ -78,20 +80,21 @@ export function PlayerRosterList({
 
   if (effectiveTotal.length === 0) {
     return (
-      <div className="py-12 px-4 text-center flex flex-col items-center justify-center gap-2.5 text-muted-foreground/60">
-        <Clock className="size-8 stroke-[1.5] text-muted-foreground/40" />
-        <p className="text-xs text-muted-foreground max-w-sm leading-relaxed">
-          {t('noPlayersYet')}
-        </p>
-      </div>
+      <EmptyState
+        size="compact"
+        icon={<Clock />}
+        title={t('noPlayersYet')}
+      />
     );
   }
 
   if (effectiveList.length === 0) {
     return (
-      <div className="py-8 px-4 text-center text-xs text-muted-foreground">
-        {t('playersManagement.noSearchResults') || 'Nie znaleziono graczy pasujących do wyszukiwania.'}
-      </div>
+      <EmptyState
+        size="compact"
+        icon={<Search />}
+        title={t('playersManagement.noSearchResults') || 'Nie znaleziono graczy pasujących do wyszukiwania.'}
+      />
     );
   }
 

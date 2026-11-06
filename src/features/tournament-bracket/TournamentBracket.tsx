@@ -13,6 +13,7 @@ import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournam
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import { BracketMatchCard } from './BracketMatchCard';
 import { GroupStandingsSection } from './GroupStandingsSection';
+import { EmptyState } from '@/components/EmptyState';
 import type { Translator } from './model';
 import { useBracketConnectorLines, BracketConnectorSvg } from '@/components/bracket/BracketConnectorSvg';
 
@@ -294,14 +295,10 @@ export function TournamentBracket({
       ))}
 
       {standings.length === 0 && columns.length === 0 && !isDoubleElim && (
-        <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/5 gap-3">
-          <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center text-muted-foreground">
-            <Swords className="size-6" />
-          </div>
-          <div className="flex flex-col gap-1 max-w-sm">
-            <span className="text-sm font-semibold text-foreground">{tBracket('subtitle')}</span>
-          </div>
-        </div>
+        <EmptyState
+          icon={<Swords />}
+          title={tBracket('subtitle')}
+        />
       )}
 
       {/* Bracket Canvas: Double Elimination with Losers Bracket Below, or Standard Knockout */}

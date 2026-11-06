@@ -16,6 +16,7 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/EmptyState';
 import {
   Card,
   CardHeader,
@@ -244,9 +245,11 @@ export function ActiveSessionsTab({
             })}
 
             {sessions.length === 0 ? (
-              <div className="py-10 text-center text-xs text-muted-foreground">
-                {t('sessions.noSessionsFound')}
-              </div>
+              <EmptyState
+                size="compact"
+                icon={<Shield />}
+                title={t('sessions.noSessionsFound')}
+              />
             ) : null}
           </div>
         </CardContent>

@@ -119,7 +119,7 @@ Icons are never placed inside a decorative box/tile.
 |---|---|
 | Tabs | Tier 1 `variant="line"` for page navigation; Tier 2 elevated pills for view switches/filters (h-9 / h-8); never solid primary |
 | Cards / list rows | Entity stack: status → title → venue → date → capacity → right CTA; whole row is the link |
-| Empty state | `EmptyState`: bare icon, title, one-line hint, optional single primary action |
+| Empty state | `EmptyState`: bare icon (`size-8` default, `size-6` compact; no nested badges/boxes), title, one-line hint, optional single action (`h-9` / `h-8`), dashed border surface (`size="default" \| "compact"`) |
 | Inline notice | `InlineNotice`: neutral surface, bare icon, no coloured fills beyond `danger` |
 | Tooltip | `TooltipGuide`; required for every icon-only control |
 | Loading | skeletons only; spinners `Loader2` inside buttons |

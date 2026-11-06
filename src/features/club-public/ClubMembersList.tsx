@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Users, Clock } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import type { ClubMemberView } from '@/domain/club/types';
 import { useLocale, useTranslations } from 'next-intl';
 
@@ -24,17 +25,11 @@ export function ClubMembersList({
 
   if (members.length === 0 && !pendingMember) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border/60 bg-muted/10 gap-3">
-        <div className="size-12 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center">
-          <Users className="size-6 text-muted-foreground" />
-        </div>
-        <div className="flex flex-col gap-1 max-w-sm">
-          <h3 className="font-bold text-base text-foreground">{t('membership.emptyMembersTitle')}</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {t('membership.emptyMembersDesc')}
-          </p>
-        </div>
-      </div>
+      <EmptyState
+        icon={<Users />}
+        title={t('membership.emptyMembersTitle')}
+        description={t('membership.emptyMembersDesc')}
+      />
     );
   }
 

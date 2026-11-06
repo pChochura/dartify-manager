@@ -16,6 +16,7 @@ import {
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
@@ -659,17 +660,12 @@ export function PublicMatchView({
           </div>
 
           {roundRows.length === 0 ? (
-            <div className="p-8 rounded-2xl border border-dashed border-border/50 bg-muted/5 flex flex-col items-center justify-center text-center gap-2.5">
-              <Target className="size-8 text-muted-foreground mb-1" />
-              <div className="flex flex-col gap-1 max-w-sm">
-                <span className="font-bold text-sm text-foreground">
-                  {t('noThrowsYetTitle')}
-                </span>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t('noThrowsYetDesc')}
-                </p>
-              </div>
-            </div>
+            <EmptyState
+              size="compact"
+              icon={<Target />}
+              title={t('noThrowsYetTitle')}
+              description={t('noThrowsYetDesc')}
+            />
           ) : (
             <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 overflow-hidden bg-card/20 shadow-xs">
               <div className="w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar">

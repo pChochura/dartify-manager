@@ -36,6 +36,7 @@ import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialo
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import {
   Dialog,
   DialogContent,
@@ -1060,8 +1061,12 @@ export function MatchScorerClient({
 
           <DialogBody className="p-0 gap-0 divide-y divide-border/25">
             {throws.length === 0 ? (
-              <div className="py-12 text-center text-xs text-muted-foreground font-mono">
-                {t('noHistory')}
+              <div className="p-4 sm:p-6">
+                <EmptyState
+                  size="compact"
+                  icon={<History />}
+                  title={t('noHistory')}
+                />
               </div>
             ) : (
               throws.map((th, idx) => {

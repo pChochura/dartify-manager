@@ -28,6 +28,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsBadge } from '@/components/ui/tabs';
+import { EmptyState } from '@/components/EmptyState';
 import { useNotificationInbox } from '@/hooks/useNotificationInbox';
 import { subscribeToAllOrganizerApplications, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
 import { reviewOrganizerApplicationAction, updateFeatureFlagAction } from '@/app/admin/actions';
@@ -364,16 +365,16 @@ export function AdminConsoleClient({
 
       {/* Applications List */}
       {filteredApplications.length === 0 ? (
-        <div className="rounded-2xl border border-border/40 bg-card/20 p-12 text-center flex flex-col items-center justify-center gap-2">
-          <Shield className="size-8 text-muted-foreground/60" />
-          <p className="text-sm font-semibold text-foreground">
-            {activeTab === 'pending'
+        <EmptyState
+          icon={<Shield />}
+          title={
+            activeTab === 'pending'
               ? t('emptyPending')
               : activeTab === 'approved'
               ? t('emptyApproved')
-              : t('emptyAll')}
-          </p>
-        </div>
+              : t('emptyAll')
+          }
+        />
       ) : (
         <div className="flex flex-col divide-y divide-border/40 rounded-2xl border border-border/40 bg-card/15 overflow-hidden">
           {filteredApplications.map((app) => {
@@ -590,12 +591,10 @@ export function AdminConsoleClient({
           </div>
 
           {featureFlags.length === 0 ? (
-            <div className="rounded-2xl border border-border/40 bg-card/20 p-12 text-center flex flex-col items-center justify-center gap-2">
-              <Sliders className="size-8 text-muted-foreground/60" />
-              <p className="text-sm font-semibold text-foreground">
-                {t('featureFlags.empty')}
-              </p>
-            </div>
+            <EmptyState
+              icon={<Sliders />}
+              title={t('featureFlags.empty')}
+            />
           ) : (
             <div className="flex flex-col divide-y divide-border/40 rounded-2xl border border-border/40 bg-card/15 overflow-hidden">
               {featureFlags.map((flag) => {

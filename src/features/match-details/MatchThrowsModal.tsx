@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from '@/components/icons';
 import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
@@ -684,17 +685,12 @@ export function MatchThrowsModal({
                 <p className="text-xs text-muted-foreground">{t('loadingThrows')}</p>
               </div>
             ) : roundRows.length === 0 ? (
-              <div className="p-8 rounded-2xl border border-dashed border-border/50 bg-muted/5 flex flex-col items-center justify-center text-center gap-2.5">
-                <Target className="size-8 text-muted-foreground mb-1" />
-                <div className="flex flex-col gap-1 max-w-sm">
-                  <span className="font-bold text-sm text-foreground">
-                    {t('noThrowsYetTitle')}
-                  </span>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    {t('noThrowsYetDesc')}
-                  </p>
-                </div>
-              </div>
+              <EmptyState
+                size="compact"
+                icon={<Target />}
+                title={t('noThrowsYetTitle')}
+                description={t('noThrowsYetDesc')}
+              />
             ) : (
               <div className="flex flex-col gap-2.5 w-full min-w-0">
                 {/* Selected Leg Stats Strip */}

@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Flame, Target, Calendar, Eye, Spinner, Users } from '@/components/icons';
+import { Flame, Target, Calendar, Eye, Spinner, Users, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import type { PlayerMatchRecord } from '@/domain/player/stats';
 import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -21,9 +22,26 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
 
   if (matches.length === 0) {
     return (
-      <div className="rounded-xl border border-border/40 bg-card/10 p-8 text-center text-xs text-muted-foreground">
-        {isOwner ? t('matches.noMatches') : t('matches.noMatchesPublic')}
-      </div>
+      <EmptyState
+        size="compact"
+        icon={<Target />}
+        title={isOwner ? t('matches.noMatches') : t('matches.noMatchesPublic')}
+        action={
+          isOwner ? (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-xl font-semibold text-xs border-border/60 hover:bg-muted/30 gap-1.5"
+            >
+              <Link href="/join">
+                <span>{t('tournaments.findTournaments')}</span>
+                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
     );
   }
 

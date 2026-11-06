@@ -9,7 +9,10 @@ import {
   ArrowRight,
   Calendar,
   Users,
+  History,
 } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/EmptyState";
 import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
 import type { PlayerTournamentSummary } from "@/domain/player/stats";
 import { useLocale, useTranslations } from "next-intl";
@@ -96,11 +99,30 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
         </h3>
 
         {activeTournaments.length === 0 ? (
-          <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
-            {isOwner
-              ? t("tournaments.noActive")
-              : t("tournaments.noActivePublic")}
-          </div>
+          <EmptyState
+            size="compact"
+            icon={<Trophy />}
+            title={
+              isOwner
+                ? t("tournaments.noActive")
+                : t("tournaments.noActivePublic")
+            }
+            action={
+              isOwner ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-xl font-semibold text-xs border-border/60 hover:bg-muted/30 gap-1.5"
+                >
+                  <Link href="/join">
+                    <span>{t("tournaments.findTournaments")}</span>
+                    <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                  </Link>
+                </Button>
+              ) : null
+            }
+          />
         ) : (
           <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
             {activeTournaments.map((tourn) => {
@@ -221,11 +243,15 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
         </h3>
 
         {completedTournaments.length === 0 ? (
-          <div className="rounded-xl border border-border/40 bg-card/10 p-6 text-center text-xs text-muted-foreground">
-            {isOwner
-              ? t("tournaments.noHistory")
-              : t("tournaments.noHistoryPublic")}
-          </div>
+          <EmptyState
+            size="compact"
+            icon={<History />}
+            title={
+              isOwner
+                ? t("tournaments.noHistory")
+                : t("tournaments.noHistoryPublic")
+            }
+          />
         ) : (
           <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
             {completedTournaments.map((tourn) => {

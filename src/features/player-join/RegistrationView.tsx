@@ -20,6 +20,7 @@ import {
   Banknote,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/EmptyState';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
@@ -252,42 +253,41 @@ export function RegistrationView({
           )}
 
           {!isOpen ? (
-            <div className="p-8 my-auto rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center justify-center gap-3">
-              <AlertCircle className="size-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground font-semibold">
-                {isInProgress ? t('statusInProgress') : t('statusClosed')}
-              </p>
-              {tournament.public_slug && (
-                <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm gap-2 mt-1">
-                  <Link href={`/tournaments/${tournament.public_slug}`}>
-                    <Trophy className="size-3.5" />
-                    <span>{t('viewLiveTournamentBtn')}</span>
-                  </Link>
-                </Button>
-              )}
-            </div>
+            <EmptyState
+              icon={<AlertCircle />}
+              title={isInProgress ? t('statusInProgress') : t('statusClosed')}
+              action={
+                tournament.public_slug ? (
+                  <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs gap-2">
+                    <Link href={`/tournaments/${tournament.public_slug}`}>
+                      <Trophy className="size-3.5" />
+                      <span>{t('viewLiveTournamentBtn')}</span>
+                    </Link>
+                  </Button>
+                ) : null
+              }
+            />
           ) : isCheckInClosed ? (
-            <div className="p-8 my-auto rounded-xl border border-dashed border-border/60 bg-muted/20 text-center flex flex-col items-center justify-center gap-3">
-              <Ban className="size-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground font-semibold">
-                {t('statusCheckInClosed')}
-              </p>
-              {tournament.public_slug && (
-                <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm gap-2 mt-1">
-                  <Link href={`/tournaments/${tournament.public_slug}`}>
-                    <Trophy className="size-3.5" />
-                    <span>{t('viewLiveTournamentBtn')}</span>
-                  </Link>
-                </Button>
-              )}
-            </div>
+            <EmptyState
+              icon={<Ban />}
+              title={t('statusCheckInClosed')}
+              action={
+                tournament.public_slug ? (
+                  <Button asChild size="sm" className="h-9 px-4 rounded-xl font-bold text-xs gap-2">
+                    <Link href={`/tournaments/${tournament.public_slug}`}>
+                      <Trophy className="size-3.5" />
+                      <span>{t('viewLiveTournamentBtn')}</span>
+                    </Link>
+                  </Button>
+                ) : null
+              }
+            />
           ) : isCapacityFull ? (
-            <div className="p-8 my-auto rounded-xl border border-dashed border-destructive/30 bg-destructive/10 text-center flex flex-col items-center justify-center gap-2.5">
-              <AlertCircle className="size-8 text-destructive" />
-              <p className="text-sm text-destructive font-semibold">
-                {t('capacityFull', { max: tournament.max_players })}
-              </p>
-            </div>
+            <EmptyState
+              className="border-destructive/30 bg-destructive/10"
+              icon={<AlertCircle className="text-destructive" />}
+              title={<span className="text-destructive">{t('capacityFull', { max: tournament.max_players })}</span>}
+            />
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {isLateAllowed && (

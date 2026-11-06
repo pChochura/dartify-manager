@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Building2 } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
+import { EmptyState } from '@/components/EmptyState';
 import type { Club } from '@/domain/club/types';
 
 interface TournamentClubSelectorProps {
@@ -25,7 +26,11 @@ export function TournamentClubSelector({ clubs, clubId, setClubId }: TournamentC
       </div>
 
       {clubs.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t('tournamentClubEmpty')}</p>
+        <EmptyState
+          size="compact"
+          icon={<Building2 />}
+          title={t('tournamentClubEmpty')}
+        />
       ) : (
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="tournament-club-select" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">

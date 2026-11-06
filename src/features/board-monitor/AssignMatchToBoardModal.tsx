@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogBody,
 } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -81,19 +82,12 @@ export function AssignMatchToBoardModal({
         {/* Matches List */}
         <DialogBody className="gap-2.5 p-4 sm:p-5">
           {queue.length === 0 ? (
-            <div className="py-10 text-center flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <div className="size-12 rounded-2xl bg-muted/20 border border-border/40 flex items-center justify-center">
-                <Clock className="size-6 stroke-1 text-muted-foreground/60" />
-              </div>
-              <div className="flex flex-col gap-1 max-w-[280px]">
-                <span className="font-semibold text-xs text-foreground">
-                  {t('assignModalEmpty')}
-                </span>
-                <span className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t('assignModalEmptyDesc')}
-                </span>
-              </div>
-            </div>
+            <EmptyState
+              size="compact"
+              icon={<Clock />}
+              title={t('assignModalEmpty')}
+              description={t('assignModalEmptyDesc')}
+            />
           ) : (
             queue.map((item) => {
               const p1 = item.player1Id ? playerMap.get(item.player1Id) : null;
