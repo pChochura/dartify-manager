@@ -323,9 +323,17 @@ export default async function LeagueDetailPage({ params }: Props) {
                       R{round.roundNumber}
                     </span>
                     <div className="flex flex-col">
-                      <span className="font-bold text-sm text-foreground">
-                        {round.tournamentName}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-foreground">
+                          {round.tournamentName}
+                        </span>
+                        {round.isPrivate && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-600/30 dark:border-amber-500/20 font-mono">
+                            <Lock className="size-2.5 shrink-0" />
+                            <span>{t('privateRoundBadge')}</span>
+                          </span>
+                        )}
+                      </div>
                       {round.tournamentDate && (
                         <span className="text-[11px] text-muted-foreground">
                           {new Date(round.tournamentDate).toLocaleDateString()}
@@ -334,12 +342,21 @@ export default async function LeagueDetailPage({ params }: Props) {
                     </div>
                   </div>
 
-                  <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold">
-                    <Link href={`/tournaments/${round.tournamentId}`}>
-                      <span>{t('viewRound')}</span>
-                      <ArrowRight className="size-3.5 ms-1" />
-                    </Link>
-                  </Button>
+                  {round.isPrivate ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold border-amber-500/30 text-amber-700 dark:text-amber-300">
+                      <Link href={`/tournaments/${round.tournamentId}`}>
+                        <Lock className="size-3.5 me-1" />
+                        <span>{t('viewPrivateRound')}</span>
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold">
+                      <Link href={`/tournaments/${round.tournamentId}`}>
+                        <span>{t('viewRound')}</span>
+                        <ArrowRight className="size-3.5 ms-1" />
+                      </Link>
+                    </Button>
+                  )}
                 </Card>
               ))}
             </div>

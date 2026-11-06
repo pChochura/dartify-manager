@@ -25,6 +25,7 @@ import {
   mapLeagueSeasonRowToSeason,
   mapLeagueParticipantRowToParticipant,
 } from './league-mappers';
+import { determineTournamentPlacement, calculateTurnStats } from '@/domain/player/stats';
 import { err, ok, type Result } from '@/lib/result';
 
 export type Db = SupabaseClient<Database>;
@@ -151,6 +152,71 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
   };
 }
 
+async function syncSeasonParticipants(client: Db, seasonId: string): Promise<void> {
+  // 1. Fetch tournaments linked to this season
+  const { data: tournaments } = await client
+    .from('tournaments')
+    .select('id')
+    .eq('league_season_id', seasonId)
+    .is('deleted_at', null);
+
+  if (!tournaments || tournaments.length === 0) return;
+
+  const tournamentIds = tournaments.map((t) => t.id);
+
+  // 2. Fetch all players from these tournaments
+  const { data: players } = await client
+    .from('players')
+    .select('id, nickname, user_id')
+    .in('tournament_id', tournamentIds)
+    .is('deleted_at', null);
+
+  if (!players || players.length === 0) return;
+
+  // 3. Fetch existing league participants
+  const { data: existing } = await client
+    .from('league_participants')
+    .select('id, display_name, user_id')
+    .eq('season_id', seasonId);
+
+  const existingList = existing || [];
+
+  // 4. Identify players not yet enrolled
+  const toInsert: Array<{
+    season_id: string;
+    display_name: string;
+    user_id: string | null;
+  }> = [];
+
+  const seenInBatch = new Set<string>();
+
+  for (const player of players) {
+    const trimmedNick = player.nickname?.trim();
+    if (!trimmedNick) continue;
+
+    const alreadyEnrolled = existingList.some(
+      (ep) =>
+        (player.user_id && ep.user_id && player.user_id === ep.user_id) ||
+        ep.display_name.trim().toLowerCase() === trimmedNick.toLowerCase()
+    );
+
+    const batchKey = player.user_id ? `u:${player.user_id}` : `n:${trimmedNick.toLowerCase()}`;
+
+    if (!alreadyEnrolled && !seenInBatch.has(batchKey)) {
+      seenInBatch.add(batchKey);
+      toInsert.push({
+        season_id: seasonId,
+        display_name: trimmedNick,
+        user_id: player.user_id || null,
+      });
+    }
+  }
+
+  if (toInsert.length > 0) {
+    await client.from('league_participants').insert(toInsert);
+  }
+}
+
 export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRepository {
   return {
     async create(input: CreateSeasonInput): Promise<Result<LeagueSeason>> {
@@ -253,6 +319,7 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
     },
 
     async listParticipants(seasonId: string): Promise<LeagueParticipant[]> {
+      await syncSeasonParticipants(client, seasonId);
       const { data, error } = await client
         .from('league_participants')
         .select('*')
@@ -280,41 +347,136 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
         return err('unexpected', error.message);
       }
 
+      await syncSeasonParticipants(client, seasonId);
+
       return ok(true);
     },
 
     async getSeasonRoundsData(seasonId: string): Promise<TournamentRoundInput[]> {
-      // 1. Fetch tournaments linked to this season
+      // 1. Sync participants from all tournaments linked to this season
+      await syncSeasonParticipants(client, seasonId);
+
+      // 2. Fetch tournaments linked to this season
       const { data: tournaments, error: tournError } = await client
         .from('tournaments')
-        .select('id, name, created_at, round_number, status')
+        .select('id, name, public_slug, created_at, round_number, status, is_private')
         .eq('league_season_id', seasonId)
+        .is('deleted_at', null)
         .order('round_number', { ascending: true });
 
       if (tournError || !tournaments) return [];
 
-      // 2. Map tournaments into TournamentRoundInput
+      // 3. Fetch all season participants
+      const { data: participants } = await client
+        .from('league_participants')
+        .select('id, display_name, user_id')
+        .eq('season_id', seasonId);
+
       const rounds: TournamentRoundInput[] = [];
 
       for (const t of tournaments) {
         const roundNum = t.round_number || (rounds.length + 1);
 
-        // Fetch tournament players and their matches to map round results
+        // Fetch tournament matches
+        const { data: matches } = await client
+          .from('matches')
+          .select('id, round, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, next_match_id, player1_average, player2_average')
+          .eq('tournament_id', t.id);
+
+        const tournamentMatches = matches || [];
+
+        // Fetch tournament players
         const { data: players } = await client
           .from('players')
           .select('id, nickname, user_id')
-          .eq('tournament_id', t.id);
+          .eq('tournament_id', t.id)
+          .is('deleted_at', null);
 
-        const { data: participants } = await client
-          .from('league_participants')
-          .select('id, display_name, user_id')
-          .eq('season_id', seasonId);
+        // Fetch throws for turn statistics if matches exist
+        const throwsByPlayer = new Map<string, Array<{ pointsScored: number; isBust: boolean; scoreBefore: number; scoreAfter: number }>>();
+        if (tournamentMatches.length > 0) {
+          const matchIds = tournamentMatches.map((m) => m.id);
+          const { data: throws } = await client
+            .from('throws')
+            .select('player_id, points_scored, is_bust, score_before, score_after')
+            .in('match_id', matchIds);
+
+          if (throws) {
+            for (const th of throws) {
+              if (!th.player_id) continue;
+              const arr = throwsByPlayer.get(th.player_id) || [];
+              arr.push({
+                pointsScored: th.points_scored,
+                isBust: Boolean(th.is_bust),
+                scoreBefore: th.score_before,
+                scoreAfter: th.score_after,
+              });
+              throwsByPlayer.set(th.player_id, arr);
+            }
+          }
+        }
 
         const results: TournamentRoundInput['results'] = [];
 
         if (players && participants) {
           for (const player of players) {
-            // Match tournament player to league participant (by user_id first, then normalized display name)
+            // Determine tournament placement
+            const placementKey = determineTournamentPlacement(
+              t.status,
+              tournamentMatches.map((m) => ({
+                id: m.id,
+                roundNumber: m.round,
+                winnerId: m.winner_id,
+                player1Id: m.player1_id,
+                player2Id: m.player2_id,
+                nextMatchId: m.next_match_id,
+              })),
+              player.id
+            );
+
+            // Compute legs won and lost in this tournament
+            let legsWon = 0;
+            let legsLost = 0;
+            for (const m of tournamentMatches) {
+              if (m.player1_id === player.id) {
+                legsWon += m.player1_legs_won || 0;
+                legsLost += m.player2_legs_won || 0;
+              } else if (m.player2_id === player.id) {
+                legsWon += m.player2_legs_won || 0;
+                legsLost += m.player1_legs_won || 0;
+              }
+            }
+
+            // Compute turn statistics (averages, 180s, checkouts)
+            const playerThrows = throwsByPlayer.get(player.id) || [];
+            let threeDartAvg: number | null = null;
+            let highestCheckout: number | null = null;
+            let count180 = 0;
+
+            if (playerThrows.length > 0) {
+              const stats = calculateTurnStats(playerThrows);
+              threeDartAvg = stats.threeDartAvg;
+              highestCheckout = stats.highestCheckout;
+              count180 = stats.count180;
+            } else {
+              // Fallback to match averages if throws are not logged
+              let sumAvg = 0;
+              let countAvg = 0;
+              for (const m of tournamentMatches) {
+                if (m.player1_id === player.id && m.player1_average) {
+                  sumAvg += m.player1_average;
+                  countAvg++;
+                } else if (m.player2_id === player.id && m.player2_average) {
+                  sumAvg += m.player2_average;
+                  countAvg++;
+                }
+              }
+              if (countAvg > 0) {
+                threeDartAvg = Number((sumAvg / countAvg).toFixed(2));
+              }
+            }
+
+            // Match tournament player to league participant (user_id first, then normalized display name)
             const matchedParticipant = participants.find((p) =>
               (player.user_id && p.user_id && player.user_id === p.user_id) ||
               p.display_name.trim().toLowerCase() === player.nickname.trim().toLowerCase()
@@ -323,9 +485,12 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
             if (matchedParticipant) {
               results.push({
                 participantId: matchedParticipant.id,
-                placementKey: 'participant',
-                legsWon: 0,
-                legsLost: 0,
+                placementKey,
+                legsWon,
+                legsLost,
+                threeDartAvg,
+                highestCheckout,
+                count180,
               });
             }
           }
@@ -336,6 +501,8 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
           tournamentId: t.id,
           tournamentName: t.name,
           tournamentDate: t.created_at,
+          isPrivate: Boolean(t.is_private),
+          publicSlug: t.public_slug,
           results,
         });
       }

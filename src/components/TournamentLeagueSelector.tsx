@@ -1,11 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Shield, Trophy } from '@/components/icons';
+import { Shield, Trophy, Check } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import type { League, LeagueSeason } from '@/domain/league/types';
 
 export interface LeagueWithSeasonsOption {
@@ -19,6 +27,7 @@ interface TournamentLeagueSelectorProps {
   setLeagueSeasonId: (val: string | null) => void;
   roundNumber: number | null;
   setRoundNumber: (val: number | null) => void;
+  isTournamentPrivate?: boolean;
 }
 
 export function TournamentLeagueSelector({
@@ -27,9 +36,17 @@ export function TournamentLeagueSelector({
   setLeagueSeasonId,
   roundNumber,
   setRoundNumber,
+  isTournamentPrivate = false,
 }: TournamentLeagueSelectorProps) {
   const t = useTranslations('Leagues');
+  const tCommon = useTranslations('Common');
   const isLinked = Boolean(leagueSeasonId);
+
+  const [pendingSelection, setPendingSelection] = useState<{
+    seasonId: string;
+    roundNumber: number;
+    league: League;
+  } | null>(null);
 
   // Flatten all seasons with their parent league
   const flattenedSeasons = leaguesWithSeasons.flatMap(({ league, seasons }) =>
@@ -49,10 +66,19 @@ export function TournamentLeagueSelector({
       setLeagueSeasonId(null);
       setRoundNumber(null);
     } else {
-      const defaultSeason = flattenedSeasons[0]?.season;
-      if (defaultSeason) {
-        setLeagueSeasonId(defaultSeason.id);
-        setRoundNumber(1);
+      const defaultOption = flattenedSeasons[0];
+      if (defaultOption) {
+        const isMismatch = Boolean(defaultOption.league.isPrivate) !== Boolean(isTournamentPrivate);
+        if (isMismatch) {
+          setPendingSelection({
+            seasonId: defaultOption.season.id,
+            roundNumber: 1,
+            league: defaultOption.league,
+          });
+        } else {
+          setLeagueSeasonId(defaultOption.season.id);
+          setRoundNumber(1);
+        }
       }
     }
   };
@@ -62,6 +88,18 @@ export function TournamentLeagueSelector({
       setLeagueSeasonId(null);
       setRoundNumber(null);
       return;
+    }
+    const targetOption = flattenedSeasons.find((item) => item.season.id === seasonId);
+    if (targetOption) {
+      const isMismatch = Boolean(targetOption.league.isPrivate) !== Boolean(isTournamentPrivate);
+      if (isMismatch) {
+        setPendingSelection({
+          seasonId,
+          roundNumber: roundNumber || 1,
+          league: targetOption.league,
+        });
+        return;
+      }
     }
     setLeagueSeasonId(seasonId);
     if (!roundNumber) {
@@ -157,6 +195,54 @@ export function TournamentLeagueSelector({
             </div>
           )}
         </div>
+      )}
+
+      {/* Privacy Mismatch Confirmation Dialog */}
+      {pendingSelection && (
+        <Dialog open={true} onOpenChange={(open) => !open && setPendingSelection(null)}>
+          <DialogContent size="md" className="p-0 overflow-hidden">
+            <DialogHeader
+              icon={<Shield className="size-5 text-primary shrink-0" />}
+              title={t('privacyMismatchModalTitle')}
+              description={
+                isTournamentPrivate
+                  ? t('privateTournInPublicLeagueTitle')
+                  : t('publicTournInPrivateLeagueTitle')
+              }
+              onClose={() => setPendingSelection(null)}
+            />
+            <DialogBody className="p-5 text-xs text-foreground/90 whitespace-pre-line leading-relaxed">
+              {isTournamentPrivate
+                ? t('privateTournInPublicLeagueDesc')
+                : t('publicTournInPrivateLeagueDesc')}
+            </DialogBody>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 rounded-xl font-medium"
+                onClick={() => setPendingSelection(null)}
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                className="h-9 rounded-xl font-bold gap-1.5"
+                onClick={() => {
+                  setLeagueSeasonId(pendingSelection.seasonId);
+                  setRoundNumber(pendingSelection.roundNumber);
+                  setPendingSelection(null);
+                }}
+              >
+                <Check className="size-4" />
+                <span>{t('proceedWithLink')}</span>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

@@ -839,6 +839,9 @@
     "noPasswordSet": "No password required",
     "tournamentPassword": "Tournament Password",
     "tournamentPasswordDesc": "Share this password with players who want to join this tournament.",
+    "leagueAffiliationLabel": "League Affiliation",
+    "viewLeagueStandings": "View Standings",
+    "roundNumber": "Round {round}",
     "bracketSimulation": {
       "title": "Bracket & Bye Engine Preview",
       "fullBracket": "Full Bracket",
@@ -2841,7 +2844,15 @@
     "leagueDescLabel": "Description (Optional)",
     "leagueDescPlaceholder": "e.g. 10-week summer darts series at The Red Lion",
     "cancel": "Cancel",
-    "creating": "Creating..."
+    "creating": "Creating...",
+    "privacyMismatchModalTitle": "Privacy Status Mismatch",
+    "privateTournInPublicLeagueTitle": "Private Tournament in Public League",
+    "privateTournInPublicLeagueDesc": "You are linking a Private Tournament to a Public League.\n\nUnder Dartify's privacy rules:\n• Player points and standings will be publicly counted on the league leaderboard.\n• The tournament schedule entry will appear as a locked 'Private Round' to public spectators, keeping your bracket and roster restricted.",
+    "publicTournInPrivateLeagueTitle": "Public Tournament in Private League",
+    "publicTournInPrivateLeagueDesc": "You are linking a Public Tournament to a Private League.\n\nUnder Dartify's privacy rules:\n• The tournament remains open and discoverable on the public /join directory.\n• The private league affiliation will be hidden from public spectators and only visible to registered participants.",
+    "proceedWithLink": "Proceed with Link",
+    "privateRoundBadge": "Private Round",
+    "viewPrivateRound": "Private Round"
   },
   "Admin": {
     "title": "Admin Console",

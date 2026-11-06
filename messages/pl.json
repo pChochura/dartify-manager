@@ -839,6 +839,9 @@
     "noPasswordSet": "Brak hasła",
     "tournamentPassword": "Hasło turnieju",
     "tournamentPasswordDesc": "Przekaż to hasło zawodnikom, którzy mają dołączyć do turnieju.",
+    "leagueAffiliationLabel": "Przynależność ligowa",
+    "viewLeagueStandings": "Zobacz tabelę",
+    "roundNumber": "Kolejka {round}",
     "bracketSimulation": {
       "title": "Podgląd struktury drabinki i wolnych losów (Byes)",
       "fullBracket": "Pełna drabinka",
@@ -2841,7 +2844,15 @@
     "leagueDescLabel": "Opis (opcjonalnie)",
     "leagueDescPlaceholder": "np. 10-tygodniowy letni cykl turniejowy w klubie",
     "cancel": "Anuluj",
-    "creating": "Tworzenie..."
+    "creating": "Tworzenie...",
+    "privacyMismatchModalTitle": "Niezgodność statusu prywatności",
+    "privateTournInPublicLeagueTitle": "Prywatny turniej w publicznej lidze",
+    "privateTournInPublicLeagueDesc": "Łączysz prywatny turniej z ligą publiczną.\n\nZgodnie z zasadami prywatności Dartify:\n• Punkty i pozycje graczy będą publicznie wliczane do tabeli ligowej.\n• W terminarzu ligi runda będzie oznaczona jako zablokowana „Runda prywatna”, chroniąc drabinkę i listę graczy.",
+    "publicTournInPrivateLeagueTitle": "Publiczny turniej w prywatnej lidze",
+    "publicTournInPrivateLeagueDesc": "Łączysz publiczny turniej z ligą prywatną.\n\nZgodnie z zasadami prywatności Dartify:\n• Turniej pozostaje publiczny i widoczny na liście /join dla wszystkich.\n• Przynależność do prywatnej ligi będzie ukryta przed widzami i widoczna tylko dla zarejestrowanych uczestników.",
+    "proceedWithLink": "Połącz mimo to",
+    "privateRoundBadge": "Runda prywatna",
+    "viewPrivateRound": "Runda prywatna"
   },
   "Admin": {
     "title": "Panel administratora",

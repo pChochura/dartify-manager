@@ -144,10 +144,20 @@ export interface RawRoundResultInput {
   count180?: number | null;
 }
 
+export interface LeagueInfoRef {
+  league_name: string;
+  league_slug: string;
+  season_name: string;
+  round_number: number | null;
+  is_private: boolean;
+}
+
 export interface TournamentRoundInput {
   roundNumber: number;
   tournamentId: string;
   tournamentName: string;
   tournamentDate?: string | null;
+  isPrivate?: boolean;
+  publicSlug?: string | null;
   results: RawRoundResultInput[];
 }

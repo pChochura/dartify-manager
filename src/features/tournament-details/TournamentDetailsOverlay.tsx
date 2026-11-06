@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import {
   Trophy,
+  Shield,
   Calendar,
   Banknote,
   QrCode,
@@ -29,9 +30,10 @@ import {
 import { deleteTournamentAction } from '@/app/dashboard/tournaments/actions';
 import { TournamentVisibilityControl } from './TournamentVisibilityControl';
 import type { TournamentRow } from '@/types/rows';
+import type { LeagueInfoRef } from '@/domain/league/types';
 
 interface TournamentDetailsOverlayProps {
-  tournament: TournamentRow;
+  tournament: TournamentRow & { league_info?: LeagueInfoRef | null };
   trigger?: React.ReactNode;
   createdFormatted?: string | null;
   showPassword?: boolean;
@@ -257,6 +259,28 @@ export function TournamentDetailsOverlay({
                   <span className="font-mono font-bold text-xs sm:text-sm text-foreground px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 shrink-0">
                     {tournament.password}
                   </span>
+                </div>
+              )}
+
+              {/* League Affiliation (if tournament is linked to a league) */}
+              {tournament.league_info && (
+                <div className="p-3 sm:px-5 sm:py-3 flex items-center justify-between gap-3 bg-primary/[0.04]">
+                  <div className="flex items-center gap-2 text-primary min-w-0">
+                    <Shield className="size-4 shrink-0" />
+                    <span className="font-semibold text-foreground">{tTourn('leagueAffiliationLabel')}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-right text-xs font-mono font-bold text-foreground">
+                      {tournament.league_info.league_name}
+                      {tournament.round_number ? ` • ${tTourn('roundNumber', { round: tournament.round_number })}` : ''}
+                    </span>
+                    <Button asChild size="sm" variant="outline" className="h-7 px-2.5 text-xs rounded-lg gap-1 border-primary/30 hover:bg-primary/10">
+                      <Link href={`/leagues/${tournament.league_info.league_slug}`} target="_blank">
+                        <span>{tTourn('viewLeagueStandings')}</span>
+                        <ExternalLink className="size-3" />
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               )}
 

@@ -34,10 +34,11 @@ import { ArchivedTournamentsSection } from '@/features/tournament-archive/Archiv
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import type { TournamentRow, ProfileRow } from '@/types/rows';
 import type { ClubWithStats } from '@/domain/club/types';
-import type { League } from '@/domain/league/types';
+import type { League, LeagueInfoRef } from '@/domain/league/types';
 
 export type DashboardTournamentItem = TournamentRow & {
   players?: { count: number }[];
+  league_info?: LeagueInfoRef | null;
 };
 
 export const VALID_DASHBOARD_TABS = [
@@ -196,6 +197,21 @@ export function OrganizerDashboardTabs({
                     : startsFormatted}
                 </span>
               </span>
+            ) : null}
+            {tournament.league_info ? (
+              <div className="flex items-center gap-1.5 text-xs font-mono font-medium truncate">
+                <Link
+                  href={`/leagues/${tournament.league_info.league_slug}`}
+                  className="inline-flex items-center gap-1.5 text-primary hover:underline truncate"
+                  data-prevent-card-click="true"
+                >
+                  <Shield className="size-3.5 shrink-0" />
+                  <span className="truncate">
+                    {tournament.league_info.league_name}
+                    {tournament.round_number ? ` • ${tTourn('roundNumber', { round: tournament.round_number })}` : ''}
+                  </span>
+                </Link>
+              </div>
             ) : null}
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
               <Users className="size-3.5 text-muted-foreground/70 shrink-0" />

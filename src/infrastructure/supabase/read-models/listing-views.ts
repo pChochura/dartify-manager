@@ -1,6 +1,9 @@
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
 import { loadClubRefs } from './tournament-views';
+import type { LeagueInfoRef } from '@/domain/league/types';
+
+export type { LeagueInfoRef };
 
 export type TournamentWithPlayerCount = TournamentRow & {
   players: { count: number }[];
@@ -10,8 +13,38 @@ export type TournamentWithPlayerCount = TournamentRow & {
   venue_website?: string | null;
   club_name?: string | null;
   club_slug?: string | null;
+  league_info?: LeagueInfoRef | null;
 };
 export type PublicHubTournament = TournamentWithPlayerCount;
+
+export async function loadLeagueRefs(
+  db: Db,
+  seasonIds: (string | null | undefined)[]
+): Promise<Map<string, LeagueInfoRef>> {
+  const validIds = Array.from(new Set(seasonIds.filter(Boolean))) as string[];
+  if (validIds.length === 0) return new Map();
+
+  const { data: seasons } = await db
+    .from('league_seasons')
+    .select('id, name, slug, leagues(id, name, slug, is_private)')
+    .in('id', validIds);
+
+  const map = new Map<string, LeagueInfoRef>();
+  for (const s of seasons ?? []) {
+    const league = s.leagues as unknown as { id: string; name: string; slug: string; is_private: boolean } | null;
+    if (league) {
+      map.set(s.id, {
+        league_name: league.name,
+        league_slug: league.slug,
+        season_name: s.name,
+        round_number: null,
+        is_private: Boolean(league.is_private),
+      });
+    }
+  }
+
+  return map;
+}
 
 export const TOURNAMENT_PLAYERS_SELECT = 'players(deleted_at, is_unpaired)';
 
@@ -53,11 +86,22 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
     : { data: [] };
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
-  const clubMap = await loadClubRefs(db, tournaments.map((t) => t.club_id));
+  const [clubMap, leagueMap] = await Promise.all([
+    loadClubRefs(db, tournaments.map((t) => t.club_id)),
+    loadLeagueRefs(db, tournaments.map((t) => t.league_season_id)),
+  ]);
 
   return tournaments.map((t) => {
     const prof = profileMap.get(t.organizer_id);
     const club = t.club_id ? clubMap.get(t.club_id) : undefined;
+    const leagueBase = t.league_season_id ? leagueMap.get(t.league_season_id) : undefined;
+    const league_info = leagueBase
+      ? {
+          ...leagueBase,
+          round_number: t.round_number ?? null,
+        }
+      : null;
+
     return {
       ...withActivePlayerCount(t),
       venue_name: prof?.venue_name || prof?.full_name || null,
@@ -66,6 +110,7 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
       venue_website: prof?.website || null,
       club_name: club?.name ?? null,
       club_slug: club?.slug ?? null,
+      league_info,
     };
   }) as PublicHubTournament[];
 }
@@ -121,8 +166,35 @@ export async function loadOrganizerDashboard(db: Db, organizerId: string) {
     .order('created_at', { ascending: false });
 
   const rawList = allTournaments ?? [];
-  const tournaments = rawList.filter((t) => !t.deleted_at).map(withActivePlayerCount);
-  const archivedTournaments = rawList.filter((t) => Boolean(t.deleted_at)).map(withActivePlayerCount);
+  const leagueMap = await loadLeagueRefs(
+    db,
+    rawList.map((t) => t.league_season_id)
+  );
+
+  const attachLeagueInfo = (
+    t: TournamentRow & { players: { count: number }[] }
+  ): TournamentWithPlayerCount => {
+    const leagueBase = t.league_season_id ? leagueMap.get(t.league_season_id) : undefined;
+    return {
+      ...t,
+      league_info: leagueBase
+        ? {
+            ...leagueBase,
+            round_number: t.round_number ?? null,
+          }
+        : null,
+    };
+  };
+
+  const tournaments = rawList
+    .filter((t) => !t.deleted_at)
+    .map(withActivePlayerCount)
+    .map(attachLeagueInfo);
+
+  const archivedTournaments = rawList
+    .filter((t) => Boolean(t.deleted_at))
+    .map(withActivePlayerCount)
+    .map(attachLeagueInfo);
 
   return {
     profile: profile ?? null,

@@ -628,6 +628,7 @@ export function EditTournamentClient({
             setLeagueSeasonId={setLeagueSeasonId}
             roundNumber={roundNumber}
             setRoundNumber={setRoundNumber}
+            isTournamentPrivate={isPrivate}
           />
 
           {/* Card 2: Venue Boards */}

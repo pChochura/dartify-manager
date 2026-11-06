@@ -14,8 +14,10 @@ import { useActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import {
   ArrowRight,
   Calendar,
+  Lock,
   QrCode,
   Search,
+  Shield,
   Target,
   Users,
   X,
@@ -291,6 +293,31 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                               : formattedDate}
                           </span>
                         </span>
+                      ) : null}
+                      {tourn.league_info && (!tourn.league_info.is_private || isParticipant) ? (
+                        <div className="flex items-center gap-1.5 text-xs font-mono font-medium truncate">
+                          {tourn.league_info.is_private ? (
+                            <span className="inline-flex items-center gap-1.5 text-muted-foreground truncate">
+                              <Lock className="size-3.5 text-amber-500 shrink-0" />
+                              <span className="truncate">
+                                {tourn.league_info.league_name}
+                                {tourn.round_number ? ` • ${tTourn('roundNumber', { round: tourn.round_number })}` : ''}
+                              </span>
+                            </span>
+                          ) : (
+                            <Link
+                              href={`/leagues/${tourn.league_info.league_slug}`}
+                              className="inline-flex items-center gap-1.5 text-primary hover:underline truncate"
+                              data-prevent-card-click="true"
+                            >
+                              <Shield className="size-3.5 shrink-0" />
+                              <span className="truncate">
+                                {tourn.league_info.league_name}
+                                {tourn.round_number ? ` • ${tTourn('roundNumber', { round: tourn.round_number })}` : ''}
+                              </span>
+                            </Link>
+                          )}
+                        </div>
                       ) : null}
                       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                         <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
