@@ -201,7 +201,8 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
     headerList.get('x-forwarded-for')?.split(',')[0].trim() ||
     headerList.get('x-real-ip') ||
     headerList.get('cf-connecting-ip') ||
-    null;
+    headerList.get('true-client-ip') ||
+    (process.env.NODE_ENV === 'development' ? '127.0.0.1' : null);
 
   const [hubContext, activeVenues, nearbyWifiTournaments] = await Promise.all([
     loadScorerHubContext(supabase, user?.id),

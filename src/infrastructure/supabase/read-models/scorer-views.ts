@@ -391,6 +391,41 @@ export async function findNearbyWifiTournaments(
   }
 
   const cleanIp = clientIp.trim();
+
+  // 1. Primary: Use SECURITY DEFINER RPC to bypass user_sessions RLS for unauthenticated / incognito clients
+  try {
+    const { data: rpcTournaments, error: rpcError } = await db.rpc('get_active_tournaments_by_ip', {
+      p_client_ip: cleanIp,
+    });
+
+    if (!rpcError && rpcTournaments && rpcTournaments.length > 0) {
+      const tournaments = await filterOutFinishedTournaments(db, rpcTournaments);
+      return tournaments.map((t) => {
+        const count = t.boards_count > 0 ? t.boards_count : 4;
+        const availableBoards =
+          t.assigned_boards && t.assigned_boards.length > 0
+            ? t.assigned_boards
+            : Array.from({ length: count }, (_, i) => i + 1);
+
+        return {
+          id: t.id,
+          name: t.name,
+          publicSlug: t.public_slug,
+          organizerId: t.organizer_id || '',
+          venueName: t.venue_name || null,
+          status: t.status,
+          boardsCount: count,
+          availableBoards,
+          isPrivate: Boolean(t.is_private),
+          hasPassword: Boolean(t.has_password),
+        };
+      });
+    }
+  } catch {
+    // Fall back to direct table queries below
+  }
+
+  // 2. Fallback: direct table queries (for unit test mocks or environments where RPC is not yet defined)
   const isLocalhost = cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost';
 
   let organizerIds: string[] = [];

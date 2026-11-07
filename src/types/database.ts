@@ -1123,6 +1123,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      get_active_tournaments_by_ip: {
+        Args: {
+          p_client_ip: string
+        }
+        Returns: {
+          id: string
+          name: string
+          public_slug: string
+          organizer_id: string
+          venue_name: string | null
+          status: string
+          boards_count: number
+          assigned_boards: number[] | null
+          is_private: boolean
+          has_password: boolean
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
