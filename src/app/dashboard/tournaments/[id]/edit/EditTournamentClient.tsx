@@ -450,16 +450,37 @@ export function EditTournamentClient({
         }
         description={t('editSubtitle')}
         actions={
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setShowDeleteDialog(true)}
-            className="text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl h-9 px-3 enabled:active:scale-[0.97]"
-          >
-            <Trash2 className="size-3.5" />
-            <span>{t('deleteTournament')}</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowDeleteDialog(true)}
+              className="text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl h-9 px-3 enabled:active:scale-[0.97]"
+            >
+              <Trash2 className="size-3.5" />
+              <span>{t('deleteTournament')}</span>
+            </Button>
+            <Button
+              type="submit"
+              form="tournament-edit-form"
+              size="sm"
+              disabled={submitting}
+              className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{t('saving')}</span>
+                </>
+              ) : (
+                <>
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>{t('saveChanges')}</span>
+                </>
+              )}
+            </Button>
+          </div>
         }
         divided
       />
@@ -531,7 +552,7 @@ export function EditTournamentClient({
       {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
         {/* Left Column: Form */}
-        <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
+        <form id="tournament-edit-form" onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
           {/* Card 1: Tournament Identity & Format */}
           <div className="rounded-2xl border border-border/50 bg-card/25 backdrop-blur-[2px] p-5 sm:p-6 shadow-xs flex flex-col gap-6">
             <div className="flex items-center gap-2.5 pb-1 border-b border-border/40">

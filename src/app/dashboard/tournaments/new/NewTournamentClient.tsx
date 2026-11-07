@@ -450,6 +450,27 @@ export function NewTournamentClient({
           icon={<Trophy />}
           title={t('createNewTitle')}
           description={t('createNewSubtitle')}
+          actions={
+            <Button
+              type="submit"
+              form="tournament-create-form"
+              size="sm"
+              disabled={submitting}
+              className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{t('submitting')}</span>
+                </>
+              ) : (
+                <>
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>{t('submitBtn')}</span>
+                </>
+              )}
+            </Button>
+          }
           divided
         />
 
@@ -458,7 +479,7 @@ export function NewTournamentClient({
         {/* 2-Column Grid: Left = Form & Controls, Right = Sticky Live Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Column: Form */}
-          <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
+          <form id="tournament-create-form" onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
             {draftRestored && (
               <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/10 text-xs font-semibold text-foreground">
                 <div className="flex items-center gap-2">

@@ -129,16 +129,6 @@ export function PlayerRosterList({
                 #{originalIndex + 1}
               </span>
 
-              {/* Desktop-only Seed & Solo badges inline before name */}
-              {player.seed_number ? (
-                <span
-                  className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
-                  title={t('playerDetails.seedLabel') || 'Rozstawienie'}
-                >
-                  #{player.seed_number}
-                </span>
-              ) : null}
-
               {player.is_unpaired && (
                 <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
                   {t('soloFreeAgentBadge') || 'Solo'}
@@ -193,16 +183,6 @@ export function PlayerRosterList({
 
             {/* Bottom row on mobile (indented) / Right section on desktop: Badges & Actions */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pl-[34px] sm:pl-0 flex-wrap sm:flex-nowrap">
-              {/* Mobile-only Seed & Solo badges */}
-              {player.seed_number ? (
-                <span
-                  className="sm:hidden px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
-                  title={t('playerDetails.seedLabel') || 'Rozstawienie'}
-                >
-                  #{player.seed_number}
-                </span>
-              ) : null}
-
               {player.is_unpaired && (
                 <span className="sm:hidden px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
                   {t('soloFreeAgentBadge') || 'Solo'}

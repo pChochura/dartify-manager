@@ -620,14 +620,11 @@ export function StartTournamentDraftCanvas({
   const renderDraftSlot = (
     player: PlayerRow | null | undefined,
     isByeSlot: boolean,
-    slotKey: string,
-    seedNumber?: number | null
+    slotKey: string
   ) => {
     if (player) {
       const isDragOver = dragOverPlayerId === player.id;
       const isBeingDragged = draggedPlayerId === player.id;
-      const seedNumber =
-        player.seed_number ?? orderedPlayers.findIndex((p) => p.id === player.id) + 1;
       const isOpen = swapOverlay?.playerId === player.id;
       const canDrag = !isTouchMode;
 
@@ -668,9 +665,6 @@ export function StartTournamentDraftCanvas({
               canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'
             )}
           >
-            <span className="text-[10px] font-mono font-extrabold shrink-0 px-1.5 py-0.5 rounded-md border transition-colors text-muted-foreground bg-muted/20 border-border/40 pointer-events-none">
-              #{seedNumber}
-            </span>
             <div className="flex flex-col min-w-0 flex-1 pointer-events-none">
               <span className="truncate font-semibold">{player.team_name || player.nickname}</span>
               {teamFormat === 'doubles' && player.team_player1_name && player.team_player2_name && (
@@ -736,9 +730,6 @@ export function StartTournamentDraftCanvas({
         className="flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 text-xs text-muted-foreground/60 bg-muted/5 select-none"
       >
         <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-[10px] font-mono text-muted-foreground/40 shrink-0 px-1.5 py-0.5 rounded-md border border-border/20">
-            {seedNumber ? `#${seedNumber}` : '—'}
-          </span>
           <span className="truncate italic flex items-center gap-1">
             <Clock className="size-2.5 text-muted-foreground/40 shrink-0" />
             <span>{tBracket('tbd')}</span>
@@ -1000,8 +991,8 @@ export function StartTournamentDraftCanvas({
 
                           {/* Player Slots Stack (stable slot keys so DOM nodes never unmount on swap) */}
                           <div className="divide-y divide-border/40">
-                            {renderDraftSlot(p1, isBye && !p1, `${match.id}-slot-1`, (match as unknown as { seed1?: number }).seed1)}
-                            {renderDraftSlot(p2, isBye && !p2, `${match.id}-slot-2`, (match as unknown as { seed2?: number }).seed2)}
+                            {renderDraftSlot(p1, isBye && !p1, `${match.id}-slot-1`)}
+                            {renderDraftSlot(p2, isBye && !p2, `${match.id}-slot-2`)}
                           </div>
                         </div>
                       );

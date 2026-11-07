@@ -729,7 +729,7 @@ export function StationScorerView({
                   variant="outline"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    controller.swapScores();
+                    controller.setShowSwapScoresDialog(true);
                   }}
                   className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all cursor-pointer w-full"
                 >
@@ -846,6 +846,47 @@ export function StationScorerView({
             >
               <RotateCcw className="size-4" />
               <span>{t('resetMatch')}</span>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Swap Scores Confirmation Dialog */}
+      <Dialog open={controller.showSwapScoresDialog} onOpenChange={controller.setShowSwapScoresDialog}>
+        <DialogContent size="sm">
+          <DialogHeader
+            icon={<ArrowLeftRight />}
+            title={t('swapScoresConfirmTitle')}
+            onClose={() => controller.setShowSwapScoresDialog(false)}
+          />
+          <DialogBody>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('swapScoresConfirmDesc', {
+                p1: player1?.nickname || 'Player 1',
+                p2: player2?.nickname || 'Player 2',
+              })}
+            </p>
+          </DialogBody>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => controller.setShowSwapScoresDialog(false)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                controller.swapScores();
+                controller.setShowSwapScoresDialog(false);
+              }}
+              className="gap-1.5"
+            >
+              <ArrowLeftRight className="size-3.5" />
+              <span>{t('swapScores')}</span>
             </Button>
           </DialogFooter>
         </DialogContent>

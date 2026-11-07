@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeftRight, Loader2, AlertCircle, User } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -92,11 +91,6 @@ export function SubstitutePlayerDialog({
                   </span>
                 </div>
               </div>
-              {player.seed_number && (
-                <Badge variant="outline" className="font-mono text-xs font-semibold px-2 py-0.5 rounded-control border-border/40 shrink-0">
-                  #{player.seed_number}
-                </Badge>
-              )}
             </div>
 
             {/* Explanation */}

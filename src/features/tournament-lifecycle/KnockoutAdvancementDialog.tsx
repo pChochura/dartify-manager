@@ -271,11 +271,6 @@ export function KnockoutAdvancementDialog({
                       <span className="text-xs font-semibold text-foreground truncate">
                         {p.nickname}
                       </span>
-                      {p.seed_number && (
-                        <span className="text-[10px] font-mono text-muted-foreground">
-                          {t('advancementDialog.seed', { seed: p.seed_number })}
-                        </span>
-                      )}
                     </div>
                   </label>
                 );

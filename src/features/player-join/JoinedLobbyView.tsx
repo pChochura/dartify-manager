@@ -75,12 +75,6 @@ export function JoinedLobbyView({
             <Check className="size-8 text-primary" />
 
             <div className="flex flex-col gap-1 items-start w-full">
-              <Badge
-                variant="outline"
-                className="font-mono text-xs border-border/60 text-muted-foreground bg-muted/20 rounded-md px-2 py-0.5"
-              >
-                {t('seedBadge', { seed: storedPlayer.seed_number || 1 })}
-              </Badge>
               <div className="flex items-center justify-between gap-2 w-full mt-1">
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground truncate">
                   {storedPlayer.nickname}

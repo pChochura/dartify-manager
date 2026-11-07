@@ -147,14 +147,6 @@ export function MatchIntentGuardScreen({
               <span className="font-black text-base sm:text-xl text-foreground truncate tracking-tight">
                 {p1Name}
               </span>
-              {player1?.seed_number != null && (
-                <Badge
-                  variant="outline"
-                  className="font-mono text-[10px] px-1.5 py-0 border-border/60 text-muted-foreground shrink-0"
-                >
-                  #{player1.seed_number}
-                </Badge>
-              )}
             </div>
             <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate max-w-full">
               {tournament.team_format === 'doubles' && player1?.team_player1_name && player1?.team_player2_name
@@ -173,14 +165,6 @@ export function MatchIntentGuardScreen({
           {/* Player 2 */}
           <div className="flex flex-col items-end text-right min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 max-w-full justify-end">
-              {player2?.seed_number != null && (
-                <Badge
-                  variant="outline"
-                  className="font-mono text-[10px] px-1.5 py-0 border-border/60 text-muted-foreground shrink-0"
-                >
-                  #{player2.seed_number}
-                </Badge>
-              )}
               <span className="font-black text-base sm:text-xl text-foreground truncate tracking-tight">
                 {p2Name}
               </span>

@@ -1410,14 +1410,18 @@ export function MatchScorerClient({
       <Dialog open={showSwapScoresDialog} onOpenChange={setShowSwapScoresDialog}>
         <DialogContent size="sm">
           <DialogHeader
-            icon={<ArrowLeftRight className="size-5 text-primary shrink-0" />}
+            icon={<ArrowLeftRight />}
             title={t('swapScoresConfirmTitle')}
-            description={t('swapScoresConfirmDesc', {
-              p1: player1?.nickname || 'Player 1',
-              p2: player2?.nickname || 'Player 2',
-            })}
             onClose={() => setShowSwapScoresDialog(false)}
           />
+          <DialogBody>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('swapScoresConfirmDesc', {
+                p1: player1?.nickname || 'Player 1',
+                p2: player2?.nickname || 'Player 2',
+              })}
+            </p>
+          </DialogBody>
           <DialogFooter>
             <Button
               type="button"

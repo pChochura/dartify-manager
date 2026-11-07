@@ -211,11 +211,6 @@ export function BracketView({ model }: { model: TvViewModel }) {
                                 )}
                               >
                                 <div className="flex min-w-0 items-center gap-1.5">
-                                  {entry.player?.seed_number ? (
-                                    <span className="shrink-0 font-mono text-[9px] text-muted-foreground/70">
-                                      #{entry.player.seed_number}
-                                    </span>
-                                  ) : null}
                                   <span className={cn("min-w-0 truncate", bracketNameFontSize)} title={entry.name}>
                                     {entry.name}
                                   </span>

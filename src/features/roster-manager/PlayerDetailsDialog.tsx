@@ -15,10 +15,8 @@ import {
   ExternalLink,
   ArrowLeftRight,
   RotateCcw,
-  X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -203,49 +201,17 @@ export function PlayerDetailsDialog({
             {/* Nickname, Team & Seed */}
             {isDoubles && !player.is_unpaired ? (
               <div className="flex flex-col gap-3">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2 flex flex-col gap-1.5">
-                    <Label htmlFor="player-team-name" className="text-xs font-semibold text-foreground">
-                      {t('teamNameLabel')}
-                    </Label>
-                    <Input
-                      id="player-team-name"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      placeholder={t('teamNamePlaceholder')}
-                      className="h-10 text-sm font-semibold"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
-                      {t('playerDetails.seedLabel')}
-                    </Label>
-                    <div className="relative flex items-center">
-                      <Input
-                        id="player-seed"
-                        type="number"
-                        min="1"
-                        max="128"
-                        value={seedNumber ?? ''}
-                        onChange={(e) => {
-                          const val = parseInt(e.target.value, 10);
-                          setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
-                        }}
-                        placeholder="—"
-                        className="h-10 text-sm font-mono font-bold text-center"
-                      />
-                      {seedNumber !== null && (
-                        <IconButton
-                          label={t('playerDetails.clearSeed')}
-                          size="sm"
-                          onClick={() => setSeedNumber(null)}
-                          className="absolute right-1 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
-                        >
-                          <X />
-                        </IconButton>
-                      )}
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="player-team-name" className="text-xs font-semibold text-foreground">
+                    {t('teamNameLabel')}
+                  </Label>
+                  <Input
+                    id="player-team-name"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    placeholder={t('teamNamePlaceholder')}
+                    className="h-10 text-sm font-semibold"
+                  />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -276,49 +242,17 @@ export function PlayerDetailsDialog({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="sm:col-span-2 flex flex-col gap-1.5">
-                  <Label htmlFor="player-nickname" className="text-xs font-semibold text-foreground">
-                    {t('playerDetails.nicknameLabel')}
-                  </Label>
-                  <Input
-                    id="player-nickname"
-                    value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
-                    required
-                    className="h-10 text-sm font-semibold"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="player-seed" className="text-xs font-semibold text-foreground">
-                    {t('playerDetails.seedLabel')}
-                  </Label>
-                  <div className="relative flex items-center">
-                    <Input
-                      id="player-seed"
-                      type="number"
-                      min="1"
-                      max="128"
-                      value={seedNumber ?? ''}
-                      onChange={(e) => {
-                        const val = parseInt(e.target.value, 10);
-                        setSeedNumber(Number.isNaN(val) ? null : Math.max(1, Math.min(128, val)));
-                      }}
-                      placeholder="—"
-                      className="h-10 text-sm font-mono font-bold text-center"
-                    />
-                    {seedNumber !== null && (
-                      <IconButton
-                        label={t('playerDetails.clearSeed')}
-                        size="sm"
-                        onClick={() => setSeedNumber(null)}
-                        className="absolute right-1 text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
-                      >
-                        <X />
-                      </IconButton>
-                    )}
-                  </div>
-                </div>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="player-nickname" className="text-xs font-semibold text-foreground">
+                  {t('playerDetails.nicknameLabel')}
+                </Label>
+                <Input
+                  id="player-nickname"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  required
+                  className="h-10 text-sm font-semibold"
+                />
               </div>
             )}
 

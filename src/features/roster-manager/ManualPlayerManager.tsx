@@ -488,14 +488,14 @@ export function ManualPlayerManager({
 
           {showArchived && (
             <div className="px-4 sm:px-5 pb-4 flex flex-col divide-y divide-border/20">
-              {roster.archivedPlayers.map((player) => (
+              {roster.archivedPlayers.map((player, idx) => (
                 <div
                   key={player.id}
                   className="py-2.5 flex items-center justify-between gap-3 text-xs group hover:bg-muted/10 px-2 -mx-2 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <span className="font-mono text-xs font-bold text-muted-foreground/50 w-6 text-right shrink-0">
-                      {player.seed_number ? `#${player.seed_number}` : '-'}
+                      #{idx + 1}
                     </span>
 
                     <Button
