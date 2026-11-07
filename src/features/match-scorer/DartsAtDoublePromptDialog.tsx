@@ -2,8 +2,15 @@
 
 import React, { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Target } from '@/components/icons';
 import { getDartsAtDoubleOptions } from '@/domain/tournament/checkouts';
 import { cn } from '@/lib/utils';
 
@@ -23,6 +30,7 @@ export function DartsAtDoublePromptDialog({
   onDismiss,
 }: DartsAtDoublePromptDialogProps) {
   const t = useTranslations('MatchScorer');
+  const tCommon = useTranslations('Common');
   const options = getDartsAtDoubleOptions(scoreBefore, false);
 
   useEffect(() => {
@@ -51,54 +59,56 @@ export function DartsAtDoublePromptDialog({
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onDismiss()}>
-      <DialogContent
-        disableBackDismiss
-        className="max-w-xs sm:max-w-sm density-distance p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center"
-      >
-        <DialogHeader className="p-0 border-b-0 space-y-1 text-center items-center">
-          <DialogTitle className="text-base sm:text-lg font-black tracking-tight text-foreground text-center">
-            {t('dartsAtDoublePrompt')}
-          </DialogTitle>
-          <p className="text-xs font-semibold text-muted-foreground text-center">
-            {playerNickname ? `${playerNickname} • ` : ''}
-            <span className="font-mono font-bold text-foreground">
-              {t('scoreRemaining', { score: scoreBefore })}
-            </span>
-          </p>
-        </DialogHeader>
+      <DialogContent size="sm">
+        <DialogHeader
+          icon={<Target />}
+          title={t('dartsAtDoublePrompt')}
+          description={
+            playerNickname
+              ? `${playerNickname} • ${t('scoreRemaining', { score: scoreBefore })}`
+              : t('scoreRemaining', { score: scoreBefore })
+          }
+          onClose={onDismiss}
+        />
 
-        <div
-          className={cn(
-            'grid gap-2.5 my-4 w-full',
-            options.length === 4 ? 'grid-cols-4' : 'grid-cols-3'
-          )}
-        >
-          {options.map((numDarts) => (
-            <Button
-              key={numDarts}
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => onSelect(numDarts)}
-              className="h-14 sm:h-16 rounded-xl font-mono font-black text-xl flex flex-col items-center justify-center gap-0 border-border/60 bg-muted/20 text-foreground hover:bg-card hover:border-primary hover:text-primary transition-all cursor-pointer shadow-xs active:scale-95"
-            >
-              <span>{numDarts}</span>
-              <span className="text-[9px] font-sans font-bold uppercase tracking-wider text-muted-foreground">
-                {t('dartsCount', { count: numDarts })}
-              </span>
-            </Button>
-          ))}
-        </div>
+        <DialogBody className="space-y-4 py-2">
+          <div
+            className={cn(
+              'grid gap-2.5 w-full',
+              options.length === 4 ? 'grid-cols-4' : 'grid-cols-3'
+            )}
+          >
+            {options.map((numDarts) => (
+              <Button
+                key={numDarts}
+                type="button"
+                variant="outline"
+                onClick={() => onSelect(numDarts)}
+                aria-label={t('dartsCount', { count: numDarts })}
+                className={cn(
+                  'aspect-square h-auto p-0 flex flex-col items-center justify-center rounded-2xl font-mono font-black transition-all shadow-xs cursor-pointer',
+                  'border-border/60 bg-muted/20 text-foreground hover:bg-muted/35 hover:border-primary hover:text-primary active:scale-[0.96]'
+                )}
+              >
+                <span className="text-2xl sm:text-3xl leading-none">{numDarts}</span>
+                <span className="text-[10px] uppercase font-sans font-bold text-muted-foreground tracking-wider mt-1">
+                  {t('dartsCount', { count: numDarts })}
+                </span>
+              </Button>
+            ))}
+          </div>
+        </DialogBody>
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={onDismiss}
-          className="h-8 px-3 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground"
-        >
-          {t('skip')}
-        </Button>
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onDismiss}
+          >
+            {tCommon('cancel')}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
