@@ -14,10 +14,7 @@ ON CONFLICT (id) DO UPDATE SET
   file_size_limit = EXCLUDED.file_size_limit,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
--- 2. Ensure conflict resolution index for storage upsert (avoids error 42P10)
-CREATE UNIQUE INDEX IF NOT EXISTS bucketid_objname ON storage.objects (name, bucket_id);
-
--- 3. RLS policies on storage.objects for the images bucket
+-- 2. RLS policies on storage.objects for the images bucket
 DROP POLICY IF EXISTS "Public image access" ON storage.objects;
 CREATE POLICY "Public image access"
   ON storage.objects FOR SELECT
