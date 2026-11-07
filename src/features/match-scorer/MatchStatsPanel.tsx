@@ -148,15 +148,37 @@ export function MatchStatsPanel({
       <div className="grid grid-cols-2 gap-4 px-5 py-2.5 border-b border-border/40 shrink-0 bg-muted/5">
         <div className="flex flex-col min-w-0">
           {player1 ? (
-            <Link
-              href={`/player/${player1.user_id || player1.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
-              title={player1.nickname}
-            >
-              {player1.nickname}
-            </Link>
+            isDoubles && player1.team_player1_name && player1.team_player2_name ? (
+              <div className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
+                <Link
+                  href={`/player/${player1.team_player1_user_id || player1.user_id || player1.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate hover:underline hover:text-primary transition-colors"
+                >
+                  {player1.team_player1_name}
+                </Link>
+                <span>/</span>
+                <Link
+                  href={`/player/${player1.team_player2_user_id || player1.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate hover:underline hover:text-primary transition-colors"
+                >
+                  {player1.team_player2_name}
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href={`/player/${player1.user_id || player1.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
+                title={player1.nickname}
+              >
+                {player1.nickname}
+              </Link>
+            )
           ) : (
             <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
               Player 1
@@ -179,15 +201,37 @@ export function MatchStatsPanel({
 
         <div className="flex flex-col items-end min-w-0 text-right">
           {player2 ? (
-            <Link
-              href={`/player/${player2.user_id || player2.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
-              title={player2.nickname}
-            >
-              {player2.nickname}
-            </Link>
+            isDoubles && player2.team_player1_name && player2.team_player2_name ? (
+              <div className="flex items-center justify-end gap-1 text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
+                <Link
+                  href={`/player/${player2.team_player1_user_id || player2.user_id || player2.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate hover:underline hover:text-primary transition-colors"
+                >
+                  {player2.team_player1_name}
+                </Link>
+                <span>/</span>
+                <Link
+                  href={`/player/${player2.team_player2_user_id || player2.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate hover:underline hover:text-primary transition-colors"
+                >
+                  {player2.team_player2_name}
+                </Link>
+              </div>
+            ) : (
+              <Link
+                href={`/player/${player2.user_id || player2.id}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate hover:underline hover:text-primary transition-colors"
+                title={player2.nickname}
+              >
+                {player2.nickname}
+              </Link>
+            )
           ) : (
             <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground/70 truncate">
               Player 2

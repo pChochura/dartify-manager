@@ -187,7 +187,18 @@ describe('buildBracketView', () => {
     expect(view.columns[2].matches).toHaveLength(1);
 
     const r1Matches = view.columns[0].matches;
-    expect(r1Matches.every((m) => m.status === 'pending')).toBe(true);
+    // Matches with 1 player and 1 empty slot have BYE status and are marked as won
+    expect(r1Matches[0].status).toBe('bye');
+    expect(r1Matches[0].winner_id).toBe('p1');
+    expect(r1Matches[1].status).toBe('pending');
+    expect(r1Matches[2].status).toBe('bye');
+    expect(r1Matches[2].winner_id).toBe('p2');
+    expect(r1Matches[3].status).toBe('pending');
+
+    // Round 2 matches receive advanced BYE winners
+    const r2Matches = view.columns[1].matches;
+    expect(r2Matches[0].player1_id).toBe('p1');
+    expect(r2Matches[1].player1_id).toBe('p2');
 
     // Seeds in 8-player bracket: Match 1: 1 vs 8, Match 2: 4 vs 5, Match 3: 2 vs 7, Match 4: 3 vs 6
     const m1 = r1Matches[0] as unknown as { player1_id: string | null; player2_id: string | null; seed1: number; seed2: number };
@@ -221,8 +232,9 @@ describe('buildBracketView', () => {
     expect(r1Matches[1].next_match_id).toBe(view.columns[1].matches[0].id);
     expect(r1Matches[1].next_match_slot).toBe(2);
 
-    // Later rounds have no players assigned yet
-    expect(view.columns[1].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
+    // Round 2 has advanced BYE winners; Round 3 (final) remains TBD
+    expect(view.columns[1].matches[0].player1_id).toBe('p1');
+    expect(view.columns[1].matches[1].player1_id).toBe('p2');
     expect(view.columns[2].matches.every((m) => m.player1_id === null && m.player2_id === null)).toBe(true);
   });
 

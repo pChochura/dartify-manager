@@ -262,6 +262,8 @@ export function TVScoreboardClient({
       autoScroll: presentation.autoScroll,
       isCastReceiver: presentation.isCastReceiver,
       venueName,
+      doubleElimination: view.doubleElimination,
+      activePhaseIndex: view.finalPhaseIndex,
     };
   }, [
     t,

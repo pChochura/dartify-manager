@@ -143,18 +143,52 @@ export function BracketMatchCard({
             {p1 ? (
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Link
-                    href={`/player/${p1.user_id || p1.id}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                  >
-                    {p1.team_name || p1.nickname}
-                  </Link>
+                  {!p1.team_name && p1.team_player1_name && p1.team_player2_name ? (
+                    <div className="flex items-center gap-1 min-w-0 font-medium truncate">
+                      <Link
+                        href={`/player/${p1.team_player1_user_id || p1.user_id || p1.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate hover:underline hover:text-primary transition-colors"
+                      >
+                        {p1.team_player1_name}
+                      </Link>
+                      <span className="text-muted-foreground shrink-0">/</span>
+                      <Link
+                        href={`/player/${p1.team_player2_user_id || p1.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate hover:underline hover:text-primary transition-colors"
+                      >
+                        {p1.team_player2_name}
+                      </Link>
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/player/${p1.user_id || p1.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                    >
+                      {p1.team_name || p1.nickname}
+                    </Link>
+                  )}
                 </div>
                 {p1.team_name && p1.team_player1_name && p1.team_player2_name && (
-                  <span className="text-[10px] text-muted-foreground truncate">
-                    {p1.team_player1_name} & {p1.team_player2_name}
-                  </span>
+                  <div className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
+                    <Link
+                      href={`/player/${p1.team_player1_user_id || p1.user_id || p1.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:underline hover:text-primary transition-colors truncate"
+                    >
+                      {p1.team_player1_name}
+                    </Link>
+                    <span className="shrink-0">&</span>
+                    <Link
+                      href={`/player/${p1.team_player2_user_id || p1.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:underline hover:text-primary transition-colors truncate"
+                    >
+                      {p1.team_player2_name}
+                    </Link>
+                  </div>
                 )}
               </div>
             ) : (
@@ -190,18 +224,52 @@ export function BracketMatchCard({
             ) : p2 ? (
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Link
-                    href={`/player/${p2.user_id || p2.id}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                  >
-                    {p2.team_name || p2.nickname}
-                  </Link>
+                  {!p2.team_name && p2.team_player1_name && p2.team_player2_name ? (
+                    <div className="flex items-center gap-1 min-w-0 font-medium truncate">
+                      <Link
+                        href={`/player/${p2.team_player1_user_id || p2.user_id || p2.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate hover:underline hover:text-primary transition-colors"
+                      >
+                        {p2.team_player1_name}
+                      </Link>
+                      <span className="text-muted-foreground shrink-0">/</span>
+                      <Link
+                        href={`/player/${p2.team_player2_user_id || p2.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate hover:underline hover:text-primary transition-colors"
+                      >
+                        {p2.team_player2_name}
+                      </Link>
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/player/${p2.user_id || p2.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="truncate hover:underline hover:text-primary transition-colors font-medium"
+                    >
+                      {p2.team_name || p2.nickname}
+                    </Link>
+                  )}
                 </div>
                 {p2.team_name && p2.team_player1_name && p2.team_player2_name && (
-                  <span className="text-[10px] text-muted-foreground truncate">
-                    {p2.team_player1_name} & {p2.team_player2_name}
-                  </span>
+                  <div className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
+                    <Link
+                      href={`/player/${p2.team_player1_user_id || p2.user_id || p2.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:underline hover:text-primary transition-colors truncate"
+                    >
+                      {p2.team_player1_name}
+                    </Link>
+                    <span className="shrink-0">&</span>
+                    <Link
+                      href={`/player/${p2.team_player2_user_id || p2.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hover:underline hover:text-primary transition-colors truncate"
+                    >
+                      {p2.team_player2_name}
+                    </Link>
+                  </div>
                 )}
               </div>
             ) : (

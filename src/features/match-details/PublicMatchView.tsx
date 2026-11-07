@@ -352,12 +352,30 @@ export function PublicMatchView({
                     <div className="flex items-center gap-2 min-w-0">
                       {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                       {player1 ? (
-                        <Link
-                          href={`/player/${player1.user_id || player1.id}`}
-                          className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                        >
-                          {player1.nickname}
-                        </Link>
+                        player1.team_player1_name && player1.team_player2_name ? (
+                          <div className="flex items-center gap-1.5 font-bold text-base sm:text-xl text-foreground truncate">
+                            <Link
+                              href={`/player/${player1.team_player1_user_id || player1.user_id || player1.id}`}
+                              className="hover:underline hover:text-primary truncate transition-colors"
+                            >
+                              {player1.team_player1_name}
+                            </Link>
+                            <span className="text-muted-foreground shrink-0">/</span>
+                            <Link
+                              href={`/player/${player1.team_player2_user_id || player1.id}`}
+                              className="hover:underline hover:text-primary truncate transition-colors"
+                            >
+                              {player1.team_player2_name}
+                            </Link>
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/player/${player1.user_id || player1.id}`}
+                            className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                          >
+                            {player1.nickname}
+                          </Link>
+                        )
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                           {tBracket('tbd')}
@@ -432,12 +450,30 @@ export function PublicMatchView({
                     <div className="flex items-center gap-2 min-w-0">
                       {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                       {player2 ? (
-                        <Link
-                          href={`/player/${player2.user_id || player2.id}`}
-                          className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                        >
-                          {player2.nickname}
-                        </Link>
+                        player2.team_player1_name && player2.team_player2_name ? (
+                          <div className="flex items-center gap-1.5 font-bold text-base sm:text-xl text-foreground truncate">
+                            <Link
+                              href={`/player/${player2.team_player1_user_id || player2.user_id || player2.id}`}
+                              className="hover:underline hover:text-primary truncate transition-colors"
+                            >
+                              {player2.team_player1_name}
+                            </Link>
+                            <span className="text-muted-foreground shrink-0">/</span>
+                            <Link
+                              href={`/player/${player2.team_player2_user_id || player2.id}`}
+                              className="hover:underline hover:text-primary truncate transition-colors"
+                            >
+                              {player2.team_player2_name}
+                            </Link>
+                          </div>
+                        ) : (
+                          <Link
+                            href={`/player/${player2.user_id || player2.id}`}
+                            className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                          >
+                            {player2.nickname}
+                          </Link>
+                        )
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                           {tBracket('tbd')}

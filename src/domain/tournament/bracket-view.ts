@@ -360,6 +360,20 @@ export function projectSinglePhaseColumns(
     match.current_turn_player_id = p1?.id || p2?.id || null;
     (match as unknown as { seed1: number; seed2: number }).seed1 = seed1;
     (match as unknown as { seed1: number; seed2: number }).seed2 = seed2;
+
+    if (!p1 || !p2) {
+      const winner = p1 || p2;
+      if (winner) {
+        match.status = 'bye';
+        match.winner_id = winner.id;
+        const parentMatch = byRound[2]?.find((m) => m.id === match.next_match_id);
+        if (parentMatch) {
+          if (match.next_match_slot === 1) parentMatch.player1_id = winner.id;
+          else parentMatch.player2_id = winner.id;
+          parentMatch.current_turn_player_id = parentMatch.player1_id || parentMatch.player2_id;
+        }
+      }
+    }
   });
 
   const columns: BracketColumn[] = [];

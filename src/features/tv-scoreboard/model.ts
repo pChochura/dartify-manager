@@ -1,4 +1,5 @@
 import type { BracketRound } from '@/domain/tournament/tv-view';
+import type { DoubleEliminationBracket } from '@/domain/tournament/bracket-view';
 import type { TournamentPodium } from '@/domain/tournament/podium';
 import type { PlayerTournamentStats } from '@/domain/tournament/tournament-stats';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
@@ -16,6 +17,8 @@ export interface TvViewModel {
   playerMap: Map<string, PlayerRow>;
   boardMap: Map<string, BoardRow>;
   visibleBracketRounds: BracketRound[];
+  doubleElimination?: DoubleEliminationBracket[];
+  activePhaseIndex?: number;
   queuedMatches: MatchRow[];
   activeBoardsCount: number;
   finalMatch: MatchRow | undefined;

@@ -1,6 +1,6 @@
 import type { TournamentPhase } from './phases';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
-import { buildBracketView, isGroupFormat, type RoundTitle } from './bracket-view';
+import { buildBracketView, isGroupFormat, type DoubleEliminationBracket, type RoundTitle } from './bracket-view';
 
 const FINISHED_STATUSES = ['completed', 'walkover', 'bye', 'cancelled'];
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;
@@ -21,6 +21,7 @@ export interface TvBoardView {
   maxMatchesInRound: number;
   queuedMatches: MatchRow[];
   activeBoardsCount: number;
+  doubleElimination?: DoubleEliminationBracket[];
 }
 
 export function getFinalMatch(matches: MatchRow[], phases: TournamentPhase[]) {
@@ -77,14 +78,21 @@ export function deriveTvBoardView(
   players: PlayerRow[] = [],
   options?: { maxPlayers?: number | null; tournamentId?: string }
 ): TvBoardView {
-  const rounds = groupMatchesByRound(matches, phases, players, options);
+  const bracketView = buildBracketView(matches, players, phases, options);
+  const rounds = bracketView.columns.map((col) => ({
+    phaseIndex: col.phaseIndex,
+    round: col.round,
+    phase: col.phase,
+    matches: col.matches,
+    title: col.title,
+  }));
   const firstUpcoming = rounds.findIndex(({ matches: roundMatches }) =>
     roundMatches.some((match) => !FINISHED_STATUSES.includes(match.status))
   );
   const visibleRounds = firstUpcoming === -1 ? [] : rounds.slice(firstUpcoming);
 
   return {
-    finalPhaseIndex: Math.max(0, ...matches.map(phaseOf)),
+    finalPhaseIndex: bracketView.activePhaseIndex ?? Math.max(0, ...matches.map(phaseOf)),
     finalMatch: getFinalMatch(matches, phases),
     rounds,
     visibleRounds,
@@ -97,6 +105,7 @@ export function deriveTvBoardView(
         (b.status === 'active' || b.status === 'calling') &&
         matches.some((m) => m.board_id === b.id && (m.status === 'in_progress' || m.status === 'calling'))
     ).length,
+    doubleElimination: bracketView.doubleElimination,
   };
 }
 
