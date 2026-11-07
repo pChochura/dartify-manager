@@ -76,8 +76,8 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
     return [];
   }
 
-  const organizerIds = Array.from(
-    new Set(tournaments.map((t) => t.organizer_id).filter(Boolean))
+  const organizerIds: string[] = Array.from(
+    new Set(tournaments.map((t) => t.organizer_id).filter((id): id is string => Boolean(id)))
   );
 
   const { data: profiles } = organizerIds.length > 0
@@ -94,7 +94,7 @@ export async function listJoinableTournaments(db: Db, limit = 50): Promise<Publi
   ]);
 
   return tournaments.map((t) => {
-    const prof = profileMap.get(t.organizer_id);
+    const prof = t.organizer_id ? profileMap.get(t.organizer_id) : undefined;
     const club = t.club_id ? clubMap.get(t.club_id) : undefined;
     const leagueBase = t.league_season_id ? leagueMap.get(t.league_season_id) : undefined;
     const league_info = leagueBase
@@ -189,12 +189,12 @@ export async function loadOrganizerDashboard(db: Db, organizerId: string) {
   };
 
   const tournaments = rawList
-    .filter((t) => !t.deleted_at)
+    .filter((t) => !t.deleted_at && t.bracket_type !== 'adhoc')
     .map(withActivePlayerCount)
     .map(attachLeagueInfo);
 
   const archivedTournaments = rawList
-    .filter((t) => Boolean(t.deleted_at))
+    .filter((t) => Boolean(t.deleted_at) && t.bracket_type !== 'adhoc')
     .map(withActivePlayerCount)
     .map(attachLeagueInfo);
 
@@ -235,6 +235,7 @@ export async function listOrganizerActiveTournaments(
     .from('tournaments')
     .select('id, name, public_slug, status, boards_count')
     .eq('organizer_id', organizerId)
+    .neq('bracket_type', 'adhoc')
     .is('deleted_at', null)
     .in('status', ['open', 'in_progress'])
     .order('created_at', { ascending: false });

@@ -860,7 +860,7 @@ export type Database = {
           legs_to_win: number
           max_players: number
           name: string
-          organizer_id: string
+          organizer_id: string | null
           password: string | null
           phases: Json
           public_slug: string
@@ -904,7 +904,7 @@ export type Database = {
           legs_to_win?: number
           max_players?: number
           name: string
-          organizer_id: string
+          organizer_id?: string | null
           password?: string | null
           phases?: Json
           public_slug: string

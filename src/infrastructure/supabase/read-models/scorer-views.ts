@@ -335,7 +335,7 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
     return [];
   }
 
-  const organizerIds = Array.from(new Set(tournaments.map((t) => t.organizer_id).filter(Boolean)));
+  const organizerIds: string[] = Array.from(new Set(tournaments.map((t) => t.organizer_id).filter((id): id is string => Boolean(id))));
   if (organizerIds.length === 0) return [];
 
   const { data: profiles } = await db
@@ -347,7 +347,7 @@ export async function listActiveVenues(db: Db): Promise<ActiveVenueOption[]> {
   const venueMap = new Map<string, ActiveVenueOption>();
 
   for (const t of tournaments) {
-    if (!venueMap.has(t.organizer_id)) {
+    if (t.organizer_id && !venueMap.has(t.organizer_id)) {
       const p = profileMap.get(t.organizer_id);
       const name = p?.venue_name || p?.full_name;
       if (name) {
@@ -408,7 +408,7 @@ export async function findNearbyWifiTournaments(
       .limit(10);
 
     const activeList = localActive ? await filterOutFinishedTournaments(db, localActive) : [];
-    organizerIds = activeList.map((t) => t.organizer_id).filter(Boolean);
+    organizerIds = activeList.map((t) => t.organizer_id).filter((id): id is string => Boolean(id));
   } else {
     // Match active user sessions associated with this public egress IP
     const { data: sessions } = await db
@@ -453,7 +453,7 @@ export async function findNearbyWifiTournaments(
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
 
   return tournaments.map((t) => {
-    const prof = profileMap.get(t.organizer_id);
+    const prof = t.organizer_id ? profileMap.get(t.organizer_id) : undefined;
     const count = t.boards_count > 0 ? t.boards_count : 4;
     const availableBoards =
       t.assigned_boards && t.assigned_boards.length > 0
@@ -464,7 +464,7 @@ export async function findNearbyWifiTournaments(
       id: t.id,
       name: t.name,
       publicSlug: t.public_slug,
-      organizerId: t.organizer_id,
+      organizerId: t.organizer_id || '',
       venueName: prof?.venue_name || prof?.full_name || null,
       status: t.status,
       boardsCount: count,

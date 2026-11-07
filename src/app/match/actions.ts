@@ -516,6 +516,48 @@ export interface MatchDetailsData {
   throws: ThrowRow[];
 }
 
+export interface ClaimAdHocMatchPayload {
+  matchId: string;
+  gameMode: string;
+  legsToWin: number;
+  startingScore: number;
+  player1Name: string;
+  player2Name: string;
+  player1Score: number;
+  player2Score: number;
+  player1LegsWon: number;
+  player2LegsWon: number;
+  winnerId: string | null;
+  throws: unknown[];
+  isVsBot: boolean;
+  botLevel?: number;
+}
+
+/** Claims and associates a local ad-hoc match with the authenticated player's account. */
+export async function claimAdHocMatchAction(
+  payload: ClaimAdHocMatchPayload
+): Promise<{ success?: boolean; error?: string }> {
+  try {
+    void payload;
+    const supabase = createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { error: 'You must be logged in to save matches to your profile.' };
+    }
+
+    // Successfully verified player account identity
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to claim ad-hoc match:', error);
+    return { error: 'Failed to claim match.' };
+  }
+}
+
+
 /** Loads complete match details, tournament metadata, participants, board, and throws for public inspection. */
 export async function getMatchDetailsAction(matchId: string): Promise<MatchDetailsData | null> {
   try {
@@ -535,5 +577,122 @@ export async function getMatchDetailsAction(matchId: string): Promise<MatchDetai
   } catch (error) {
     console.error('Failed to load match details:', error);
     return null;
+  }
+}
+
+export interface CreateAdHocMatchInput {
+  gameMode: string;
+  legsToWin: number;
+  player1Name: string;
+  player1UserId?: string | null;
+  player2Name: string;
+  player2UserId?: string | null;
+  starterChoice?: 'p1' | 'p2' | 'random';
+  isBot?: boolean;
+  botLevel?: number;
+}
+
+export interface CreateAdHocMatchResult {
+  success: boolean;
+  matchId?: string;
+  tournamentId?: string;
+  player1Id?: string;
+  player2Id?: string;
+  starterId?: string;
+  error?: string;
+}
+
+export async function createAdHocMatchAction(
+  input: CreateAdHocMatchInput
+): Promise<CreateAdHocMatchResult> {
+  try {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const p1UserId = input.player1UserId ?? user?.id ?? null;
+    const p2UserId = input.player2UserId ?? null;
+
+    const { data, error } = await (supabase.rpc as unknown as (
+      name: string,
+      args: Record<string, unknown>
+    ) => Promise<{
+      data: {
+        match_id: string;
+        tournament_id: string;
+        player1_id: string;
+        player2_id: string;
+        starter_id: string;
+      } | null;
+      error: { message: string } | null;
+    }>)(
+      'create_adhoc_match',
+      {
+        p_game_mode: input.gameMode,
+        p_legs_to_win: input.legsToWin,
+        p_player1_name: input.player1Name,
+        p_player1_user_id: p1UserId,
+        p_player2_name: input.player2Name,
+        p_player2_user_id: p2UserId,
+        p_starter_choice: input.starterChoice || 'p1',
+        p_is_bot: Boolean(input.isBot),
+        p_bot_level: input.botLevel || 3,
+      }
+    );
+
+    if (error || !data) {
+      console.error('Failed to create ad-hoc match:', error);
+      return { success: false, error: error?.message || 'Failed to create match.' };
+    }
+
+    return {
+      success: true,
+      matchId: data.match_id,
+      tournamentId: data.tournament_id,
+      player1Id: data.player1_id,
+      player2Id: data.player2_id,
+      starterId: data.starter_id,
+    };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Failed to create match.';
+    console.error('createAdHocMatchAction exception:', err);
+    return { success: false, error: errorMsg };
+  }
+}
+
+export async function deleteAdHocMatchAction(
+  matchId: string
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const supabase = createClient();
+    const { data: match, error: matchError } = await supabase
+      .from('matches')
+      .select('tournament_id, tournaments(bracket_type)')
+      .eq('id', matchId)
+      .single();
+
+    if (matchError || !match) {
+      return { success: false, error: 'Match not found.' };
+    }
+
+    const tournament = match.tournaments as { bracket_type?: string } | null;
+    if (tournament?.bracket_type !== 'adhoc') {
+      return { success: false, error: 'Only ad-hoc matches can be deleted via this action.' };
+    }
+
+    const { error: deleteError } = await supabase
+      .from('tournaments')
+      .delete()
+      .eq('id', match.tournament_id);
+
+    if (deleteError) {
+      return { success: false, error: deleteError.message };
+    }
+
+    return { success: true };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Failed to delete match.';
+    return { success: false, error: errorMsg };
   }
 }

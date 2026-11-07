@@ -1,6 +1,6 @@
 'use client';
 
-import { useTransition, useMemo, useEffect } from 'react';
+import { useTransition, useMemo, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Trophy, Shield, History, BarChart3, Settings, Clock, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,8 @@ import { PlayerStatsTab } from './PlayerStatsTab';
 import { PlayerProfileTab } from './PlayerProfileTab';
 import { ClaimGuestBanner } from './ClaimGuestBanner';
 import { recordActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
+import { loadCompletedAdHocMatchesForProfile } from '@/lib/browser/adhoc-match-storage';
+import { calculatePlayerCareerStats, type PlayerMatchRecord } from '@/domain/player/stats';
 import type { PlayerDashboardData } from '@/application/player/ports';
 import { useTranslations } from 'next-intl';
 
@@ -46,7 +48,32 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   const router = useRouter();
   const { addNotification } = useNotificationInbox();
 
-  const { profile, tournaments, matches, careerStats } = initialData;
+  const { profile, tournaments } = initialData;
+
+  const [adHocMatches, setAdHocMatches] = useState<PlayerMatchRecord[]>([]);
+
+  useEffect(() => {
+    const local = loadCompletedAdHocMatchesForProfile(
+      profile.id,
+      profile.nickname || profile.fullName,
+      isOwner
+    );
+    setAdHocMatches(local);
+  }, [profile.id, profile.nickname, profile.fullName, isOwner]);
+
+  const matches = useMemo(() => {
+    if (adHocMatches.length === 0) return initialData.matches;
+    const existingIds = new Set(initialData.matches.map((m) => m.id));
+    const uniqueAdHoc = adHocMatches.filter((m) => !existingIds.has(m.id));
+    return [...initialData.matches, ...uniqueAdHoc].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [initialData.matches, adHocMatches]);
+
+  const careerStats = useMemo(() => {
+    if (adHocMatches.length === 0) return initialData.careerStats;
+    return calculatePlayerCareerStats(initialData.tournaments, matches);
+  }, [initialData.careerStats, initialData.tournaments, matches, adHocMatches.length]);
 
   // Sync active tournaments with local session cache for persistent bar & quick resume
   useEffect(() => {

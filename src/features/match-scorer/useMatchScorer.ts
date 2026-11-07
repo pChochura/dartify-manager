@@ -27,6 +27,13 @@ import {
   calculatePlayerMPR,
 } from '@/domain/match/cricket-engine';
 import { resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
+import { isCurrentTurnBot, computeBotTurnAction } from '@/domain/match/bot/bot-engine';
+import {
+  isBotPlayerId,
+  parseBotLevelFromId,
+  getBotProfile,
+} from '@/domain/match/bot/bot-profile';
+import { loadAdHocMatch, saveAdHocMatch } from '@/lib/browser/adhoc-match-storage';
 import {
   createInitialMatchSession,
   reduceMatchSession,
@@ -73,6 +80,8 @@ export function useMatchScorer({
   const [showTakeOverDialog, setShowTakeOverDialog] = useState(false);
   const [isTakingOver, setIsTakingOver] = useState(false);
 
+  const isAdHoc = tournament.id === 'adhoc' || tournament.bracket_type === 'adhoc';
+
   // Initialize pure match session state
   const [session, setSession] = useState<MatchSessionState>(() => {
     const effectiveGameMode = resolveMatchGameMode({
@@ -116,6 +125,13 @@ export function useMatchScorer({
     if (cached && cached.stationVersion >= initial.stationVersion && cached.leaseEpoch >= initial.leaseEpoch) {
       return cached;
     }
+
+    if (isAdHoc) {
+      const adhoc = loadAdHocMatch(initialMatch.id);
+      if (adhoc?.session && adhoc.session.stationVersion >= initial.stationVersion) {
+        return adhoc.session;
+      }
+    }
     return initial;
   });
 
@@ -135,15 +151,48 @@ export function useMatchScorer({
         (sessionRef.current.throws.length === 0 && cached.throws.length > 0)
       ) {
         setSession(cached);
+        return;
       }
     }
-  }, [initialMatch.id]);
+    if (isAdHoc) {
+      const adhoc = loadAdHocMatch(initialMatch.id);
+      if (adhoc?.session && adhoc.session.stationVersion > sessionRef.current.stationVersion) {
+        setSession(adhoc.session);
+      }
+    }
+  }, [initialMatch.id, isAdHoc, tournament.id]);
 
-  const isViewerMode = Boolean(
+  const isViewerMode = !isAdHoc && Boolean(
     session.stationSessionId &&
     session.stationSessionId !== localSessionId &&
     session.status !== 'completed' &&
     session.status !== 'walkover'
+  );
+
+  const isPlayer2Bot = useMemo(() => {
+    const regData = player2?.registration_data as Record<string, unknown> | null;
+    return Boolean(
+      regData?.is_bot ||
+      isBotPlayerId(player2?.id) ||
+      isBotPlayerId(session.player2Id)
+    );
+  }, [player2, session.player2Id]);
+
+  const botLevel = useMemo(() => {
+    const regData = player2?.registration_data as Record<string, unknown> | null;
+    return (
+      (regData?.bot_level as number | undefined) ??
+      parseBotLevelFromId(session.player2Id)
+    );
+  }, [player2, session.player2Id]);
+
+  const botProfile = useMemo(() => getBotProfile(botLevel), [botLevel]);
+
+  const isBotTurn = Boolean(
+    isAdHoc &&
+    session.status === 'in_progress' &&
+    ((isPlayer2Bot && session.currentTurnPlayerId === session.player2Id) ||
+      isCurrentTurnBot(session, session.player2Id))
   );
 
   // Automatically claim scoring lease if no station has claimed it yet
@@ -204,6 +253,15 @@ export function useMatchScorer({
   useEffect(() => {
     void saveMatchSession(session);
   }, [session]);
+
+  // Persist ad-hoc session to localStorage whenever session changes
+  useEffect(() => {
+    if (!isAdHoc) return;
+    const existing = loadAdHocMatch(session.matchId);
+    if (existing) {
+      saveAdHocMatch(session, existing.config);
+    }
+  }, [isAdHoc, session]);
 
   // Input state
   const [inputScore, setInputScoreState] = useState<string>('');
@@ -362,6 +420,7 @@ export function useMatchScorer({
 
   // Realtime subscription with Echo Suppression
   const resyncFromServer = useCallback(async (options?: { force?: boolean }) => {
+    if (isAdHoc) return;
     // Only re-sync if there are NO pending unsynced local mutations, unless forced (takeover/superseded/evicted)
     if (!options?.force && sync.hasPendingSync) return;
     const current = sessionRef.current;
@@ -436,10 +495,11 @@ export function useMatchScorer({
       }));
       sync.resetSyncedVersion(serverVer);
     }
-  }, [sync, localSessionId]);
+  }, [sync, localSessionId, isAdHoc]);
   resyncFromServerRef.current = resyncFromServer;
 
   useEffect(() => {
+    if (isAdHoc) return;
     return subscribeToMatch(session.matchId, {
       onMatchUpdate: (updated) => {
         // Echo suppression: Ignore broadcasts originated by our own station session
@@ -480,7 +540,7 @@ export function useMatchScorer({
         }
       },
     });
-  }, [session.matchId, localSessionId, resyncFromServer]);
+  }, [session.matchId, localSessionId, resyncFromServer, isAdHoc]);
 
   const handleTakeOverScoring = useCallback(async () => {
     setIsTakingOver(true);
@@ -621,6 +681,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     triggerHaptic(10);
     setErrorMessage(null);
     const base = inputIsRestoredRef.current ? '' : inputScore;
@@ -635,6 +696,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     triggerHaptic(12);
     setInputScore('');
     setInputColumn('scored');
@@ -646,6 +708,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     triggerHaptic(8);
     setInputScore((prev) => prev.slice(0, -1));
     setErrorMessage(null);
@@ -656,6 +719,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     triggerHaptic(12);
     setErrorMessage(null);
     setInputColumn('scored');
@@ -667,6 +731,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     if (col === inputColumn) return;
     triggerHaptic(10);
     setInputColumn(col);
@@ -699,6 +764,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     if (inputScore === '' || enteredNum === null) return;
 
     if (!parsedExpression?.isValid) {
@@ -787,6 +853,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     if (darts.length === 0) return;
 
     setErrorMessage(null);
@@ -835,6 +902,7 @@ export function useMatchScorer({
       setShowTakeOverDialog(true);
       return;
     }
+    if (isBotTurn) return;
     setErrorMessage(null);
     triggerHaptic(30);
     setInputScore('');
@@ -858,11 +926,119 @@ export function useMatchScorer({
     setTimeout(() => setBustAlert(null), 2500);
   };
 
+  const botTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Automated bot turn execution for ad-hoc matches
+  useEffect(() => {
+    if (!isAdHoc) return;
+    if (session.status !== 'in_progress') return;
+    if (!isBotTurn) return;
+    if (matchWonData || legWonData) return;
+
+    botTimeoutRef.current = setTimeout(() => {
+      const current = sessionRef.current;
+      const currentIsBotTurn =
+        current.status === 'in_progress' &&
+        ((isPlayer2Bot && current.currentTurnPlayerId === current.player2Id) ||
+          isCurrentTurnBot(current, current.player2Id));
+      if (!currentIsBotTurn) return;
+
+      const botTurn = computeBotTurnAction(current, {
+        customProfile: botProfile,
+        botPlayerId: current.player2Id,
+        botLevel,
+      });
+      if (!botTurn) return;
+
+      let res;
+      if (botTurn.kind === 'x01') {
+        res = reduceMatchSession(current, {
+          type: 'RECORD_THROW',
+          points: botTurn.points,
+        });
+      } else {
+        res = reduceMatchSession(current, {
+          type: 'RECORD_CRICKET_TURN',
+          darts: botTurn.darts,
+        });
+      }
+
+      if (res.error) {
+        console.error('Bot turn calculation error:', res.error);
+        return;
+      }
+
+      setRedoStack([]);
+      setSession(res.state);
+
+      if (res.event) {
+        switch (res.event.kind) {
+          case 'bust':
+            triggerHaptic(40);
+            setBustAlert({
+              restoredScore: res.event.restoredScore,
+              playerNickname: activePlayer?.nickname || 'DartBot',
+            });
+            setTimeout(() => setBustAlert(null), 2500);
+            break;
+
+          case 'leg_won':
+            triggerHaptic(30);
+            setLegWonData({
+              winnerName: activePlayer?.nickname || 'DartBot',
+              legNumber: res.event.legNumber,
+              checkoutScore: res.event.checkoutScore,
+            });
+            break;
+
+          case 'match_won':
+            triggerHaptic(60);
+            setMatchWonData({
+              winnerName: activePlayer?.nickname || 'DartBot',
+              winnerId: res.event.winnerId,
+              p1Legs: res.event.p1Legs,
+              p2Legs: res.event.p2Legs,
+            });
+            break;
+
+          case 'leg_draw':
+            triggerHaptic(40);
+            setDrawTiebreakerData({
+              tiedScore: res.event.tiedScore,
+              roundNumber: res.event.roundNumber,
+            });
+            break;
+        }
+      }
+    }, 1200);
+
+    return () => {
+      if (botTimeoutRef.current) {
+        clearTimeout(botTimeoutRef.current);
+        botTimeoutRef.current = null;
+      }
+    };
+  }, [
+    isAdHoc,
+    session,
+    matchWonData,
+    legWonData,
+    activePlayer?.nickname,
+    isBotTurn,
+    isPlayer2Bot,
+    botProfile,
+    botLevel,
+  ]);
+
   // Undo Handler (0ms instant rollback, zero network roundtrip)
   const handleUndo = async (restoreToInput?: boolean | unknown) => {
     if (isViewerMode || isUndoingRef.current) {
       if (isViewerMode) setShowTakeOverDialog(true);
       return;
+    }
+    if (botTimeoutRef.current) {
+      clearTimeout(botTimeoutRef.current);
+      botTimeoutRef.current = null;
     }
     if (session.throws.length === 0) return;
 
@@ -1034,6 +1210,32 @@ export function useMatchScorer({
     if (!matchWonData || isFinalizing) return;
     setIsFinalizing(true);
     try {
+      if (tournament.id === 'adhoc') {
+        const finalizedSession: MatchSessionState = {
+          ...session,
+          status: 'completed',
+          winnerId: matchWonData.winnerId,
+          player1LegsWon: matchWonData.p1Legs ?? session.player1LegsWon,
+          player2LegsWon: matchWonData.p2Legs ?? session.player2LegsWon,
+        };
+        const existing = loadAdHocMatch(session.matchId);
+        if (existing) {
+          saveAdHocMatch(finalizedSession, existing.config);
+        }
+        setSession(finalizedSession);
+        setMatchWonData(null);
+        setLegWonData(null);
+
+        if (onMatchFinalized) {
+          onMatchFinalized();
+        } else {
+          startTransition(() => {
+            router.replace(returnHref || '/play');
+          });
+        }
+        return;
+      }
+
       const res = await finalizeMatchScorerAction(
         session.matchId,
         matchWonData.winnerId,
@@ -1046,6 +1248,21 @@ export function useMatchScorer({
         setErrorMessage(res.error);
         return;
       }
+
+      const existing = loadAdHocMatch(session.matchId);
+      if (existing) {
+        saveAdHocMatch(
+          {
+            ...session,
+            status: 'completed',
+            winnerId: matchWonData.winnerId,
+            player1LegsWon: matchWonData.p1Legs ?? session.player1LegsWon,
+            player2LegsWon: matchWonData.p2Legs ?? session.player2LegsWon,
+          },
+          existing.config
+        );
+      }
+
       await deleteMatchSession(session.matchId);
       setMatchWonData(null);
       setLegWonData(null);
@@ -1086,11 +1303,40 @@ export function useMatchScorer({
     triggerHaptic(20);
 
     try {
+      if (tournament.id === 'adhoc') {
+        const reopenedSession: MatchSessionState = {
+          ...session,
+          status: 'in_progress',
+          winnerId: null,
+          stationVersion: session.stationVersion + 1,
+        };
+        const existing = loadAdHocMatch(session.matchId);
+        if (existing) {
+          saveAdHocMatch(reopenedSession, existing.config);
+        }
+        setSession(reopenedSession);
+        setMatchWonData(null);
+        triggerHaptic(20);
+        return;
+      }
+
       const res = await reopenMatchScorerAction(session.matchId, scorerAuthToken);
       if (res.error) {
         setErrorMessage(res.error);
         triggerHaptic(50);
       } else {
+        const existing = loadAdHocMatch(session.matchId);
+        if (existing) {
+          saveAdHocMatch(
+            {
+              ...session,
+              status: 'in_progress',
+              winnerId: null,
+              stationVersion: session.stationVersion + 1,
+            },
+            existing.config
+          );
+        }
         setSession((prev) => ({
           ...prev,
           status: 'in_progress',
@@ -1119,6 +1365,36 @@ export function useMatchScorer({
     triggerHaptic(20);
 
     try {
+      if (tournament.id === 'adhoc') {
+        const startingScore = session.startingScore;
+        const resetSession: MatchSessionState = {
+          ...session,
+          status: 'in_progress',
+          winnerId: null,
+          player1LegsWon: 0,
+          player2LegsWon: 0,
+          player1Score: startingScore,
+          player2Score: startingScore,
+          currentLeg: 1,
+          throws: [],
+          stationVersion: session.stationVersion + 1,
+        };
+        const existing = loadAdHocMatch(session.matchId);
+        if (existing) {
+          saveAdHocMatch(resetSession, existing.config);
+        }
+        setSession(resetSession);
+        setMatchWonData(null);
+        setLegWonData(null);
+        setBustAlert(null);
+        setDrawTiebreakerData(null);
+        setInputScore('');
+        setInputColumn('scored');
+        setShowResetDialog(false);
+        triggerHaptic(20);
+        return;
+      }
+
       const res = await resetMatchScorerAction(session.matchId, scorerAuthToken);
       if (res?.error) {
         setErrorMessage(res.error);
@@ -1126,6 +1402,24 @@ export function useMatchScorer({
       } else {
         await deleteMatchSession(session.matchId);
         const startingScore = session.startingScore;
+        const existing = loadAdHocMatch(session.matchId);
+        if (existing) {
+          saveAdHocMatch(
+            {
+              ...session,
+              status: 'pending',
+              winnerId: null,
+              player1LegsWon: 0,
+              player2LegsWon: 0,
+              player1Score: startingScore,
+              player2Score: startingScore,
+              currentLeg: 1,
+              throws: [],
+              stationVersion: session.stationVersion + 1,
+            },
+            existing.config
+          );
+        }
         setSession((prev) => ({
           ...prev,
           status: 'pending',
@@ -1324,6 +1618,7 @@ export function useMatchScorer({
     isResolvingTiebreaker,
     handleResolveDraw,
     isViewerMode,
+    isBotTurn,
     activeStationName: session.activeStationName ?? null,
     showTakeOverDialog,
     setShowTakeOverDialog,

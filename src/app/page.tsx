@@ -13,6 +13,7 @@ import {
   QrCode,
   ArrowRight,
   Radio,
+  Target,
   Zap,
   ShieldCheck,
 } from '@/components/icons';
@@ -127,6 +128,17 @@ export default async function Home() {
                 <Link href="/join">
                   <Radio className="size-4 me-2 text-primary" />
                   <span>{t("followLiveBtn")}</span>
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="h-11 rounded-xl border border-border/60 hover:bg-muted/30 text-foreground px-6 font-semibold shadow-xs group"
+              >
+                <Link href="/play">
+                  <Target className="size-4 me-2 text-primary" />
+                  <span>{tNav("play")}</span>
                 </Link>
               </Button>
             </div>

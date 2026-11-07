@@ -49,7 +49,12 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
     <>
       <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 overflow-hidden divide-y divide-border/40">
         {matches.map((m) => {
-          const tournamentHref = `/tournaments/${m.tournamentSlug || m.tournamentId}`;
+          const isAdHoc =
+            m.tournamentId === 'adhoc' ||
+            Boolean(m.tournamentSlug?.startsWith('adhoc')) ||
+            m.tournamentName === 'Ad-Hoc Match';
+          const tournamentHref = isAdHoc ? '/play' : `/tournaments/${m.tournamentSlug || m.tournamentId}`;
+          const tournamentDisplayName = isAdHoc ? t('matches.adhocMatch') : m.tournamentName;
 
           return (
             <div
@@ -86,9 +91,9 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                 <div className="flex flex-col gap-0.5 min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-muted-foreground font-normal text-xs">{t('matches.vs')}</span>
-                    {m.opponentUserId || m.opponentId ? (
+                    {m.opponentUserId ? (
                       <Link
-                        href={`/player/${m.opponentUserId || m.opponentId}`}
+                        href={`/player/${m.opponentUserId}`}
                         onClick={(e) => e.stopPropagation()}
                         className="text-sm sm:text-base font-bold text-foreground truncate hover:underline hover:text-primary transition-colors"
                       >
@@ -122,7 +127,7 @@ export function PlayerMatchesTab({ matches, isOwner = true }: Props) {
                       onClick={(e) => e.stopPropagation()}
                       className="truncate hover:underline hover:text-primary transition-colors"
                     >
-                      {m.tournamentName}
+                      {tournamentDisplayName}
                     </Link>
                     <span>•</span>
                     <span className="flex items-center gap-1 shrink-0 text-[11px]">

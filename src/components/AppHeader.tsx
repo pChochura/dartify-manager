@@ -11,6 +11,7 @@ import {
   Tv,
   QrCode,
   Smartphone,
+  Target,
   Menu,
   X,
   ChevronRight,
@@ -177,6 +178,14 @@ export function AppHeader({
           },
         ]
       : []),
+    {
+      href: '/play',
+      label: tNav('play'),
+      fullLabel: tNav('play'),
+      desc: tNav('playDesc'),
+      icon: Target,
+      isActive: pathname === '/play' || pathname.startsWith('/play/'),
+    },
     {
       href: '/player',
       label: tNav('playerDashboard'),

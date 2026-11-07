@@ -241,7 +241,7 @@ export async function lookupTournamentBySlugAction(
     tournamentId: tournament.id,
     name: tournament.name,
     publicSlug: tournament.public_slug,
-    organizerId: tournament.organizer_id,
+    organizerId: tournament.organizer_id ?? undefined,
     venueName,
     status: tournament.status,
   };

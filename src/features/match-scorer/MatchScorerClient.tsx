@@ -249,6 +249,7 @@ export function MatchScorerClient({
     isResolvingTiebreaker,
     handleResolveDraw,
     isViewerMode,
+    isBotTurn,
     activeStationName,
     showTakeOverDialog,
     setShowTakeOverDialog,
@@ -273,10 +274,10 @@ export function MatchScorerClient({
   });
 
   useMatchKeyboardInput({
-    enabled: !isCricket,
+    enabled: !isCricket && !isViewerMode && !isBotTurn,
     inputScore,
     inputColumn,
-    isSubmitting,
+    isSubmitting: isSubmitting || isBotTurn,
     isUndoing,
     isFinalizing,
     isMatchCompleted: match.status === 'completed',
@@ -338,6 +339,7 @@ export function MatchScorerClient({
   }, [isCricket, cricketLegState]);
 
   const handleCricketTargetPress = (target: CricketTarget) => {
+    if (isViewerMode || isBotTurn) return;
     const dart: CricketDart = {
       target,
       multiplier: target === 25 ? (Math.min(cricketMultiplier, 2) as 1 | 2) : cricketMultiplier,
@@ -349,6 +351,7 @@ export function MatchScorerClient({
   };
 
   const handleCricketMissPress = () => {
+    if (isViewerMode || isBotTurn) return;
     const res = addCricketDart(cricketDarts, 'miss', cricketSlotIndex);
     setCricketDarts(res.nextDarts);
     setCricketSlotIndex(res.nextSlotIndex);
@@ -383,9 +386,24 @@ export function MatchScorerClient({
     await handleSubmitCricketTurn(dartsToSubmit);
   };
 
+  const cricketActionsRef = React.useRef({
+    handleCricketTargetPress,
+    handleCricketMissPress,
+    handleCricketBackspace,
+    handleCricketClear,
+    handleCricketSubmitTurn,
+  });
+  cricketActionsRef.current = {
+    handleCricketTargetPress,
+    handleCricketMissPress,
+    handleCricketBackspace,
+    handleCricketClear,
+    handleCricketSubmitTurn,
+  };
+
   // Keyboard shortcut listener for Cricket
   useEffect(() => {
-    if (!isCricket) return;
+    if (!isCricket || isViewerMode || isBotTurn) return;
     const isModalOpen = Boolean(
       showHistory ||
       showStats ||
@@ -404,30 +422,31 @@ export function MatchScorerClient({
         selectedSlotIndex: cricketSlotIndex,
         selectedMultiplier: cricketMultiplier,
         isModalOpen,
-        isSubmitting,
+        isSubmitting: isSubmitting || isBotTurn,
       });
 
       if (!action) return;
       e.preventDefault();
 
+      const actions = cricketActionsRef.current;
       switch (action.type) {
         case 'set_multiplier':
           setCricketMultiplier(action.multiplier);
           break;
         case 'record_target':
-          handleCricketTargetPress(action.target);
+          actions.handleCricketTargetPress(action.target);
           break;
         case 'record_miss':
-          handleCricketMissPress();
+          actions.handleCricketMissPress();
           break;
         case 'backspace':
-          handleCricketBackspace();
+          actions.handleCricketBackspace();
           break;
         case 'clear':
-          handleCricketClear();
+          actions.handleCricketClear();
           break;
         case 'submit':
-          handleCricketSubmitTurn();
+          actions.handleCricketSubmitTurn();
           break;
         case 'select_slot':
           setCricketSlotIndex(action.index);
@@ -439,6 +458,8 @@ export function MatchScorerClient({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     isCricket,
+    isViewerMode,
+    isBotTurn,
     cricketDarts,
     cricketSlotIndex,
     cricketMultiplier,
@@ -555,7 +576,7 @@ export function MatchScorerClient({
               selectedSlotIndex={cricketSlotIndex}
               selectedMultiplier={cricketMultiplier}
               previewResult={cricketPreviewResult}
-              isSubmitting={isSubmitting}
+              isSubmitting={isSubmitting || isBotTurn}
               canUndoDart={cricketDarts.length > 0}
               canUndoTurn={throws.length > 0}
               onSelectSlot={setCricketSlotIndex}
@@ -639,7 +660,7 @@ export function MatchScorerClient({
               previewCalculation={previewCalculation}
               lastThrow={lastThrow}
               throwsCount={throws.length}
-              isSubmitting={isSubmitting}
+              isSubmitting={isSubmitting || isBotTurn}
               isUndoing={isUndoing}
               onDigitPress={handleDigitPress}
               onBackspace={handleBackspace}
@@ -711,20 +732,22 @@ export function MatchScorerClient({
 
             <div className="flex flex-col gap-2">
               {/* Change station button */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShowBoardSwitcher(true);
-                }}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Layers className="size-4 text-muted-foreground" />
-                  <span>{tBoard('switchBoard')}</span>
-                </div>
-              </Button>
+              {Boolean(board || (tournamentBoards && tournamentBoards.length > 0)) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowBoardSwitcher(true);
+                  }}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-foreground hover:bg-muted/30 transition-all enabled:active:scale-[0.97] w-full"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Layers className="size-4 text-muted-foreground" />
+                    <span>{tBoard('switchBoard')}</span>
+                  </div>
+                </Button>
+              )}
 
               {/* View Switcher: Chalkboard vs Keypad */}
               {!isMobile && (
@@ -861,37 +884,41 @@ export function MatchScorerClient({
               )}
 
               {/* Link to TV */}
-              <Link
-                href={`/tv/${tournament.public_slug || tournament.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileMenuOpen(false)}
-                className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Tv className="size-4" />
-                  <span>{t('tvLink')}</span>
-                </div>
-                <ExternalLink className="size-3.5 text-muted-foreground shrink-0" />
-              </Link>
+              {tournament.id !== 'adhoc' && (
+                <Link
+                  href={`/tv/${tournament.public_slug || tournament.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="h-11 px-3.5 rounded-xl text-xs font-semibold flex items-center justify-between border border-border/40 bg-card/30 text-muted-foreground hover:text-foreground hover:bg-muted/30 transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Tv className="size-4" />
+                    <span>{t('tvLink')}</span>
+                  </div>
+                  <ExternalLink className="size-3.5 text-muted-foreground shrink-0" />
+                </Link>
+              )}
             </div>
 
             {/* Connection Status: icon and text only, no colored dots, no distracting colors */}
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border/40 bg-card/30 text-xs text-muted-foreground">
-              <div className="flex items-center gap-2 min-w-0">
-                {isOffline ? (
-                  <WifiOff className="size-4 shrink-0 text-muted-foreground" />
-                ) : (
-                  <Wifi className="size-4 shrink-0 text-muted-foreground" />
+            {tournament.id !== 'adhoc' && (
+              <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-border/40 bg-card/30 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2 min-w-0">
+                  {isOffline ? (
+                    <WifiOff className="size-4 shrink-0 text-muted-foreground" />
+                  ) : (
+                    <Wifi className="size-4 shrink-0 text-muted-foreground" />
+                  )}
+                  <span className="truncate">
+                    {isLanConnected ? 'LAN' : isOffline ? t('offlineStatus') : t('cloudRelay')}
+                  </span>
+                </div>
+                {isLanConnected && lanRttMs != null && (
+                  <span className="font-mono text-[11px] text-muted-foreground shrink-0">{lanRttMs}ms</span>
                 )}
-                <span className="truncate">
-                  {isLanConnected ? 'LAN' : isOffline ? t('offlineStatus') : t('cloudRelay')}
-                </span>
               </div>
-              {isLanConnected && lanRttMs != null && (
-                <span className="font-mono text-[11px] text-muted-foreground shrink-0">{lanRttMs}ms</span>
-              )}
-            </div>
+            )}
 
             <div className="pt-2 border-t border-border/40 flex items-center justify-between gap-3">
               <span className="text-xs text-muted-foreground font-medium truncate max-w-[160px]">

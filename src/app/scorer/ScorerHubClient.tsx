@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Copy,
   Loader2,
+  Play,
   Radio,
   RotateCcw,
   Search,
@@ -519,6 +520,28 @@ export function ScorerHubClient({
           </div>
         </section>
       )}
+
+      {/* Quick Match / Ad-Hoc Match Launcher Card */}
+      <section className="rounded-2xl border border-border/40 bg-card/25 backdrop-blur-[2px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <Target className="size-6 text-primary shrink-0" />
+          <div className="flex flex-col min-w-0">
+            <h4 className="text-sm font-bold text-foreground">
+              {t('quickMatchCardTitle')}
+            </h4>
+            <p className="text-xs text-muted-foreground">
+              {t('quickMatchCardDesc')}
+            </p>
+          </div>
+        </div>
+
+        <Button asChild size="sm" className="h-8 px-4 rounded-xl font-bold text-xs gap-1.5 shrink-0 bg-primary-solid text-primary-foreground hover:bg-primary-solid/90">
+          <Link href="/play">
+            <Play className="size-3.5" />
+            <span>{t('quickMatchCTA')}</span>
+          </Link>
+        </Button>
+      </section>
 
       {/* 5. Station Connect Mode Switcher (Tier 2 Tabs: Wireless Pair vs Manual Connect) */}
       <Tabs defaultValue="pair" className="w-full flex flex-col gap-3">

@@ -169,7 +169,11 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       const organizerIds = Array.from(
         new Set(
           (playerEntries || [])
-            .map((e) => (e.tournaments as unknown as { organizer_id?: string } | null)?.organizer_id)
+            .map((e) => {
+              const t = e.tournaments as unknown as { organizer_id?: string; bracket_type?: string; public_slug?: string } | null;
+              if (t?.bracket_type === 'adhoc' || t?.public_slug?.startsWith('adhoc')) return null;
+              return t?.organizer_id;
+            })
             .filter(Boolean) as string[]
         )
       );
@@ -195,6 +199,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           name: string;
           public_slug: string;
           status: string;
+          bracket_type?: string;
           is_private: boolean;
           game_mode: string;
           team_format?: string | null;
@@ -205,7 +210,14 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           players?: { count: number }[];
         } | null;
 
-        if (!tournament) continue;
+        if (
+          !tournament ||
+          tournament.bracket_type === 'adhoc' ||
+          tournament.name === 'Ad-Hoc Match' ||
+          tournament.public_slug?.startsWith('adhoc')
+        ) {
+          continue;
+        }
 
         const isDoubles = tournament.team_format === 'doubles';
         let partnerName: string | null = null;

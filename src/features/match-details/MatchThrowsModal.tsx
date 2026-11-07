@@ -9,8 +9,9 @@ import {
   Radio,
   Swords,
   TrendingUp,
+  Play,
 } from '@/components/icons';
-import { Dialog, DialogContent, DialogHeader, DialogBody } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,9 @@ import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
-import type { BoardRow, MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
+import { loadAdHocMatch } from '@/lib/browser/adhoc-match-storage';
+import { sessionStateToMatchRow, sessionThrowToRow } from '@/domain/match/session-engine';
+import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface MatchThrowsModalProps {
   match?: MatchRow | null;
@@ -65,21 +68,128 @@ export function MatchThrowsModal({
     let isMounted = true;
     setLoading(true);
 
+    const applyAdHocFallback = () => {
+      const adhoc = loadAdHocMatch(effectiveMatchId);
+      if (!adhoc || !isMounted) return;
+
+      const adhocMatch = sessionStateToMatchRow(adhoc.session);
+      const adhocThrows = adhoc.session.throws.map(sessionThrowToRow);
+      const p1Id = adhoc.session.player1Id || adhocMatch.player1_id || adhoc.config.player1.id;
+      const p2Id = adhoc.session.player2Id || adhocMatch.player2_id || adhoc.config.player2.id;
+      adhocMatch.player1_id = p1Id;
+      adhocMatch.player2_id = p2Id;
+
+      const p1Row: PlayerRow = {
+        id: p1Id,
+        nickname: adhoc.config.player1.name,
+        tournament_id: adhoc.session.tournamentId || 'adhoc',
+        check_in_status: 'checked_in',
+        checked_in: true,
+        checked_in_at: adhoc.session.lastModifiedAt,
+        created_at: adhoc.session.lastModifiedAt,
+        deleted_at: null,
+        fee_paid: true,
+        registration_data: null,
+        seed_number: null,
+        user_id: adhoc.config.player1.registeredUserId ?? null,
+      };
+      const p2Row: PlayerRow = {
+        id: p2Id,
+        nickname: adhoc.config.player2.name,
+        tournament_id: adhoc.session.tournamentId || 'adhoc',
+        check_in_status: 'checked_in',
+        checked_in: true,
+        checked_in_at: adhoc.session.lastModifiedAt,
+        created_at: adhoc.session.lastModifiedAt,
+        deleted_at: null,
+        fee_paid: true,
+        registration_data: null,
+        seed_number: null,
+        user_id: adhoc.config.player2.registeredUserId ?? null,
+      };
+      const tournRow: TournamentRow = {
+        id: adhoc.session.tournamentId || 'adhoc',
+        name: t('adhocMatchTitle'),
+        public_slug: 'adhoc',
+        organizer_id: '',
+        status: adhoc.session.status,
+        game_mode: adhoc.session.gameMode || '501',
+        legs_to_win: adhoc.session.legsToWin,
+        bracket_type: 'adhoc',
+        auto_assign_boards: false,
+        board_dispatch_mode: 'manual',
+        board_group_assignments: null,
+        boards_count: 0,
+        created_at: adhoc.session.lastModifiedAt,
+        deleted_at: null,
+        has_group_referees: false,
+        is_private: true,
+        max_players: 2,
+        password: null,
+        phases: null,
+        registration_fields: null,
+        updated_at: adhoc.session.lastModifiedAt,
+        parent_tournament_id: null,
+        division_name: null,
+        is_consolation: false,
+        consolation_source_id: null,
+        assigned_boards: null,
+        starts_at: null,
+        check_in_deadline: null,
+        allow_late_registration: false,
+        require_password_for_registration: false,
+        requires_fee: false,
+        entry_fee_amount: null,
+        max_turns_per_leg: null,
+        who_starts_resolver: false,
+        league_season_id: null,
+        club_id: null,
+        round_number: null,
+        team_format: 'singles',
+        doubles_registration_mode: 'individual',
+        doubles_rotation_mode: 'leg_reset',
+        cloned_from_id: null,
+        is_draft: false,
+      };
+
+      setFetchedData({
+        match: adhocMatch,
+        player1: p1Row,
+        player2: p2Row,
+        referee: null,
+        board: null,
+        tournament: tournRow,
+        throws: adhocThrows,
+      });
+      setLiveMatch(adhocMatch);
+      setThrows(adhocThrows);
+      const maxLeg = Math.max(1, ...adhocThrows.map((th) => th.leg_number || 1));
+      setSelectedLeg(maxLeg);
+    };
+
     if (match) {
       setLiveMatch(match);
       const initialLeg = match.current_leg || 1;
       setSelectedLeg(initialLeg);
 
+      // Fetch throws from backend, falling back to adhoc storage if needed
       getMatchThrowsAction(match.id)
         .then((data) => {
           if (isMounted) {
             const safeData = data ?? [];
-            setThrows(safeData);
-            if (match.status === 'completed' || match.status === 'walkover') {
-              const maxLeg = Math.max(1, ...safeData.map((th) => th.leg_number || 1));
-              setSelectedLeg(maxLeg);
+            if (safeData.length > 0) {
+              setThrows(safeData);
+              if (match.status === 'completed' || match.status === 'walkover') {
+                const maxLeg = Math.max(1, ...safeData.map((th) => th.leg_number || 1));
+                setSelectedLeg(maxLeg);
+              }
+            } else {
+              applyAdHocFallback();
             }
           }
+        })
+        .catch(() => {
+          if (isMounted) applyAdHocFallback();
         })
         .finally(() => {
           if (isMounted) setLoading(false);
@@ -94,12 +204,17 @@ export function MatchThrowsModal({
             setThrows(safeThrows);
             const m = details.match;
             if (m.status === 'completed' || m.status === 'walkover') {
-              const maxLeg = Math.max(1, ...safeThrows.map((th) => th.leg_number || 1));
+              const maxLeg = Math.max(1, ...safeThrows.map((th: ThrowRow) => th.leg_number || 1));
               setSelectedLeg(maxLeg);
             } else {
               setSelectedLeg(m.current_leg || 1);
             }
+          } else if (isMounted) {
+            applyAdHocFallback();
           }
+        })
+        .catch(() => {
+          if (isMounted) applyAdHocFallback();
         })
         .finally(() => {
           if (isMounted) setLoading(false);
@@ -109,14 +224,21 @@ export function MatchThrowsModal({
     return () => {
       isMounted = false;
     };
-  }, [match, matchId, isOpen]);
+  }, [match, matchId, isOpen, t]);
 
   const effectiveMatchId = match?.id || matchId;
   const currentMatch = liveMatch || match || fetchedData?.match || null;
+  const isAdHoc = Boolean(
+    currentMatch?.tournament_id === 'adhoc' ||
+    currentMatch?.id.startsWith('adhoc') ||
+    fetchedData?.tournament?.bracket_type === 'adhoc' ||
+    fetchedData?.tournament?.name === 'Ad-Hoc Match' ||
+    fetchedData?.tournament?.public_slug?.startsWith('adhoc')
+  );
 
   // Realtime subscription for match and throw changes
   useEffect(() => {
-    if (!effectiveMatchId || !isOpen) return;
+    if (!effectiveMatchId || !isOpen || effectiveMatchId.startsWith('adhoc')) return;
 
     const unsubscribe = subscribeToMatch(effectiveMatchId, {
       onMatchUpdate: (updatedMatch) => {
@@ -187,8 +309,14 @@ export function MatchThrowsModal({
     overrideGameMode: gameMode,
   });
 
-  const p1 = currentMatch?.player1_id ? playerMap.get(currentMatch.player1_id) : null;
-  const p2 = currentMatch?.player2_id ? playerMap.get(currentMatch.player2_id) : null;
+  const p1 = currentMatch?.player1_id
+    ? playerMap.get(currentMatch.player1_id) || fetchedData?.player1 || effectivePlayers[0] || null
+    : fetchedData?.player1 || effectivePlayers[0] || null;
+  const p2 = currentMatch?.player2_id
+    ? playerMap.get(currentMatch.player2_id) || fetchedData?.player2 || effectivePlayers[1] || null
+    : fetchedData?.player2 || effectivePlayers[1] || null;
+  const p1Id = p1?.id || currentMatch?.player1_id;
+  const p2Id = p2?.id || currentMatch?.player2_id;
   const referee = currentMatch?.referee_id ? playerMap.get(currentMatch.referee_id) : null;
   const board = currentMatch?.board_id ? boardMap.get(currentMatch.board_id) : null;
 
@@ -198,8 +326,8 @@ export function MatchThrowsModal({
 
   // Overall match live stats
   const { player1: p1Stats, player2: p2Stats } = useMemo(
-    () => calculateMatchLiveStats(p1?.id, p2?.id, throws, selectedLeg),
-    [p1?.id, p2?.id, throws, selectedLeg]
+    () => calculateMatchLiveStats(p1Id, p2Id, throws, selectedLeg),
+    [p1Id, p2Id, throws, selectedLeg]
   );
 
   // Available legs
@@ -214,7 +342,7 @@ export function MatchThrowsModal({
   const roundRows = useMemo(() => {
     const safeThrows = throws ?? [];
     const p1Throws = safeThrows
-      .filter((th) => th.leg_number === selectedLeg && th.player_id === p1?.id)
+      .filter((th) => th.leg_number === selectedLeg && (th.player_id === p1Id || (p1?.user_id && th.player_id === p1.user_id)))
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;
         const aT = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -223,7 +351,7 @@ export function MatchThrowsModal({
       });
 
     const p2Throws = safeThrows
-      .filter((th) => th.leg_number === selectedLeg && th.player_id === p2?.id)
+      .filter((th) => th.leg_number === selectedLeg && (th.player_id === p2Id || (p2?.user_id && th.player_id === p2.user_id)))
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;
         const aT = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -246,7 +374,7 @@ export function MatchThrowsModal({
     }
 
     return rows;
-  }, [throws, selectedLeg, p1?.id, p2?.id]);
+  }, [throws, selectedLeg, p1Id, p2Id, p1?.user_id, p2?.user_id]);
 
   if (!isOpen) return null;
 
@@ -358,6 +486,8 @@ export function MatchThrowsModal({
           title={
             currentMatch.group_number
               ? `${tBracket('groupLetter', { letter: formatGroupLetter(currentMatch.group_number) })} • ${tBracket('match', { order: currentMatch.match_order })}`
+              : isAdHoc
+              ? t('adhocMatchTitle')
               : `${tBracket('round', { round: currentMatch.round })} • ${tBracket('match', { order: currentMatch.match_order })}`
           }
           description={
@@ -413,13 +543,22 @@ export function MatchThrowsModal({
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     {p1IsWinner && <Trophy className="size-3.5 sm:size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p1 ? (
-                      <Link
-                        href={`/player/${p1.user_id || p1.id}`}
-                        className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
-                        title={p1.nickname}
-                      >
-                        {p1.nickname}
-                      </Link>
+                      p1.user_id ? (
+                        <Link
+                          href={`/player/${p1.user_id}`}
+                          className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                          title={p1.nickname}
+                        >
+                          {p1.nickname}
+                        </Link>
+                      ) : (
+                        <span
+                          className="font-bold text-xs sm:text-base text-foreground truncate min-w-0 block"
+                          title={p1.nickname}
+                        >
+                          {p1.nickname}
+                        </span>
+                      )
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
                         {tBracket('tbd')}
@@ -488,13 +627,22 @@ export function MatchThrowsModal({
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     {p2IsWinner && <Trophy className="size-3.5 sm:size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p2 ? (
-                      <Link
-                        href={`/player/${p2.user_id || p2.id}`}
-                        className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
-                        title={p2.nickname}
-                      >
-                        {p2.nickname}
-                      </Link>
+                      p2.user_id ? (
+                        <Link
+                          href={`/player/${p2.user_id}`}
+                          className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                          title={p2.nickname}
+                        >
+                          {p2.nickname}
+                        </Link>
+                      ) : (
+                        <span
+                          className="font-bold text-xs sm:text-base text-foreground truncate min-w-0 block"
+                          title={p2.nickname}
+                        >
+                          {p2.nickname}
+                        </span>
+                      )
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
                         {tBracket('tbd')}
@@ -813,6 +961,30 @@ export function MatchThrowsModal({
           )}
           </div>
         </DialogBody>
+
+        {isInProgress && (
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              className="h-9 px-4 rounded-xl"
+            >
+              {t('close')}
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              className="h-9 px-4 rounded-xl font-bold bg-primary-solid text-primary-foreground hover:bg-primary-solid/90 gap-1.5 shadow-sm"
+            >
+              <Link href={isAdHoc ? `/play/${currentMatch.id}` : `/scorer?match=${currentMatch.id}`}>
+                <Play className="size-3.5" />
+                <span>{t('openScorer')}</span>
+              </Link>
+            </Button>
+          </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

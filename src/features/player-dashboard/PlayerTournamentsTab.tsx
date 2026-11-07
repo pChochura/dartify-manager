@@ -37,12 +37,21 @@ export function PlayerTournamentsTab({ tournaments, isOwner = true }: Props) {
     });
   }, [locale]);
 
-  const activeTournaments = tournaments.filter(
+  const filteredTournaments = useMemo(() => {
+    return tournaments.filter(
+      (t) =>
+        t.tournamentId !== 'adhoc' &&
+        t.tournamentName !== 'Ad-Hoc Match' &&
+        !t.tournamentSlug?.startsWith('adhoc')
+    );
+  }, [tournaments]);
+
+  const activeTournaments = filteredTournaments.filter(
     (t) =>
       t.tournamentStatus === "open" || t.tournamentStatus === "in_progress",
   );
 
-  const completedTournaments = tournaments.filter(
+  const completedTournaments = filteredTournaments.filter(
     (t) => t.tournamentStatus === "completed",
   );
 
