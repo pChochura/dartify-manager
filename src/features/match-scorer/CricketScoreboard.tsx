@@ -35,6 +35,13 @@ interface CricketScoreboardProps {
   onTargetPress?: (target: CricketTarget) => void;
   canChangeStarter?: boolean;
   onSelectStarter?: (playerId: string) => void;
+  startsLegP1?: boolean;
+  startsLegP2?: boolean;
+  isDoubles?: boolean;
+  p1ActiveThrower?: string;
+  p2ActiveThrower?: string;
+  p1NextThrower?: string;
+  p2NextThrower?: string;
   deadTargets?: Set<CricketTarget>;
   className?: string;
 }
@@ -128,6 +135,13 @@ export function CricketScoreboard({
   onTargetPress,
   canChangeStarter = false,
   onSelectStarter,
+  startsLegP1 = false,
+  startsLegP2 = false,
+  isDoubles = false,
+  p1ActiveThrower,
+  p2ActiveThrower,
+  p1NextThrower,
+  p2NextThrower,
   deadTargets = new Set(),
   className,
 }: CricketScoreboardProps) {
@@ -179,20 +193,38 @@ export function CricketScoreboard({
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <span
                 className={cn(
-                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-red-500 shrink-0 inline-block transition-opacity',
+                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block transition-opacity animate-pulse',
                   activeThrowerSlot === 1 ? 'opacity-100' : 'opacity-0'
                 )}
                 title={activeThrowerSlot === 1 ? 'Current thrower' : undefined}
                 aria-hidden={activeThrowerSlot !== 1}
               />
-              <span
-                className={cn(
-                  'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
-                  activeThrowerSlot === 1 ? 'text-foreground' : 'text-foreground/80'
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
+                      activeThrowerSlot === 1 ? 'text-foreground' : 'text-foreground/80'
+                    )}
+                  >
+                    {player1Name}
+                  </span>
+                  {startsLegP1 && (
+                    <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+                      🎯 {tScorer('startsLeg')}
+                    </span>
+                  )}
+                </div>
+                {isDoubles && (
+                  <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
+                    {activeThrowerSlot === 1 && p1ActiveThrower
+                      ? tScorer('activeThrower', { name: p1ActiveThrower })
+                      : p1NextThrower
+                      ? tScorer('nextThrower', { name: p1NextThrower })
+                      : null}
+                  </span>
                 )}
-              >
-                {player1Name}
-              </span>
+              </div>
             </div>
             <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-mono font-black text-foreground shrink-0">
               {player1LegsWon}
@@ -249,20 +281,38 @@ export function CricketScoreboard({
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <span
                 className={cn(
-                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-red-500 shrink-0 inline-block transition-opacity',
+                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block transition-opacity animate-pulse',
                   activeThrowerSlot === 2 ? 'opacity-100' : 'opacity-0'
                 )}
                 title={activeThrowerSlot === 2 ? 'Current thrower' : undefined}
                 aria-hidden={activeThrowerSlot !== 2}
               />
-              <span
-                className={cn(
-                  'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
-                  activeThrowerSlot === 2 ? 'text-foreground' : 'text-foreground/80'
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      'text-base sm:text-xl md:text-2xl lg:text-3xl font-black truncate leading-tight tracking-tight',
+                      activeThrowerSlot === 2 ? 'text-foreground' : 'text-foreground/80'
+                    )}
+                  >
+                    {player2Name}
+                  </span>
+                  {startsLegP2 && (
+                    <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+                      🎯 {tScorer('startsLeg')}
+                    </span>
+                  )}
+                </div>
+                {isDoubles && (
+                  <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
+                    {activeThrowerSlot === 2 && p2ActiveThrower
+                      ? tScorer('activeThrower', { name: p2ActiveThrower })
+                      : p2NextThrower
+                      ? tScorer('nextThrower', { name: p2NextThrower })
+                      : null}
+                  </span>
                 )}
-              >
-                {player2Name}
-              </span>
+              </div>
             </div>
             <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-mono font-black text-foreground shrink-0">
               {player2LegsWon}

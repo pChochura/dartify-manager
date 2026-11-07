@@ -169,4 +169,25 @@ describe('Match Live Stats Domain', () => {
     expect(matchStats.player2B?.threeDartAvg).toBe(180);
     expect(matchStats.player2B?.maxes).toBe(1);
   });
+
+  it('calculates doubles checkout percentage accurately with explicit darts at double and scoreBefore fallbacks', () => {
+    const throws: RawOrDomainThrow[] = [
+      // P1 visits 40, misses 2 doubles, scores 20, leaves 20
+      { playerId: 'p1', scoreBefore: 40, pointsScored: 20, scoreAfter: 20, legNumber: 1, dartsAtDouble: 2 },
+      // P1 checks out 20 with D10 on 1st dart
+      { playerId: 'p1', scoreBefore: 20, pointsScored: 20, scoreAfter: 0, legNumber: 1, dartsAtDouble: 1 },
+      // P2 checks out from 40 with default 1 attempt
+      { playerId: 'p2', scoreBefore: 40, pointsScored: 40, scoreAfter: 0, legNumber: 2 },
+    ];
+
+    const statsP1 = calculatePlayerLiveStats('p1', throws, 1);
+    expect(statsP1.doublesHit).toBe(1);
+    expect(statsP1.doublesAttempts).toBe(3); // 2 + 1
+    expect(statsP1.doublePercentage).toBe(33.3); // (1 / 3) * 100
+
+    const statsP2 = calculatePlayerLiveStats('p2', throws, 2);
+    expect(statsP2.doublesHit).toBe(1);
+    expect(statsP2.doublesAttempts).toBe(1);
+    expect(statsP2.doublePercentage).toBe(100.0);
+  });
 });

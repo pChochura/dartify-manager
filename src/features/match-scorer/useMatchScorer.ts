@@ -1543,6 +1543,17 @@ export function useMatchScorer({
     setIsResolvingTiebreaker(false);
   };
 
+  const setDartsAtDouble = useCallback((dartsAtDouble: number, throwId?: string) => {
+    setSession((prev) => {
+      const res = reduceMatchSession(prev, {
+        type: 'SET_DARTS_AT_DOUBLE',
+        throwId,
+        dartsAtDouble,
+      });
+      return res.state;
+    });
+  }, []);
+
   return {
     match,
     throws,
@@ -1629,5 +1640,6 @@ export function useMatchScorer({
     cricketP1Mpr,
     cricketP2Mpr,
     handleSubmitCricketTurn,
+    setDartsAtDouble,
   };
 }

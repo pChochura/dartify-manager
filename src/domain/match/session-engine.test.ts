@@ -470,4 +470,33 @@ describe('RECORD_CRICKET_TURN', () => {
     expect(undoRes.state.currentTurnPlayerId).toBe('p2');
     expect(undoRes.state.throws).toHaveLength(1);
   });
+
+  it('updates darts at double on the last throw using SET_DARTS_AT_DOUBLE', () => {
+    let session = createInitialMatchSession({
+      matchId: 'm1',
+      tournamentId: 't1',
+      boardId: 'b1',
+      stationSessionId: 's1',
+      player1Id: 'p1',
+      player2Id: 'p2',
+      gameMode: '501',
+      legsToWin: 3,
+      initialStatus: 'in_progress',
+      initialPlayer1Score: 40,
+      initialPlayer2Score: 501,
+    });
+
+    const res = reduceMatchSession(session, {
+      type: 'RECORD_THROW',
+      points: 40,
+    });
+    session = res.state;
+    expect(session.throws[0].dartsAtDouble).toBeNull();
+
+    const withDoubleDarts = reduceMatchSession(session, {
+      type: 'SET_DARTS_AT_DOUBLE',
+      dartsAtDouble: 2,
+    });
+    expect(withDoubleDarts.state.throws[0].dartsAtDouble).toBe(2);
+  });
 });

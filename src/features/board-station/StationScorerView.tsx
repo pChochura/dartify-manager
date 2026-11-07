@@ -205,6 +205,25 @@ export function StationScorerView({
   }, [controller.session, controller.player1?.id]);
 
   const isP1FirstBull = controller.player1?.id === firstBullThrowerId;
+  const startsLegP1 = firstBullThrowerId === controller.player1?.id;
+  const startsLegP2 = firstBullThrowerId === controller.player2?.id;
+
+  const p1ActiveThrower =
+    controller.doublesTurn && controller.doublesTurn.activeTeamId === controller.player1?.id
+      ? controller.doublesTurn.activePlayerName
+      : undefined;
+  const p2ActiveThrower =
+    controller.doublesTurn && controller.doublesTurn.activeTeamId === controller.player2?.id
+      ? controller.doublesTurn.activePlayerName
+      : undefined;
+  const p1NextThrower =
+    controller.doublesTurn && controller.doublesTurn.nextTeamId === controller.player1?.id
+      ? controller.doublesTurn.nextPlayerName
+      : undefined;
+  const p2NextThrower =
+    controller.doublesTurn && controller.doublesTurn.nextTeamId === controller.player2?.id
+      ? controller.doublesTurn.nextPlayerName
+      : undefined;
 
   const possibleDartOptions = useMemo(() => {
     if (!controller.legWonData?.checkoutScore) return [3];
@@ -243,6 +262,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
+          controller.setDartsAtDouble(val);
           return;
         }
       }
@@ -274,6 +294,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
+          controller.setDartsAtDouble(val);
           return;
         }
       }
@@ -520,6 +541,13 @@ export function StationScorerView({
             onSelectStarter={controller.setStarter}
             onTargetPress={handleCricketTargetPress}
             deadTargets={cricketDeadTargets}
+            startsLegP1={startsLegP1}
+            startsLegP2={startsLegP2}
+            isDoubles={controller.isDoubles}
+            p1ActiveThrower={p1ActiveThrower}
+            p2ActiveThrower={p2ActiveThrower}
+            p1NextThrower={p1NextThrower}
+            p2NextThrower={p2NextThrower}
           />
 
           <CricketKeypadSection
@@ -577,6 +605,13 @@ export function StationScorerView({
             p2Stats={controller.matchStats.player2}
             canChangeStarter={controller.canChangeStarter}
             onSelectStarter={controller.setStarter}
+            startsLegP1={startsLegP1}
+            startsLegP2={startsLegP2}
+            isDoubles={controller.isDoubles}
+            p1ActiveThrower={p1ActiveThrower}
+            p2ActiveThrower={p2ActiveThrower}
+            p1NextThrower={p1NextThrower}
+            p2NextThrower={p2NextThrower}
           />
         </main>
       ) : (
@@ -600,6 +635,13 @@ export function StationScorerView({
               if (slot === 1 && controller.player1) controller.setStarter(controller.player1.id);
               if (slot === 2 && controller.player2) controller.setStarter(controller.player2.id);
             }}
+            startsLegP1={startsLegP1}
+            startsLegP2={startsLegP2}
+            isDoubles={controller.isDoubles}
+            p1ActiveThrower={p1ActiveThrower}
+            p2ActiveThrower={p2ActiveThrower}
+            p1NextThrower={p1NextThrower}
+            p2NextThrower={p2NextThrower}
           />
 
           <MobileKeypadSection
@@ -1080,11 +1122,11 @@ export function StationScorerView({
             </div>
           </div>
 
-          {/* Possible Darts to Finish */}
+          {/* Darts at Double in Winning Turn */}
           {possibleDartOptions.length > 0 && (
             <div className="my-4 sm:my-6 text-left">
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
-                {t('dartsNeededPrompt')}
+                {t('dartsAtDoublePrompt')}
               </span>
               <div
                 className={cn(
@@ -1101,7 +1143,10 @@ export function StationScorerView({
                       key={numDarts}
                       type="button"
                       variant="outline"
-                      onClick={() => setSelectedCheckoutDarts(numDarts)}
+                      onClick={() => {
+                        setSelectedCheckoutDarts(numDarts);
+                        controller.setDartsAtDouble(numDarts);
+                      }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
                         isSelected
@@ -1168,11 +1213,11 @@ export function StationScorerView({
             )}
           </div>
 
-          {/* Possible Darts to Finish */}
+          {/* Darts at Double in Winning Turn */}
           {Boolean(controller.matchWonData?.checkoutScore) && possibleMatchDartOptions.length > 0 && (
             <div className="my-4 sm:my-6 text-left">
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
-                {t('dartsNeededPrompt')}
+                {t('dartsAtDoublePrompt')}
               </span>
               <div
                 className={cn(
@@ -1189,7 +1234,10 @@ export function StationScorerView({
                       key={numDarts}
                       type="button"
                       variant="outline"
-                      onClick={() => setSelectedCheckoutDarts(numDarts)}
+                      onClick={() => {
+                        setSelectedCheckoutDarts(numDarts);
+                        controller.setDartsAtDouble(numDarts);
+                      }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
                         isSelected

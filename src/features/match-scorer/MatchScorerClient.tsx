@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { getStartingScore, resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
+import { getLegStarterPlayerId } from '@/domain/match/scoring';
 import { useMatchScorer } from '@/features/match-scorer/useMatchScorer';
 import { useMatchKeyboardInput } from '@/features/match-scorer/useMatchKeyboardInput';
 import { useScorerViewMode } from '@/features/match-scorer/useScorerViewMode';
@@ -216,6 +217,8 @@ export function MatchScorerClient({
     p1Stats,
     p2Stats,
     isDoubles,
+    doublesTurn,
+    setDartsAtDouble,
     p1AStats,
     p1BStats,
     p2AStats,
@@ -337,6 +340,49 @@ export function MatchScorerClient({
     }
     return dead;
   }, [isCricket, cricketLegState]);
+
+  const [selectedDartsAtDouble, setSelectedDartsAtDouble] = useState<number>(1);
+
+  const legStarterId = useMemo(() => {
+    return (
+      getLegStarterPlayerId(
+        {
+          player1Id: match.player1_id || player1?.id || 'p1',
+          player2Id: match.player2_id || player2?.id || 'p2',
+          starterPlayerId: match.starter_player_id,
+        },
+        match.current_leg
+      ) || player1?.id
+    );
+  }, [match, player1?.id, player2?.id]);
+
+  const startsLegP1 = legStarterId === player1?.id;
+  const startsLegP2 = legStarterId === player2?.id;
+
+  const p1ActiveThrower =
+    doublesTurn && doublesTurn.activeTeamId === player1?.id ? doublesTurn.activePlayerName : undefined;
+  const p2ActiveThrower =
+    doublesTurn && doublesTurn.activeTeamId === player2?.id ? doublesTurn.activePlayerName : undefined;
+  const p1NextThrower =
+    doublesTurn && doublesTurn.nextTeamId === player1?.id ? doublesTurn.nextPlayerName : undefined;
+  const p2NextThrower =
+    doublesTurn && doublesTurn.nextTeamId === player2?.id ? doublesTurn.nextPlayerName : undefined;
+
+  // Handle 1-3 keys to set darts at double when leg won or match won overlay is displayed
+  useEffect(() => {
+    if (!legWonData && !matchWonData) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key >= '1' && e.key <= '3') {
+        const val = Number(e.key);
+        e.preventDefault();
+        e.stopPropagation();
+        setSelectedDartsAtDouble(val);
+        setDartsAtDouble(val);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [legWonData, matchWonData, setDartsAtDouble]);
 
   const handleCricketTargetPress = (target: CricketTarget) => {
     if (isViewerMode || isBotTurn) return;
@@ -569,6 +615,13 @@ export function MatchScorerClient({
               onSelectStarter={handleSetStarter}
               onTargetPress={handleCricketTargetPress}
               deadTargets={cricketDeadTargets}
+              startsLegP1={startsLegP1}
+              startsLegP2={startsLegP2}
+              isDoubles={isDoubles}
+              p1ActiveThrower={p1ActiveThrower}
+              p2ActiveThrower={p2ActiveThrower}
+              p1NextThrower={p1NextThrower}
+              p2NextThrower={p2NextThrower}
             />
 
             <CricketKeypadSection
@@ -627,6 +680,13 @@ export function MatchScorerClient({
               p2Stats={p2Stats}
               canChangeStarter={canChangeStarter}
               onSelectStarter={handleSetStarter}
+              startsLegP1={startsLegP1}
+              startsLegP2={startsLegP2}
+              isDoubles={isDoubles}
+              p1ActiveThrower={p1ActiveThrower}
+              p2ActiveThrower={p2ActiveThrower}
+              p1NextThrower={p1NextThrower}
+              p2NextThrower={p2NextThrower}
             />
           </>
         ) : (
@@ -652,6 +712,13 @@ export function MatchScorerClient({
                   if (targetId) handleSetStarter(targetId);
                 }
               }}
+              startsLegP1={startsLegP1}
+              startsLegP2={startsLegP2}
+              isDoubles={isDoubles}
+              p1ActiveThrower={p1ActiveThrower}
+              p2ActiveThrower={p2ActiveThrower}
+              p1NextThrower={p1NextThrower}
+              p2NextThrower={p2NextThrower}
             />
 
             <MobileKeypadSection
@@ -964,6 +1031,37 @@ export function MatchScorerClient({
             </div>
           </div>
 
+          {/* Darts at Double in Winning Turn */}
+          <div className="my-3 sm:my-4 text-left w-full">
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
+              {t('dartsAtDoublePrompt')}
+            </span>
+            <div className="grid grid-cols-3 gap-3 w-full">
+              {[1, 2, 3].map((numDarts) => {
+                const isSelected = selectedDartsAtDouble === numDarts;
+                return (
+                  <Button
+                    key={numDarts}
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedDartsAtDouble(numDarts);
+                      setDartsAtDouble(numDarts);
+                    }}
+                    className={cn(
+                      'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
+                      isSelected
+                        ? 'bg-card text-foreground border-primary ring-2 ring-primary/40 hover:bg-card hover:text-foreground'
+                        : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
+                    )}
+                  >
+                    <span>{t('dartsCount', { count: numDarts })}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
           <Button
             type="button"
             onClick={() => setLegWonData(null)}
@@ -1005,6 +1103,37 @@ export function MatchScorerClient({
             </div>
           </div>
 
+          {/* Darts at Double in Winning Turn */}
+          <div className="my-2 sm:my-3 text-left w-full">
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-muted-foreground block mb-2 sm:mb-3 text-center">
+              {t('dartsAtDoublePrompt')}
+            </span>
+            <div className="grid grid-cols-3 gap-3 w-full">
+              {[1, 2, 3].map((numDarts) => {
+                const isSelected = selectedDartsAtDouble === numDarts;
+                return (
+                  <Button
+                    key={numDarts}
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedDartsAtDouble(numDarts);
+                      setDartsAtDouble(numDarts);
+                    }}
+                    className={cn(
+                      'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
+                      isSelected
+                        ? 'bg-card text-foreground border-primary ring-2 ring-primary/40 hover:bg-card hover:text-foreground'
+                        : 'border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/80'
+                    )}
+                  >
+                    <span>{t('dartsCount', { count: numDarts })}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="w-full rounded-2xl border-2 border-border/60 bg-background/40 overflow-hidden my-2">
             <div className="grid grid-cols-[1fr_auto_1fr] gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/5 text-xs uppercase font-bold tracking-wider text-muted-foreground">
               <span className="text-left break-words">{player1?.nickname ?? '—'}</span>
@@ -1016,6 +1145,13 @@ export function MatchScorerClient({
             <div className="divide-y divide-border/30">
               {[
                 { label: t('avgPerTurn'), v1: p1Stats.threeDartAvg.toFixed(1), v2: p2Stats.threeDartAvg.toFixed(1), w1: p1Stats.threeDartAvg > p2Stats.threeDartAvg, w2: p2Stats.threeDartAvg > p1Stats.threeDartAvg },
+                {
+                  label: t('doublePercentage'),
+                  v1: p1Stats.doublePercentage !== null ? `${p1Stats.doublePercentage.toFixed(1)}%` : '—',
+                  v2: p2Stats.doublePercentage !== null ? `${p2Stats.doublePercentage.toFixed(1)}%` : '—',
+                  w1: p1Stats.doublePercentage !== null && (p2Stats.doublePercentage === null || p1Stats.doublePercentage > p2Stats.doublePercentage),
+                  w2: p2Stats.doublePercentage !== null && (p1Stats.doublePercentage === null || p2Stats.doublePercentage > p1Stats.doublePercentage),
+                },
                 { label: t('totalDarts'), v1: String(p1Stats.dartsThrown), v2: String(p2Stats.dartsThrown), w1: false, w2: false },
                 { label: t('tons'), v1: String(p1Stats.tons), v2: String(p2Stats.tons), w1: p1Stats.tons > p2Stats.tons, w2: p2Stats.tons > p1Stats.tons },
                 { label: t('highTons'), v1: String(p1Stats.highTons), v2: String(p2Stats.highTons), w1: p1Stats.highTons > p2Stats.highTons, w2: p2Stats.highTons > p1Stats.highTons },

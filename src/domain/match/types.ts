@@ -56,6 +56,7 @@ export interface Throw {
   isBust: boolean | null;
   throwerSlot?: number | null;
   createdAt: string | null;
+  dartsAtDouble?: number | null;
 }
 
 export type NewThrow = Omit<Throw, 'id' | 'createdAt'>;

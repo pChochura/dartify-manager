@@ -27,6 +27,7 @@ export interface SessionThrow {
   throwerSlot?: 1 | 2 | null;
   createdAt: string;
   cricketDarts?: CricketDart[];
+  dartsAtDouble?: number | null;
 }
 
 export interface MatchSessionState {
@@ -80,8 +81,9 @@ export type SessionEvent =
   | { kind: 'match_started' };
 
 export type MatchSessionAction =
-  | { type: 'RECORD_THROW'; points: number; isManualBust?: boolean; throwId?: string; timestamp?: string }
+  | { type: 'RECORD_THROW'; points: number; isManualBust?: boolean; throwId?: string; timestamp?: string; dartsAtDouble?: number }
   | { type: 'RECORD_CRICKET_TURN'; darts: CricketDart[]; throwId?: string; timestamp?: string; variant?: CricketVariant }
+  | { type: 'SET_DARTS_AT_DOUBLE'; throwId?: string; dartsAtDouble: number }
   | { type: 'UNDO_LAST_THROW' }
   | { type: 'EDIT_THROW'; throwId: string; newPoints: number }
   | { type: 'SET_STARTER'; starterPlayerId: string }
@@ -109,6 +111,7 @@ export function sessionThrowFromRow(row: ThrowRow): SessionThrow {
     isBust: Boolean(row.is_bust),
     throwerSlot: (row.thrower_slot as 1 | 2 | null) ?? null,
     createdAt: row.created_at || new Date().toISOString(),
+    dartsAtDouble: (row as { darts_at_double?: number | null }).darts_at_double ?? null,
   };
 }
 
@@ -141,6 +144,7 @@ export function sessionThrowToDomain(th: SessionThrow): Throw {
     isBust: th.isBust,
     throwerSlot: th.throwerSlot ?? null,
     createdAt: th.createdAt,
+    dartsAtDouble: th.dartsAtDouble ?? null,
   };
 }
 
@@ -337,6 +341,24 @@ export function reduceMatchSession(
           lastModifiedAt: now,
         },
         event: { kind: 'match_started' },
+      };
+    }
+
+    case 'SET_DARTS_AT_DOUBLE': {
+      if (state.throws.length === 0) {
+        return { state };
+      }
+      const targetId = action.throwId || state.throws[0].id;
+      const updatedThrows = state.throws.map((th) =>
+        th.id === targetId ? { ...th, dartsAtDouble: action.dartsAtDouble } : th
+      );
+      return {
+        state: {
+          ...state,
+          throws: updatedThrows,
+          stationVersion: state.stationVersion + 1,
+          lastModifiedAt: now,
+        },
       };
     }
 
@@ -592,6 +614,7 @@ export function reduceMatchSession(
         isBust: Boolean(plan.newThrow.isBust),
         throwerSlot: isDoubles ? (plan.newThrow.throwerSlot as 1 | 2 | null) : null,
         createdAt: throwTimestamp,
+        dartsAtDouble: action.dartsAtDouble ?? null,
       };
 
       const updatedThrows = [newSessionThrow, ...state.throws];

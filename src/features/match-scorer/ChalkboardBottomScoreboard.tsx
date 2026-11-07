@@ -20,6 +20,13 @@ interface ChalkboardBottomScoreboardProps {
   p2Stats?: PlayerLiveStats;
   canChangeStarter?: boolean;
   onSelectStarter?: (playerId: string) => void;
+  startsLegP1?: boolean;
+  startsLegP2?: boolean;
+  isDoubles?: boolean;
+  p1ActiveThrower?: string;
+  p2ActiveThrower?: string;
+  p1NextThrower?: string;
+  p2NextThrower?: string;
 }
 
 export function ChalkboardBottomScoreboard({
@@ -36,6 +43,13 @@ export function ChalkboardBottomScoreboard({
   p2Stats,
   canChangeStarter = false,
   onSelectStarter,
+  startsLegP1 = false,
+  startsLegP2 = false,
+  isDoubles = false,
+  p1ActiveThrower,
+  p2ActiveThrower,
+  p1NextThrower,
+  p2NextThrower,
 }: ChalkboardBottomScoreboardProps) {
   const t = useTranslations('MatchScorer');
   return (
@@ -57,18 +71,36 @@ export function ChalkboardBottomScoreboard({
           <div className="flex items-center gap-3 min-w-0">
             {isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
                 title="Current thrower"
               />
             )}
-            <span
-              className={cn(
-                'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black truncate transition-colors leading-tight tracking-tight',
-                isP1Active ? 'text-foreground' : 'text-foreground/90'
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  className={cn(
+                    'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black truncate transition-colors leading-tight tracking-tight',
+                    isP1Active ? 'text-foreground' : 'text-foreground/90'
+                  )}
+                >
+                  {player1?.nickname || 'Player 1'}
+                </span>
+                {startsLegP1 && (
+                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    🎯 {t('startsLeg')}
+                  </span>
+                )}
+              </div>
+              {isDoubles && (
+                <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
+                  {isP1Active && p1ActiveThrower
+                    ? t('activeThrower', { name: p1ActiveThrower })
+                    : p1NextThrower
+                    ? t('nextThrower', { name: p1NextThrower })
+                    : null}
+                </span>
               )}
-            >
-              {player1?.nickname || 'Player 1'}
-            </span>
+            </div>
           </div>
           <span className="text-3xl sm:text-4xl lg:text-5xl font-mono font-black text-foreground shrink-0">
             {p1LegsWon}
@@ -133,17 +165,35 @@ export function ChalkboardBottomScoreboard({
             {p2LegsWon}
           </span>
           <div className="flex items-center gap-3 min-w-0 justify-end">
-            <span
-              className={cn(
-                'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
-                !isP1Active ? 'text-foreground' : 'text-foreground/90'
+            <div className="flex flex-col items-end min-w-0">
+              <div className="flex items-center gap-2 justify-end">
+                {startsLegP2 && (
+                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
+                    🎯 {t('startsLeg')}
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
+                    !isP1Active ? 'text-foreground' : 'text-foreground/90'
+                  )}
+                >
+                  {player2?.nickname || 'Player 2'}
+                </span>
+              </div>
+              {isDoubles && (
+                <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5 text-right">
+                  {!isP1Active && p2ActiveThrower
+                    ? t('activeThrower', { name: p2ActiveThrower })
+                    : p2NextThrower
+                    ? t('nextThrower', { name: p2NextThrower })
+                    : null}
+                </span>
               )}
-            >
-              {player2?.nickname || 'Player 2'}
-            </span>
+            </div>
             {!isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
                 title="Current thrower"
               />
             )}

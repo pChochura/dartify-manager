@@ -17,6 +17,8 @@ export interface RawOrDomainThrow {
   leg_number?: number | null;
   throwerSlot?: number | null;
   thrower_slot?: number | null;
+  dartsAtDouble?: number | null;
+  darts_at_double?: number | null;
 }
 
 export interface PlayerLiveStats {
@@ -32,6 +34,9 @@ export interface PlayerLiveStats {
   allCheckouts: number[];
   legAverages: Record<number, number>;
   bestLegDarts: number | null;
+  doublesHit: number;
+  doublesAttempts: number;
+  doublePercentage: number | null; // e.g. 33.3 (%)
 }
 
 export const EMPTY_PLAYER_STATS: PlayerLiveStats = {
@@ -47,6 +52,9 @@ export const EMPTY_PLAYER_STATS: PlayerLiveStats = {
   allCheckouts: [],
   legAverages: {},
   bestLegDarts: null,
+  doublesHit: 0,
+  doublesAttempts: 0,
+  doublePercentage: null,
 };
 
 /**
@@ -57,9 +65,11 @@ function normalizeThrow(th: RawOrDomainThrow) {
     playerId: th.playerId ?? th.player_id ?? '',
     pointsScored: th.pointsScored ?? th.points_scored ?? 0,
     scoreAfter: th.scoreAfter ?? th.score_after ?? 0,
+    scoreBefore: th.scoreBefore ?? th.score_before ?? null,
     isBust: Boolean(th.isBust ?? th.is_bust ?? false),
     legNumber: th.legNumber ?? th.leg_number ?? 1,
     throwerSlot: th.throwerSlot ?? th.thrower_slot ?? null,
+    dartsAtDouble: th.dartsAtDouble ?? th.darts_at_double ?? null,
   };
 }
 
@@ -90,6 +100,8 @@ export function calculatePlayerLiveStats(
   let highTons = 0;
   let maxes = 0;
   let highestCheckout = 0;
+  let doublesHit = 0;
+  let doublesAttempts = 0;
   const highFinishes: number[] = [];
   const allCheckouts: number[] = [];
 
@@ -111,8 +123,15 @@ export function calculatePlayerLiveStats(
       tons++;
     }
 
-    // Checkout detection: leg finished with scoreAfter 0 and not busted
+    // Checkout & double attempts detection
+    const dartsAtDouble = th.dartsAtDouble;
     if (th.scoreAfter === 0 && !th.isBust) {
+      doublesHit++;
+      if (dartsAtDouble != null && dartsAtDouble > 0) {
+        doublesAttempts += dartsAtDouble;
+      } else {
+        doublesAttempts += 1;
+      }
       if (pts > highestCheckout) {
         highestCheckout = pts;
       }
@@ -121,6 +140,10 @@ export function calculatePlayerLiveStats(
         highFinishes.push(pts);
       }
       legsWon.push(th.legNumber);
+    } else if (dartsAtDouble != null && dartsAtDouble > 0) {
+      doublesAttempts += dartsAtDouble;
+    } else if (th.scoreBefore !== null && th.scoreBefore !== undefined && th.scoreBefore <= 50) {
+      doublesAttempts += 1;
     }
 
     legPoints[th.legNumber] = (legPoints[th.legNumber] || 0) + pts;
@@ -129,6 +152,12 @@ export function calculatePlayerLiveStats(
 
   // Sort high finishes descending
   highFinishes.sort((a, b) => b - a);
+
+  // Calculate double percentage
+  const doublePercentage =
+    doublesAttempts > 0
+      ? Math.round((doublesHit / doublesAttempts) * 1000) / 10
+      : null;
 
   // Calculate leg averages
   const legAverages: Record<number, number> = {};
@@ -184,6 +213,9 @@ export function calculatePlayerLiveStats(
     allCheckouts,
     legAverages,
     bestLegDarts,
+    doublesHit,
+    doublesAttempts,
+    doublePercentage,
   };
 }
 

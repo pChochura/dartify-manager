@@ -21,6 +21,11 @@ import {
   reconstructCricketLegState,
   calculatePlayerMPR,
 } from '@/domain/match/cricket-engine';
+import {
+  getDoublesActiveTurn,
+  type DoublesRotationMode,
+  type DoublesTurnState,
+} from '@/domain/match/doubles-rotation';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { isTournamentDeviceAuthorized } from '@/lib/browser/tournament-auth-storage';
 import { triggerHaptic } from '@/lib/audio/haptics';
@@ -283,6 +288,7 @@ export function useStationController({
   // Active Thrower Determination
   const activePlayerId = session?.currentTurnPlayerId || session?.player1Id || player1?.id || '';
   const isP1Active = activePlayerId === (session?.player1Id || player1?.id);
+  const activePlayer = isP1Active ? player1 : player2;
   const activeScore = isP1Active ? session?.player1Score ?? 501 : session?.player2Score ?? 501;
 
   // Starter Resolver (Bull-off) Overlay Visibility
@@ -317,6 +323,56 @@ export function useStationController({
       session?.currentLeg ?? 1
     );
   }, [player1?.id, player2?.id, throws, session?.currentLeg]);
+
+  const isDoubles = session?.teamFormat === 'doubles' || tournament.team_format === 'doubles';
+  const rotationMode: DoublesRotationMode =
+    session?.doublesRotationMode ||
+    (tournament.doubles_rotation_mode as DoublesRotationMode) ||
+    'leg_reset';
+
+  const doublesTurn = useMemo<DoublesTurnState | null>(() => {
+    if (!isDoubles || !session) return null;
+    const currentLegThrows = session.throws.filter((th) => th.legNumber === session.currentLeg);
+    const throwsInLeg = currentLegThrows.length;
+    const currentActiveTeamId = session.currentTurnPlayerId || session.player1Id || '';
+    const teamThrows = session.throws.filter((th) => th.playerId === currentActiveTeamId).length;
+    const starterTeamId = session.starterPlayerId || session.player1Id || '';
+
+    const p1 = {
+      player1Name: player1?.team_player1_name || player1?.nickname || 'Player 1A',
+      player2Name: player1?.team_player2_name || `${player1?.nickname || 'Player 1'} (Partner)`,
+    };
+    const p2 = {
+      player1Name: player2?.team_player1_name || player2?.nickname || 'Player 2A',
+      player2Name: player2?.team_player2_name || `${player2?.nickname || 'Player 2'} (Partner)`,
+    };
+
+    return getDoublesActiveTurn({
+      team1Id: session.player1Id || '',
+      team2Id: session.player2Id || '',
+      starterTeamId,
+      legNumber: session.currentLeg,
+      throwsInCurrentLeg: throwsInLeg,
+      cumulativeMatchThrows: teamThrows,
+      rotationMode,
+      pair1: p1,
+      pair2: p2,
+    });
+  }, [isDoubles, session, player1, player2, rotationMode]);
+
+  const activeThrowerName = doublesTurn
+    ? doublesTurn.activePlayerName
+    : activePlayer?.nickname || 'Player';
+
+  const setDartsAtDouble = useCallback((dartsAtDouble: number, throwId?: string) => {
+    if (!sessionRef.current) return;
+    const res = reduceMatchSession(sessionRef.current, {
+      type: 'SET_DARTS_AT_DOUBLE',
+      throwId,
+      dartsAtDouble,
+    });
+    setSession(res.state);
+  }, []);
 
   // Expression evaluation and preview score calculation
   const parsedExpression = useMemo(() => {
@@ -954,8 +1010,28 @@ export function useStationController({
           const effectiveGameMode = resolveMatchGameMode({
             match: updatedMatch,
             tournament,
+            throws: sessionRef.current?.matchId === targetId ? sessionRef.current.throws : initialThrows,
           });
           const startScore = getStartingScore(effectiveGameMode);
+
+          const existingSession =
+            sessionRef.current?.matchId === targetId
+              ? sessionRef.current
+              : loadMatchSessionSync(targetId);
+
+          const existingThrows =
+            existingSession && existingSession.throws.length > 0
+              ? existingSession.throws
+              : initialMatch?.id === targetId
+              ? initialThrows
+              : [];
+
+          const isResuming = Boolean(
+            matchToStart &&
+              (matchToStart.status === 'in_progress' ||
+                (matchToStart.current_leg ?? 1) > 1 ||
+                existingThrows.length > 0)
+          );
 
           const newSession = createInitialMatchSession({
             matchId: targetId,
@@ -963,28 +1039,44 @@ export function useStationController({
             boardId: board.id,
             stationSessionId: localSessionId,
             activeStationName: getStationDeviceName(),
-            stationVersion: 1,
-            leaseEpoch: 1,
+            stationVersion: Math.max(1, (existingSession?.stationVersion ?? 0) + 1),
+            leaseEpoch: Math.max(1, existingSession?.leaseEpoch ?? 1),
             player1Id: updatedMatch?.player1_id || player1?.id || 'p1',
             player2Id: updatedMatch?.player2_id || player2?.id || 'p2',
             gameMode: effectiveGameMode,
             legsToWin: updatedMatch?.legs_to_win ?? tournament.legs_to_win ?? 3,
             tournamentLegsToWin: tournament.legs_to_win,
-            starterPlayerId: updatedMatch?.starter_player_id ?? null,
+            starterPlayerId: updatedMatch?.starter_player_id ?? existingSession?.starterPlayerId ?? null,
             maxTurnsPerLeg: updatedMatch?.max_turns_per_leg ?? tournament.max_turns_per_leg ?? null,
             teamFormat: (tournament.team_format as 'singles' | 'doubles') || 'singles',
             doublesRotationMode:
               (tournament.doubles_rotation_mode as 'leg_reset' | 'continuous') || 'leg_reset',
             initialStatus: 'in_progress',
             initialWinnerId: null,
-            initialCurrentLeg: 1,
-            initialTurnPlayerId: updatedMatch?.current_turn_player_id ?? updatedMatch?.player1_id ?? player1?.id,
-            initialPlayer1Score: startScore,
-            initialPlayer2Score: startScore,
-            initialPlayer1LegsWon: 0,
-            initialPlayer2LegsWon: 0,
-            initialThrows: [],
-            initialThrowerSlot: 1,
+            initialCurrentLeg: isResuming ? (existingSession?.currentLeg ?? updatedMatch?.current_leg ?? 1) : 1,
+            initialTurnPlayerId:
+              updatedMatch?.current_turn_player_id ??
+              existingSession?.currentTurnPlayerId ??
+              updatedMatch?.player1_id ??
+              player1?.id,
+            initialPlayer1Score: isResuming
+              ? (existingSession?.player1Score ?? updatedMatch?.player1_score ?? startScore)
+              : startScore,
+            initialPlayer2Score: isResuming
+              ? (existingSession?.player2Score ?? updatedMatch?.player2_score ?? startScore)
+              : startScore,
+            initialPlayer1LegsWon: isResuming
+              ? (existingSession?.player1LegsWon ?? updatedMatch?.player1_legs_won ?? 0)
+              : 0,
+            initialPlayer2LegsWon: isResuming
+              ? (existingSession?.player2LegsWon ?? updatedMatch?.player2_legs_won ?? 0)
+              : 0,
+            initialThrows: isResuming ? existingThrows : [],
+            initialThrowerSlot: isResuming
+              ? (existingSession?.currentThrowerSlot ??
+                  (updatedMatch?.current_thrower_slot as 1 | 2 | null) ??
+                  1)
+              : 1,
           });
           setSession(newSession);
         }
@@ -992,7 +1084,7 @@ export function useStationController({
         setIsStartingMatch(false);
       }
     },
-    [currentMatch, tournamentMatches, tournament, board.id, localSessionId, player1?.id, player2?.id]
+    [currentMatch, tournamentMatches, tournament, board.id, localSessionId, player1?.id, player2?.id, initialMatch, initialThrows]
   );
 
   const resetMatch = useCallback(async () => {
@@ -1283,6 +1375,12 @@ export function useStationController({
     setMatchWonData,
     drawTiebreakerData,
     setDrawTiebreakerData,
+
+    // Doubles & Rotation
+    isDoubles,
+    doublesTurn,
+    activeThrowerName,
+    setDartsAtDouble,
 
     // Cricket
     isCricket,

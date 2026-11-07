@@ -95,6 +95,23 @@ export function MatchStatsPanel({
       p2Win: p2Stats.maxes > p1Stats.maxes,
     },
     {
+      label: t('doublePercentage'),
+      v1:
+        p1Stats.doublePercentage !== null
+          ? `${p1Stats.doublePercentage.toFixed(1)}% (${p1Stats.doublesHit}/${p1Stats.doublesAttempts})`
+          : '—',
+      v2:
+        p2Stats.doublePercentage !== null
+          ? `${p2Stats.doublePercentage.toFixed(1)}% (${p2Stats.doublesHit}/${p2Stats.doublesAttempts})`
+          : '—',
+      p1Win:
+        p1Stats.doublePercentage !== null &&
+        (p2Stats.doublePercentage === null || p1Stats.doublePercentage > p2Stats.doublePercentage),
+      p2Win:
+        p2Stats.doublePercentage !== null &&
+        (p1Stats.doublePercentage === null || p2Stats.doublePercentage > p1Stats.doublePercentage),
+    },
+    {
       label: t('highestCheckout'),
       v1: p1Stats.highestCheckout > 0 ? String(p1Stats.highestCheckout) : t('noCheckoutsYet'),
       v2: p2Stats.highestCheckout > 0 ? String(p2Stats.highestCheckout) : t('noCheckoutsYet'),

@@ -85,8 +85,11 @@ export function resolveScorerKeyAction(
 
     // Undo: Ctrl+Z or Cmd+Z
     if (!event.altKey && !event.shiftKey && lowerKey === 'z') {
+      if (state.inputScore.length > 0) {
+        return { type: 'clear' };
+      }
       if (state.canUndo && !state.isUndoing && !state.isSubmitting) {
-        return { type: 'undo' };
+        return { type: 'undo_to_input' };
       }
       return null;
     }

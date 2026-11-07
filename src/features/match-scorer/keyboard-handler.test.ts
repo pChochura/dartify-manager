@@ -106,18 +106,24 @@ describe('resolveScorerKeyAction', () => {
     ).toEqual({ type: 'clear' });
   });
 
-  it('resolves Undo with Ctrl+Z / Cmd+Z', () => {
+  it('resolves Undo with Ctrl+Z / Cmd+Z (undo_to_input when empty, clear when typing)', () => {
     const actionCtrl = resolveScorerKeyAction(
       { key: 'z', ctrlKey: true },
-      { ...defaultState, canUndo: true }
+      { ...defaultState, inputScore: '', canUndo: true }
     );
-    expect(actionCtrl).toEqual({ type: 'undo' });
+    expect(actionCtrl).toEqual({ type: 'undo_to_input' });
 
     const actionCmd = resolveScorerKeyAction(
       { key: 'Z', metaKey: true },
-      { ...defaultState, canUndo: true }
+      { ...defaultState, inputScore: '', canUndo: true }
     );
-    expect(actionCmd).toEqual({ type: 'undo' });
+    expect(actionCmd).toEqual({ type: 'undo_to_input' });
+
+    const actionTyping = resolveScorerKeyAction(
+      { key: 'z', ctrlKey: true },
+      { ...defaultState, inputScore: '45', canUndo: true }
+    );
+    expect(actionTyping).toEqual({ type: 'clear' });
   });
 
   it('resolves Redo with Ctrl+Shift+Z, Cmd+Shift+Z, and Ctrl+Y', () => {

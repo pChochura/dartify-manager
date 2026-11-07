@@ -21,6 +21,13 @@ interface MobileTopScoreboardProps {
   p2Stats?: PlayerLiveStats;
   canChangeStarter?: boolean;
   onSelectPlayer?: (playerSlot: 1 | 2) => void;
+  startsLegP1?: boolean;
+  startsLegP2?: boolean;
+  isDoubles?: boolean;
+  p1ActiveThrower?: string;
+  p2ActiveThrower?: string;
+  p1NextThrower?: string;
+  p2NextThrower?: string;
 }
 
 export function MobileTopScoreboard({
@@ -38,6 +45,13 @@ export function MobileTopScoreboard({
   p2Stats,
   canChangeStarter = false,
   onSelectPlayer,
+  startsLegP1 = false,
+  startsLegP2 = false,
+  isDoubles = false,
+  p1ActiveThrower,
+  p2ActiveThrower,
+  p1NextThrower,
+  p2NextThrower,
 }: MobileTopScoreboardProps) {
   const t = useTranslations('MatchScorer');
 
@@ -56,18 +70,36 @@ export function MobileTopScoreboard({
           <div className="flex items-center gap-1.5 min-w-0">
             {isP1Active && (
               <span
-                className="size-2 sm:size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-2 sm:size-2.5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
                 title="Current thrower"
               />
             )}
-            <span
-              className={cn(
-                'text-xs sm:text-base font-bold truncate transition-colors',
-                isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className={cn(
+                    'text-xs sm:text-base font-bold truncate transition-colors',
+                    isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+                  )}
+                >
+                  {player1?.nickname || 'Player 1'}
+                </span>
+                {startsLegP1 && (
+                  <span className="text-[8px] sm:text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-1.5 py-0.2 whitespace-nowrap shrink-0">
+                    🎯 {t('startsLeg')}
+                  </span>
+                )}
+              </div>
+              {isDoubles && (
+                <span className="text-[10px] font-semibold truncate text-muted-foreground">
+                  {isP1Active && p1ActiveThrower
+                    ? t('activeThrower', { name: p1ActiveThrower })
+                    : p1NextThrower
+                    ? t('nextThrower', { name: p1NextThrower })
+                    : null}
+                </span>
               )}
-            >
-              {player1?.nickname || 'Player 1'}
-            </span>
+            </div>
           </div>
           {canChangeStarter && !isP1Active && (
             <span className="text-[9px] uppercase font-mono font-bold tracking-wider text-primary border border-primary/30 rounded-full px-1.5 py-0.2 shrink-0">
@@ -135,17 +167,35 @@ export function MobileTopScoreboard({
             <span />
           )}
           <div className="flex items-center gap-1.5 min-w-0 justify-end">
-            <span
-              className={cn(
-                'text-xs sm:text-base font-bold text-right truncate transition-colors',
-                !isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+            <div className="flex flex-col items-end min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0 justify-end">
+                {startsLegP2 && (
+                  <span className="text-[8px] sm:text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-1.5 py-0.2 whitespace-nowrap shrink-0">
+                    🎯 {t('startsLeg')}
+                  </span>
+                )}
+                <span
+                  className={cn(
+                    'text-xs sm:text-base font-bold text-right truncate transition-colors',
+                    !isP1Active ? 'text-foreground font-black' : 'text-muted-foreground'
+                  )}
+                >
+                  {player2?.nickname || 'Player 2'}
+                </span>
+              </div>
+              {isDoubles && (
+                <span className="text-[10px] font-semibold truncate text-muted-foreground text-right">
+                  {!isP1Active && p2ActiveThrower
+                    ? t('activeThrower', { name: p2ActiveThrower })
+                    : p2NextThrower
+                    ? t('nextThrower', { name: p2NextThrower })
+                    : null}
+                </span>
               )}
-            >
-              {player2?.nickname || 'Player 2'}
-            </span>
+            </div>
             {!isP1Active && (
               <span
-                className="size-2 sm:size-2.5 rounded-full bg-red-500 shrink-0 inline-block"
+                className="size-2 sm:size-2.5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
                 title="Current thrower"
               />
             )}
