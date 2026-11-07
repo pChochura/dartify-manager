@@ -34,6 +34,8 @@ export interface SiblingDivisionItem {
   public_slug: string;
   is_consolation: boolean;
   status: string;
+  requires_fee?: boolean;
+  entry_fee_amount?: string | null;
 }
 
 interface PlayerJoinClientProps {

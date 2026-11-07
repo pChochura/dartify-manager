@@ -305,7 +305,11 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
               <PlayerMatchesTab matches={matches} isOwner={isOwner} />
             )}
             {activeTab === 'stats' && (
-              <PlayerStatsTab stats={careerStats} />
+              <PlayerStatsTab
+                stats={careerStats}
+                tournaments={tournaments}
+                matches={matches}
+              />
             )}
             {isOwner && activeTab === 'settings' && (
               <PlayerProfileTab profile={profile} />

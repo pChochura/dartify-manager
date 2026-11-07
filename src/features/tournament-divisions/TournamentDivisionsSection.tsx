@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { DivisionBoardPicker } from '@/components/DivisionBoardPicker';
 import { TournamentPhasesEditor } from '@/components/TournamentPhasesEditor';
-import { Layers, Plus, Trash2, Target, ChevronDown, ChevronUp, Trophy } from '@/components/icons';
+import { Layers, Plus, Trash2, Target, ChevronDown, ChevronUp, Trophy, Banknote, Ban } from '@/components/icons';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { cn } from '@/lib/utils';
 import {
   createDefaultTournamentPhases,
@@ -37,6 +38,10 @@ interface TournamentDivisionsSectionProps {
   setEnableLuckyLoser: (enabled: boolean) => void;
   luckyLoserBoards: number[] | null;
   setLuckyLoserBoards: (boards: number[] | null) => void;
+  luckyLoserRequiresFee?: boolean;
+  setLuckyLoserRequiresFee?: (requires: boolean) => void;
+  luckyLoserEntryFeeAmount?: string;
+  setLuckyLoserEntryFeeAmount?: (amount: string) => void;
   extraDivisions: ExtraDivisionDraft[];
   setExtraDivisions: React.Dispatch<React.SetStateAction<ExtraDivisionDraft[]>>;
   mainAssignedBoards?: number[] | null;
@@ -50,6 +55,10 @@ export function TournamentDivisionsSection({
   setEnableLuckyLoser,
   luckyLoserBoards,
   setLuckyLoserBoards,
+  luckyLoserRequiresFee,
+  setLuckyLoserRequiresFee,
+  luckyLoserEntryFeeAmount,
+  setLuckyLoserEntryFeeAmount,
   extraDivisions,
   setExtraDivisions,
   mainAssignedBoards = null,
@@ -219,19 +228,91 @@ export function TournamentDivisionsSection({
 
         {/* Board Picker for Lucky Loser (only when turned on) */}
         {enableLuckyLoser && (
-          <div className="pt-2 flex flex-col gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              {t('boardAllocationTitle')} ({t('divisionLuckyLoser')})
-            </span>
-            <DivisionBoardPicker
-              totalVenueBoards={totalVenueBoards}
-              selectedBoards={luckyLoserBoards}
-              onChange={setLuckyLoserBoards}
-              allocatedBoards={allocatedBoards}
-              otherDivisionsAllocations={otherAllocations.filter(
-                (a) => a.divisionName !== t('divisionLuckyLoser')
-              )}
-            />
+          <div className="pt-2 flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                {t('boardAllocationTitle')} ({t('divisionLuckyLoser')})
+              </span>
+              <DivisionBoardPicker
+                totalVenueBoards={totalVenueBoards}
+                selectedBoards={luckyLoserBoards}
+                onChange={setLuckyLoserBoards}
+                allocatedBoards={allocatedBoards}
+                otherDivisionsAllocations={otherAllocations.filter(
+                  (a) => a.divisionName !== t('divisionLuckyLoser')
+                )}
+              />
+            </div>
+
+            {/* Lucky Loser Entry Fee Configuration */}
+            {setLuckyLoserRequiresFee && (
+              <div className="flex flex-col gap-2 pt-2 border-t border-border/30">
+                <div className="flex items-center gap-1.5">
+                  <Banknote className="size-3.5 text-muted-foreground" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('luckyLoserRequiresFeeLabel')}
+                  </span>
+                </div>
+
+                <SegmentedControl<boolean>
+                  value={Boolean(luckyLoserRequiresFee)}
+                  onChange={(val) => setLuckyLoserRequiresFee(val)}
+                  columns={2}
+                  options={[
+                    {
+                      value: true,
+                      label: t('luckyLoserRequiresFeeOn'),
+                      icon: Banknote,
+                    },
+                    {
+                      value: false,
+                      label: t('luckyLoserRequiresFeeOff'),
+                      icon: Ban,
+                    },
+                  ]}
+                  ariaLabel={t('luckyLoserRequiresFeeLabel')}
+                />
+
+                <span className="text-xs leading-relaxed text-muted-foreground mt-0.5">
+                  {luckyLoserRequiresFee
+                    ? t('luckyLoserRequiresFeeOnDesc')
+                    : t('luckyLoserRequiresFeeOffDesc')}
+                </span>
+
+                {luckyLoserRequiresFee && setLuckyLoserEntryFeeAmount && (
+                  <div className="flex flex-col gap-1.5 mt-1">
+                    <span className="text-xs font-semibold text-foreground">
+                      {t('luckyLoserEntryFeeAmountLabel')}
+                    </span>
+
+                    <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                      <Input
+                        type="text"
+                        placeholder={t('luckyLoserEntryFeeAmountPlaceholder')}
+                        value={luckyLoserEntryFeeAmount || ''}
+                        onChange={(e) => setLuckyLoserEntryFeeAmount(e.target.value)}
+                        className="h-8 w-28 sm:w-32 rounded-xl bg-card border-border/70 hover:border-border text-foreground shadow-xs text-xs font-mono focus-visible:border-primary focus-visible:ring-1 focus-visible:ring-primary/40 transition-colors shrink-0"
+                      />
+
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {['10 zł', '20 zł', '30 zł', '50 zł'].map((preset) => (
+                          <Button
+                            key={preset}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setLuckyLoserEntryFeeAmount(preset)}
+                            className="h-8 px-2.5 rounded-xl border-border/60 hover:bg-muted/40 text-xs font-mono font-medium shrink-0"
+                          >
+                            {preset}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

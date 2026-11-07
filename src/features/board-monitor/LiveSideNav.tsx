@@ -1,9 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Target, Trophy, Users, Settings } from '@/components/icons';
+import { Target, Trophy, Users, Settings, ChevronLeft, ChevronRight } from '@/components/icons';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -26,22 +26,42 @@ export function LiveSideNav({
   className,
 }: LiveSideNavProps) {
   const t = useTranslations('Tournament.boardMonitor');
+  const [isPinned, setIsPinned] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dartify_live_nav_pinned');
+      if (saved !== null) {
+        setIsPinned(saved === 'true');
+      }
+    } catch {}
+  }, []);
+
+  const togglePinned = () => {
+    setIsPinned((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('dartify_live_nav_pinned', String(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const navItems: { id: LiveNavTab; label: string; icon: React.ReactNode; badge?: number }[] = [
     {
       id: 'organizer',
       label: t('liveNavBoards'),
-      icon: <Target className="size-5" />,
+      icon: <Target className="size-5 shrink-0" />,
     },
     {
       id: 'viewer',
       label: t('liveNavBracket'),
-      icon: <Trophy className="size-5" />,
+      icon: <Trophy className="size-5 shrink-0" />,
     },
     {
       id: 'roster',
       label: t('liveNavRoster'),
-      icon: <Users className="size-5" />,
+      icon: <Users className="size-5 shrink-0" />,
       badge: unconfirmedCount > 0 ? unconfirmedCount : undefined,
     },
   ];
@@ -52,63 +72,134 @@ export function LiveSideNav({
       <nav
         aria-label="Tournament navigation"
         className={cn(
-          'hidden sm:flex flex-col items-center justify-between w-14 sm:w-16 h-[calc(100vh-7rem)] sticky top-[calc(7rem+env(safe-area-inset-top,0px))] border-r border-border/40 bg-background/50 backdrop-blur-md py-3 shrink-0 z-30 select-none',
+          'hidden sm:flex flex-col justify-between h-[calc(100vh-7rem)] sticky top-[calc(7rem+env(safe-area-inset-top,0px))] border-r border-border/40 bg-background/50 backdrop-blur-md py-3 shrink-0 z-30 select-none transition-all duration-300 ease-in-out',
+          isPinned ? 'w-52' : 'w-16 hover:w-52 group/sidebar',
           className
         )}
       >
         {/* Top: View Tabs */}
-        <div className="flex flex-col items-center gap-2 w-full px-2">
+        <div className="flex flex-col items-stretch gap-2 w-full px-2.5">
           {navItems.map((item) => {
             const isActive = currentTab === item.id;
-            return (
-              <TooltipGuide key={item.id} content={item.label} side="right">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onSelectTab(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
+            const buttonContent = (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => onSelectTab(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'relative w-full h-10 rounded-xl px-2.5 flex items-center justify-start gap-3 transition-all duration-150 cursor-pointer overflow-hidden',
+                  isActive
+                    ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                    : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                )}
+              >
+                {/* Primary active accent indicator line */}
+                {isActive && (
+                  <span className="absolute left-0 top-2 bottom-2 w-1 bg-primary rounded-r-full" />
+                )}
+
+                <div className={cn('transition-transform shrink-0', isActive ? 'text-primary' : '')}>
+                  {item.icon}
+                </div>
+
+                <span
                   className={cn(
-                    'relative size-10 rounded-xl p-0 flex flex-col items-center justify-center transition-all duration-150 cursor-pointer group',
-                    isActive
-                      ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                      : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                    'truncate text-xs font-semibold whitespace-nowrap transition-opacity duration-200',
+                    isPinned
+                      ? 'opacity-100'
+                      : 'opacity-0 group-hover/sidebar:opacity-100'
                   )}
                 >
-                  {/* Primary active accent indicator line */}
-                  {isActive && (
-                    <span className="absolute -left-2 top-2 bottom-2 w-1 bg-primary rounded-r-full" />
-                  )}
+                  {item.label}
+                </span>
 
-                  <div className={cn('transition-transform group-hover:scale-105', isActive ? 'text-primary' : '')}>
-                    {item.icon}
-                  </div>
+                {item.badge !== undefined && (
+                  <span
+                    className={cn(
+                      'ml-auto shrink-0 min-w-4 h-4 px-1 rounded-full text-[9px] font-mono font-bold bg-card border border-border/60 text-foreground flex items-center justify-center shadow-xs transition-opacity duration-200',
+                      isPinned
+                        ? 'opacity-100'
+                        : 'opacity-0 group-hover/sidebar:opacity-100'
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </Button>
+            );
 
-                  {item.badge !== undefined && (
-                    <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full text-[9px] font-mono font-bold bg-card border border-border/60 text-foreground flex items-center justify-center shadow-xs">
-                      {item.badge}
-                    </span>
-                  )}
-                </Button>
+            return isPinned ? (
+              <React.Fragment key={item.id}>{buttonContent}</React.Fragment>
+            ) : (
+              <TooltipGuide key={item.id} content={item.label} side="right">
+                {buttonContent}
               </TooltipGuide>
             );
           })}
         </div>
 
-        {/* Bottom: Settings / Edit Link */}
-        <div className="flex flex-col items-center gap-2 w-full px-2">
-          <TooltipGuide content={t('liveNavSettings')} side="right">
+        {/* Bottom: Settings / Edit Link & Pin/Hover Toggle */}
+        <div className="flex flex-col items-stretch gap-2 w-full px-2.5">
+          {isPinned ? (
             <Button
               asChild
               variant="ghost"
-              size="icon"
-              className="size-10 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer"
+              className="w-full h-10 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden"
             >
               <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
-                <Settings className="size-5" />
+                <Settings className="size-5 shrink-0" />
+                <span className="truncate text-xs font-semibold whitespace-nowrap">
+                  {t('liveNavSettings')}
+                </span>
               </Link>
             </Button>
-          </TooltipGuide>
+          ) : (
+            <TooltipGuide content={t('liveNavSettings')} side="right">
+              <Button
+                asChild
+                variant="ghost"
+                className="w-full h-10 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden"
+              >
+                <Link href={`/dashboard/tournaments/${tournamentId}/edit`}>
+                  <Settings className="size-5 shrink-0" />
+                  <span className="truncate text-xs font-semibold whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                    {t('liveNavSettings')}
+                  </span>
+                </Link>
+              </Button>
+            </TooltipGuide>
+          )}
+
+          {isPinned ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={togglePinned}
+              aria-label={t('liveNavCollapse')}
+              className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden border-t border-border/30 pt-1"
+            >
+              <ChevronLeft className="size-4 shrink-0" />
+              <span className="truncate text-[11px] font-medium whitespace-nowrap">
+                {t('liveNavCollapse')}
+              </span>
+            </Button>
+          ) : (
+            <TooltipGuide content={t('liveNavExpand')} side="right">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={togglePinned}
+                aria-label={t('liveNavExpand')}
+                className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden border-t border-border/30 pt-1"
+              >
+                <ChevronRight className="size-4 shrink-0" />
+                <span className="truncate text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
+                  {t('liveNavExpand')}
+                </span>
+              </Button>
+            </TooltipGuide>
+          )}
         </div>
       </nav>
 

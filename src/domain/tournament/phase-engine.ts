@@ -688,7 +688,21 @@ export function getGroupStandings(
       // 4. Most legs won (legsFor)
       if (a.legsFor !== b.legsFor) return b.legsFor - a.legsFor;
 
-      // 5. Seed number (lower seed wins)
+      // 5. Golden Leg tiebreak match between tied players (winner higher)
+      const goldenLeg = matches.find(
+        (m) =>
+          m.group_number === groupNumber &&
+          m.legs_to_win === 1 &&
+          (m.status === 'completed' || m.status === 'walkover') &&
+          ((m.player1_id === a.player.id && m.player2_id === b.player.id) ||
+           (m.player1_id === b.player.id && m.player2_id === a.player.id))
+      );
+      if (goldenLeg && goldenLeg.winner_id) {
+        if (goldenLeg.winner_id === a.player.id) return -1;
+        if (goldenLeg.winner_id === b.player.id) return 1;
+      }
+
+      // 6. Seed number (lower seed wins)
       return (a.player.seed_number ?? Number.MAX_SAFE_INTEGER) - (b.player.seed_number ?? Number.MAX_SAFE_INTEGER);
     });
     groups.push(groupStandings);

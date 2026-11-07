@@ -215,4 +215,27 @@ describe('derivePlayerInPlayState', () => {
     expect(stateP2!.groupContext!.rank).toBe(4); // 0 wins, -3 leg diff
     expect(stateP2!.groupContext!.isQualifying).toBe(false);
   });
+
+  it('marks player as isEliminated when losing in knockout format with no more matches', () => {
+    const phases = [createTournamentPhase('single_elimination', 4, 0)];
+    const matches = [
+      matchRow({
+        id: 'm1',
+        phase_index: 0,
+        round: 1,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        player1_legs_won: 3,
+        player2_legs_won: 1,
+        status: 'completed',
+        winner_id: 'p1',
+      }),
+    ];
+
+    const stateP2 = derivePlayerInPlayState('p2', mockTournament, matches, players, boards, phases);
+    expect(stateP2!.isEliminated).toBe(true);
+
+    const stateP1 = derivePlayerInPlayState('p1', mockTournament, matches, players, boards, phases);
+    expect(stateP1!.isEliminated).toBe(false);
+  });
 });

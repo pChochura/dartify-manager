@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
@@ -10,12 +10,17 @@ import {
   Trophy,
   Clock,
   CheckCircle2,
+  Banknote,
+  Flame,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { PlayerInPlayState } from '@/domain/tournament/player-in-play';
+import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
+import { joinTournamentBySlugAction } from '@/app/join/actions';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 import type { StoredPlayer } from './usePlayerLobby';
+import type { SiblingDivisionItem } from './PlayerJoinClient';
 
 interface MissionControlHeroProps {
   inPlayState: PlayerInPlayState;
@@ -23,6 +28,7 @@ interface MissionControlHeroProps {
   storedPlayer: StoredPlayer;
   champion: PlayerRow | null;
   isChampion: boolean;
+  divisions?: SiblingDivisionItem[];
 }
 
 export function MissionControlHero({
@@ -31,8 +37,11 @@ export function MissionControlHero({
   storedPlayer,
   champion,
   isChampion,
+  divisions,
 }: MissionControlHeroProps) {
   const tPlay = useTranslations('PlayerInPlay');
+  const [isJoining, setIsJoining] = useState(false);
+
   const {
     activeMatch,
     activeRefereeDuty,
@@ -345,9 +354,121 @@ export function MissionControlHero({
     );
   }
 
-  // 7. STANDBY: All scheduled matches done / waiting for next phase
+  // 7. PRIORITY 5: ELIMINATED WITH LUCKY LOSER INVITATION
+  const luckyLoserDiv = divisions?.find(
+    (d) => d.is_consolation || resolveDivisionSemanticKey(d.division_name || '') === 'lucky_loser'
+  );
+
+  const handleJoinLuckyLoser = async () => {
+    if (!luckyLoserDiv) return;
+    setIsJoining(true);
+    try {
+      const res = await joinTournamentBySlugAction(
+        luckyLoserDiv.public_slug,
+        storedPlayer.nickname
+      );
+      if (res?.success) {
+        window.location.href = `/join/${encodeURIComponent(luckyLoserDiv.public_slug)}`;
+      } else {
+        setIsJoining(false);
+      }
+    } catch {
+      setIsJoining(false);
+    }
+  };
+
+  if (
+    inPlayState.isEliminated &&
+    luckyLoserDiv &&
+    !tournament.is_consolation &&
+    luckyLoserDiv.status !== 'completed' &&
+    luckyLoserDiv.status !== 'trashed'
+  ) {
+    return (
+      <div className="rounded-2xl border border-amber-500/40 bg-card/40 p-5 flex flex-col gap-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Flame className="size-5 text-amber-500 shrink-0" />
+            <h3 className="text-base font-bold text-foreground">
+              {tPlay('luckyLoserInviteTitle')}
+            </h3>
+          </div>
+          <Badge
+            variant="outline"
+            className="border-amber-500/40 text-amber-600 dark:text-amber-400 font-mono text-xs font-semibold"
+          >
+            {luckyLoserDiv.division_name || 'Lucky Loser'}
+          </Badge>
+        </div>
+
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {tPlay('luckyLoserInviteSubtitle')}
+        </p>
+
+        {luckyLoserDiv.requires_fee ? (
+          <div className="flex items-center justify-between p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs">
+            <div className="flex items-center gap-2">
+              <Banknote className="size-4 text-amber-500 shrink-0" />
+              <span className="font-semibold text-foreground">
+                {tPlay('luckyLoserFeeLabel')}:
+              </span>
+              <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                {luckyLoserDiv.entry_fee_amount || tPlay('feeRequired')}
+              </span>
+            </div>
+            <span className="text-[11px] text-muted-foreground">
+              {tPlay('payToOrganizerHint')}
+            </span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-muted/20 border border-border/40 text-xs text-muted-foreground">
+            <CheckCircle2 className="size-4 text-emerald-500 shrink-0" />
+            <span>{tPlay('luckyLoserFreeNotice')}</span>
+          </div>
+        )}
+
+        <Button
+          size="lg"
+          disabled={isJoining}
+          onClick={handleJoinLuckyLoser}
+          className="w-full h-11 rounded-xl text-sm font-bold gap-2 bg-amber-500 text-black hover:bg-amber-400 mt-1"
+        >
+          <Flame className="size-4" />
+          <span>{isJoining ? tPlay('joiningLuckyLoser') : tPlay('confirmLuckyLoserJoinBtn')}</span>
+          <ArrowRight className="size-4 ml-auto rtl:-scale-x-100" />
+        </Button>
+      </div>
+    );
+  }
+
+  // 8. STANDBY: All scheduled matches done / waiting for next phase
   return (
-    <div className="rounded-2xl border border-border/50 bg-card/30 p-5 text-center flex flex-col items-center gap-1.5">
+    <div className="rounded-2xl border border-border/50 bg-card/30 p-5 text-center flex flex-col items-center gap-2">
+      {tournament.is_consolation && tournament.requires_fee && (
+        <div className="mb-1">
+          {storedPlayer.fee_paid ? (
+            <Badge
+              variant="outline"
+              className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-bold px-2.5 py-0.5 text-xs rounded-lg gap-1.5 inline-flex items-center"
+            >
+              <CheckCircle2 className="size-3" />
+              <span>{tPlay('feePaidBadge')}</span>
+            </Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              className="border-amber-500/40 text-amber-700 dark:text-amber-300 bg-amber-500/10 font-bold px-2.5 py-0.5 text-xs rounded-lg gap-1.5 inline-flex items-center"
+            >
+              <Banknote className="size-3" />
+              <span>
+                {tPlay('feePendingBadge', {
+                  amount: tournament.entry_fee_amount || tPlay('feeRequired'),
+                })}
+              </span>
+            </Badge>
+          )}
+        </div>
+      )}
       <CheckCircle2 className="size-6 text-emerald-400" />
       <h3 className="text-sm sm:text-base font-bold text-foreground">{tPlay('allMatchesDoneTitle')}</h3>
       <p className="text-xs text-muted-foreground">{tPlay('allMatchesDoneDesc')}</p>

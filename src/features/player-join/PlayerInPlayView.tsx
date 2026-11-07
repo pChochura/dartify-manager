@@ -105,6 +105,7 @@ export function PlayerInPlayView({
         storedPlayer={storedPlayer}
         champion={champion}
         isChampion={isChampion}
+        divisions={divisions}
       />
 
       {/* 3. CONSOLE DECK (Standings & Stats Workspaces) */}

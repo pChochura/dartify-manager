@@ -198,6 +198,8 @@ export interface TournamentDivisionSummary {
   assigned_boards: number[] | null;
   max_players: number;
   parent_tournament_id: string | null;
+  requires_fee?: boolean;
+  entry_fee_amount?: string | null;
 }
 
 export interface TournamentMatchesStatusSummary {
@@ -248,7 +250,7 @@ export async function findTournamentDivisions(
   const rootTournamentId = tournament.parent_tournament_id || tournament.id;
   const { data } = await db
     .from('tournaments')
-    .select('id, name, division_name, public_slug, is_consolation, status, assigned_boards, max_players, parent_tournament_id')
+    .select('id, name, division_name, public_slug, is_consolation, status, assigned_boards, max_players, parent_tournament_id, requires_fee, entry_fee_amount')
     .or(`id.eq.${rootTournamentId},parent_tournament_id.eq.${rootTournamentId}`)
     .is('deleted_at', null)
     .order('created_at', { ascending: true });

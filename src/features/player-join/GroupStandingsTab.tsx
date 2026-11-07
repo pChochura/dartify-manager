@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { InlineNotice } from '@/components/InlineNotice';
+import { getGroupAdvancementHint, detectGroupTieBreaks } from '@/domain/tournament/group-advancement';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { PlayerGroupContext, GroupOverview } from '@/domain/tournament/player-in-play';
@@ -47,6 +49,20 @@ export function GroupStandingsTab({
   }
 
   const { standings, qualifiersPerGroup, matches } = groupContext;
+
+  const advancementHint = getGroupAdvancementHint(
+    storedPlayerId,
+    standings,
+    qualifiersPerGroup,
+    matches
+  );
+
+  const tieInfo = detectGroupTieBreaks(
+    groupContext.groupNumber,
+    standings,
+    qualifiersPerGroup,
+    matches
+  );
 
   return (
     <div className="rounded-2xl border border-border/50 bg-card/30 p-3.5 sm:p-4 flex flex-col gap-3">
@@ -103,6 +119,46 @@ export function GroupStandingsTab({
           ]}
         />
       </div>
+
+      {/* Advancement Hint & Tiebreak Notice */}
+      {advancementHint && (
+        <InlineNotice
+          tone={
+            advancementHint.status === 'qualified' || advancementHint.status === 'guaranteed'
+              ? 'success'
+              : advancementHint.status === 'eliminated'
+              ? 'error'
+              : 'information'
+          }
+          className="text-xs"
+        >
+          {advancementHint.status === 'qualified'
+            ? tPlay('advancementHintQualified', { rank: advancementHint.rank })
+            : advancementHint.status === 'guaranteed'
+            ? tPlay('advancementHintGuaranteed')
+            : advancementHint.status === 'in_qualifying_spot'
+            ? tPlay('advancementHintInSpot')
+            : advancementHint.status === 'needs_wins'
+            ? tPlay('advancementHintNeedsWins', {
+                count: advancementHint.winsNeeded || 1,
+                remaining: advancementHint.remainingMatchesCount,
+              })
+            : tPlay('advancementHintEliminated')}
+        </InlineNotice>
+      )}
+
+      {tieInfo && (
+        <InlineNotice
+          tone={tieInfo.completedGoldenLegWinnerId ? 'information' : 'error'}
+          className="text-xs"
+        >
+          {tieInfo.completedGoldenLegWinnerId
+            ? tPlay('goldenLegDecidedHint')
+            : tieInfo.hasPendingGoldenLeg
+            ? tPlay('goldenLegPendingHint')
+            : tPlay('goldenLegNeededHint')}
+        </InlineNotice>
+      )}
 
       {/* View 1: Standings Table */}
       {viewMode === 'table' ? (

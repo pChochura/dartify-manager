@@ -146,6 +146,12 @@ export function EditTournamentClient({
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(
     () => consolationDivision?.assigned_boards ?? null
   );
+  const [luckyLoserRequiresFee, setLuckyLoserRequiresFee] = useState(
+    () => Boolean(consolationDivision?.requires_fee)
+  );
+  const [luckyLoserEntryFeeAmount, setLuckyLoserEntryFeeAmount] = useState(
+    () => consolationDivision?.entry_fee_amount || ''
+  );
 
   const siblingDivisions = divisions.filter(
     (d) => d.id !== tournament.id && !d.is_consolation
@@ -418,6 +424,8 @@ export function EditTournamentClient({
       if (luckyLoserBoards && luckyLoserBoards.length > 0) {
         formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
       }
+      formData.append('lucky_loser_requires_fee', luckyLoserRequiresFee ? 'true' : 'false');
+      formData.append('lucky_loser_entry_fee_amount', luckyLoserRequiresFee ? luckyLoserEntryFeeAmount.trim() : '');
     } else {
       formData.append('enable_lucky_loser', 'false');
     }
@@ -691,6 +699,10 @@ export function EditTournamentClient({
               setEnableLuckyLoser={setEnableLuckyLoser}
               luckyLoserBoards={luckyLoserBoards}
               setLuckyLoserBoards={setLuckyLoserBoards}
+              luckyLoserRequiresFee={luckyLoserRequiresFee}
+              setLuckyLoserRequiresFee={setLuckyLoserRequiresFee}
+              luckyLoserEntryFeeAmount={luckyLoserEntryFeeAmount}
+              setLuckyLoserEntryFeeAmount={setLuckyLoserEntryFeeAmount}
               extraDivisions={extraDivisions}
               setExtraDivisions={setExtraDivisions}
               mainAssignedBoards={selectedBoardNumbers}

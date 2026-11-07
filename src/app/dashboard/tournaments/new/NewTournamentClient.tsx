@@ -91,6 +91,8 @@ export function NewTournamentClient({
   const [allowLateRegistration, setAllowLateRegistration] = useState(false);
   const [enableLuckyLoser, setEnableLuckyLoser] = useState(false);
   const [luckyLoserBoards, setLuckyLoserBoards] = useState<number[] | null>(null);
+  const [luckyLoserRequiresFee, setLuckyLoserRequiresFee] = useState(false);
+  const [luckyLoserEntryFeeAmount, setLuckyLoserEntryFeeAmount] = useState('');
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
   const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(null);
   const [clubId, setClubId] = useState<string | null>(() => (clubs.length === 1 ? clubs[0].id : null));
@@ -144,6 +146,8 @@ export function NewTournamentClient({
         if (typeof draft.allowLateRegistration === 'boolean') setAllowLateRegistration(draft.allowLateRegistration);
         if (typeof draft.enableLuckyLoser === 'boolean') setEnableLuckyLoser(draft.enableLuckyLoser);
         if (Array.isArray(draft.luckyLoserBoards)) setLuckyLoserBoards(draft.luckyLoserBoards);
+        if (typeof draft.luckyLoserRequiresFee === 'boolean') setLuckyLoserRequiresFee(draft.luckyLoserRequiresFee);
+        if (typeof draft.luckyLoserEntryFeeAmount === 'string') setLuckyLoserEntryFeeAmount(draft.luckyLoserEntryFeeAmount);
         if (Array.isArray(draft.extraDivisions)) setExtraDivisions(draft.extraDivisions);
         if (typeof draft.maxTurnsPerLeg === 'number' || draft.maxTurnsPerLeg === null) setMaxTurnsPerLeg(draft.maxTurnsPerLeg);
         if (typeof draft.whoStartsResolver === 'boolean') setWhoStartsResolver(draft.whoStartsResolver);
@@ -186,6 +190,8 @@ export function NewTournamentClient({
           allowLateRegistration,
           enableLuckyLoser,
           luckyLoserBoards,
+          luckyLoserRequiresFee,
+          luckyLoserEntryFeeAmount,
           extraDivisions,
           phases,
           registrationFields,
@@ -222,6 +228,8 @@ export function NewTournamentClient({
     allowLateRegistration,
     enableLuckyLoser,
     luckyLoserBoards,
+    luckyLoserRequiresFee,
+    luckyLoserEntryFeeAmount,
     extraDivisions,
     phases,
     registrationFields,
@@ -252,6 +260,8 @@ export function NewTournamentClient({
     setAllowLateRegistration(false);
     setEnableLuckyLoser(false);
     setLuckyLoserBoards(null);
+    setLuckyLoserRequiresFee(false);
+    setLuckyLoserEntryFeeAmount('');
     setExtraDivisions([]);
     setPhases(
       createDefaultTournamentPhases('single_elimination', 16).map((phase) => ({
@@ -399,6 +409,8 @@ export function NewTournamentClient({
       if (luckyLoserBoards && luckyLoserBoards.length > 0) {
         formData.append('lucky_loser_boards', JSON.stringify(luckyLoserBoards));
       }
+      formData.append('lucky_loser_requires_fee', luckyLoserRequiresFee ? 'true' : 'false');
+      formData.append('lucky_loser_entry_fee_amount', luckyLoserRequiresFee ? luckyLoserEntryFeeAmount.trim() : '');
     }
     if (clubId) formData.append('club_id', clubId);
     if (leagueSeasonId) {
@@ -626,6 +638,10 @@ export function NewTournamentClient({
                 setEnableLuckyLoser={setEnableLuckyLoser}
                 luckyLoserBoards={luckyLoserBoards}
                 setLuckyLoserBoards={setLuckyLoserBoards}
+                luckyLoserRequiresFee={luckyLoserRequiresFee}
+                setLuckyLoserRequiresFee={setLuckyLoserRequiresFee}
+                luckyLoserEntryFeeAmount={luckyLoserEntryFeeAmount}
+                setLuckyLoserEntryFeeAmount={setLuckyLoserEntryFeeAmount}
                 extraDivisions={extraDivisions}
                 setExtraDivisions={setExtraDivisions}
                 mainAssignedBoards={selectedBoardNumbers}

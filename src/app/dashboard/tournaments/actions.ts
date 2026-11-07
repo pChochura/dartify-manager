@@ -180,6 +180,8 @@ export interface AddTournamentDivisionInput {
   isConsolation?: boolean;
   phases?: TournamentPhase[];
   phasesJson?: string;
+  requiresFee?: boolean;
+  entryFeeAmount?: string | null;
 }
 
 export async function addTournamentDivisionAction(
@@ -256,8 +258,8 @@ export async function addTournamentDivisionAction(
     checkInDeadline: parent.check_in_deadline ?? null,
     allowLateRegistration: parent.allow_late_registration ?? false,
     requirePasswordForRegistration: parent.require_password_for_registration ?? false,
-    requiresFee: parent.requires_fee ?? true,
-    entryFeeAmount: parent.entry_fee_amount ?? null,
+    requiresFee: input.requiresFee !== undefined ? input.requiresFee : (parent.requires_fee ?? true),
+    entryFeeAmount: input.entryFeeAmount !== undefined ? input.entryFeeAmount : (parent.entry_fee_amount ?? null),
     maxTurnsPerLeg: parent.max_turns_per_leg ?? null,
     whoStartsResolver: parent.who_starts_resolver ?? false,
     teamFormat: (parent.team_format as 'singles' | 'doubles') ?? 'singles',
@@ -374,6 +376,12 @@ export async function createTournamentAction(formData: FormData): Promise<Create
       }
     }
 
+    const luckyLoserRequiresFeeRaw = formData.get('lucky_loser_requires_fee');
+    const luckyLoserRequiresFee = luckyLoserRequiresFeeRaw === 'true' || luckyLoserRequiresFeeRaw === 'on';
+    const luckyLoserEntryFeeAmount = luckyLoserRequiresFee
+      ? (formData.get('lucky_loser_entry_fee_amount') as string | null)?.trim() || null
+      : null;
+
     await addTournamentDivisionAction(rootTournamentId, {
       divisionName: 'Lucky Loser',
       gameMode: '301',
@@ -382,6 +390,8 @@ export async function createTournamentAction(formData: FormData): Promise<Create
       maxPlayers: validated.value.maxPlayers,
       assignedBoards: luckyLoserBoards,
       isConsolation: true,
+      requiresFee: luckyLoserRequiresFee,
+      entryFeeAmount: luckyLoserEntryFeeAmount,
     });
   }
 
@@ -524,6 +534,14 @@ export async function updateTournamentAction(
         } catch {}
       }
 
+      const luckyLoserRequiresFeeRaw = formData.get('lucky_loser_requires_fee');
+      const luckyLoserRequiresFee = luckyLoserRequiresFeeRaw !== null
+        ? (luckyLoserRequiresFeeRaw === 'true' || luckyLoserRequiresFeeRaw === 'on')
+        : undefined;
+      const luckyLoserEntryFeeAmount = luckyLoserRequiresFee
+        ? (formData.get('lucky_loser_entry_fee_amount') as string | null)?.trim() || null
+        : null;
+
       if (!existingConsolation) {
         await addTournamentDivisionAction(rootTournamentId, {
           divisionName: 'Lucky Loser',
@@ -533,7 +551,18 @@ export async function updateTournamentAction(
           maxPlayers: validated.value.maxPlayers,
           assignedBoards: luckyLoserBoards,
           isConsolation: true,
+          requiresFee: Boolean(luckyLoserRequiresFee),
+          entryFeeAmount: luckyLoserEntryFeeAmount,
         });
+      } else {
+        await supabase
+          .from('tournaments')
+          .update({
+            assigned_boards: luckyLoserBoards,
+            ...(luckyLoserRequiresFee !== undefined ? { requires_fee: luckyLoserRequiresFee, entry_fee_amount: luckyLoserEntryFeeAmount } : {}),
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existingConsolation.id);
       }
     } else if (existingConsolation) {
       await supabase

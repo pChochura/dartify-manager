@@ -80,6 +80,7 @@ export interface PlayerInPlayState {
   groupContext: PlayerGroupContext | null;
   allGroups: GroupOverview[];
   stats: PlayerInPlayStats;
+  isEliminated: boolean;
 }
 
 const SETTLED_STATUSES = new Set(['completed', 'walkover']);
@@ -330,6 +331,32 @@ export function derivePlayerInPlayState(
     }
   }
 
+  const isGroupFormatPhase = (phase: TournamentPhase | undefined) =>
+    phase?.format === 'groups' || phase?.format === 'round_robin';
+
+  let isEliminated = false;
+  if (!activeMatch && !nextMatch && tournament.status === 'in_progress') {
+    if (completedMatches.length > 0) {
+      const latestCompleted = completedMatches[0];
+      const phase = resolvedPhases[latestCompleted.phaseIndex];
+      if (!isGroupFormatPhase(phase)) {
+        if (!latestCompleted.isWinner) {
+          isEliminated = true;
+        }
+      }
+    }
+    if (
+      groupContext &&
+      groupContext.matches.length > 0 &&
+      groupContext.matches.every((m) => SETTLED_STATUSES.has(m.status))
+    ) {
+      const isWildcard = Boolean(groupContext.wildcardPlayerIds?.includes(playerId));
+      if (!groupContext.isQualifying && !isWildcard) {
+        isEliminated = true;
+      }
+    }
+  }
+
   return {
     player,
     activeMatch,
@@ -340,5 +367,6 @@ export function derivePlayerInPlayState(
     groupContext,
     allGroups,
     stats,
+    isEliminated,
   };
 }
