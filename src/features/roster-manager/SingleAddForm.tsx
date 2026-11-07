@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, Loader2, Plus, Users } from '@/components/icons';
+import { AlertCircle, Loader2, Plus, User, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Translator } from './model';
@@ -17,6 +17,7 @@ interface Props {
   onSubmit: () => void;
   isDoubles?: boolean;
   onSubmitPair?: (player1: string, player2: string, teamName?: string) => void;
+  onSubmitSolo?: (player: string) => void;
   bulkAddButton?: React.ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function SingleAddForm({
   onSubmit,
   isDoubles = false,
   onSubmitPair,
+  onSubmitSolo,
   bulkAddButton,
 }: Props) {
   const [p1, setP1] = useState('');
@@ -46,6 +48,11 @@ export function SingleAddForm({
         setP1('');
         setP2('');
         setTeamName('');
+      } else if (p1.trim().length >= 2 && !p2.trim() && onSubmitSolo) {
+        onSubmitSolo(p1.trim());
+        setP1('');
+        setP2('');
+        setTeamName('');
       }
     } else {
       onSubmit();
@@ -53,7 +60,13 @@ export function SingleAddForm({
   };
 
   if (isDoubles && onSubmitPair) {
-    const canSubmit = !isFull && !isAdding && p1.trim().length >= 2 && p2.trim().length >= 2;
+    const isPairMode = p2.trim().length > 0;
+    const canSubmit =
+      !isFull &&
+      !isAdding &&
+      (isPairMode
+        ? p1.trim().length >= 2 && p2.trim().length >= 2
+        : p1.trim().length >= 2);
 
     return (
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
@@ -95,10 +108,15 @@ export function SingleAddForm({
                   <Loader2 className="size-3.5 animate-spin" />
                   <span className="hidden sm:inline">{t('playersManagement.adding')}</span>
                 </>
-              ) : (
+              ) : isPairMode ? (
                 <>
                   <Users className="size-3.5" />
                   <span>{t('addPair') || 'Dodaj parę'}</span>
+                </>
+              ) : (
+                <>
+                  <User className="size-3.5" />
+                  <span>{t('addSolo') || 'Dodaj solo'}</span>
                 </>
               )}
             </Button>

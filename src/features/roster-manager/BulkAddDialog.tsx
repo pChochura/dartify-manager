@@ -28,6 +28,7 @@ interface Props {
   isAdding: boolean;
   onSubmit: () => void;
   trigger?: React.ReactNode;
+  isDoubles?: boolean;
 }
 
 /** Paste-a-list dialog with live validation of the entered nicknames. */
@@ -45,6 +46,7 @@ export function BulkAddDialog({
   isAdding,
   onSubmit,
   trigger,
+  isDoubles = false,
 }: Props) {
   const { uniqueNames, hasInternalDuplicates, conflictsWithExisting, exceedsCapacity, willReachLimit } = analysis;
 
@@ -70,7 +72,7 @@ export function BulkAddDialog({
         <DialogHeader
           icon={<UserPlus className="size-5 text-muted-foreground shrink-0" />}
           title={t('playersManagement.bulkAddTitle')}
-          description={t('playersManagement.bulkAddDesc')}
+          description={isDoubles ? (t('playersManagement.bulkAddDescDoubles') || t('playersManagement.bulkAddDesc')) : t('playersManagement.bulkAddDesc')}
           onClose={() => onOpenChange(false)}
         />
 

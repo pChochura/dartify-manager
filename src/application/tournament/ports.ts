@@ -9,6 +9,7 @@ export interface OwnedTournament {
   id: string;
   status: string;
   maxPlayers: number;
+  teamFormat?: 'singles' | 'doubles';
 }
 
 export interface NewTournament extends TournamentSettings {
@@ -71,6 +72,7 @@ export interface PlayerExtraFields {
 
 export interface PlayerRepository {
   count(tournamentId: string): Promise<number>;
+  countSlots?(tournamentId: string): Promise<number>;
   nicknames(tournamentId: string): Promise<string[]>;
   insert(tournamentId: string, nickname: string, seedNumber: number, extra?: PlayerExtraFields): Promise<Result<PlayerRecord>>;
   insertMany(tournamentId: string, records: { nickname: string; seedNumber: number; extra?: PlayerExtraFields }[]): Promise<Result<true>>;

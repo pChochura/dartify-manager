@@ -205,6 +205,12 @@ export function ManualPlayerManager({
             error={roster.singleError}
             onSubmit={roster.addSingle}
             isDoubles={isDoubles}
+            onSubmitSolo={(p1) =>
+              roster.addSingle({
+                teamPlayer1Name: p1,
+                isUnpaired: true,
+              })
+            }
             onSubmitPair={(p1, p2, name) =>
               roster.addSingle({
                 teamName: name,
@@ -227,6 +233,7 @@ export function ManualPlayerManager({
                 error={roster.bulkError}
                 isAdding={roster.isAddingBulk}
                 onSubmit={roster.addBulk}
+                isDoubles={isDoubles}
               />
             }
           />

@@ -40,19 +40,34 @@ export function parseNicknameList(rawText: string): string[] {
   return unique;
 }
 
+export interface BulkPlayerRecord {
+  nickname: string;
+  seedNumber: number;
+  extra?: {
+    teamName?: string | null;
+    teamPlayer1Name?: string | null;
+    teamPlayer2Name?: string | null;
+    isUnpaired?: boolean | null;
+  };
+}
+
 export function planBulkAddPlayers(
   limits: RosterLimits,
   names: string[],
-  existingNicknames: string[]
-): Result<{ records: { nickname: string; seedNumber: number }[] }> {
+  existingNicknames: string[],
+  currentUsedSlots?: number
+): Result<{ records: BulkPlayerRecord[] }> {
   if (limits.status !== 'open') return err('invalid_state', 'Cannot add players to a tournament that is not open.');
 
-  const existingCount = existingNicknames.length;
-  if (existingCount + names.length > limits.maxPlayers) {
-    const availableSlots = limits.maxPlayers - existingCount;
+  const isDoubles = limits.teamFormat === 'doubles';
+  const maxCapacity = isDoubles ? limits.maxPlayers * 2 : limits.maxPlayers;
+  const usedSlots = currentUsedSlots !== undefined ? currentUsedSlots : existingNicknames.length;
+
+  if (usedSlots + names.length > maxCapacity) {
+    const availableSlots = Math.max(0, maxCapacity - usedSlots);
     return err(
       'invalid_state',
-      `Cannot add ${names.length} players. Only ${availableSlots} slot(s) remaining (max ${limits.maxPlayers}).`
+      `Cannot add ${names.length} players. Only ${availableSlots} slot(s) remaining (max ${maxCapacity}).`
     );
   }
 
@@ -62,7 +77,19 @@ export function planBulkAddPlayers(
     return err('invalid_input', `The following nicknames are already registered: ${duplicates.join(', ')}`);
   }
 
-  return ok({ records: names.map((nickname, index) => ({ nickname, seedNumber: existingCount + index + 1 })) });
+  const existingCount = existingNicknames.length;
+  return ok({
+    records: names.map((nickname, index) => ({
+      nickname,
+      seedNumber: existingCount + index + 1,
+      extra: isDoubles
+        ? {
+            isUnpaired: true,
+            teamPlayer1Name: nickname,
+          }
+        : undefined,
+    })),
+  });
 }
 
 export type PlayerCheckInStatus = 'registered' | 'confirmed' | 'absent';

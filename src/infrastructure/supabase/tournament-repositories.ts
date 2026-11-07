@@ -82,11 +82,18 @@ export function createTournamentRepository(db: Db): TournamentRepository {
     async findOwned(tournamentId, ownerId) {
       const { data } = await db
         .from('tournaments')
-        .select('id, status, max_players')
+        .select('id, status, max_players, team_format')
         .eq('id', tournamentId)
         .eq('organizer_id', ownerId)
         .single();
-      return data ? { id: data.id, status: data.status, maxPlayers: data.max_players } : null;
+      return data
+        ? {
+            id: data.id,
+            status: data.status,
+            maxPlayers: data.max_players,
+            teamFormat: (data.team_format as 'singles' | 'doubles') ?? 'singles',
+          }
+        : null;
     },
 
     async findSettings(tournamentId, ownerId) {
@@ -360,6 +367,12 @@ export function createPlayerRepository(db: Db): PlayerRepository {
     async count(tournamentId) {
       const { count } = await db.from('players').select('id', { count: 'exact', head: true }).eq('tournament_id', tournamentId).is('deleted_at', null);
       return count || 0;
+    },
+
+    async countSlots(tournamentId) {
+      const { data } = await db.from('players').select('is_unpaired').eq('tournament_id', tournamentId).is('deleted_at', null);
+      if (!data) return 0;
+      return data.reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0);
     },
 
     async nicknames(tournamentId) {

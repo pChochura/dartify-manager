@@ -262,7 +262,15 @@ export async function addPlayer(
   const tournament = await requireOwned(deps, tournamentId, ownerId);
   if (!tournament.ok) return tournament;
 
-  const plan = planAddPlayer(tournament.value, await deps.players.count(tournamentId));
+  const isDoubles = tournament.value.teamFormat === 'doubles';
+  const isPair = isDoubles && !extra?.isUnpaired && Boolean(extra?.teamPlayer1Name && extra?.teamPlayer2Name);
+  const slotsNeeded = isPair ? 2 : 1;
+
+  const currentCount = isDoubles && deps.players.countSlots
+    ? await deps.players.countSlots(tournamentId)
+    : await deps.players.count(tournamentId);
+
+  const plan = planAddPlayer(tournament.value, currentCount, slotsNeeded);
   if (!plan.ok) return plan;
 
   return deps.players.insert(tournamentId, name.value, plan.value.seedNumber, extra);
@@ -280,7 +288,17 @@ export async function bulkAddPlayers(
   const tournament = await requireOwned(deps, tournamentId, ownerId);
   if (!tournament.ok) return tournament;
 
-  const plan = planBulkAddPlayers(tournament.value, names, await deps.players.nicknames(tournamentId));
+  const isDoubles = tournament.value.teamFormat === 'doubles';
+  const currentSlots = isDoubles && deps.players.countSlots
+    ? await deps.players.countSlots(tournamentId)
+    : (await deps.players.nicknames(tournamentId)).length;
+
+  const plan = planBulkAddPlayers(
+    tournament.value,
+    names,
+    await deps.players.nicknames(tournamentId),
+    currentSlots
+  );
   if (!plan.ok) return plan;
 
   const inserted = await deps.players.insertMany(tournamentId, plan.value.records);

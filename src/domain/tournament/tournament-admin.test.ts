@@ -172,6 +172,19 @@ describe('roster rules', () => {
     expect(result).toEqual({ ok: true, value: { records: [{ nickname: 'Cy', seedNumber: 3 }, { nickname: 'Di', seedNumber: 4 }] } });
   });
 
+  it('treats bulk added names in doubles as individual unpaired entries to be paired next', () => {
+    const doublesOpen = { ...open, teamFormat: 'doubles' as const, maxPlayers: 2 }; // 2 pairs = 4 player slots
+    const result = planBulkAddPlayers(doublesOpen, ['Alice', 'Bob', 'Charlie'], []);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.records).toEqual([
+      { nickname: 'Alice', seedNumber: 1, extra: { isUnpaired: true, teamPlayer1Name: 'Alice' } },
+      { nickname: 'Bob', seedNumber: 2, extra: { isUnpaired: true, teamPlayer1Name: 'Bob' } },
+      { nickname: 'Charlie', seedNumber: 3, extra: { isUnpaired: true, teamPlayer1Name: 'Charlie' } },
+    ]);
+  });
+
   it('rejects bulk adds over capacity or with duplicates', () => {
     expect(planBulkAddPlayers(open, ['a1', 'b1', 'c1'], ['x1', 'y1'])).toMatchObject({ ok: false });
     const dup = planBulkAddPlayers(open, ['ANN'], ['Ann']);
