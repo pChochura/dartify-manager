@@ -1,145 +1,259 @@
 # Dartify Design System — Component Specification
 
-Single source of truth for UI components. Rules here override ad-hoc styling anywhere in `src/`.
-Related: `Design.md`, `AGENTS.md`, `.agents/skills/component-consistency-audit`.
-
-Status legend: ✅ implemented in primitives · 🔧 primitive done, call sites still migrating.
+Single source of truth for UI components and design tokens in Dartify. Rules here override ad-hoc styling anywhere in `src/`.
+Related specifications: `Design.md`, `AGENTS.md`, and `.agents/skills/component-consistency-audit`.
 
 ---
 
-## 1. Tokens
+## 1. Tokens & Foundations
 
-| Purpose | Token |
-|---|---|
-| Page / panel / overlay body | `bg-background` / `bg-card` / `bg-muted/20` |
-| Hairline | `border-border/40` (dividers), `border-border/60` (controls) |
-| Filled primary | `bg-primary-solid` + `text-primary-foreground` (≥ 4.5:1, WCAG AA) |
-| Text | `text-foreground`, `text-muted-foreground` |
-| Error | `text-destructive`, `border-destructive` |
+Dartify is a **dark-first** system with complete light-mode support via `next-themes` and semantic CSS variables defined in `src/app/globals.css`. Never use arbitrary hex, rgb, or raw palette colors (`bg-red-500`, `text-gray-400`).
 
-`--primary` (3 85% 57%) is **only** for accents/borders/indicators — white on it measures 3.9:1 and fails AA.
-Any filled surface carrying text must use `primary-solid` (3 85% 46%, 4.9:1). Never use arbitrary hex.
+### Color Tokens
 
-Control heights: **36px** (`h-9`) default · **32px** (`h-8`) dense/filter/table · **44px** (`h-11`) touch (scorer).
-All clickable elements sharing a row must share one height.
+| Purpose | Semantic Token | Theme Role / Notes |
+|---|---|---|
+| Main canvas | `bg-background` | Deep slate (dark: `206 10% 13%`, light: `215 18% 88%` to avoid glare) |
+| Raised card surface | `bg-card` / `text-card-foreground` | Cards, panels, elevated active tabs |
+| Form field surface | `bg-field` / `text-field-foreground` | Inputs, textareas, selects, counter surfaces (`--surface-field`) |
+| Overlay body | `bg-overlay-body` | Distinct lighter surface for dialog & sheet scrollable body |
+| Overlay chrome | `bg-muted/10` | Header and footer chrome in dialogs and sheets |
+| Hairline dividers | `border-border/40` | Section dividers, header borders, card footers |
+| Control borders | `border-border/60` | Interactive controls, inputs, inactive pill borders |
+| Primary filled CTA | `bg-primary-solid` + `text-primary-foreground` | WCAG AA (≥ 4.5:1) for filled buttons carrying text |
+| Primary accent | `--primary` (`3 85% 57%`) | Accents, indicators, and focus rings only (never text fill) |
+| Text hierarchy | `text-foreground`, `text-muted-foreground` | High-contrast readable copy (≥ 13:1) and secondary hints |
+| Destructive / Error | `text-destructive`, `border-destructive` | Validation errors, destructive dialogs, danger badges |
+
+### Radius & Elevation Tokens
+
+- **Control Radius**: `--radius-control: 0.625rem` (`rounded-control` / 10px) — buttons, inputs, segmented controls, selects, counters.
+- **Surface Radius**: `--radius-surface: 0.875rem` (`rounded-surface` / 14px) — dialog panels, sheets, cards (`rounded-xl` / `rounded-2xl`).
+- **Circular**: `rounded-full` — checkboxes, badges, circular avatars, toggle pills.
+- **Soft Shadows**: `shadow-overlay` (dialogs/sheets) and `shadow-popover` (select/popover/dropdown menus).
+
+### Standardized Control Heights
+
+Controls sharing a row or toolbar must share the exact same height:
+
+| Height | Token | Used For |
+|---|---|---|
+| **36px** | `h-9` | **Default**: top bar controls, primary/secondary buttons, segmented controls, view switchers, icon buttons |
+| **32px** | `h-8` | **Dense / Table / Filter**: table filters, secondary form pills, sub-tabs, compact icon buttons (`size="sm"`) |
+| **40px** | `h-10` | **Form Fields**: single-line text inputs (`Input`), select triggers (`SelectTrigger`) — prevents iOS auto-zoom |
+| **44px** | `h-11` | **Touch / Scorer**: mobile match scorer keypad, large touch targets, scorer action buttons (`size="touch"`) |
+| **56px** | `h-14` | **Display**: prominent hero CTAs (`size="display"`) |
 
 ---
 
-## 2. Overlays (Dialog / Drawer / Sheet) ✅
+## 2. Overlays (Dialog & Sheet)
 
-Component: `Dialog`, `DialogContent`, `DialogHeader`, `DialogBody`, `DialogFooter` (`ui/dialog.tsx`).
-No custom `fixed inset-0` shells.
+Components: `Dialog`, `DialogContent`, `DialogHeader`, `DialogBody`, `DialogFooter`, `DialogActions`, `DialogSection` (`@/components/ui/dialog`), and `Sheet` (`@/components/ui/sheet`). Hand-rolled `fixed inset-0` modal shells are strictly forbidden.
+
+### Dialog Layout & Anatomy
 
 ```
 ┌──────────────────────────────────────────────┐
-│ [icon] Title                              [×] │  Header  bg-card, border-b
+│ [icon] Title                              [×] │  Header: bg-muted/10, border-b border-border/40
 │        One-line description (optional)        │
 ├──────────────────────────────────────────────┤
-│  scrollable content                           │  Body    bg-muted/20 (distinct)
+│  Scrollable content                           │  Body: bg-overlay-body, p-5 gap-4
+│  (Optional DialogSection dividers)            │
 ├──────────────────────────────────────────────┤
-│                    [Secondary] [Primary]      │  Footer  bg-card, border-t
+│                    [Secondary] [Primary]      │  Footer: bg-muted/10, border-t border-border/40
 └──────────────────────────────────────────────┘
 ```
 
-- **Header**: `<DialogHeader icon={<Trophy/>} title=… description=… onClose?>`. Icon is bare (no box), 20px, muted.
-  Description truncates to one line. Close is an `IconButton` (tooltip "Close") on the far right — the only close affordance.
-- **Body**: the only scroll region (`overflow-y-auto`, `stylized-scrollbar`), `p-5 gap-4`.
-- **Footer**: **max 2 buttons**, right-aligned: secondary (outline) left, primary (filled) right. A dev warning fires when exceeded.
-  Tertiary/extra actions belong in the body or a `MoreMenu`, not the footer. Destructive confirmations use the primary look.
-- **Motion** (one definition, in `DialogContent`/`DialogOverlay`): overlay fade; panel `fade + zoom-95`, 200ms in / 150ms out.
-  Never override per call site. Shadow `shadow-lg`, radius `rounded-2xl sm:rounded-3xl`.
-- Mobile: full-width minus gutters, `max-h-[88dvh]`; back-gesture dismisses (`useDismissOnBack`).
+- **Header (`DialogHeader`)**:
+  - Props: `icon`, `title`, `description`, `showCloseButton`, `onClose`.
+  - Icon is bare (no box/tile), `size-5`, `text-muted-foreground`.
+  - Description is truncated to 1 line (`truncate text-xs text-muted-foreground`).
+  - Close button is an `IconButton` (`label={tCommon('close')}`) on the far right.
+- **Body (`DialogBody`)**:
+  - The single scrollable region (`overflow-y-auto stylized-scrollbar overscroll-contain`).
+  - Background is `bg-overlay-body` with `p-5 flex flex-col gap-4`.
+- **Sub-sections (`DialogSection`)**:
+  - Use hairline dividers (`border-t border-border/40 pt-4`) instead of nesting cards inside dialogs.
+  - Supports uppercase tracking header `title` and `description`.
+- **Footer (`DialogFooter`)**:
+  - **Maximum 2 buttons**, right-aligned: secondary (outline) left, primary (filled) right.
+  - A dev warning fires if more than 2 buttons are passed. Extra actions belong in `DialogBody` or a `MoreMenu`.
+  - **`DialogActions`**: Helper component providing standardized `cancelLabel`/`onCancel` + `confirmLabel`/`onConfirm` buttons with built-in loading spinner and disabled states.
+- **Sizes (`size`)**: `sm` (`max-w-sm`), `md` (`max-w-lg`, default), `lg` (`max-w-2xl`), `xl` (`max-w-4xl`), `full` (responsive fullscreen with gutters).
+- **Motion & Autofocus**:
+  - Fade overlay (`bg-background/60 backdrop-blur-sm`); panel `zoom-in-95` duration-150.
+  - `onOpenAutoFocus` automatically suppresses accidental focus on the close button to prevent unwanted tooltip popups on modal open.
+- **Mobile Back Gesture**:
+  - Integrated `useDismissOnBack` automatically hooks browser history / Android back gesture to dismiss open overlays.
+
+### Sheet (Drawer)
+
+- Slides in from `side="right"` (default, desktop drawers) or `side="bottom"` (mobile sheets).
+- Shares the exact same header, body, footer, surface tokens, and dismiss-on-back behavior as `Dialog`.
 
 ---
 
-## 3. "More" menu and context menus ✅
+## 3. "More" Menu & Context Menus
 
-- Trigger: `<MoreMenu label={t('moreActions')}>` (`ui/more-menu.tsx`) → always the `MoreVertical` icon in a tertiary `IconButton`
-  with tooltip. Never `MoreHorizontal`, never a custom button.
-- Surface (`DropdownMenuContent`): `rounded-xl border-border/40 bg-popover p-1 shadow-md`, no ring, min-width 12rem.
-- Item: `px-2.5 py-2 text-sm font-medium`, 16px bare icon, hover/focus `bg-muted/50` (no accent fill).
-  Destructive item: `text-destructive`, hover `bg-destructive/10`. Separators `bg-border/40`.
-- Do **not** pass padding/radius/shadow overrides to menu content or items — only width.
+- **Trigger (`MoreMenu`)**: `<MoreMenu label={t('moreActions')}>` (`@/components/ui/more-menu`).
+  - Always uses the `MoreVertical` icon in a tertiary `IconButton` with mandatory tooltip label.
+  - Never use `MoreHorizontal` and never build custom dropdown triggers.
+- **Surface (`DropdownMenuContent`)**:
+  - `rounded-control border border-border/40 bg-popover p-1 shadow-popover text-popover-foreground`.
+- **Items (`DropdownMenuItem`)**:
+  - Standard: `px-2.5 py-2 text-sm font-medium`, 16px bare icon (`[&_svg]:size-4`), hover/focus `bg-muted/50`.
+  - Destructive: `data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10`.
+  - Checkbox & Radio items: `DropdownMenuCheckboxItem` and `DropdownMenuRadioGroup`.
+- **Touch Safety**:
+  - Built-in drag/scroll disambiguation: moving a finger more than 8px cancels the tap so native mobile scrolling is never hijacked.
 
 ---
 
-## 4. Form & settings controls
+## 4. Form & Settings Controls
 
-| Need | Component | Notes |
+All input controls share the unified `bg-field text-field-foreground border-border/60 rounded-control` styling and neutral focus ring (`focus:border-foreground/40 focus:ring-1 focus:ring-foreground/15`).
+
+| Need | Component | Spec & Behavior |
 |---|---|---|
-| Two mutually exclusive options | `SegmentedControl` | exactly 2 options; 3+ → select / radio list |
-| On/off feature | `Checkbox` (round) + label | no switches, no square boxes |
-| Text input | `Input` / `Textarea` inside `<Field>` ✅ | see below |
-| Numeric step | `Counter` | |
-| Image upload | `ImageUploadField` | Square/video aspect ratios; `cropShape="rounded-full"` for circular avatars; drag-and-drop, 5MB limit |
+| Text input | `Input` inside `<Field>` | `h-10` single-line text field; `text-base sm:text-sm` (prevents iOS zoom); sample placeholder |
+| Multi-line text | `Textarea` inside `<Field>` | `min-h-[96px]` resizable textarea; shares field styling with `Input` |
+| Form field wrapper | `Field` | Wraps control with `<Label>`, handles ARIA wiring, swaps `hint` for `error` (`role="alert"`) |
+| Selection dropdown | `Select` | Radix-based select; `SelectTrigger` (`h-10`), `SelectContent` (`z-[70] shadow-popover`) |
+| 2 exclusive modes | `SegmentedControl` | Exactly 2 options; unboxed elevated card pill (`bg-card` when active, `bg-muted/20` inactive) |
+| On/off feature | `CheckboxField` / `Checkbox` | Circular `rounded-full` checkbox with clickable label and optional description |
+| Numeric stepper | `Counter` | `h-9` or `h-8` field with `Minus`/`Plus` icon buttons and direct numeric text input |
+| Date / Time picker | `DateTimePicker` | Popover calendar & time picker (`mode="date" \| "time" \| "datetime"`) |
+| Image upload | `ImageUploadField` | Drag-and-drop, aspect ratio (`square` \| `video`), crop shape (`square` \| `rounded-full`), 5MB check |
 
-**Text fields** (`ui/input.tsx`, `ui/textarea.tsx`, `ui/field.tsx`): one surface everywhere —
-`rounded-xl border-border/60 bg-muted/20`, focus ring `primary/40`, invalid `border-destructive`.
-Layout: label → control → **one** hint line (`text-xs text-muted-foreground`). When validation fails the hint is
-**replaced** by the error (`text-destructive`, `role="alert"`). Placeholder shows a realistic sample value
-(e.g. `Friday Night Darts`), never an instruction. `aria-invalid`/`aria-describedby` are wired by `Field`.
-
-**Layout of settings**: never nest boxes. Split sections with hairline dividers (`divide-y divide-border/40`).
-Only standalone settings pages may show several separate boxed sections (one level deep).
+### Settings Layout Guardrail
+Never nest boxes inside boxes. Divide settings sections cleanly with hairline dividers (`divide-y divide-border/40`). Only standalone top-level settings pages may display separate single-level boxed cards.
 
 ---
 
-## 5. Buttons ✅
+## 5. Buttons & Iconography
 
-| Role | `variant` | Look |
+### Button Variants (`@/components/ui/button`)
+
+| Role | `variant` | Styling & Contrast |
 |---|---|---|
-| Primary | `default` | filled red (`primary-solid`), white text |
-| Secondary | `outline` | card surface + outline |
-| Tertiary | `ghost` | text only, muted → foreground on hover. Only when nothing else fits |
+| **Primary** | `default` | Filled crimson `bg-primary-solid text-primary-foreground hover:bg-primary-solid/90` (WCAG AA ≥ 4.5:1) |
+| **Secondary** | `outline` | Elevated card `border border-border bg-card text-foreground hover:bg-muted/40` |
+| **Tertiary** | `ghost` | Text-only `text-muted-foreground hover:bg-muted/40 hover:text-foreground` |
 
-Legacy `destructive`/`secondary`/`link` alias to these looks (deprecated; migrate then delete).
-Sizes: `default` h-9, `sm`/`xs` h-8, `lg` h-11, `icon` 36px, `icon-sm` 32px.
-One primary per view/overlay. Raw `<button>` is forbidden except inside primitives.
+- **Rule**: Exactly **one primary button** per screen or overlay view.
+- **Raw `<button>` is forbidden** anywhere outside of primitive components.
+- **Micro-interaction**: Native subtle tap feedback `enabled:active:scale-[0.96]` (disable with `static={true}`).
 
-**Icon buttons**: `IconButton` (`ui/icon-button.tsx`) only. `label` is mandatory → tooltip + `aria-label`.
-Icons are never placed inside a decorative box/tile.
-**Iconography**: Strictly closed set exported exclusively from `@/components/icons`. Never import from external icon packages (e.g. `lucide-react`), never hand-roll raw inline `<svg>` elements, and never use unicode emojis/icons (🏆, 🥇, 🥈, 🥉, etc.) in UI or localization messages.
+### Icon Buttons (`@/components/ui/icon-button`)
 
----
+- Rendered exclusively via `<IconButton label={t('...')} size="default" | "sm" | "touch">`.
+- `label` is **mandatory** and automatically provides a `Tooltip` and `aria-label`.
+- Icons are **always bare**: never wrap an icon in an arbitrary colored box, tile, or background badge.
 
-## 6. Badges & indicators ✅
+### Iconography Rules (`@/components/icons`)
 
-- `StatusBadge` is the only badge. Tones: `neutral` (default), `brand` (single point of attention, e.g. in progress),
-  `danger` (cancelled/failed). Text is always `text-foreground` on a faint tint — colour lives in the border (AA safe).
-- Show a badge only when it carries state the user must act on or know. One badge per entity header.
-- No status dots, pulsing/pinging elements or glows. (Skeleton `animate-pulse` is allowed; the active-thrower marker in
-  the scorer is a static dot because it encodes information.)
-- `positive`/`attention`/`information` tones are deprecated aliases of `neutral`; `live` prop removed.
-
----
-
-## 7. Remaining components — specification stubs (to be migrated)
-
-| Component | Spec |
-|---|---|
-| Tabs | Tier 1 `variant="line"` for page navigation; Tier 2 elevated pills for view switches/filters (h-9 / h-8); never solid primary |
-| Cards / list rows | Entity stack: status → title → venue → date → capacity → right CTA; whole row is the link |
-| Empty state | `EmptyState`: bare icon (`size-8` default, `size-6` compact; no nested badges/boxes), title, one-line hint, optional single action (`h-9` / `h-8`), dashed border surface (`size="default" \| "compact"`) |
-| Inline notice | `InlineNotice`: neutral surface, bare icon, no coloured fills beyond `danger` |
-| Tooltip | `TooltipGuide`; required for every icon-only control |
-| Loading | skeletons only; spinners `Loader2` inside buttons |
-| Top navigation bar | `AppHeader` with back button (`ArrowLeft`, ghost icon button) on sub-pages |
-| In-page page header | `PageHeader` (`@/components/AppLayout`): unified `font-extrabold text-2xl sm:text-3xl`, optional bare `size-5 text-muted-foreground` icon element (e.g. `icon={<Shield />}`) for workflow/form pages, optional `divided` hairline divider (`pb-6 border-b border-border/40`), right-aligned `h-9` actions. Guardrail: never repeat navbar context in `eyebrow`. |
-| Icons | Strictly closed set from `@/components/icons`; no external icon libraries, no raw `<svg>`, no unicode emojis/symbols |
+- **Strictly closed set**: All icons are defined in `icons/style-spec.json` and exported exclusively from `@/components/icons`.
+  - **Never** import from external icon packages (`lucide-react`, `@tabler/icons`, `@heroicons`, `react-icons`).
+  - **Never** hand-roll inline `<svg>` elements in components or features.
+  - **Never** create ad-hoc SVG icon files inside feature directories.
+- **Zero unicode emojis / symbols**: Never use unicode emojis (🏆, 🥇, 🥈, 🥉, ⭐) or graphical text characters (✓, ✕, →) in JSX or translation files. Use canonical icon components instead.
+- **Scope lock on `Crown`**: The `Crown` icon is strictly reserved for the Dartify TV scoreboard avatar badge and all-stats table. It is forbidden on regular organizer cards, winner badges, or podiums.
+- **Semantic Action Parity**:
+  - Edit / Rename: `Pencil`
+  - Delete / Trash: `Trash2`
+  - Remove / Kick / Walkover: `UserX`
+  - Create / Add: `Plus`
+  - More actions: `MoreVertical` (via `MoreMenu`)
+  - Date: `Calendar` · Time: `Clock` · Venue: `Building2` or `MapPin` · Tournament: `Trophy` · Club: `Shield`
 
 ---
 
-## 8. Migration status & plan
+## 6. Badges & Indicators
 
-Baseline (`npm run audit:ui`): 203 raw `<button>`, 12 `divide-x` wrap artefacts, 4 ad-hoc modal shells, 1 raw checkbox.
+### Status Badges (`@/components/StatusBadge`)
 
-Done: tokens, Button, IconButton, MoreMenu, DropdownMenu, Dialog header/body/footer, Input/Textarea/Field, StatusBadge,
-removal of `live` dots and decorative pulses, three "more" menus.
+`StatusBadge` is the canonical component for displaying entity states. It uses high-contrast foreground text on a subtle tint, with state color carried by the border to guarantee WCAG AA compliance across both themes:
 
-Next, in order:
-1. Convert the 51 `DialogHeader` call sites to `icon/title/description` props; cap footers at 2 buttons.
-2. Replace 203 raw `<button>` with `Button`/`IconButton` (audit script lists files).
-3. Replace raw icon-only buttons with `IconButton` + tooltip (28 `size="icon"` sites).
-4. Wrap every `Input`/`Textarea` usage in `Field` (hint → error); add sample-value placeholders in both locales.
-5. Replace the 4 `MatchScorerClient` overlays with `Dialog`; resolve the 12 `divide-x` artefacts.
-6. Remove deprecated aliases (`destructive`, `secondary`, `link`, legacy badge tones) and add audit rules for them.
+| Tone | Styling | Intended Use |
+|---|---|---|
+| `neutral` (default) | `border-border/70 bg-muted/30 text-foreground` | Open, Scheduled, Completed, Draft |
+| `brand` | `border-primary/60 bg-primary/10 text-foreground` | The single thing requiring live focus (e.g. `in_progress`) |
+| `danger` | `border-destructive/60 bg-destructive/10 text-foreground` | Cancelled, Failed, Disqualified |
+
+- **One badge per entity**: Avoid competing status tags, date badges, or duplicate registration chips.
+- **No decorative dots or glows**: No pulsing elements, pinging dots, or animated glowing rings (skeleton `animate-pulse` is permitted).
+- **Status mapping helper**: Use `getTournamentStatusTone(status)` to map domain statuses to canonical tones.
+
+### Count Badges (`@/components/ui/badge`)
+
+- Numerical counter pill for tabs and chips: `<CountBadge count={4} />`.
+- Fixed height `h-5 min-w-5 px-1.5 rounded-md font-mono text-[11px] font-bold bg-muted/40 border border-border/40`.
+
+---
+
+## 7. Navigation & Structural Patterns
+
+### Two-Tier Tab Hierarchy (`@/components/ui/tabs`)
+
+- **Tier 1 — Page & Entity Navigation (`variant="line"`)**:
+  - Hairline bottom border (`border-b border-border/40`) with active primary indicator line (`after:h-0.5 after:bg-primary-solid after:rounded-full`).
+  - Standard padding (`py-2.5 sm:py-3`).
+  - Uses `<TabsBadge>` / `<TabsCount>` for counts.
+- **Tier 2 — View Switchers & Sub-Filters (`variant="default"`, `size="sm" | "default"`)**:
+  - Unboxed borderless container (`bg-transparent border-0 p-0 gap-1.5`).
+  - Inactive options: subtle border and muted fill (`border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground`).
+  - Active option: elevated card pill (`bg-card text-foreground font-semibold shadow-xs border border-border/60 rounded-control`).
+  - **Never use solid primary fill for tabs or filters.**
+- **URL Synchronization**:
+  - Set `syncWithUrl={true}` and `paramName="tab"` on `<Tabs>` to automatically synchronize tab selection with browser URL query parameters without reloading.
+
+### Page Headers (`@/components/PageHeader`)
+
+- Layout: `text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground`.
+- Optional bare icon: `size-5 text-muted-foreground` (e.g. `icon={<Shield />}`).
+- Optional `eyebrow` (never repeat navbar context or back button label).
+- Optional `badge` inline next to title.
+- Right-aligned `actions` toolbar (`h-9` buttons).
+- Optional hairline bottom divider (`divided={true}` -> `pb-6 border-b border-border/40`).
+
+### Top Navigation Bar (`@/components/AppHeader`)
+
+- Standardized `h-9` interactive controls across the entire bar (ThemeToggle, LanguageSwitcher, NotificationBell, user menu).
+- Brand link uses `<BrandLink>` with unified `<DartifyLogo size={32} />`.
+- Sub-pages render a unified ghost back icon button (`ArrowLeft`, `size-4`, `h-9 w-9 rounded-xl`).
+
+### Entity Presentation & Cards (`@/components/TournamentCard`)
+
+Cards and list rows representing entities across views (`/join`, `/dashboard`, `/player`, headers) must maintain visual parity:
+- The entire card is interactive and clickable (`role="link"`, `tabIndex={0}`, keyboard navigation, suppresses child button click bubbling).
+- Standard metadata stack:
+  1. Top bar: single `StatusBadge` + optional font-mono identifier.
+  2. Entity title: `text-base font-bold tracking-tight text-foreground`.
+  3. Venue info: `<TournamentVenueInfo>` (`Building2` club link + `MapPin` address).
+  4. Scheduled date & time (`Calendar` icon).
+  5. Capacity & participant count (`Users` icon).
+  6. Bottom action bar: `min-h-14` with hairline top border (`border-t border-border/40`) and right-aligned CTA button (`h-8` or `h-9`).
+
+### Empty States (`@/components/EmptyState`)
+
+- Surface: `rounded-2xl border border-dashed border-border/60 bg-card/20 backdrop-blur-xs text-center`.
+- Icon is bare (never boxed): `size-8 text-muted-foreground` (default) or `size-6` (compact).
+- Clear heading, one-line hint description, and optional action button.
+
+### Inline Notices (`@/components/InlineNotice`)
+
+- Tones: `error` (destructive), `success` (emerald), `information` (sky).
+- Surface: `rounded-xl border p-3.5 text-sm`, bare icon (`AlertCircle`, `CheckCircle2`, `Info`).
+- No heavy saturated background boxes.
+
+---
+
+## 8. Verification & Enforcement
+
+All UI additions and refactorings must pass the automated consistency and quality gate:
+
+1. `npm run audit:ui` — scans 290+ files for UI violations (raw buttons, unstyled icons, missing clearance, unboxed tabs, broken heights). Baseline is **0 violations**.
+2. `npm test` — all Vitest unit, contract, and integration tests pass.
+3. `npm run typecheck` — TypeScript compiler passes with 0 errors.
+4. `npm run build` — Next.js production build succeeds.
+5. **Localization Parity**: 100% parity between `messages/en.json` and `messages/pl.json`. Zero hardcoded user strings.
