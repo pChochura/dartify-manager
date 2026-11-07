@@ -164,6 +164,9 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
 
   const awardWalkover = async (winnerId: string) => {
     if (!match) return;
+    const defaultWinLegs = match.legs_to_win && match.legs_to_win > 0 ? match.legs_to_win : 1;
+    const p1Legs = winnerId === match.player1_id ? defaultWinLegs : 0;
+    const p2Legs = winnerId === match.player2_id ? defaultWinLegs : 0;
     await run(
       () => walkoverMatchAction(tournamentId, match.id, winnerId),
       t('walkoverError'),
@@ -173,8 +176,8 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
           ...match,
           winner_id: winnerId,
           status: 'walkover',
-          player1_legs_won: match.player1_legs_won ?? 0,
-          player2_legs_won: match.player2_legs_won ?? 0,
+          player1_legs_won: p1Legs,
+          player2_legs_won: p2Legs,
         });
         onClose();
       }
@@ -283,8 +286,11 @@ export function useManageMatch({ tournamentId, match, legsToWin, onClose, onMatc
             setActionError(woRes.error);
             return;
           }
+          const defaultWinLegs = match.legs_to_win && match.legs_to_win > 0 ? match.legs_to_win : 1;
           updatedMatch.status = 'walkover';
           updatedMatch.winner_id = settlement.winnerId;
+          updatedMatch.player1_legs_won = settlement.winnerId === match.player1_id ? defaultWinLegs : 0;
+          updatedMatch.player2_legs_won = settlement.winnerId === match.player2_id ? defaultWinLegs : 0;
         }
       } else if (settlement.mode === 'score') {
         const p1Won = settlement.p1Legs;

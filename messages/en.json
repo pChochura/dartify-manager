@@ -1490,7 +1490,7 @@
       "savingResult": "Saving result...",
       "walkover": "Award Walkover",
       "walkoverPrompt": "Select the player awarded the walkover victory:",
-      "walkoverDesc": "Awards the win to the selected player and advances them in the tournament without altering leg statistics.",
+      "walkoverDesc": "Awards the win to the selected player with official walkover leg score (W.O.) without altering throw averages.",
       "playerAwardedWalkover": "Award Walkover to {name}",
       "player1Wins": "{name} (Walkover)",
       "player2Wins": "{name} (Walkover)",
@@ -2409,7 +2409,9 @@
     "rankShort": "Rank",
     "matrixHeading": "Cross Table & Standings",
     "versusPlayerTooltip": "{player} vs {opponent}",
-    "incomingMatch": "Match #{order}"
+    "incomingMatch": "Match #{order}",
+    "walkoverShort": "W.O.",
+    "walkoverBadge": "Walkover"
   },
   "PlayerInPlay": {
     "calledToBoard": "Called to board!",
@@ -2468,6 +2470,7 @@
     "legsHeader": "Legs",
     "pointsHeader": "Pts",
     "statusLive": "LIVE",
+    "statusWalkover": "Walkover",
     "statusCompleted": "Done",
     "statusPending": "Upcoming",
     "tournamentInfoTitle": "Tournament Information",
@@ -2483,6 +2486,7 @@
     "subtitle": "Turn-by-turn throws and live match statistics",
     "liveMatchBadge": "LIVE",
     "completedMatchBadge": "Completed",
+    "walkoverMatchBadge": "Walkover (W.O.)",
     "pendingMatchBadge": "Pending",
     "callingMatchBadge": "Calling",
     "board": "Board #{number}",

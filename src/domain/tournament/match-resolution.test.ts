@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planMatchResolution } from './match-resolution';
+import { getEffectiveMatchLegs, planMatchResolution } from './match-resolution';
 import { matchRow } from './test-fixtures';
 
 const NOW = '2026-01-01T00:00:00.000Z';
@@ -206,6 +206,91 @@ describe('planMatchResolution', () => {
     if (!result.ok) return;
 
     expect(result.value.matchUpdates.get('f')?.referee_id).toBeNull();
+  });
+
+  it('settles a match as a walkover awarding official legsToWin shutout score to winner', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], legs_to_win: 3, player1_legs_won: 0, player2_legs_won: 0 };
+
+    const result = plan(matches, 'a', { type: 'settle', status: 'walkover', winnerId: 'p1' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const update = result.value.matchUpdates.get('a');
+    expect(update).toMatchObject({
+      status: 'walkover',
+      winner_id: 'p1',
+      player1_legs_won: 3,
+      player2_legs_won: 0,
+    });
+  });
+
+  it('settles a walkover in favor of player 2 awarding 0 to legsToWin', () => {
+    const matches = bracket();
+    matches[0] = { ...matches[0], legs_to_win: 4, player1_legs_won: 0, player2_legs_won: 0 };
+
+    const result = plan(matches, 'a', { type: 'settle', status: 'walkover', winnerId: 'p2' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const update = result.value.matchUpdates.get('a');
+    expect(update).toMatchObject({
+      status: 'walkover',
+      winner_id: 'p2',
+      player1_legs_won: 0,
+      player2_legs_won: 4,
+    });
+  });
+});
+
+describe('getEffectiveMatchLegs', () => {
+  it('returns stored legs for normal completed match', () => {
+    const score = getEffectiveMatchLegs({
+      status: 'completed',
+      winner_id: 'p1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      player1_legs_won: 3,
+      player2_legs_won: 1,
+      legs_to_win: 3,
+    });
+    expect(score).toEqual({ player1Legs: 3, player2Legs: 1, isWalkover: false });
+  });
+
+  it('derives shutout legs for walkover match when 0:0 is stored', () => {
+    const score = getEffectiveMatchLegs({
+      status: 'walkover',
+      winner_id: 'p1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      legs_to_win: 3,
+    });
+    expect(score).toEqual({ player1Legs: 3, player2Legs: 0, isWalkover: true });
+
+    const p2Win = getEffectiveMatchLegs({
+      status: 'walkover',
+      winner_id: 'p2',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+      legs_to_win: 5,
+    });
+    expect(p2Win).toEqual({ player1Legs: 0, player2Legs: 5, isWalkover: true });
+  });
+
+  it('falls back to 1 leg shutout if legs_to_win is missing or 0', () => {
+    const score = getEffectiveMatchLegs({
+      status: 'walkover',
+      winner_id: 'p1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      player1_legs_won: 0,
+      player2_legs_won: 0,
+    });
+    expect(score).toEqual({ player1Legs: 1, player2Legs: 0, isWalkover: true });
   });
 });
 

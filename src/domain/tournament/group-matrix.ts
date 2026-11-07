@@ -1,5 +1,6 @@
 import type { PlayerRow, MatchRow } from '@/types/rows';
 import type { GroupStanding } from './phase-engine';
+import { getEffectiveMatchLegs } from './match-resolution';
 
 export interface GroupMatrixMatchCell {
   opponentId: string;
@@ -11,6 +12,7 @@ export interface GroupMatrixMatchCell {
   myLegsWon: number | null;
   opponentLegsWon: number | null;
   isWinner: boolean;
+  isWalkover?: boolean;
   boardId: string | null;
   refereeId: string | null;
 }
@@ -104,6 +106,7 @@ export function buildGroupMatrix(
           myLegsWon: null,
           opponentLegsWon: null,
           isWinner: false,
+          isWalkover: false,
           boardId: null,
           refereeId: null,
         });
@@ -128,15 +131,17 @@ export function buildGroupMatrix(
           myLegsWon: null,
           opponentLegsWon: null,
           isWinner: false,
+          isWalkover: false,
           boardId: null,
           refereeId: null,
         });
         continue;
       }
 
+      const { player1Legs, player2Legs, isWalkover } = getEffectiveMatchLegs(match);
       const isP1 = match.player1_id === p.id;
-      const myLegs = isP1 ? match.player1_legs_won : match.player2_legs_won;
-      const oppLegs = isP1 ? match.player2_legs_won : match.player1_legs_won;
+      const myLegs = isP1 ? player1Legs : player2Legs;
+      const oppLegs = isP1 ? player2Legs : player1Legs;
       const isCompleted = match.status === 'completed' || match.status === 'walkover';
       const isWinner = isCompleted && match.winner_id === p.id;
       const matchOrder = groupMatchOrderMap.get(match.id) ?? match.match_order ?? null;
@@ -151,6 +156,7 @@ export function buildGroupMatrix(
         myLegsWon: myLegs,
         opponentLegsWon: oppLegs,
         isWinner,
+        isWalkover,
         boardId: match.board_id,
         refereeId: match.referee_id,
       });
@@ -172,7 +178,7 @@ export function buildGroupMatrix(
       legsFor: standing.legsFor,
       legsAgainst: standing.legsAgainst,
       legDifference,
-      points: standing.wins,
+      points: standing.points ?? standing.wins,
     });
   }
 

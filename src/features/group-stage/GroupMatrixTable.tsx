@@ -211,6 +211,46 @@ export function GroupMatrixTable({
                       cell.myLegsWon != null &&
                       cell.opponentLegsWon != null
                     ) {
+                      if (cell.isWalkover) {
+                        return (
+                          <td
+                            key={cIdx}
+                            className="py-1 px-1 text-center border-r border-border/20"
+                          >
+                            <TooltipGuide
+                              content={
+                                t('versusPlayerTooltip', {
+                                  player: row.player.nickname,
+                                  opponent: opponent.nickname,
+                                }) + ` • ${t('walkoverBadge')}`
+                              }
+                            >
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => cell.matchId && onSelectMatch?.(cell.matchId)}
+                                className={cn(
+                                  'w-full h-auto py-0.5 px-1 rounded-lg font-mono text-[11px] font-bold transition-all flex flex-col items-center justify-center leading-tight',
+                                  cell.isWinner
+                                    ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30'
+                                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                                )}
+                              >
+                                <div className="flex items-center gap-0.5">
+                                  <span>{cell.myLegsWon}</span>
+                                  <span className="opacity-40 text-[10px]">:</span>
+                                  <span>{cell.opponentLegsWon}</span>
+                                </div>
+                                <span className="text-[9px] font-mono uppercase tracking-wider font-extrabold opacity-85">
+                                  {t('walkoverShort')}
+                                </span>
+                              </Button>
+                            </TooltipGuide>
+                          </td>
+                        );
+                      }
+
                       return (
                         <td
                           key={cIdx}

@@ -227,4 +227,55 @@ describe('buildGroupMatrix', () => {
     expect(matrix.rows[0].cells[1].matchOrder).toBe(1);
     expect(matrix.rows[1].cells[0].matchOrder).toBe(1);
   });
+
+  it('correctly populates walkover cells with official shutout score and isWalkover flag', () => {
+    const p1 = mockPlayer('p1', 'Alice', 1);
+    const p2 = mockPlayer('p2', 'Bob', 2);
+
+    const standings: GroupStanding[] = [
+      { groupNumber: 1, player: p1, played: 1, wins: 1, legsFor: 3, legsAgainst: 0, points: 1 },
+      { groupNumber: 1, player: p2, played: 1, wins: 0, legsFor: 0, legsAgainst: 3, points: 0 },
+    ];
+
+    // In DB walkover might have been recorded as 0:0, but legs_to_win was 3
+    const matches: MatchRow[] = [
+      matchRow({
+        id: 'm1',
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        status: 'walkover',
+        winner_id: 'p1',
+        legs_to_win: 3,
+      }),
+    ];
+
+    const matrix = buildGroupMatrix(standings, matches, 1);
+    const aliceRow = matrix.rows[0];
+    const bobRow = matrix.rows[1];
+
+    // Alice vs Bob cell
+    const aliceVsBob = aliceRow.cells[1];
+    expect(aliceVsBob.isDiagonal).toBe(false);
+    expect(aliceVsBob.isWinner).toBe(true);
+    expect(aliceVsBob.isWalkover).toBe(true);
+    expect(aliceVsBob.myLegsWon).toBe(3);
+    expect(aliceVsBob.opponentLegsWon).toBe(0);
+
+    // Bob vs Alice cell
+    const bobVsAlice = bobRow.cells[0];
+    expect(bobVsAlice.isDiagonal).toBe(false);
+    expect(bobVsAlice.isWinner).toBe(false);
+    expect(bobVsAlice.isWalkover).toBe(true);
+    expect(bobVsAlice.myLegsWon).toBe(0);
+    expect(bobVsAlice.opponentLegsWon).toBe(3);
+
+    // Points and standings stats
+    expect(aliceRow.points).toBe(1);
+    expect(aliceRow.legDifference).toBe(3);
+    expect(bobRow.points).toBe(0);
+    expect(bobRow.legDifference).toBe(-3);
+  });
 });

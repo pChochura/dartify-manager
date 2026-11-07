@@ -5,6 +5,7 @@ import { Trophy } from '@/components/icons';
 import { AutoFitContainer } from './AutoFitContainer';
 import { resolvePhaseSemanticName, type TournamentPhase } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { TvViewModel } from './model';
 import { useBracketConnectorLines, BracketConnectorSvg } from '@/components/bracket/BracketConnectorSvg';
 import { cn } from '@/lib/utils';
@@ -98,13 +99,15 @@ export function BracketView({ model }: { model: TvViewModel }) {
                       const p1 = match.player1_id ? playerMap.get(match.player1_id) : null;
                       const p2 = match.player2_id ? playerMap.get(match.player2_id) : null;
                       const isBye = match.status === 'bye';
-                      const isCompleted = match.status === 'completed' || match.status === 'walkover';
+                      const isWalkover = match.status === 'walkover';
+                      const isCompleted = match.status === 'completed' || isWalkover;
                       const isP1Winner = Boolean(match.winner_id && match.winner_id === match.player1_id);
                       const isP2Winner = Boolean(match.winner_id && match.winner_id === match.player2_id);
                       const board = match.board_id ? boardMap.get(match.board_id) : null;
                       const isCalling = match.status === 'calling';
                       const isLive = match.status === 'in_progress';
-                      const hasStarted = isLive || isCalling || match.status === 'completed' || match.status === 'walkover';
+                      const hasStarted = isLive || isCalling || isCompleted;
+                      const { player1Legs, player2Legs } = getEffectiveMatchLegs(match);
 
                       const p1Name = p1 ? p1.nickname : match.status === 'bye' ? tBracket('bye') : tBracket('tbd');
                       const p2Name = isBye ? tBracket('bye') : p2 ? p2.nickname : tBracket('tbd');
@@ -112,6 +115,8 @@ export function BracketView({ model }: { model: TvViewModel }) {
                         ? t('callingBadge')
                         : isLive
                         ? tBracket('matchStatus.in_progress')
+                        : isWalkover
+                        ? tBracket('matchStatus.walkover')
                         : isCompleted
                         ? tBracket('matchStatus.completed')
                         : isBye
@@ -188,8 +193,8 @@ export function BracketView({ model }: { model: TvViewModel }) {
                           {/* Player rows use clean divided rows - Zero nested boxes */}
                           <div className="flex flex-col divide-y divide-border/30">
                             {[
-                              { player: p1, name: p1Name, score: match.player1_legs_won, winner: isP1Winner },
-                              { player: p2, name: p2Name, score: match.player2_legs_won, winner: isP2Winner },
+                              { player: p1, name: p1Name, score: player1Legs, winner: isP1Winner },
+                              { player: p2, name: p2Name, score: player2Legs, winner: isP2Winner },
                             ].map((entry, playerIndex) => (
                               <div
                                 key={playerIndex}

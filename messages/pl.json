@@ -1490,7 +1490,7 @@
       "savingResult": "Zapisywanie wyniku...",
       "walkover": "Przyznaj walkower",
       "walkoverPrompt": "Wybierz gracza, któremu przyznano wygraną walkowerem:",
-      "walkoverDesc": "Przyznaje wygraną wybranemu graczowi i awansuje go w drabince turnieju bez modyfikacji statystyk legowych.",
+      "walkoverDesc": "Przyznaje wygraną walkowerem wybranemu graczowi z oficjalnym wynikiem legowym (W.O.) bez wpływu na średnie rzutów.",
       "playerAwardedWalkover": "Przyznaj walkower dla: {name}",
       "player1Wins": "{name} (Walkower)",
       "player2Wins": "{name} (Walkower)",
@@ -2409,7 +2409,9 @@
     "rankShort": "Poz.",
     "matrixHeading": "Tabela bezpośrednia i wyniki",
     "versusPlayerTooltip": "{player} vs {opponent}",
-    "incomingMatch": "Mecz #{order}"
+    "incomingMatch": "Mecz #{order}",
+    "walkoverShort": "W.O.",
+    "walkoverBadge": "Walkover"
   },
   "PlayerInPlay": {
     "calledToBoard": "Wzywanie na tarczę!",
@@ -2468,6 +2470,7 @@
     "legsHeader": "Legi",
     "pointsHeader": "Pkt",
     "statusLive": "NA ŻYWO",
+    "statusWalkover": "Walkover",
     "statusCompleted": "Zakończony",
     "statusPending": "Oczekuje",
     "tournamentInfoTitle": "Informacje o turnieju",
@@ -2483,6 +2486,7 @@
     "subtitle": "Rzuty kolejka po kolejce i statystyki meczu na żywo",
     "liveMatchBadge": "NA ŻYWO",
     "completedMatchBadge": "Zakończony",
+    "walkoverMatchBadge": "Walkower (W.O.)",
     "pendingMatchBadge": "Oczekuje",
     "callingMatchBadge": "Zapraszamy",
     "board": "Tarcza #{number}",

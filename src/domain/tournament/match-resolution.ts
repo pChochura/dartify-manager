@@ -25,6 +25,47 @@ export interface PlanMatchResolutionInput {
   now: string;
 }
 
+export interface EffectiveMatchScore {
+  player1Legs: number;
+  player2Legs: number;
+  isWalkover: boolean;
+}
+
+/**
+ * Returns effective legs won for both players in a match, resolving official walkover
+ * shutout scores (legs_to_win : 0) if the match was settled as a walkover.
+ */
+export function getEffectiveMatchLegs(match: {
+  status: string | null;
+  winner_id?: string | null;
+  player1_id?: string | null;
+  player2_id?: string | null;
+  player1_legs_won?: number | null;
+  player2_legs_won?: number | null;
+  legs_to_win?: number | null;
+}): EffectiveMatchScore {
+  const isWalkover = match.status === 'walkover';
+  let p1Legs = match.player1_legs_won ?? 0;
+  let p2Legs = match.player2_legs_won ?? 0;
+
+  if (isWalkover && p1Legs === 0 && p2Legs === 0) {
+    const defaultLegs = match.legs_to_win && match.legs_to_win > 0 ? match.legs_to_win : 1;
+    if (match.winner_id && match.player1_id && match.winner_id === match.player1_id) {
+      p1Legs = defaultLegs;
+      p2Legs = 0;
+    } else if (match.winner_id && match.player2_id && match.winner_id === match.player2_id) {
+      p1Legs = 0;
+      p2Legs = defaultLegs;
+    }
+  }
+
+  return {
+    player1Legs: p1Legs,
+    player2Legs: p2Legs,
+    isWalkover,
+  };
+}
+
 const getOutcome = (match: MatchRow, isLoser: boolean): string | null => {
   if (!match.winner_id) return null;
   if (!isLoser) return match.winner_id;
@@ -122,7 +163,7 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     const downstreamIds = [targetMatch.next_match_id, targetMatch.next_loser_match_id].filter(Boolean) as string[];
     for (const downstreamId of downstreamIds) {
       const downstreamMatch = matchMap.get(downstreamId);
-      if (downstreamMatch && (downstreamMatch.status === 'in_progress' || downstreamMatch.status === 'completed')) {
+      if (downstreamMatch && (downstreamMatch.status === 'in_progress' || downstreamMatch.status === 'completed' || downstreamMatch.status === 'walkover')) {
         return err('invalid_state', 'Cannot reopen match: The subsequent match in the bracket has already started or completed.');
       }
     }
@@ -136,11 +177,26 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
   if (targetMatch.board_id && !keepBoard) boardsToFree.add(targetMatch.board_id);
 
   if (resolution.type === 'settle') {
+    const isWalkover = resolution.status === 'walkover';
+    const defaultWinLegs = targetMatch.legs_to_win && targetMatch.legs_to_win > 0 ? targetMatch.legs_to_win : 1;
+
+    let defaultP1Legs = targetMatch.player1_legs_won ?? 0;
+    let defaultP2Legs = targetMatch.player2_legs_won ?? 0;
+    if (isWalkover && defaultP1Legs === 0 && defaultP2Legs === 0) {
+      if (newWinnerId === targetMatch.player1_id) {
+        defaultP1Legs = defaultWinLegs;
+        defaultP2Legs = 0;
+      } else if (newWinnerId === targetMatch.player2_id) {
+        defaultP1Legs = 0;
+        defaultP2Legs = defaultWinLegs;
+      }
+    }
+
     const targetUpdate: Partial<MatchRow> = {
       status: resolution.status || 'completed',
       winner_id: newWinnerId,
-      player1_legs_won: resolution.player1LegsWon ?? targetMatch.player1_legs_won ?? 0,
-      player2_legs_won: resolution.player2LegsWon ?? targetMatch.player2_legs_won ?? 0,
+      player1_legs_won: resolution.player1LegsWon ?? defaultP1Legs,
+      player2_legs_won: resolution.player2LegsWon ?? defaultP2Legs,
       board_id: null,
       ended_at: now,
       updated_at: now,
@@ -148,6 +204,8 @@ export function planMatchResolution(input: PlanMatchResolutionInput): Result<Mat
     matchUpdates.set(targetMatch.id, targetUpdate);
     targetMatch.winner_id = newWinnerId;
     targetMatch.status = targetUpdate.status!;
+    targetMatch.player1_legs_won = targetUpdate.player1_legs_won!;
+    targetMatch.player2_legs_won = targetUpdate.player2_legs_won!;
     targetMatch.board_id = null;
     if (originalMatchMap.get(targetMatch.id)!.winner_id) {
       clearNextMatchRefereeIfAssignedBySource(

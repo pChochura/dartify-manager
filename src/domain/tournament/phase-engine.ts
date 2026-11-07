@@ -11,6 +11,7 @@ import {
   assignKnockoutRound1RefereesDirect,
   partitionGroupStandings,
 } from '@/domain/tournament/referee-scheduler';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 type MatchInsert = Database['public']['Tables']['matches']['Insert'];
@@ -539,12 +540,13 @@ export interface GroupStanding {
   wins: number;
   legsFor: number;
   legsAgainst: number;
+  points?: number;
 }
 
 export type MatchStandingRecord = Pick<
   Database['public']['Tables']['matches']['Row'],
   'group_number' | 'player1_id' | 'player2_id' | 'winner_id' | 'player1_legs_won' | 'player2_legs_won' | 'status'
->;
+> & { legs_to_win?: number | null };
 
 /**
  * Returns head-to-head record (wins and leg difference) between a player and a set of tied opponents.
@@ -577,8 +579,9 @@ function getHeadToHeadStats(
     if (match.winner_id === playerId) {
       wins++;
     }
-    const forLegs = (isP1 ? match.player1_legs_won : match.player2_legs_won) ?? 0;
-    const againstLegs = (isP1 ? match.player2_legs_won : match.player1_legs_won) ?? 0;
+    const { player1Legs, player2Legs } = getEffectiveMatchLegs(match);
+    const forLegs = isP1 ? player1Legs : player2Legs;
+    const againstLegs = isP1 ? player2Legs : player1Legs;
     legDiff += (forLegs - againstLegs);
   }
 
@@ -620,23 +623,30 @@ export function getGroupStandings(
   const groups: GroupStanding[][] = [];
 
   for (let groupNumber = 1; groupNumber <= groupCount; groupNumber++) {
-    const standings = new Map<string, { played: number; wins: number; legsFor: number; legsAgainst: number }>();
+    const standings = new Map<string, { played: number; wins: number; legsFor: number; legsAgainst: number; points: number }>();
     for (const match of matches) {
       if (match.group_number !== groupNumber || !match.player1_id || !match.player2_id) continue;
       for (const playerId of [match.player1_id, match.player2_id]) {
-        if (!standings.has(playerId)) standings.set(playerId, { played: 0, wins: 0, legsFor: 0, legsAgainst: 0 });
+        if (!standings.has(playerId)) standings.set(playerId, { played: 0, wins: 0, legsFor: 0, legsAgainst: 0, points: 0 });
       }
       if (match.status !== 'completed' && match.status !== 'walkover') continue;
       const p1 = standings.get(match.player1_id)!;
       const p2 = standings.get(match.player2_id)!;
       p1.played++;
       p2.played++;
-      if (match.winner_id === match.player1_id) p1.wins++;
-      if (match.winner_id === match.player2_id) p2.wins++;
-      p1.legsFor += match.player1_legs_won ?? 0;
-      p1.legsAgainst += match.player2_legs_won ?? 0;
-      p2.legsFor += match.player2_legs_won ?? 0;
-      p2.legsAgainst += match.player1_legs_won ?? 0;
+      if (match.winner_id === match.player1_id) {
+        p1.wins++;
+        p1.points++;
+      }
+      if (match.winner_id === match.player2_id) {
+        p2.wins++;
+        p2.points++;
+      }
+      const { player1Legs, player2Legs } = getEffectiveMatchLegs(match);
+      p1.legsFor += player1Legs;
+      p1.legsAgainst += player2Legs;
+      p2.legsFor += player2Legs;
+      p2.legsAgainst += player1Legs;
     }
 
     const groupStandings = Array.from(standings.entries())

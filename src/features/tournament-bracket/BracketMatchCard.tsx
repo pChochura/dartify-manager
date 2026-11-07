@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Trophy, Target, ChevronRight } from '@/components/icons';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 import { cn } from '@/lib/utils';
@@ -35,9 +36,11 @@ export function BracketMatchCard({
   const isBye = match.status === 'bye';
   const isCalling = match.status === 'calling';
   const isInProgress = match.status === 'in_progress';
-  const isCompleted = match.status === 'completed' || match.status === 'walkover';
+  const isWalkover = match.status === 'walkover';
+  const isCompleted = match.status === 'completed' || isWalkover;
   const isCancelled = match.status === 'cancelled';
   const isPlayable = Boolean(p1 && p2 && !isBye && !isCancelled && (match.phase_index ?? 0) === activePhaseIndex);
+  const { player1Legs, player2Legs } = getEffectiveMatchLegs(match);
 
   const isProjected = match.id.startsWith('projected-');
   const isSelectable =
@@ -102,6 +105,8 @@ export function BracketMatchCard({
                 ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/40"
                 : isInProgress
                 ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                : isWalkover
+                ? "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/25"
                 : isCompleted
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
                 : isBye
@@ -113,6 +118,8 @@ export function BracketMatchCard({
               ? tBracket('matchStatus.calling')
               : isInProgress
               ? tBracket('matchStatus.in_progress')
+              : isWalkover
+              ? tBracket('matchStatus.walkover')
               : isCompleted
               ? tBracket('matchStatus.completed')
               : isBye
@@ -171,7 +178,7 @@ export function BracketMatchCard({
 
           <div className="flex items-center gap-1.5 font-mono shrink-0">
             {isCompleted && (
-              <span className="font-bold">{match.player1_legs_won}</span>
+              <span className="font-bold">{player1Legs}</span>
             )}
             {p1IsWinner && (
               <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -228,7 +235,7 @@ export function BracketMatchCard({
 
           <div className="flex items-center gap-1.5 font-mono shrink-0">
             {isCompleted && !isBye && (
-              <span className="font-bold">{match.player2_legs_won}</span>
+              <span className="font-bold">{player2Legs}</span>
             )}
             {p2IsWinner && (
               <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />

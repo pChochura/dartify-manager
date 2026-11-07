@@ -10,6 +10,7 @@ import { TVBoardCard } from './TVBoardCard';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { TvViewModel } from './model';
 
 /**
@@ -224,6 +225,7 @@ export function SplitView({ model }: { model: TvViewModel }) {
                       const p2 = rcm.player2_id ? playerMap.get(rcm.player2_id) : null;
                       const isP1Winner = rcm.winner_id === rcm.player1_id;
                       const isP2Winner = rcm.winner_id === rcm.player2_id;
+                      const { player1Legs, player2Legs, isWalkover } = getEffectiveMatchLegs(rcm);
 
                       return (
                         <div key={rcm.id} className="p-3 flex flex-col gap-1.5 hover:bg-muted/10 transition-colors">
@@ -231,8 +233,11 @@ export function SplitView({ model }: { model: TvViewModel }) {
                             <span className="font-extrabold uppercase tracking-wider text-sky-400">
                               {getRoundTitle(rcm.round, rcm.phase_index ?? 0)}
                             </span>
-                            <span className="font-mono font-bold">
-                              {rcm.player1_legs_won} : {rcm.player2_legs_won}
+                            <span className="font-mono font-bold flex items-center gap-1.5">
+                              <span>{player1Legs} : {player2Legs}</span>
+                              {isWalkover && (
+                                <span className="text-[10px] text-amber-500 font-bold uppercase">W.O.</span>
+                              )}
                             </span>
                           </div>
 

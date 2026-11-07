@@ -20,9 +20,11 @@ import { EmptyState } from '@/components/EmptyState';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { getMatchThrowsAction } from '@/app/match/actions';
+import { cn } from '@/lib/utils';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface PublicMatchViewProps {
@@ -108,6 +110,7 @@ export function PublicMatchView({
 
   const p1IsWinner = match.winner_id === player1?.id;
   const p2IsWinner = match.winner_id === player2?.id;
+  const { player1Legs, player2Legs, isWalkover } = getEffectiveMatchLegs(match);
 
   const effectiveGameMode = useMemo(
     () => resolveMatchGameMode({ match, tournament, throws }),
@@ -279,9 +282,16 @@ export function PublicMatchView({
             )}
             <Badge
               variant="outline"
-              className="text-xs font-semibold px-2.5 py-1 rounded-xl text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+              className={cn(
+                "text-xs font-semibold px-2.5 py-1 rounded-xl",
+                isWalkover
+                  ? "text-amber-800 dark:text-amber-300 border-amber-500/30 bg-amber-500/10"
+                  : "text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+              )}
             >
-              {match.status === 'completed' || match.status === 'walkover'
+              {isWalkover
+                ? t('walkoverMatchBadge')
+                : match.status === 'completed'
                 ? t('completedMatchBadge')
                 : t('liveMatchBadge')}
             </Badge>
@@ -366,7 +376,7 @@ export function PublicMatchView({
               <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
                   <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
-                    {match.player1_legs_won}
+                    {player1Legs}
                   </span>
                   <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}
@@ -446,7 +456,7 @@ export function PublicMatchView({
               <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
                   <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
-                    {match.player2_legs_won}
+                    {player2Legs}
                   </span>
                   <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}

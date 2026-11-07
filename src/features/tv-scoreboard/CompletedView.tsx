@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { AutoFitContainer } from './AutoFitContainer';
 import { TVPlayerAvatar } from './TVPlayerAvatar';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import { fetchMatchSnapshotClient } from '@/lib/supabase/realtime';
 import { cn } from '@/lib/utils';
 import type { ThrowRow } from '@/types/rows';
@@ -297,19 +298,23 @@ export function CompletedView({ model }: { model: TvViewModel }) {
         ) : (
           /* Detailed Match Statistics Tab */
           <section className="max-w-xl w-full mx-auto flex flex-col items-center gap-6 my-auto">
-            {finalMatch && (
-              <div className="rounded-2xl border border-border/60 bg-card/40 flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono overflow-hidden max-w-xl w-full">
-                <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-right truncate">
-                  {model.playerMap.get(finalMatch.player1_id || '')?.nickname || '—'}
-                </span>
-                <span className="px-6 py-3.5 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black text-2xl sm:text-3xl shrink-0">
-                  {finalMatch.player1_legs_won ?? 0} : {finalMatch.player2_legs_won ?? 0}
-                </span>
-                <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-left truncate">
-                  {model.playerMap.get(finalMatch.player2_id || '')?.nickname || '—'}
-                </span>
-              </div>
-            )}
+            {finalMatch && (() => {
+              const { player1Legs, player2Legs, isWalkover } = getEffectiveMatchLegs(finalMatch);
+              return (
+                <div className="rounded-2xl border border-border/60 bg-card/40 flex items-center divide-x divide-border/40 text-xl sm:text-2xl font-mono overflow-hidden max-w-xl w-full">
+                  <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-right truncate">
+                    {model.playerMap.get(finalMatch.player1_id || '')?.nickname || '—'}
+                  </span>
+                  <span className="px-6 py-3.5 bg-amber-500/15 text-amber-600 dark:text-amber-400 font-black text-2xl sm:text-3xl shrink-0 flex items-center gap-1.5">
+                    <span>{player1Legs} : {player2Legs}</span>
+                    {isWalkover && <span className="text-xs uppercase font-extrabold text-amber-500">W.O.</span>}
+                  </span>
+                  <span className="px-5 py-3.5 text-foreground text-base sm:text-lg font-bold flex-1 text-left truncate">
+                    {model.playerMap.get(finalMatch.player2_id || '')?.nickname || '—'}
+                  </span>
+                </div>
+              );
+            })()}
 
             <div className="rounded-2xl border border-border/60 bg-card/40 max-w-xl w-full divide-y divide-border/40 overflow-hidden">
               {statRows.map((row) => (

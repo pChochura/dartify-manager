@@ -459,6 +459,67 @@ describe('rankWildcardCandidates and wildcards integration', () => {
     expect(standings[2].player.id).toBe('p2');
   });
 
+  it('treats walkovers as official shutout wins in group standings and leg differential', () => {
+    const pl = players(3);
+    const matches = [
+      // p1 wins by walkover against p2 (best of 5 -> first to 3 legs)
+      {
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p2',
+        winner_id: 'p1',
+        player1_legs_won: 0,
+        player2_legs_won: 0,
+        status: 'walkover' as const,
+        legs_to_win: 3,
+      },
+      // p3 wins normally against p2
+      {
+        group_number: 1,
+        player1_id: 'p3',
+        player2_id: 'p2',
+        winner_id: 'p3',
+        player1_legs_won: 3,
+        player2_legs_won: 1,
+        status: 'completed' as const,
+        legs_to_win: 3,
+      },
+      // p1 plays p3: p1 wins 3-2
+      {
+        group_number: 1,
+        player1_id: 'p1',
+        player2_id: 'p3',
+        winner_id: 'p1',
+        player1_legs_won: 3,
+        player2_legs_won: 2,
+        status: 'completed' as const,
+        legs_to_win: 3,
+      },
+    ];
+
+    const [group1] = getGroupStandings(matches, pl, 1);
+    expect(group1).toHaveLength(3);
+
+    // p1: 2 wins (1 by walkover: 3:0, 1 normal: 3:2 -> total legsFor: 6, legsAgainst: 2, legDiff: +4)
+    const p1Standing = group1.find((s) => s.player.id === 'p1')!;
+    expect(p1Standing.wins).toBe(2);
+    expect(p1Standing.points).toBe(2);
+    expect(p1Standing.legsFor).toBe(6);
+    expect(p1Standing.legsAgainst).toBe(2);
+
+    // p2: 0 wins (0-3 walkover against p1, 1-3 against p3 -> total legsFor: 1, legsAgainst: 6, legDiff: -5)
+    const p2Standing = group1.find((s) => s.player.id === 'p2')!;
+    expect(p2Standing.wins).toBe(0);
+    expect(p2Standing.legsFor).toBe(1);
+    expect(p2Standing.legsAgainst).toBe(6);
+
+    // p3: 1 win (3-1 against p2, 2-3 against p1 -> total legsFor: 5, legsAgainst: 4, legDiff: +1)
+    const p3Standing = group1.find((s) => s.player.id === 'p3')!;
+    expect(p3Standing.wins).toBe(1);
+    expect(p3Standing.legsFor).toBe(5);
+    expect(p3Standing.legsAgainst).toBe(4);
+  });
+
   it('breaks tie in rankWildcardCandidates using head-to-head match and does not flag as unresolved tie', () => {
     const pl = players(4);
     // Two candidates in the same group tied on stats, but p4 beat p3 head-to-head

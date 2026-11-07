@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
+import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { PlayerGroupContext, GroupOverview } from '@/domain/tournament/player-in-play';
 import type { BoardRow, PlayerRow, TournamentRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
@@ -227,9 +228,11 @@ export function GroupStandingsTab({
               const p2 = m.player2_id ? playerMap.get(m.player2_id) ?? null : null;
               const board = m.board_id ? boardMap.get(m.board_id) ?? null : null;
               const isSettled = m.status === 'completed' || m.status === 'walkover';
+              const isWalkover = m.status === 'walkover';
               const isLive = m.status === 'in_progress' || m.status === 'calling';
               const involvesMe =
                 m.player1_id === storedPlayerId || m.player2_id === storedPlayerId;
+              const { player1Legs, player2Legs } = getEffectiveMatchLegs(m);
 
               return (
                 <div
@@ -259,6 +262,8 @@ export function GroupStandingsTab({
                           'text-[10px] font-semibold px-1.5 py-0 rounded',
                           isLive
                             ? 'border-primary/40 text-primary bg-primary/10'
+                            : isWalkover
+                            ? 'border-amber-500/30 text-amber-700 dark:text-amber-300 bg-amber-500/10'
                             : isSettled
                             ? 'border-border/40 text-muted-foreground'
                             : 'border-border/30 text-muted-foreground/60'
@@ -266,6 +271,8 @@ export function GroupStandingsTab({
                       >
                         {isLive
                           ? tPlay('statusLive')
+                          : isWalkover
+                          ? tPlay('statusWalkover')
                           : isSettled
                           ? tPlay('statusCompleted')
                           : tPlay('statusPending')}
@@ -287,8 +294,15 @@ export function GroupStandingsTab({
                     </span>
 
                     {/* Legs Score */}
-                    <div className="px-2 py-0.5 rounded-md bg-muted/30 border border-border/30 font-mono font-bold text-xs shrink-0">
-                      {m.player1_legs_won} : {m.player2_legs_won}
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="px-2 py-0.5 rounded-md bg-muted/30 border border-border/30 font-mono font-bold text-xs">
+                        {player1Legs} : {player2Legs}
+                      </div>
+                      {isWalkover && (
+                        <span className="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400">
+                          W.O.
+                        </span>
+                      )}
                     </div>
 
                     {/* Player 2 */}

@@ -125,8 +125,8 @@ export function useTournamentNotifications({
       const prevGroupMatches = Array.from(prevMatches.values()).filter((m) => m.phase_index === 0);
 
       if (groupMatches.length > 0 && prevGroupMatches.length > 0) {
-        const allCompletedNow = groupMatches.every((m) => m.status === 'completed');
-        const notAllCompletedBefore = prevGroupMatches.some((m) => m.status !== 'completed');
+        const allCompletedNow = groupMatches.every((m) => m.status === 'completed' || m.status === 'walkover');
+        const notAllCompletedBefore = prevGroupMatches.some((m) => m.status !== 'completed' && m.status !== 'walkover');
 
         if (allCompletedNow && notAllCompletedBefore && settings.notifyPhaseComplete) {
           addNotification({
