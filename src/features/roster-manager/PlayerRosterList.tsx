@@ -113,23 +113,26 @@ export function PlayerRosterList({
         return (
           <div
             key={player.id}
-            className={`px-4 sm:px-5 py-3 transition-colors flex items-center justify-between group gap-3 hover:bg-muted/10 ${
+            className={cn(
+              'px-4 sm:px-5 py-2.5 sm:py-3 transition-colors flex flex-col sm:flex-row sm:items-center justify-between group gap-2 sm:gap-3 hover:bg-muted/10',
               isAbsent
                 ? 'opacity-60 bg-muted/5'
                 : isConfirmed
                 ? 'bg-emerald-500/[0.02]'
-                : ''
-            } ${isRemoving ? 'opacity-40 pointer-events-none' : ''}`}
+                : '',
+              isRemoving ? 'opacity-40 pointer-events-none' : ''
+            )}
           >
-            {/* Player Seed & Name (Clicking opens details) */}
+            {/* Top row on mobile / Left section on desktop: Number & Name */}
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <span className="font-mono text-xs font-bold text-muted-foreground/50 w-6 text-right shrink-0">
                 #{originalIndex + 1}
               </span>
 
+              {/* Desktop-only Seed & Solo badges inline before name */}
               {player.seed_number ? (
                 <span
-                  className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
+                  className="hidden sm:inline-flex px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
                   title={t('playerDetails.seedLabel') || 'Rozstawienie'}
                 >
                   #{player.seed_number}
@@ -137,13 +140,13 @@ export function PlayerRosterList({
               ) : null}
 
               {player.is_unpaired && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
+                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
                   {t('soloFreeAgentBadge') || 'Solo'}
                 </span>
               )}
 
               {player.team_name && player.team_player1_name && player.team_player2_name ? (
-                <div className="flex flex-col min-w-0">
+                <div className="flex flex-col min-w-0 flex-1">
                   <Button
                     type="button"
                     variant="ghost"
@@ -151,7 +154,7 @@ export function PlayerRosterList({
                     className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground justify-start"
                     title={t('playerDetails.open') || 'Szczegóły zawodnika'}
                   >
-                    <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
+                    <span className={cn('truncate', isAbsent ? 'line-through text-muted-foreground' : 'text-foreground')}>
                       {player.team_name}
                     </span>
                   </Button>
@@ -160,17 +163,19 @@ export function PlayerRosterList({
                   </span>
                 </div>
               ) : (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => onSelectPlayer?.(player)}
-                  className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground justify-start"
-                  title={t('playerDetails.open') || 'Szczegóły zawodnika'}
-                >
-                  <span className={isAbsent ? 'line-through text-muted-foreground' : 'text-foreground'}>
-                    {player.nickname}
-                  </span>
-                </Button>
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => onSelectPlayer?.(player)}
+                    className="h-auto p-0 text-left font-semibold text-sm truncate hover:text-primary hover:bg-transparent group-hover:text-foreground justify-start min-w-0 flex-1"
+                    title={t('playerDetails.open') || 'Szczegóły zawodnika'}
+                  >
+                    <span className={cn('truncate', isAbsent ? 'line-through text-muted-foreground' : 'text-foreground')}>
+                      {player.nickname}
+                    </span>
+                  </Button>
+                </div>
               )}
 
               <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
@@ -178,7 +183,7 @@ export function PlayerRosterList({
                   href={`/player/${player.user_id || player.id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
+                  className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
                   aria-label={t('playerDetails.viewProfile') || 'Zobacz profil'}
                 >
                   <ExternalLink className="size-3.5" />
@@ -186,8 +191,24 @@ export function PlayerRosterList({
               </TooltipGuide>
             </div>
 
-            {/* Interactive Status Pills & Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Bottom row on mobile (indented) / Right section on desktop: Badges & Actions */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pl-[34px] sm:pl-0 flex-wrap sm:flex-nowrap">
+              {/* Mobile-only Seed & Solo badges */}
+              {player.seed_number ? (
+                <span
+                  className="sm:hidden px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400 shrink-0"
+                  title={t('playerDetails.seedLabel') || 'Rozstawienie'}
+                >
+                  #{player.seed_number}
+                </span>
+              ) : null}
+
+              {player.is_unpaired && (
+                <span className="sm:hidden px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 shrink-0">
+                  {t('soloFreeAgentBadge') || 'Solo'}
+                </span>
+              )}
+
               {/* Attendance Interactive Pill */}
               {isOpen && onToggleCheckIn ? (
                 <TooltipGuide
@@ -206,7 +227,7 @@ export function PlayerRosterList({
                     disabled={isUpdatingCheckIn}
                     onClick={() => onToggleCheckIn(player.id)}
                     className={cn(
-                      'h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                      'h-7 sm:h-8 px-2.5 sm:px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
                       isConfirmed
                         ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                         : isAbsent
@@ -235,13 +256,14 @@ export function PlayerRosterList({
               ) : (
                 <Badge
                   variant="outline"
-                  className={`h-8 text-xs font-medium px-2.5 rounded-full gap-1.5 ${
+                  className={cn(
+                    'h-7 sm:h-8 text-xs font-medium px-2.5 rounded-full gap-1.5',
                     isConfirmed
                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                       : isAbsent
                       ? 'border-destructive/30 bg-destructive/10 text-destructive'
                       : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                  }`}
+                  )}
                 >
                   {isConfirmed ? (
                     <CheckCircle2 className="size-3.5" />
@@ -277,7 +299,7 @@ export function PlayerRosterList({
                       disabled={isUpdatingFee}
                       onClick={() => onToggleFee(player.id)}
                       className={cn(
-                        'h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
+                        'h-7 sm:h-8 px-2 sm:px-3 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all enabled:active:scale-[0.96]',
                         hasFeePaid
                           ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 hover:border-emerald-500/40'
                           : 'border-border/50 bg-muted/20 text-muted-foreground hover:text-foreground hover:bg-muted/40 hover:border-border'
@@ -286,7 +308,7 @@ export function PlayerRosterList({
                       {isUpdatingFee ? (
                         <Loader2 className="size-3.5 animate-spin" />
                       ) : (
-                        <Banknote className={`size-3.5 ${hasFeePaid ? '' : 'opacity-50'}`} />
+                        <Banknote className={cn('size-3.5', hasFeePaid ? '' : 'opacity-50')} />
                       )}
                       <span className="hidden sm:inline">
                         {hasFeePaid ? t('feeStatusPaid') || 'Opłacone' : t('feeStatusUnpaid') || 'Brak wpłaty'}
@@ -296,7 +318,7 @@ export function PlayerRosterList({
                 ) : hasFeePaid ? (
                   <Badge
                     variant="outline"
-                    className="h-8 text-xs font-medium px-2.5 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1.5"
+                    className="h-7 sm:h-8 text-xs font-medium px-2.5 rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1.5"
                   >
                     <Banknote className="size-3.5" />
                     <span className="hidden sm:inline">{t('feeStatusPaid') || 'Opłacone'}</span>
@@ -305,79 +327,81 @@ export function PlayerRosterList({
               )}
 
               {/* Action Dropdown Menu */}
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <IconButton label={tCommon('moreActions')}>
-                    <MoreVertical />
-                  </IconButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  {onSelectPlayer && (
-                    <DropdownMenuItem onClick={() => onSelectPlayer(player)}>
-                      <FileText className="size-4 mr-2" />
-                      <span>{t('playerDetails.open') || 'Szczegóły zawodnika'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  <DropdownMenuItem asChild>
-                    <Link
-                      href={`/player/${player.user_id || player.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cursor-pointer"
-                    >
-                      <User className="size-4 mr-2" />
-                      <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
-                    </Link>
-                  </DropdownMenuItem>
-
-                  {tournamentStatus === 'in_progress' && onSubstitutePlayer && (
-                    <DropdownMenuItem onClick={() => onSubstitutePlayer(player)}>
-                      <ArrowLeftRight className="size-4 mr-2 text-primary" />
-                      <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  {isOpen && onMarkAbsent && !isAbsent && (
-                    <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>
-                      <UserX className="size-4 mr-2 text-destructive" />
-                      <span>{t('checkIn.markAbsent') || 'Oznacz jako nieobecny'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  {isOpen && onUnpairPlayer && player.team_player2_name && !player.is_unpaired && (
-                    <DropdownMenuItem onClick={() => onUnpairPlayer(player.id)}>
-                      <ArrowLeftRight className="size-4 mr-2 text-amber-400" />
-                      <span>{t('unpairTeamBtn') || 'Rozdziel parę'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  {isOpen && onToggleCheckIn && isAbsent && (
-                    <DropdownMenuItem onClick={() => onToggleCheckIn(player.id)}>
-                      <RotateCcw className="size-4 mr-2 text-emerald-400" />
-                      <span>{t('checkIn.restorePresence') || 'Przywróć obecność'}</span>
-                    </DropdownMenuItem>
-                  )}
-
-                  {isOpen && (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        onClick={() => handleRemovePlayer(player.id)}
-                        disabled={isRemoving}
-                        className="text-destructive focus:text-destructive focus:bg-destructive/10"
-                      >
-                        {isRemoving ? (
-                          <Loader2 className="size-4 mr-2 animate-spin" />
-                        ) : (
-                          <Trash2 className="size-4 mr-2" />
-                        )}
-                        <span>{t('playersManagement.removePlayer')}</span>
+              <div className="ml-auto sm:ml-0">
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger asChild>
+                    <IconButton label={tCommon('moreActions')}>
+                      <MoreVertical />
+                    </IconButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    {onSelectPlayer && (
+                      <DropdownMenuItem onClick={() => onSelectPlayer(player)}>
+                        <FileText className="size-4 mr-2" />
+                        <span>{t('playerDetails.open') || 'Szczegóły zawodnika'}</span>
                       </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    )}
+
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={`/player/${player.user_id || player.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="cursor-pointer"
+                      >
+                        <User className="size-4 mr-2" />
+                        <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
+                      </Link>
+                    </DropdownMenuItem>
+
+                    {tournamentStatus === 'in_progress' && onSubstitutePlayer && (
+                      <DropdownMenuItem onClick={() => onSubstitutePlayer(player)}>
+                        <ArrowLeftRight className="size-4 mr-2 text-primary" />
+                        <span>{t('roster.substituteBtn') || 'Zastąp gracza'}</span>
+                      </DropdownMenuItem>
+                    )}
+
+                    {isOpen && onMarkAbsent && !isAbsent && (
+                      <DropdownMenuItem onClick={() => onMarkAbsent(player.id)}>
+                        <UserX className="size-4 mr-2 text-destructive" />
+                        <span>{t('checkIn.markAbsent') || 'Oznacz jako nieobecny'}</span>
+                      </DropdownMenuItem>
+                    )}
+
+                    {isOpen && onUnpairPlayer && player.team_player2_name && !player.is_unpaired && (
+                      <DropdownMenuItem onClick={() => onUnpairPlayer(player.id)}>
+                        <ArrowLeftRight className="size-4 mr-2 text-amber-400" />
+                        <span>{t('unpairTeamBtn') || 'Rozdziel parę'}</span>
+                      </DropdownMenuItem>
+                    )}
+
+                    {isOpen && onToggleCheckIn && isAbsent && (
+                      <DropdownMenuItem onClick={() => onToggleCheckIn(player.id)}>
+                        <RotateCcw className="size-4 mr-2 text-emerald-400" />
+                        <span>{t('checkIn.restorePresence') || 'Przywróć obecność'}</span>
+                      </DropdownMenuItem>
+                    )}
+
+                    {isOpen && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => handleRemovePlayer(player.id)}
+                          disabled={isRemoving}
+                          className="text-destructive focus:text-destructive focus:bg-destructive/10"
+                        >
+                          {isRemoving ? (
+                            <Loader2 className="size-4 mr-2 animate-spin" />
+                          ) : (
+                            <Trash2 className="size-4 mr-2" />
+                          )}
+                          <span>{t('playersManagement.removePlayer')}</span>
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
           </div>
         );

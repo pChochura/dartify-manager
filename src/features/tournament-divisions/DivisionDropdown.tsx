@@ -52,11 +52,11 @@ export function DivisionDropdown({
       <Badge
         variant="outline"
         className={cn(
-          'h-7 px-2 text-[11px] font-semibold border-primary/30 bg-primary/10 text-primary rounded-lg shrink-0',
+          'h-7 px-2 text-[11px] font-semibold border-primary/30 bg-primary/10 text-primary rounded-lg shrink-0 max-w-[140px] sm:max-w-none',
           className
         )}
       >
-        {currentName}
+        <span className="truncate">{currentName}</span>
       </Badge>
     );
   }
@@ -68,7 +68,7 @@ export function DivisionDropdown({
           variant="outline"
           size="sm"
           className={cn(
-            'h-8 px-2.5 rounded-lg border-border/50 bg-card/40 text-foreground font-semibold text-xs gap-1.5 hover:bg-card/70 shrink-0 cursor-pointer',
+            'h-8 px-2 sm:px-2.5 rounded-lg border-border/50 bg-card/40 text-foreground font-semibold text-xs gap-1.5 hover:bg-card/70 shrink-0 cursor-pointer min-w-0 max-w-full',
             className
           )}
         >
@@ -82,7 +82,7 @@ export function DivisionDropdown({
                 : 'bg-primary'
             )}
           />
-          <span className="truncate max-w-[120px]">{currentName}</span>
+          <span className="truncate max-w-[130px] sm:max-w-[180px]">{currentName}</span>
           <ChevronDown className="size-3 text-muted-foreground shrink-0" />
         </Button>
       </DropdownMenuTrigger>
