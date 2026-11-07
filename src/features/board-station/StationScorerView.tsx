@@ -29,6 +29,7 @@ import {
 import { useScorerViewMode } from '@/features/match-scorer/useScorerViewMode';
 import { getStartingScore, resolveMatchGameMode } from '@/domain/tournament/bracket-utils';
 import { getPossibleCheckoutDarts } from '@/domain/tournament/checkouts';
+import { DartsAtDoublePromptDialog } from '@/features/match-scorer/DartsAtDoublePromptDialog';
 import { getLegStarterPlayerId } from '@/domain/match/scoring';
 import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
 import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
@@ -205,8 +206,6 @@ export function StationScorerView({
   }, [controller.session, controller.player1?.id]);
 
   const isP1FirstBull = controller.player1?.id === firstBullThrowerId;
-  const startsLegP1 = firstBullThrowerId === controller.player1?.id;
-  const startsLegP2 = firstBullThrowerId === controller.player2?.id;
 
   const p1ActiveThrower =
     controller.doublesTurn && controller.doublesTurn.activeTeamId === controller.player1?.id
@@ -541,8 +540,6 @@ export function StationScorerView({
             onSelectStarter={controller.setStarter}
             onTargetPress={handleCricketTargetPress}
             deadTargets={cricketDeadTargets}
-            startsLegP1={startsLegP1}
-            startsLegP2={startsLegP2}
             isDoubles={controller.isDoubles}
             p1ActiveThrower={p1ActiveThrower}
             p2ActiveThrower={p2ActiveThrower}
@@ -605,8 +602,6 @@ export function StationScorerView({
             p2Stats={controller.matchStats.player2}
             canChangeStarter={controller.canChangeStarter}
             onSelectStarter={controller.setStarter}
-            startsLegP1={startsLegP1}
-            startsLegP2={startsLegP2}
             isDoubles={controller.isDoubles}
             p1ActiveThrower={p1ActiveThrower}
             p2ActiveThrower={p2ActiveThrower}
@@ -635,8 +630,6 @@ export function StationScorerView({
               if (slot === 1 && controller.player1) controller.setStarter(controller.player1.id);
               if (slot === 2 && controller.player2) controller.setStarter(controller.player2.id);
             }}
-            startsLegP1={startsLegP1}
-            startsLegP2={startsLegP2}
             isDoubles={controller.isDoubles}
             p1ActiveThrower={p1ActiveThrower}
             p2ActiveThrower={p2ActiveThrower}
@@ -1281,6 +1274,20 @@ export function StationScorerView({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Non-Checkout Throws on Double Prompt (score <= 50) */}
+      <DartsAtDoublePromptDialog
+        open={Boolean(controller.doublePromptData)}
+        scoreBefore={controller.doublePromptData?.scoreBefore ?? 50}
+        playerNickname={controller.doublePromptData?.playerNickname}
+        onSelect={(count) => {
+          if (controller.doublePromptData?.throwId) {
+            controller.setDartsAtDouble(count, controller.doublePromptData.throwId);
+          }
+          controller.setDoublePromptData(null);
+        }}
+        onDismiss={() => controller.setDoublePromptData(null)}
+      />
     </div>
   );
 }

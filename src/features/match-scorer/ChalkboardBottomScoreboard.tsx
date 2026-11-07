@@ -20,8 +20,6 @@ interface ChalkboardBottomScoreboardProps {
   p2Stats?: PlayerLiveStats;
   canChangeStarter?: boolean;
   onSelectStarter?: (playerId: string) => void;
-  startsLegP1?: boolean;
-  startsLegP2?: boolean;
   isDoubles?: boolean;
   p1ActiveThrower?: string;
   p2ActiveThrower?: string;
@@ -43,8 +41,6 @@ export function ChalkboardBottomScoreboard({
   p2Stats,
   canChangeStarter = false,
   onSelectStarter,
-  startsLegP1 = false,
-  startsLegP2 = false,
   isDoubles = false,
   p1ActiveThrower,
   p2ActiveThrower,
@@ -71,7 +67,7 @@ export function ChalkboardBottomScoreboard({
           <div className="flex items-center gap-3 min-w-0">
             {isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
@@ -85,11 +81,6 @@ export function ChalkboardBottomScoreboard({
                 >
                   {player1?.nickname || 'Player 1'}
                 </span>
-                {startsLegP1 && (
-                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
-                    🎯 {t('startsLeg')}
-                  </span>
-                )}
               </div>
               {isDoubles && (
                 <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
@@ -167,11 +158,6 @@ export function ChalkboardBottomScoreboard({
           <div className="flex items-center gap-3 min-w-0 justify-end">
             <div className="flex flex-col items-end min-w-0">
               <div className="flex items-center gap-2 justify-end">
-                {startsLegP2 && (
-                  <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
-                    🎯 {t('startsLeg')}
-                  </span>
-                )}
                 <span
                   className={cn(
                     'text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-right truncate transition-colors leading-tight tracking-tight',
@@ -193,7 +179,7 @@ export function ChalkboardBottomScoreboard({
             </div>
             {!isP1Active && (
               <span
-                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
+                className="size-3.5 sm:size-4 lg:size-5 rounded-full bg-primary shrink-0 inline-block"
                 title="Current thrower"
               />
             )}

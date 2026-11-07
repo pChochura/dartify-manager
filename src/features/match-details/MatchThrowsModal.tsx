@@ -22,6 +22,8 @@ import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import { loadAdHocMatch } from '@/lib/browser/adhoc-match-storage';
 import { sessionStateToMatchRow, sessionThrowToRow } from '@/domain/match/session-engine';
+import { useUserAccess } from '@/hooks/useUserAccess';
+import { useActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
 export interface MatchThrowsModalProps {
@@ -323,6 +325,52 @@ export function MatchThrowsModal({
   const isInProgress = currentMatch?.status === 'in_progress';
   const isCalling = currentMatch?.status === 'calling';
   const isCompleted = currentMatch?.status === 'completed' || currentMatch?.status === 'walkover';
+
+  const userAccess = useUserAccess();
+  const { activeSessions } = useActiveTournamentSession();
+
+  const isViewerPlaying = useMemo(() => {
+    if (!currentMatch) return false;
+    if (isAdHoc) return true;
+
+    const currentUserId = userAccess.userId;
+    const activePlayerIds = new Set(
+      activeSessions
+        .filter((s) => s.tournamentId === currentMatch.tournament_id || !currentMatch.tournament_id)
+        .map((s) => s.playerId)
+    );
+
+    if (typeof window !== 'undefined' && currentMatch.tournament_id) {
+      const storedLocalPlayerId = window.localStorage.getItem(`dartify_player_id_${currentMatch.tournament_id}`);
+      if (storedLocalPlayerId) activePlayerIds.add(storedLocalPlayerId);
+    }
+
+    if (p1Id && activePlayerIds.has(p1Id)) return true;
+    if (p2Id && activePlayerIds.has(p2Id)) return true;
+
+    if (currentUserId) {
+      const p1User = p1?.user_id || (p1?.registration_data as Record<string, unknown> | null)?.user_id;
+      const p2User = p2?.user_id || (p2?.registration_data as Record<string, unknown> | null)?.user_id;
+
+      if (p1User === currentUserId || p2User === currentUserId) return true;
+
+      const p1Doubles1 = (p1 as unknown as Record<string, unknown>)?.team_player1_user_id;
+      const p1Doubles2 = (p1 as unknown as Record<string, unknown>)?.team_player2_user_id;
+      const p2Doubles1 = (p2 as unknown as Record<string, unknown>)?.team_player1_user_id;
+      const p2Doubles2 = (p2 as unknown as Record<string, unknown>)?.team_player2_user_id;
+
+      if (
+        p1Doubles1 === currentUserId ||
+        p1Doubles2 === currentUserId ||
+        p2Doubles1 === currentUserId ||
+        p2Doubles2 === currentUserId
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }, [currentMatch, isAdHoc, userAccess.userId, activeSessions, p1Id, p2Id, p1, p2]);
 
   // Overall match live stats
   const { player1: p1Stats, player2: p2Stats } = useMemo(
@@ -699,10 +747,10 @@ export function MatchThrowsModal({
             </div>
 
             {/* Unified Divided Metric Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 rounded-surface border border-border/40 bg-card/15 overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px rounded-2xl border border-border/40 bg-border/40 overflow-hidden">
               {/* 1. 3-Dart Average */}
-              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-r border-b sm:border-b-0 border-border/40 min-w-0">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
                   {t('threeDartAvg')}
                 </span>
                 {loading ? (
@@ -720,25 +768,34 @@ export function MatchThrowsModal({
                 )}
               </div>
 
-              {/* 2. Darts Thrown */}
-              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-b sm:border-b-0 sm:border-r border-border/40 min-w-0">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
-                  {t('dartsThrown')}
+              {/* 2. Double % (Checkout Accuracy) */}
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
+                  {t('doublePct')}
                 </span>
                 {loading ? (
-                  <div className="h-5 w-12 bg-muted/25 rounded animate-pulse mt-1" />
+                  <div className="h-5 w-16 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
-                    <span>{p1Stats.dartsThrown}</span>
-                    <span className="opacity-30 text-xs">/</span>
-                    <span>{p2Stats.dartsThrown}</span>
-                  </div>
+                  <>
+                    <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                      <span className={p1Stats.doublePercentage !== null && (p2Stats.doublePercentage === null || p1Stats.doublePercentage > p2Stats.doublePercentage) ? 'text-primary' : ''}>
+                        {p1Stats.doublePercentage !== null ? `${p1Stats.doublePercentage}%` : '—'}
+                      </span>
+                      <span className="opacity-30 text-xs">/</span>
+                      <span className={p2Stats.doublePercentage !== null && (p1Stats.doublePercentage === null || p2Stats.doublePercentage > p1Stats.doublePercentage) ? 'text-primary' : ''}>
+                        {p2Stats.doublePercentage !== null ? `${p2Stats.doublePercentage}%` : '—'}
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-mono text-muted-foreground/75 mt-0.5 whitespace-nowrap">
+                      {p1Stats.doublesHit}/{p1Stats.doublesAttempts} vs {p2Stats.doublesHit}/{p2Stats.doublesAttempts}
+                    </span>
+                  </>
                 )}
               </div>
 
               {/* 3. Highest Checkout */}
-              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-r border-b sm:border-b-0 border-border/40 min-w-0">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
                   {t('highestCheckout')}
                 </span>
                 {loading ? (
@@ -756,39 +813,67 @@ export function MatchThrowsModal({
                 )}
               </div>
 
-              {/* 4. High Finishes (100+) */}
-              <div className="p-3 sm:py-3.5 flex flex-col items-center text-center justify-center border-b sm:border-b-0 sm:border-r border-border/40 min-w-0">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
-                  {t('highFinishes')}
+              {/* 4. Darts Thrown */}
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
+                  {t('dartsThrown')}
                 </span>
                 {loading ? (
-                  <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
+                  <div className="h-5 w-12 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-foreground mt-1 truncate max-w-full">
-                    <span className={p1Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
-                      {p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(', ') : '—'}
-                    </span>
-                    <span className="opacity-30 text-xs px-0.5">vs</span>
-                    <span className={p2Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
-                      {p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—'}
-                    </span>
+                  <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                    <span>{p1Stats.dartsThrown}</span>
+                    <span className="opacity-30 text-xs">/</span>
+                    <span>{p2Stats.dartsThrown}</span>
                   </div>
                 )}
               </div>
 
-              {/* 5. Milestones: 100+ / 140+ / 180 (Full-width row on mobile, 1 column on desktop) */}
-              <div className="col-span-2 sm:col-span-1 p-3 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
-                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider truncate max-w-full">
+              {/* 5. Milestones: 100+ • 140+ • 180 */}
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
                   100+ • 140+ • 180
                 </span>
                 {loading ? (
                   <div className="h-5 w-20 bg-muted/25 rounded animate-pulse mt-1" />
                 ) : (
-                  <div className="flex items-center justify-center gap-1 font-mono text-[11px] sm:text-xs font-bold text-foreground mt-1 truncate max-w-full">
-                    <span>{`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`}</span>
-                    <span className="opacity-30 text-xs px-0.5">vs</span>
-                    <span>{`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}</span>
-                  </div>
+                  <>
+                    <div className="flex items-center justify-center gap-1 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                      <span>{p1Stats.tons + p1Stats.highTons + p1Stats.maxes}</span>
+                      <span className="opacity-30 text-xs">/</span>
+                      <span>{p2Stats.tons + p2Stats.highTons + p2Stats.maxes}</span>
+                    </div>
+                    <span className="text-[9px] font-mono text-muted-foreground/75 mt-0.5 whitespace-nowrap">
+                      {`${p1Stats.tons}/${p1Stats.highTons}/${p1Stats.maxes}`} vs {`${p2Stats.tons}/${p2Stats.highTons}/${p2Stats.maxes}`}
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* 6. High Finishes (100+) */}
+              <div className="bg-card/90 p-2.5 sm:py-3.5 flex flex-col items-center text-center justify-center min-w-0">
+                <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider text-center truncate max-w-full">
+                  {t('highFinishes')}
+                </span>
+                {loading ? (
+                  <div className="h-5 w-14 bg-muted/25 rounded animate-pulse mt-1" />
+                ) : (
+                  <>
+                    <div className="flex items-center justify-center gap-1.5 font-mono text-xs sm:text-sm font-black text-foreground mt-1 truncate max-w-full">
+                      <span className={p1Stats.highFinishes.length > p2Stats.highFinishes.length ? 'text-primary' : ''}>
+                        {p1Stats.highFinishes.length}
+                      </span>
+                      <span className="opacity-30 text-xs">/</span>
+                      <span className={p2Stats.highFinishes.length > p1Stats.highFinishes.length ? 'text-primary' : ''}>
+                        {p2Stats.highFinishes.length}
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-mono text-muted-foreground/75 mt-0.5 truncate max-w-full">
+                      {p1Stats.highFinishes.length > 0 || p2Stats.highFinishes.length > 0
+                        ? `${p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(',') : '—'} vs ${p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(',') : '—'}`
+                        : '—'}
+                    </span>
+                  </>
                 )}
               </div>
             </div>
@@ -962,7 +1047,7 @@ export function MatchThrowsModal({
           </div>
         </DialogBody>
 
-        {isInProgress && (
+        {isInProgress && isViewerPlaying && (
           <DialogFooter>
             <Button
               type="button"

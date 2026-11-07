@@ -21,8 +21,6 @@ interface MobileTopScoreboardProps {
   p2Stats?: PlayerLiveStats;
   canChangeStarter?: boolean;
   onSelectPlayer?: (playerSlot: 1 | 2) => void;
-  startsLegP1?: boolean;
-  startsLegP2?: boolean;
   isDoubles?: boolean;
   p1ActiveThrower?: string;
   p2ActiveThrower?: string;
@@ -45,8 +43,6 @@ export function MobileTopScoreboard({
   p2Stats,
   canChangeStarter = false,
   onSelectPlayer,
-  startsLegP1 = false,
-  startsLegP2 = false,
   isDoubles = false,
   p1ActiveThrower,
   p2ActiveThrower,
@@ -70,7 +66,7 @@ export function MobileTopScoreboard({
           <div className="flex items-center gap-1.5 min-w-0">
             {isP1Active && (
               <span
-                className="size-2 sm:size-2.5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
+                className="size-2 sm:size-2.5 rounded-full bg-primary shrink-0 inline-block"
                 title="Current thrower"
               />
             )}
@@ -84,11 +80,6 @@ export function MobileTopScoreboard({
                 >
                   {player1?.nickname || 'Player 1'}
                 </span>
-                {startsLegP1 && (
-                  <span className="text-[8px] sm:text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-1.5 py-0.2 whitespace-nowrap shrink-0">
-                    🎯 {t('startsLeg')}
-                  </span>
-                )}
               </div>
               {isDoubles && (
                 <span className="text-[10px] font-semibold truncate text-muted-foreground">
@@ -169,11 +160,6 @@ export function MobileTopScoreboard({
           <div className="flex items-center gap-1.5 min-w-0 justify-end">
             <div className="flex flex-col items-end min-w-0">
               <div className="flex items-center gap-1.5 min-w-0 justify-end">
-                {startsLegP2 && (
-                  <span className="text-[8px] sm:text-[9px] font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-1.5 py-0.2 whitespace-nowrap shrink-0">
-                    🎯 {t('startsLeg')}
-                  </span>
-                )}
                 <span
                   className={cn(
                     'text-xs sm:text-base font-bold text-right truncate transition-colors',
@@ -195,7 +181,7 @@ export function MobileTopScoreboard({
             </div>
             {!isP1Active && (
               <span
-                className="size-2 sm:size-2.5 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block animate-pulse"
+                className="size-2 sm:size-2.5 rounded-full bg-primary shrink-0 inline-block"
                 title="Current thrower"
               />
             )}

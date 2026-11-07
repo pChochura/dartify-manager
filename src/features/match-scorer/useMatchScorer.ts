@@ -296,6 +296,7 @@ export function useMatchScorer({
     winnerId: string;
     p1Legs: number;
     p2Legs: number;
+    checkoutScore?: number;
   } | null>(() => {
     if (initialMatch.status === 'completed' && initialMatch.winner_id) {
       const winP = initialMatch.winner_id === player1?.id ? player1 : player2;
@@ -312,6 +313,12 @@ export function useMatchScorer({
   const [drawTiebreakerData, setDrawTiebreakerData] = useState<{
     tiedScore: number;
     roundNumber: number;
+  } | null>(null);
+
+  const [doublePromptData, setDoublePromptData] = useState<{
+    throwId: string;
+    scoreBefore: number;
+    playerNickname: string;
   } | null>(null);
 
   // Background Snapshot Sync Hook (replaces old throw-by-throw offline queue)
@@ -779,6 +786,8 @@ export function useMatchScorer({
 
     setErrorMessage(null);
     triggerHaptic(15);
+    const activeScoreBefore = activeScore;
+    const activePlayerName = activePlayer?.nickname || 'Player';
     const submittedExpression = inputScore;
     const submittedMode = inputColumn;
     setInputScore('');
@@ -833,6 +842,7 @@ export function useMatchScorer({
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
+            checkoutScore: res.event.checkoutScore ?? enteredNum ?? undefined,
           });
           break;
 
@@ -844,6 +854,22 @@ export function useMatchScorer({
           });
           break;
       }
+    }
+
+    if (
+      activeScoreBefore <= 50 &&
+      res.state.status === 'in_progress' &&
+      res.event?.kind !== 'leg_won' &&
+      res.event?.kind !== 'match_won' &&
+      !isBotTurn &&
+      !isViewerMode &&
+      res.state.throws[0]
+    ) {
+      setDoublePromptData({
+        throwId: res.state.throws[0].id,
+        scoreBefore: activeScoreBefore,
+        playerNickname: activePlayerName,
+      });
     }
   };
 
@@ -890,6 +916,7 @@ export function useMatchScorer({
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
+            checkoutScore: res.event.checkoutScore ?? undefined,
           });
           break;
       }
@@ -905,6 +932,8 @@ export function useMatchScorer({
     if (isBotTurn) return;
     setErrorMessage(null);
     triggerHaptic(30);
+    const activeScoreBefore = activeScore;
+    const activePlayerName = activePlayer?.nickname || 'Player';
     setInputScore('');
 
     const res = reduceMatchSession(session, {
@@ -921,9 +950,17 @@ export function useMatchScorer({
     setSession(res.state);
     setBustAlert({
       restoredScore: activeScore,
-      playerNickname: activePlayer?.nickname || 'Player',
+      playerNickname: activePlayerName,
     });
     setTimeout(() => setBustAlert(null), 2500);
+
+    if (activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
+      setDoublePromptData({
+        throwId: res.state.throws[0].id,
+        scoreBefore: activeScoreBefore,
+        playerNickname: activePlayerName,
+      });
+    }
   };
 
   const botTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -998,6 +1035,7 @@ export function useMatchScorer({
               winnerId: res.event.winnerId,
               p1Legs: res.event.p1Legs,
               p2Legs: res.event.p2Legs,
+              checkoutScore: res.event.checkoutScore ?? (botTurn.kind === 'x01' ? botTurn.points : undefined),
             });
             break;
 
@@ -1164,6 +1202,7 @@ export function useMatchScorer({
             winnerId: res.event.winnerId,
             p1Legs: res.event.p1Legs,
             p2Legs: res.event.p2Legs,
+            checkoutScore: res.event.checkoutScore ?? nextRedo.points ?? undefined,
           });
           break;
 
@@ -1579,6 +1618,8 @@ export function useMatchScorer({
     legWonData,
     setLegWonData,
     matchWonData,
+    doublePromptData,
+    setDoublePromptData,
     showHistory,
     setShowHistory,
     showStats,

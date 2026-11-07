@@ -35,8 +35,6 @@ interface CricketScoreboardProps {
   onTargetPress?: (target: CricketTarget) => void;
   canChangeStarter?: boolean;
   onSelectStarter?: (playerId: string) => void;
-  startsLegP1?: boolean;
-  startsLegP2?: boolean;
   isDoubles?: boolean;
   p1ActiveThrower?: string;
   p2ActiveThrower?: string;
@@ -135,8 +133,6 @@ export function CricketScoreboard({
   onTargetPress,
   canChangeStarter = false,
   onSelectStarter,
-  startsLegP1 = false,
-  startsLegP2 = false,
   isDoubles = false,
   p1ActiveThrower,
   p2ActiveThrower,
@@ -193,7 +189,7 @@ export function CricketScoreboard({
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <span
                 className={cn(
-                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block transition-opacity animate-pulse',
+                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary shrink-0 inline-block transition-opacity',
                   activeThrowerSlot === 1 ? 'opacity-100' : 'opacity-0'
                 )}
                 title={activeThrowerSlot === 1 ? 'Current thrower' : undefined}
@@ -209,11 +205,6 @@ export function CricketScoreboard({
                   >
                     {player1Name}
                   </span>
-                  {startsLegP1 && (
-                    <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
-                      🎯 {tScorer('startsLeg')}
-                    </span>
-                  )}
                 </div>
                 {isDoubles && (
                   <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">
@@ -281,7 +272,7 @@ export function CricketScoreboard({
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <span
                 className={cn(
-                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary ring-2 ring-primary/40 shrink-0 inline-block transition-opacity animate-pulse',
+                  'size-3 sm:size-3.5 md:size-4 rounded-full bg-primary shrink-0 inline-block transition-opacity',
                   activeThrowerSlot === 2 ? 'opacity-100' : 'opacity-0'
                 )}
                 title={activeThrowerSlot === 2 ? 'Current thrower' : undefined}
@@ -297,11 +288,6 @@ export function CricketScoreboard({
                   >
                     {player2Name}
                   </span>
-                  {startsLegP2 && (
-                    <span className="text-[10px] sm:text-xs font-mono font-bold text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5 whitespace-nowrap">
-                      🎯 {tScorer('startsLeg')}
-                    </span>
-                  )}
                 </div>
                 {isDoubles && (
                   <span className="text-xs sm:text-sm font-semibold truncate text-muted-foreground mt-0.5">

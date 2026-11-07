@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCheckoutGuide, getPossibleCheckoutDarts, validateDartThrow } from './checkouts';
+import { getCheckoutGuide, getPossibleCheckoutDarts, getDartsAtDoubleOptions, validateDartThrow } from './checkouts';
 
 describe('getCheckoutGuide', () => {
   it('returns null outside the checkout range and for bogey numbers', () => {
@@ -69,5 +69,33 @@ describe('getPossibleCheckoutDarts', () => {
   it('returns [3] fallback for out of range or bogey numbers', () => {
     expect(getPossibleCheckoutDarts(159)).toEqual([3]);
     expect(getPossibleCheckoutDarts(180)).toEqual([3]);
+  });
+});
+
+describe('getDartsAtDoubleOptions', () => {
+  it('calculates options for checkout: cannot finish 59 with 1 dart', () => {
+    expect(getDartsAtDoubleOptions(59, true)).toEqual([2, 3]);
+    expect(getDartsAtDoubleOptions(40, true)).toEqual([1, 2, 3]);
+    expect(getDartsAtDoubleOptions(50, true)).toEqual([1, 2, 3]);
+    expect(getDartsAtDoubleOptions(120, true)).toEqual([3]);
+  });
+
+  it('calculates options for non-checkout with score <= 50', () => {
+    // Even scores <= 40 or Bull 50: can throw dart 1, 2, and 3 at double
+    expect(getDartsAtDoubleOptions(40, false)).toEqual([0, 1, 2, 3]);
+    expect(getDartsAtDoubleOptions(50, false)).toEqual([0, 1, 2, 3]);
+    expect(getDartsAtDoubleOptions(32, false)).toEqual([0, 1, 2, 3]);
+    expect(getDartsAtDoubleOptions(2, false)).toEqual([0, 1, 2, 3]);
+
+    // Odd scores <= 50: dart 1 had to be setup single, max 2 darts at double
+    expect(getDartsAtDoubleOptions(41, false)).toEqual([0, 1, 2]);
+    expect(getDartsAtDoubleOptions(35, false)).toEqual([0, 1, 2]);
+    expect(getDartsAtDoubleOptions(17, false)).toEqual([0, 1, 2]);
+    expect(getDartsAtDoubleOptions(3, false)).toEqual([0, 1, 2]);
+  });
+
+  it('returns [0] for non-checkout when score > 50', () => {
+    expect(getDartsAtDoubleOptions(60, false)).toEqual([0]);
+    expect(getDartsAtDoubleOptions(100, false)).toEqual([0]);
   });
 });

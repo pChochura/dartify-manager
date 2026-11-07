@@ -165,6 +165,12 @@ export function useStationController({
     roundNumber: number;
   } | null>(null);
 
+  const [doublePromptData, setDoublePromptData] = useState<{
+    throwId: string;
+    scoreBefore: number;
+    playerNickname: string;
+  } | null>(null);
+
   // Scorer Input Buffer (0ms latency)
   const [inputScore, setInputScore] = useState<string>('');
   const [inputColumn, setInputColumn] = useState<ScoreInputMode>('scored');
@@ -766,6 +772,10 @@ export function useStationController({
   const manualBust = useCallback(() => {
     const cur = sessionRef.current;
     if (!cur) return;
+    const activeScoreBefore = activeScore;
+    const activePlayerName = isP1Active
+      ? player1?.nickname || 'Player 1'
+      : player2?.nickname || 'Player 2';
     triggerHaptic(30);
     setInputScore('');
     setInputColumn('scored');
@@ -784,11 +794,17 @@ export function useStationController({
     setSession(res.state);
     setBustAlert({
       restoredScore: activeScore,
-      playerNickname: isP1Active
-        ? player1?.nickname || 'Player 1'
-        : player2?.nickname || 'Player 2',
+      playerNickname: activePlayerName,
     });
     setTimeout(() => setBustAlert(null), 2500);
+
+    if (activeScoreBefore <= 50 && res.state.status === 'in_progress' && res.state.throws[0]) {
+      setDoublePromptData({
+        throwId: res.state.throws[0].id,
+        scoreBefore: activeScoreBefore,
+        playerNickname: activePlayerName,
+      });
+    }
     void flushSync();
   }, [activeScore, flushSync, isP1Active, player1, player2]);
 
@@ -812,6 +828,11 @@ export function useStationController({
         triggerHaptic(50);
         return;
       }
+
+      const activeScoreBefore = activeScore;
+      const activePlayerName = isP1Active
+        ? player1?.nickname || 'Player 1'
+        : player2?.nickname || 'Player 2';
 
       const res = reduceMatchSession(cur, {
         type: 'RECORD_THROW',
@@ -879,8 +900,22 @@ export function useStationController({
           setMatchWonData(wonData);
         }
       }
+
+      if (
+        activeScoreBefore <= 50 &&
+        res.state.status === 'in_progress' &&
+        res.event?.kind !== 'leg_won' &&
+        res.event?.kind !== 'match_won' &&
+        res.state.throws[0]
+      ) {
+        setDoublePromptData({
+          throwId: res.state.throws[0].id,
+          scoreBefore: activeScoreBefore,
+          playerNickname: activePlayerName,
+        });
+      }
     },
-    [inputColumn, inputScore, parsedExpression, player1, player2]
+    [activeScore, inputColumn, inputScore, isP1Active, parsedExpression, player1, player2]
   );
 
   const editThrow = useCallback(async (throwId: string, newPoints: number): Promise<boolean> => {
@@ -1373,6 +1408,8 @@ export function useStationController({
     setLegWonData,
     matchWonData,
     setMatchWonData,
+    doublePromptData,
+    setDoublePromptData,
     drawTiebreakerData,
     setDrawTiebreakerData,
 

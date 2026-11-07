@@ -334,3 +334,25 @@ export function getPossibleCheckoutDarts(checkoutScore: number): number[] {
 
   return options;
 }
+
+/**
+ * Calculates valid darts-at-double options for a turn based on the player's score before the throw.
+ * - If it's a checkout: returns possible checkout darts (e.g. 59 -> [2, 3], 40 -> [1, 2, 3], 120 -> [3]).
+ * - If not a checkout (when scoreBefore <= 50):
+ *   - Player could throw 0 darts at double (e.g. set up or missed double).
+ *   - If scoreBefore is odd (e.g. 41, 35, 17): dart 1 must be a single setup dart,
+ *     so at most 2 darts could be thrown at double: [0, 1, 2].
+ *   - If scoreBefore is even (<= 40) or 50 (Bull): all 3 darts could be at double: [0, 1, 2, 3].
+ */
+export function getDartsAtDoubleOptions(scoreBefore: number, isCheckout: boolean): number[] {
+  if (isCheckout) {
+    return getPossibleCheckoutDarts(scoreBefore);
+  }
+  if (scoreBefore <= 50) {
+    if (scoreBefore === 50 || (scoreBefore <= 40 && scoreBefore % 2 === 0)) {
+      return [0, 1, 2, 3];
+    }
+    return [0, 1, 2];
+  }
+  return [0];
+}

@@ -128,7 +128,8 @@ export function sessionThrowToRow(th: SessionThrow): ThrowRow {
     is_bust: th.isBust,
     thrower_slot: th.throwerSlot ?? null,
     created_at: th.createdAt,
-  };
+    ...(th.dartsAtDouble !== undefined ? { darts_at_double: th.dartsAtDouble, dartsAtDouble: th.dartsAtDouble } : {}),
+  } as unknown as ThrowRow;
 }
 
 export function sessionThrowToDomain(th: SessionThrow): Throw {
