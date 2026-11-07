@@ -252,8 +252,7 @@ export async function fetchTournamentThrowsClient(
     .from('throws')
     .select('*')
     .in('match_id', matchIds)
-    .gte('points_scored', 100)
-    .eq('is_bust', false);
+    .or('points_scored.gte.100,score_after.eq.0,score_before.lte.50');
 
   if (error || !throws) return [];
   return throws as ThrowRow[];

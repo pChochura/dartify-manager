@@ -35,6 +35,7 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                 <th className="py-3 px-3.5 text-center w-20" title={t('completedStats.winRate')}>{t('completedStats.winRateShort')}</th>
                 <th className="py-3 px-4 text-center w-24" title={t('completedStats.legs')}>{t('completedStats.legs')}</th>
                 <th className="py-3 px-3.5 text-center w-16" title={t('completedStats.legDiff')}>{t('completedStats.legDiff')}</th>
+                <th className="py-3 px-3.5 text-center w-20" title={t('completedStats.doublePct')}>{t('completedStats.doublePctShort')}</th>
                 <th className="py-3 px-4 text-center w-28" title={t('completedStats.threeDartAvg')}>{t('completedStats.threeDartAvg')}</th>
                 <th className="py-3 px-4 text-center w-28" title={t('completedStats.bestAvg')}>{t('completedStats.bestAvg')}</th>
                 <th className="py-3 px-4 min-w-[200px]" title={t('completedStats.highThrows')}>{t('completedStats.highThrows')}</th>
@@ -127,6 +128,11 @@ export function PlayerStatsTableView({ model }: { model: TvViewModel }) {
                       >
                         {st.legDiff > 0 ? `+${st.legDiff}` : st.legDiff}
                       </span>
+                    </td>
+
+                    {/* Double % */}
+                    <td className="py-3 px-2.5 text-center font-mono text-sm sm:text-base font-bold text-muted-foreground">
+                      {st.doublePercentage != null ? `${st.doublePercentage}%` : '—'}
                     </td>
 
                     {/* 3-Dart Avg */}

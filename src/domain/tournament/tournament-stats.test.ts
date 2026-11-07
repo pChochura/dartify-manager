@@ -130,4 +130,51 @@ describe('computeTournamentPlayerStats', () => {
     expect(charlieStats?.matchesWon).toBe(1);
     expect(charlieStats?.matchesLost).toBe(1);
   });
+
+  it('calculates doubles hit, attempts, and double percentage from throws', () => {
+    const p1 = playerRow('p1', { nickname: 'Alice' });
+    const p2 = playerRow('p2', { nickname: 'Bob' });
+    const m1 = matchRow({
+      id: 'm1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: 'p1',
+      player1_legs_won: 2,
+      player2_legs_won: 0,
+      status: 'completed',
+    });
+
+    const throws = [
+      // Alice: Checkout on score_before 40 -> score_after 0 (hit 1, att 1)
+      throwRow({ player_id: 'p1', score_before: 40, score_after: 0, points_scored: 40 }),
+      // Alice: Missed checkout from score_before 32 -> score_after 16 (att 2)
+      throwRow({ player_id: 'p1', score_before: 32, score_after: 16, points_scored: 16 }),
+      // Alice: Checkout from 16 -> 0 (hit 2, att 3) -> 2/3 = 66.7%
+      throwRow({ player_id: 'p1', score_before: 16, score_after: 0, points_scored: 16 }),
+      // Alice: Regular score from 180 (not a checkout attempt)
+      throwRow({ player_id: 'p1', score_before: 180, score_after: 80, points_scored: 100 }),
+
+      // Bob: Missed checkout from score_before 50 -> bust (att 1, hit 0)
+      throwRow({ player_id: 'p2', score_before: 50, score_after: 50, points_scored: 0, is_bust: true }),
+    ];
+
+    const result = computeTournamentPlayerStats([m1], [p1, p2], [], throws);
+    const alice = result.allPlayerStats.find((s) => s.player.id === 'p1');
+    const bob = result.allPlayerStats.find((s) => s.player.id === 'p2');
+
+    expect(alice?.doublesHit).toBe(2);
+    expect(alice?.doublesAttempts).toBe(3);
+    expect(alice?.doublePercentage).toBe(66.7);
+
+    expect(bob?.doublesHit).toBe(0);
+    expect(bob?.doublesAttempts).toBe(1);
+    expect(bob?.doublePercentage).toBe(0);
+  });
+
+  it('returns null double percentage when a player had zero double attempts', () => {
+    const p1 = playerRow('p1', { nickname: 'Alice' });
+    const result = computeTournamentPlayerStats([], [p1], [], []);
+    expect(result.allPlayerStats[0].doublePercentage).toBeNull();
+    expect(result.allPlayerStats[0].doublesAttempts).toBe(0);
+  });
 });

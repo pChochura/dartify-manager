@@ -117,6 +117,12 @@ export function GroupMatrixTable({
                 {t('legDiffShort')}
               </th>
               <th
+                className="py-2.5 px-2 text-center w-11 text-muted-foreground"
+                title={t('doublePctTitle')}
+              >
+                {t('doublePctShort')}
+              </th>
+              <th
                 className="py-2.5 px-2.5 text-center w-12 font-bold text-foreground bg-muted/10 border-x border-border/40"
                 title={t('points')}
               >
@@ -381,6 +387,11 @@ export function GroupMatrixTable({
                     >
                       {row.legDifference > 0 ? `+${row.legDifference}` : row.legDifference}
                     </span>
+                  </td>
+
+                  {/* Double % */}
+                  <td className="py-2.5 px-2 text-center font-mono text-muted-foreground text-[11px]">
+                    {row.doublePercentage != null ? `${row.doublePercentage}%` : '—'}
                   </td>
 
                   {/* Points (Standing Wins) */}

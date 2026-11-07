@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Search,
   Trash2,
+  Trophy,
   User,
   UserCheck,
   Users,
@@ -27,6 +28,10 @@ import { Input } from '@/components/ui/input';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { RegistrationFieldDefinition } from '@/domain/tournament/registration-fields';
+import type { TournamentPhase } from '@/domain/tournament/phases';
+import type { MatchRow, ThrowRow } from '@/types/rows';
+import { fetchTournamentThrowsClient } from '@/lib/supabase/realtime';
+import { TournamentStatsLeaderboard } from '@/features/tournament-stats/TournamentStatsLeaderboard';
 import { BulkAddDialog } from './BulkAddDialog';
 import { PlayerDetailsDialog } from './PlayerDetailsDialog';
 import { PlayerRosterList } from './PlayerRosterList';
@@ -47,6 +52,8 @@ interface ManualPlayerManagerProps {
   entryFeeAmount?: string | null;
   teamFormat?: 'singles' | 'doubles';
   doublesRegistrationMode?: 'pairs_only' | 'open_individuals';
+  matches?: MatchRow[];
+  phases?: TournamentPhase[];
 }
 
 export function ManualPlayerManager({
@@ -61,6 +68,8 @@ export function ManualPlayerManager({
   entryFeeAmount,
   teamFormat = 'singles',
   doublesRegistrationMode = 'pairs_only',
+  matches = [],
+  phases = [],
 }: ManualPlayerManagerProps) {
   const t = useTranslations('Tournament') as unknown as Translator;
   const tCommon = useTranslations('Common');
@@ -77,6 +86,26 @@ export function ManualPlayerManager({
   const [showArchived, setShowArchived] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
   const [selectedSoloIds, setSelectedSoloIds] = useState<string[]>([]);
+  const [subView, setSubView] = useState<'stats' | 'roster'>(() =>
+    !isOpen && tournamentStatus ? 'stats' : 'roster'
+  );
+  const [throws, setThrows] = useState<ThrowRow[]>([]);
+
+  React.useEffect(() => {
+    if (isOpen || !matches || matches.length === 0) return;
+    let cancelled = false;
+    const matchIds = matches.map((m) => m.id);
+    fetchTournamentThrowsClient(matchIds)
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) {
+          setThrows(rows);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, matches]);
 
   const isDoubles = teamFormat === 'doubles';
   const isPairsOnly = isDoubles && doublesRegistrationMode === 'pairs_only';
@@ -93,7 +122,51 @@ export function ManualPlayerManager({
 
   return (
     <>
-      <div className="rounded-2xl border border-border/40 bg-card shadow-xs overflow-hidden flex flex-col max-h-[calc(100dvh-10rem)] sm:max-h-[calc(100vh-10.5rem)]">
+      {!isOpen && (
+        <div className="flex items-center gap-1.5 p-0 bg-transparent border-0 mb-4 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setSubView('stats')}
+            className={cn(
+              'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 transition-colors',
+              subView === 'stats'
+                ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+            )}
+          >
+            <Trophy className="size-3.5 text-primary" />
+            <span>{t('roster.subTabStats')}</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setSubView('roster')}
+            className={cn(
+              'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 transition-colors',
+              subView === 'roster'
+                ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+            )}
+          >
+            <Users className="size-3.5 text-muted-foreground" />
+            <span>{t('roster.subTabManagement')}</span>
+          </Button>
+        </div>
+      )}
+
+      {!isOpen && subView === 'stats' ? (
+        <TournamentStatsLeaderboard
+          matches={matches}
+          players={roster.players}
+          phases={phases}
+          throws={throws}
+        />
+      ) : (
+        <div className="rounded-2xl border border-border/40 bg-card shadow-xs overflow-hidden flex flex-col max-h-[calc(100dvh-10rem)] sm:max-h-[calc(100vh-10.5rem)]">
         {/* Pinned Top Header Card: White, non-bleeding, fixed at top of container */}
         <div className="p-4 sm:p-5 border-b border-border/40 bg-card flex flex-col gap-4 shrink-0 z-10">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -473,6 +546,7 @@ export function ManualPlayerManager({
       )}
       </div>
     </div>
+      )}
 
       {/* Player details & custom registration fields dialog */}
       <PlayerDetailsDialog

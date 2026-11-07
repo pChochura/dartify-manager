@@ -31,6 +31,9 @@ export interface GroupMatrixRow {
   legsAgainst: number;
   legDifference: number;
   points: number;
+  doublePercentage?: number | null;
+  doublesHit?: number;
+  doublesAttempts?: number;
 }
 
 export interface GroupMatrixModel {
@@ -179,6 +182,9 @@ export function buildGroupMatrix(
       legsAgainst: standing.legsAgainst,
       legDifference,
       points: standing.points ?? standing.wins,
+      doublePercentage: standing.doublePercentage,
+      doublesHit: standing.doublesHit,
+      doublesAttempts: standing.doublesAttempts,
     });
   }
 

@@ -469,6 +469,8 @@ function LiveTournamentDashboardInner({
                 registrationFields={parseRegistrationFieldsJson(tournament.registration_fields)}
                 teamFormat={(tournament.team_format as 'singles' | 'doubles') ?? 'singles'}
                 doublesRegistrationMode={(tournament.doubles_registration_mode as 'pairs_only' | 'open_individuals') ?? 'pairs_only'}
+                matches={liveMatches || []}
+                phases={configuredPhases}
               />
             </div>
           )}

@@ -86,6 +86,9 @@ export function calculateSeasonStandings(
         threeDartAvg: res.threeDartAvg ?? null,
         highestCheckout: res.highestCheckout ?? null,
         count180: res.count180 ?? 0,
+        doublesHit: res.doublesHit,
+        doublesAttempts: res.doublesAttempts,
+        doublePercentage: res.doublePercentage ?? null,
       };
 
       const existing = participantRoundsMap.get(res.participantId);
@@ -119,6 +122,10 @@ export function calculateSeasonStandings(
     let countAvgRounds = 0;
     let highestCheckout = 0;
     let total180s = 0;
+    let totalDoublesHit = 0;
+    let totalDoublesAttempts = 0;
+    let sumDoublePct = 0;
+    let countDoublePctRounds = 0;
 
     for (const r of roundsWithDropFlags) {
       grossPoints += r.totalPoints;
@@ -147,10 +154,25 @@ export function calculateSeasonStandings(
       if (r.count180) {
         total180s += r.count180;
       }
+
+      if (r.doublesAttempts != null && r.doublesAttempts > 0) {
+        totalDoublesAttempts += r.doublesAttempts;
+        totalDoublesHit += r.doublesHit ?? 0;
+      } else if (r.doublePercentage != null && r.doublePercentage >= 0) {
+        sumDoublePct += r.doublePercentage;
+        countDoublePctRounds++;
+      }
     }
 
     const overallThreeDartAvg =
       countAvgRounds > 0 ? Number((sumAvg / countAvgRounds).toFixed(2)) : 0;
+
+    const overallDoublePercentage =
+      totalDoublesAttempts > 0
+        ? Number(((totalDoublesHit / totalDoublesAttempts) * 100).toFixed(1))
+        : countDoublePctRounds > 0
+        ? Number((sumDoublePct / countDoublePctRounds).toFixed(1))
+        : null;
 
     unrankedStandings.push({
       participantId: participant.id,
@@ -170,6 +192,9 @@ export function calculateSeasonStandings(
       overallThreeDartAvg,
       highestCheckout,
       total180s,
+      totalDoublesHit: totalDoublesAttempts > 0 ? totalDoublesHit : undefined,
+      totalDoublesAttempts: totalDoublesAttempts > 0 ? totalDoublesAttempts : undefined,
+      overallDoublePercentage,
       roundScores: roundsWithDropFlags,
     });
   }

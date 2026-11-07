@@ -1,15 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Trophy, BarChart2 } from '@/components/icons';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Badge } from '@/components/ui/badge';
 import { GroupStandingsTab } from './GroupStandingsTab';
 import { PlayerStatsTab } from './PlayerStatsTab';
+import { TournamentStatsLeaderboard } from '@/features/tournament-stats/TournamentStatsLeaderboard';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { PlayerInPlayState } from '@/domain/tournament/player-in-play';
-import type { BoardRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { StoredPlayer } from './usePlayerLobby';
 
 interface ConsoleDeckProps {
@@ -18,6 +21,9 @@ interface ConsoleDeckProps {
   storedPlayer: StoredPlayer;
   playerMap: Map<string, PlayerRow>;
   boardMap: Map<string, BoardRow>;
+  matches?: MatchRow[];
+  players?: PlayerRow[];
+  phases?: TournamentPhase[];
   onOpenAllGroups: () => void;
 }
 
@@ -27,10 +33,16 @@ export function ConsoleDeck({
   storedPlayer,
   playerMap,
   boardMap,
+  matches = [],
+  players = [],
+  phases = [],
   onOpenAllGroups,
 }: ConsoleDeckProps) {
   const tPlay = useTranslations('PlayerInPlay');
   const { groupContext, allGroups, stats, completedMatches } = inPlayState;
+  const [standingsSubTab, setStandingsSubTab] = useState<'group' | 'tournament'>(
+    groupContext ? 'group' : 'tournament'
+  );
 
   return (
     <Tabs defaultValue="standings" className="w-full">
@@ -75,15 +87,47 @@ export function ConsoleDeck({
 
       {/* Tab 1: Standings & Group Fixtures */}
       <TabsContent value="standings" className="mt-3">
-        <GroupStandingsTab
-          groupContext={groupContext}
-          allGroups={allGroups}
-          storedPlayerId={storedPlayer.id}
-          tournament={tournament}
-          playerMap={playerMap}
-          boardMap={boardMap}
-          onOpenAllGroups={onOpenAllGroups}
-        />
+        {groupContext ? (
+          <div className="flex flex-col gap-3">
+            <SegmentedControl
+              value={standingsSubTab}
+              onChange={(val) => setStandingsSubTab(val as 'group' | 'tournament')}
+              size="sm"
+              options={[
+                { value: 'group', label: tPlay('subTabGroup') },
+                { value: 'tournament', label: tPlay('subTabAll') },
+              ]}
+            />
+
+            {standingsSubTab === 'group' ? (
+              <GroupStandingsTab
+                groupContext={groupContext}
+                allGroups={allGroups}
+                storedPlayerId={storedPlayer.id}
+                tournament={tournament}
+                playerMap={playerMap}
+                boardMap={boardMap}
+                onOpenAllGroups={onOpenAllGroups}
+              />
+            ) : (
+              <TournamentStatsLeaderboard
+                matches={matches}
+                players={players}
+                phases={phases}
+                highlightPlayerId={storedPlayer.id}
+                showSummaryTiles={false}
+              />
+            )}
+          </div>
+        ) : (
+          <TournamentStatsLeaderboard
+            matches={matches}
+            players={players}
+            phases={phases}
+            highlightPlayerId={storedPlayer.id}
+            showSummaryTiles={false}
+          />
+        )}
       </TabsContent>
 
       {/* Tab 2: Stats & Match History */}

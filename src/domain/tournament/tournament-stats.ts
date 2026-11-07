@@ -14,6 +14,9 @@ export interface PlayerTournamentStats {
   legDiff: number;
   average: number | null; // Overall mean 3-dart average
   highestAverage: number | null; // Best match 3-dart average
+  doublesHit: number;
+  doublesAttempts: number;
+  doublePercentage: number | null; // e.g. 38.5 (%) or null
   /** All recorded visits of 100+ points in descending order (e.g. [180, 180, 140, 125, 100]) */
   highThrows: number[];
   /** Breakdown counts of high visits */
@@ -94,15 +97,29 @@ export function computeTournamentPlayerStats(
     }
 
     // High throws calculation from throws (points_scored >= 100, not bust)
-    const playerThrows = throws.filter((th) => th.player_id === player.id && !th.is_bust);
+    const playerThrows = throws.filter((th) => th.player_id === player.id);
     const highThrows: number[] = [];
     let tons = 0;
     let highTons = 0;
     let maxes = 0;
+    let doublesHit = 0;
+    let doublesAttempts = 0;
 
     for (const th of playerThrows) {
+      const isBust = Boolean(th.is_bust);
       const pts = Number(th.points_scored ?? 0);
-      if (pts >= 100) {
+      const scoreAfter = th.score_after != null ? Number(th.score_after) : null;
+      const scoreBefore = th.score_before != null ? Number(th.score_before) : null;
+
+      // Checkout attempt & hit detection
+      if (scoreAfter === 0 && !isBust) {
+        doublesHit += 1;
+        doublesAttempts += 1;
+      } else if (scoreBefore !== null && scoreBefore <= 50) {
+        doublesAttempts += 1;
+      }
+
+      if (!isBust && pts >= 100) {
         highThrows.push(pts);
         if (pts === 180) {
           maxes += 1;
@@ -114,6 +131,11 @@ export function computeTournamentPlayerStats(
       }
     }
     highThrows.sort((a, b) => b - a);
+
+    const doublePercentage =
+      doublesAttempts > 0
+        ? Number(((doublesHit / doublesAttempts) * 100).toFixed(1))
+        : null;
 
     const matchesLost = Math.max(0, matchesPlayed - matchesWon);
     const winRate = matchesPlayed > 0 ? Number(((matchesWon / matchesPlayed) * 100).toFixed(1)) : 0;
@@ -136,6 +158,9 @@ export function computeTournamentPlayerStats(
       legDiff,
       average,
       highestAverage,
+      doublesHit,
+      doublesAttempts,
+      doublePercentage,
       highThrows,
       tons,
       highTons,

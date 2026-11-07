@@ -82,6 +82,7 @@ export default async function LeagueTvPage({ params }: Props) {
                 <th className="py-4 px-6 text-center">{t('tableRounds')}</th>
                 <th className="py-4 px-6 text-right">{t('tableWins')}</th>
                 <th className="py-4 px-6 text-right">{t('tableLegDiff')}</th>
+                <th className="py-4 px-6 text-right" title={t('tableDoublePctTitle')}>{t('tableDoublePct')}</th>
                 <th className="py-4 px-6 text-right">{t('tableAvg')}</th>
                 <th className="py-4 px-6 text-right font-black text-foreground">{t('tableEffectivePts')}</th>
               </tr>
@@ -146,6 +147,9 @@ export default async function LeagueTvPage({ params }: Props) {
                     >
                       {row.legDifference > 0 ? `+${row.legDifference}` : row.legDifference}
                     </span>
+                  </td>
+                  <td className="py-3 px-6 text-right font-mono font-medium text-muted-foreground">
+                    {row.overallDoublePercentage != null ? `${row.overallDoublePercentage}%` : '—'}
                   </td>
                   <td className="py-3 px-6 text-right font-mono font-bold">
                     {row.overallThreeDartAvg > 0 ? row.overallThreeDartAvg.toFixed(1) : '—'}

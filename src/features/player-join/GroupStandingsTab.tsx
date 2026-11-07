@@ -113,11 +113,12 @@ export function GroupStandingsTab({
               <span className="w-5 text-center">#</span>
               <span>{tGroup('player')}</span>
             </div>
-            <div className="flex items-center gap-3 sm:gap-4 font-mono text-[11px] shrink-0 text-right">
+            <div className="flex items-center gap-2 sm:gap-3 font-mono text-[11px] shrink-0 text-right">
               <span className="w-6 text-center">{tGroup('playedShort')}</span>
               <span className="w-6 text-center font-bold text-foreground">{tGroup('wonShort')}</span>
               <span className="w-10 text-center">{tPlay('legsHeader')}</span>
               <span className="w-8 text-center">{tGroup('legDiffShort')}</span>
+              <span className="w-8 text-center" title={tGroup('doublePctTitle')}>{tGroup('doublePctShort')}</span>
             </div>
           </div>
 
@@ -177,7 +178,7 @@ export function GroupStandingsTab({
                   </div>
 
                   {/* Numeric Stats */}
-                  <div className="flex items-center gap-3 sm:gap-4 font-mono text-xs shrink-0 text-right">
+                  <div className="flex items-center gap-2 sm:gap-3 font-mono text-xs shrink-0 text-right">
                     <span className="w-6 text-center text-muted-foreground">
                       {standing.played}
                     </span>
@@ -198,6 +199,9 @@ export function GroupStandingsTab({
                       )}
                     >
                       {legDiff > 0 ? `+${legDiff}` : legDiff}
+                    </span>
+                    <span className="w-8 text-center text-muted-foreground text-[11px]">
+                      {standing.doublePercentage != null ? `${standing.doublePercentage}%` : '—'}
                     </span>
                   </div>
                 </div>

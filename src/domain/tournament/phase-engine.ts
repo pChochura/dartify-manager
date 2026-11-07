@@ -541,6 +541,9 @@ export interface GroupStanding {
   legsFor: number;
   legsAgainst: number;
   points?: number;
+  doublesHit?: number;
+  doublesAttempts?: number;
+  doublePercentage?: number | null;
 }
 
 export type MatchStandingRecord = Pick<

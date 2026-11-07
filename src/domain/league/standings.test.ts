@@ -158,4 +158,61 @@ describe('Season Standings Engine', () => {
     expect(standings[0].participantId).toBe('p2');
     expect(standings[1].participantId).toBe('p1');
   });
+
+  it('aggregates double percentage across league rounds', () => {
+    const participants = [
+      { id: 'p1', displayName: 'Alice', userId: 'u1', avatarUrl: null, seasonId: 's1', clubId: null, createdAt: '2026-01-01' },
+      { id: 'p2', displayName: 'Bob', userId: 'u2', avatarUrl: null, seasonId: 's1', clubId: null, createdAt: '2026-01-01' },
+    ];
+    const rounds: TournamentRoundInput[] = [
+      {
+        roundNumber: 1,
+        tournamentId: 't1',
+        tournamentName: 'Round 1',
+        results: [
+          {
+            participantId: 'p1',
+            placementKey: 'winner',
+            legsWon: 4,
+            legsLost: 1,
+            doublesHit: 4,
+            doublesAttempts: 8, // 50%
+          },
+          {
+            participantId: 'p2',
+            placementKey: 'runner_up',
+            legsWon: 1,
+            legsLost: 4,
+            doublesHit: 1,
+            doublesAttempts: 5, // 20%
+          },
+        ],
+      },
+      {
+        roundNumber: 2,
+        tournamentId: 't2',
+        tournamentName: 'Round 2',
+        results: [
+          {
+            participantId: 'p1',
+            placementKey: 'winner',
+            legsWon: 4,
+            legsLost: 2,
+            doublesHit: 4,
+            doublesAttempts: 12, // 33.3% -> Total Alice: (4+4)/(8+12) = 8/20 = 40%
+          },
+        ],
+      },
+    ];
+
+    const standings = calculateSeasonStandings(participants, rounds);
+    const alice = standings.find((s) => s.participantId === 'p1');
+    const bob = standings.find((s) => s.participantId === 'p2');
+
+    expect(alice?.overallDoublePercentage).toBe(40.0);
+    expect(alice?.totalDoublesHit).toBe(8);
+    expect(alice?.totalDoublesAttempts).toBe(20);
+
+    expect(bob?.overallDoublePercentage).toBe(20.0);
+  });
 });

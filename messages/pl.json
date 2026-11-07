@@ -433,7 +433,9 @@
       "spectatorBadge": "Widok dla kibiców",
       "groupStage": "Tabele Fazy Grupowej",
       "bracketStage": "Drabinka Fazy Pucharowej",
-      "noMatchesYet": "Mecze turnieju pojawią się tutaj po rozpoczęciu rywalizacji."
+      "noMatchesYet": "Mecze turnieju pojawią się tutaj po rozpoczęciu rywalizacji.",
+      "viewBracket": "Drabinka i mecze",
+      "viewStandings": "Klasyfikacja i statystyki"
     },
     "createNewTitle": "Stwórz nowy turniej",
     "createNewSubtitle": "Skonfiguruj liczbę tarcz w lokalu, tryb gry i format drabinki",
@@ -958,7 +960,34 @@
       "newNicknamePlaceholder": "Nowy pseudonim gracza...",
       "confirmSubstituteBtn": "Zatwierdź zastępstwo",
       "substituting": "Zastępowanie gracza...",
-      "substituteSuccess": "Gracz został pomyślnie zastąpiony."
+      "substituteSuccess": "Gracz został pomyślnie zastąpiony.",
+      "subTabStats": "Klasyfikacja i statystyki",
+      "subTabManagement": "Skład i obecności"
+    },
+    "tournamentStats": {
+      "leaderboardHeading": "Klasyfikacja turnieju",
+      "leaderboardSubtitle": "Wyniki na żywo, średnie 3 lotek i skuteczność na doublach wszystkich graczy",
+      "searchPlaceholder": "Szukaj gracza po pseudonimie...",
+      "metricLeader": "Lider",
+      "metricTopAvg": "Najwyższa śr.",
+      "metricTopDoubles": "Najlepsze D%",
+      "metricMatchesPlayed": "Mecze rozegrane",
+      "metricTotal180s": "Suma 180",
+      "tableRank": "Poz",
+      "tablePlayer": "Gracz",
+      "tableMatches": "M",
+      "tableWon": "W",
+      "tableLost": "P",
+      "tableWinPct": "%Zw",
+      "tableLegs": "Legi",
+      "tableLegDiff": "+/-",
+      "tableDoublePct": "D%",
+      "tableAvg": "Śr. 3 lotek",
+      "tableBestAvg": "Najlepszy mecz",
+      "tableHighThrows": "Rzuty 100+",
+      "youBadge": "Ty",
+      "noStatsFound": "Nie znaleziono graczy pasujących do wyszukiwania",
+      "emptyLeaderboard": "Klasyfikacja pojawi się wraz z zakończeniem pierwszych meczów"
     },
     "rosterFilter": {
       "all": "Wszyscy",
@@ -1806,6 +1835,10 @@
       "legsWon": "LW",
       "legsLost": "LP",
       "winRateShort": "%Zw",
+      "doublePct": "Skuteczność na doublach",
+      "doublePctShort": "D%",
+      "doublesBreakdown": "{hit} z {attempts} ({pct}%)",
+      "noDoublesAttempts": "Brak prób kończących",
       "highThrows": "Rzuty 100+",
       "noHighThrows": "Brak"
     },
@@ -2411,9 +2444,15 @@
     "versusPlayerTooltip": "{player} vs {opponent}",
     "incomingMatch": "Mecz #{order}",
     "walkoverShort": "W.O.",
-    "walkoverBadge": "Walkover"
+    "walkoverBadge": "Walkover",
+    "doublePct": "Skuteczność na doublach",
+    "doublePctShort": "D%",
+    "doublePctTitle": "Skuteczność na doublach"
   },
   "PlayerInPlay": {
+    "consoleTabTournamentStandings": "Klasyfikacja turnieju",
+    "subTabGroup": "Moja grupa",
+    "subTabAll": "Cały turniej",
     "calledToBoard": "Wzywanie na tarczę!",
     "matchInProgress": "Mecz w toku",
     "boardBadge": "Tarcza #{number}",
@@ -2860,6 +2899,8 @@
     "tableRounds": "Kolejki",
     "tableWins": "Wygrane",
     "tableLegDiff": "+/- Legi",
+    "tableDoublePct": "D%",
+    "tableDoublePctTitle": "Skuteczność na doublach",
     "tableAvg": "Średnia",
     "tableEffectivePts": "Punkty",
     "roundsScheduleHeading": "Turnieje w sezonie",

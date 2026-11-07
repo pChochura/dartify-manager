@@ -110,6 +110,9 @@ export interface ParticipantRoundPerformance {
   threeDartAvg?: number | null;
   highestCheckout?: number | null;
   count180?: number | null;
+  doublesHit?: number;
+  doublesAttempts?: number;
+  doublePercentage?: number | null;
 }
 
 export interface LeagueParticipantStanding {
@@ -130,6 +133,9 @@ export interface LeagueParticipantStanding {
   overallThreeDartAvg: number;
   highestCheckout: number;
   total180s: number;
+  totalDoublesHit?: number;
+  totalDoublesAttempts?: number;
+  overallDoublePercentage: number | null;
   roundScores: ParticipantRoundPerformance[];
 }
 
@@ -142,6 +148,9 @@ export interface RawRoundResultInput {
   threeDartAvg?: number | null;
   highestCheckout?: number | null;
   count180?: number | null;
+  doublesHit?: number;
+  doublesAttempts?: number;
+  doublePercentage?: number | null;
 }
 
 export interface LeagueInfoRef {

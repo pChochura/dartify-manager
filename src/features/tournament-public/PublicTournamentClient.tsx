@@ -10,12 +10,17 @@ import {
   UserCheck,
   Calendar,
   Users,
+  Trophy,
+  BarChart2,
 } from "@/components/icons";
 import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, getTournamentStatusTone } from "@/components/StatusBadge";
 import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
+import { cn } from "@/lib/utils";
 import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
+import { TournamentStatsLeaderboard } from "@/features/tournament-stats/TournamentStatsLeaderboard";
+import { fetchTournamentThrowsClient } from "@/lib/supabase/realtime";
 import { useActiveTournamentSession } from "@/hooks/useActiveTournamentSession";
 import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
 import {
@@ -27,6 +32,7 @@ import type {
   BoardRow,
   MatchRow,
   PlayerRow,
+  ThrowRow,
   TournamentRow,
 } from "@/types/rows";
 
@@ -109,6 +115,24 @@ export function PublicTournamentClient({
 
   const isOpen = tournament.status === "open";
   const isInProgress = tournament.status === "in_progress";
+  const [publicViewTab, setPublicViewTab] = useState<'bracket' | 'standings'>('bracket');
+  const [tournamentThrows, setTournamentThrows] = useState<ThrowRow[]>([]);
+
+  React.useEffect(() => {
+    if (isOpen || matches.length === 0) return;
+    let cancelled = false;
+    const matchIds = matches.map((m) => m.id);
+    fetchTournamentThrowsClient(matchIds)
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) {
+          setTournamentThrows(rows);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, matches]);
 
   return (
     <AppFrame>
@@ -218,21 +242,67 @@ export function PublicTournamentClient({
           </div>
         </div>
 
+        {/* Tier-2 View Switcher (Bracket vs Standings) */}
+        {!isOpen && (
+          <div className="flex items-center gap-1.5 p-0 bg-transparent border-0 -mb-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPublicViewTab('bracket')}
+              className={cn(
+                'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 transition-colors',
+                publicViewTab === 'bracket'
+                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                  : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+              )}
+            >
+              <Trophy className="size-3.5 text-primary" />
+              <span>{t("viewBracket")}</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setPublicViewTab('standings')}
+              className={cn(
+                'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 transition-colors',
+                publicViewTab === 'standings'
+                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
+                  : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+              )}
+            >
+              <BarChart2 className="size-3.5 text-muted-foreground" />
+              <span>{t("viewStandings")}</span>
+            </Button>
+          </div>
+        )}
+
         {/* Live Standings & Bracket Area */}
-        <div className="flex flex-col gap-6">
-          <TournamentBracket
-            tournamentId={tournament.id}
-            tournamentStatus={tournament.status}
-            legsToWin={tournament.legs_to_win}
-            gameMode={tournament.game_mode}
-            initialMatches={matches}
-            phases={configuredPhases}
+        {publicViewTab === 'standings' && !isOpen ? (
+          <TournamentStatsLeaderboard
+            matches={matches}
             players={initialPlayers}
-            boards={boards}
-            mode="public"
-            maxPlayers={tournament.max_players}
+            phases={configuredPhases}
+            throws={tournamentThrows}
           />
-        </div>
+        ) : (
+          <div className="flex flex-col gap-6">
+            <TournamentBracket
+              tournamentId={tournament.id}
+              tournamentStatus={tournament.status}
+              legsToWin={tournament.legs_to_win}
+              gameMode={tournament.game_mode}
+              initialMatches={matches}
+              phases={configuredPhases}
+              players={initialPlayers}
+              boards={boards}
+              mode="public"
+              maxPlayers={tournament.max_players}
+            />
+          </div>
+        )}
       </PageContainer>
     </AppFrame>
   );

@@ -114,6 +114,9 @@ export function PlayerInPlayView({
         storedPlayer={storedPlayer}
         playerMap={playerMap}
         boardMap={boardMap}
+        matches={matches}
+        players={players}
+        phases={phases}
         onOpenAllGroups={() => setShowStandingsDialog(true)}
       />
 
