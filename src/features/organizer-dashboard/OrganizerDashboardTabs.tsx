@@ -218,7 +218,7 @@ export function OrganizerDashboardTabs({
               <span>
                 {tJoin('livePlayersCount', {
                   count: playerCount,
-                  max: tournament.max_players,
+                  max: tournament.team_format === 'doubles' ? tournament.max_players * 2 : tournament.max_players,
                 })}
               </span>
             </span>

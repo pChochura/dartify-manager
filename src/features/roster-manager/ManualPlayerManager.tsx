@@ -119,7 +119,7 @@ export function ManualPlayerManager({
                   : 'border-border/60 bg-muted/20 text-muted-foreground'
               }`}
             >
-              {isPairsOnly
+              {isDoubles
                 ? t('teamsLimitBadge', { count: completePlayers.length, max: maxPlayers })
                 : `${roster.players.length} / ${maxPlayers}`}
             </Badge>
@@ -135,7 +135,7 @@ export function ManualPlayerManager({
             >
               <UserCheck className="size-3.5 shrink-0" />
               <span className="truncate">
-                {isPairsOnly
+                {isDoubles
                   ? t('confirmedTeamsBadge', { count: confirmedTeams })
                   : `${roster.rosterStats.confirmed} ${t('rosterStats.confirmedBadge') || 'potwierdzonych'}`}
               </span>

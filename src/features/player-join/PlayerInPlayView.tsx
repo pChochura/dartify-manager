@@ -91,7 +91,11 @@ export function PlayerInPlayView({
         venueAddress={venueAddress}
         clubName={clubName}
         clubSlug={clubSlug}
-        playerCount={players.length}
+        playerCount={
+          tournament.team_format === 'doubles'
+            ? players.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
+            : players.filter((p) => !p.deleted_at).length
+        }
       />
 
       {/* 2. MISSION CONTROL HERO (Priority Action / What to do right now) */}

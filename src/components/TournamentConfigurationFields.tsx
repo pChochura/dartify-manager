@@ -367,7 +367,7 @@ export function TournamentConfigurationFields({
 
             {teamFormat === 'doubles' && (
               <span className="text-[11px] font-mono text-muted-foreground mt-0.5">
-                {t('pairsCapacitySummary', { count: maxPlayers })}
+                {t('pairsCapacitySummary', { count: maxPlayers, players: maxPlayers * 2 })}
               </span>
             )}
           </div>

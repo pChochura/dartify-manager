@@ -17,12 +17,16 @@ function validateMessageTree(
         ...validateMessageTree(value as Record<string, unknown>, locale, currentPath)
       );
     } else if (typeof value === 'string') {
-      const matches = value.match(/\{([a-zA-Z0-9_]+)\}/g);
-      if (matches) {
-        const dummyParams: Record<string, string> = {};
+      const matches = Array.from(value.matchAll(/\{([a-zA-Z0-9_]+)/g));
+      if (matches.length > 0) {
+        const dummyParams: Record<string, string | number> = {};
         for (const m of matches) {
-          const varName = m.slice(1, -1);
-          dummyParams[varName] = 'TEST_VALUE';
+          const varName = m[1];
+          if (varName === 'count' || varName.endsWith('Count') || varName === 'players' || varName === 'max') {
+            dummyParams[varName] = 2;
+          } else {
+            dummyParams[varName] = 'TEST_VALUE';
+          }
         }
         try {
           const mf = new IntlMessageFormat(value, locale);

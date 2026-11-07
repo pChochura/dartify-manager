@@ -162,10 +162,15 @@ export function usePlayerLobby({
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
   const isCompleted = tournament.status === 'completed';
-  const isPairsOnly = isDoubles && tournament.doubles_registration_mode === 'pairs_only';
-  const completeTeams = isPairsOnly ? players.filter((p) => !p.is_unpaired) : players;
-  const remainingSlots = Math.max(0, tournament.max_players - completeTeams.length);
-  const isCapacityFull = completeTeams.length >= tournament.max_players;
+  const activePlayers = players.filter((p) => !p.deleted_at);
+  const completeTeams = isDoubles ? activePlayers.filter((p) => !p.is_unpaired) : activePlayers;
+  const soloPlayers = isDoubles ? activePlayers.filter((p) => p.is_unpaired) : [];
+  const totalPlayersCount = isDoubles
+    ? completeTeams.length * 2 + soloPlayers.length
+    : activePlayers.length;
+  const maxCapacity = isDoubles ? tournament.max_players * 2 : tournament.max_players;
+  const remainingSlots = Math.max(0, maxCapacity - totalPlayersCount);
+  const isCapacityFull = totalPlayersCount >= maxCapacity;
 
   const changeIdentity = (field: 'firstName' | 'lastName' | 'nickname', value: string) => {
     if (field === 'firstName') setFirstName(value);
@@ -212,7 +217,7 @@ export function usePlayerLobby({
       if (joinNickname.length > 30) return setJoinError(translateError('tooLong'));
     }
 
-    if (isCapacityFull) return setJoinError(translateError('full'));
+    if (isCapacityFull || (isDoubles && !isSolo && remainingSlots < 2)) return setJoinError(translateError('full'));
     const requiresPassword = Boolean(tournament.password && tournament.require_password_for_registration);
     if (requiresPassword && !password.trim()) {
       return setJoinError(translateError('passwordRequired'));
@@ -399,8 +404,10 @@ export function usePlayerLobby({
     isCompleted,
     remainingSlots,
     isCapacityFull,
-    completeTeamsCount: isDoubles ? players.filter((p) => !p.is_unpaired).length : players.length,
-    unpairedSoloCount: isDoubles ? players.filter((p) => p.is_unpaired).length : 0,
+    totalPlayersCount,
+    maxCapacity,
+    completeTeamsCount: isDoubles ? completeTeams.length : activePlayers.length,
+    unpairedSoloCount: isDoubles ? soloPlayers.length : 0,
     join,
     leave,
     isUpdating,

@@ -210,5 +210,65 @@ describe('join rules', () => {
     expect(valid.ok).toBe(true);
     expect(capturedData).toEqual({ birth_date: '1990-01-01', tshirt: 'L' });
   });
+
+  it('enforces 2v2 doubles capacity accounting for pair player slots', async () => {
+    // 2 pairs max = 4 player slots total
+    const doublesTournament = { ...open, teamFormat: 'doubles' as const, maxPlayers: 2 };
+    let currentSlots = 0;
+    const doublesRepo = repo({
+      findBySlug: async () => doublesTournament,
+      countPlayers: async (_id, mode) => {
+        if (mode === 'player_slots') return currentSlots;
+        return currentSlots;
+      },
+      addPlayer: async (t, nickname, seed, _data, _u, extra) => {
+        const slots = extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra?.isUnpaired ? 2 : 1;
+        currentSlots += slots;
+        return ok({ id: 'p', nickname, seed_number: seed, tournament_id: t });
+      },
+    });
+
+    // 1st pair joins (uses 2 slots)
+    const pair1 = await joinTournament(doublesRepo, 's', '', null, undefined, null, {
+      teamPlayer1Name: 'Alice',
+      teamPlayer2Name: 'Bob',
+      isUnpaired: false,
+    });
+    expect(pair1.ok).toBe(true);
+    expect(currentSlots).toBe(2);
+
+    // 1 solo player joins (uses 1 slot, 3 used total)
+    const solo1 = await joinTournament(doublesRepo, 's', 'Charlie', null, undefined, null, {
+      teamPlayer1Name: 'Charlie',
+      isUnpaired: true,
+    });
+    expect(solo1.ok).toBe(true);
+    expect(currentSlots).toBe(3);
+
+    // A pair cannot join now because only 1 slot is remaining (needs 2)
+    const pair2 = await joinTournament(doublesRepo, 's', '', null, undefined, null, {
+      teamPlayer1Name: 'Dave',
+      teamPlayer2Name: 'Eve',
+      isUnpaired: false,
+    });
+    expect(pair2.ok).toBe(false);
+    expect(pair2).toMatchObject({ error: { message: 'Only 1 player slot remaining. A pair requires 2 slots.' } });
+
+    // Another solo player can join to fill the 4th slot
+    const solo2 = await joinTournament(doublesRepo, 's', 'Frank', null, undefined, null, {
+      teamPlayer1Name: 'Frank',
+      isUnpaired: true,
+    });
+    expect(solo2.ok).toBe(true);
+    expect(currentSlots).toBe(4);
+
+    // No one else can join (capacity full)
+    const overCapacity = await joinTournament(doublesRepo, 's', 'Grace', null, undefined, null, {
+      teamPlayer1Name: 'Grace',
+      isUnpaired: true,
+    });
+    expect(overCapacity.ok).toBe(false);
+    expect(overCapacity).toMatchObject({ error: { message: 'Tournament capacity (4 players) has been reached.' } });
+  });
 });
 

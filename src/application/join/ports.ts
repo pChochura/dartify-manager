@@ -35,7 +35,7 @@ export interface JoinProfileIdentity {
 
 export interface JoinRepository {
   findBySlug(slug: string): Promise<JoinableTournament | null>;
-  countPlayers(tournamentId: string, filterMode?: 'all' | 'complete_only'): Promise<number>;
+  countPlayers(tournamentId: string, filterMode?: 'all' | 'complete_only' | 'player_slots'): Promise<number>;
   nicknameTaken(tournamentId: string, nickname: string, excludePlayerId?: string): Promise<boolean>;
   addPlayer(
     tournamentId: string,

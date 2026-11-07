@@ -3,6 +3,7 @@ import { err, ok, type Result } from '@/lib/result';
 export interface RosterLimits {
   status: string;
   maxPlayers: number;
+  teamFormat?: 'singles' | 'doubles';
 }
 
 export function validateNickname(nickname: string): Result<string> {
@@ -12,10 +13,15 @@ export function validateNickname(nickname: string): Result<string> {
   return ok(trimmed);
 }
 
-export function planAddPlayer(limits: RosterLimits, currentCount: number): Result<{ seedNumber: number }> {
+export function planAddPlayer(
+  limits: RosterLimits,
+  currentCount: number,
+  slotsNeeded: number = 1
+): Result<{ seedNumber: number }> {
   if (limits.status !== 'open') return err('invalid_state', 'Cannot add players to a tournament that is not open.');
-  if (currentCount >= limits.maxPlayers) {
-    return err('invalid_state', `Player capacity (${limits.maxPlayers}) has been reached.`);
+  const maxCapacity = limits.teamFormat === 'doubles' ? limits.maxPlayers * 2 : limits.maxPlayers;
+  if (currentCount + slotsNeeded > maxCapacity) {
+    return err('invalid_state', `Player capacity (${maxCapacity}) has been reached.`);
   }
   return ok({ seedNumber: currentCount + 1 });
 }
@@ -108,6 +114,8 @@ export interface RosterStats {
   unpairedCount?: number;
   confirmedSoloCount?: number;
   missingTeamsCount?: number;
+  totalPlayers?: number;
+  maxPlayerSlots?: number;
 }
 
 export function computeRosterStats(
@@ -116,7 +124,7 @@ export function computeRosterStats(
   teamFormat: 'singles' | 'doubles' = 'singles',
   doublesRegistrationMode: 'pairs_only' | 'open_individuals' = 'pairs_only'
 ): RosterStats {
-  if (teamFormat === 'doubles' && doublesRegistrationMode === 'pairs_only') {
+  if (teamFormat === 'doubles') {
     const completeTeams = players.filter((p) => !p.is_unpaired);
     const soloPlayers = players.filter((p) => p.is_unpaired);
 
@@ -137,16 +145,18 @@ export function computeRosterStats(
     let confirmedSoloCount = 0;
     for (const p of soloPlayers) {
       if (resolveCheckInStatus(p) === 'confirmed') confirmedSoloCount++;
+      if (p.fee_paid) feePaidCount++;
     }
 
-    const total = completeTeams.length;
-    const remainingSlots = Math.max(0, maxPlayers - total);
-    const isFull = total >= maxPlayers;
+    const maxPlayerSlots = maxPlayers * 2;
+    const totalPlayerSlots = (completeTeams.length * 2) + soloPlayers.length;
+    const remainingSlots = Math.max(0, maxPlayerSlots - totalPlayerSlots);
+    const isFull = totalPlayerSlots >= maxPlayerSlots;
     const missingTeamsCount = Math.max(0, maxPlayers - confirmedTeams);
-    const canStart = confirmedTeams >= 2 || (confirmedTeams + Math.floor(confirmedSoloCount / 2) >= 2);
+    const canStart = canStartDoublesTournament(players, doublesRegistrationMode).ok;
 
     return {
-      total,
+      total: completeTeams.length,
       confirmed: confirmedTeams,
       registered: registeredTeams,
       absent: absentTeams,
@@ -154,11 +164,13 @@ export function computeRosterStats(
       remainingSlots,
       isFull,
       canStart,
-      completeTeamsCount: total,
+      completeTeamsCount: completeTeams.length,
       confirmedTeamsCount: confirmedTeams,
       unpairedCount: soloPlayers.length,
       confirmedSoloCount,
       missingTeamsCount,
+      totalPlayers: totalPlayerSlots,
+      maxPlayerSlots,
     };
   }
 

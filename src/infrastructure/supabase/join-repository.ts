@@ -38,6 +38,17 @@ export function createJoinRepository(db: Db): JoinRepository {
     },
 
     async countPlayers(tournamentId, filterMode = 'all') {
+      if (filterMode === 'player_slots') {
+        const { data } = await db
+          .from('players')
+          .select('is_unpaired')
+          .eq('tournament_id', tournamentId)
+          .is('deleted_at', null);
+
+        if (!data) return 0;
+        return data.reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0);
+      }
+
       let query = db
         .from('players')
         .select('id', { count: 'exact', head: true })

@@ -94,7 +94,7 @@ export function TournamentInfoDialog({
                   {tTourn('fields.players')}
                 </span>
                 <span className="font-mono font-medium truncate">
-                  {playerCount} / {tournament.max_players}
+                  {playerCount} / {tournament.team_format === 'doubles' ? tournament.max_players * 2 : tournament.max_players}
                 </span>
               </div>
             </div>

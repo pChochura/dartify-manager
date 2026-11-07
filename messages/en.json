@@ -522,7 +522,7 @@
     "formatDoubles": "Doubles (2v2 Pairs)",
     "formatDoublesHint": "Players compete in pairs with alternating throws during each leg",
     "maxPairsLabel": "Team / Pair Capacity",
-    "pairsCapacitySummary": "{count, plural, one {# pair (# players)} other {# pairs (# players)}}",
+    "pairsCapacitySummary": "{count, plural, one {# pair ({players} players)} other {# pairs ({players} players)}}",
     "doublesRegModeLabel": "Doubles Registration Mode",
     "doublesRegModePairs": "Pre-formed Pairs (with Solo Opt-In)",
     "doublesRegModePairsDesc": "Teams register together. Solo players may also sign up individually.",

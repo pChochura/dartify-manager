@@ -33,12 +33,15 @@ export async function joinTournament(
     if (!passCheck.ok) return passCheck;
   }
 
-  const isPairsOnly = tournament.teamFormat === 'doubles' && tournament.doublesRegistrationMode === 'pairs_only';
-  const playerCount = isPairsOnly
-    ? await repo.countPlayers(tournament.id, 'complete_only')
+  const isDoubles = tournament.teamFormat === 'doubles';
+  const isPairRegistration = isDoubles && !extra?.isUnpaired && Boolean(extra?.teamPlayer1Name && extra?.teamPlayer2Name);
+  const slotsNeeded = isPairRegistration ? 2 : 1;
+
+  const currentCount = isDoubles
+    ? await repo.countPlayers(tournament.id, 'player_slots')
     : await repo.countPlayers(tournament.id);
 
-  const plan = planJoin(tournament, playerCount);
+  const plan = planJoin(tournament, currentCount, new Date(), slotsNeeded);
   if (!plan.ok) return plan;
 
   if (await repo.nicknameTaken(tournament.id, name.value)) {

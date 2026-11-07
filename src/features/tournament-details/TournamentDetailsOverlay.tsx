@@ -203,7 +203,7 @@ export function TournamentDetailsOverlay({
 
               <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
                 <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                  {tTourn('maxPlayersLabel')}
+                  {tournament.team_format === 'doubles' ? tTourn('maxPairsLabel') : tTourn('maxPlayersLabel')}
                 </span>
                 <span className="font-mono font-bold text-sm text-foreground">
                   {tournament.max_players}

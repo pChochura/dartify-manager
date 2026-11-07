@@ -85,7 +85,14 @@ export function OpenLobbyView({ model }: { model: TvViewModel }) {
           {/* Registered Players List - Unified Divided Grid */}
           <div className="flex flex-col gap-2.5">
             <span className="text-sm font-extrabold text-foreground">
-              {t('registeredPlayers', { count: players.length, max: tournament.max_players })}
+              {t('registeredPlayers', {
+                count: tournament.team_format === 'doubles'
+                  ? players.reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
+                  : players.length,
+                max: tournament.team_format === 'doubles'
+                  ? tournament.max_players * 2
+                  : tournament.max_players,
+              })}
             </span>
 
             {players.length === 0 ? (

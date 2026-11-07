@@ -286,7 +286,7 @@ export function RegistrationView({
             <EmptyState
               className="border-destructive/30 bg-destructive/10"
               icon={<AlertCircle className="text-destructive" />}
-              title={<span className="text-destructive">{t('capacityFull', { max: tournament.max_players })}</span>}
+              title={<span className="text-destructive">{t('capacityFull', { max: isDoubles ? tournament.max_players * 2 : tournament.max_players })}</span>}
             />
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">

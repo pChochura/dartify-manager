@@ -324,7 +324,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                         <span>
                           {t('livePlayersCount', {
                             count: playerCount,
-                            max: tourn.max_players,
+                            max: tourn.team_format === 'doubles' ? tourn.max_players * 2 : tourn.max_players,
                           })}
                         </span>
                       </span>

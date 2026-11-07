@@ -189,8 +189,12 @@ export function PublicTournamentClient({
                   <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
                   <span>
                     {tJoin("livePlayersCount", {
-                      count: initialPlayers.length,
-                      max: tournament.max_players,
+                      count: tournament.team_format === 'doubles'
+                        ? initialPlayers.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
+                        : initialPlayers.filter((p) => !p.deleted_at).length,
+                      max: tournament.team_format === 'doubles'
+                        ? tournament.max_players * 2
+                        : tournament.max_players,
                     })}
                   </span>
                 </span>

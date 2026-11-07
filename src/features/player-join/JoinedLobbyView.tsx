@@ -336,8 +336,8 @@ export function JoinedLobbyView({
                 variant="outline"
                 className="font-mono text-xs rounded-lg border-border/60 bg-muted/20 text-muted-foreground"
               >
-                {isDoubles && tournament.doubles_registration_mode === 'pairs_only'
-                  ? `${players.filter((p) => !p.is_unpaired).length} / ${tournament.max_players}`
+                {isDoubles
+                  ? `${players.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)} / ${tournament.max_players * 2}`
                   : `${players.length} / ${tournament.max_players}`}
               </Badge>
             </div>

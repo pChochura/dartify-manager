@@ -99,32 +99,67 @@ describe('doubles roster domain', () => {
     expect(plan.unpairedRemaining.length).toBe(2);
   });
 
-  it('does not count single players check-ins to the teams limit in pairs_only mode', () => {
-    const players: RosterPlayerItem[] = [
-      // 2 confirmed complete teams
-      { id: 'pair1', nickname: 'Team A', is_unpaired: false, check_in_status: 'confirmed' },
-      { id: 'pair2', nickname: 'Team B', is_unpaired: false, check_in_status: 'confirmed' },
-      // 1 registered (unconfirmed) complete team
-      { id: 'pair3', nickname: 'Team C', is_unpaired: false, check_in_status: 'registered' },
-      // 4 confirmed single players
+  it('accounts for pair number of people and maintains capacity when solo players are paired', () => {
+    const soloPlayers: RosterPlayerItem[] = [
       { id: 'solo1', nickname: 'Solo 1', is_unpaired: true, check_in_status: 'confirmed' },
       { id: 'solo2', nickname: 'Solo 2', is_unpaired: true, check_in_status: 'confirmed' },
       { id: 'solo3', nickname: 'Solo 3', is_unpaired: true, check_in_status: 'confirmed' },
       { id: 'solo4', nickname: 'Solo 4', is_unpaired: true, check_in_status: 'confirmed' },
     ];
 
-    const maxTeams = 4;
+    const maxTeams = 4; // 4 teams = 8 player slots
+    const statsBefore = computeRosterStats(soloPlayers, maxTeams, 'doubles', 'open_individuals');
+
+    // 4 solo players = 4 individual players, out of 8 max capacity
+    expect(statsBefore.totalPlayers).toBe(4);
+    expect(statsBefore.maxPlayerSlots).toBe(8);
+    expect(statsBefore.remainingSlots).toBe(4); // 8 - 4 = 4 player slots left
+    expect(statsBefore.isFull).toBe(false);
+    expect(statsBefore.completeTeamsCount).toBe(0);
+    expect(statsBefore.unpairedCount).toBe(4);
+
+    // Now organizer pairs 2 solo players into 1 complete pair
+    const afterPairing: RosterPlayerItem[] = [
+      { id: 'pair1', nickname: 'Solo 1 / Solo 2', is_unpaired: false, check_in_status: 'confirmed' },
+      { id: 'solo3', nickname: 'Solo 3', is_unpaired: true, check_in_status: 'confirmed' },
+      { id: 'solo4', nickname: 'Solo 4', is_unpaired: true, check_in_status: 'confirmed' },
+    ];
+    const statsAfter = computeRosterStats(afterPairing, maxTeams, 'doubles', 'open_individuals');
+
+    // Total player count and remaining capacity MUST be identical (no limit growing!)
+    expect(statsAfter.totalPlayers).toBe(4); // 1 pair (2) + 2 solo (2) = 4 players
+    expect(statsAfter.maxPlayerSlots).toBe(8);
+    expect(statsAfter.remainingSlots).toBe(4); // Still 4 slots remaining
+    expect(statsAfter.isFull).toBe(false);
+    expect(statsAfter.completeTeamsCount).toBe(1);
+    expect(statsAfter.unpairedCount).toBe(2);
+  });
+
+  it('correctly calculates capacity and remaining slots in pairs_only mode', () => {
+    const players: RosterPlayerItem[] = [
+      // 2 confirmed complete teams (4 players)
+      { id: 'pair1', nickname: 'Team A', is_unpaired: false, check_in_status: 'confirmed' },
+      { id: 'pair2', nickname: 'Team B', is_unpaired: false, check_in_status: 'confirmed' },
+      // 1 registered (unconfirmed) complete team (2 players)
+      { id: 'pair3', nickname: 'Team C', is_unpaired: false, check_in_status: 'registered' },
+      // 2 confirmed single players (2 players)
+      { id: 'solo1', nickname: 'Solo 1', is_unpaired: true, check_in_status: 'confirmed' },
+      { id: 'solo2', nickname: 'Solo 2', is_unpaired: true, check_in_status: 'confirmed' },
+    ];
+
+    const maxTeams = 4; // 4 teams = 8 player slots
     const stats = computeRosterStats(players, maxTeams, 'doubles', 'pairs_only');
 
-    // Only complete teams count towards the teams limit:
+    // 3 complete teams (6 players) + 2 solo players (2 players) = 8 players (exact capacity)
     expect(stats.total).toBe(3); // 3 complete teams
-    expect(stats.confirmed).toBe(2); // Only Team A and Team B confirmed; solo check-ins NOT counted
+    expect(stats.totalPlayers).toBe(8); // 8 total players
+    expect(stats.confirmed).toBe(2); // Only Team A and Team B confirmed teams
     expect(stats.registered).toBe(1); // Team C
-    expect(stats.remainingSlots).toBe(1); // 4 - 3 complete teams = 1 slot left
-    expect(stats.isFull).toBe(false);
+    expect(stats.remainingSlots).toBe(0); // 8 - 8 = 0 slots left
+    expect(stats.isFull).toBe(true);
     expect(stats.missingTeamsCount).toBe(2); // 4 - 2 confirmed teams = 2 missing teams
-    expect(stats.confirmedSoloCount).toBe(4); // 4 solo players checked in
-    expect(stats.unpairedCount).toBe(4);
+    expect(stats.confirmedSoloCount).toBe(2); // 2 solo players checked in
+    expect(stats.unpairedCount).toBe(2);
     expect(stats.canStart).toBe(true);
   });
 });

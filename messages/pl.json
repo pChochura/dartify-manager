@@ -522,7 +522,7 @@
     "formatDoubles": "Debel (Pary 2v2)",
     "formatDoublesHint": "Zawodnicy grają w parach, rzucając naprzemiennie w każdym legu",
     "maxPairsLabel": "Limit par / drużyn",
-    "pairsCapacitySummary": "{count, plural, one {# para (# graczy)} few {# pary (# graczy)} many {# par (# graczy)} other {# par (# graczy)}}",
+    "pairsCapacitySummary": "{count, plural, one {# para ({players} graczy)} few {# pary ({players} graczy)} many {# par ({players} graczy)} other {# par ({players} graczy)}}",
     "doublesRegModeLabel": "Tryb rejestracji debla",
     "doublesRegModePairs": "Gotowe pary (z opcją zapisu solo)",
     "doublesRegModePairsDesc": "Zgłoszenia w parach. Gracze bez pary mogą zapisać się indywidualnie.",

@@ -32,15 +32,24 @@ export function verifyTournamentPassword(
 export function planJoin(
   tournament: JoinableTournament,
   currentCount: number,
-  now: Date = new Date()
+  now: Date = new Date(),
+  slotsNeeded: number = 1
 ): Result<{ seedNumber: number; isLate: boolean }> {
   if (tournament.isDraft) {
     return err('invalid_state', 'Tournament is currently in draft mode and not accepting registrations.');
   }
   if (tournament.status === 'in_progress') return err('invalid_state', 'Tournament has already started.');
   if (tournament.status !== 'open') return err('invalid_state', 'Registration is closed for this tournament.');
-  if (currentCount >= tournament.maxPlayers) {
-    return err('invalid_state', `Tournament capacity (${tournament.maxPlayers} players) has been reached.`);
+
+  const isDoubles = tournament.teamFormat === 'doubles';
+  const maxCapacity = isDoubles ? tournament.maxPlayers * 2 : tournament.maxPlayers;
+
+  if (currentCount + slotsNeeded > maxCapacity) {
+    const remaining = Math.max(0, maxCapacity - currentCount);
+    if (slotsNeeded > 1 && remaining > 0) {
+      return err('invalid_state', `Only ${remaining} player slot remaining. A pair requires 2 slots.`);
+    }
+    return err('invalid_state', `Tournament capacity (${maxCapacity} players) has been reached.`);
   }
 
   const isPastDeadline = Boolean(

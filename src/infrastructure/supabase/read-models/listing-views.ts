@@ -56,7 +56,9 @@ export function withActivePlayerCount<T extends { team_format?: string | null }>
 ): Omit<T, 'players'> & { players: { count: number }[] } {
   const rows = ((tournament as unknown as { players?: PlayerCountRow[] }).players ?? []);
   const isDoubles = tournament.team_format === 'doubles';
-  const count = rows.filter((p) => !p.deleted_at && (!isDoubles || !p.is_unpaired)).length;
+  const count = isDoubles
+    ? rows.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
+    : rows.filter((p) => !p.deleted_at).length;
   return { ...tournament, players: [{ count }] };
 }
 
