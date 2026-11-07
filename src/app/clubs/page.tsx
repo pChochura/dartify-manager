@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading, AppFooter } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader, AppFooter } from '@/components/AppLayout';
 import { ClubDirectoryClient } from '@/features/club-directory/ClubDirectoryClient';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import type { Metadata } from 'next';
@@ -33,7 +33,7 @@ export default async function ClubsDirectoryPage() {
       <AppHeader context={t('title')} />
 
       <PageContainer>
-        <PageHeading
+        <PageHeader
           title={t('title')}
           description={t('subtitle')}
         />

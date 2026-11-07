@@ -18,6 +18,7 @@ import {
   Mail,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -132,57 +133,51 @@ export function SettingsClient({
   return (
     <div className="flex flex-col gap-8 w-full pb-16">
       {/* 1. Page Header with Title, Context & Reset Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border/40">
-        <div className="flex items-center gap-3">
-          <Settings className="size-6 text-muted-foreground shrink-0" />
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight truncate">
-              {t('pageTitle')}
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {t('pageSubtitle')}
-            </p>
-          </div>
-        </div>
+      <PageHeader
+        icon={<Settings />}
+        title={t('pageTitle')}
+        description={t('pageSubtitle')}
+        divided
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleSendTestNotification}
+              className={cn(
+                'h-9 px-3.5 rounded-xl text-xs font-semibold gap-2 shadow-xs transition-colors shrink-0',
+                testSent
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                  : 'border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary'
+              )}
+            >
+              {testSent ? (
+                <>
+                  <Check className="size-3.5 text-emerald-400" />
+                  <span>{t('testNotificationSent')}</span>
+                </>
+              ) : (
+                <>
+                  <BellRing className="size-3.5" />
+                  <span>{t('testNotificationButton')}</span>
+                </>
+              )}
+            </Button>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleSendTestNotification}
-            className={cn(
-              'h-9 px-3.5 rounded-xl text-xs font-semibold gap-2 shadow-xs transition-colors shrink-0',
-              testSent
-                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                : 'border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary'
-            )}
-          >
-            {testSent ? (
-              <>
-                <Check className="size-3.5 text-emerald-400" />
-                <span>{t('testNotificationSent')}</span>
-              </>
-            ) : (
-              <>
-                <BellRing className="size-3.5" />
-                <span>{t('testNotificationButton')}</span>
-              </>
-            )}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={resetDefaults}
-            className="h-9 px-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground gap-2 shadow-xs transition-colors shrink-0"
-          >
-            <RotateCcw className="size-3.5" />
-            <span>{t('resetDefaults')}</span>
-          </Button>
-        </div>
-      </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={resetDefaults}
+              className="h-9 px-3.5 rounded-xl border border-border/50 bg-card/40 hover:bg-card text-xs font-semibold text-muted-foreground hover:text-foreground gap-2 shadow-xs transition-colors shrink-0"
+            >
+              <RotateCcw className="size-3.5" />
+              <span>{t('resetDefaults')}</span>
+            </Button>
+          </>
+        }
+      />
 
       <Tabs defaultValue="notifications" syncWithUrl paramName="tab" className="w-full">
         <TabsList variant="line" className="mb-6">

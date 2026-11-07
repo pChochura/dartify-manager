@@ -4,7 +4,7 @@ import { loadOrganizerDashboard } from '@/infrastructure/supabase/read-models/li
 import { getTranslations } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { Plus, Tv } from '@/components/icons';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
 
       {/* Main Content */}
       <PageContainer className="gap-8">
-        <PageHeading
+        <PageHeader
           eyebrow={profile?.venue_name ? `${t('venueOverview')} • ${profile.full_name || user.email}` : (profile?.full_name || user.email)}
           title={profile?.venue_name || `${t('welcome')}, ${profile?.full_name || user.email?.split('@')[0]}`}
           description={t('subtitle')}

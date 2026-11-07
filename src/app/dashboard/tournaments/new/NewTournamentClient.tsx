@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
-import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
 import { InlineNotice } from '@/components/InlineNotice';
 import type { AllocatedBoardInfo } from '@/components/VenueBoardSelector';
@@ -446,20 +446,12 @@ export function NewTournamentClient({
 
       {/* Main Content - Unboxed layout with responsive 2-column grid */}
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
-        {/* Unboxed Standalone Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40">
-          <div className="flex items-center gap-3">
-            <Trophy className="size-6 text-muted-foreground shrink-0" />
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {t('createNewTitle')}
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground">
-                {t('createNewSubtitle')}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PageHeader
+          icon={<Trophy />}
+          title={t('createNewTitle')}
+          description={t('createNewSubtitle')}
+          divided
+        />
 
         {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
 

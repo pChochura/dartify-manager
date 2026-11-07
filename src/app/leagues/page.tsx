@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
-import { AppFrame, AppHeader, PageContainer, PageHeading, AppFooter } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader, AppFooter } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -42,7 +42,7 @@ export default async function LeaguesDirectoryPage() {
       </AppHeader>
 
       <PageContainer>
-        <PageHeading
+        <PageHeader
           title={t('title')}
           description={t('subtitle')}
         />

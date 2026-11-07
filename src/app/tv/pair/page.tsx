@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { TVPairClient } from '@/features/tv-connect/TVPairClient';
 import { listOrganizerActiveTournaments } from '@/infrastructure/supabase/read-models/listing-views';
 import type { Metadata } from 'next';
@@ -39,7 +39,7 @@ export default async function TVPairPage({ searchParams }: TVPairPageProps) {
       />
 
       <PageContainer className="gap-6">
-        <PageHeading
+        <PageHeader
           title={t('pair.title')}
           description={t('pair.subtitle', { code: code || '----' })}
         />

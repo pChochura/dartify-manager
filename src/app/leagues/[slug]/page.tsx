@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/EmptyState';
@@ -70,7 +70,7 @@ export default async function LeagueDetailPage({ params }: Props) {
       <AppFrame>
         <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')} />
         <PageContainer>
-          <PageHeading title={league.name} description={league.description} />
+          <PageHeader title={league.name} description={league.description} />
           <EmptyState
             icon={<Shield />}
             title={t('noSeasonsYet')}
@@ -119,7 +119,7 @@ export default async function LeagueDetailPage({ params }: Props) {
       </AppHeader>
 
       <PageContainer className="gap-8">
-        <PageHeading
+        <PageHeader
           eyebrow={
             <div className="flex items-center gap-2">
               <StatusBadge tone={season.status === 'in_progress' ? 'positive' : 'neutral'}>

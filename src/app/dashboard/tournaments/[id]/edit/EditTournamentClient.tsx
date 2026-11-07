@@ -23,6 +23,7 @@ import {
 import { TournamentStructureVisualizer } from '@/components/TournamentStructureVisualizer';
 import { TournamentConfigurationFields } from '@/components/TournamentConfigurationFields';
 import { InlineNotice } from '@/components/InlineNotice';
+import { PageHeader } from '@/components/AppLayout';
 import {
   createDefaultTournamentPhases,
   parseTournamentPhases,
@@ -436,39 +437,32 @@ export function EditTournamentClient({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Unboxed Standalone Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border/40">
-        <div className="flex items-center gap-3">
-          <Settings className="size-6 text-muted-foreground shrink-0" />
-          <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {t('editTitle')}
-              </h1>
-              {isClone && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
-                  <Copy className="size-3 shrink-0" />
-                  <span>{t('cloneDraftBadge')}</span>
-                </span>
-              )}
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              {t('editSubtitle')}
-            </p>
-          </div>
-        </div>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setShowDeleteDialog(true)}
-          className="self-start sm:self-auto text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl h-9 px-3 enabled:active:scale-[0.97]"
-        >
-          <Trash2 className="size-3.5" />
-          <span>{t('deleteTournament')}</span>
-        </Button>
-      </div>
+      <PageHeader
+        icon={<Settings />}
+        title={t('editTitle')}
+        badge={
+          isClone ? (
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
+              <Copy className="size-3 shrink-0" />
+              <span>{t('cloneDraftBadge')}</span>
+            </span>
+          ) : undefined
+        }
+        description={t('editSubtitle')}
+        actions={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowDeleteDialog(true)}
+            className="text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl h-9 px-3 enabled:active:scale-[0.97]"
+          >
+            <Trash2 className="size-3.5" />
+            <span>{t('deleteTournament')}</span>
+          </Button>
+        }
+        divided
+      />
 
       {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
 

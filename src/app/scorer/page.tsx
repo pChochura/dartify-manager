@@ -4,7 +4,7 @@ export const revalidate = 0;
 import { createClient } from '@/lib/supabase/server';
 import { cookies, headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { cleanStationPairingCode, resolveStationBinding, validateBoardNumber } from '@/domain/board/station';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { tournamentAuthCookie } from '@/app/match/actions';
@@ -216,7 +216,7 @@ export default async function ScorerPage({ searchParams }: ScorerPageProps) {
       <AppHeader context={t('pageTitle')} />
 
       <PageContainer>
-        <PageHeading
+        <PageHeader
           title={t('pageTitle')}
           description={t('pageSubtitle')}
         />

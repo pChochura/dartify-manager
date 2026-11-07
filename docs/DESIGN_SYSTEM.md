@@ -123,7 +123,8 @@ Icons are never placed inside a decorative box/tile.
 | Inline notice | `InlineNotice`: neutral surface, bare icon, no coloured fills beyond `danger` |
 | Tooltip | `TooltipGuide`; required for every icon-only control |
 | Loading | skeletons only; spinners `Loader2` inside buttons |
-| Page header | `AppHeader` with back button (`ArrowLeft`, ghost icon button) on sub-pages |
+| Top navigation bar | `AppHeader` with back button (`ArrowLeft`, ghost icon button) on sub-pages |
+| In-page page header | `PageHeader` (`@/components/AppLayout`): unified `font-extrabold text-2xl sm:text-3xl`, optional bare `size-5 text-muted-foreground` icon element (e.g. `icon={<Shield />}`) for workflow/form pages, optional `divided` hairline divider (`pb-6 border-b border-border/40`), right-aligned `h-9` actions. Guardrail: never repeat navbar context in `eyebrow`. |
 | Icons | Strictly closed set from `@/components/icons`; no external icon libraries, no raw `<svg>`, no unicode emojis/symbols |
 
 ---

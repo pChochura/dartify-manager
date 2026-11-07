@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { listJoinableTournaments } from '@/infrastructure/supabase/read-models/listing-views';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading, AppFooter } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader, AppFooter } from '@/components/AppLayout';
 import { JoinHubClient } from './JoinHubClient';
 
 export default async function JoinHubPage() {
@@ -14,7 +14,7 @@ export default async function JoinHubPage() {
       <AppHeader context={t('pageTitle')} />
 
       <PageContainer>
-        <PageHeading
+        <PageHeader
           title={`${t('welcome')} ${t('pubTournament')}`}
           description={t('nicknameHelp')}
         />

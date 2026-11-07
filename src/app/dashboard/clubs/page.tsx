@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { Plus } from '@/components/icons';
 import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
@@ -37,8 +37,7 @@ export default async function DashboardClubsPage() {
       />
 
       <PageContainer>
-        <PageHeading
-          eyebrow={tNav('organizerConsole')}
+        <PageHeader
           title={t('yourClubs')}
           description={t('subtitle')}
         />

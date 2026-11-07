@@ -22,7 +22,7 @@ import { Counter } from '@/components/ui/counter';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { InlineNotice } from '@/components/InlineNotice';
 import { MatchThrowsModal } from '@/features/match-details/MatchThrowsModal';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { BotDifficultySelector } from './BotDifficultySelector';
 import {
   listRecentAdHocMatches,
@@ -183,7 +183,7 @@ export function AdHocHubClient({
       <AppHeader context={t('title')} backHref="/" />
 
       <PageContainer className="gap-6 py-6 sm:py-8">
-        <PageHeading
+        <PageHeader
           title={t('title')}
           description={t('heroDesc')}
         />

@@ -5,7 +5,7 @@ import { listOrganizerApplicationsUseCase } from '@/application/admin/organizer-
 import { createSupabaseFeatureFlagRepository } from '@/infrastructure/supabase/feature-flag-repository';
 import { listFeatureFlagsUseCase } from '@/application/admin/feature-flag-use-cases';
 import { AdminConsoleClient } from '@/features/admin/AdminConsoleClient';
-import { AppFrame, AppHeader, PageContainer, PageHeading } from '@/components/AppLayout';
+import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 
@@ -44,7 +44,7 @@ export default async function AdminPage() {
       />
 
       <PageContainer className="gap-8 py-6 sm:py-8">
-        <PageHeading
+        <PageHeader
           title={t('title')}
           description={t('subtitle')}
         />
