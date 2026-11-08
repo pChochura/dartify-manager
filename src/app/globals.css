@@ -406,3 +406,69 @@ input[type="number"].no-spinners {
     --control-height-lg: 56px;
   }
 }
+
+/* ==========================================================================
+   Print & Pen & Paper Fallback Stylesheet
+   Ensures ink-efficient, crisp monochrome rendering for scorecards & brackets
+   ========================================================================== */
+@media print {
+  /* Hide interactive UI chrome, navigation, headers, footers and modals */
+  nav,
+  header,
+  aside,
+  footer,
+  canvas,
+  .no-print,
+  [data-print-hide="true"],
+  [data-slot="dialog-portal"],
+  button:not(.print-preserve) {
+    display: none !important;
+  }
+
+  /* Reset document root to pure white background and solid black ink */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
+    line-height: 1.25 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* A4 portrait default */
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  /* Dedicated landscape page for wide brackets */
+  @page landscape-sheet {
+    size: A4 landscape;
+    margin: 6mm;
+  }
+
+  .print-landscape {
+    page: landscape-sheet;
+  }
+
+  .print-page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page-break:last-child,
+  .print-page-break:last-of-type {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}

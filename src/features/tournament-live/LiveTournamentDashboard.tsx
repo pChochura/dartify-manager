@@ -45,6 +45,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { RotateCcw, Trash2, AlertTriangle, Loader2, Tv } from '@/components/icons';
+import { QuickScoreReconciliationDialog } from '@/features/manage-match/QuickScoreReconciliationDialog';
+import { exportNakkaTournamentAction } from '@/app/actions/nakka';
 import type { DivisionItem } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -177,6 +179,29 @@ function LiveTournamentDashboardInner({
   const [autoAssignBoards, setAutoAssignBoards] = useState(tournament.auto_assign_boards ?? true);
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
   const [isDispatching, setIsDispatching] = useState(false);
+  const [showQuickScoreDialog, setShowQuickScoreDialog] = useState(false);
+  const [isExportingNakka, setIsExportingNakka] = useState(false);
+
+  const handleExportNakka = async () => {
+    setIsExportingNakka(true);
+    try {
+      const res = await exportNakkaTournamentAction(tournament.id);
+      if (res.payload) {
+        const jsonStr = JSON.stringify(res.payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename || `nakka_export_${tournament.id}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    } finally {
+      setIsExportingNakka(false);
+    }
+  };
 
   const handleToggleAutoAssign = async () => {
     if (isUpdatingSettings) return;
@@ -335,12 +360,14 @@ function LiveTournamentDashboardInner({
         showPlayerNav={false}
         isAuthenticated={true}
       >
-        <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5 shadow-2xs">
-          <Link href={`/tv/${tournament.id}`} target="_blank">
-            <Tv className="size-4" />
-            <span className="hidden sm:inline">{t('tvView')}</span>
-          </Link>
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5 shadow-2xs">
+            <Link href={`/tv/${tournament.id}`} target="_blank">
+              <Tv className="size-4" />
+              <span className="hidden sm:inline">{t('tvView')}</span>
+            </Link>
+          </Button>
+        </div>
       </AppHeader>
 
       {/* 2. Live Info & Controls Bar (Underneath Top Bar, full width) */}
@@ -369,6 +396,9 @@ function LiveTournamentDashboardInner({
         onOpenShareAccess={() => setShowShareAccessDialog(true)}
         lanConnectedCount={lanConnectedCount}
         onAddBoard={handleAddBoard}
+        onQuickScoreEntry={() => setShowQuickScoreDialog(true)}
+        onExportNakka={handleExportNakka}
+        isExportingNakka={isExportingNakka}
         canRollback={rollbackEligibility.canRollback}
         onRollback={lifecycle.openRollbackPhaseDialog}
         onCancelTournament={lifecycle.openResetDialog}
@@ -684,6 +714,15 @@ function LiveTournamentDashboardInner({
           players={livePlayers || []}
         />
       )}
+
+      {/* Quick Paper Score Reconciliation Dialog */}
+      <QuickScoreReconciliationDialog
+        isOpen={showQuickScoreDialog}
+        onClose={() => setShowQuickScoreDialog(false)}
+        tournamentId={tournament.id}
+        matches={liveMatches || []}
+        players={livePlayers || []}
+      />
     </div>
   );
 }

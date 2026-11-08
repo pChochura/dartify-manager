@@ -19,6 +19,7 @@ export interface SegmentedControlProps<T extends string | number | boolean> {
   size?: "sm" | "default" | "lg";
   columns?: number;
   className?: string;
+  itemClassName?: string;
   ariaLabel?: string;
 }
 
@@ -35,6 +36,7 @@ export function SegmentedControl<T extends string | number | boolean>({
   size = "default",
   columns,
   className,
+  itemClassName,
   ariaLabel,
 }: SegmentedControlProps<T>) {
   if (process.env.NODE_ENV !== "production" && options.length !== 2) {
@@ -83,7 +85,8 @@ export function SegmentedControl<T extends string | number | boolean>({
               isDisabled && "opacity-50 cursor-not-allowed",
               isSelected
                 ? "bg-card text-foreground font-semibold border-border/60"
-                : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60"
+                : "border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60",
+              itemClassName
             )}
           >
             {Icon && (

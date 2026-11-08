@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 interface GridPoint {
   baseX: number;
@@ -10,9 +11,14 @@ interface GridPoint {
 }
 
 export function AppBackgroundAtmosphere() {
+  const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  const isPrintPage = pathname?.includes("/print");
+
   useEffect(() => {
+    if (isPrintPage) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -181,11 +187,15 @@ export function AppBackgroundAtmosphere() {
       window.removeEventListener("resize", resize);
       if (animFrameId) cancelAnimationFrame(animFrameId);
     };
-  }, []);
+  }, [isPrintPage]);
+
+  if (isPrintPage) {
+    return null;
+  }
 
   return (
     <div
-      className="fixed inset-0 pointer-events-none z-0 select-none overflow-hidden"
+      className="fixed inset-0 pointer-events-none z-0 select-none overflow-hidden print:hidden"
       aria-hidden="true"
     >
       {/* Subtle ambient lighting */}

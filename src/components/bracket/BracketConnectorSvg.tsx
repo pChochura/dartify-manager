@@ -105,11 +105,13 @@ export function useBracketConnectorLines({
     }
 
     window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('beforeprint', scheduleUpdate);
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('beforeprint', scheduleUpdate);
     };
   }, [isVisible, containerRef, updateLines]);
 
@@ -147,7 +149,7 @@ export function BracketConnectorSvg({
           markerHeight="6"
           orient="auto"
         >
-          <path d="M 1 2 L 7 5 L 1 8 z" fill="hsl(var(--primary))" />
+          <path d="M 1 2 L 7 5 L 1 8 z" fill="hsl(var(--primary))" className="print:fill-black" />
         </marker>
         <marker
           id={championMarkerId}
@@ -158,7 +160,7 @@ export function BracketConnectorSvg({
           markerHeight="6"
           orient="auto"
         >
-          <path d="M 1 2 L 7 5 L 1 8 z" fill="#f59e0b" />
+          <path d="M 1 2 L 7 5 L 1 8 z" fill="#f59e0b" className="print:fill-black" />
         </marker>
         <marker
           id={mutedMarkerId}
@@ -169,7 +171,7 @@ export function BracketConnectorSvg({
           markerHeight="6"
           orient="auto"
         >
-          <path d="M 1 2 L 7 5 L 1 8 z" fill="hsl(var(--muted-foreground) / 0.5)" />
+          <path d="M 1 2 L 7 5 L 1 8 z" fill="hsl(var(--muted-foreground) / 0.5)" className="print:fill-black" />
         </marker>
       </defs>
 
@@ -181,10 +183,10 @@ export function BracketConnectorSvg({
           className={cn(
             "transition-colors duration-200",
             line.status === 'champion'
-              ? "stroke-amber-500/80 stroke-[2]"
+              ? "stroke-amber-500/80 stroke-[2] print:stroke-black print:stroke-[1.5]"
               : line.status === 'active'
-              ? "stroke-primary/75 stroke-[2]"
-              : "stroke-border/70 stroke-[1.5]",
+              ? "stroke-primary/75 stroke-[2] print:stroke-black print:stroke-[1.5]"
+              : "stroke-border/70 stroke-[1.5] print:stroke-black print:stroke-[1.5]",
             line.isChampion && !line.isActive && "[stroke-dasharray:4_3]"
           )}
           markerEnd={

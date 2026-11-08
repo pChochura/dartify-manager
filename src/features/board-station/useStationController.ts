@@ -1181,12 +1181,9 @@ export function useStationController({
       void flushSync();
     }
   }, [
-    currentMatch?.id,
-    currentMatch?.starter_player_id,
-    currentMatch?.player1_id,
+    currentMatch,
+    tournament,
     player1?.id,
-    tournament.game_mode,
-    tournament.who_starts_resolver,
     flushSync,
   ]);
 

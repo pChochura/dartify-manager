@@ -15,6 +15,9 @@ import {
   CheckCircle2,
   Loader2,
   Settings,
+  Layers,
+  Download,
+  Check,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -59,6 +62,10 @@ export interface LiveCommandBarProps {
   onConfirmAll?: () => void;
   onStartTournament?: () => void;
   lanConnectedCount?: number;
+  // Print & Fallback / Export actions
+  onQuickScoreEntry?: () => void;
+  onExportNakka?: () => void;
+  isExportingNakka?: boolean;
   // Shared actions
   onOpenShareAccess: () => void;
   onAddBoard: () => void;
@@ -91,6 +98,9 @@ export function LiveCommandBar({
   onConfirmAll,
   onStartTournament,
   lanConnectedCount,
+  onQuickScoreEntry,
+  onExportNakka,
+  isExportingNakka = false,
   onOpenShareAccess,
   onAddBoard,
   onDeleteTournament,
@@ -456,6 +466,50 @@ export function LiveCommandBar({
               </Link>
             </DropdownMenuItem>
 
+            <DropdownMenuSeparator className="my-1 bg-border/40" />
+
+            {/* Print & Pen/Paper Fallback */}
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link href={`/tournaments/${tournamentId}/print/scoresheet`} target="_blank" className="flex items-center gap-2.5">
+                <Layers className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('printScoresheets')}</span>
+              </Link>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link href={`/tournaments/${tournamentId}/print/bracket`} target="_blank" className="flex items-center gap-2.5">
+                <Layers className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('printBracket')}</span>
+              </Link>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem asChild className="cursor-pointer">
+              <Link href={`/tournaments/${tournamentId}/print/groups`} target="_blank" className="flex items-center gap-2.5">
+                <Layers className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('printGroups')}</span>
+              </Link>
+            </DropdownMenuItem>
+
+            {onQuickScoreEntry && (
+              <DropdownMenuItem onClick={onQuickScoreEntry} className="cursor-pointer">
+                <Check className="size-4 text-muted-foreground shrink-0" />
+                <span>{t('quickScoreEntry')}</span>
+              </DropdownMenuItem>
+            )}
+
+            {onExportNakka && (
+              <DropdownMenuItem onClick={onExportNakka} disabled={isExportingNakka} className="cursor-pointer">
+                {isExportingNakka ? (
+                  <Loader2 className="size-4 animate-spin text-muted-foreground shrink-0" />
+                ) : (
+                  <Download className="size-4 text-muted-foreground shrink-0" />
+                )}
+                <span>{t('exportToNakka')}</span>
+              </DropdownMenuItem>
+            )}
+
+            <DropdownMenuSeparator className="my-1 bg-border/40" />
+
             {/* Rollback Phase (live only) */}
             {!isOpen && canRollback && onRollback && (
               <DropdownMenuItem onClick={onRollback} className="cursor-pointer text-muted-foreground hover:text-foreground">
@@ -463,8 +517,6 @@ export function LiveCommandBar({
                 <span>{t('rollbackPhase')}</span>
               </DropdownMenuItem>
             )}
-
-            <DropdownMenuSeparator className="my-1 bg-border/40" />
 
             {/* Cancel / Reopen Setup (live only) */}
             {!isOpen && onCancelTournament && (

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { ScorerHeader } from '@/features/match-scorer/ScorerHeader';
@@ -251,7 +251,7 @@ export function StationScorerView({
   }, [controller.matchWonData?.checkoutScore]);
 
   // Handle Enter / Space / 1-3 to continue match when leg won modal is displayed
-  const { legWonData, setLegWonData } = controller;
+  const { legWonData, setLegWonData, setDartsAtDouble } = controller;
   useEffect(() => {
     if (!legWonData) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -261,7 +261,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
-          controller.setDartsAtDouble(val);
+          setDartsAtDouble(val);
           return;
         }
       }
@@ -273,7 +273,7 @@ export function StationScorerView({
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [legWonData, setLegWonData, possibleDartOptions]);
+  }, [legWonData, setLegWonData, possibleDartOptions, setDartsAtDouble]);
 
   // Handle Backspace (undo last throw), 1-3, and Enter when match won modal is displayed
   const { matchWonData, setMatchWonData, undoLastThrow, finalizeMatch } = controller;
@@ -293,7 +293,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
-          controller.setDartsAtDouble(val);
+          setDartsAtDouble(val);
           return;
         }
       }
@@ -305,7 +305,7 @@ export function StationScorerView({
     };
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, finalizeMatch]);
+  }, [matchWonData, setMatchWonData, undoLastThrow, possibleMatchDartOptions, finalizeMatch, setDartsAtDouble]);
 
   // Handle 1 and 2 keys when starter resolver overlay is displayed
   const { showStarterResolver, setStarter, player1, player2 } = controller;
@@ -383,7 +383,7 @@ export function StationScorerView({
     return dead;
   }, [controller.isCricket, controller.cricketLegState]);
 
-  const handleCricketTargetPress = (target: CricketTarget) => {
+  const handleCricketTargetPress = useCallback((target: CricketTarget) => {
     const dart: CricketDart = {
       target,
       multiplier: target === 25 ? (Math.min(cricketMultiplier, 2) as 1 | 2) : cricketMultiplier,
@@ -392,42 +392,42 @@ export function StationScorerView({
     setCricketDarts(res.nextDarts);
     setCricketSlotIndex(res.nextSlotIndex);
     setCricketMultiplier(1);
-  };
+  }, [cricketMultiplier, cricketDarts, cricketSlotIndex]);
 
-  const handleCricketMissPress = () => {
+  const handleCricketMissPress = useCallback(() => {
     const res = addCricketDart(cricketDarts, 'miss', cricketSlotIndex);
     setCricketDarts(res.nextDarts);
     setCricketSlotIndex(res.nextSlotIndex);
-  };
+  }, [cricketDarts, cricketSlotIndex]);
 
-  const handleCricketBackspace = () => {
+  const handleCricketBackspace = useCallback(() => {
     const res = removeCricketDart(cricketDarts, cricketSlotIndex);
     setCricketDarts(res.nextDarts);
     setCricketSlotIndex(res.nextSlotIndex);
-  };
+  }, [cricketDarts, cricketSlotIndex]);
 
-  const handleCricketClear = () => {
+  const handleCricketClear = useCallback(() => {
     setCricketDarts([]);
     setCricketSlotIndex(0);
     setCricketMultiplier(1);
-  };
+  }, []);
 
-  const handleCricketUndoDart = () => {
+  const handleCricketUndoDart = useCallback(() => {
     if (cricketDarts.length > 0) {
       handleCricketBackspace();
     } else {
       controller.undoLastThrow();
     }
-  };
+  }, [cricketDarts.length, handleCricketBackspace, controller]);
 
-  const handleCricketSubmitTurn = () => {
+  const handleCricketSubmitTurn = useCallback(() => {
     if (cricketDarts.length === 0) return;
     const dartsToSubmit = cricketDarts;
     setCricketDarts([]);
     setCricketSlotIndex(0);
     setCricketMultiplier(1);
     controller.submitCricketTurn(dartsToSubmit);
-  };
+  }, [cricketDarts, controller]);
 
   // Keyboard shortcut listener for Cricket
   useEffect(() => {
@@ -490,6 +490,11 @@ export function StationScorerView({
     cricketMultiplier,
     mobileMenuOpen,
     controller,
+    handleCricketTargetPress,
+    handleCricketMissPress,
+    handleCricketBackspace,
+    handleCricketClear,
+    handleCricketSubmitTurn,
   ]);
 
   return (
