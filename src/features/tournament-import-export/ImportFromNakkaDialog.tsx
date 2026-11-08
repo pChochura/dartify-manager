@@ -107,10 +107,12 @@ export function ImportFromNakkaDialog({
       <DialogContent className="max-w-md">
         <DialogHeader
           title="Import z Nakka (n01)"
-          description="Wklej link do turnieju w Nakka, aby szybko przenieść graczy i rozstawienia."
         />
 
         <DialogBody className="space-y-4">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Wklej link do turnieju w Nakka, aby szybko przenieść graczy i rozstawienia.
+          </p>
           {errorMessage && (
             <div className="p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-xl flex items-start gap-2">
               <AlertCircle className="size-4 shrink-0 mt-0.5" />

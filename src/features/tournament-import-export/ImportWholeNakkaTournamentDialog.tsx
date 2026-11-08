@@ -124,7 +124,6 @@ export function ImportWholeNakkaTournamentDialog({
         <DialogHeader
           icon={<Globe className="size-5 text-primary shrink-0" />}
           title={t('dialogTitle')}
-          description={t('dialogDesc')}
           onClose={() => {
             resetState();
             onClose();
@@ -132,6 +131,10 @@ export function ImportWholeNakkaTournamentDialog({
         />
 
         <DialogBody className="flex flex-col gap-5">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            {t('dialogDesc')}
+          </p>
+
           {/* URL Input Row */}
           <div className="flex flex-col gap-2">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">

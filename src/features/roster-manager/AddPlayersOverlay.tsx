@@ -288,11 +288,14 @@ export function AddPlayersOverlay({
           <DialogHeader
             icon={<Users className="size-5 text-primary shrink-0" />}
             title={t('playersManagement.addPlayersDialogTitle') || 'Dodaj graczy do turnieju'}
-            description={t('playersManagement.addPlayersDialogDesc') || 'Wybierz metodę dodawania uczestników do listy startowej.'}
             onClose={() => setIsOpen(false)}
           />
 
           <DialogBody className="flex flex-col gap-4">
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {t('playersManagement.addPlayersDialogDesc')}
+            </p>
+
             {/* Tier 2 Unboxed Option Tabs */}
             <Tabs value={activeTab} onValueChange={(val) => setActiveTab(val as AddPlayerTab)}>
               <TabsList variant="default" className="grid grid-cols-3 w-full gap-2 bg-transparent border-0 p-0 h-9">
@@ -435,6 +438,10 @@ export function AddPlayersOverlay({
             {/* TAB 3: Nakka Import */}
             {activeTab === 'nakka' && (
               <div className="flex flex-col gap-3 pt-1">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t('playersManagement.addNakkaOptionDesc')}
+                </p>
+
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     {t('playersManagement.nakkaUrlLabel') || 'Link lub identyfikator turnieju Nakka (n01)'}
