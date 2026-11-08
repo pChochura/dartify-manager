@@ -122,8 +122,13 @@ describe('Nakka Integration Mapper', () => {
         tournament: {
           tdid: 't_jkGO_1066',
           title: 'Laguna Cup 10',
-          rr_setting: { round_robin: 1, startScore: 501 },
-          t_setting: { tournament: 1, startScore: 501 },
+          status: 40,
+          rr_setting: { round_robin: 1, robin_count: 4, limit_leg_count: 3, startScore: 501 },
+          t_setting: { tournament: 1, t_player_count: 8, limit_leg_count: 3, startScore: 501 },
+          rr_table: [['p1', 'p2'], ['p3', 'p4']],
+          rr_result: [
+            { p1: { p2: { r: 3, a: 45.5 } }, p2: { p1: { r: 1, a: 40.0 } } },
+          ],
           entry_list: [
             { tpid: 'x0NU', name: 'Norbert Bożejewicz', c: '', index: 1 },
             { tpid: '5TgW', name: 'Tomasz Bożyk', c: '', index: 2 },
@@ -137,7 +142,15 @@ describe('Nakka Integration Mapper', () => {
 
       expect(res.value.name).toBe('Laguna Cup 10');
       expect(res.value.format).toBe('501');
-      expect(res.value.bracketType).toBe('round_robin');
+      expect(res.value.legsToWin).toBe(3);
+      expect(res.value.isCompleted).toBe(true);
+      expect(res.value.status).toBe('completed');
+      expect(res.value.phases).toHaveLength(2);
+      expect(res.value.phases[0].format).toBe('groups');
+      expect(res.value.phases[0].groupCount).toBe(4);
+      expect(res.value.phases[0].legsToWin).toBe(3);
+      expect(res.value.phases[1].format).toBe('single_elimination');
+      expect(res.value.phases[1].legsToWin).toBe(3);
       expect(res.value.players).toHaveLength(2);
       expect(res.value.players[0]).toEqual({
         name: 'Norbert Bożejewicz',
@@ -151,6 +164,10 @@ describe('Nakka Integration Mapper', () => {
         nakkaId: '5TgW',
         rating: undefined,
       });
+      expect(res.value.importedMatches?.length).toBeGreaterThan(0);
+      expect(res.value.importedMatches?.[0].status).toBe('completed');
+      expect(res.value.importedMatches?.[0].player1LegsWon).toBe(3);
+      expect(res.value.importedMatches?.[0].player2LegsWon).toBe(1);
     });
 
     it('returns error if Nakka result code is non-zero', () => {

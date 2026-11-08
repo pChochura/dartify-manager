@@ -74,17 +74,20 @@ export async function importWholeNakkaTournamentAction(
   );
 
   const deps = createTournamentDeps(supabase);
-  const phases = createDefaultTournamentPhases(nakka.bracketType, maxPlayers).map((p) => ({
-    ...p,
-    gameMode: nakka.format,
-    legsToWin: 2,
-  }));
+  const phases =
+    nakka.phases && nakka.phases.length > 0
+      ? nakka.phases
+      : createDefaultTournamentPhases(nakka.bracketType, maxPlayers).map((p) => ({
+          ...p,
+          gameMode: nakka.format,
+          legsToWin: nakka.legsToWin || 3,
+        }));
 
   const settings: TournamentSettingsInput = {
     name: nakka.name,
     gameMode: nakka.format,
     maxPlayers,
-    legsToWin: 2,
+    legsToWin: nakka.legsToWin || 3,
     boardsCount: options?.boardsCount || 4,
     isPrivate: false,
     requiresFee: false,
@@ -112,6 +115,90 @@ export async function importWholeNakkaTournamentAction(
     if (!insertResult.ok) {
       console.error('Failed to insert Nakka players:', insertResult.error);
     }
+  }
+
+  // If the imported tournament has matches or is finished, import match scores & status
+  if (nakka.importedMatches && nakka.importedMatches.length > 0) {
+    const { data: dbPlayers } = await supabase
+      .from('players')
+      .select('id, nickname')
+      .eq('tournament_id', tournamentId);
+
+    const nakkaIdToDartifyId = new Map<string, string>();
+    if (dbPlayers) {
+      for (const p of nakka.players) {
+        const found = dbPlayers.find((dbP) => dbP.nickname === p.name);
+        if (found && p.nakkaId) {
+          nakkaIdToDartifyId.set(p.nakkaId, found.id);
+        }
+      }
+    }
+
+    // If finished, mark attendance as confirmed
+    if (nakka.isCompleted) {
+      await supabase
+        .from('players')
+        .update({ check_in_status: 'confirmed', checked_in: true })
+        .eq('tournament_id', tournamentId);
+    }
+
+    // Assign UUIDs to matches so next_match_id can link properly
+    const matchKeyToUuid = new Map<string, string>();
+    for (const m of nakka.importedMatches) {
+      if (m.matchKey) {
+        matchKeyToUuid.set(m.matchKey, crypto.randomUUID());
+      }
+    }
+
+    const matchesToInsert = nakka.importedMatches.map((m) => {
+      const matchId = (m.matchKey && matchKeyToUuid.get(m.matchKey)) || crypto.randomUUID();
+      const p1Id = m.player1NakkaId ? nakkaIdToDartifyId.get(m.player1NakkaId) ?? null : null;
+      const p2Id = m.player2NakkaId ? nakkaIdToDartifyId.get(m.player2NakkaId) ?? null : null;
+      const winnerId = m.winnerNakkaId ? nakkaIdToDartifyId.get(m.winnerNakkaId) ?? null : null;
+      const nextMatchId = (m.nextMatchKey && matchKeyToUuid.get(m.nextMatchKey)) || null;
+
+      return {
+        id: matchId,
+        tournament_id: tournamentId,
+        phase_index: m.phaseIndex,
+        group_number: m.groupNumber ?? null,
+        round: m.round,
+        match_order: m.matchOrder,
+        player1_id: p1Id,
+        player2_id: p2Id,
+        player1_legs_won: m.player1LegsWon,
+        player2_legs_won: m.player2LegsWon,
+        player1_score: 0,
+        player2_score: 0,
+        current_leg: Math.max(1, m.player1LegsWon + m.player2LegsWon),
+        legs_to_win: m.legsToWin,
+        game_mode: m.gameMode,
+        status: m.status,
+        winner_id: winnerId,
+        player1_average: m.player1Average ?? null,
+        player2_average: m.player2Average ?? null,
+        next_match_id: nextMatchId,
+        next_match_slot: m.nextMatchSlot ?? null,
+        started_at: new Date().toISOString(),
+        ended_at: m.status === 'completed' ? new Date().toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+    });
+
+    await supabase.from('matches').delete().eq('tournament_id', tournamentId);
+    const { error: matchesInsertError } = await supabase.from('matches').insert(matchesToInsert);
+    if (matchesInsertError) {
+      console.error('Failed to insert Nakka matches:', matchesInsertError);
+    }
+
+    const targetStatus = nakka.isCompleted ? 'completed' : 'in_progress';
+    await supabase
+      .from('tournaments')
+      .update({
+        status: targetStatus,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', tournamentId);
   }
 
   return {

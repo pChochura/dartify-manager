@@ -1,9 +1,11 @@
 import { err, ok, type Result } from '@/lib/result';
+import type { TournamentPhase } from '@/domain/tournament/phases';
 import type {
   NakkaTournamentApiResponse,
   PlannedNakkaImport,
   NakkaImportPlayer,
   NakkaPlayerStats,
+  NakkaImportedMatch,
 } from './types';
 
 /**
@@ -67,7 +69,7 @@ export function mapNakkaTournamentToImport(
   const rawName = tourneyObj.name || tourneyObj.title || `Nakka Tournament (${nakkaId})`;
   const name = String(rawName).trim() || `Nakka Tournament (${nakkaId})`;
 
-  // Determine format
+  // Determine settings and status
   const tSetting = (tourneyObj.t_setting && typeof tourneyObj.t_setting === 'object'
     ? tourneyObj.t_setting
     : {}) as Record<string, unknown>;
@@ -84,26 +86,124 @@ export function mapNakkaTournamentToImport(
   ).toLowerCase();
   const format: '501' | '301' = rawFormat.includes('301') ? '301' : '501';
 
-  // Determine bracket type
+  // Determine legs to win
+  const groupLegsToWin = typeof rrSetting.limit_leg_count === 'number' && rrSetting.limit_leg_count > 0
+    ? rrSetting.limit_leg_count
+    : 3;
+  const knockoutLegsToWin = typeof tSetting.limit_leg_count === 'number' && tSetting.limit_leg_count > 0
+    ? tSetting.limit_leg_count
+    : 3;
+  const legsToWin = groupLegsToWin || knockoutLegsToWin || 3;
+
+  // Determine bracket type & phases
   const rawType = String(tourneyObj.type || tourneyObj.bracket_type || '').toLowerCase();
-  let bracketType: 'single_elimination' | 'double_elimination' | 'round_robin' = 'single_elimination';
-  if (
+  const hasDoubleElim =
     rawType.includes('double elimination') ||
     rawType.includes('double_elimination') ||
     rawType.includes('de') ||
     (Array.isArray(tourneyObj.dw_table) && tourneyObj.dw_table.length > 0) ||
-    (Array.isArray(tourneyObj.dl_table) && tourneyObj.dl_table.length > 0)
-  ) {
-    bracketType = 'double_elimination';
-  } else if (
+    (Array.isArray(tourneyObj.dl_table) && tourneyObj.dl_table.length > 0);
+
+  const hasRoundRobin =
     rawType.includes('robin') ||
     rawType.includes('group') ||
     rawType.includes('league') ||
     Boolean(rrSetting.round_robin) ||
-    (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0)
-  ) {
+    (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0);
+
+  const hasKnockout =
+    Boolean(tSetting.tournament) ||
+    (Array.isArray(tourneyObj.t_table) && tourneyObj.t_table.length > 0);
+
+  let bracketType: 'single_elimination' | 'double_elimination' | 'round_robin' = 'single_elimination';
+  if (hasDoubleElim) {
+    bracketType = 'double_elimination';
+  } else if (hasRoundRobin && !hasKnockout) {
     bracketType = 'round_robin';
   }
+
+  const groupCount = typeof rrSetting.robin_count === 'number' && rrSetting.robin_count > 0
+    ? rrSetting.robin_count
+    : (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0 ? tourneyObj.rr_table.length : 4);
+  const qualifiersCount = typeof tSetting.t_player_count === 'number' && tSetting.t_player_count > 0
+    ? tSetting.t_player_count
+    : 8;
+  const qualifiersPerGroup = Math.max(1, Math.floor(qualifiersCount / Math.max(1, groupCount)));
+
+  const phases: TournamentPhase[] = [];
+  if (hasRoundRobin && hasKnockout) {
+    phases.push({
+      name: 'Groups',
+      format: 'groups',
+      groupCount,
+      qualifiersPerGroup,
+      legsToWin: groupLegsToWin,
+      gameMode: format,
+      extraQualifierForLargerGroups: false,
+      wildcardCount: 0,
+      manualAdvancementReview: false,
+      roundLegsToWin: null,
+      roundGameModes: null,
+      hasGroupReferees: true,
+    });
+    phases.push({
+      name: 'Knockout',
+      format: 'single_elimination',
+      groupCount: 1,
+      qualifiersPerGroup: 1,
+      legsToWin: knockoutLegsToWin,
+      gameMode: format,
+      extraQualifierForLargerGroups: false,
+      wildcardCount: 0,
+      manualAdvancementReview: false,
+      roundLegsToWin: null,
+      roundGameModes: null,
+      hasGroupReferees: false,
+    });
+  } else if (hasRoundRobin && !hasKnockout) {
+    phases.push({
+      name: 'Round Robin',
+      format: 'round_robin',
+      groupCount: 1,
+      qualifiersPerGroup: 1,
+      legsToWin: groupLegsToWin,
+      gameMode: format,
+      extraQualifierForLargerGroups: false,
+      wildcardCount: 0,
+      manualAdvancementReview: false,
+      roundLegsToWin: null,
+      roundGameModes: null,
+      hasGroupReferees: true,
+    });
+  } else {
+    phases.push({
+      name: 'Knockout',
+      format: bracketType === 'double_elimination' ? 'double_elimination' : 'single_elimination',
+      groupCount: 1,
+      qualifiersPerGroup: 1,
+      legsToWin: knockoutLegsToWin,
+      gameMode: format,
+      extraQualifierForLargerGroups: false,
+      wildcardCount: 0,
+      manualAdvancementReview: false,
+      roundLegsToWin: null,
+      roundGameModes: null,
+      hasGroupReferees: false,
+    });
+  }
+
+  // Extract status
+  const rawStatus = typeof tourneyObj.status === 'number'
+    ? tourneyObj.status
+    : typeof (payload as { status?: number }).status === 'number'
+    ? (payload as { status: number }).status
+    : 0;
+  const isCompleted = rawStatus === 40;
+  const status: 'open' | 'in_progress' | 'completed' = isCompleted
+    ? 'completed'
+    : rawStatus > 0
+    ? 'in_progress'
+    : 'open';
 
   // Extract players
   const rawPlayersList = (
@@ -145,6 +245,104 @@ export function mapNakkaTournamentToImport(
     });
   }
 
+  // Extract matches & scores
+  const importedMatches: NakkaImportedMatch[] = [];
+
+  // 1. Group matches
+  if (Array.isArray(tourneyObj.rr_table) && Array.isArray(tourneyObj.rr_result)) {
+    tourneyObj.rr_table.forEach((groupPlayers, gIdx) => {
+      const groupNum = gIdx + 1;
+      const grpRes = ((tourneyObj.rr_result as Array<Record<string, Record<string, { r?: number; a?: number }>>>)[gIdx]) || {};
+      const validPlayers = (groupPlayers as string[]).filter((id) => id && id.length > 0);
+
+      const pairsSeen = new Set<string>();
+      let matchOrder = 1;
+
+      for (let i = 0; i < validPlayers.length; i++) {
+        for (let j = i + 1; j < validPlayers.length; j++) {
+          const p1 = validPlayers[i];
+          const p2 = validPlayers[j];
+          const pairKey = [p1, p2].sort().join('::');
+          if (pairsSeen.has(pairKey)) continue;
+          pairsSeen.add(pairKey);
+
+          const p1Data = grpRes[p1]?.[p2];
+          const p2Data = grpRes[p2]?.[p1];
+          const p1Legs = p1Data?.r ?? 0;
+          const p2Legs = p2Data?.r ?? 0;
+          const p1Avg = p1Data?.a ?? null;
+          const p2Avg = p2Data?.a ?? null;
+          const hasPlayed = p1Data !== undefined || p2Data !== undefined;
+          const winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : null;
+
+          importedMatches.push({
+            phaseIndex: 0,
+            groupNumber: groupNum,
+            round: 1,
+            matchOrder: matchOrder++,
+            player1NakkaId: p1,
+            player2NakkaId: p2,
+            player1LegsWon: p1Legs,
+            player2LegsWon: p2Legs,
+            player1Average: p1Avg,
+            player2Average: p2Avg,
+            winnerNakkaId: winner,
+            status: hasPlayed ? 'completed' : 'pending',
+            legsToWin: groupLegsToWin,
+            gameMode: format,
+          });
+        }
+      }
+    });
+  }
+
+  // 2. Knockout matches
+  if (Array.isArray(tourneyObj.t_table) && tourneyObj.t_table.length > 1) {
+    const knockoutPhaseIndex = phases.length > 1 ? 1 : 0;
+    const roundCount = tourneyObj.t_table.length - 1; // last element is winner summary
+    const tResult = (tourneyObj.t_result || []) as Array<Record<string, Record<string, { r?: number; a?: number }>>>;
+
+    for (let r = 0; r < roundCount; r++) {
+      const roundPlayers = tourneyObj.t_table[r] as string[];
+      const matchCount = Math.floor(roundPlayers.length / 2);
+      const roundRes = tResult[r] || {};
+
+      for (let m = 0; m < matchCount; m++) {
+        const p1 = roundPlayers[m * 2];
+        const p2 = roundPlayers[m * 2 + 1];
+
+        const p1Data = p1 && p2 ? roundRes[p1]?.[p2] : undefined;
+        const p2Data = p1 && p2 ? roundRes[p2]?.[p1] : undefined;
+        const p1Legs = p1Data?.r ?? 0;
+        const p2Legs = p2Data?.r ?? 0;
+        const p1Avg = p1Data?.a ?? null;
+        const p2Avg = p2Data?.a ?? null;
+        const hasPlayed = p1Data !== undefined || p2Data !== undefined;
+        const winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : (hasPlayed ? p1 : null);
+
+        importedMatches.push({
+          phaseIndex: knockoutPhaseIndex,
+          groupNumber: null,
+          round: r + 1,
+          matchOrder: m + 1,
+          player1NakkaId: p1 || null,
+          player2NakkaId: p2 || null,
+          player1LegsWon: p1Legs,
+          player2LegsWon: p2Legs,
+          player1Average: p1Avg,
+          player2Average: p2Avg,
+          winnerNakkaId: winner,
+          status: hasPlayed ? 'completed' : 'pending',
+          legsToWin: knockoutLegsToWin,
+          gameMode: format,
+          matchKey: `k_${r + 1}_${m + 1}`,
+          nextMatchKey: r + 1 < roundCount ? `k_${r + 2}_${Math.floor(m / 2) + 1}` : null,
+          nextMatchSlot: r + 1 < roundCount ? (m % 2 === 0 ? 1 : 2) : null,
+        });
+      }
+    }
+  }
+
   // If players list was empty, attempt to extract distinct player names from matches
   const rawMatches = (data.matches || tourneyObj.matches || []) as Array<Record<string, unknown>>;
   if (players.length === 0 && Array.isArray(rawMatches)) {
@@ -167,8 +365,13 @@ export function mapNakkaTournamentToImport(
     name,
     format,
     bracketType,
+    legsToWin,
+    status,
+    isCompleted,
+    phases,
     players,
-    matchesCount: Array.isArray(rawMatches) ? rawMatches.length : 0,
+    matchesCount: importedMatches.length > 0 ? importedMatches.length : (Array.isArray(rawMatches) ? rawMatches.length : 0),
+    importedMatches,
   });
 }
 

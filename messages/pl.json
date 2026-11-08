@@ -457,7 +457,12 @@
       "typeDouble": "Podwójna eliminacja",
       "typeGroups": "Faza grupowa",
       "playersHeading": "Lista uczestników ({count})",
-      "playersCountUnit": "uczestników"
+      "playersCountUnit": "uczestników",
+      "statusCompleted": "Zakończony",
+      "statusInProgress": "W trakcie",
+      "legsToWinBadge": "Do {count} wygranych",
+      "groupsCountBadge": "{count} grupy",
+      "matchesCountBadge": "{count} meczów"
     },
     "editTournament": "Edytuj w panelu",
     "fields": {

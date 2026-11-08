@@ -457,7 +457,12 @@
       "typeDouble": "Double Elimination",
       "typeGroups": "Group Stage",
       "playersHeading": "Importing Roster ({count})",
-      "playersCountUnit": "players"
+      "playersCountUnit": "players",
+      "statusCompleted": "Completed",
+      "statusInProgress": "In Progress",
+      "legsToWinBadge": "First to {count}",
+      "groupsCountBadge": "{count} groups",
+      "matchesCountBadge": "{count} matches"
     },
     "editTournament": "Edit in Dashboard",
     "fields": {

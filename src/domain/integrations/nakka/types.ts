@@ -1,3 +1,5 @@
+import type { TournamentPhase } from '@/domain/tournament/phases';
+
 export interface NakkaPlayerDto {
   id: string;
   name: string;
@@ -45,13 +47,38 @@ export interface NakkaImportPlayer {
   nakkaId?: string;
 }
 
+export interface NakkaImportedMatch {
+  phaseIndex: number;
+  groupNumber?: number | null;
+  round: number;
+  matchOrder: number;
+  player1NakkaId?: string | null;
+  player2NakkaId?: string | null;
+  player1LegsWon: number;
+  player2LegsWon: number;
+  player1Average?: number | null;
+  player2Average?: number | null;
+  winnerNakkaId?: string | null;
+  status: 'completed' | 'pending';
+  legsToWin: number;
+  gameMode: string;
+  matchKey?: string;
+  nextMatchKey?: string | null;
+  nextMatchSlot?: 1 | 2 | null;
+}
+
 export interface PlannedNakkaImport {
   tournamentId: string;
   name: string;
   format: '501' | '301';
   bracketType: 'single_elimination' | 'double_elimination' | 'round_robin';
+  legsToWin: number;
+  status: 'open' | 'in_progress' | 'completed';
+  isCompleted: boolean;
+  phases: TournamentPhase[];
   players: NakkaImportPlayer[];
   matchesCount: number;
+  importedMatches?: NakkaImportedMatch[];
 }
 
 export interface NakkaPlayerStats {

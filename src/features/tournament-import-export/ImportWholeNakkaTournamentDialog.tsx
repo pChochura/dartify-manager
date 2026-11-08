@@ -99,8 +99,13 @@ export function ImportWholeNakkaTournamentDialog({
     setSuccessTournamentId(null);
   };
 
-  const bracketTypeLabel = (type: string) => {
-    switch (type) {
+  const bracketTypeLabel = (p: PlannedNakkaImport) => {
+    if (p.phases && p.phases.length > 1) {
+      const gPhase = p.phases.find((ph) => ph.format === 'groups');
+      const gCount = gPhase?.groupCount || 4;
+      return `${t('typeGroups')} (${gCount}) + ${t('typeSingle')}`;
+    }
+    switch (p.bracketType) {
       case 'double_elimination':
         return t('typeDouble') || 'Podwójna eliminacja';
       case 'round_robin':
@@ -206,13 +211,30 @@ export function ImportWholeNakkaTournamentDialog({
                     {preview.name}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   <Badge variant="outline" className="text-[11px] font-mono">
                     {preview.format} DO
                   </Badge>
                   <Badge variant="outline" className="text-[11px]">
-                    {bracketTypeLabel(preview.bracketType)}
+                    {bracketTypeLabel(preview)}
                   </Badge>
+                  <Badge variant="outline" className="text-[11px] font-mono">
+                    {t('legsToWinBadge', { count: preview.legsToWin })}
+                  </Badge>
+                  {preview.isCompleted ? (
+                    <Badge variant="secondary" className="text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                      {t('statusCompleted')}
+                    </Badge>
+                  ) : preview.status === 'in_progress' ? (
+                    <Badge variant="secondary" className="text-[11px] font-semibold bg-primary/15 text-primary border border-primary/30">
+                      {t('statusInProgress')}
+                    </Badge>
+                  ) : null}
+                  {preview.importedMatches && preview.importedMatches.length > 0 && (
+                    <Badge variant="outline" className="text-[11px] font-mono">
+                      {t('matchesCountBadge', { count: preview.importedMatches.length })}
+                    </Badge>
+                  )}
                 </div>
               </div>
 
