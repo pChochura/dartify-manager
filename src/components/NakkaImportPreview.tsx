@@ -211,6 +211,20 @@ export function NakkaImportPreview({
 
   const structureLabel = useMemo(() => {
     if (preview.phases && preview.phases.length > 1) {
+      return t('structureGroupsKnockout', { count: groupCount });
+    }
+    switch (preview.bracketType) {
+      case 'double_elimination':
+        return t('structureDoubleElim');
+      case 'round_robin':
+        return t('structureRoundRobin');
+      default:
+        return t('structureSingleElim');
+    }
+  }, [preview.phases, preview.bracketType, groupCount, t]);
+
+  const fullStructureTooltip = useMemo(() => {
+    if (preview.phases && preview.phases.length > 1) {
       return `${t('typeGroups')} (${groupCount}) + ${t('typeSingle')}`;
     }
     switch (preview.bracketType) {
@@ -271,11 +285,14 @@ export function NakkaImportPreview({
         </div>
 
         {mode === 'full' && (
-          <div className="flex-1 min-w-[120px] px-3 flex flex-col items-center justify-center gap-0.5">
+          <div
+            className="flex-1 min-w-[110px] px-2.5 flex flex-col items-center justify-center gap-0.5"
+            title={fullStructureTooltip}
+          >
             <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
               {t('metricStructure')}
             </span>
-            <span className="font-semibold text-xs text-foreground truncate max-w-[140px]">
+            <span className="font-semibold text-xs text-foreground whitespace-nowrap text-center">
               {structureLabel}
             </span>
           </div>
@@ -313,7 +330,7 @@ export function NakkaImportPreview({
 
       {/* 3. Preview Content */}
       {mode === 'roster' ? (
-        /* Roster Only Mode (No nested boxes) */
+        /* Roster Only Mode - Unified scrolling without nested scroll containers */
         <div className="flex flex-col gap-2 pt-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
             <span className="flex items-center gap-1.5">
@@ -325,7 +342,7 @@ export function NakkaImportPreview({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5 py-1 max-h-52 overflow-y-auto stylized-scrollbar pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5 py-1">
             {preview.players.map((p, idx) => (
               <div
                 key={idx}
@@ -342,7 +359,7 @@ export function NakkaImportPreview({
           </div>
         </div>
       ) : (
-        /* Full Mode with Tier 2 Tabs (No nested boxes) */
+        /* Full Mode with Tier 2 Tabs - Unified scrolling without nested scroll containers */
         <Tabs defaultValue={defaultTab} className="w-full">
           <TabsList size="sm" className="mb-2">
             {hasGroups && (
@@ -366,7 +383,7 @@ export function NakkaImportPreview({
           {/* TAB: Groups Preview */}
           {hasGroups && (
             <TabsContent value="groups" className="mt-0 outline-none">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-72 overflow-y-auto stylized-scrollbar pr-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {groupData.map((group) => (
                   <div key={group.groupNum} className="flex flex-col gap-2">
                     {/* Group Header */}
@@ -441,7 +458,7 @@ export function NakkaImportPreview({
           {/* TAB: Knockout Bracket Preview */}
           {hasKnockout && (
             <TabsContent value="bracket" className="mt-0 outline-none">
-              <div className="flex flex-col gap-4 max-h-72 overflow-y-auto stylized-scrollbar pr-1">
+              <div className="flex flex-col gap-4">
                 {knockoutRounds.length === 0 ? (
                   <div className="py-6 text-center text-xs text-muted-foreground">
                     {t('noKnockout')}
@@ -558,7 +575,7 @@ export function NakkaImportPreview({
 
           {/* TAB: Players Roster Preview */}
           <TabsContent value="players" className="mt-0 outline-none">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5 py-1 max-h-72 overflow-y-auto stylized-scrollbar pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-1.5 py-1">
               {preview.players.map((p, idx) => (
                 <div
                   key={idx}
