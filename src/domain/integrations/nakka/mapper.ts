@@ -4,7 +4,6 @@ import type {
   PlannedNakkaImport,
   NakkaImportPlayer,
   NakkaPlayerStats,
-  NakkaPlayerDto,
 } from './types';
 
 /**
@@ -69,42 +68,80 @@ export function mapNakkaTournamentToImport(
   const name = String(rawName).trim() || `Nakka Tournament (${nakkaId})`;
 
   // Determine format
-  const rawFormat = String(tourneyObj.format || '').toLowerCase();
+  const tSetting = (tourneyObj.t_setting && typeof tourneyObj.t_setting === 'object'
+    ? tourneyObj.t_setting
+    : {}) as Record<string, unknown>;
+  const rrSetting = (tourneyObj.rr_setting && typeof tourneyObj.rr_setting === 'object'
+    ? tourneyObj.rr_setting
+    : {}) as Record<string, unknown>;
+
+  const rawFormat = String(
+    tourneyObj.format ||
+    tSetting.startScore ||
+    rrSetting.startScore ||
+    tourneyObj.startScore ||
+    ''
+  ).toLowerCase();
   const format: '501' | '301' = rawFormat.includes('301') ? '301' : '501';
 
   // Determine bracket type
   const rawType = String(tourneyObj.type || tourneyObj.bracket_type || '').toLowerCase();
   let bracketType: 'single_elimination' | 'double_elimination' | 'round_robin' = 'single_elimination';
-  if (rawType.includes('double elimination') || rawType.includes('double_elimination') || rawType.includes('de')) {
+  if (
+    rawType.includes('double elimination') ||
+    rawType.includes('double_elimination') ||
+    rawType.includes('de') ||
+    (Array.isArray(tourneyObj.dw_table) && tourneyObj.dw_table.length > 0) ||
+    (Array.isArray(tourneyObj.dl_table) && tourneyObj.dl_table.length > 0)
+  ) {
     bracketType = 'double_elimination';
-  } else if (rawType.includes('robin') || rawType.includes('group') || rawType.includes('league')) {
+  } else if (
+    rawType.includes('robin') ||
+    rawType.includes('group') ||
+    rawType.includes('league') ||
+    Boolean(rrSetting.round_robin) ||
+    (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0)
+  ) {
     bracketType = 'round_robin';
   }
 
   // Extract players
-  const rawPlayersList = (data.players ||
+  const rawPlayersList = (
+    data.entry_list ||
+    tourneyObj.entry_list ||
+    data.players ||
     tourneyObj.players ||
     data.members ||
     tourneyObj.members ||
-    []) as NakkaPlayerDto[];
+    []
+  ) as Array<Record<string, unknown>>;
 
   const players: NakkaImportPlayer[] = [];
   const seenNames = new Set<string>();
 
   for (let i = 0; i < rawPlayersList.length; i++) {
     const p = rawPlayersList[i];
-    const candidateName = (p?.name || '').trim();
+    const candidateName = (typeof p?.name === 'string' ? p.name : '').trim();
     if (candidateName.length < 2) continue;
 
     const lower = candidateName.toLowerCase();
     if (seenNames.has(lower)) continue;
     seenNames.add(lower);
 
+    const seedNum =
+      typeof p.seed === 'number' && p.seed > 0
+        ? p.seed
+        : typeof p.index === 'number' && p.index > 0
+        ? p.index
+        : players.length + 1;
+
+    const playerId = p.tpid ? String(p.tpid) : p.id ? String(p.id) : undefined;
+
     players.push({
       name: candidateName,
-      seed: typeof p.seed === 'number' && p.seed > 0 ? p.seed : players.length + 1,
+      seed: seedNum,
       rating: typeof p.rating === 'number' ? p.rating : undefined,
-      nakkaId: p.id ? String(p.id) : undefined,
+      nakkaId: playerId,
     });
   }
 

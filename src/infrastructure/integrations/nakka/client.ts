@@ -22,7 +22,7 @@ export class NakkaHttpClient {
     }
 
     try {
-      const endpoint = `${NAKKA_API_BASE}/tournament/get?id=${encodeURIComponent(nakkaId)}`;
+      const endpoint = `${NAKKA_API_BASE}/tournament/get?tdid=${encodeURIComponent(nakkaId)}&id=${encodeURIComponent(nakkaId)}`;
       const res = await fetch(endpoint, {
         method: 'GET',
         headers: {

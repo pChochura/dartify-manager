@@ -116,6 +116,43 @@ describe('Nakka Integration Mapper', () => {
       }
     });
 
+    it('maps real Nakka API response structure with entry_list and rr_setting', () => {
+      const raw = {
+        result: 0,
+        tournament: {
+          tdid: 't_jkGO_1066',
+          title: 'Laguna Cup 10',
+          rr_setting: { round_robin: 1, startScore: 501 },
+          t_setting: { tournament: 1, startScore: 501 },
+          entry_list: [
+            { tpid: 'x0NU', name: 'Norbert Bożejewicz', c: '', index: 1 },
+            { tpid: '5TgW', name: 'Tomasz Bożyk', c: '', index: 2 },
+          ],
+        },
+      };
+
+      const res = mapNakkaTournamentToImport(raw, 't_jkGO_1066');
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      expect(res.value.name).toBe('Laguna Cup 10');
+      expect(res.value.format).toBe('501');
+      expect(res.value.bracketType).toBe('round_robin');
+      expect(res.value.players).toHaveLength(2);
+      expect(res.value.players[0]).toEqual({
+        name: 'Norbert Bożejewicz',
+        seed: 1,
+        nakkaId: 'x0NU',
+        rating: undefined,
+      });
+      expect(res.value.players[1]).toEqual({
+        name: 'Tomasz Bożyk',
+        seed: 2,
+        nakkaId: '5TgW',
+        rating: undefined,
+      });
+    });
+
     it('returns error if Nakka result code is non-zero', () => {
       const raw = {
         result: -1,
