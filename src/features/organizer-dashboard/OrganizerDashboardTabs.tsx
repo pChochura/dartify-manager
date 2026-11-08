@@ -18,6 +18,7 @@ import {
   Tv,
   ArrowRight,
   Info,
+  Globe,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -26,6 +27,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { TournamentCard } from '@/components/TournamentCard';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
 import { CloneTournamentDialog } from '@/features/tournament-clone/CloneTournamentDialog';
+import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
 import { TournamentDetailsOverlay } from '@/features/tournament-details/TournamentDetailsOverlay';
 import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard';
 import { OrganizerLeaguesSection } from '@/features/league-management/OrganizerLeaguesSection';
@@ -100,6 +102,8 @@ export function OrganizerDashboardTabs({
     defaultValue: 'tournaments',
     validTabs: VALID_DASHBOARD_TABS,
   });
+
+  const [isNakkaOpen, setIsNakkaOpen] = React.useState(false);
 
   // Resolve top-level tab (Tier 1) and sub-view tab (Tier 2 under tournaments)
   const topTab =
@@ -338,32 +342,49 @@ export function OrganizerDashboardTabs({
                 {allTournaments.length}
               </span>
             </div>
-            {/* Tier 2 Filter Tabs */}
-            <TabsList
-              size="sm"
-              className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end"
-            >
-              <TabsTrigger value="active">
-                <Sparkles className="size-3.5" />
-                <span>{t('activeAndUpcoming')}</span>
-                <TabsCount>{activeTournaments.length}</TabsCount>
-              </TabsTrigger>
-              <TabsTrigger value="history">
-                <History className="size-3.5" />
-                <span>{t('history')}</span>
-                <TabsCount>{historicalTournaments.length}</TabsCount>
-              </TabsTrigger>
-              <TabsTrigger value="trash">
-                <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
-                <span>{t('trash.tabTitle') || 'Kosz'}</span>
-                {archivedTournaments.length > 0 && (
-                  <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
-                    {archivedTournaments.length}
-                  </TabsCount>
-                )}
-              </TabsTrigger>
-            </TabsList>
+            {/* Tier 2 Filter Tabs & Nakka Import CTA */}
+            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar">
+              <TabsList
+                size="sm"
+                className="w-full sm:w-auto max-w-full overflow-x-auto no-scrollbar flex items-center justify-start sm:justify-end"
+              >
+                <TabsTrigger value="active">
+                  <Sparkles className="size-3.5" />
+                  <span>{t('activeAndUpcoming')}</span>
+                  <TabsCount>{activeTournaments.length}</TabsCount>
+                </TabsTrigger>
+                <TabsTrigger value="history">
+                  <History className="size-3.5" />
+                  <span>{t('history')}</span>
+                  <TabsCount>{historicalTournaments.length}</TabsCount>
+                </TabsTrigger>
+                <TabsTrigger value="trash">
+                  <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
+                  <span>{t('trash.tabTitle') || 'Kosz'}</span>
+                  {archivedTournaments.length > 0 && (
+                    <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
+                      {archivedTournaments.length}
+                    </TabsCount>
+                  )}
+                </TabsTrigger>
+              </TabsList>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsNakkaOpen(true)}
+                className="h-8 rounded-xl font-semibold px-3 text-xs gap-1.5 border-border/60 hover:bg-muted/40 shadow-2xs shrink-0"
+              >
+                <Globe className="size-3.5 text-primary" />
+                <span>{tTourn('importWholeNakka.button')}</span>
+              </Button>
+            </div>
           </div>
+
+          <ImportWholeNakkaTournamentDialog
+            isOpen={isNakkaOpen}
+            onClose={() => setIsNakkaOpen(false)}
+          />
 
           <TabsContent value="active" className="mt-0 outline-none">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

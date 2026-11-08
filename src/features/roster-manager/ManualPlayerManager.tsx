@@ -20,7 +20,6 @@ import {
   UserCheck,
   Users,
   X,
-  Globe,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,11 +32,9 @@ import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { MatchRow, ThrowRow } from '@/types/rows';
 import { fetchTournamentThrowsClient } from '@/lib/supabase/realtime';
 import { TournamentStatsLeaderboard } from '@/features/tournament-stats/TournamentStatsLeaderboard';
-import { BulkAddDialog } from './BulkAddDialog';
-import { ImportFromNakkaDialog } from '@/features/tournament-import-export/ImportFromNakkaDialog';
+import { AddPlayersOverlay } from './AddPlayersOverlay';
 import { PlayerDetailsDialog } from './PlayerDetailsDialog';
 import { PlayerRosterList } from './PlayerRosterList';
-import { SingleAddForm } from './SingleAddForm';
 import { SubstitutePlayerDialog } from './SubstitutePlayerDialog';
 import type { RosterPlayer, Translator } from './model';
 import { useRosterManager } from './useRosterManager';
@@ -88,7 +85,6 @@ export function ManualPlayerManager({
   const [showArchived, setShowArchived] = useState(false);
   const [substitutingPlayer, setSubstitutingPlayer] = useState<RosterPlayer | null>(null);
   const [selectedSoloIds, setSelectedSoloIds] = useState<string[]>([]);
-  const [isNakkaOpen, setIsNakkaOpen] = useState(false);
   const [subView, setSubView] = useState<'stats' | 'roster'>(() =>
     !isOpen && tournamentStatus ? 'stats' : 'roster'
   );
@@ -186,6 +182,43 @@ export function ManualPlayerManager({
           </div>
 
           <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            {/* Unified Add Players Button (Single entry point hiding context menu / dialog overlay) */}
+            {isOpen && (
+              <AddPlayersOverlay
+                t={t}
+                tournamentId={tournamentId}
+                isFull={roster.isFull}
+                maxPlayers={maxPlayers}
+                remainingSlots={roster.remainingSlots}
+                isDoubles={isDoubles}
+                singleNickname={roster.singleNickname}
+                onSingleNicknameChange={roster.changeSingleNickname}
+                isAddingSingle={roster.isAddingSingle}
+                singleError={roster.singleError}
+                onAddSingle={roster.addSingle}
+                onAddPair={(p1, p2, name) =>
+                  roster.addSingle({
+                    teamName: name,
+                    teamPlayer1Name: p1,
+                    teamPlayer2Name: p2,
+                    isUnpaired: false,
+                  })
+                }
+                onAddSolo={(p1) =>
+                  roster.addSingle({
+                    teamPlayer1Name: p1,
+                    isUnpaired: true,
+                  })
+                }
+                bulkText={roster.bulkText}
+                onBulkTextChange={roster.setBulkText}
+                bulkAnalysis={roster.bulkAnalysis}
+                bulkError={roster.bulkError}
+                isAddingBulk={roster.isAddingBulk}
+                onAddBulk={roster.addBulk}
+              />
+            )}
+
             {/* Total Capacity counter */}
             <Badge
               variant="outline"
@@ -268,66 +301,6 @@ export function ManualPlayerManager({
             )}
           </div>
         </div>
-
-        {/* Unified Add Bar */}
-        {isOpen && (
-          <SingleAddForm
-            t={t}
-            nickname={roster.singleNickname}
-            onNicknameChange={roster.changeSingleNickname}
-            isFull={roster.isFull}
-            maxPlayers={maxPlayers}
-            isAdding={roster.isAddingSingle}
-            error={roster.singleError}
-            onSubmit={roster.addSingle}
-            isDoubles={isDoubles}
-            onSubmitSolo={(p1) =>
-              roster.addSingle({
-                teamPlayer1Name: p1,
-                isUnpaired: true,
-              })
-            }
-            onSubmitPair={(p1, p2, name) =>
-              roster.addSingle({
-                teamName: name,
-                teamPlayer1Name: p1,
-                teamPlayer2Name: p2,
-                isUnpaired: false,
-              })
-            }
-            bulkAddButton={
-              <div className="flex items-center gap-1.5 shrink-0">
-                <BulkAddDialog
-                  t={t}
-                  open={roster.isBulkOpen}
-                  onOpenChange={roster.setIsBulkOpen}
-                  isFull={roster.isFull}
-                  maxPlayers={maxPlayers}
-                  remainingSlots={roster.remainingSlots}
-                  text={roster.bulkText}
-                  onTextChange={roster.setBulkText}
-                  analysis={roster.bulkAnalysis}
-                  error={roster.bulkError}
-                  isAdding={roster.isAddingBulk}
-                  onSubmit={roster.addBulk}
-                  isDoubles={isDoubles}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={roster.isFull}
-                  onClick={() => setIsNakkaOpen(true)}
-                  className="h-9 px-3 rounded-control gap-1.5 text-xs font-semibold border-border/60 hover:bg-muted/40 enabled:active:scale-[0.96] shrink-0"
-                  title={t('playersManagement.importFromNakka')}
-                >
-                  <Globe className="size-3.5 text-muted-foreground" />
-                  <span className="hidden sm:inline">Nakka</span>
-                </Button>
-              </div>
-            }
-          />
-        )}
 
         {/* Live Search - only shown when roster has 6+ players or query active */}
         {showSearch && (
@@ -636,13 +609,6 @@ export function ManualPlayerManager({
           </div>
         </div>
       )}
-
-      {/* Nakka (n01) Tournament Roster Importer Dialog */}
-      <ImportFromNakkaDialog
-        isOpen={isNakkaOpen}
-        onClose={() => setIsNakkaOpen(false)}
-        tournamentId={tournamentId}
-      />
     </>
   );
 }

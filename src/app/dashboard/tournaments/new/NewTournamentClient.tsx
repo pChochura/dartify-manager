@@ -32,11 +32,13 @@ import {
   Calendar,
   FileText,
   Flame,
+  Globe,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
   type ExtraDivisionDraft,
 } from '@/features/tournament-divisions/TournamentDivisionsSection';
+import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
 
 import {
   TournamentLeagueSelector,
@@ -274,6 +276,7 @@ export function NewTournamentClient({
   };
 
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  const [isNakkaImportOpen, setIsNakkaImportOpen] = useState(false);
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const bottomErrorRef = useRef<HTMLDivElement>(null);
@@ -463,27 +466,44 @@ export function NewTournamentClient({
           title={t('createNewTitle')}
           description={t('createNewSubtitle')}
           actions={
-            <Button
-              type="submit"
-              form="tournament-create-form"
-              size="sm"
-              disabled={submitting}
-              className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{t('submitting')}</span>
-                </>
-              ) : (
-                <>
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>{t('submitBtn')}</span>
-                </>
-              )}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsNakkaImportOpen(true)}
+                className="rounded-xl h-9 px-3.5 font-semibold border-border/60 gap-1.5 shadow-2xs hover:bg-muted/40"
+              >
+                <Globe className="size-3.5 text-primary" />
+                <span>{t('importWholeNakka.button')}</span>
+              </Button>
+              <Button
+                type="submit"
+                form="tournament-create-form"
+                size="sm"
+                disabled={submitting}
+                className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>{t('submitting')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>{t('submitBtn')}</span>
+                  </>
+                )}
+              </Button>
+            </div>
           }
           divided
+        />
+
+        <ImportWholeNakkaTournamentDialog
+          isOpen={isNakkaImportOpen}
+          onClose={() => setIsNakkaImportOpen(false)}
         />
 
         {serverError ? <InlineNotice className="mb-2">{serverError}</InlineNotice> : null}
