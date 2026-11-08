@@ -52,6 +52,13 @@ describe('phase (de)serialization', () => {
   it('returns an empty list for invalid input', () => {
     expect(parseTournamentPhases(null)).toEqual([]);
     expect(parseTournamentPhases({} as never)).toEqual([]);
+    expect(parseTournamentPhases('invalid-json')).toEqual([]);
+  });
+
+  it('parses valid stringified JSON array', () => {
+    const phases = createDefaultTournamentPhases('groups', 16);
+    const jsonStr = JSON.stringify(serializeTournamentPhases(phases));
+    expect(parseTournamentPhases(jsonStr)).toEqual(phases);
   });
 });
 
@@ -76,6 +83,16 @@ describe('isDefaultPhaseName & resolvePhaseSemanticName', () => {
   });
 
   it('resolves semantic name correctly for localization', () => {
+    // Null or undefined phase safely resolves to default
+    expect(resolvePhaseSemanticName(null)).toEqual({
+      kind: 'format',
+      format: 'single_elimination',
+    });
+    expect(resolvePhaseSemanticName(undefined)).toEqual({
+      kind: 'format',
+      format: 'single_elimination',
+    });
+
     // Default Polish phase name stored in DB resolves to semantic format key
     expect(
       resolvePhaseSemanticName({

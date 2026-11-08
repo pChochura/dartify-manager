@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { createDefaultTournamentPhases, parseTournamentPhases } from '@/domain/tournament/phases';
+import { createDefaultTournamentPhases, parseTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { countRounds, deriveTvBoardView, getRoundTitleKey } from '@/domain/tournament/tv-view';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
 import { fetchTournamentThrowsClient, subscribeToFeatureFlags } from '@/lib/supabase/realtime';
@@ -175,8 +175,13 @@ export function TVScoreboardClient({
 
   const phases = useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
-    return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-  }, [tournament.phases, tournament.max_players]);
+    return stored.length
+      ? stored
+      : createDefaultTournamentPhases(
+          (tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+          tournament.max_players || 16
+        );
+  }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
 
   const hasGroups = useMemo(
     () => phases.some((p) => p.format === 'groups' || p.format === 'round_robin') || matches.some((m) => m.group_number != null),

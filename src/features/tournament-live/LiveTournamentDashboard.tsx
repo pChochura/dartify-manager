@@ -257,7 +257,10 @@ function LiveTournamentDashboardInner({
   }, [tournament.status, tournament.game_mode, tournament.legs_to_win, liveBoards.length, livePlayers.length, configuredPhases, liveMatches, currentTime]);
 
   // Phase Progression and Rollback
-  const parsedPhases = useMemo(() => parseTournamentPhases(tournament.phases), [tournament.phases]);
+  const parsedPhases = useMemo(() => {
+    const parsed = parseTournamentPhases(tournament.phases);
+    return parsed.length > 0 ? parsed : configuredPhases;
+  }, [tournament.phases, configuredPhases]);
   const rollbackEligibility = useMemo(() => evaluatePhaseRollbackEligibility(liveMatches || []), [liveMatches]);
   const phaseProgress = useMemo(() => evaluatePhaseProgress(parsedPhases, liveMatches || []), [parsedPhases, liveMatches]);
   const isReadyToAdvance = !isOpen && phaseProgress.status === 'advance';

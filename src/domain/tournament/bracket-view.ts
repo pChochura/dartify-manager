@@ -395,10 +395,10 @@ export function projectSinglePhaseColumns(
  */
 export function buildDoubleEliminationSections(
   phaseMatches: MatchRow[],
-  phase: TournamentPhase,
+  phase: TournamentPhase | undefined,
   phaseIndex: number
 ): DoubleEliminationBracket | null {
-  if (phase.format !== 'double_elimination' || phaseMatches.length === 0) {
+  if (!phase || phase.format !== 'double_elimination' || phaseMatches.length === 0) {
     return null;
   }
 

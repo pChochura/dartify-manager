@@ -31,7 +31,7 @@ import { getStartingScore, resolveMatchGameMode } from '@/domain/tournament/brac
 import { getPossibleCheckoutDarts } from '@/domain/tournament/checkouts';
 import { DartsAtDoublePromptDialog } from '@/features/match-scorer/DartsAtDoublePromptDialog';
 import { getLegStarterPlayerId } from '@/domain/match/scoring';
-import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
 import { resolveMatchDisplayTitle } from '@/features/match-scorer/match-title';
@@ -145,8 +145,11 @@ export function StationScorerView({
     const stored = parseTournamentPhases(controller.tournament.phases);
     return stored.length
       ? stored
-      : createDefaultTournamentPhases('single_elimination', controller.tournament.max_players);
-  }, [controller.tournament.phases, controller.tournament.max_players]);
+      : createDefaultTournamentPhases(
+          (controller.tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+          controller.tournament.max_players || 16
+        );
+  }, [controller.tournament.phases, controller.tournament.bracket_type, controller.tournament.max_players]);
 
   const matchTitle = controller.currentMatch
     ? resolveMatchDisplayTitle(controller.currentMatch, phases, tournamentMatches, {

@@ -108,6 +108,7 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
 
   for (let phaseIndex = 0; phaseIndex < phases.length; phaseIndex++) {
     const phase = phases[phaseIndex];
+    if (!phase) continue;
     const format = phase.format;
     const gameMode = phase.gameMode || baseGameMode;
     const legsToWin = phase.legsToWin || baseLegsToWin;

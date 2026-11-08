@@ -238,15 +238,23 @@ export function isDefaultPhaseName(
   return false;
 }
 
-export function resolvePhaseSemanticName(phase: {
+export function resolvePhaseSemanticName(phase?: {
   name?: string | null;
-  format: TournamentPhaseFormat;
-}): PhaseNameResolution {
+  format?: TournamentPhaseFormat | null;
+} | null): PhaseNameResolution {
+  if (!phase) {
+    return {
+      kind: 'format',
+      format: 'single_elimination',
+    };
+  }
+
+  const format = phase.format || 'single_elimination';
   const name = phase.name?.trim();
   if (!name) {
     return {
       kind: 'format',
-      format: phase.format,
+      format,
     };
   }
 
@@ -258,11 +266,11 @@ export function resolvePhaseSemanticName(phase: {
     };
   }
 
-  if (isDefaultPhaseName(name, phase.format)) {
+  if (isDefaultPhaseName(name, format)) {
     const matchNumber = name.match(/\d+$/);
     return {
       kind: 'format',
-      format: phase.format,
+      format,
       number: matchNumber ? parseInt(matchNumber[0], 10) : undefined,
     };
   }
@@ -274,9 +282,17 @@ export function resolvePhaseSemanticName(phase: {
 }
 
 export function parseTournamentPhases(value: Json | null | undefined): TournamentPhase[] {
-  if (!Array.isArray(value)) return [];
+  let raw = value;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(raw)) return [];
 
-  return value.flatMap((item, index) => {
+  return raw.flatMap((item, index) => {
     if (
       item === null ||
       typeof item !== 'object' ||
@@ -459,6 +475,8 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
         : undefined,
     });
   }
+
+  if (phases.length === 0) return null;
 
   if (phases[0].format === 'groups' || phases[0].format === 'round_robin') {
     if (phases.length < 2) return null;

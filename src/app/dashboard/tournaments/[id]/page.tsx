@@ -50,13 +50,12 @@ export default async function TournamentDetailPage({ params }: TournamentDetailP
     findTournamentDivisions(supabase, tournament),
   ]);
 
-  const isOpen = tournament.status === 'open';
   const tournamentPhases = parseTournamentPhases(tournament.phases);
   const configuredPhases = tournamentPhases.length
     ? tournamentPhases
     : createDefaultTournamentPhases(
-        isOpen ? (tournament.bracket_type as TournamentPhaseFormat) : 'single_elimination',
-        tournament.max_players
+        (tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+        tournament.max_players || 16
       );
 
   const cookieStore = cookies();

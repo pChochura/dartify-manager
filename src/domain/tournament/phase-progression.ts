@@ -38,6 +38,7 @@ export function resolvePhaseGroupCount(
   plannedPlayers: number,
   actualPlayers: number
 ): TournamentPhase {
+  if (!phase) return phase;
   const isGroupFormat = phase.format === 'groups' || phase.format === 'round_robin';
   if (!isGroupFormat || phase.groupCount !== recommendGroupCount(plannedPlayers)) return phase;
   return {
@@ -51,8 +52,8 @@ export type PhaseProgress =
   | { status: 'tournament_complete' }
   | { status: 'advance'; currentPhaseIndex: number; currentPhaseMatches: MatchRow[] };
 
-export function getChampionId(phase: TournamentPhase, phaseMatches: MatchRow[]): string | null {
-  if (phaseMatches.length === 0) return null;
+export function getChampionId(phase: TournamentPhase | undefined | null, phaseMatches: MatchRow[]): string | null {
+  if (!phase || phaseMatches.length === 0) return null;
   const lastRound = Math.max(...phaseMatches.map((item) => item.round));
   if (phase.format === 'single_elimination') {
     return phaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
@@ -85,14 +86,25 @@ export function getChampionId(phase: TournamentPhase, phaseMatches: MatchRow[]):
 
 /** Determines whether the latest phase is finished and what should happen next. */
 export function evaluatePhaseProgress(phases: TournamentPhase[], matches: MatchRow[]): PhaseProgress {
+  if (matches.length === 0) {
+    return { status: 'in_progress' };
+  }
   const currentPhaseIndex = Math.max(...matches.map((match) => match.phase_index ?? 0));
   const currentPhaseMatches = matches.filter((match) => (match.phase_index ?? 0) === currentPhaseIndex);
   if (!currentPhaseMatches.every((match) => TERMINAL_MATCH_STATUSES.has(match.status))) {
     return { status: 'in_progress' };
   }
 
-  if (currentPhaseIndex >= phases.length - 1) {
-    return getChampionId(phases[currentPhaseIndex], currentPhaseMatches)
+  if (phases.length === 0 || currentPhaseIndex >= phases.length - 1) {
+    const currentPhase = phases[currentPhaseIndex];
+    if (!currentPhase) {
+      const lastRound = Math.max(...currentPhaseMatches.map((item) => item.round));
+      const finalMatch =
+        currentPhaseMatches.find((m) => m.round === lastRound && m.next_match_id === null) ??
+        currentPhaseMatches.find((m) => m.round === lastRound);
+      return finalMatch?.winner_id ? { status: 'tournament_complete' } : { status: 'in_progress' };
+    }
+    return getChampionId(currentPhase, currentPhaseMatches)
       ? { status: 'tournament_complete' }
       : { status: 'in_progress' };
   }

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { GroupStandingsDialog } from '@/features/group-stage/GroupStandingsDialog';
 import { buildBracketView } from '@/domain/tournament/bracket-view';
 import { derivePlayerInPlayState } from '@/domain/tournament/player-in-play';
-import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { MatchdayConsoleHeader } from './MatchdayConsoleHeader';
 import { MissionControlHero } from './MissionControlHero';
 import { ConsoleDeck } from './ConsoleDeck';
@@ -45,8 +45,11 @@ export function PlayerInPlayView({
     const stored = parseTournamentPhases(tournament.phases);
     return stored.length
       ? stored
-      : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-  }, [tournament.phases, tournament.max_players]);
+      : createDefaultTournamentPhases(
+          (tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+          tournament.max_players || 16
+        );
+  }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
 
   const inPlayState = derivePlayerInPlayState(
     storedPlayer.id,

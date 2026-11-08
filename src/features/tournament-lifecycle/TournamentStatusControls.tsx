@@ -34,7 +34,7 @@ import { confirmAllPlayersAction } from '@/app/dashboard/tournaments/actions';
 import type { RosterPlayer } from '@/features/roster-manager/model';
 import { useTournamentDraftSafe } from './TournamentDraftContext';
 import { generateOrderedPlayers, buildGroupDraft, type DraftGenerationMode, type GroupDraft } from '@/domain/tournament/seeding';
-import { parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
+import { createDefaultTournamentPhases, parseTournamentPhases, recommendGroupCount, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { calculateStructurePreview } from '@/domain/tournament/structure-preview';
 import { formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import { evaluatePhaseProgress, evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
@@ -191,7 +191,16 @@ export function TournamentStatusControls({
     [matches]
   );
 
-  const parsedPhases = parseTournamentPhases(phases);
+  const parsedPhases = useMemo(() => {
+    const parsed = parseTournamentPhases(phases);
+    if (parsed.length > 0) return parsed;
+    const fallbackFormat: TournamentPhaseFormat = bracketType === 'double_elimination'
+      ? 'double_elimination'
+      : bracketType === 'groups'
+      ? 'groups'
+      : 'single_elimination';
+    return createDefaultTournamentPhases(fallbackFormat, 16);
+  }, [phases, bracketType]);
   const phaseProgress = useMemo(
     () => evaluatePhaseProgress(parsedPhases, matches || []),
     [parsedPhases, matches]

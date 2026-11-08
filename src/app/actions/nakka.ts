@@ -196,6 +196,8 @@ export async function importWholeNakkaTournamentAction(
       .from('tournaments')
       .update({
         status: targetStatus,
+        bracket_type: phases[0].format,
+        phases: serializeTournamentPhases(phases),
         updated_at: new Date().toISOString(),
       })
       .eq('id', tournamentId);

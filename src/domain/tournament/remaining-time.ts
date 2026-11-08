@@ -156,6 +156,7 @@ export function calculateTournamentRemainingTime(
     // Project player advancement up to currentPhaseIndex
     for (let pIdx = 0; pIdx <= currentPhaseIndex; pIdx++) {
       const p = phases[pIdx];
+      if (!p) continue;
       if (p.format === 'groups' || p.format === 'round_robin') {
         const gCount = p.format === 'round_robin' ? 1 : Math.max(1, p.groupCount);
         const qCount = Math.max(1, p.qualifiersPerGroup);
@@ -168,6 +169,7 @@ export function calculateTournamentRemainingTime(
     // Now calculate future phases
     for (let fIdx = currentPhaseIndex + 1; fIdx < phases.length; fIdx++) {
       const fPhase = phases[fIdx];
+      if (!fPhase) continue;
       const pLegs = fPhase.legsToWin || legsToWin || 2;
       if (fPhase.format === 'single_elimination') {
         const dims = calculateBracketDimensions(Math.max(2, currentAdvancing));

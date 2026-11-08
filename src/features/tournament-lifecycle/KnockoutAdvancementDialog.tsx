@@ -91,7 +91,7 @@ export function KnockoutAdvancementDialog({
 
       const pIndex = progress.currentPhaseIndex;
       const prior = phases[pIndex];
-      const groupCount = prior.format === 'round_robin' ? 1 : prior.groupCount;
+      const groupCount = prior?.format === 'round_robin' ? 1 : (prior?.groupCount ?? 1);
       const groupStandings = getGroupStandings(progress.currentPhaseMatches, players as PlayerRow[], groupCount);
       const partition = partitionGroupStandings(
         groupStandings,

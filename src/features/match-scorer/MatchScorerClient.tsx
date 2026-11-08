@@ -50,7 +50,7 @@ import { useDismissOnBack } from '@/hooks/useDismissOnBack';
 import { lockPageScroll } from '@/lib/browser/scroll-lock';
 import { derivePlayerInPlayState, type GroupOverview } from '@/domain/tournament/player-in-play';
 import { getGroupStandings } from '@/domain/tournament/phase-engine';
-import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { BoardSwitcherDialog } from '@/features/board-station/BoardSwitcherDialog';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import type { ThrowRow } from '@/app/match/actions';
@@ -159,8 +159,13 @@ export function MatchScorerClient({
 
   const phases = useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
-    return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-  }, [tournament.phases, tournament.max_players]);
+    return stored.length
+      ? stored
+      : createDefaultTournamentPhases(
+          (tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+          tournament.max_players || 16
+        );
+  }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
 
   const playerInPlayState = useMemo(() => {
     if (!tournamentMatches || tournamentMatches.length === 0 || !player1) return null;

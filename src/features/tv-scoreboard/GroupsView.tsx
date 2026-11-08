@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Users } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { AutoFitContainer } from './AutoFitContainer';
-import { parseTournamentPhases, createDefaultTournamentPhases } from '@/domain/tournament/phases';
+import { parseTournamentPhases, createDefaultTournamentPhases, type TournamentPhaseFormat } from '@/domain/tournament/phases';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getGroupStandings, resolveWildcardPlayerIds } from '@/domain/tournament/phase-engine';
 import type { TvViewModel } from './model';
@@ -21,8 +21,13 @@ export function GroupsView({ model }: GroupsViewProps) {
 
   const phases = useMemo(() => {
     const stored = parseTournamentPhases(tournament.phases);
-    return stored.length ? stored : createDefaultTournamentPhases('single_elimination', tournament.max_players);
-  }, [tournament.phases, tournament.max_players]);
+    return stored.length
+      ? stored
+      : createDefaultTournamentPhases(
+          (tournament.bracket_type as TournamentPhaseFormat) || 'single_elimination',
+          tournament.max_players || 16
+        );
+  }, [tournament.phases, tournament.bracket_type, tournament.max_players]);
 
   const groupMatches = useMemo(() => matches.filter((m) => m.group_number != null), [matches]);
 

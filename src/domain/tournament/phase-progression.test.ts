@@ -103,6 +103,18 @@ describe('phase progress', () => {
     expect(getChampionId(double, [grandFinal, { ...reset, status: 'cancelled' }])).toBe('gf-winner');
   });
 
+  it('safely handles missing or empty phase configurations without throwing', () => {
+    expect(getChampionId(undefined, [matchRow({ winner_id: 'p1' })])).toBeNull();
+    expect(getChampionId(null, [matchRow({ winner_id: 'p1' })])).toBeNull();
+
+    const final = matchRow({ status: 'completed', winner_id: 'p1' });
+    // Empty phases array with completed final match
+    expect(evaluatePhaseProgress([], [final])).toEqual({ status: 'tournament_complete' });
+    // Match with higher phase_index than configured phases
+    const knockoutMatch = matchRow({ phase_index: 1, status: 'completed', winner_id: 'p1' });
+    expect(evaluatePhaseProgress(single, [knockoutMatch])).toEqual({ status: 'tournament_complete' });
+  });
+
   it('picks the last played match as elimination phase winner', () => {
     const matches = [
       matchRow({ id: 'r1', round: 1, status: 'completed', winner_id: 'x' }),
