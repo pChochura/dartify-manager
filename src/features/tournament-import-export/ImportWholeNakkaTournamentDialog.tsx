@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Globe, Loader2, Trophy, Users } from '@/components/icons';
+import { AlertCircle, Check, Globe, Loader2 } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
@@ -13,12 +13,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   fetchNakkaTournamentAction,
   importWholeNakkaTournamentAction,
 } from '@/app/actions/nakka';
 import type { PlannedNakkaImport } from '@/domain/integrations/nakka/types';
+import { NakkaImportPreview } from '@/components/NakkaImportPreview';
 
 interface ImportWholeNakkaTournamentDialogProps {
   isOpen: boolean;
@@ -97,22 +97,6 @@ export function ImportWholeNakkaTournamentDialog({
     setPreview(null);
     setErrorMessage(null);
     setSuccessTournamentId(null);
-  };
-
-  const bracketTypeLabel = (p: PlannedNakkaImport) => {
-    if (p.phases && p.phases.length > 1) {
-      const gPhase = p.phases.find((ph) => ph.format === 'groups');
-      const gCount = gPhase?.groupCount || 4;
-      return `${t('typeGroups')} (${gCount}) + ${t('typeSingle')}`;
-    }
-    switch (p.bracketType) {
-      case 'double_elimination':
-        return t('typeDouble') || 'Podwójna eliminacja';
-      case 'round_robin':
-        return t('typeGroups') || 'Faza grupowa';
-      default:
-        return t('typeSingle') || 'Pojedyncza eliminacja';
-    }
   };
 
   return (
@@ -201,70 +185,9 @@ export function ImportWholeNakkaTournamentDialog({
             </div>
           )}
 
-          {/* Preview Section */}
+          {/* Preview Section - Canonical hairline design without nested boxes */}
           {preview && !successTournamentId && (
-            <div className="rounded-2xl border border-border/60 bg-muted/15 p-4 flex flex-col gap-3.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/40 pb-3">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Trophy className="size-4 text-primary shrink-0" />
-                  <span className="font-bold text-sm text-foreground truncate">
-                    {preview.name}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                  <Badge variant="outline" className="text-[11px] font-mono">
-                    {preview.format} DO
-                  </Badge>
-                  <Badge variant="outline" className="text-[11px]">
-                    {bracketTypeLabel(preview)}
-                  </Badge>
-                  <Badge variant="outline" className="text-[11px] font-mono">
-                    {t('legsToWinBadge', { count: preview.legsToWin })}
-                  </Badge>
-                  {preview.isCompleted ? (
-                    <Badge variant="secondary" className="text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                      {t('statusCompleted')}
-                    </Badge>
-                  ) : preview.status === 'in_progress' ? (
-                    <Badge variant="secondary" className="text-[11px] font-semibold bg-primary/15 text-primary border border-primary/30">
-                      {t('statusInProgress')}
-                    </Badge>
-                  ) : null}
-                  {preview.importedMatches && preview.importedMatches.length > 0 && (
-                    <Badge variant="outline" className="text-[11px] font-mono">
-                      {t('matchesCountBadge', { count: preview.importedMatches.length })}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-
-              {/* Roster & Participant Chips */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
-                  <span className="flex items-center gap-1.5">
-                    <Users className="size-3.5" />
-                    <span>{t('playersHeading', { count: preview.players.length })}</span>
-                  </span>
-                  <span className="font-mono text-[11px]">
-                    {preview.players.length} {t('playersCountUnit') || 'uczestników'}
-                  </span>
-                </div>
-
-                <div className="max-h-44 overflow-y-auto stylized-scrollbar flex flex-wrap gap-1.5 p-1 border border-border/40 rounded-xl bg-background/60">
-                  {preview.players.map((p, idx) => (
-                    <div
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-border/40 bg-card text-foreground text-xs font-medium"
-                    >
-                      <span className="font-mono text-[10px] text-muted-foreground">
-                        #{p.seed ?? idx + 1}
-                      </span>
-                      <span>{p.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <NakkaImportPreview preview={preview} mode="full" />
           )}
         </DialogBody>
 

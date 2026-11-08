@@ -29,7 +29,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import {
   fetchNakkaTournamentAction,
   importNakkaPlayersAction,
@@ -37,6 +36,7 @@ import {
 import type { PlannedNakkaImport } from '@/domain/integrations/nakka/types';
 import type { BulkNameAnalysis } from '@/domain/tournament/roster';
 import type { Translator } from './model';
+import { NakkaImportPreview } from '@/components/NakkaImportPreview';
 
 export type AddPlayerTab = 'single' | 'bulk' | 'nakka';
 
@@ -491,28 +491,7 @@ export function AddPlayersOverlay({
                 )}
 
                 {nakkaPreview && !nakkaSuccessCount && (
-                  <div className="rounded-xl border border-border/60 bg-muted/15 p-3 flex flex-col gap-2.5">
-                    <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                      <span className="font-bold text-xs text-foreground truncate">
-                        {nakkaPreview.name}
-                      </span>
-                      <Badge variant="outline" className="text-[10px] font-mono">
-                        {nakkaPreview.players.length} {t('playersManagement.playersUnit') || 'graczy'}
-                      </Badge>
-                    </div>
-
-                    <div className="max-h-36 overflow-y-auto stylized-scrollbar flex flex-wrap gap-1 p-1 bg-background/50 rounded-lg border border-border/40">
-                      {nakkaPreview.players.map((p, idx) => (
-                        <div
-                          key={idx}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border/40 bg-card text-foreground text-[11px]"
-                        >
-                          <span className="font-mono text-[9px] text-muted-foreground">#{p.seed ?? idx + 1}</span>
-                          <span>{p.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <NakkaImportPreview preview={nakkaPreview} mode="roster" />
                 )}
               </div>
             )}

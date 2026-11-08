@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, Check, Loader2 } from '@/components/icons';
+import { useTranslations } from 'next-intl';
+import { AlertCircle, Check, Globe, Loader2 } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
@@ -11,12 +12,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   fetchNakkaTournamentAction,
   importNakkaPlayersAction,
 } from '@/app/actions/nakka';
 import type { PlannedNakkaImport } from '@/domain/integrations/nakka/types';
+import { NakkaImportPreview } from '@/components/NakkaImportPreview';
 
 interface ImportFromNakkaDialogProps {
   isOpen: boolean;
@@ -31,6 +32,9 @@ export function ImportFromNakkaDialog({
   tournamentId,
   onSuccess,
 }: ImportFromNakkaDialogProps) {
+  const t = useTranslations('Tournament.importWholeNakka');
+  const tCommon = useTranslations('Common');
+
   const [inputUrl, setInputUrl] = useState('');
   const [isFetching, setIsFetching] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -40,7 +44,7 @@ export function ImportFromNakkaDialog({
 
   const handleFetchPreview = async () => {
     if (!inputUrl.trim()) {
-      setErrorMessage('Wprowadź link lub identyfikator turnieju Nakka (n01).');
+      setErrorMessage(t('urlRequired'));
       return;
     }
 
@@ -57,7 +61,7 @@ export function ImportFromNakkaDialog({
         setPreview(res.data);
       }
     } catch {
-      setErrorMessage('Nie udało się pobrać danych turnieju z Nakka.');
+      setErrorMessage(t('fetchError'));
     } finally {
       setIsFetching(false);
     }
@@ -81,7 +85,7 @@ export function ImportFromNakkaDialog({
         }, 1200);
       }
     } catch {
-      setErrorMessage('Wystąpił błąd podczas importowania graczy do turnieju.');
+      setErrorMessage(t('createError'));
     } finally {
       setIsImporting(false);
     }
@@ -104,138 +108,121 @@ export function ImportFromNakkaDialog({
         }
       }}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent size="lg">
         <DialogHeader
-          title="Import z Nakka (n01)"
+          icon={<Globe className="size-5 text-primary shrink-0" />}
+          title={t('button')}
+          onClose={() => {
+            resetState();
+            onClose();
+          }}
         />
 
-        <DialogBody className="space-y-4">
+        <DialogBody className="flex flex-col gap-4">
           <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            Wklej link do turnieju w Nakka, aby szybko przenieść graczy i rozstawienia.
+            {t('dialogDesc')}
           </p>
+
+          {/* URL Input Row */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              {t('inputLabel')}
+            </label>
+            <div className="flex items-center gap-2">
+              <Input
+                value={inputUrl}
+                onChange={(e) => {
+                  setInputUrl(e.target.value);
+                  if (errorMessage) setErrorMessage(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !isFetching && !isImporting) {
+                    e.preventDefault();
+                    handleFetchPreview();
+                  }
+                }}
+                placeholder={t('inputPlaceholder')}
+                disabled={isFetching || isImporting || Boolean(successCount)}
+                className="h-9 rounded-xl text-xs sm:text-sm font-mono flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFetchPreview}
+                disabled={isFetching || isImporting || !inputUrl.trim() || Boolean(successCount)}
+                className="h-9 rounded-xl text-xs font-semibold px-3.5 shrink-0"
+              >
+                {isFetching ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <span>{t('fetchBtn')}</span>
+                )}
+              </Button>
+            </div>
+          </div>
+
+          {/* Error Notice */}
           {errorMessage && (
-            <div className="p-3 text-xs bg-destructive/10 text-destructive border border-destructive/20 rounded-xl flex items-start gap-2">
-              <AlertCircle className="size-4 shrink-0 mt-0.5" />
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {successCount !== null ? (
-            <div className="py-6 text-center space-y-2">
-              <div className="size-12 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-                <Check className="size-6" />
+          {/* Success Notice */}
+          {successCount !== null && (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-400 flex items-center gap-2.5">
+              <Check className="size-4 shrink-0 text-emerald-400" />
+              <div className="flex flex-col gap-0.5">
+                <span className="font-bold text-sm">{t('success')}</span>
+                <span className="text-emerald-400/80">
+                  {t('playersHeading', { count: successCount })}
+                </span>
               </div>
-              <h3 className="text-sm font-bold">Pomyślnie zaimportowano graczy!</h3>
-              <p className="text-xs text-muted-foreground">
-                Dodano {successCount} graczy z turnieju {preview?.name}.
-              </p>
             </div>
-          ) : (
-            <>
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-muted-foreground">
-                  Link lub ID turnieju Nakka (n01)
-                </label>
-                <div className="flex gap-2">
-                  <Input
-                    value={inputUrl}
-                    onChange={(e) => setInputUrl(e.target.value)}
-                    placeholder="np. n01darts.com/.../comp.php?id=t_Ab1c_2345"
-                    className="h-9 text-xs rounded-xl flex-1"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleFetchPreview();
-                      }
-                    }}
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={isFetching || !inputUrl.trim()}
-                    onClick={handleFetchPreview}
-                    className="h-9 rounded-xl text-xs px-3 shrink-0"
-                  >
-                    {isFetching ? <Loader2 className="size-3.5 animate-spin" /> : 'Pobierz'}
-                  </Button>
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Obsługiwane są linki z <code className="font-mono text-[10px]">n01darts.com</code>, <code className="font-mono text-[10px]">nakka.com</code> oraz bezpośrednie ID turnieju.
-                </p>
-              </div>
+          )}
 
-              {preview && (
-                <div className="border border-border/60 rounded-xl p-3 bg-muted/20 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                      Podgląd turnieju
-                    </span>
-                    <Badge variant="outline" className="text-[10px]">
-                      {preview.format} • {preview.bracketType}
-                    </Badge>
-                  </div>
-
-                  <div className="text-sm font-bold tracking-tight">{preview.name}</div>
-
-                  <div className="text-xs text-muted-foreground">
-                    Liczba uczestników: <strong className="text-foreground">{preview.players.length}</strong>
-                  </div>
-
-                  {preview.players.length > 0 && (
-                    <div className="pt-1">
-                      <div className="text-[10px] text-muted-foreground mb-1">Pierwsi gracze:</div>
-                      <div className="flex flex-wrap gap-1 max-h-24 overflow-y-auto">
-                        {preview.players.slice(0, 12).map((p, idx) => (
-                          <span
-                            key={idx}
-                            className="text-[11px] bg-card border border-border/60 px-1.5 py-0.5 rounded-md"
-                          >
-                            {p.seed && <span className="font-mono text-muted-foreground mr-1">#{p.seed}</span>}
-                            {p.name}
-                          </span>
-                        ))}
-                        {preview.players.length > 12 && (
-                          <span className="text-[10px] text-muted-foreground self-center px-1">
-                            +{preview.players.length - 12} więcej...
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
+          {/* Roster Preview (No nested boxes) */}
+          {preview && successCount === null && (
+            <NakkaImportPreview preview={preview} mode="roster" />
           )}
         </DialogBody>
 
         <DialogFooter>
           <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={() => {
               resetState();
               onClose();
             }}
-            className="h-9 rounded-xl"
+            disabled={isImporting}
+            className="h-9 rounded-xl text-xs"
           >
-            Anuluj
+            {tCommon('cancel')}
           </Button>
 
           {preview && successCount === null && (
             <Button
+              type="button"
               variant="default"
               size="sm"
               disabled={isImporting}
               onClick={handleConfirmImport}
-              className="h-9 rounded-xl gap-2"
+              className="h-9 rounded-xl text-xs font-semibold gap-1.5"
             >
               {isImporting ? (
                 <>
                   <Loader2 className="size-3.5 animate-spin" />
-                  <span>Importowanie...</span>
+                  <span>{t('creating')}</span>
                 </>
               ) : (
-                <span>Dodaj {preview.players.length} graczy</span>
+                <>
+                  <Check className="size-3.5" />
+                  <span>{t('confirmBtn')}</span>
+                </>
               )}
             </Button>
           )}
