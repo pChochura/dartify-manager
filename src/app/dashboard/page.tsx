@@ -6,10 +6,11 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
 import { TooltipGuide } from '@/components/ui/tooltip';
-import { Plus, Tv } from '@/components/icons';
+import { Tv } from '@/components/icons';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import { createSupabaseLeagueRepository } from '@/infrastructure/supabase/league-repositories';
 import { OrganizerDashboardTabs } from '@/features/organizer-dashboard/OrganizerDashboardTabs';
+import { CreateTournamentDropdown } from '@/features/organizer-dashboard/CreateTournamentDropdown';
 
 export default async function DashboardPage() {
   const t = await getTranslations('Dashboard');
@@ -58,14 +59,7 @@ export default async function DashboardPage() {
           eyebrow={profile?.venue_name ? `${t('venueOverview')} • ${profile.full_name || user.email}` : (profile?.full_name || user.email)}
           title={profile?.venue_name || `${t('welcome')}, ${profile?.full_name || user.email?.split('@')[0]}`}
           description={t('subtitle')}
-          actions={
-            <Button asChild className="h-9 rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.97]">
-              <Link href="/dashboard/tournaments/new">
-                <Plus className="size-4" />
-                <span>{t('createTournament')}</span>
-              </Link>
-            </Button>
-          }
+          actions={<CreateTournamentDropdown />}
         />
 
         {/* Top-Level Organizer Dashboard Tabs with URL ?tab=? sync */}
