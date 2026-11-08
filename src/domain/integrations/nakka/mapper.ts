@@ -250,13 +250,13 @@ export function mapNakkaTournamentToImport(
 
   // 1. Group matches
   if (Array.isArray(tourneyObj.rr_table) && Array.isArray(tourneyObj.rr_result)) {
+    let groupMatchOrder = 1;
     tourneyObj.rr_table.forEach((groupPlayers, gIdx) => {
       const groupNum = gIdx + 1;
       const grpRes = ((tourneyObj.rr_result as Array<Record<string, Record<string, { r?: number; a?: number }>>>)[gIdx]) || {};
       const validPlayers = (groupPlayers as string[]).filter((id) => id && id.length > 0);
 
       const pairsSeen = new Set<string>();
-      let matchOrder = 1;
 
       for (let i = 0; i < validPlayers.length; i++) {
         for (let j = i + 1; j < validPlayers.length; j++) {
@@ -279,7 +279,7 @@ export function mapNakkaTournamentToImport(
             phaseIndex: 0,
             groupNumber: groupNum,
             round: 1,
-            matchOrder: matchOrder++,
+            matchOrder: groupMatchOrder++,
             player1NakkaId: p1,
             player2NakkaId: p2,
             player1LegsWon: p1Legs,
@@ -318,7 +318,16 @@ export function mapNakkaTournamentToImport(
         const p1Avg = p1Data?.a ?? null;
         const p2Avg = p2Data?.a ?? null;
         const hasPlayed = p1Data !== undefined || p2Data !== undefined;
-        const winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : (hasPlayed ? p1 : null);
+        let winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : (hasPlayed ? p1 : null);
+
+        // If not decided by scores but advanced in next round of t_table
+        if (!winner && r + 1 < tourneyObj.t_table.length) {
+          const nextRoundPlayers = tourneyObj.t_table[r + 1] as string[];
+          const advancedPlayer = nextRoundPlayers[m];
+          if (advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
+            winner = advancedPlayer;
+          }
+        }
 
         importedMatches.push({
           phaseIndex: knockoutPhaseIndex,
@@ -332,7 +341,7 @@ export function mapNakkaTournamentToImport(
           player1Average: p1Avg,
           player2Average: p2Avg,
           winnerNakkaId: winner,
-          status: hasPlayed ? 'completed' : 'pending',
+          status: hasPlayed || winner ? 'completed' : 'pending',
           legsToWin: knockoutLegsToWin,
           gameMode: format,
           matchKey: `k_${r + 1}_${m + 1}`,

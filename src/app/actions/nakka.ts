@@ -189,6 +189,7 @@ export async function importWholeNakkaTournamentAction(
     const { error: matchesInsertError } = await supabase.from('matches').insert(matchesToInsert);
     if (matchesInsertError) {
       console.error('Failed to insert Nakka matches:', matchesInsertError);
+      return { error: `Błąd podczas zapisywania meczów turnieju: ${matchesInsertError.message}` };
     }
 
     const targetStatus = nakka.isCompleted ? 'completed' : 'in_progress';

@@ -168,6 +168,11 @@ describe('Nakka Integration Mapper', () => {
       expect(res.value.importedMatches?.[0].status).toBe('completed');
       expect(res.value.importedMatches?.[0].player1LegsWon).toBe(3);
       expect(res.value.importedMatches?.[0].player2LegsWon).toBe(1);
+
+      // Verify no duplicate (phaseIndex, round, matchOrder) keys across multiple groups
+      const keys = (res.value.importedMatches || []).map((m) => `${m.phaseIndex}_${m.round}_${m.matchOrder}`);
+      const uniqueKeys = new Set(keys);
+      expect(uniqueKeys.size).toBe(keys.length);
     });
 
     it('returns error if Nakka result code is non-zero', () => {
