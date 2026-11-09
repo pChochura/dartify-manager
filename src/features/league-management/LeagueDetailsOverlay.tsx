@@ -144,60 +144,62 @@ export function LeagueDetailsOverlay({
           <DialogBody className="p-0 gap-0 divide-y divide-border/40 overflow-y-auto max-h-[70dvh] stylized-scrollbar">
             {/* 1. Format & Capacity: 4-Column Divided Metric Strip */}
             <div className="shrink-0 grid grid-cols-2 sm:grid-cols-4 text-center min-w-0 w-full bg-muted/5">
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+              <div className="p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 border-r border-b sm:border-b-0 border-border/40 min-w-0 overflow-hidden w-full">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate max-w-full px-1">
                   {t('metricRounds')}
                 </span>
-                <span className="font-mono font-bold text-sm text-foreground">
+                <span className="font-mono font-bold text-sm text-foreground truncate max-w-full px-1">
                   {activeSeason?.totalRounds ?? '—'}
                 </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {t('totalRoundsLabel')}
+                <span className="text-[10px] text-muted-foreground truncate max-w-full px-1">
+                  {t('metricRoundsTotal')}
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-b sm:border-b-0 sm:border-r border-border/40">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+              <div className="p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 border-b sm:border-b-0 sm:border-r border-border/40 min-w-0 overflow-hidden w-full">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate max-w-full px-1">
                   {t('metricCounted')}
                 </span>
-                <span className="font-mono font-bold text-sm text-primary">
+                <span className="font-mono font-bold text-sm text-primary truncate max-w-full px-1">
                   {activeSeason?.bestNRounds
                     ? `${activeSeason.bestNRounds} / ${activeSeason.totalRounds}`
-                    : t('allCounted')}
+                    : t('allCountedShort')}
                 </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {t('bestNRoundsLabel')}
+                <span className="text-[10px] text-muted-foreground truncate max-w-full px-1">
+                  {activeSeason?.bestNRounds
+                    ? t('dropNoticeShort', { best: activeSeason.bestNRounds })
+                    : t('noDropShort')}
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5 border-r border-border/40">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+              <div className="p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 border-r border-border/40 min-w-0 overflow-hidden w-full">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate max-w-full px-1">
                   {t('metricPlayoffs')}
                 </span>
-                <span className="font-mono font-bold text-sm text-foreground">
+                <span className="font-mono font-bold text-sm text-foreground truncate max-w-full px-1">
                   {activeSeason?.qualificationCutoff ? `Top ${activeSeason.qualificationCutoff}` : '—'}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
-                  {t('cutlineLabel')}
+                <span className="text-[10px] text-muted-foreground truncate max-w-full px-1">
+                  {t('cutlineShort')}
                 </span>
               </div>
 
-              <div className="p-3 sm:py-3.5 flex flex-col items-center justify-center gap-0.5">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+              <div className="p-2.5 sm:p-3 flex flex-col items-center justify-center gap-0.5 min-w-0 overflow-hidden w-full">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground truncate max-w-full px-1">
                   {t('allowGuestsLabel')}
                 </span>
-                <span className="font-mono font-bold text-xs text-foreground truncate">
-                  {league.allowGuests ? t('guestsWelcomeBadge') : t('membersOnlyBadge')}
+                <span className="font-mono font-bold text-xs text-foreground truncate max-w-full px-1">
+                  {league.allowGuests ? t('guestsAllowedShort') : t('membersOnlyShort')}
                 </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {league.requiresApproval ? t('approvalRequiredBadge') : t('approvalNotRequiredOption')}
+                <span className="text-[10px] text-muted-foreground truncate max-w-full px-1">
+                  {league.requiresApproval ? t('approvalShort') : t('noApprovalShort')}
                 </span>
               </div>
             </div>
 
             {/* 2. Description (if any) */}
             {league.description && (
-              <div className="p-3 sm:px-5 sm:py-3.5 text-xs text-muted-foreground leading-relaxed">
+              <div className="p-3 sm:px-5 sm:py-3.5 text-xs text-muted-foreground leading-relaxed break-words">
                 {league.description}
               </div>
             )}
@@ -205,26 +207,26 @@ export function LeagueDetailsOverlay({
             {/* 3. Links & Sharing */}
             <div className="shrink-0 divide-y divide-border/40 text-xs">
               {/* Standings Link */}
-              <div className="p-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="p-3 sm:px-5 sm:py-3 flex flex-col gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Trophy className="size-4 text-primary shrink-0" />
-                  <span className="font-bold text-foreground truncate">{t('standingsHeading')}</span>
+                  <span className="font-bold text-foreground text-xs">{t('standingsHeading')}</span>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 w-full">
                   <Link
                     href={`/leagues/${league.slug}`}
                     target="_blank"
-                    className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
+                    className="flex items-center justify-between flex-1 min-w-0 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
                   >
-                    <span className="truncate max-w-[140px] sm:max-w-[200px]">/leagues/{league.slug}</span>
-                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
+                    <span className="truncate">/leagues/{league.slug}</span>
+                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground ml-1.5" />
                   </Link>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleCopyLink}
-                    className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 border-border/60 hover:bg-muted/30"
+                    className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 shrink-0 border-border/60 hover:bg-muted/30"
                   >
                     {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-muted-foreground" />}
                     <span>{copied ? t('linkCopied') : t('copyLink')}</span>
@@ -233,26 +235,26 @@ export function LeagueDetailsOverlay({
               </div>
 
               {/* TV Display Link */}
-              <div className="p-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="p-3 sm:px-5 sm:py-3 flex flex-col gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Tv className="size-4 text-primary shrink-0" />
-                  <span className="font-bold text-foreground truncate">{t('tvView')}</span>
+                  <span className="font-bold text-foreground text-xs">{t('tvView')}</span>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 w-full">
                   <Link
                     href={`/leagues/${league.slug}/tv`}
                     target="_blank"
-                    className="flex items-center gap-1.5 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
+                    className="flex items-center justify-between flex-1 min-w-0 h-8 px-2.5 rounded-xl border border-border/40 bg-muted/20 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors group/link"
                   >
-                    <span className="truncate max-w-[140px] sm:max-w-[200px]">/leagues/{league.slug}/tv</span>
-                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground" />
+                    <span className="truncate">/leagues/{league.slug}/tv</span>
+                    <ExternalLink className="size-3 shrink-0 text-muted-foreground group-hover/link:text-foreground ml-1.5" />
                   </Link>
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleCopyTvLink}
-                    className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 border-border/60 hover:bg-muted/30"
+                    className="h-8 px-2.5 text-xs font-semibold rounded-xl gap-1 shrink-0 border-border/60 hover:bg-muted/30"
                   >
                     {copiedTv ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5 text-muted-foreground" />}
                     <span>{copiedTv ? t('linkCopied') : t('copyLink')}</span>

@@ -3206,7 +3206,17 @@
     "venueTba": "Location TBA",
     "scheduleHeading": "Schedule",
     "standingsSubtitleWithDrop": "Cumulative points from the best {best} of {total} rounds.",
-    "standingsSubtitleAllCounted": "Cumulative points from all played rounds."
+    "standingsSubtitleAllCounted": "Cumulative points from all played rounds.",
+    "viewDetails": "League Details",
+    "metricRoundsTotal": "Total",
+    "allCountedShort": "All rounds",
+    "noDropShort": "No drops",
+    "dropNoticeShort": "Best {best}",
+    "cutlineShort": "Cutoff",
+    "guestsAllowedShort": "Open",
+    "membersOnlyShort": "Club only",
+    "approvalShort": "Approval req.",
+    "noApprovalShort": "No approval"
   },
   "Admin": {
     "title": "Admin Console",

@@ -3206,7 +3206,17 @@
     "venueTba": "Lokalizacja do ustalenia",
     "scheduleHeading": "Harmonogram",
     "standingsSubtitleWithDrop": "Suma punktów z najlepszych {best} z {total} kolejek.",
-    "standingsSubtitleAllCounted": "Suma punktów ze wszystkich rozegranych kolejek."
+    "standingsSubtitleAllCounted": "Suma punktów ze wszystkich rozegranych kolejek.",
+    "viewDetails": "Szczegóły ligi",
+    "metricRoundsTotal": "Łącznie",
+    "allCountedShort": "Wszystkie",
+    "noDropShort": "Bez odrzucania",
+    "dropNoticeShort": "Najlepsze {best}",
+    "cutlineShort": "Awans",
+    "guestsAllowedShort": "Otwarte",
+    "membersOnlyShort": "Tylko klub",
+    "approvalShort": "Weryfikacja",
+    "noApprovalShort": "Bez weryfikacji"
   },
   "Admin": {
     "title": "Panel administratora",

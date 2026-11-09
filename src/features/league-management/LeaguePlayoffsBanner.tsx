@@ -81,9 +81,10 @@ export function LeaguePlayoffsBanner({
 
             <div className="flex flex-wrap items-center gap-2">
               {qualifiedPlayers.map((player) => (
-                <div
+                <Link
                   key={player.participantId}
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-card border border-border/50 text-xs shadow-xs"
+                  href={`/player/${player.userId || player.participantId}`}
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-card border border-border/50 text-xs shadow-xs hover:border-primary/50 hover:text-primary transition-colors"
                 >
                   <span className="size-5 rounded-full bg-primary/10 text-primary font-mono font-bold text-[10px] flex items-center justify-center">
                     #{player.rank}
@@ -94,7 +95,7 @@ export function LeaguePlayoffsBanner({
                   <span className="text-[11px] font-mono text-muted-foreground">
                     {player.effectivePoints}p
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
