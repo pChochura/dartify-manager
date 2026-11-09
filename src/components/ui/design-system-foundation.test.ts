@@ -1,5 +1,7 @@
+import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
-import { buttonVariants } from './button';
+import { Button, buttonVariants } from './button';
 import { badgeVariants } from './badge';
 import { getTournamentStatusTone } from '../StatusBadge';
 
@@ -32,6 +34,14 @@ describe('Design System Foundation Contracts', () => {
       const ghostButton = buttonVariants({ variant: 'ghost' });
       expect(ghostButton).toContain('text-muted-foreground');
       expect(ghostButton).not.toContain('bg-primary');
+    });
+
+    it('renders Button asChild correctly with a single child element without Slot errors', () => {
+      const html = renderToString(
+        React.createElement(Button, { asChild: true }, React.createElement('a', { href: '/test' }, 'Click me'))
+      );
+      expect(html).toContain('href="/test"');
+      expect(html).toContain('Click me');
     });
   });
 

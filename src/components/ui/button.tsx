@@ -79,7 +79,6 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const Comp = asChild ? Slot : "button"
     const [isBursting, setIsBursting] = React.useState(false)
     const burstTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -105,10 +104,27 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       onClick?.(e)
     }
 
-    const showCelebration = !asChild && (celebrate || isBursting)
+    if (asChild) {
+      return (
+        <Slot
+          className={cn(
+            buttonVariants({ variant, size }),
+            !isStatic && "enabled:active:scale-[0.96]",
+            className
+          )}
+          ref={ref}
+          onClick={handleClick}
+          {...props}
+        >
+          {children}
+        </Slot>
+      )
+    }
+
+    const showCelebration = celebrate || isBursting
 
     return (
-      <Comp
+      <button
         className={cn(
           buttonVariants({ variant, size }),
           !isStatic && "enabled:active:scale-[0.96]",
@@ -121,7 +137,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {children}
         {showCelebration && <CelebrationBurst active={true} />}
-      </Comp>
+      </button>
     )
   }
 )
