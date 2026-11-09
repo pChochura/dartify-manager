@@ -21,10 +21,11 @@ export default async function DashboardPage() {
 
   const clubRepo = createSupabaseClubRepository(supabase);
   const leagueRepo = createSupabaseLeagueRepository(supabase);
-  const [{ profile, tournaments, archivedTournaments }, myClubs, myLeagues] = await Promise.all([
+  const [{ profile, tournaments, archivedTournaments }, myClubs, myLeagues, archivedLeagues] = await Promise.all([
     loadOrganizerDashboard(supabase, user.id),
     clubRepo.listByOwner(user.id),
     leagueRepo.listByOrganizer(user.id),
+    leagueRepo.listArchivedByOrganizer(user.id),
   ]);
 
   const allTournaments = tournaments ?? [];
@@ -70,6 +71,7 @@ export default async function DashboardPage() {
           archivedTournaments={archivedTournaments}
           myClubs={myClubs}
           myLeagues={myLeagues}
+          archivedLeagues={archivedLeagues}
           profile={profile}
           user={{ id: user.id, email: user.email || undefined, user_metadata: user.user_metadata }}
           defaultBoardsCount={defaultBoardsCount}

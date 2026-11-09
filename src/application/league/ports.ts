@@ -85,8 +85,11 @@ export interface LeagueRepository {
   getBySlug(slug: string): Promise<League | null>;
   listPublicLeagues(): Promise<League[]>;
   listByOrganizer(organizerId: string): Promise<League[]>;
+  listArchivedByOrganizer(organizerId: string): Promise<League[]>;
   listByClub(clubId: string): Promise<League[]>;
   delete(id: string, organizerId: string): Promise<Result<true>>;
+  restore(id: string, organizerId: string): Promise<Result<true>>;
+  permanentDelete(id: string, organizerId: string): Promise<Result<true>>;
 }
 
 export interface LeagueSeasonRepository {

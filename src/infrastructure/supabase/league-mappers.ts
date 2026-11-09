@@ -29,6 +29,7 @@ export function mapLeagueRowToLeague(row: LeagueRow): League {
     requiresApproval: row.requires_approval ?? false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    deletedAt: row.deleted_at ?? null,
   };
 }
 

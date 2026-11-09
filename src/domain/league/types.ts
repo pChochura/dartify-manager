@@ -30,6 +30,7 @@ export interface League {
   requiresApproval: boolean;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string | null;
 }
 
 export interface BonusPointsConfig {

@@ -248,6 +248,7 @@ export type Database = {
           requires_approval: boolean
           slug: string
           updated_at: string
+          deleted_at: string | null
         }
         Insert: {
           allow_guests?: boolean
@@ -263,6 +264,7 @@ export type Database = {
           requires_approval?: boolean
           slug: string
           updated_at?: string
+          deleted_at?: string | null
         }
         Update: {
           allow_guests?: boolean
@@ -278,6 +280,7 @@ export type Database = {
           requires_approval?: boolean
           slug?: string
           updated_at?: string
+          deleted_at?: string | null
         }
         Relationships: [
           {

@@ -100,6 +100,7 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
         .from('leagues')
         .select('*')
         .eq('id', id)
+        .is('deleted_at', null)
         .maybeSingle();
 
       if (error || !data) return null;
@@ -111,6 +112,7 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
         .from('leagues')
         .select('*')
         .eq('slug', slug)
+        .is('deleted_at', null)
         .maybeSingle();
 
       if (error || !data) return null;
@@ -122,6 +124,7 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
         .from('leagues')
         .select('*')
         .eq('is_private', false)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
       if (error || !data) return [];
@@ -133,7 +136,29 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
         .from('leagues')
         .select('*')
         .eq('organizer_id', organizerId)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
+
+      if (error || !data) return [];
+      return (data as LeagueRow[]).map(mapLeagueRowToLeague);
+    },
+
+    async listArchivedByOrganizer(organizerId: string): Promise<League[]> {
+      // Auto-purge leagues deleted more than 30 days ago
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      await client
+        .from('leagues')
+        .delete()
+        .eq('organizer_id', organizerId)
+        .not('deleted_at', 'is', null)
+        .lt('deleted_at', thirtyDaysAgo);
+
+      const { data, error } = await client
+        .from('leagues')
+        .select('*')
+        .eq('organizer_id', organizerId)
+        .not('deleted_at', 'is', null)
+        .order('deleted_at', { ascending: false });
 
       if (error || !data) return [];
       return (data as LeagueRow[]).map(mapLeagueRowToLeague);
@@ -144,6 +169,7 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
         .from('leagues')
         .select('*')
         .eq('club_id', clubId)
+        .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
       if (error || !data) return [];
@@ -151,6 +177,33 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
     },
 
     async delete(id: string, organizerId: string): Promise<Result<true>> {
+      const now = new Date().toISOString();
+      const { error } = await client
+        .from('leagues')
+        .update({ deleted_at: now })
+        .eq('id', id)
+        .eq('organizer_id', organizerId);
+
+      if (error) {
+        return err('unexpected', error.message);
+      }
+      return ok(true);
+    },
+
+    async restore(id: string, organizerId: string): Promise<Result<true>> {
+      const { error } = await client
+        .from('leagues')
+        .update({ deleted_at: null })
+        .eq('id', id)
+        .eq('organizer_id', organizerId);
+
+      if (error) {
+        return err('unexpected', error.message);
+      }
+      return ok(true);
+    },
+
+    async permanentDelete(id: string, organizerId: string): Promise<Result<true>> {
       const { error } = await client
         .from('leagues')
         .delete()

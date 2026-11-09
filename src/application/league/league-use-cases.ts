@@ -128,3 +128,20 @@ export async function deleteLeagueUseCase(
   return leagueRepo.delete(leagueId, organizerId);
 }
 
+export async function restoreLeagueUseCase(
+  leagueRepo: LeagueRepository,
+  organizerId: string,
+  leagueId: string
+): Promise<Result<true>> {
+  return leagueRepo.restore(leagueId, organizerId);
+}
+
+export async function permanentDeleteLeagueUseCase(
+  leagueRepo: LeagueRepository,
+  organizerId: string,
+  leagueId: string
+): Promise<Result<true>> {
+  return leagueRepo.permanentDelete(leagueId, organizerId);
+}
+
+

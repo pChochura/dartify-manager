@@ -7,6 +7,8 @@ import {
   addTournamentToSeasonUseCase,
   getSeasonDetailViewUseCase,
   deleteLeagueUseCase,
+  restoreLeagueUseCase,
+  permanentDeleteLeagueUseCase,
 } from './league-use-cases';
 import type {
   LeagueRepository,
@@ -55,26 +57,44 @@ class FakeLeagueRepository implements LeagueRepository {
   }
 
   async getById(id: string) {
-    return this.leagues.find((l) => l.id === id) || null;
+    return this.leagues.find((l) => l.id === id && !l.deletedAt) || null;
   }
 
   async getBySlug(slug: string) {
-    return this.leagues.find((l) => l.slug === slug) || null;
+    return this.leagues.find((l) => l.slug === slug && !l.deletedAt) || null;
   }
 
   async listPublicLeagues() {
-    return this.leagues.filter((l) => !l.isPrivate);
+    return this.leagues.filter((l) => !l.isPrivate && !l.deletedAt);
   }
 
   async listByOrganizer(organizerId: string) {
-    return this.leagues.filter((l) => l.organizerId === organizerId);
+    return this.leagues.filter((l) => l.organizerId === organizerId && !l.deletedAt);
+  }
+
+  async listArchivedByOrganizer(organizerId: string) {
+    return this.leagues.filter((l) => l.organizerId === organizerId && Boolean(l.deletedAt));
   }
 
   async listByClub(clubId: string) {
-    return this.leagues.filter((l) => l.clubId === clubId);
+    return this.leagues.filter((l) => l.clubId === clubId && !l.deletedAt);
   }
 
   async delete(id: string, organizerId: string) {
+    const league = this.leagues.find((l) => l.id === id && l.organizerId === organizerId);
+    if (!league) return err('not_found', 'League not found');
+    league.deletedAt = new Date().toISOString();
+    return ok(true as const);
+  }
+
+  async restore(id: string, organizerId: string) {
+    const league = this.leagues.find((l) => l.id === id && l.organizerId === organizerId);
+    if (!league) return err('not_found', 'League not found');
+    league.deletedAt = null;
+    return ok(true as const);
+  }
+
+  async permanentDelete(id: string, organizerId: string) {
     const idx = this.leagues.findIndex((l) => l.id === id && l.organizerId === organizerId);
     if (idx === -1) return err('not_found', 'League not found');
     this.leagues.splice(idx, 1);
@@ -286,6 +306,48 @@ describe('League Use Cases', () => {
 
     const check = await leagueRepo.getById(leagueRes.value.id);
     expect(check).toBeNull();
+
+    const archived = await leagueRepo.listArchivedByOrganizer('org-1');
+    expect(archived.length).toBe(1);
+    expect(archived[0].id).toBe(leagueRes.value.id);
+  });
+
+  it('restores a soft-deleted league back to active list', async () => {
+    const leagueRes = await createLeagueUseCase(leagueRepo, {
+      organizerId: 'org-1',
+      name: 'Restorable League',
+    });
+    expect(leagueRes.ok).toBe(true);
+    if (!leagueRes.ok) return;
+
+    await deleteLeagueUseCase(leagueRepo, 'org-1', leagueRes.value.id);
+    expect(await leagueRepo.getById(leagueRes.value.id)).toBeNull();
+
+    const restoreRes = await restoreLeagueUseCase(leagueRepo, 'org-1', leagueRes.value.id);
+    expect(restoreRes.ok).toBe(true);
+
+    const check = await leagueRepo.getById(leagueRes.value.id);
+    expect(check).not.toBeNull();
+    expect(check?.name).toBe('Restorable League');
+
+    const archived = await leagueRepo.listArchivedByOrganizer('org-1');
+    expect(archived.length).toBe(0);
+  });
+
+  it('permanently deletes a league from repository', async () => {
+    const leagueRes = await createLeagueUseCase(leagueRepo, {
+      organizerId: 'org-1',
+      name: 'Doomed League',
+    });
+    expect(leagueRes.ok).toBe(true);
+    if (!leagueRes.ok) return;
+
+    await deleteLeagueUseCase(leagueRepo, 'org-1', leagueRes.value.id);
+    const permRes = await permanentDeleteLeagueUseCase(leagueRepo, 'org-1', leagueRes.value.id);
+    expect(permRes.ok).toBe(true);
+
+    const archived = await leagueRepo.listArchivedByOrganizer('org-1');
+    expect(archived.length).toBe(0);
   });
 
   it('rejects league deletion when requested by non-owner', async () => {

@@ -53,14 +53,17 @@ export async function advanceLeagueRoundAfterCompletion(
         .maybeSingle();
 
       if (!existingNext) {
-        // Fetch league name
+        // Fetch league name (must not be soft-deleted)
         const { data: league } = await supabase
           .from('leagues')
           .select('name, is_private, club_id')
           .eq('id', season.league_id)
+          .is('deleted_at', null)
           .maybeSingle();
 
-        const leagueName = league?.name || 'League';
+        if (!league) return;
+
+        const leagueName = league.name || 'League';
         const proposed = proposedRounds.find((r) => r.roundNumber === nextRoundNum);
         const nextRoundName = proposed?.name || `${leagueName} - Round ${nextRoundNum}`;
 

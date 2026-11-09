@@ -9,6 +9,8 @@ import {
   registerLeagueParticipantUseCase,
   addTournamentToSeasonUseCase,
   deleteLeagueUseCase,
+  restoreLeagueUseCase,
+  permanentDeleteLeagueUseCase,
 } from '@/application/league/league-use-cases';
 import {
   createSupabaseLeagueRepository,
@@ -334,6 +336,44 @@ export async function deleteLeagueAction(leagueId: string) {
 
   const leagueRepo = createSupabaseLeagueRepository(supabase);
   const result = await deleteLeagueUseCase(leagueRepo, user.id, leagueId);
+  if (!result.ok) {
+    return { ok: false, error: result.error.message };
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath('/leagues');
+  return { ok: true };
+}
+
+export async function restoreLeagueAction(leagueId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: 'Unauthorized' };
+  }
+
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const result = await restoreLeagueUseCase(leagueRepo, user.id, leagueId);
+  if (!result.ok) {
+    return { ok: false, error: result.error.message };
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath('/leagues');
+  return { ok: true };
+}
+
+export async function permanentDeleteLeagueAction(leagueId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: 'Unauthorized' };
+  }
+
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const result = await permanentDeleteLeagueUseCase(leagueRepo, user.id, leagueId);
   if (!result.ok) {
     return { ok: false, error: result.error.message };
   }
