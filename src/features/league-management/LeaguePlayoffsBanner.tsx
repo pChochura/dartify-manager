@@ -31,12 +31,10 @@ export function LeaguePlayoffsBanner({
   return (
     <div className="flex flex-col gap-4 p-5 sm:p-6 rounded-2xl border border-primary/30 bg-primary/5 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div className="size-11 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0">
-            <Trophy className="size-6 text-primary" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-2">
+        <div className="flex items-start gap-3 min-w-0">
+          <Trophy className="size-5 sm:size-6 text-primary shrink-0 mt-0.5" />
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-base sm:text-lg text-foreground">
                 {t('seasonFinishedTitle')}
               </span>

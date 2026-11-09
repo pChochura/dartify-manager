@@ -209,13 +209,11 @@ export default async function LeagueDetailPage({ params }: Props) {
 
           {/* 2. Venue / Location */}
           <div className="p-4 flex items-center gap-3 min-w-0 border-b sm:border-b-0 sm:border-r border-border/40">
-            <div className="size-9 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center shrink-0">
-              {affiliatedClub ? (
-                <Building2 className="size-4 text-primary" />
-              ) : (
-                <MapPin className="size-4 text-muted-foreground" />
-              )}
-            </div>
+            {affiliatedClub ? (
+              <Building2 className="size-5 text-primary shrink-0" />
+            ) : (
+              <MapPin className="size-5 text-muted-foreground shrink-0" />
+            )}
             <div className="flex flex-col min-w-0">
               <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                 {t('venueLocationHeading')}
@@ -238,9 +236,7 @@ export default async function LeagueDetailPage({ params }: Props) {
 
           {/* 3. Schedule Cadence & Timing */}
           <div className="p-4 flex items-center gap-3 min-w-0">
-            <div className="size-9 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center shrink-0">
-              <Calendar className="size-4 text-primary" />
-            </div>
+            <Calendar className="size-5 text-primary shrink-0" />
             <div className="flex flex-col min-w-0">
               <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
                 {t('scheduleHeading')}
@@ -284,6 +280,12 @@ export default async function LeagueDetailPage({ params }: Props) {
             playoffTournamentSlug={playoffTourn?.publicSlug}
           />
         )}
+
+        {/* Predefined Rounds Schedule & Timeline */}
+        <LeagueRoundsTimeline
+          season={season}
+          rounds={rounds}
+        />
 
         {/* Standings Leaderboard Table */}
         <section className="flex flex-col gap-4">
@@ -426,12 +428,6 @@ export default async function LeagueDetailPage({ params }: Props) {
             </div>
           </Card>
         </section>
-
-        {/* Predefined Rounds Schedule & Timeline (Requirement 6) */}
-        <LeagueRoundsTimeline
-          season={season}
-          rounds={rounds}
-        />
       </PageContainer>
     </AppFrame>
   );
