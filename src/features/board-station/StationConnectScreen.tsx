@@ -61,7 +61,6 @@ export function StationConnectScreen({
           await bindStationVenueAction(venueIdToConnect);
         }
         router.replace(`/scorer?board=${boardNumber}&venue=${encodeURIComponent(venueIdToConnect)}`);
-        router.refresh();
       } catch {
         setError(t('invalidTournamentOrSlug'));
       }
@@ -89,7 +88,6 @@ export function StationConnectScreen({
 
         const targetParam = lookup.publicSlug ? `slug=${encodeURIComponent(lookup.publicSlug)}` : `tournament=${encodeURIComponent(lookup.tournamentId!)}`;
         router.replace(`/scorer?board=${boardNumber}&${targetParam}`);
-        router.refresh();
       } catch {
         setError(t('invalidTournamentOrSlug'));
       }

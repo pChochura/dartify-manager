@@ -1471,7 +1471,6 @@ export function useMatchScorer({
         setInputScore('');
         setShowResetDialog(false);
         triggerHaptic(20);
-        router.refresh();
       }
     } catch {
       setErrorMessage('Failed to reset match.');

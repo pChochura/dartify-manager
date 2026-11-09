@@ -105,6 +105,7 @@ export function OrganizerDashboardTabs({
 
   const [tournamentsList, setTournamentsList] = useState<DashboardTournamentItem[]>(allTournaments);
   const [archivedList, setArchivedList] = useState<DashboardTournamentItem[]>(archivedTournaments);
+  const [leaguesList, setLeaguesList] = useState<League[]>(myLeagues);
   const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -114,6 +115,10 @@ export function OrganizerDashboardTabs({
   useEffect(() => {
     setArchivedList(archivedTournaments);
   }, [archivedTournaments]);
+
+  useEffect(() => {
+    setLeaguesList(myLeagues);
+  }, [myLeagues]);
 
   const activeTournamentsList = useMemo(
     () => tournamentsList.filter((item) => item.status === 'open' || item.status === 'in_progress'),
@@ -374,7 +379,7 @@ export function OrganizerDashboardTabs({
         <TabsTrigger value="leagues">
           <Shield className="size-4" />
           <span>{t('tabs.leagues')}</span>
-          {myLeagues.length > 0 && <TabsBadge>{myLeagues.length}</TabsBadge>}
+          {leaguesList.length > 0 && <TabsBadge>{leaguesList.length}</TabsBadge>}
         </TabsTrigger>
         <TabsTrigger value="clubs">
           <Building2 className="size-4" />
@@ -477,7 +482,7 @@ export function OrganizerDashboardTabs({
       </TabsContent>
 
       <TabsContent value="leagues" className="mt-0 outline-none">
-        <OrganizerLeaguesSection leagues={myLeagues} userId={user.id} />
+        <OrganizerLeaguesSection leagues={leaguesList} userId={user.id} />
       </TabsContent>
 
       <TabsContent value="clubs" className="mt-0 outline-none">

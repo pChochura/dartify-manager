@@ -38,7 +38,6 @@ export function VenueStationWaitingScreen({
       forgetStationVenue();
       await unbindStationVenueAction();
       router.replace(`/scorer?board=${boardNumber}`);
-      router.refresh();
     });
   };
 

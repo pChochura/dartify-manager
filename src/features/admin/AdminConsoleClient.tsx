@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Shield,
@@ -62,7 +62,6 @@ export function AdminConsoleClient({
 }: AdminConsoleClientProps) {
   const t = useTranslations('Admin');
   const tCommon = useTranslations('Common');
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { addNotification } = useNotificationInbox();
 
@@ -166,12 +165,25 @@ export function AdminConsoleClient({
           actionUrl: '/admin',
           actionLabel: t('notifications.reviewAction'),
         });
-        router.refresh();
+        const mapped: OrganizerApplicationRecord = {
+          id: newApp.id,
+          userId: newApp.user_id,
+          venueName: newApp.venue_name,
+          city: newApp.city,
+          phone: newApp.phone,
+          notes: newApp.notes,
+          status: newApp.status as OrganizerApplicationRecord['status'],
+          rejectionReason: newApp.rejection_reason,
+          createdAt: newApp.created_at,
+          reviewedAt: newApp.reviewed_at,
+          reviewedBy: newApp.reviewed_by,
+        };
+        setApplications((prev) => [mapped, ...prev.filter((a) => a.id !== newApp.id)]);
       },
     });
 
     return unsubscribe;
-  }, [addNotification, t, router]);
+  }, [addNotification, t]);
 
   // Realtime subscription for feature flags
   useEffect(() => {

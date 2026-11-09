@@ -78,7 +78,7 @@ export function SegmentedControl<T extends string | number | boolean>({
             disabled={isDisabled}
             onClick={() => onChange(option.value)}
             className={cn(
-              "flex items-center justify-center text-center gap-2 rounded-control border transition-all cursor-pointer w-full select-none leading-tight",
+              "flex items-center justify-center text-center gap-2 rounded-control border transition-all cursor-pointer w-full select-none leading-tight enabled:active:scale-[0.98]",
               size === "sm" && "min-h-8 py-1.5 px-3 text-xs font-medium",
               size === "default" && "min-h-9 py-2 px-3.5 text-xs sm:text-sm font-semibold",
               size === "lg" && "min-h-11 py-2.5 px-4 text-sm sm:text-base font-semibold",

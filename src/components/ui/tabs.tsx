@@ -97,7 +97,7 @@ function TabsList({
 }
 
 const tabsTriggerVariants = cva(
-  "group/tabs-trigger relative inline-flex items-center justify-center whitespace-nowrap shrink-0 font-semibold transition-all duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none",
+  "group/tabs-trigger relative inline-flex items-center justify-center whitespace-nowrap shrink-0 font-semibold transition-all duration-150 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 cursor-pointer select-none active:scale-[0.98]",
   {
     variants: {
       variant: {

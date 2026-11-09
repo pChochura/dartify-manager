@@ -93,7 +93,7 @@ export function TournamentCard({
       className={cn(
         "flex min-w-0 flex-col rounded-xl border border-border/60 bg-card shadow-xs transition-all duration-150 overflow-hidden",
         isClickable
-          ? "cursor-pointer hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md dark:hover:bg-card/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 select-none group/card"
+          ? "cursor-pointer hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md dark:hover:bg-card/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 select-none group/card active:scale-[0.99] transition-transform"
           : "select-none hover:border-border/80 dark:border-border/40 dark:bg-card/10 dark:hover:border-border/70 dark:hover:bg-card/20",
         className
       )}

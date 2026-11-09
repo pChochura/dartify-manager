@@ -54,6 +54,18 @@ export function LeagueDetailsOverlay({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleDelete = async () => {
+    if (onDeleted) {
+      setConfirmDeleteOpen(false);
+      setOpen(false);
+      onDeleted();
+      try {
+        await deleteLeagueAction(league.id);
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;
+      }
+      return;
+    }
+
     setIsDeleting(true);
     setDeleteError(null);
     try {
@@ -65,11 +77,7 @@ export function LeagueDetailsOverlay({
       }
       setConfirmDeleteOpen(false);
       setOpen(false);
-      if (onDeleted) {
-        onDeleted();
-      } else {
-        router.refresh();
-      }
+      router.refresh();
     } catch (err: unknown) {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;
       setDeleteError(t('deleteFailed'));
