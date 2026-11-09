@@ -422,11 +422,28 @@ export function subscribeToStation(
   };
 }
 
+/** Fetches the latest active players of a tournament to reconcile after a realtime gap or back navigation. */
+export async function fetchTournamentPlayersClient<T = PlayerRow>(
+  tournamentId: string
+): Promise<T[] | null> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('players')
+    .select('*')
+    .eq('tournament_id', tournamentId)
+    .is('deleted_at', null)
+    .order('created_at', { ascending: true })
+    .order('id', { ascending: true });
+  if (error || !data) return null;
+  return data as unknown as T[];
+}
+
 /** Subscribes to roster changes for one tournament; DELETE events are matched through `isKnownPlayer`. */
 export function subscribeToPlayers<T extends { id: string; tournament_id?: string | null }>(
   tournamentId: string,
   isKnownPlayer: (playerId: string) => boolean,
-  onChange: (event: ChangeEvent<T>) => void
+  onChange: (event: ChangeEvent<T>) => void,
+  onSubscribed?: () => void
 ): () => void {
   const supabase = createClient();
   const channel = supabase
@@ -444,7 +461,11 @@ export function subscribeToPlayers<T extends { id: string; tournament_id?: strin
       else if (payload.eventType === 'UPDATE' && newRow) onChange({ type: 'UPDATE', row: newRow });
       else if (payload.eventType === 'DELETE' && oldRow?.id) onChange({ type: 'DELETE', id: oldRow.id });
     })
-    .subscribe();
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        onSubscribed?.();
+      }
+    });
 
   return () => {
     supabase.removeChannel(channel);

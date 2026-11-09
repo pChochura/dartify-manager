@@ -121,17 +121,12 @@ export function MatchScorerPageClient({
 
   const handleMatchFinalized = () => {
     forgetMatchConfirmedInSession(initialMatch.id);
-    if (returnHref) {
-      router.replace(returnHref);
-    } else if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back();
-    } else {
-      router.replace(
-        tournament.public_slug
-          ? `/join/${tournament.public_slug}`
-          : `/dashboard/tournaments/${tournament.id}`
-      );
-    }
+    const destination =
+      returnHref ||
+      (tournament.public_slug
+        ? `/join/${tournament.public_slug}`
+        : `/dashboard/tournaments/${tournament.id}`);
+    router.replace(destination);
   };
 
   if (!isMounted) {

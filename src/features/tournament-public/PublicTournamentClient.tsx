@@ -1,7 +1,7 @@
 "use client";
 
 import { TournamentVenueInfo } from "@/components/TournamentVenueInfo";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -20,9 +20,10 @@ import { TournamentSlugBadge } from "@/components/TournamentSlugBadge";
 import { cn } from "@/lib/utils";
 import { TournamentBracket } from "@/features/tournament-bracket/TournamentBracket";
 import { TournamentStatsLeaderboard } from "@/features/tournament-stats/TournamentStatsLeaderboard";
-import { fetchTournamentThrowsClient } from "@/lib/supabase/realtime";
+import { fetchTournamentThrowsClient, subscribeToPlayers, fetchTournamentPlayersClient } from "@/lib/supabase/realtime";
 import { useActiveTournamentSession } from "@/hooks/useActiveTournamentSession";
 import { useLiveBoardsAndMatches } from "@/features/tournament-live/useLiveBoardsAndMatches";
+import { usePageRestorationSync } from "@/hooks/usePageRestorationSync";
 import {
   parseTournamentPhases,
   createDefaultTournamentPhases,
@@ -87,6 +88,62 @@ export function PublicTournamentClient({
     initialBoards,
     initialMatches,
   );
+
+  const [livePlayers, setLivePlayers] = useState<PlayerRow[]>(initialPlayers || []);
+  const livePlayersRef = useRef(livePlayers);
+
+  const reconcilePlayers = useCallback(async () => {
+    try {
+      const fresh = await fetchTournamentPlayersClient(tournament.id);
+      if (fresh) {
+        setLivePlayers(fresh);
+      }
+    } catch {
+      // ignore
+    }
+  }, [tournament.id]);
+
+  usePageRestorationSync({
+    onRestore: reconcilePlayers,
+  });
+
+  useEffect(() => {
+    setLivePlayers(initialPlayers || []);
+  }, [initialPlayers]);
+
+  useEffect(() => {
+    livePlayersRef.current = livePlayers;
+  }, [livePlayers]);
+
+  useEffect(() => {
+    return subscribeToPlayers<PlayerRow>(
+      tournament.id,
+      (id) => livePlayersRef.current.some((p) => p.id === id),
+      (event) => {
+        if (event.type === 'INSERT') {
+          if (!event.row.deleted_at) {
+            setLivePlayers((prev) => [...prev.filter((p) => p.id !== event.row.id), event.row]);
+          }
+        } else if (event.type === 'UPDATE') {
+          if (event.row.deleted_at) {
+            setLivePlayers((prev) => prev.filter((p) => p.id !== event.row.id));
+          } else {
+            setLivePlayers((prev) => {
+              const exists = prev.some((p) => p.id === event.row.id);
+              return exists
+                ? prev.map((p) => (p.id === event.row.id ? event.row : p))
+                : [...prev, event.row];
+            });
+          }
+        } else if (event.type === 'DELETE') {
+          setLivePlayers((prev) => prev.filter((p) => p.id !== event.id));
+        }
+      },
+      () => {
+        void reconcilePlayers();
+      }
+    );
+  }, [tournament.id, reconcilePlayers]);
 
   const configuredPhases = useMemo(() => {
     const parsed = parseTournamentPhases(tournament.phases);
@@ -214,8 +271,8 @@ export function PublicTournamentClient({
                   <span>
                     {tJoin("livePlayersCount", {
                       count: tournament.team_format === 'doubles'
-                        ? initialPlayers.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
-                        : initialPlayers.filter((p) => !p.deleted_at).length,
+                        ? livePlayers.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)
+                        : livePlayers.filter((p) => !p.deleted_at).length,
                       max: tournament.team_format === 'doubles'
                         ? tournament.max_players * 2
                         : tournament.max_players,
@@ -283,7 +340,7 @@ export function PublicTournamentClient({
         {publicViewTab === 'standings' && !isOpen ? (
           <TournamentStatsLeaderboard
             matches={matches}
-            players={initialPlayers}
+            players={livePlayers}
             phases={configuredPhases}
             throws={tournamentThrows}
           />
@@ -296,7 +353,7 @@ export function PublicTournamentClient({
               gameMode={tournament.game_mode}
               initialMatches={matches}
               phases={configuredPhases}
-              players={initialPlayers}
+              players={livePlayers}
               boards={boards}
               mode="public"
               maxPlayers={tournament.max_players}

@@ -166,8 +166,18 @@ async function organizerContext() {
   return { supabase, user: access.user, isApproved: true, deps: createTournamentDeps(supabase) };
 }
 
-function revalidateTournament(_tournamentId: string, includeDashboard = false) {
-  if (includeDashboard) revalidatePath('/dashboard');
+function revalidateTournament(tournamentId: string, includeDashboard = false, slug?: string | null) {
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  revalidatePath(`/tournaments/${tournamentId}`);
+  revalidatePath(`/tv/${tournamentId}`);
+  if (slug) {
+    revalidatePath(`/join/${slug}`);
+    revalidatePath(`/tournaments/${slug}`);
+  }
+  if (includeDashboard) {
+    revalidatePath('/dashboard');
+    revalidatePath('/tournaments');
+  }
 }
 
 export interface AddTournamentDivisionInput {

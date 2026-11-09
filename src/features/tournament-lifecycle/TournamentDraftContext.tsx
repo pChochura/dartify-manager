@@ -15,7 +15,8 @@ import {
 import { parseTournamentPhases, recommendGroupCount } from '@/domain/tournament/phases';
 import { resolveCheckInStatus } from '@/domain/tournament/roster';
 import { applyChange } from '@/domain/tournament/live-state';
-import { subscribeToPlayers } from '@/lib/supabase/realtime';
+import { subscribeToPlayers, fetchTournamentPlayersClient } from '@/lib/supabase/realtime';
+import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import { confirmAllPlayersAction, updateTournamentSeedingAction } from '@/app/dashboard/tournaments/actions';
 
 export interface TournamentDraftContextValue {
@@ -119,13 +120,51 @@ export function TournamentDraftProvider({
 
   const isOpen = tournamentStatus === 'open';
 
+  const reconcileDraftPlayers = useCallback(async () => {
+    try {
+      const fresh = await fetchTournamentPlayersClient<RosterPlayer>(tournamentId);
+      if (fresh) {
+        setLocalPlayers(fresh);
+      }
+    } catch {
+      // ignore
+    }
+  }, [tournamentId]);
+
+  usePageRestorationSync({
+    onRestore: reconcileDraftPlayers,
+  });
+
   useEffect(() => {
-    if (initialPlayers) setLocalPlayers(initialPlayers);
+    if (initialPlayers && initialPlayers.length > 0) setLocalPlayers(initialPlayers);
   }, [initialPlayers]);
 
   useEffect(() => {
     localPlayersRef.current = localPlayers;
   }, [localPlayers]);
+
+  // Auto-populate orderedPlayers and customGroups if they were initialized empty but eligible players are now present
+  useEffect(() => {
+    if (eligiblePlayers.length > 0 && orderedPlayersRef.current.length === 0) {
+      const generated = generateOrderedPlayers(eligiblePlayers as PlayerRow[], draftMode);
+      setOrderedPlayers(generated);
+
+      const parsed = parseTournamentPhases(rawPhases);
+      const first = parsed[0];
+      const isGroups =
+        first?.format === 'groups' ||
+        first?.format === 'round_robin' ||
+        bracketType === 'groups' ||
+        bracketType === 'round_robin';
+      if (isGroups) {
+        const grpCount =
+          first?.format === 'round_robin' || bracketType === 'round_robin'
+            ? 1
+            : first?.groupCount || recommendGroupCount(eligiblePlayers.length);
+        setCustomGroups(buildGroupDraft(grpCount, generated));
+      }
+    }
+  }, [eligiblePlayers, draftMode, rawPhases, bracketType]);
 
   // Realtime subscription for incoming players when status is open
   useEffect(() => {
@@ -135,9 +174,12 @@ export function TournamentDraftProvider({
       (id) => localPlayersRef.current.some((p) => p.id === id),
       (event) => {
         setLocalPlayers((prev) => applyChange(prev, event, () => 0));
+      },
+      () => {
+        void reconcileDraftPlayers();
       }
     );
-  }, [tournamentId, isOpen]);
+  }, [tournamentId, isOpen, reconcileDraftPlayers]);
 
   const confirmedPlayers = useMemo(
     () => eligiblePlayers.filter((p) => resolveCheckInStatus(p) === 'confirmed'),

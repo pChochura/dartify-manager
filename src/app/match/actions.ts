@@ -53,11 +53,20 @@ export interface UndoThrowResult {
   undoneThrowId?: string;
 }
 
-function revalidateMatchPaths(matchId: string, tournamentId: string) {
+function revalidateMatchPaths(matchId: string, tournamentId: string, slug?: string | null) {
   revalidatePath(`/match/${matchId}`);
   revalidatePath(`/tv/${tournamentId}`);
+  revalidatePath(`/dashboard/tournaments/${tournamentId}`);
+  revalidatePath(`/tournaments/${tournamentId}`);
   revalidatePath('/scorer');
+  revalidatePath('/player');
   revalidatePath('/');
+  if (slug) {
+    revalidatePath(`/join/${slug}`);
+    revalidatePath(`/tournaments/${slug}`);
+  } else {
+    revalidatePath('/join/[slug]', 'page');
+  }
 }
 
 export async function recordThrowAction(

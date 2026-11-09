@@ -23,6 +23,7 @@ import { loadCompletedAdHocMatchesForProfile } from '@/lib/browser/adhoc-match-s
 import { calculatePlayerCareerStats, type PlayerMatchRecord } from '@/domain/player/stats';
 import type { PlayerDashboardData } from '@/application/player/ports';
 import { useTranslations } from 'next-intl';
+import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 
 interface Props {
   initialData: PlayerDashboardData;
@@ -46,6 +47,7 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
   });
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  usePageRestorationSync();
   const { addNotification } = useNotificationInbox();
 
   const { profile, tournaments } = initialData;

@@ -143,18 +143,25 @@ export function useStationLiveData({
     });
   }, [boardId, currentMatchId]);
 
-  // Safety net: resync when the tab/device wakes up or regains network
+  // Safety net: resync when the tab/device wakes up, is restored from bfcache, or regains network
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === 'visible' && !handlersRef.current.currentMatchId) {
         void handlersRef.current.reconcile();
       }
     };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted && !handlersRef.current.currentMatchId) {
+        void handlersRef.current.reconcile();
+      }
+    };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onVisible);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onVisible);
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, []);
 

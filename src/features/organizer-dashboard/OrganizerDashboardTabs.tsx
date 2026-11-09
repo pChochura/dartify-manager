@@ -32,6 +32,7 @@ import { OrganizerLeaguesSection } from '@/features/league-management/OrganizerL
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
+import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import type { TournamentRow, ProfileRow } from '@/types/rows';
 import type { ClubWithStats } from '@/domain/club/types';
 import type { League, LeagueInfoRef } from '@/domain/league/types';
@@ -100,6 +101,8 @@ export function OrganizerDashboardTabs({
     defaultValue: 'tournaments',
     validTabs: VALID_DASHBOARD_TABS,
   });
+
+  usePageRestorationSync();
 
   // Resolve top-level tab (Tier 1) and sub-view tab (Tier 2 under tournaments)
   const topTab =

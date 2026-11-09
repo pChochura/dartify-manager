@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AppHeader } from '@/components/AppHeader';
 import { useLiveBoardsAndMatches } from '@/features/tournament-live/useLiveBoardsAndMatches';
-import { subscribeToPlayers } from '@/lib/supabase/realtime';
+import { subscribeToPlayers, fetchTournamentPlayersClient } from '@/lib/supabase/realtime';
+import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import { calculateTournamentRemainingTime, formatEstimatedTimeDisplay } from '@/domain/tournament/remaining-time';
 import { previewNextQueue, resolveDispatchMode, type BoardDispatchMode } from '@/domain/tournament/board-allocation';
 import { evaluatePhaseProgress, evaluatePhaseRollbackEligibility } from '@/domain/tournament/phase-progression';
@@ -133,6 +134,21 @@ function LiveTournamentDashboardInner({
   const [livePlayers, setLivePlayers] = useState<PlayerRow[]>(initialPlayers || []);
   const livePlayersRef = useRef(livePlayers);
 
+  const reconcilePlayers = useCallback(async () => {
+    try {
+      const fresh = await fetchTournamentPlayersClient(tournament.id);
+      if (fresh) {
+        setLivePlayers(fresh);
+      }
+    } catch {
+      // background network blip
+    }
+  }, [tournament.id]);
+
+  usePageRestorationSync({
+    onRestore: reconcilePlayers,
+  });
+
   useEffect(() => {
     setLivePlayers(initialPlayers || []);
   }, [initialPlayers]);
@@ -164,9 +180,12 @@ function LiveTournamentDashboardInner({
         } else if (event.type === 'DELETE') {
           setLivePlayers((prev) => prev.filter((p) => p.id !== event.id));
         }
+      },
+      () => {
+        void reconcilePlayers();
       }
     );
-  }, [tournament.id]);
+  }, [tournament.id, reconcilePlayers]);
 
   // Live timer for calculations
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());

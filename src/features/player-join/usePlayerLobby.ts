@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { mergePlayerName, normalizeNickname, resolveProfileIdentity, type PlayerIdentity } from '@/domain/player/identity';
 import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import { applyChange } from '@/domain/tournament/live-state';
 import { fetchTournamentLiveDataClient, subscribeToLobby } from '@/lib/supabase/realtime';
 import { joinTournamentBySlugAction, leaveTournamentAction, updatePlayerRegistrationAction } from '@/app/join/actions';
 import { recordActiveTournamentSession, removeActiveTournamentSession } from '@/hooks/useActiveTournamentSession';
+import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import type { PlayerRow, TournamentRow } from '@/types/rows';
 
 export interface StoredPlayer {
@@ -83,6 +84,20 @@ export function usePlayerLobby({
     }
   }, [currentUser, tournament.public_slug]);
 
+  const reconcileLobby = useCallback(async () => {
+    try {
+      const snapshot = await fetchTournamentLiveDataClient(tournament.id);
+      if (snapshot.players) setPlayers(snapshot.players);
+      if (snapshot.tournament) setTournament((prev) => ({ ...prev, ...snapshot.tournament }));
+    } catch {
+      // background network blip
+    }
+  }, [tournament.id]);
+
+  usePageRestorationSync({
+    onRestore: reconcileLobby,
+  });
+
   // Restore the remembered player and detect removal or status updates by organizer
   useEffect(() => {
     try {
@@ -117,10 +132,26 @@ export function usePlayerLobby({
           });
         }
       } else {
-        localStorage.removeItem(storageKey);
-        removeActiveTournamentSession(tournament.id);
-        setStoredPlayer(null);
-        if (!userInitiatedLeave.current) setRemovedNotice(parsed.nickname);
+        // Player not in current players list. Guard against stale router cache / hydration gap:
+        // Keep storedPlayer set and trigger fresh DB check before any destructive eviction.
+        setStoredPlayer(parsed);
+        fetchTournamentLiveDataClient(tournament.id)
+          .then((snapshot) => {
+            if (snapshot.players) {
+              setPlayers(snapshot.players);
+              const freshMatch = snapshot.players.find((p) => p.id === parsed.id);
+              if (!freshMatch || freshMatch.deleted_at) {
+                // Confirmed genuine removal by organizer or deletion
+                localStorage.removeItem(storageKey);
+                removeActiveTournamentSession(tournament.id);
+                setStoredPlayer(null);
+                if (!userInitiatedLeave.current) setRemovedNotice(parsed.nickname);
+              }
+            }
+          })
+          .catch(() => {
+            // Network blip: preserve session in storage rather than evicting
+          });
       }
     } catch {
       localStorage.removeItem(storageKey);
@@ -152,12 +183,10 @@ export function usePlayerLobby({
         });
       },
       onReconnected: async () => {
-        const snapshot = await fetchTournamentLiveDataClient(tournament.id);
-        if (snapshot.players) setPlayers(snapshot.players);
-        if (snapshot.tournament) setTournament(snapshot.tournament);
+        await reconcileLobby();
       },
     });
-  }, [tournament.id]);
+  }, [tournament.id, reconcileLobby]);
 
   const isOpen = tournament.status === 'open';
   const isInProgress = tournament.status === 'in_progress';
