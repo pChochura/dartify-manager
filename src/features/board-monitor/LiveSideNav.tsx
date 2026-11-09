@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Target, Trophy, Users, Settings, ChevronLeft, ChevronRight } from '@/components/icons';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
 export type LiveNavTab = 'organizer' | 'viewer' | 'roster';
@@ -171,13 +172,16 @@ export function LiveSideNav({
             </TooltipGuide>
           )}
 
+          {/* Standalone hairline divider separating settings and pin/expand toggle */}
+          <Separator className="bg-border/40 my-0.5" />
+
           {isPinned ? (
             <Button
               type="button"
               variant="ghost"
               onClick={togglePinned}
               aria-label={t('liveNavCollapse')}
-              className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden border-t border-border/30 pt-1"
+              className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden"
             >
               <ChevronLeft className="size-4 shrink-0" />
               <span className="truncate text-[11px] font-medium whitespace-nowrap">
@@ -191,7 +195,7 @@ export function LiveSideNav({
                 variant="ghost"
                 onClick={togglePinned}
                 aria-label={t('liveNavExpand')}
-                className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden border-t border-border/30 pt-1"
+                className="w-full h-9 rounded-xl px-2.5 flex items-center justify-start gap-3 text-muted-foreground hover:text-foreground hover:bg-muted/30 cursor-pointer overflow-hidden"
               >
                 <ChevronRight className="size-4 shrink-0" />
                 <span className="truncate text-[11px] font-medium whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
