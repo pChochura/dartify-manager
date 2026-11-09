@@ -1226,6 +1226,7 @@ export function MatchScorerClient({
               type="button"
               disabled={isFinalizing}
               onClick={handleFinalizeMatch}
+              celebrateOnClick
               className="h-14 sm:h-16 rounded-2xl font-black text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 enabled:active:scale-[0.96]"
             >
               {isFinalizing ? (

@@ -483,6 +483,7 @@ export function NewTournamentClient({
                 form="tournament-create-form"
                 size="sm"
                 disabled={submitting}
+                celebrateOnClick
                 className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
               >
                 {submitting ? (
@@ -754,6 +755,7 @@ export function NewTournamentClient({
                 type="submit"
                 size="lg"
                 disabled={submitting}
+                celebrateOnClick
                 className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
               >
                 {submitting ? (

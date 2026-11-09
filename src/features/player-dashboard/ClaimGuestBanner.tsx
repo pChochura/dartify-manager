@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Award, Loader2, Sparkles, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { CollapsibleBanner } from '@/components/ui/collapsible-banner';
 import { claimGuestEntryAction } from '@/app/join/actions';
 import { useTranslations } from 'next-intl';
 
@@ -57,7 +58,7 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
     }
   }, [existingTournamentSlugs]);
 
-  if (dismissed || candidates.length === 0) {
+  if (candidates.length === 0) {
     return null;
   }
 
@@ -80,7 +81,8 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground motion-safe:animate-in motion-safe:fade-in duration-200">
+    <CollapsibleBanner open={!dismissed}>
+      <div className="flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/10 p-3.5 sm:p-4 text-foreground mb-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <Sparkles className="size-5 text-muted-foreground shrink-0 mt-0.5" />
@@ -115,6 +117,7 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
             size="sm"
             onClick={() => handleClaim(entry)}
             disabled={isClaiming === entry.playerId}
+            celebrateOnClick
             className="h-8 rounded-xl text-xs font-semibold gap-1.5 shadow-sm enabled:active:scale-[0.96]"
           >
             {isClaiming === entry.playerId ? (
@@ -127,5 +130,6 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
         ))}
       </div>
     </div>
+    </CollapsibleBanner>
   );
 }

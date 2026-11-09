@@ -696,6 +696,7 @@ export function LeagueStudioForm({
             type="submit"
             size="lg"
             disabled={submitting || !name.trim()}
+            celebrateOnClick
             className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97]"
           >
             {submitting ? (

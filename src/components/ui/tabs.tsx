@@ -110,7 +110,7 @@ const tabsTriggerVariants = cva(
         line: [
           "-mb-px border-b-2 border-transparent text-muted-foreground hover:text-foreground",
           "data-[state=active]:text-foreground data-[state=active]:font-bold",
-          "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary-solid after:rounded-full after:opacity-0 data-[state=active]:after:opacity-100 after:transition-opacity",
+          "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-primary-solid after:rounded-full after:opacity-0 after:scale-x-75 data-[state=active]:after:opacity-100 data-[state=active]:after:scale-x-100 after:transition-[opacity,transform] after:duration-150",
           "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg]:text-muted-foreground group-hover/tabs-trigger:[&_svg]:text-foreground group-data-[state=active]/tabs-trigger:[&_svg]:text-primary [&_svg]:transition-colors",
         ],
       },

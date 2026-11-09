@@ -20,7 +20,7 @@ const Checkbox = React.forwardRef<
   >
     <CheckboxPrimitive.Indicator
       data-slot="checkbox-indicator"
-      className={cn("flex items-center justify-center text-current animate-in zoom-in-75 duration-100")}
+      className={cn("flex items-center justify-center text-current motion-safe:animate-checkmark-pop motion-reduce:animate-none")}
     >
       <Check className="size-3.5 stroke-[3]" />
     </CheckboxPrimitive.Indicator>

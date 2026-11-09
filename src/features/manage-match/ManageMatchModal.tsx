@@ -547,6 +547,7 @@ export function ManageMatchModal({
               size="sm"
               disabled={state.isSavingAll}
               onClick={state.saveAll}
+              celebrateOnClick
               className="gap-2 w-full sm:w-auto"
             >
               {state.isSavingAll ? (

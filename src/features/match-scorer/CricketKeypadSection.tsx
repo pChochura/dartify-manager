@@ -143,8 +143,9 @@ export function CricketKeypadSection({
           type="button"
           variant="outline"
           size="lg"
+          static
           onClick={onMissPress}
-          className="h-11 sm:h-12 md:h-14 lg:h-16 px-4 sm:px-6 md:px-8 lg:px-10 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground/80 hover:text-foreground font-bold text-xs sm:text-sm md:text-base tracking-wide shadow-none cursor-pointer active:scale-[0.98] transition-all"
+          className="h-11 sm:h-12 md:h-14 lg:h-16 px-4 sm:px-6 md:px-8 lg:px-10 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground/80 hover:text-foreground font-bold text-xs sm:text-sm md:text-base tracking-wide shadow-none cursor-pointer transition-none"
         >
           {t('miss')}
         </Button>
@@ -154,9 +155,10 @@ export function CricketKeypadSection({
           type="button"
           variant="outline"
           size="lg"
+          static
           onClick={onUndoDart}
           disabled={!canUndoDart && !canUndoTurn}
-          className="h-11 sm:h-12 md:h-14 lg:h-16 px-3.5 sm:px-5 md:px-6 lg:px-8 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground font-semibold flex items-center justify-center gap-2 shadow-none cursor-pointer text-xs sm:text-sm md:text-base active:scale-[0.98] transition-all"
+          className="h-11 sm:h-12 md:h-14 lg:h-16 px-3.5 sm:px-5 md:px-6 lg:px-8 rounded-lg md:rounded-xl border border-border/60 bg-card hover:bg-muted/45 hover:border-border text-foreground font-semibold flex items-center justify-center gap-2 shadow-none cursor-pointer text-xs sm:text-sm md:text-base transition-none"
           aria-label={t('undoDart')}
         >
           <RotateCcw className="w-4 h-4 md:w-5 md:h-5 shrink-0" />

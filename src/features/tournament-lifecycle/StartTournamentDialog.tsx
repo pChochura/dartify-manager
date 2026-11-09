@@ -224,6 +224,7 @@ export function StartTournamentDialog({
             size="sm"
             disabled={isStarting || isConfirmingAll || !canStart}
             onClick={onConfirmAndStart}
+            celebrateOnClick
             className="gap-2"
           >
             {isStarting ? (

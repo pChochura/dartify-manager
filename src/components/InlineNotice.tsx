@@ -22,12 +22,16 @@ export function InlineNotice({
   const Icon = tone === "error" ? AlertCircle : tone === "success" ? CheckCircle2 : Info;
 
   return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={cn("flex items-start gap-3 rounded-xl border p-3.5 text-sm leading-relaxed", styles[tone], className)}
-    >
-      <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <div className="min-w-0">{children}</div>
+    <div className={cn("grid grid-rows-[1fr] motion-safe:animate-banner-expand", className)}>
+      <div className="min-h-0 overflow-hidden py-0.5">
+        <div
+          role={tone === "error" ? "alert" : "status"}
+          className={cn("flex items-start gap-3 rounded-xl border p-3.5 text-sm leading-relaxed", styles[tone])}
+        >
+          <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }

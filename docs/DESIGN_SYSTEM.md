@@ -143,6 +143,8 @@ Never nest boxes inside boxes. Divide settings sections cleanly with hairline di
 - **Rule**: Exactly **one primary button** per screen or overlay view.
 - **Raw `<button>` is forbidden** anywhere outside of primitive components.
 - **Micro-interaction**: Native subtle tap feedback `enabled:active:scale-[0.96]` (disable with `static={true}`).
+- **Micro-celebration**: Buttons concluding major workflows (e.g. tournament creation, saving settings, starting tournament, match victory) support `celebrateOnClick={true}` or `celebrate={boolean}` to emit radiant micro-particles and ripple feedback. Ultra-high-frequency controls (e.g. scorer keypad digits 0-9, BUST, backspace) must use `static={true}` with zero transition delay.
+- **Smooth Banners (`CollapsibleBanner`, `InlineNotice`)**: Dynamic banners and alerts must smoothly move adjacent content via GPU-accelerated CSS Grid interpolation (`grid-template-rows: 0fr <-> 1fr`, 200ms `ease-out`) to eliminate abrupt layout jumps. Respects `prefers-reduced-motion`.
 
 ### Icon Buttons (`@/components/ui/icon-button`)
 

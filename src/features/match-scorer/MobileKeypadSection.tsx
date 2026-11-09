@@ -190,9 +190,10 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={isModifierDisabled}
           onClick={() => onDigitPress('D')}
-          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-none shadow-xs disabled:opacity-40"
         >
           D
         </Button>
@@ -200,9 +201,10 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={isRemainingMode}
           onClick={() => onDigitPress('BULL')}
-          className="h-8 sm:h-11 w-full rounded-md text-[10px] sm:text-xs font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-all shadow-xs disabled:opacity-40"
+          className="h-8 sm:h-11 w-full rounded-md text-[10px] sm:text-xs font-mono font-bold border border-border/70 bg-card hover:bg-card/90 text-foreground transition-none shadow-xs disabled:opacity-40"
         >
           BULL
         </Button>
@@ -213,9 +215,10 @@ export function MobileKeypadSection({
             key={val}
             type="button"
             variant="outline"
+            static
             onClick={() => onQuickScore(val)}
             className={cn(
-              'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border flex items-center justify-center transition-all shadow-xs',
+              'h-8 sm:h-11 w-full rounded-md text-[11px] sm:text-sm font-mono font-bold border flex items-center justify-center transition-none shadow-xs',
               inputScore === val.toString()
                 ? 'border-primary bg-primary text-primary-foreground font-black'
                 : 'border-border/70 bg-card hover:bg-card/90 text-foreground'
@@ -233,8 +236,9 @@ export function MobileKeypadSection({
             key={digit}
             type="button"
             variant="outline"
+            static
             onClick={() => onDigitPress(digit)}
-            className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
+            className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-none shadow-xs"
           >
             {digit}
           </Button>
@@ -244,8 +248,9 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           onClick={onManualBust}
-          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-destructive/15 hover:bg-destructive/25 border border-destructive/30 font-black text-[11px] sm:text-sm uppercase text-destructive flex items-center justify-center transition-all shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-destructive/15 hover:bg-destructive/25 border border-destructive/30 font-black text-[11px] sm:text-sm uppercase text-destructive flex items-center justify-center transition-none shadow-xs"
         >
           {t('manualBust')}
         </Button>
@@ -254,8 +259,9 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           onClick={() => onDigitPress('0')}
-          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-all shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 font-mono font-black text-xl sm:text-3xl text-foreground flex items-center justify-center transition-none shadow-xs"
         >
           0
         </Button>
@@ -264,10 +270,11 @@ export function MobileKeypadSection({
         <Button
           type="button"
           variant="outline"
+          static
           disabled={inputScore === '' && throwsCount === 0}
           onClick={onBackspace}
           aria-label={t('backspace')}
-          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-40 shadow-xs"
+          className="h-full w-full min-h-0 rounded-lg sm:rounded-xl bg-card hover:bg-card/90 border border-border/80 text-foreground flex items-center justify-center transition-none disabled:opacity-40 shadow-xs"
         >
           <Delete className="size-4 sm:size-6 text-foreground" />
         </Button>

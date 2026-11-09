@@ -2,6 +2,7 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
+import { CelebrationBurst } from "@/components/ui/celebration"
 
 /**
  * Button specification (see docs/DESIGN_SYSTEM.md §5)
@@ -58,21 +59,69 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
   static?: boolean
+  celebrate?: boolean
+  celebrateOnClick?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, static: isStatic = false, ...props }, ref) => {
+  (
+    {
+      className,
+      variant,
+      size,
+      asChild = false,
+      static: isStatic = false,
+      celebrate = false,
+      celebrateOnClick = false,
+      children,
+      onClick,
+      ...props
+    },
+    ref
+  ) => {
     const Comp = asChild ? Slot : "button"
+    const [isBursting, setIsBursting] = React.useState(false)
+    const burstTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+    React.useEffect(() => {
+      return () => {
+        if (burstTimeoutRef.current) clearTimeout(burstTimeoutRef.current)
+      }
+    }, [])
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (celebrateOnClick && !props.disabled) {
+        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+          try {
+            navigator.vibrate([10, 20])
+          } catch {
+            // Ignore if blocked by browser policy
+          }
+        }
+        setIsBursting(true)
+        if (burstTimeoutRef.current) clearTimeout(burstTimeoutRef.current)
+        burstTimeoutRef.current = setTimeout(() => setIsBursting(false), 450)
+      }
+      onClick?.(e)
+    }
+
+    const showCelebration = !asChild && (celebrate || isBursting)
+
     return (
       <Comp
         className={cn(
           buttonVariants({ variant, size }),
           !isStatic && "enabled:active:scale-[0.96]",
+          showCelebration && "relative",
           className
         )}
         ref={ref}
+        onClick={handleClick}
         {...props}
-      />
+      >
+        {children}
+        {showCelebration && <CelebrationBurst active={true} />}
+      </Comp>
     )
   }
 )

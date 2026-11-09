@@ -19,6 +19,7 @@ import {
   Lock,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { CollapsibleBanner } from '@/components/ui/collapsible-banner';
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/StatusBadge';
 import { BoardMonitor } from '@/features/board-monitor/BoardMonitor';
@@ -359,8 +360,8 @@ export function TournamentPerspectiveView({
       </div>
 
       {/* Persistent Unconfirmed Players Banner (Only visible at the day of the tournament to avoid clutter) */}
-      {isOpen && effectiveUnconfirmedCount > 0 && isTournamentTodayOrPast(tournament.starts_at) && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 shadow-2xs animate-in fade-in">
+      <CollapsibleBanner open={Boolean(isOpen && effectiveUnconfirmedCount > 0 && isTournamentTodayOrPast(tournament.starts_at))}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 shadow-2xs mb-4">
           <div className="flex items-start sm:items-center gap-3 min-w-0">
             <AlertTriangle className="size-4 sm:size-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
             <div className="flex flex-col">
@@ -390,7 +391,7 @@ export function TournamentPerspectiveView({
             </Button>
           </div>
         </div>
-      )}
+      </CollapsibleBanner>
 
       {/* Perspective Views */}
       <div className="relative w-full max-w-full min-w-0">

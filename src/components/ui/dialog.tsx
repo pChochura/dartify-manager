@@ -278,6 +278,7 @@ export interface DialogActionsProps {
   confirmLoading?: boolean
   confirmType?: "button" | "submit"
   confirmVariant?: "default" | "outline"
+  celebrateOnConfirm?: boolean
 }
 
 /**
@@ -293,6 +294,7 @@ function DialogActions({
   confirmLoading = false,
   confirmType = "button",
   confirmVariant = "default",
+  celebrateOnConfirm = false,
 }: DialogActionsProps) {
   const tCommon = useTranslations("Common")
   const cancelText = cancelLabel ?? tCommon("cancel")
@@ -320,6 +322,7 @@ function DialogActions({
         variant={confirmVariant}
         onClick={onConfirm}
         disabled={confirmDisabled || confirmLoading}
+        celebrateOnClick={celebrateOnConfirm}
       >
         {confirmLoading && (
           <span className="size-3.5 border-2 border-current border-t-transparent rounded-full animate-spin shrink-0" />

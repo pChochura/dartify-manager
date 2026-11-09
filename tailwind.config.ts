@@ -87,6 +87,10 @@ const config: Config = {
         overlay: "var(--shadow-overlay)",
         popover: "var(--shadow-popover)",
       },
+      transitionTimingFunction: {
+        "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
+        spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
@@ -96,10 +100,37 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "banner-expand": {
+          from: { gridTemplateRows: "0fr", opacity: "0", transform: "translateY(-4px)" },
+          to: { gridTemplateRows: "1fr", opacity: "1", transform: "translateY(0)" },
+        },
+        "banner-collapse": {
+          from: { gridTemplateRows: "1fr", opacity: "1", transform: "translateY(0)" },
+          to: { gridTemplateRows: "0fr", opacity: "0", transform: "translateY(-4px)" },
+        },
+        "celebration-ring": {
+          "0%": { transform: "scale(0.95)", opacity: "0.8" },
+          "50%": { opacity: "0.4" },
+          "100%": { transform: "scale(1.25)", opacity: "0" },
+        },
+        "checkmark-pop": {
+          "0%": { transform: "scale(0.7)", opacity: "0" },
+          "60%": { transform: "scale(1.15)" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        "particle-burst": {
+          "0%": { transform: "translate(0, 0) scale(1)", opacity: "1" },
+          "100%": { transform: "translate(var(--particle-x, 0px), var(--particle-y, -16px)) scale(0)", opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "banner-expand": "banner-expand 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "banner-collapse": "banner-collapse 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "celebration-ring": "celebration-ring 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards",
+        "checkmark-pop": "checkmark-pop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
+        "particle-burst": "particle-burst 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards",
       },
     },
   },

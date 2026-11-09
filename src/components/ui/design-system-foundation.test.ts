@@ -137,5 +137,18 @@ describe('Design System Foundation Contracts', () => {
       expect(selectFile).toContain('SelectItem');
       expect(selectFile).toContain('z-[70]');
     });
+
+    it('defines smooth micro-animation tokens and reduced-motion guard in globals.css and tailwind config', async () => {
+      const fs = await import('fs');
+      const path = await import('path');
+      const globalsCss = fs.readFileSync(path.resolve(__dirname, '../../app/globals.css'), 'utf8');
+      const tailwindConfig = fs.readFileSync(path.resolve(__dirname, '../../../tailwind.config.ts'), 'utf8');
+
+      expect(globalsCss).toContain('prefers-reduced-motion');
+      expect(tailwindConfig).toContain('banner-expand');
+      expect(tailwindConfig).toContain('celebration-ring');
+      expect(tailwindConfig).toContain('particle-burst');
+      expect(tailwindConfig).toContain('checkmark-pop');
+    });
   });
 });
