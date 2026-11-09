@@ -600,6 +600,15 @@ async function advanceTournamentPhaseIfComplete(
       .update({ status: 'completed', updated_at: new Date().toISOString() })
       .eq('id', tournamentId);
     if (error) return { error: error.message };
+
+    // Auto-advance league round if this tournament belongs to a league season
+    try {
+      const { advanceLeagueRoundAfterCompletion } = await import('./league-round-advancer');
+      await advanceLeagueRoundAfterCompletion(supabase, tournamentId);
+    } catch (e) {
+      console.error('Failed to advance league round:', e);
+    }
+
     return { complete: true };
   }
 

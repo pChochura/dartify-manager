@@ -112,3 +112,19 @@ export async function getSeasonDetailViewUseCase(
     standings,
   });
 }
+
+export async function deleteLeagueUseCase(
+  leagueRepo: LeagueRepository,
+  organizerId: string,
+  leagueId: string
+): Promise<Result<true>> {
+  const league = await leagueRepo.getById(leagueId);
+  if (!league) {
+    return err('not_found', 'League not found');
+  }
+  if (league.organizerId !== organizerId) {
+    return err('unauthorized', 'Unauthorized: Only the league owner can delete it');
+  }
+  return leagueRepo.delete(leagueId, organizerId);
+}
+

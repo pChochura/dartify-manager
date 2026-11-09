@@ -142,6 +142,8 @@ function settingsFromForm(formData: FormData): TournamentSettingsInput {
     doublesRotationMode,
     clubId: text('club_id'),
     isDraft,
+    leagueSeasonId: text('league_season_id'),
+    roundNumber: text('round_number'),
   };
 }
 

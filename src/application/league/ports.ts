@@ -86,6 +86,7 @@ export interface LeagueRepository {
   listPublicLeagues(): Promise<League[]>;
   listByOrganizer(organizerId: string): Promise<League[]>;
   listByClub(clubId: string): Promise<League[]>;
+  delete(id: string, organizerId: string): Promise<Result<true>>;
 }
 
 export interface LeagueSeasonRepository {

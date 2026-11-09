@@ -149,6 +149,19 @@ export function createSupabaseLeagueRepository(client: Db): LeagueRepository {
       if (error || !data) return [];
       return (data as LeagueRow[]).map(mapLeagueRowToLeague);
     },
+
+    async delete(id: string, organizerId: string): Promise<Result<true>> {
+      const { error } = await client
+        .from('leagues')
+        .delete()
+        .eq('id', id)
+        .eq('organizer_id', organizerId);
+
+      if (error) {
+        return err('unexpected', error.message);
+      }
+      return ok(true);
+    },
   };
 }
 
@@ -541,6 +554,7 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
           tournamentId: t.id,
           tournamentName: t.name,
           tournamentDate: t.created_at,
+          status: t.status,
           isPrivate: Boolean(t.is_private),
           publicSlug: t.public_slug,
           results,

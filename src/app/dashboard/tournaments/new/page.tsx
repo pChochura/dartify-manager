@@ -9,7 +9,14 @@ import {
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import type { LeagueWithSeasonsOption } from '@/components/TournamentLeagueSelector';
 
-export default async function NewTournamentPage() {
+interface Props {
+  searchParams?: {
+    leagueSeasonId?: string;
+    playoffs?: string;
+  };
+}
+
+export default async function NewTournamentPage({ searchParams }: Props) {
   const supabase = createClient();
   const { user } = await requireApprovedOrganizer(supabase, '/dashboard/tournaments/new');
 
@@ -30,12 +37,36 @@ export default async function NewTournamentPage() {
     })
   );
 
+  let initialName = '';
+  let initialLeagueSeasonId: string | null = null;
+  let initialMaxPlayers = 16;
+
+  if (searchParams?.leagueSeasonId) {
+    const targetSeasonId = searchParams.leagueSeasonId;
+    const match = leaguesWithSeasons.find((item) =>
+      item.seasons.some((s) => s.id === targetSeasonId)
+    );
+    if (match) {
+      initialLeagueSeasonId = targetSeasonId;
+      const targetSeason = match.seasons.find((s) => s.id === targetSeasonId);
+      if (searchParams.playoffs === 'true') {
+        initialName = `${match.league.name} - Play-offs`;
+        if (targetSeason?.qualificationCutoff) {
+          initialMaxPlayers = targetSeason.qualificationCutoff;
+        }
+      }
+    }
+  }
+
   return (
     <NewTournamentClient
       venueBoardsCount={venueBoardsCount}
       allocatedBoards={allocatedBoards}
       leaguesWithSeasons={leaguesWithSeasons}
       clubs={myClubs.map(({ club }) => club)}
+      initialName={initialName}
+      initialLeagueSeasonId={initialLeagueSeasonId}
+      initialMaxPlayers={initialMaxPlayers}
     />
   );
 }

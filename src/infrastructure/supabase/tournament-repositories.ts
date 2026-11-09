@@ -69,6 +69,8 @@ export function createTournamentRepository(db: Db): TournamentRepository {
           cloned_from_id: input.clonedFromId ?? null,
           club_id: input.clubId ?? null,
           is_draft: input.isDraft ?? false,
+          league_season_id: input.leagueSeasonId ?? null,
+          round_number: input.roundNumber ?? null,
         })
         .select()
         .single();

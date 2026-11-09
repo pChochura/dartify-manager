@@ -3,11 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Shield, Plus, ArrowRight, Settings, Lock } from '@/components/icons';
+import { Shield, Plus, ArrowRight, Settings, Lock, Info } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { TournamentCard } from '@/components/TournamentCard';
 import { StatusBadge } from '@/components/StatusBadge';
+import { LeagueDetailsOverlay } from './LeagueDetailsOverlay';
 import type { League } from '@/domain/league/types';
 
 interface Props {
@@ -67,19 +68,38 @@ export function OrganizerLeaguesSection({ leagues }: Props) {
             }
             actions={
               <>
-                <TooltipGuide content={t('editLeague')}>
-                  <Button
-                    asChild
-                    size="icon"
-                    variant="outline"
-                    className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                    aria-label={t('editLeague')}
-                  >
-                    <Link href={`/dashboard/leagues/${league.id}/edit`}>
-                      <Settings className="size-3.5" />
-                    </Link>
-                  </Button>
-                </TooltipGuide>
+                <div className="flex items-center gap-1.5">
+                  <LeagueDetailsOverlay
+                    league={league}
+                    trigger={
+                      <TooltipGuide content={t('viewDetails')}>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                          aria-label={t('viewDetails')}
+                        >
+                          <Info className="size-3.5" />
+                        </Button>
+                      </TooltipGuide>
+                    }
+                  />
+
+                  <TooltipGuide content={t('editLeague')}>
+                    <Button
+                      asChild
+                      size="icon"
+                      variant="outline"
+                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                      aria-label={t('editLeague')}
+                    >
+                      <Link href={`/dashboard/leagues/${league.id}/edit`}>
+                        <Settings className="size-3.5" />
+                      </Link>
+                    </Button>
+                  </TooltipGuide>
+                </div>
 
                 <Button
                   asChild

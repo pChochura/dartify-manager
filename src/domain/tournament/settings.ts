@@ -38,6 +38,8 @@ export interface TournamentSettingsInput {
   clonedFromId?: string | null;
   clubId?: string | null;
   isDraft?: boolean | string | null;
+  leagueSeasonId?: string | null;
+  roundNumber?: number | string | null;
 }
 
 export interface TournamentSettings {
@@ -71,6 +73,8 @@ export interface TournamentSettings {
   clonedFromId?: string | null;
   clubId?: string | null;
   isDraft?: boolean;
+  leagueSeasonId?: string | null;
+  roundNumber?: number | null;
 }
 
 const toInt = (value: string | number | null | undefined, fallback: number) => {
@@ -241,6 +245,8 @@ export function validateTournamentSettings(input: TournamentSettingsInput): Resu
     clonedFromId: typeof input.clonedFromId === 'string' && input.clonedFromId.trim() ? input.clonedFromId.trim() : null,
     clubId: typeof input.clubId === 'string' && input.clubId.trim() ? input.clubId.trim() : null,
     isDraft: input.isDraft === true || input.isDraft === 'true',
+    leagueSeasonId: typeof input.leagueSeasonId === 'string' && input.leagueSeasonId.trim() ? input.leagueSeasonId.trim() : null,
+    roundNumber: input.roundNumber !== undefined && input.roundNumber !== null && String(input.roundNumber).trim() !== '' ? toInt(input.roundNumber, 1) : null,
   });
 }
 

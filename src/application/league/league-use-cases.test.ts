@@ -6,6 +6,7 @@ import {
   registerLeagueParticipantUseCase,
   addTournamentToSeasonUseCase,
   getSeasonDetailViewUseCase,
+  deleteLeagueUseCase,
 } from './league-use-cases';
 import type {
   LeagueRepository,
@@ -71,6 +72,13 @@ class FakeLeagueRepository implements LeagueRepository {
 
   async listByClub(clubId: string) {
     return this.leagues.filter((l) => l.clubId === clubId);
+  }
+
+  async delete(id: string, organizerId: string) {
+    const idx = this.leagues.findIndex((l) => l.id === id && l.organizerId === organizerId);
+    if (idx === -1) return err('not_found', 'League not found');
+    this.leagues.splice(idx, 1);
+    return ok(true as const);
   }
 }
 
@@ -263,5 +271,35 @@ describe('League Use Cases', () => {
       expect(detailRes.value.standings[1].rank).toBe(2);
       expect(detailRes.value.standings[1].isInQualificationZone).toBe(true);
     }
+  });
+
+  it('deletes a league when requested by the owner', async () => {
+    const leagueRes = await createLeagueUseCase(leagueRepo, {
+      organizerId: 'org-1',
+      name: 'Temporary League',
+    });
+    expect(leagueRes.ok).toBe(true);
+    if (!leagueRes.ok) return;
+
+    const delRes = await deleteLeagueUseCase(leagueRepo, 'org-1', leagueRes.value.id);
+    expect(delRes.ok).toBe(true);
+
+    const check = await leagueRepo.getById(leagueRes.value.id);
+    expect(check).toBeNull();
+  });
+
+  it('rejects league deletion when requested by non-owner', async () => {
+    const leagueRes = await createLeagueUseCase(leagueRepo, {
+      organizerId: 'org-1',
+      name: 'Protected League',
+    });
+    expect(leagueRes.ok).toBe(true);
+    if (!leagueRes.ok) return;
+
+    const delRes = await deleteLeagueUseCase(leagueRepo, 'intruder-99', leagueRes.value.id);
+    expect(delRes.ok).toBe(false);
+
+    const check = await leagueRepo.getById(leagueRes.value.id);
+    expect(check).not.toBeNull();
   });
 });

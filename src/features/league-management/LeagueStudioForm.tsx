@@ -17,7 +17,9 @@ import {
   Check,
   Settings,
   Loader2,
+  Trash2,
 } from '@/components/icons';
+import { PageHeader } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,9 +29,16 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Select } from '@/components/ui/select';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { InlineNotice } from '@/components/InlineNotice';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogBody,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { LeagueStructureVisualizer } from './LeagueStructureVisualizer';
 import { generateProposedSchedule } from '@/domain/league/schedule-generator';
-import { createLeagueAction, updateLeagueAction } from '@/app/leagues/actions';
+import { createLeagueAction, updateLeagueAction, deleteLeagueAction } from '@/app/leagues/actions';
 import type {
   League,
   LeagueSeason,
@@ -108,6 +117,33 @@ export function LeagueStudioForm({
   // Form submission & error states
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // League deletion states
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const tCommon = useTranslations('Common');
+
+  const handleDelete = async () => {
+    if (!initialLeague) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await deleteLeagueAction(initialLeague.id);
+      if (!res.ok) {
+        setDeleteError(res.error || t('deleteFailed'));
+        setIsDeleting(false);
+        return;
+      }
+      setShowDeleteDialog(false);
+      router.replace('/dashboard?tab=leagues');
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;
+      setDeleteError(t('deleteFailed'));
+      setIsDeleting(false);
+    }
+  };
 
   // Auto-regenerate proposed schedule when totalRounds, startsAt, cadence, or time changes
   const handleRegenerateSchedule = (
@@ -237,9 +273,58 @@ export function LeagueStudioForm({
   const selectedClub = clubs.find((c) => c.club.id === clubId)?.club;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-      {/* Left Column: Studio Form */}
-      <form onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        icon={<Shield />}
+        title={isEdit ? `${t('editLeagueTitle')}: ${name || initialLeague?.name || ''}` : t('createLeagueTitle')}
+        description={isEdit ? t('editLeagueSubtitle') : t('createLeagueSubtitle')}
+        actions={
+          <div className="flex items-center gap-2">
+            {isEdit && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={submitting || isDeleting}
+                onClick={() => setShowDeleteDialog(true)}
+                className="text-xs font-semibold text-destructive hover:bg-destructive/10 hover:text-destructive gap-1.5 rounded-xl h-9 px-3 enabled:active:scale-[0.97]"
+              >
+                <Trash2 className="size-3.5" />
+                <span>{t('deleteLeague')}</span>
+              </Button>
+            )}
+            <Button
+              type="submit"
+              form="league-studio-form"
+              size="sm"
+              disabled={submitting || !name.trim()}
+              celebrateOnClick
+              className="rounded-xl h-9 px-4 font-bold shadow-xs gap-1.5 enabled:active:scale-[0.97]"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{isEdit ? t('saving') : t('creating')}</span>
+                </>
+              ) : (
+                <>
+                  {isEdit ? (
+                    <Settings className="w-3.5 h-3.5" />
+                  ) : (
+                    <Trophy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isEdit ? t('saveChanges') : t('createLeague')}</span>
+                </>
+              )}
+            </Button>
+          </div>
+        }
+        divided
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+        {/* Left Column: Studio Form */}
+        <form id="league-studio-form" onSubmit={handleSubmit} className="lg:col-span-7 flex flex-col gap-6">
         {error && <InlineNotice className="mb-2">{error}</InlineNotice>}
 
         {/* Card 1: League Identity & Format */}
@@ -736,6 +821,49 @@ export function LeagueStudioForm({
           t={t}
         />
       </div>
+      </div>
+
+      {/* Delete Confirmation Dialog */}
+      {isEdit && initialLeague && (
+        <Dialog open={showDeleteDialog} onOpenChange={(next) => !isDeleting && setShowDeleteDialog(next)}>
+          <DialogContent size="sm">
+            <DialogHeader
+              icon={<Trash2 className="size-5 text-destructive shrink-0" />}
+              title={t('deleteLeagueTitle')}
+              onClose={() => setShowDeleteDialog(false)}
+            />
+            <DialogBody className="gap-3">
+              <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground break-words">
+                {t('deleteLeagueDesc', { name: initialLeague.name })}
+              </p>
+              {deleteError && (
+                <p role="alert" className="text-xs text-destructive">{deleteError}</p>
+              )}
+            </DialogBody>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isDeleting}
+                onClick={() => setShowDeleteDialog(false)}
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isDeleting}
+                onClick={handleDelete}
+                className="gap-1.5 bg-destructive hover:bg-destructive/90 text-destructive-foreground font-semibold"
+              >
+                {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+                <span>{isDeleting ? t('deletingLeague') : t('deleteLeagueConfirm')}</span>
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

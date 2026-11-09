@@ -13,6 +13,7 @@ export interface ProposedRound {
   roundNumber: number;
   name: string;
   date: string | null;
+  time?: string | null;
 }
 
 export interface League {
@@ -166,6 +167,7 @@ export interface TournamentRoundInput {
   tournamentId: string;
   tournamentName: string;
   tournamentDate?: string | null;
+  status?: string;
   isPrivate?: boolean;
   publicSlug?: string | null;
   results: RawRoundResultInput[];

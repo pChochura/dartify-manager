@@ -8,6 +8,7 @@ import {
   createSeasonUseCase,
   registerLeagueParticipantUseCase,
   addTournamentToSeasonUseCase,
+  deleteLeagueUseCase,
 } from '@/application/league/league-use-cases';
 import {
   createSupabaseLeagueRepository,
@@ -105,7 +106,7 @@ export async function createLeagueAction(formData: FormData) {
 
   // Provision initial season
   const seasonRepo = createSupabaseLeagueSeasonRepository(supabase);
-  await seasonRepo.create({
+  const seasonRes = await seasonRepo.create({
     leagueId: result.value.id,
     name: seasonName,
     startsAt,
@@ -119,6 +120,39 @@ export async function createLeagueAction(formData: FormData) {
     cadenceTime,
     proposedRounds,
   });
+
+  // Auto-provision Round 1 tournament for predefined date (only one active round at a time)
+  if (seasonRes.ok && proposedRounds.length > 0) {
+    const firstRound = proposedRounds[0];
+    const firstRoundName = firstRound?.name || `${name} - Round 1`;
+    let round1StartsAt: string | null = null;
+    if (firstRound?.date) {
+      const timeStr = firstRound.time || cadenceTime || '19:00';
+      const cleanTime = timeStr.length === 5 ? `${timeStr}:00` : timeStr;
+      round1StartsAt = `${firstRound.date}T${cleanTime}`;
+    }
+
+    try {
+      const { createTournamentDeps } = await import('@/infrastructure/supabase/tournament-repositories');
+      const { createTournament } = await import('@/application/tournament/tournament-use-cases');
+      const tournDeps = createTournamentDeps(supabase);
+      await createTournament(tournDeps, user.id, {
+        name: firstRoundName,
+        gameMode: '501',
+        boardsCount: 4,
+        maxPlayers: 32,
+        legsToWin: 3,
+        isPrivate,
+        clubId,
+        startsAt: round1StartsAt,
+        leagueSeasonId: seasonRes.value.id,
+        roundNumber: 1,
+        isDraft: false,
+      });
+    } catch (err) {
+      console.error('Failed to auto-provision Round 1 tournament:', err);
+    }
+  }
 
   revalidatePath('/dashboard');
   revalidatePath('/leagues');
@@ -289,3 +323,23 @@ export async function addTournamentToSeasonAction(
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   return { ok: true };
 }
+
+export async function deleteLeagueAction(leagueId: string) {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: 'Unauthorized' };
+  }
+
+  const leagueRepo = createSupabaseLeagueRepository(supabase);
+  const result = await deleteLeagueUseCase(leagueRepo, user.id, leagueId);
+  if (!result.ok) {
+    return { ok: false, error: result.error.message };
+  }
+
+  revalidatePath('/dashboard');
+  revalidatePath('/leagues');
+  return { ok: true };
+}
+

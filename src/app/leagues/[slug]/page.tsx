@@ -10,13 +10,12 @@ import { StatusBadge } from '@/components/StatusBadge';
 import {
   Tv,
   Trophy,
-  ArrowRight,
-  Info,
   Building2,
   Lock,
   CheckCircle2,
   Shield,
   Calendar,
+  MapPin,
 } from '@/components/icons';
 import {
   createSupabaseLeagueRepository,
@@ -27,6 +26,12 @@ import {
   createSupabaseClubMembershipRepository,
 } from '@/infrastructure/supabase/club-repositories';
 import { getSeasonDetailViewUseCase } from '@/application/league/league-use-cases';
+import {
+  loadOrganizerVenueProfile,
+  loadPlayoffTournamentForSeason,
+} from '@/infrastructure/supabase/read-models/league-views';
+import { LeaguePlayoffsBanner } from '@/features/league-management/LeaguePlayoffsBanner';
+import { LeagueRoundsTimeline } from '@/features/league-management/LeagueRoundsTimeline';
 import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
 
@@ -102,6 +107,18 @@ export default async function LeagueDetailPage({ params }: Props) {
     }
   }
 
+  // Fetch organizer profile info (Requirement 6) via read-model
+  const organizerProfile = await loadOrganizerVenueProfile(supabase, league.organizerId);
+
+  // Check if regular season is completed (Requirement 4)
+  const isSeasonFinished =
+    season.status === 'completed' ||
+    (rounds.length >= season.totalRounds && rounds.every((r) => r.status === 'completed'));
+  const isOrganizer = Boolean(user && user.id === league.organizerId);
+
+  // Check if a playoff tournament already exists for this season via read-model
+  const playoffTourn = await loadPlayoffTournamentForSeason(supabase, season.id);
+
   return (
     <AppFrame className="overflow-x-hidden">
       <AppHeader context={league.name} backHref="/leagues" backLabel={t('allLeagues')}>
@@ -155,6 +172,90 @@ export default async function LeagueDetailPage({ params }: Props) {
             {league.allowGuests ? <CheckCircle2 className="size-3" /> : <Lock className="size-3" />}
             <span>{league.allowGuests ? t('guestsWelcomeBadge') : t('membersOnlyBadge')}</span>
           </span>
+
+          {season.bestNRounds && season.bestNRounds < season.totalRounds && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-card border border-border/50 text-xs font-medium text-muted-foreground shadow-xs">
+              <CheckCircle2 className="size-3 text-primary" />
+              <span>{t('dropNoticeInformative', { best: season.bestNRounds, total: season.totalRounds })}</span>
+            </span>
+          )}
+        </div>
+
+        {/* League Identity, Location & Schedule Info Strip (Requirement 6) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-border/50 bg-card/25 overflow-hidden text-xs">
+          {/* 1. Organizer */}
+          <div className="p-4 flex items-center gap-3 min-w-0 border-b sm:border-b-0 sm:border-r border-border/40">
+            {organizerProfile?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={organizerProfile.avatarUrl}
+                alt={organizerProfile.fullName || 'Organizer'}
+                className="size-9 rounded-full object-cover border border-border/60 shrink-0"
+              />
+            ) : (
+              <div className="size-9 rounded-full bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-bold font-mono shrink-0">
+                {(organizerProfile?.fullName || organizerProfile?.venueName || 'O').charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="flex flex-col min-w-0">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                {t('organizerHeading')}
+              </span>
+              <span className="font-bold text-foreground truncate">
+                {organizerProfile?.fullName || organizerProfile?.venueName || t('unknownOrganizer')}
+              </span>
+            </div>
+          </div>
+
+          {/* 2. Venue / Location */}
+          <div className="p-4 flex items-center gap-3 min-w-0 border-b sm:border-b-0 sm:border-r border-border/40">
+            <div className="size-9 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center shrink-0">
+              {affiliatedClub ? (
+                <Building2 className="size-4 text-primary" />
+              ) : (
+                <MapPin className="size-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                {t('venueLocationHeading')}
+              </span>
+              {affiliatedClub ? (
+                <Link
+                  href={`/clubs/${affiliatedClub.slug}`}
+                  className="font-bold text-foreground hover:text-primary transition-colors truncate"
+                >
+                  {affiliatedClub.name}
+                  {affiliatedClub.city && ` • ${affiliatedClub.city}`}
+                </Link>
+              ) : (
+                <span className="font-bold text-foreground truncate">
+                  {organizerProfile?.venueName || organizerProfile?.address || t('venueTba')}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* 3. Schedule Cadence & Timing */}
+          <div className="p-4 flex items-center gap-3 min-w-0">
+            <div className="size-9 rounded-xl bg-muted/30 border border-border/40 flex items-center justify-center shrink-0">
+              <Calendar className="size-4 text-primary" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider">
+                {t('scheduleHeading')}
+              </span>
+              <span className="font-semibold text-foreground truncate">
+                {season.totalRounds} {t('metricRounds')}
+                {season.scheduleCadence === 'weekly'
+                  ? ` • ${t('cadenceWeekly')}`
+                  : season.scheduleCadence === 'biweekly'
+                  ? ` • ${t('cadenceBiweekly')}`
+                  : ''}
+                {season.cadenceTime ? ` (${season.cadenceTime})` : ''}
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Out-of-club restriction warning banner */}
@@ -174,29 +275,33 @@ export default async function LeagueDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* Drop Rules Notice */}
-        {season.bestNRounds && season.bestNRounds > 0 && (
-          <div className="flex items-center gap-2.5 p-3.5 rounded-xl border border-primary/20 bg-primary/5 text-xs text-foreground">
-            <Info className="size-4 text-primary shrink-0" />
-            <span>
-              {t('dropNotice', {
-                best: season.bestNRounds,
-                total: season.totalRounds,
-              })}
-            </span>
-          </div>
+        {/* Regular Season Finished & Play-offs Proposal (Requirement 4) */}
+        {isSeasonFinished && (
+          <LeaguePlayoffsBanner
+            season={season}
+            standings={standings}
+            isOrganizer={isOrganizer}
+            playoffTournamentSlug={playoffTourn?.publicSlug}
+          />
         )}
 
         {/* Standings Leaderboard Table */}
         <section className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Trophy className="size-5 text-primary" />
-              <h2 className="text-xl font-bold tracking-tight text-foreground">
-                {t('standingsHeading')}
-              </h2>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <div className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-2">
+                <Trophy className="size-5 text-primary" />
+                <h2 className="text-xl font-bold tracking-tight text-foreground">
+                  {t('standingsHeading')}
+                </h2>
+              </div>
+              {season.bestNRounds && season.bestNRounds < season.totalRounds && (
+                <p className="text-xs text-muted-foreground">
+                  {t('standingsSubtitleWithDrop', { best: season.bestNRounds, total: season.totalRounds })}
+                </p>
+              )}
             </div>
-            <span className="text-xs text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono self-start sm:self-center">
               {standings.length} {t('participantsCount')}
             </span>
           </div>
@@ -322,74 +427,11 @@ export default async function LeagueDetailPage({ params }: Props) {
           </Card>
         </section>
 
-        {/* Season Tournaments Progression */}
-        <section className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold tracking-tight text-foreground">
-              {t('roundsScheduleHeading')}
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {rounds.length} / {season.totalRounds} {t('roundsCount')}
-            </span>
-          </div>
-
-          {rounds.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {rounds.map((round) => (
-                <Card
-                  key={round.tournamentId}
-                  className="flex items-center justify-between p-4 rounded-xl border border-border/40 bg-card/30"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-lg bg-muted/40 border border-border/50 text-xs font-mono font-black text-foreground">
-                      R{round.roundNumber}
-                    </span>
-                    <div className="flex flex-col">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-foreground">
-                          {round.tournamentName}
-                        </span>
-                        {round.isPrivate && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-600/30 dark:border-amber-500/20 font-mono">
-                            <Lock className="size-2.5 shrink-0" />
-                            <span>{t('privateRoundBadge')}</span>
-                          </span>
-                        )}
-                      </div>
-                      {round.tournamentDate && (
-                        <span className="text-[11px] text-muted-foreground">
-                          {new Date(round.tournamentDate).toLocaleDateString()}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {round.isPrivate ? (
-                    <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold border-amber-500/30 text-amber-700 dark:text-amber-300">
-                      <Link href={`/tournaments/${round.tournamentId}`}>
-                        <Lock className="size-3.5 me-1" />
-                        <span>{t('viewPrivateRound')}</span>
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold">
-                      <Link href={`/tournaments/${round.tournamentId}`}>
-                        <span>{t('viewRound')}</span>
-                        <ArrowRight className="size-3.5 ms-1" />
-                      </Link>
-                    </Button>
-                  )}
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              size="compact"
-              icon={<Calendar />}
-              title={t('noRoundsRecordedYet')}
-            />
-          )}
-        </section>
+        {/* Predefined Rounds Schedule & Timeline (Requirement 6) */}
+        <LeagueRoundsTimeline
+          season={season}
+          rounds={rounds}
+        />
       </PageContainer>
     </AppFrame>
   );

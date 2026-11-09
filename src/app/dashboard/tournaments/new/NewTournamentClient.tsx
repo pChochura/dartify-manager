@@ -52,6 +52,9 @@ interface NewTournamentClientProps {
   allocatedBoards: AllocatedBoardInfo[];
   leaguesWithSeasons?: LeagueWithSeasonsOption[];
   clubs?: Club[];
+  initialName?: string;
+  initialLeagueSeasonId?: string | null;
+  initialMaxPlayers?: number;
 }
 
 export function NewTournamentClient({
@@ -59,6 +62,9 @@ export function NewTournamentClient({
   allocatedBoards,
   leaguesWithSeasons = [],
   clubs = [],
+  initialName = '',
+  initialLeagueSeasonId = null,
+  initialMaxPlayers = 16,
 }: NewTournamentClientProps) {
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
@@ -73,12 +79,12 @@ export function NewTournamentClient({
   // Default to selecting the first 2 free boards (or as many free as available)
   const initialSelected = freeBoardNumbers.slice(0, Math.min(2, freeBoardNumbers.length));
 
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initialName);
   const [gameMode, setGameMode] = useState('501');
   const [bracketType, setBracketType] = useState('single_elimination');
   const [selectedBoardNumbers, setSelectedBoardNumbers] = useState<number[]>(initialSelected);
   const [boardsCount, setBoardsCount] = useState<number>(initialSelected.length);
-  const [maxPlayers, setMaxPlayers] = useState(16);
+  const [maxPlayers, setMaxPlayers] = useState(initialMaxPlayers);
   const [legsToWin, setLegsToWin] = useState(2);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState(() => generateTournamentPassword());
@@ -96,7 +102,7 @@ export function NewTournamentClient({
   const [luckyLoserRequiresFee, setLuckyLoserRequiresFee] = useState(false);
   const [luckyLoserEntryFeeAmount, setLuckyLoserEntryFeeAmount] = useState('');
   const [extraDivisions, setExtraDivisions] = useState<ExtraDivisionDraft[]>([]);
-  const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(null);
+  const [leagueSeasonId, setLeagueSeasonId] = useState<string | null>(initialLeagueSeasonId);
   const [clubId, setClubId] = useState<string | null>(() => (clubs.length === 1 ? clubs[0].id : null));
   const [roundNumber, setRoundNumber] = useState<number | null>(null);
   const [maxTurnsPerLeg, setMaxTurnsPerLeg] = useState<number | null>(null);

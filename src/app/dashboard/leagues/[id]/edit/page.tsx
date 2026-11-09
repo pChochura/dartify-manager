@@ -1,8 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
-import { Shield } from '@/components/icons';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import {
   createSupabaseLeagueRepository,
@@ -29,7 +28,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditLeaguePage({ params }: Props) {
-  const t = await getTranslations('Leagues');
   const tNav = await getTranslations('Nav');
 
   const supabase = createClient();
@@ -65,21 +63,12 @@ export default async function EditLeaguePage({ params }: Props) {
       />
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
-        <div className="flex flex-col gap-6">
-          <PageHeader
-            icon={<Shield />}
-            title={`${t('editLeagueTitle')}: ${league.name}`}
-            description={t('editLeagueSubtitle')}
-            divided
-          />
-
-          <LeagueStudioForm
-            initialLeague={league}
-            initialSeason={activeSeason}
-            clubs={myClubs}
-            isEdit={true}
-          />
-        </div>
+        <LeagueStudioForm
+          initialLeague={league}
+          initialSeason={activeSeason}
+          clubs={myClubs}
+          isEdit={true}
+        />
       </PageContainer>
     </AppFrame>
   );

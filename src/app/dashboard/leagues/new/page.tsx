@@ -1,8 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { requireApprovedOrganizer } from '@/infrastructure/supabase/auth-guard';
 import { getTranslations } from 'next-intl/server';
-import { AppFrame, AppHeader, PageContainer, PageHeader } from '@/components/AppLayout';
-import { Shield } from '@/components/icons';
+import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { createSupabaseClubRepository } from '@/infrastructure/supabase/club-repositories';
 import { LeagueStudioForm } from '@/features/league-management/LeagueStudioForm';
 import type { Metadata } from 'next';
@@ -15,7 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewLeaguePage() {
-  const t = await getTranslations('Leagues');
   const tNav = await getTranslations('Nav');
 
   const supabase = createClient();
@@ -34,16 +32,7 @@ export default async function NewLeaguePage() {
       />
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8">
-        <div className="flex flex-col gap-6">
-          <PageHeader
-            icon={<Shield />}
-            title={t('createLeagueTitle')}
-            description={t('createLeagueSubtitle')}
-            divided
-          />
-
-          <LeagueStudioForm clubs={myClubs} />
-        </div>
+        <LeagueStudioForm clubs={myClubs} />
       </PageContainer>
     </AppFrame>
   );
