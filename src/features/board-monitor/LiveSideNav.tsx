@@ -173,7 +173,7 @@ export function LiveSideNav({
           )}
 
           {/* Standalone hairline divider separating settings and pin/expand toggle */}
-          <Separator className="bg-border/40 my-0.5" />
+          <Separator className="my-1" />
 
           {isPinned ? (
             <Button
