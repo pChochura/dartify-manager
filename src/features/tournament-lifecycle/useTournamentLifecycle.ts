@@ -164,7 +164,13 @@ export function useTournamentLifecycle(tournamentId: string) {
     setActionError(null);
     setIsDeleting(true);
     try {
-      await deleteTournamentAction(tournamentId);
+      const res = await deleteTournamentAction(tournamentId);
+      if (res?.error) {
+        setActionError(res.error);
+        setIsDeleting(false);
+      } else {
+        router.replace('/dashboard');
+      }
     } catch (err: unknown) {
       // The action redirects on success, which surfaces as a NEXT_REDIRECT error
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;

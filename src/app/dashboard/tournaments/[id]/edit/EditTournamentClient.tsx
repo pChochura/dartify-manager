@@ -280,7 +280,13 @@ export function EditTournamentClient({
     setServerError('');
     setIsDeleting(true);
     try {
-      await deleteTournamentAction(tournament.id);
+      const res = await deleteTournamentAction(tournament.id);
+      if (res?.error) {
+        setServerError(res.error);
+        setIsDeleting(false);
+      } else {
+        router.replace('/dashboard');
+      }
     } catch (err: unknown) {
       if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
         return;

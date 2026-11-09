@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Globe, Lock } from '@/components/icons';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -19,7 +18,6 @@ export function TournamentVisibilityControl({
   onChange,
 }: TournamentVisibilityControlProps) {
   const t = useTranslations('Tournament');
-  const router = useRouter();
   const [value, setValue] = useState(isPrivate);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -29,15 +27,14 @@ export function TournamentVisibilityControl({
     const previous = value;
     setValue(next);
     setError(null);
+    onChange?.(next);
     startTransition(async () => {
       const res = await updateTournamentVisibilityAction(tournamentId, next);
       if (!res.success) {
         setValue(previous);
+        onChange?.(previous);
         setError(res.error ?? t('visibilityUpdateFailed'));
-        return;
       }
-      onChange?.(next);
-      router.refresh();
     });
   };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -59,6 +59,17 @@ export function ClubManagementClient({
   const locale = useLocale();
   const router = useRouter();
 
+  const [currentClub, setCurrentClub] = useState(club);
+  const [localMembers, setLocalMembers] = useState(members);
+
+  useEffect(() => {
+    setCurrentClub(club);
+  }, [club]);
+
+  useEffect(() => {
+    setLocalMembers(members);
+  }, [members]);
+
   const [activeTab, setActiveTab] = useTabQueryState<'members' | 'requests' | 'settings'>({
     defaultValue: 'members',
     validTabs: ['members', 'requests', 'settings'],
@@ -91,16 +102,26 @@ export function ClubManagementClient({
   });
 
   const handleConfirmRemoveMember = async (membershipId: string) => {
+    const memberTarget = localMembers.find((m) => m.membershipId === membershipId);
+    setMemberToRemove(null);
     setRemovingId(membershipId);
     setError(null);
+
+    // Optimistically remove member immediately
+    setLocalMembers((prev) => prev.filter((m) => m.membershipId !== membershipId));
+
     try {
-      const res = await removeClubMemberAction(club.id, membershipId, club.slug);
+      const res = await removeClubMemberAction(currentClub.id, membershipId, currentClub.slug);
       if (res?.error) {
+        if (memberTarget) {
+          setLocalMembers((prev) => [...prev, memberTarget]);
+        }
         setError(res.error);
-      } else {
-        setMemberToRemove(null);
       }
     } catch {
+      if (memberTarget) {
+        setLocalMembers((prev) => [...prev, memberTarget]);
+      }
       setError('unexpectedError');
     } finally {
       setRemovingId(null);
@@ -135,9 +156,16 @@ export function ClubManagementClient({
       if (res?.error) {
         setSettingsError(res.error);
       } else {
+        setCurrentClub((prev) => ({
+          ...prev,
+          name,
+          city: city || null,
+          address: address || null,
+          website: website || null,
+          requiresApproval,
+        }));
         setSettingsSuccess(true);
         setTimeout(() => setSettingsSuccess(false), 3500);
-        router.refresh();
       }
     } catch {
       setSettingsError('unexpectedError');
@@ -169,33 +197,33 @@ export function ClubManagementClient({
       {/* Top Header Card */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 rounded-3xl bg-card border border-border/40 shadow-xs gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          {club.logoUrl ? (
+          {currentClub.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={club.logoUrl}
-              alt={club.name}
+              src={currentClub.logoUrl}
+              alt={currentClub.name}
               className="size-14 rounded-2xl object-cover bg-muted/20 border border-border/40 shrink-0"
             />
           ) : (
             <div className="size-14 rounded-2xl bg-muted/30 border border-border/40 flex items-center justify-center font-extrabold text-xl text-foreground shrink-0">
-              {club.name.charAt(0).toUpperCase()}
+              {currentClub.name.charAt(0).toUpperCase()}
             </div>
           )}
 
           <div className="flex flex-col min-w-0">
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground truncate">
-              {club.name}
+              {currentClub.name}
             </h1>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              {club.city && <span>{club.city} • </span>}
-              <span className="font-mono">{t('membersCount', { count: members.length })}</span>
+              {currentClub.city && <span>{currentClub.city} • </span>}
+              <span className="font-mono">{t('membersCount', { count: localMembers.length })}</span>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           <Button asChild variant="outline" className="h-9 rounded-xl text-xs font-semibold gap-1.5 border-border/50">
-            <Link href={`/clubs/${club.slug}`} target="_blank">
+            <Link href={`/clubs/${currentClub.slug}`} target="_blank">
               <ExternalLink className="size-3.5" />
               <span>{t('viewClub')}</span>
             </Link>
@@ -220,7 +248,7 @@ export function ClubManagementClient({
           <TabsTrigger value="members">
             <Users className="size-4" />
             <span>{t('tabs.members')}</span>
-            <TabsBadge>{members.length}</TabsBadge>
+            <TabsBadge>{localMembers.length}</TabsBadge>
           </TabsTrigger>
 
           <TabsTrigger value="requests">
@@ -241,7 +269,7 @@ export function ClubManagementClient({
 
         {/* Members Tab */}
         <TabsContent value="members" className="outline-none mt-0">
-          {members.length === 0 ? (
+          {localMembers.length === 0 ? (
             <EmptyState
               icon={<Users />}
               title={t('membership.emptyMembersTitle')}
@@ -249,7 +277,7 @@ export function ClubManagementClient({
             />
           ) : (
             <div className="flex flex-col divide-y divide-border/40 rounded-2xl bg-card border border-border/40 overflow-hidden shadow-xs">
-              {members.map((m) => {
+              {localMembers.map((m) => {
                 const name = m.fullName || m.nickname || 'Dart Player';
                 const initial = name.charAt(0).toUpperCase();
                 const isRemoving = removingId === m.membershipId;

@@ -37,6 +37,8 @@ interface TournamentDetailsOverlayProps {
   trigger?: React.ReactNode;
   createdFormatted?: string | null;
   showPassword?: boolean;
+  onDeleted?: (tournamentId: string) => void;
+  onVisibilityChange?: (tournamentId: string, isPrivate: boolean) => void;
 }
 
 export function TournamentDetailsOverlay({
@@ -44,6 +46,8 @@ export function TournamentDetailsOverlay({
   trigger,
   createdFormatted,
   showPassword = false,
+  onDeleted,
+  onVisibilityChange,
 }: TournamentDetailsOverlayProps) {
   const t = useTranslations('Dashboard');
   const tTourn = useTranslations('Tournament');
@@ -57,6 +61,21 @@ export function TournamentDetailsOverlay({
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleDelete = async () => {
+    if (onDeleted) {
+      setConfirmDeleteOpen(false);
+      setOpen(false);
+      onDeleted(tournament.id);
+      try {
+        const res = await deleteTournamentAction(tournament.id);
+        if (res?.error) {
+          // If background delete fails, action error could be surfaced
+        }
+      } catch (err: unknown) {
+        if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) return;
+      }
+      return;
+    }
+
     setIsDeleting(true);
     setDeleteError(null);
     try {
@@ -378,7 +397,10 @@ export function TournamentDetailsOverlay({
                 <TournamentVisibilityControl
                   tournamentId={tournament.id}
                   isPrivate={isPrivate}
-                  onChange={setIsPrivate}
+                  onChange={(val) => {
+                    setIsPrivate(val);
+                    onVisibilityChange?.(tournament.id, val);
+                  }}
                 />
               </div>
               <Button

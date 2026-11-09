@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -33,6 +33,7 @@ import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsS
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
+import { cn } from '@/lib/utils';
 import type { TournamentRow, ProfileRow } from '@/types/rows';
 import type { ClubWithStats } from '@/domain/club/types';
 import type { League, LeagueInfoRef } from '@/domain/league/types';
@@ -76,8 +77,6 @@ interface OrganizerDashboardTabsProps {
 
 export function OrganizerDashboardTabs({
   allTournaments,
-  activeTournaments,
-  historicalTournaments,
   archivedTournaments,
   myClubs,
   myLeagues = [],
@@ -103,6 +102,58 @@ export function OrganizerDashboardTabs({
   });
 
   usePageRestorationSync();
+
+  const [tournamentsList, setTournamentsList] = useState<DashboardTournamentItem[]>(allTournaments);
+  const [archivedList, setArchivedList] = useState<DashboardTournamentItem[]>(archivedTournaments);
+  const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setTournamentsList(allTournaments);
+  }, [allTournaments]);
+
+  useEffect(() => {
+    setArchivedList(archivedTournaments);
+  }, [archivedTournaments]);
+
+  const activeTournamentsList = useMemo(
+    () => tournamentsList.filter((item) => item.status === 'open' || item.status === 'in_progress'),
+    [tournamentsList]
+  );
+
+  const historicalTournamentsList = useMemo(
+    () => tournamentsList.filter((item) => item.status === 'completed' || item.status === 'cancelled'),
+    [tournamentsList]
+  );
+
+  const handleTournamentDeleted = (tournamentId: string) => {
+    const tournament = tournamentsList.find((t) => t.id === tournamentId);
+    if (!tournament) return;
+    setExitingIds((prev) => new Set(prev).add(tournamentId));
+    setTimeout(() => {
+      setTournamentsList((prev) => prev.filter((t) => t.id !== tournamentId));
+      setArchivedList((prev) => [{ ...tournament, deleted_at: new Date().toISOString() }, ...prev]);
+      setExitingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(tournamentId);
+        return next;
+      });
+    }, 180);
+  };
+
+  const handleTournamentRestored = (restored: DashboardTournamentItem) => {
+    setArchivedList((prev) => prev.filter((t) => t.id !== restored.id));
+    setTournamentsList((prev) => [{ ...restored, deleted_at: null }, ...prev]);
+  };
+
+  const handleTournamentPermanentlyDeleted = (tournamentId: string) => {
+    setArchivedList((prev) => prev.filter((t) => t.id !== tournamentId));
+  };
+
+  const handleVisibilityChange = (tournamentId: string, isPrivate: boolean) => {
+    setTournamentsList((prev) =>
+      prev.map((t) => (t.id === tournamentId ? { ...t, is_private: isPrivate } : t))
+    );
+  };
 
   // Resolve top-level tab (Tier 1) and sub-view tab (Tier 2 under tournaments)
   const topTab =
@@ -157,145 +208,154 @@ export function OrganizerDashboardTabs({
       : undefined;
 
     return (
-      <TournamentCard
+      <div
         key={tournament.id}
-        href={`/dashboard/tournaments/${tournament.id}`}
-        image={profile?.venue_image_url || profile?.avatar_url}
-        venueName={profile?.venue_name || profile?.full_name}
-        clubName={tournamentClub?.name}
-        clubSlug={tournamentClub?.slug}
-        venueAddress={profile?.address}
-        title={tournament.name}
-        status={
-          <StatusBadge
-            tone={getTournamentStatusTone(tournament.status)}
-          >
-            {getStatusLabel(tournament.status)}
-          </StatusBadge>
-        }
-        identifier={
-          tournament.is_draft || tournament.cloned_from_id ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
-              <Copy className="size-3 shrink-0" />
-              <span>{tournament.cloned_from_id ? tTourn('cloneDraftBadge') : tTourn('draftBadge')}</span>
-            </span>
-          ) : tournament.is_private ? (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
-              <Lock className="size-3 shrink-0" />
-              <span>{tTourn('visibilityPrivate')}</span>
-              {tournament.password ? (
-                <span className="font-mono text-[10px] opacity-75">***</span>
+        className={cn(
+          'transition-all duration-200 ease-out origin-center',
+          exitingIds.has(tournament.id) && 'opacity-0 scale-95 pointer-events-none -translate-y-1'
+        )}
+      >
+        <TournamentCard
+          href={`/dashboard/tournaments/${tournament.id}`}
+          image={profile?.venue_image_url || profile?.avatar_url}
+          venueName={profile?.venue_name || profile?.full_name}
+          clubName={tournamentClub?.name}
+          clubSlug={tournamentClub?.slug}
+          venueAddress={profile?.address}
+          title={tournament.name}
+          status={
+            <StatusBadge
+              tone={getTournamentStatusTone(tournament.status)}
+            >
+              {getStatusLabel(tournament.status)}
+            </StatusBadge>
+          }
+          identifier={
+            tournament.is_draft || tournament.cloned_from_id ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
+                <Copy className="size-3 shrink-0" />
+                <span>{tournament.cloned_from_id ? tTourn('cloneDraftBadge') : tTourn('draftBadge')}</span>
+              </span>
+            ) : tournament.is_private ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-600/30 dark:border-amber-500/20 font-mono">
+                <Lock className="size-3 shrink-0" />
+                <span>{tTourn('visibilityPrivate')}</span>
+                {tournament.password ? (
+                  <span className="font-mono text-[10px] opacity-75">***</span>
+                ) : null}
+              </span>
+            ) : null
+          }
+          metadata={
+            <div className="flex flex-col gap-2 w-full">
+              {startsFormatted ? (
+                <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                  <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                  <span>
+                    {tournament.status === 'open'
+                      ? tTourn('scheduledShortBadge', { date: startsFormatted })
+                      : startsFormatted}
+                  </span>
+                </span>
               ) : null}
-            </span>
-          ) : null
-        }
-        metadata={
-          <div className="flex flex-col gap-2 w-full">
-            {startsFormatted ? (
-              <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
-                <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+              {tournament.league_info ? (
+                <div className="flex items-center gap-1.5 text-xs font-mono font-medium truncate">
+                  <Link
+                    href={`/leagues/${tournament.league_info.league_slug}`}
+                    className="inline-flex items-center gap-1.5 text-primary hover:underline truncate"
+                    data-prevent-card-click="true"
+                  >
+                    <Shield className="size-3.5 shrink-0" />
+                    <span className="truncate">
+                      {tournament.league_info.league_name}
+                      {tournament.round_number ? ` • ${tTourn('roundNumber', { round: tournament.round_number })}` : ''}
+                    </span>
+                  </Link>
+                </div>
+              ) : null}
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
                 <span>
-                  {tournament.status === 'open'
-                    ? tTourn('scheduledShortBadge', { date: startsFormatted })
-                    : startsFormatted}
+                  {tJoin('livePlayersCount', {
+                    count: playerCount,
+                    max: tournament.team_format === 'doubles' ? tournament.max_players * 2 : tournament.max_players,
+                  })}
                 </span>
               </span>
-            ) : null}
-            {tournament.league_info ? (
-              <div className="flex items-center gap-1.5 text-xs font-mono font-medium truncate">
-                <Link
-                  href={`/leagues/${tournament.league_info.league_slug}`}
-                  className="inline-flex items-center gap-1.5 text-primary hover:underline truncate"
-                  data-prevent-card-click="true"
-                >
-                  <Shield className="size-3.5 shrink-0" />
-                  <span className="truncate">
-                    {tournament.league_info.league_name}
-                    {tournament.round_number ? ` • ${tTourn('roundNumber', { round: tournament.round_number })}` : ''}
-                  </span>
-                </Link>
-              </div>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-              <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
-              <span>
-                {tJoin('livePlayersCount', {
-                  count: playerCount,
-                  max: tournament.team_format === 'doubles' ? tournament.max_players * 2 : tournament.max_players,
-                })}
-              </span>
-            </span>
-          </div>
-        }
-        actions={
-          <>
-            {/* Secondary actions on the LEFT */}
-            <div className="flex items-center gap-1.5">
-              <TournamentDetailsOverlay
-                tournament={tournament}
-                createdFormatted={createdFormatted}
-                showPassword={true}
-                trigger={
-                  <TooltipGuide content={t('viewDetails')}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                      aria-label={t('viewDetails')}
-                    >
-                      <Info className="size-3.5" />
-                    </Button>
-                  </TooltipGuide>
-                }
-              />
-              <CloneTournamentDialog
-                tournamentId={tournament.id}
-                tournamentName={tournament.name}
-                tournament={tournament}
-                trigger={
-                  <TooltipGuide content={tTourn('cloneBtn')}>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                      aria-label={tTourn('cloneBtn')}
-                    >
-                      <Copy className="size-3.5" />
-                    </Button>
-                  </TooltipGuide>
-                }
-              />
-              <TooltipGuide content={tTourn('tvView')}>
-                <Button
-                  asChild
-                  size="icon"
-                  variant="outline"
-                  className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
-                  aria-label={tTourn('tvView')}
-                >
-                  <Link href={`/tv/${tournament.id}`} target="_blank">
-                    <Tv className="size-3.5" />
-                  </Link>
-                </Button>
-              </TooltipGuide>
             </div>
+          }
+          actions={
+            <>
+              {/* Secondary actions on the LEFT */}
+              <div className="flex items-center gap-1.5">
+                <TournamentDetailsOverlay
+                  tournament={tournament}
+                  createdFormatted={createdFormatted}
+                  showPassword={true}
+                  onDeleted={handleTournamentDeleted}
+                  onVisibilityChange={handleVisibilityChange}
+                  trigger={
+                    <TooltipGuide content={t('viewDetails')}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                        aria-label={t('viewDetails')}
+                      >
+                        <Info className="size-3.5" />
+                      </Button>
+                    </TooltipGuide>
+                  }
+                />
+                <CloneTournamentDialog
+                  tournamentId={tournament.id}
+                  tournamentName={tournament.name}
+                  tournament={tournament}
+                  trigger={
+                    <TooltipGuide content={tTourn('cloneBtn')}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                        aria-label={tTourn('cloneBtn')}
+                      >
+                        <Copy className="size-3.5" />
+                      </Button>
+                    </TooltipGuide>
+                  }
+                />
+                <TooltipGuide content={tTourn('tvView')}>
+                  <Button
+                    asChild
+                    size="icon"
+                    variant="outline"
+                    className="size-8 rounded-xl border-border/60 bg-card hover:bg-card hover:border-border text-foreground/80 hover:text-foreground shadow-xs enabled:active:scale-[0.96]"
+                    aria-label={tTourn('tvView')}
+                  >
+                    <Link href={`/tv/${tournament.id}`} target="_blank">
+                      <Tv className="size-3.5" />
+                    </Link>
+                  </Button>
+                </TooltipGuide>
+              </div>
 
-            {/* Manage Bracket on the RIGHT */}
-            <Button
-              asChild
-              size="sm"
-              className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
-            >
-              <Link href={`/dashboard/tournaments/${tournament.id}`}>
-                <span>{t('manageBracket')}</span>
-                <ArrowRight className="size-3.5 rtl:-scale-x-100" />
-              </Link>
-            </Button>
-          </>
-        }
-      />
+              {/* Manage Bracket on the RIGHT */}
+              <Button
+                asChild
+                size="sm"
+                className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+              >
+                <Link href={`/dashboard/tournaments/${tournament.id}`}>
+                  <span>{t('manageBracket')}</span>
+                  <ArrowRight className="size-3.5 rtl:-scale-x-100" />
+                </Link>
+              </Button>
+            </>
+          }
+        />
+      </div>
     );
   };
 
@@ -309,7 +369,7 @@ export function OrganizerDashboardTabs({
         <TabsTrigger value="tournaments">
           <Trophy className="size-4" />
           <span>{t('tabs.tournaments')}</span>
-          <TabsBadge>{allTournaments.length}</TabsBadge>
+          <TabsBadge>{tournamentsList.length}</TabsBadge>
         </TabsTrigger>
         <TabsTrigger value="leagues">
           <Shield className="size-4" />
@@ -338,7 +398,7 @@ export function OrganizerDashboardTabs({
               <Trophy className="size-5 text-muted-foreground" />
               <h2 className="text-lg font-bold">{t('yourTournaments')}</h2>
               <span className="px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-xs font-mono font-semibold text-muted-foreground">
-                {allTournaments.length}
+                {tournamentsList.length}
               </span>
             </div>
             {/* Tier 2 Filter Tabs */}
@@ -349,19 +409,19 @@ export function OrganizerDashboardTabs({
               <TabsTrigger value="active">
                 <Sparkles className="size-3.5" />
                 <span>{t('activeAndUpcoming')}</span>
-                <TabsCount>{activeTournaments.length}</TabsCount>
+                <TabsCount>{activeTournamentsList.length}</TabsCount>
               </TabsTrigger>
               <TabsTrigger value="history">
                 <History className="size-3.5" />
                 <span>{t('history')}</span>
-                <TabsCount>{historicalTournaments.length}</TabsCount>
+                <TabsCount>{historicalTournamentsList.length}</TabsCount>
               </TabsTrigger>
               <TabsTrigger value="trash">
                 <Trash2 className="size-3.5 group-data-[state=active]/tabs-trigger:text-destructive" />
                 <span>{t('trash.tabTitle') || 'Kosz'}</span>
-                {archivedTournaments.length > 0 && (
+                {archivedList.length > 0 && (
                   <TabsCount className="text-destructive/80 group-data-[state=active]/tabs-trigger:text-destructive">
-                    {archivedTournaments.length}
+                    {archivedList.length}
                   </TabsCount>
                 )}
               </TabsTrigger>
@@ -370,7 +430,7 @@ export function OrganizerDashboardTabs({
 
           <TabsContent value="active" className="mt-0 outline-none">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {activeTournaments.map(renderTournamentCard)}
+              {activeTournamentsList.map(renderTournamentCard)}
 
               {/* Ghost Card to create a new tournament */}
               <Link
@@ -393,7 +453,7 @@ export function OrganizerDashboardTabs({
           </TabsContent>
 
           <TabsContent value="history" className="mt-0 outline-none">
-            {historicalTournaments.length === 0 ? (
+            {historicalTournamentsList.length === 0 ? (
               <EmptyState
                 icon={<History className="size-6" />}
                 title={t('historyEmptyTitle')}
@@ -401,13 +461,17 @@ export function OrganizerDashboardTabs({
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {historicalTournaments.map(renderTournamentCard)}
+                {historicalTournamentsList.map(renderTournamentCard)}
               </div>
             )}
           </TabsContent>
 
           <TabsContent value="trash" className="mt-0 outline-none">
-            <ArchivedTournamentsSection archivedTournaments={archivedTournaments} />
+            <ArchivedTournamentsSection
+              archivedTournaments={archivedList}
+              onRestored={handleTournamentRestored}
+              onPermanentlyDeleted={handleTournamentPermanentlyDeleted}
+            />
           </TabsContent>
         </Tabs>
       </TabsContent>

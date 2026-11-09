@@ -1293,7 +1293,7 @@ export async function deleteTournamentAction(tournamentId: string) {
   if (!result.ok) return { error: result.error.message };
 
   revalidatePath('/dashboard');
-  redirect('/dashboard', RedirectType.replace);
+  return { success: true };
 }
 
 export async function restoreTournamentAction(tournamentId: string) {

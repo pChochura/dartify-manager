@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Globe, Lock } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -11,28 +10,33 @@ import { updateTournamentVisibilityAction } from '@/app/dashboard/tournaments/ac
 interface TournamentVisibilityBadgeToggleProps {
   tournamentId: string;
   isPrivate: boolean;
+  onToggle?: (isPrivate: boolean) => void;
 }
 
 /** Status-row pill showing the current visibility; clicking it switches between public and private. */
-export function TournamentVisibilityBadgeToggle({ tournamentId, isPrivate }: TournamentVisibilityBadgeToggleProps) {
+export function TournamentVisibilityBadgeToggle({
+  tournamentId,
+  isPrivate,
+  onToggle,
+}: TournamentVisibilityBadgeToggleProps) {
   const t = useTranslations('Tournament');
-  const router = useRouter();
   const [value, setValue] = useState(isPrivate);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState(false);
 
   const handleToggle = () => {
     const previous = value;
-    setValue(!previous);
+    const next = !previous;
+    setValue(next);
     setError(false);
+    onToggle?.(next);
     startTransition(async () => {
-      const res = await updateTournamentVisibilityAction(tournamentId, !previous);
+      const res = await updateTournamentVisibilityAction(tournamentId, next);
       if (!res.success) {
         setValue(previous);
+        onToggle?.(previous);
         setError(true);
-        return;
       }
-      router.refresh();
     });
   };
 

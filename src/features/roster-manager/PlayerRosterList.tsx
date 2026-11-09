@@ -120,7 +120,8 @@ export function PlayerRosterList({
                 : isConfirmed
                 ? 'bg-emerald-500/[0.02]'
                 : '',
-              isRemoving ? 'opacity-40 pointer-events-none' : ''
+              isRemoving ? 'opacity-40 pointer-events-none' : '',
+              player.id.startsWith('temp-') ? 'opacity-80' : ''
             )}
           >
             {/* Top row on mobile / Left section on desktop: Number & Name */}

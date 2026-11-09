@@ -133,7 +133,14 @@ export function useRosterManager({
             setArchivedList((prev) => [event.row, ...prev.filter((p) => p.id !== event.row.id)]);
           } else {
             setLocalPlayers((prev) => {
-              const next = [...prev.filter((p) => p.id !== event.row.id), event.row];
+              const next = [
+                ...prev.filter(
+                  (p) =>
+                    p.id !== event.row.id &&
+                    !(p.id.startsWith('temp-') && p.nickname === event.row.nickname)
+                ),
+                event.row,
+              ];
               return next.sort(compareRosterPlayers);
             });
           }
@@ -202,24 +209,52 @@ export function useRosterManager({
       return setSingleError(t('playersManagement.nicknameTaken', { name: trimmed }));
     }
 
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const effectiveNickname =
+      extra?.teamPlayer1Name && extra?.teamPlayer2Name && !extra.isUnpaired
+        ? `${extra.teamName ? `${extra.teamName.trim()} (` : ''}${extra.teamPlayer1Name.trim()} / ${extra.teamPlayer2Name.trim()}${extra.teamName ? ')' : ''}`
+        : extra?.isUnpaired && extra?.teamPlayer1Name
+        ? extra.teamPlayer1Name.trim()
+        : trimmed;
+
+    const optimisticPlayer: RosterPlayer = {
+      id: tempId,
+      tournament_id: tournamentId,
+      nickname: effectiveNickname,
+      check_in_status: 'registered',
+      checked_in: false,
+      checked_in_at: null,
+      fee_paid: false,
+      created_at: new Date().toISOString(),
+      deleted_at: null,
+      team_name: extra?.teamName?.trim() || null,
+      team_player1_name: extra?.teamPlayer1Name?.trim() || null,
+      team_player2_name: extra?.teamPlayer2Name?.trim() || null,
+      is_unpaired: extra?.isUnpaired ?? false,
+    };
+
     setSingleError(null);
+    setSingleNickname('');
     setIsAddingSingle(true);
+    setLocalPlayers((prev) => [...prev, optimisticPlayer].sort(compareRosterPlayers));
+
     try {
       const result = await addPlayerAction(tournamentId, trimmed, extra);
       if (result.error) {
         setSingleError(result.error);
-      } else {
-        setSingleNickname('');
-        if (result.player) {
-          setLocalPlayers((prev) =>
-            [...prev.filter((p) => p.id !== result.player.id), result.player as RosterPlayer].sort(
-              compareRosterPlayers
-            )
-          );
-        }
+        setLocalPlayers((prev) => prev.filter((p) => p.id !== tempId));
+        setSingleNickname(trimmed);
+      } else if (result.player) {
+        setLocalPlayers((prev) =>
+          [...prev.filter((p) => p.id !== tempId && p.id !== result.player.id), result.player as RosterPlayer].sort(
+            compareRosterPlayers
+          )
+        );
       }
     } catch {
       setSingleError('Failed to add player. Please try again.');
+      setLocalPlayers((prev) => prev.filter((p) => p.id !== tempId));
+      setSingleNickname(trimmed);
     } finally {
       setIsAddingSingle(false);
     }

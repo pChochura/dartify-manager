@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   RotateCcw,
@@ -27,14 +26,22 @@ import {
   restoreTournamentAction,
   permanentDeleteTournamentAction,
 } from '@/app/dashboard/tournaments/actions';
+import { cn } from '@/lib/utils';
 import type { TournamentRow } from '@/types/rows';
 
+type ArchivedTournamentItem = TournamentRow & { players?: { count: number }[] };
+
 interface Props {
-  archivedTournaments: (TournamentRow & { players?: { count: number }[] })[];
+  archivedTournaments: ArchivedTournamentItem[];
+  onRestored?: (tournament: ArchivedTournamentItem) => void;
+  onPermanentlyDeleted?: (tournamentId: string) => void;
 }
 
-export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
-  const router = useRouter();
+export function ArchivedTournamentsSection({
+  archivedTournaments,
+  onRestored,
+  onPermanentlyDeleted,
+}: Props) {
   const locale = useLocale();
   const t = useTranslations('Dashboard');
   const tJoin = useTranslations('PlayerJoin');
@@ -45,23 +52,39 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
     timeStyle: 'short',
   });
 
+  const [localArchived, setLocalArchived] = useState<ArchivedTournamentItem[]>(archivedTournaments);
+  const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [permanentDeleteTarget, setPermanentDeleteTarget] = useState<TournamentRow | null>(null);
-  const [isDeletingPermanently, setIsDeletingPermanently] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLocalArchived(archivedTournaments);
+  }, [archivedTournaments]);
 
   const handleRestore = async (tournamentId: string) => {
     if (restoringId) return;
+    const target = localArchived.find((t) => t.id === tournamentId);
+    if (!target) return;
+
     setRestoringId(tournamentId);
     setActionError(null);
+
+    // Optimistically animate out and notify parent
+    setExitingIds((prev) => new Set(prev).add(tournamentId));
+    setTimeout(() => {
+      setLocalArchived((prev) => prev.filter((t) => t.id !== tournamentId));
+      onRestored?.(target);
+    }, 180);
+
     try {
       const res = await restoreTournamentAction(tournamentId);
       if (res?.error) {
+        setLocalArchived((prev) => [target, ...prev]);
         setActionError(res.error);
-      } else {
-        router.refresh();
       }
     } catch {
+      setLocalArchived((prev) => [target, ...prev]);
       setActionError(t('trash.restoreError'));
     } finally {
       setRestoringId(null);
@@ -69,21 +92,27 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
   };
 
   const handlePermanentDelete = async () => {
-    if (!permanentDeleteTarget || isDeletingPermanently) return;
-    setIsDeletingPermanently(true);
+    if (!permanentDeleteTarget) return;
+    const target = permanentDeleteTarget;
+    setPermanentDeleteTarget(null);
     setActionError(null);
+
+    // Optimistically animate out and notify parent
+    setExitingIds((prev) => new Set(prev).add(target.id));
+    setTimeout(() => {
+      setLocalArchived((prev) => prev.filter((t) => t.id !== target.id));
+      onPermanentlyDeleted?.(target.id);
+    }, 180);
+
     try {
-      const res = await permanentDeleteTournamentAction(permanentDeleteTarget.id);
+      const res = await permanentDeleteTournamentAction(target.id);
       if (res?.error) {
+        setLocalArchived((prev) => [target as ArchivedTournamentItem, ...prev]);
         setActionError(res.error);
-      } else {
-        setPermanentDeleteTarget(null);
-        router.refresh();
       }
     } catch {
+      setLocalArchived((prev) => [target as ArchivedTournamentItem, ...prev]);
       setActionError(t('trash.permanentDeleteError'));
-    } finally {
-      setIsDeletingPermanently(false);
     }
   };
 
@@ -95,7 +124,7 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
     return Math.max(0, diffDays);
   };
 
-  if (archivedTournaments.length === 0) {
+  if (localArchived.length === 0) {
     return (
       <EmptyState
         icon={<Trash2 className="size-6 text-muted-foreground" />}
@@ -115,7 +144,7 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {archivedTournaments.map((tournament) => {
+        {localArchived.map((tournament) => {
           const daysRemaining = calculateDaysRemaining(tournament.deleted_at);
           const startsFormatted = tournament.starts_at
             ? dateFormatter.format(new Date(tournament.starts_at))
@@ -124,74 +153,81 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
             (tournament.players as unknown as { count: number }[])?.[0]?.count ?? 0;
 
           return (
-            <TournamentCard
+            <div
               key={tournament.id}
-              title={tournament.name}
-              status={
-                <StatusBadge tone="danger">
-                  {t('trash.deletedBadge')}
-                </StatusBadge>
-              }
-              metadata={
-                <div className="flex flex-col gap-2 w-full">
-                  {startsFormatted ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
-                      <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
-                      <span>{startsFormatted}</span>
+              className={cn(
+                'transition-all duration-200 ease-out origin-center',
+                exitingIds.has(tournament.id) && 'opacity-0 scale-95 pointer-events-none -translate-y-1'
+              )}
+            >
+              <TournamentCard
+                title={tournament.name}
+                status={
+                  <StatusBadge tone="danger">
+                    {t('trash.deletedBadge')}
+                  </StatusBadge>
+                }
+                metadata={
+                  <div className="flex flex-col gap-2 w-full">
+                    {startsFormatted ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs text-foreground/85 font-mono font-medium">
+                        <Calendar className="size-3.5 text-muted-foreground/70 shrink-0" />
+                        <span>{startsFormatted}</span>
+                      </span>
+                    ) : null}
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                      <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
+                      <span>
+                        {tJoin('livePlayersCount', {
+                          count: playerCount,
+                          max: tournament.max_players,
+                        })}
+                      </span>
                     </span>
-                  ) : null}
-                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
-                    <Users className="size-3.5 text-muted-foreground/70 shrink-0" />
-                    <span>
-                      {tJoin('livePlayersCount', {
-                        count: playerCount,
-                        max: tournament.max_players,
-                      })}
-                    </span>
+                  </div>
+                }
+                actions={
+                  <>
+                    {/* Secondary action on the LEFT: Delete permanently icon button with tooltip */}
+                    <div className="flex items-center gap-1.5">
+                      <IconButton
+                        label={t('trash.deletePermanentlyBtn')}
+                        size="sm"
+                        onClick={() => {
+                          setActionError(null);
+                          setPermanentDeleteTarget(tournament);
+                        }}
+                        className="text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 />
+                      </IconButton>
+                    </div>
+
+                    {/* Primary action on the RIGHT: Restore tournament */}
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={restoringId === tournament.id}
+                      onClick={() => handleRestore(tournament.id)}
+                      className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                    >
+                      {restoringId === tournament.id ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <RotateCcw className="size-3.5" />
+                      )}
+                      <span>{t('trash.restoreBtn')}</span>
+                    </Button>
+                  </>
+                }
+              >
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5 pt-0.5">
+                  <span className="font-mono text-amber-500/90 dark:text-amber-400 font-medium">
+                    {t('trash.daysRemaining', { count: daysRemaining })}
                   </span>
                 </div>
-              }
-              actions={
-                <>
-                  {/* Secondary action on the LEFT: Delete permanently icon button with tooltip */}
-                  <div className="flex items-center gap-1.5">
-                    <IconButton
-                      label={t('trash.deletePermanentlyBtn')}
-                      size="sm"
-                      onClick={() => {
-                        setActionError(null);
-                        setPermanentDeleteTarget(tournament);
-                      }}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 />
-                    </IconButton>
-                  </div>
-
-                  {/* Primary action on the RIGHT: Restore tournament */}
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={restoringId === tournament.id}
-                    onClick={() => handleRestore(tournament.id)}
-                    className="rounded-xl font-bold gap-1.5 shadow-xs enabled:active:scale-[0.96]"
-                  >
-                    {restoringId === tournament.id ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <RotateCcw className="size-3.5" />
-                    )}
-                    <span>{t('trash.restoreBtn')}</span>
-                  </Button>
-                </>
-              }
-            >
-              <div className="text-xs text-muted-foreground flex items-center gap-1.5 pt-0.5">
-                <span className="font-mono text-amber-500/90 dark:text-amber-400 font-medium">
-                  {t('trash.daysRemaining', { count: daysRemaining })}
-                </span>
-              </div>
-            </TournamentCard>
+              </TournamentCard>
+            </div>
           );
         })}
       </div>
@@ -233,7 +269,6 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
             <Button
               type="button"
               variant="outline"
-              disabled={isDeletingPermanently}
               onClick={() => {
                 setPermanentDeleteTarget(null);
                 setActionError(null);
@@ -244,21 +279,11 @@ export function ArchivedTournamentsSection({ archivedTournaments }: Props) {
             <Button
               type="button"
               variant="default"
-              disabled={isDeletingPermanently}
               onClick={handlePermanentDelete}
               className="gap-1.5"
             >
-              {isDeletingPermanently ? (
-                <>
-                  <Loader2 className="size-3.5 animate-spin" />
-                  <span>{t('trash.deletingPermanent')}</span>
-                </>
-              ) : (
-                <>
-                  <Trash2 className="size-3.5" />
-                  <span>{t('trash.confirmDeleteAction')}</span>
-                </>
-              )}
+              <Trash2 className="size-3.5" />
+              <span>{t('trash.confirmDeleteAction')}</span>
             </Button>
           </DialogFooter>
         </DialogContent>
