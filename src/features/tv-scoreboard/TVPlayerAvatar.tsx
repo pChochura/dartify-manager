@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 interface TVPlayerAvatarProps {
   photoUrl?: string | null;
   nickname: string;
-  rank: 1 | 2 | 3;
+  rank: 1 | 2 | 3 | 4;
   size?: 'hero' | 'standard';
   className?: string;
 }
@@ -34,12 +34,14 @@ export function TVPlayerAvatar({
     1: 'border-4 border-amber-400 bg-card',
     2: 'border-4 border-slate-300 dark:border-slate-400 bg-card',
     3: 'border-4 border-amber-700/80 bg-card',
+    4: 'border-4 border-border bg-card',
   }[rank];
 
   const badgeStyles = {
     1: 'bg-amber-400 text-amber-950 border border-amber-300',
     2: 'bg-slate-300 dark:bg-slate-200 text-slate-950 border border-slate-200',
     3: 'bg-amber-700 text-amber-100 border border-amber-600',
+    4: 'bg-muted text-muted-foreground border border-border',
   }[rank];
 
   return (
@@ -69,7 +71,8 @@ export function TVPlayerAvatar({
               isHero ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
               rank === 1 && 'text-amber-500 dark:text-amber-300',
               rank === 2 && 'text-slate-700 dark:text-slate-200',
-              rank === 3 && 'text-amber-700 dark:text-amber-400'
+              rank === 3 && 'text-amber-700 dark:text-amber-400',
+              rank === 4 && 'text-muted-foreground'
             )}
           >
             {initials}

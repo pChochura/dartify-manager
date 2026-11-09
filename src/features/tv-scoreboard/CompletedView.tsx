@@ -76,7 +76,12 @@ export function CompletedView({ model }: { model: TvViewModel }) {
     ];
   }, [stats, t]);
 
-  // Olympic order: 2nd Place | 1st Champion | 3rd Place A | 3rd Place B
+  const isThreePlacePodium = Boolean(
+    podium.hasPlayoff ||
+    (podium.thirdB && podium.thirdB.rank === 4)
+  );
+
+  // Olympic order: 2nd Place | 1st Champion | 3rd Place (or both joint 3rd if no playoff)
   const podiumCards: Array<{ entry: PodiumEntry | null; label: string; orderClass: string }> = [
     {
       entry: podium.runnerUp,
@@ -90,14 +95,18 @@ export function CompletedView({ model }: { model: TvViewModel }) {
     },
     {
       entry: podium.thirdA,
-      label: t('jointThird'),
+      label: isThreePlacePodium ? t('thirdPlace') : t('jointThird'),
       orderClass: 'order-3 lg:order-3',
     },
-    {
-      entry: podium.thirdB,
-      label: t('jointThird'),
-      orderClass: 'order-4 lg:order-4',
-    },
+    ...(!isThreePlacePodium && podium.thirdB
+      ? [
+          {
+            entry: podium.thirdB,
+            label: t('jointThird'),
+            orderClass: 'order-4 lg:order-4',
+          },
+        ]
+      : []),
   ].filter((item) => item.entry !== null);
 
   return (

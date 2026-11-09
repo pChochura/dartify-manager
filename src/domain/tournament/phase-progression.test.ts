@@ -94,6 +94,12 @@ describe('phase progress', () => {
     expect(evaluatePhaseProgress(single, [matchRow({ status: 'completed' })])).toEqual({ status: 'in_progress' });
   });
 
+  it('keeps tournament in_progress when final is completed but 3rd place playoff is still active', () => {
+    const final = matchRow({ round: 2, match_order: 1, status: 'completed', winner_id: 'p1' });
+    const playoff = matchRow({ round: 2, match_order: 2, status: 'in_progress', winner_id: null });
+    expect(evaluatePhaseProgress(single, [final, playoff])).toEqual({ status: 'in_progress' });
+  });
+
   it('finds champions for both elimination formats', () => {
     expect(getChampionId(single[0], [matchRow({ winner_id: 'p1' })])).toBe('p1');
     const double = createTournamentPhase('double_elimination', 8, 0);

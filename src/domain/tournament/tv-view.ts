@@ -22,6 +22,7 @@ export interface TvBoardView {
   queuedMatches: MatchRow[];
   activeBoardsCount: number;
   doubleElimination?: DoubleEliminationBracket[];
+  thirdPlaceMatch?: MatchRow | null;
 }
 
 export function getFinalMatch(matches: MatchRow[], phases: TournamentPhase[]) {
@@ -106,6 +107,7 @@ export function deriveTvBoardView(
         matches.some((m) => m.board_id === b.id && (m.status === 'in_progress' || m.status === 'calling'))
     ).length,
     doubleElimination: bracketView.doubleElimination,
+    thirdPlaceMatch: bracketView.thirdPlaceMatch,
   };
 }
 

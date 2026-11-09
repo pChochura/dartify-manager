@@ -218,11 +218,23 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
           weightedLegsSum += rMatches * rLegs;
           roundMatches = Math.floor(roundMatches / 2);
         }
+
+        if (phase.hasThirdPlaceMatch && dimensions.totalRounds >= 2) {
+          const finalRoundNumber = dimensions.totalRounds;
+          const finalRoundLegs = phase.roundLegsToWin?.[finalRoundNumber] ?? legsToWin;
+          phaseMatches += 1;
+          weightedLegsSum += 1 * finalRoundLegs;
+          if (rounds.length > 0) {
+            rounds[rounds.length - 1].matchesCount += 1;
+          }
+        }
+
         grandTotalMatches += phaseMatches;
       } else {
         const isCutoff = phase.singleEliminationCutoff !== false;
         const deStructure = calculateDoubleEliminationStructure(dimensions.bracketSize, isCutoff);
         phaseMatches = deStructure.totalMatches;
+        const hasPlayoff = Boolean(isCutoff && phase.hasThirdPlaceMatch && dimensions.bracketSize >= 4);
 
         for (const deRound of deStructure.rounds) {
           const rLegs = phase.roundLegsToWin?.[deRound.roundNumber] ?? legsToWin;
@@ -234,6 +246,15 @@ export function calculateStructurePreview(input: StructurePreviewInput): Structu
           });
           weightedLegsSum += deRound.matchesCount * rLegs;
         }
+
+        if (hasPlayoff && rounds.length > 0) {
+          phaseMatches += 1;
+          const finalRoundNumber = rounds[rounds.length - 1].roundNumber;
+          const finalRoundLegs = phase.roundLegsToWin?.[finalRoundNumber] ?? legsToWin;
+          weightedLegsSum += 1 * finalRoundLegs;
+          rounds[rounds.length - 1].matchesCount += 1;
+        }
+
         grandTotalMatches += phaseMatches;
       }
 

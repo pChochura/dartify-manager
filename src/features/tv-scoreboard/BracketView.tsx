@@ -438,6 +438,19 @@ export function BracketView({ model }: { model: TvViewModel }) {
           /* Single Elimination Bracket Strip */
           renderStrip(visibleBracketRounds, containerRef, defaultLines, 'tv', isLastRoundFinal)
         )}
+
+        {/* Third Place Match - Displayed below the standard bracket */}
+        {model.thirdPlaceMatch && (
+          <div className="flex flex-col gap-2 pt-3 border-t border-border/40 w-full max-w-[280px]">
+            <div className="flex items-center gap-1.5 px-0.5">
+              <Trophy className="size-3.5 text-amber-500 shrink-0" />
+              <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {tBracket('thirdPlaceMatch')}
+              </span>
+            </div>
+            {renderMatchCard(model.thirdPlaceMatch)}
+          </div>
+        )}
       </div>
     </AutoFitContainer>
   );

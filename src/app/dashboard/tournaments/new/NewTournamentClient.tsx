@@ -347,6 +347,7 @@ export function NewTournamentClient({
               existingPhase && (existingPhase.format === 'groups' || existingPhase.format === 'round_robin')
                 ? existingPhase.qualifiersPerGroup
                 : phase.qualifiersPerGroup,
+            hasThirdPlaceMatch: existingPhase?.hasThirdPlaceMatch ?? phase.hasThirdPlaceMatch,
           };
         });
       });

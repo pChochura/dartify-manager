@@ -57,7 +57,7 @@ export function TournamentBracket({
   const playerMap = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
   const boardMap = useMemo(() => new Map(localBoards.map((b) => [b.id, b])), [localBoards]);
 
-  const { activePhaseIndex, standings, columns, doubleElimination, championId } = useMemo(
+  const { activePhaseIndex, standings, columns, doubleElimination, championId, thirdPlaceMatch } = useMemo(
     () => buildBracketView(localMatches, players, phases, { maxPlayers, tournamentId }),
     [localMatches, players, phases, maxPlayers, tournamentId]
   );
@@ -388,6 +388,37 @@ export function TournamentBracket({
       ) : (
         /* Standard Single Elimination / Knockout Canvas */
         renderColumnsStrip(columns, defaultContainerRef, defaultLines, 'bracket', columns.length > 0)
+      )}
+
+      {/* Match for 3rd Place - Displayed below the standard bracket */}
+      {thirdPlaceMatch && (
+        <div className="flex flex-col gap-3 pt-6 border-t border-border/40 w-full max-w-full">
+          <div className="flex items-center gap-2">
+            <Trophy className="size-4 text-amber-500 shrink-0" />
+            <div>
+              <h3 className="text-sm font-bold tracking-tight text-foreground">
+                {tBracket('thirdPlaceMatch')}
+              </h3>
+              <p className="text-[11px] text-muted-foreground">
+                {tBracket('thirdPlaceMatchDesc')}
+              </p>
+            </div>
+          </div>
+          <div
+            data-bracket-match={thirdPlaceMatch.id}
+            className="w-full max-w-[280px] rounded-2xl bg-card/80"
+          >
+            <BracketMatchCard
+              match={thirdPlaceMatch}
+              playerMap={playerMap}
+              boardMap={boardMap}
+              activePhaseIndex={activePhaseIndex}
+              t={tBracket}
+              onSelect={handleOpenMatch}
+              mode={mode}
+            />
+          </div>
+        </div>
       )}
 
       {/* Match Throws Modal (Public Spectators & Historical Inspector) */}

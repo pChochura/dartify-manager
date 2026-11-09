@@ -5,8 +5,8 @@ import type { TournamentPhase } from './phases';
 import { getFinalMatch } from './tv-view';
 
 export interface PodiumEntry {
-  rank: 1 | 2 | 3;
-  placeKey: 'champion' | 'runnerUp' | 'thirdPlace';
+  rank: 1 | 2 | 3 | 4;
+  placeKey: 'champion' | 'runnerUp' | 'thirdPlace' | 'fourthPlace';
   player: PlayerRow;
   legsWon?: number;
   legsLost?: number;
@@ -21,6 +21,7 @@ export interface TournamentPodium {
   thirdA: PodiumEntry | null;
   thirdB: PodiumEntry | null;
   all: PodiumEntry[];
+  hasPlayoff?: boolean;
 }
 
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;
@@ -86,16 +87,17 @@ export function getTournamentPodium(
       return b.legsFor - a.legsFor;
     });
 
+    const isSingleThird = Boolean(finalPhase?.hasThirdPlaceMatch);
     const entries: PodiumEntry[] = flatStandings
       .filter((st) => Boolean(st.player))
       .slice(0, 4)
       .map((st, idx) => {
         const player = st.player;
-        const rank = idx === 0 ? 1 : idx === 1 ? 2 : 3;
-        const placeKey = idx === 0 ? 'champion' : idx === 1 ? 'runnerUp' : 'thirdPlace';
+        const rank = (idx === 0 ? 1 : idx === 1 ? 2 : idx === 2 ? 3 : 4) as 1 | 2 | 3 | 4;
+        const placeKey = (idx === 0 ? 'champion' : idx === 1 ? 'runnerUp' : idx === 2 ? 'thirdPlace' : 'fourthPlace') as PodiumEntry['placeKey'];
         return {
-          rank,
-          placeKey,
+          rank: isSingleThird && idx === 3 ? 4 : (idx === 3 ? 3 : rank),
+          placeKey: isSingleThird && idx === 3 ? 'fourthPlace' : (idx === 3 ? 'thirdPlace' : placeKey),
           player,
           legsWon: st.legsFor,
           legsLost: st.legsAgainst,
@@ -109,6 +111,7 @@ export function getTournamentPodium(
       thirdA: entries[2] || null,
       thirdB: entries[3] || null,
       all: entries,
+      hasPlayoff: isSingleThird,
     };
   }
 
@@ -194,6 +197,20 @@ export function getTournamentPodium(
       (m.player1_id || m.player2_id)
   );
 
+  // If a playoff match is scheduled or any matches in the tournament are still active, tournament is not finished!
+  if (
+    playoffMatch &&
+    playoffMatch.status !== 'cancelled' &&
+    playoffMatch.status !== 'completed' &&
+    playoffMatch.status !== 'walkover'
+  ) {
+    return defaultResult;
+  }
+
+  if (matches.some((m) => m.status === 'in_progress' || m.status === 'calling')) {
+    return defaultResult;
+  }
+
   let thirdAEntry: PodiumEntry | null = null;
   let thirdBEntry: PodiumEntry | null = null;
 
@@ -222,8 +239,8 @@ export function getTournamentPodium(
     if (thirdLoser) {
       const isP1 = fourthId === playoffMatch.player1_id;
       thirdBEntry = {
-        rank: 3,
-        placeKey: 'thirdPlace',
+        rank: 4,
+        placeKey: 'fourthPlace',
         player: thirdLoser,
         legsWon: isP1 ? playoffMatch.player1_legs_won : playoffMatch.player2_legs_won,
         legsLost: isP1 ? playoffMatch.player2_legs_won : playoffMatch.player1_legs_won,
@@ -293,5 +310,10 @@ export function getTournamentPodium(
     thirdA: thirdAEntry,
     thirdB: thirdBEntry,
     all,
+    hasPlayoff: Boolean(
+      (playoffMatch && playoffMatch.winner_id) ||
+      (finalPhase?.format === 'double_elimination' && finalPhase.singleEliminationCutoff === false) ||
+      finalPhase?.hasThirdPlaceMatch
+    ),
   };
 }

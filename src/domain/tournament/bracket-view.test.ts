@@ -10,7 +10,7 @@ const players = ['a', 'b', 'c', 'd'].map((id) => playerRow(id));
 describe('buildBracketView', () => {
   it('handles an empty tournament', () => {
     const view = buildBracketView([], players, []);
-    expect(view).toEqual({ activePhaseIndex: 0, standings: [], columns: [], championId: null });
+    expect(view).toEqual({ activePhaseIndex: 0, standings: [], columns: [], championId: null, thirdPlaceMatch: null });
   });
 
   it('titles knockout rounds and finds the champion', () => {
@@ -22,6 +22,26 @@ describe('buildBracketView', () => {
     ];
     const view = buildBracketView(matches, players, phases);
     expect(view.columns.map((c) => c.title.kind)).toEqual(['semifinals', 'final']);
+    expect(view.championId).toBe('a');
+  });
+
+  it('separates 3rd place match from championship columns into thirdPlaceMatch', () => {
+    const phases = [{ ...createTournamentPhase('single_elimination', 4, 0), hasThirdPlaceMatch: true }];
+    const matches = [
+      matchRow({ id: 's1', round: 1, match_order: 1, status: 'completed', winner_id: 'a' }),
+      matchRow({ id: 's2', round: 1, match_order: 2, status: 'completed', winner_id: 'c' }),
+      matchRow({ id: 'f', round: 2, match_order: 1, status: 'completed', winner_id: 'a' }),
+      matchRow({ id: 'third', round: 2, match_order: 2, status: 'completed', winner_id: 'b' }),
+    ];
+    const view = buildBracketView(matches, players, phases);
+    // Columns should only have the Grand Final in round 2
+    expect(view.columns[1].matches).toHaveLength(1);
+    expect(view.columns[1].matches[0].id).toBe('f');
+    // thirdPlaceMatch is separated
+    expect(view.thirdPlaceMatch).toBeDefined();
+    expect(view.thirdPlaceMatch?.id).toBe('third');
+    expect(view.thirdPlaceMatch?.winner_id).toBe('b');
+    // Champion is strictly the winner of match_order 1
     expect(view.championId).toBe('a');
   });
 

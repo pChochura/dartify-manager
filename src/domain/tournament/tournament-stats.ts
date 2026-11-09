@@ -56,6 +56,7 @@ export function computeTournamentPlayerStats(
   const runnerUpId = podium.runnerUp?.player.id ?? null;
   const thirdAId = podium.thirdA?.player.id ?? null;
   const thirdBId = podium.thirdB?.player.id ?? null;
+  const hasPlayoff = Boolean(podium.hasPlayoff || (podium.thirdB && podium.thirdB.rank === 4));
 
   // Build raw stats for each player
   const rawStatsList = players.map((player) => {
@@ -178,11 +179,18 @@ export function computeTournamentPlayerStats(
     if (runnerUpId && a.player.id === runnerUpId) return -1;
     if (runnerUpId && b.player.id === runnerUpId) return 1;
 
-    // 3. 3rd Places (both thirdA and thirdB)
-    const aIsThird = a.player.id === thirdAId || a.player.id === thirdBId;
-    const bIsThird = b.player.id === thirdAId || b.player.id === thirdBId;
-    if (aIsThird && !bIsThird) return -1;
-    if (!aIsThird && bIsThird) return 1;
+    // 3. 3rd Places / 4th Place
+    if (hasPlayoff) {
+      if (thirdAId && a.player.id === thirdAId) return -1;
+      if (thirdAId && b.player.id === thirdAId) return 1;
+      if (thirdBId && a.player.id === thirdBId) return -1;
+      if (thirdBId && b.player.id === thirdBId) return 1;
+    } else {
+      const aIsThird = a.player.id === thirdAId || a.player.id === thirdBId;
+      const bIsThird = b.player.id === thirdAId || b.player.id === thirdBId;
+      if (aIsThird && !bIsThird) return -1;
+      if (!aIsThird && bIsThird) return 1;
+    }
 
     // 4. Matches won DESC
     if (b.matchesWon !== a.matchesWon) {
@@ -222,6 +230,12 @@ export function computeTournamentPlayerStats(
       rank = 1;
     } else if (runnerUpId && st.player.id === runnerUpId) {
       rank = 2;
+    } else if (hasPlayoff) {
+      if (thirdAId && st.player.id === thirdAId) {
+        rank = 3;
+      } else if (thirdBId && st.player.id === thirdBId) {
+        rank = 4;
+      }
     } else if (st.player.id === thirdAId || st.player.id === thirdBId) {
       rank = 3;
     }

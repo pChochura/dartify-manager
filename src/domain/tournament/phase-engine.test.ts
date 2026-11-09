@@ -47,6 +47,30 @@ describe('buildTournamentPhaseMatches', () => {
     expect(matches.every((m) => m.game_mode === '501' && m.legs_to_win === 2)).toBe(true);
   });
 
+  it('builds a single-elimination tree with 3rd place playoff match when hasThirdPlaceMatch is true', () => {
+    const phase = { ...createTournamentPhase('single_elimination', 8, 0), hasThirdPlaceMatch: true };
+    const matches = buildTournamentPhaseMatches(tournament, phase, 0, players(8));
+    // 8 players => 4 QF + 2 SF + 1 Final + 1 3rd place match = 8 matches
+    expect(matches).toHaveLength(8);
+    const finalRoundMatches = matches.filter((m) => m.round === 3);
+    expect(finalRoundMatches).toHaveLength(2);
+
+    const championshipFinal = finalRoundMatches.find((m) => m.match_order === 1);
+    const thirdPlaceMatch = finalRoundMatches.find((m) => m.match_order === 2);
+    expect(championshipFinal).toBeDefined();
+    expect(thirdPlaceMatch).toBeDefined();
+    expect(championshipFinal?.next_match_id).toBeNull();
+    expect(thirdPlaceMatch?.next_match_id).toBeNull();
+
+    // Verify semifinals route losers to 3rd place match
+    const semis = matches.filter((m) => m.round === 2);
+    expect(semis).toHaveLength(2);
+    expect(semis[0].next_loser_match_id).toBe(thirdPlaceMatch?.id);
+    expect(semis[0].next_loser_match_slot).toBe(1);
+    expect(semis[1].next_loser_match_id).toBe(thirdPlaceMatch?.id);
+    expect(semis[1].next_loser_match_slot).toBe(2);
+  });
+
   it('uses phase overrides over tournament defaults', () => {
     const phase = { ...createTournamentPhase('single_elimination', 4, 1), gameMode: '301', legsToWin: 3 };
     const matches = buildTournamentPhaseMatches(tournament, phase, 1, players(4));

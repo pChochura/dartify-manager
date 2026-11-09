@@ -253,6 +253,7 @@ export function TVScoreboardClient({
       queuedMatches: view.queuedMatches,
       activeBoardsCount: view.activeBoardsCount,
       finalMatch: view.finalMatch,
+      thirdPlaceMatch: view.thirdPlaceMatch,
       championPlayer: podium.champion?.player || (view.finalMatch?.winner_id ? playerMap.get(view.finalMatch.winner_id) : null),
       podium,
       winnerStats,

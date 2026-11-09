@@ -49,40 +49,7 @@ export function MissionControlHero({
     upcomingRefereeDuty,
   } = inPlayState;
 
-  // 1. CHAMPION (User won the tournament)
-  if (isChampion) {
-    return (
-      <div className="rounded-2xl border border-amber-500/30 bg-card/40 p-5 text-center flex flex-col items-center gap-2">
-        <Trophy className="size-8 text-amber-400" />
-        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-          {tPlay('championBadge')}
-        </span>
-        <h2 className="text-xl sm:text-2xl font-black text-foreground break-words max-w-full">
-          {tPlay('championTitle')}
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {tPlay('championDesc', { name: tournament.name })}
-        </p>
-      </div>
-    );
-  }
-
-  // 2. TOURNAMENT COMPLETED (Someone else is champion)
-  if (champion) {
-    return (
-      <div className="rounded-2xl border border-border/50 bg-card/30 p-5 text-center flex flex-col items-center gap-1.5">
-        <Trophy className="size-6 text-amber-400" />
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {tPlay('tournamentFinished')}
-        </span>
-        <h3 className="text-base font-bold text-foreground">
-          {tPlay('championIs', { name: champion.nickname })}
-        </h3>
-      </div>
-    );
-  }
-
-  // 3. PRIORITY 1: ACTIVE MATCH OR CALLED TO BOARD
+  // 1. PRIORITY 1: ACTIVE MATCH OR CALLED TO BOARD
   if (activeMatch) {
     const isCalling = activeMatch.status === 'calling';
     const opponentName = activeMatch.opponent?.nickname || tPlay('defaultOpponent');
@@ -333,7 +300,7 @@ export function MissionControlHero({
     );
   }
 
-  // 6. PRIORITY 4: UPCOMING REFEREE DUTY
+  // 4. PRIORITY 4: UPCOMING REFEREE DUTY
   if (upcomingRefereeDuty) {
     const p1Name = upcomingRefereeDuty.player1?.nickname || tPlay('tbd');
     const p2Name = upcomingRefereeDuty.player2?.nickname || tPlay('tbd');
@@ -350,6 +317,39 @@ export function MissionControlHero({
             round: upcomingRefereeDuty.round,
           })}
         </p>
+      </div>
+    );
+  }
+
+  // 5. CHAMPION (User won the tournament, and has no remaining active matches)
+  if (isChampion) {
+    return (
+      <div className="rounded-2xl border border-amber-500/30 bg-card/40 p-5 text-center flex flex-col items-center gap-2">
+        <Trophy className="size-8 text-amber-400" />
+        <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+          {tPlay('championBadge')}
+        </span>
+        <h2 className="text-xl sm:text-2xl font-black text-foreground break-words max-w-full">
+          {tPlay('championTitle')}
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          {tPlay('championDesc', { name: tournament.name })}
+        </p>
+      </div>
+    );
+  }
+
+  // 6. TOURNAMENT COMPLETED (All matches in the tournament are complete, someone else is champion)
+  if (champion && tournament.status === 'completed') {
+    return (
+      <div className="rounded-2xl border border-border/50 bg-card/30 p-5 text-center flex flex-col items-center gap-1.5">
+        <Trophy className="size-6 text-amber-400" />
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {tPlay('tournamentFinished')}
+        </span>
+        <h3 className="text-base font-bold text-foreground">
+          {tPlay('championIs', { name: champion.nickname })}
+        </h3>
       </div>
     );
   }

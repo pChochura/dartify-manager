@@ -129,6 +129,12 @@ describe('computeTournamentPlayerStats', () => {
     expect(charlieStats?.rank).toBe(3);
     expect(charlieStats?.matchesWon).toBe(1);
     expect(charlieStats?.matchesLost).toBe(1);
+
+    // 4th place is Dave (playoff loser)
+    const daveStats = result.allPlayerStats.find((s) => s.player.id === 'p4');
+    expect(daveStats?.rank).toBe(4);
+    expect(daveStats?.matchesWon).toBe(0);
+    expect(daveStats?.matchesLost).toBe(2);
   });
 
   it('calculates doubles hit, attempts, and double percentage from throws', () => {

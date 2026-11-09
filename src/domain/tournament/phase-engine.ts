@@ -194,6 +194,28 @@ function buildSingleElimination(
     });
   }
 
+  if (phase.hasThirdPlaceMatch && totalRounds >= 2) {
+    const thirdPlaceMatch = createMatch(
+      tournament,
+      phase,
+      phaseIndex,
+      totalRounds,
+      2,
+      null,
+      null
+    );
+    byRound[totalRounds].push(thirdPlaceMatch);
+
+    const semi1 = byRound[totalRounds - 1][0];
+    const semi2 = byRound[totalRounds - 1][1];
+    if (semi1 && semi2) {
+      semi1.next_loser_match_id = thirdPlaceMatch.id!;
+      semi1.next_loser_match_slot = 1;
+      semi2.next_loser_match_id = thirdPlaceMatch.id!;
+      semi2.next_loser_match_slot = 2;
+    }
+  }
+
   const seeds = getBracketSeedOrder(bracketSize);
   byRound[1].forEach((match, matchIndex) => {
     const seed1 = seeds[2 * matchIndex];
@@ -492,6 +514,27 @@ function buildDoubleElimination(
     knockout[kRound].forEach((match, index) => {
       link(match, knockout[kRound + 1][Math.floor(index / 2)], index % 2 === 0 ? 1 : 2, false);
     });
+  }
+
+  if (phase.hasThirdPlaceMatch && knockoutRounds >= 2) {
+    const finalRoundNumber = wbPrelimRounds + knockoutRounds;
+    const thirdPlaceMatch = createMatch(
+      tournament,
+      phase,
+      phaseIndex,
+      finalRoundNumber,
+      2,
+      null,
+      null
+    );
+    knockout[knockoutRounds].push(thirdPlaceMatch);
+
+    const semi1 = knockout[knockoutRounds - 1][0];
+    const semi2 = knockout[knockoutRounds - 1][1];
+    if (semi1 && semi2) {
+      link(semi1, thirdPlaceMatch, 1, true);
+      link(semi2, thirdPlaceMatch, 2, true);
+    }
   }
 
   // Link prelim WB and LB qualifiers to Knockout Round 1

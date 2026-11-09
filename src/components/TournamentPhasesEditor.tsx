@@ -612,6 +612,56 @@ export function TournamentPhasesEditor({
                         </div>
                       </div>
                     </div>
+
+                    {phases.length === 1 && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <Label className={labelClassName}>
+                          <Trophy className="size-3.5 text-muted-foreground" />
+                          <span>{t('phases.thirdPlaceMatchLabel')}</span>
+                        </Label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={disabled}
+                            onClick={() => updatePhase(index, { hasThirdPlaceMatch: false })}
+                            className={cn(
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                              !phase.hasThirdPlaceMatch
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            )}
+                          >
+                            <span className="text-xs font-semibold text-foreground">
+                              {t('phases.thirdPlaceJoint')}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground leading-tight">
+                              {t('phases.thirdPlaceJointDesc')}
+                            </span>
+                          </Button>
+
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={disabled}
+                            onClick={() => updatePhase(index, { hasThirdPlaceMatch: true })}
+                            className={cn(
+                              'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                              phase.hasThirdPlaceMatch
+                                ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                                : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                            )}
+                          >
+                            <span className="text-xs font-semibold text-foreground">
+                              {t('phases.thirdPlacePlayoff')}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground leading-tight">
+                              {t('phases.thirdPlacePlayoffDesc')}
+                            </span>
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -664,6 +714,57 @@ export function TournamentPhasesEditor({
                           </span>
                           <span className="text-[11px] text-muted-foreground leading-tight">
                             {t('phases.singleEliminationCutoffOffDesc')}
+                          </span>
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Third Place Match Switcher (Bronze Playoff) */}
+                  {(phase.format === 'single_elimination' || phase.singleEliminationCutoff !== false) && (
+                    <div className="flex flex-col gap-1.5">
+                      <Label className={labelClassName}>
+                        <Trophy className="size-3.5 text-muted-foreground" />
+                        <span>{t('phases.thirdPlaceMatchLabel')}</span>
+                      </Label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={disabled}
+                          onClick={() => updatePhase(index, { hasThirdPlaceMatch: false })}
+                          className={cn(
+                            'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                            !phase.hasThirdPlaceMatch
+                              ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          )}
+                        >
+                          <span className="text-xs font-semibold text-foreground">
+                            {t('phases.thirdPlaceJoint')}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground leading-tight">
+                            {t('phases.thirdPlaceJointDesc')}
+                          </span>
+                        </Button>
+
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={disabled}
+                          onClick={() => updatePhase(index, { hasThirdPlaceMatch: true })}
+                          className={cn(
+                            'p-2.5 rounded-xl border text-left flex flex-col items-start justify-start gap-0.5 transition-all h-auto w-full font-normal whitespace-normal',
+                            phase.hasThirdPlaceMatch
+                              ? 'bg-card text-foreground border-border/60 shadow-xs hover:bg-card hover:text-foreground'
+                              : 'border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                          )}
+                        >
+                          <span className="text-xs font-semibold text-foreground">
+                            {t('phases.thirdPlacePlayoff')}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground leading-tight">
+                            {t('phases.thirdPlacePlayoffDesc')}
                           </span>
                         </Button>
                       </div>

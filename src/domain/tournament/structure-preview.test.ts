@@ -25,6 +25,39 @@ describe('calculateStructurePreview', () => {
     expect(preview.warnings).toHaveLength(0);
   });
 
+  it('factors 3rd place match into preview matches count and duration estimation', () => {
+    const phasesWithout = [createTournamentPhase('single_elimination', 16, 0)];
+    const previewWithout = calculateStructurePreview({
+      playerCount: 16,
+      boardsCount: 4,
+      phases: phasesWithout,
+      baseGameMode: '501',
+      baseLegsToWin: 2,
+    });
+
+    const phasesWith = [{ ...createTournamentPhase('single_elimination', 16, 0), hasThirdPlaceMatch: true }];
+    const previewWith = calculateStructurePreview({
+      playerCount: 16,
+      boardsCount: 4,
+      phases: phasesWith,
+      baseGameMode: '501',
+      baseLegsToWin: 2,
+    });
+
+    // 15 matches without vs 16 with
+    expect(previewWithout.stages[0].totalMatches).toBe(15);
+    expect(previewWith.stages[0].totalMatches).toBe(16);
+    expect(previewWith.pacing.totalMatches).toBe(16);
+
+    // Final round matches count shows 2 matches (Final + 3rd place playoff)
+    const finalRoundWithout = previewWithout.stages[0].bracket?.rounds[3];
+    const finalRoundWith = previewWith.stages[0].bracket?.rounds[3];
+    expect(finalRoundWithout?.matchesCount).toBe(1);
+    expect(finalRoundWith?.matchesCount).toBe(2);
+
+    expect(previewWith.pacing.estimatedMinutes).toBeGreaterThanOrEqual(previewWithout.pacing.estimatedMinutes);
+  });
+
   it('calculates group phase into knockout phase with byes', () => {
     const phases = [
       { ...createTournamentPhase('groups', 12, 0), groupCount: 3, qualifiersPerGroup: 2 },

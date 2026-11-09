@@ -268,6 +268,7 @@ export function EditTournamentClient({
             name: t(`brackets.${phase.format}`),
             gameMode: existingPhase?.gameMode || gameMode || phase.gameMode,
             legsToWin: existingPhase?.legsToWin || legsToWin || phase.legsToWin,
+            hasThirdPlaceMatch: existingPhase?.hasThirdPlaceMatch ?? phase.hasThirdPlaceMatch,
           };
         });
       });

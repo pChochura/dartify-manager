@@ -93,7 +93,7 @@ export function PrintBracketClient({
     [boards]
   );
 
-  const { activePhaseIndex, columns, doubleElimination, championId } = useMemo(
+  const { activePhaseIndex, columns, doubleElimination, championId, thirdPlaceMatch } = useMemo(
     () => buildBracketView(matches, players, phases, { maxPlayers: tournament.max_players, tournamentId: tournament.id }),
     [matches, players, phases, tournament.max_players, tournament.id]
   );
@@ -264,6 +264,17 @@ export function PrintBracketClient({
               renderMatchCard={renderMatchCard}
               roundTitleText={roundTitleText}
             />
+          )}
+
+          {thirdPlaceMatch && (
+            <div className="print-avoid-break mt-6 pt-4 border-t-2 border-black">
+              <h2 className="text-xs font-bold uppercase tracking-wider mb-2 border-b border-black pb-1">
+                {tBracket('thirdPlaceMatch')}
+              </h2>
+              <div className="w-56">
+                {renderMatchCard(thirdPlaceMatch)}
+              </div>
+            </div>
           )}
         </div>
       </div>

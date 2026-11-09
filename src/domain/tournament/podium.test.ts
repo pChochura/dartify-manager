@@ -126,7 +126,63 @@ describe('getTournamentPodium', () => {
     expect(podium.champion?.player.id).toBe('p1');
     expect(podium.runnerUp?.player.id).toBe('p2');
     expect(podium.thirdA?.player.id).toBe('p3');
+    expect(podium.thirdA?.rank).toBe(3);
+    expect(podium.thirdA?.placeKey).toBe('thirdPlace');
     expect(podium.thirdB?.player.id).toBe('p4');
+    expect(podium.thirdB?.rank).toBe(4);
+    expect(podium.thirdB?.placeKey).toBe('fourthPlace');
+    expect(podium.hasPlayoff).toBe(true);
+  });
+
+  it('does not return podium when 3rd place playoff match is active or pending', () => {
+    const semi1 = matchRow({
+      id: 'm-semi-1',
+      round: 1,
+      match_order: 1,
+      player1_id: 'p1',
+      player2_id: 'p3',
+      winner_id: 'p1',
+      status: 'completed',
+    });
+    const semi2 = matchRow({
+      id: 'm-semi-2',
+      round: 1,
+      match_order: 2,
+      player1_id: 'p2',
+      player2_id: 'p4',
+      winner_id: 'p2',
+      status: 'completed',
+    });
+    const finalMatch = matchRow({
+      id: 'm-final',
+      round: 2,
+      match_order: 1,
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: 'p1',
+      status: 'completed',
+    });
+    const playoffPending = matchRow({
+      id: 'm-playoff',
+      round: 2,
+      match_order: 2,
+      player1_id: 'p3',
+      player2_id: 'p4',
+      winner_id: null,
+      status: 'in_progress',
+    });
+
+    const phases = [createTournamentPhase('single_elimination', 4, 0)];
+    const pendingPodium = getTournamentPodium(
+      [semi1, semi2, finalMatch, playoffPending],
+      [p1, p2, p3, p4],
+      phases
+    );
+
+    expect(pendingPodium.champion).toBeNull();
+    expect(pendingPodium.runnerUp).toBeNull();
+    expect(pendingPodium.thirdA).toBeNull();
+    expect(pendingPodium.all).toEqual([]);
   });
 
   it('extracts top 4 from round robin group format', () => {

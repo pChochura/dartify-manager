@@ -20,6 +20,7 @@ export interface TournamentPhase {
   roundGameModes?: Record<number, string> | null;
   hasGroupReferees?: boolean | null;
   singleEliminationCutoff?: boolean;
+  hasThirdPlaceMatch?: boolean;
 }
 
 const validFormats = new Set<TournamentPhaseFormat>([
@@ -70,6 +71,7 @@ export function createTournamentPhase(
     roundGameModes: null,
     hasGroupReferees: format === 'groups' || format === 'round_robin' ? true : null,
     singleEliminationCutoff: format === 'double_elimination' ? true : undefined,
+    hasThirdPlaceMatch: false,
   };
 }
 
@@ -363,6 +365,9 @@ export function parseTournamentPhases(value: Json | null | undefined): Tournamen
     } else if (item.format === 'double_elimination') {
       phase.singleEliminationCutoff = true;
     }
+    if (typeof item.hasThirdPlaceMatch === 'boolean') {
+      phase.hasThirdPlaceMatch = item.hasThirdPlaceMatch;
+    }
 
     return [phase];
   });
@@ -383,6 +388,7 @@ export function serializeTournamentPhases(phases: TournamentPhase[]): Json {
     roundGameModes: phase.roundGameModes ?? null,
     hasGroupReferees: typeof phase.hasGroupReferees === 'boolean' ? phase.hasGroupReferees : null,
     singleEliminationCutoff: typeof phase.singleEliminationCutoff === 'boolean' ? phase.singleEliminationCutoff : (phase.format === 'double_elimination' ? true : undefined),
+    hasThirdPlaceMatch: typeof phase.hasThirdPlaceMatch === 'boolean' ? phase.hasThirdPlaceMatch : undefined,
   }));
 }
 
@@ -473,6 +479,7 @@ export function validateTournamentPhases(value: unknown): TournamentPhase[] | nu
       singleEliminationCutoff: phase.format === 'double_elimination'
         ? (phase.singleEliminationCutoff !== undefined ? Boolean(phase.singleEliminationCutoff) : true)
         : undefined,
+      hasThirdPlaceMatch: typeof phase.hasThirdPlaceMatch === 'boolean' ? phase.hasThirdPlaceMatch : undefined,
     });
   }
 

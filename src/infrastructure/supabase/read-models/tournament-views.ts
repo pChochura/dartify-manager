@@ -1,4 +1,5 @@
 import type { AdRow, BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
+import { TERMINAL_MATCH_STATUSES } from '@/domain/tournament/bye-advancement';
 import type { Db } from '../match-mappers';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -73,7 +74,7 @@ export async function loadTournamentLiveData(db: Db, tournament: TournamentRow):
 
   const matchesList = matches ?? [];
   const hasUnfinishedMatches = matchesList.some(
-    (m) => m.status === 'pending' || m.status === 'in_progress' || m.status === 'called'
+    (m) => !TERMINAL_MATCH_STATUSES.has(m.status)
   );
   if (tournament.status === 'completed' && hasUnfinishedMatches) {
     tournament.status = 'in_progress';
@@ -227,7 +228,7 @@ export async function loadTournamentMatchesStatusSummary(
     (m) => m.status === 'completed' || m.status === 'in_progress' || m.status === 'walkover'
   );
   const hasUnfinishedMatches = matches.some(
-    (m) => m.status === 'pending' || m.status === 'in_progress' || m.status === 'called'
+    (m) => !TERMINAL_MATCH_STATUSES.has(m.status)
   );
   const currentPhaseIndex = Math.max(...matches.map((m) => m.phase_index ?? 0));
 

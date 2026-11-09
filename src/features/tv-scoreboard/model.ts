@@ -22,6 +22,7 @@ export interface TvViewModel {
   queuedMatches: MatchRow[];
   activeBoardsCount: number;
   finalMatch: MatchRow | undefined;
+  thirdPlaceMatch?: MatchRow | null;
   championPlayer: PlayerRow | null | undefined;
   podium: TournamentPodium;
   winnerStats?: PlayerTournamentStats | null;

@@ -45,6 +45,7 @@ export interface BracketView {
   columns: BracketColumn[];
   doubleElimination?: DoubleEliminationBracket[];
   championId: string | null;
+  thirdPlaceMatch?: MatchRow | null;
 }
 
 const phaseOf = (match: MatchRow) => match.phase_index ?? 0;
@@ -713,8 +714,12 @@ export function buildDoubleEliminationSections(
   });
 
   // 3. Build Knockout Finals Columns
-  const knockoutMatches = phaseMatches.filter((m) => knockoutMatchIds.has(m.id));
-  const terminalMatch = knockoutMatches.find((m) => m.next_match_id === null);
+  const knockoutMatches = phaseMatches.filter(
+    (m) => knockoutMatchIds.has(m.id) && !(m.round === highestRound && m.match_order === 2)
+  );
+  const terminalMatch =
+    knockoutMatches.find((m) => m.round === highestRound && m.match_order === 1) ||
+    knockoutMatches.find((m) => m.next_match_id === null);
 
   const kDistances = new Map<string, number>();
   if (terminalMatch) {
@@ -809,13 +814,16 @@ export function buildBracketView(
     // Exclude group stages from bracket columns — their results are rendered via the crosstable matrix
     if (isGroupFormat(phase)) return [];
     const phaseMatches = matches.filter((m) => phaseOf(m) === phaseIndex);
+    const highestRound = Math.max(0, ...phaseMatches.map((m) => m.round));
     const rounds = Array.from(new Set(phaseMatches.map((m) => m.round))).sort((a, b) => a - b);
     return rounds.map((round) => ({
       phaseIndex,
       round,
       phase,
       title: resolveRoundTitle(phase, round, phaseMatches),
-      matches: phaseMatches.filter((m) => m.round === round).sort((a, b) => a.match_order - b.match_order),
+      matches: phaseMatches
+        .filter((m) => m.round === round && !(m.round === highestRound && m.match_order === 2))
+        .sort((a, b) => a.match_order - b.match_order),
     }));
   });
 
@@ -853,11 +861,59 @@ export function buildBracketView(
     columns = [];
   }
 
+  const activePhaseMatches = matches.filter((m) => phaseOf(m) === activePhaseIndex);
+  const activeHighestRound = Math.max(0, ...activePhaseMatches.map((m) => m.round));
+  let thirdPlaceMatch: MatchRow | null = null;
+  if (activePhaseMatches.length > 0) {
+    thirdPlaceMatch =
+      activePhaseMatches.find((m) => m.round === activeHighestRound && m.match_order === 2) ?? null;
+  } else if (phases[activePhaseIndex]?.hasThirdPlaceMatch) {
+    const currentPhase = phases[activePhaseIndex];
+    if (currentPhase && !isGroupFormat(currentPhase)) {
+      const pCount = options?.maxPlayers || players.length || 8;
+      const dims = calculateBracketDimensions(Math.max(2, pCount));
+      if (dims.totalRounds >= 2) {
+        thirdPlaceMatch = {
+          id: `projected-${activePhaseIndex}-${dims.totalRounds}-2`,
+          tournament_id: options?.tournamentId || '',
+          phase_index: activePhaseIndex,
+          group_number: null,
+          round: dims.totalRounds,
+          match_order: 2,
+          player1_id: null,
+          player2_id: null,
+          player1_legs_won: 0,
+          player2_legs_won: 0,
+          current_leg: 1,
+          current_turn_player_id: null,
+          board_id: null,
+          referee_id: null,
+          status: 'pending',
+          winner_id: null,
+          game_mode: currentPhase.gameMode || '501',
+          legs_to_win: currentPhase.legsToWin || 2,
+          player1_score: 501,
+          player2_score: 501,
+          next_match_id: null,
+          next_match_slot: null,
+          next_loser_match_id: null,
+          next_loser_match_slot: null,
+          starter_player_id: null,
+          max_turns_per_leg: null,
+          started_at: null,
+          ended_at: null,
+          updated_at: new Date().toISOString(),
+        };
+      }
+    }
+  }
+
   const result: BracketView = {
     activePhaseIndex,
     standings,
     columns,
     championId: findChampionId(phases, activePhaseIndex, matches),
+    thirdPlaceMatch,
   };
 
   if (doubleElimination.length > 0) {

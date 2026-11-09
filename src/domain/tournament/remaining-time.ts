@@ -180,6 +180,11 @@ export function calculateTournamentRemainingTime(
           futureMatchesCount += count;
           roundMatches = Math.floor(roundMatches / 2);
         }
+        if (fPhase.hasThirdPlaceMatch && dims.totalRounds >= 2) {
+          const finalLegs = fPhase.roundLegsToWin?.[dims.totalRounds] ?? pLegs;
+          futurePhaseRounds.push({ matchesCount: 1, legs: finalLegs });
+          futureMatchesCount += 1;
+        }
         currentAdvancing = 1;
       } else if (fPhase.format === 'double_elimination') {
         const dims = calculateBracketDimensions(Math.max(2, currentAdvancing));
@@ -190,6 +195,12 @@ export function calculateTournamentRemainingTime(
           futurePhaseRounds.push({ matchesCount: deRound.matchesCount, legs: rLegs });
         }
         futureMatchesCount += deStructure.totalMatches;
+        if (isCutoff && fPhase.hasThirdPlaceMatch && dims.bracketSize >= 4) {
+          const finalRoundNum = deStructure.rounds[deStructure.rounds.length - 1]?.roundNumber ?? 1;
+          const finalLegs = fPhase.roundLegsToWin?.[finalRoundNum] ?? pLegs;
+          futurePhaseRounds.push({ matchesCount: 1, legs: finalLegs });
+          futureMatchesCount += 1;
+        }
         currentAdvancing = 1;
       } else {
         // Groups or round robin

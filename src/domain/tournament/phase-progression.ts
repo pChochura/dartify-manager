@@ -56,7 +56,11 @@ export function getChampionId(phase: TournamentPhase | undefined | null, phaseMa
   if (!phase || phaseMatches.length === 0) return null;
   const lastRound = Math.max(...phaseMatches.map((item) => item.round));
   if (phase.format === 'single_elimination') {
-    return phaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
+    return (
+      phaseMatches.find((match) => match.round === lastRound && match.match_order === 1)?.winner_id ??
+      phaseMatches.find((match) => match.next_match_id === null)?.winner_id ??
+      null
+    );
   }
   if (phase.format === 'double_elimination') {
     const hasResetFinal =
@@ -79,7 +83,11 @@ export function getChampionId(phase: TournamentPhase | undefined | null, phaseMa
 
       return grandFinal?.winner_id ?? null;
     }
-    return phaseMatches.find((match) => match.next_match_id === null)?.winner_id ?? null;
+    return (
+      phaseMatches.find((match) => match.round === lastRound && match.match_order === 1)?.winner_id ??
+      phaseMatches.find((match) => match.next_match_id === null)?.winner_id ??
+      null
+    );
   }
   return null;
 }
@@ -92,6 +100,11 @@ export function evaluatePhaseProgress(phases: TournamentPhase[], matches: MatchR
   const currentPhaseIndex = Math.max(...matches.map((match) => match.phase_index ?? 0));
   const currentPhaseMatches = matches.filter((match) => (match.phase_index ?? 0) === currentPhaseIndex);
   if (!currentPhaseMatches.every((match) => TERMINAL_MATCH_STATUSES.has(match.status))) {
+    return { status: 'in_progress' };
+  }
+
+  // A tournament cannot complete or advance while any match across all phases is still active/unfinished
+  if (matches.some((match) => !TERMINAL_MATCH_STATUSES.has(match.status))) {
     return { status: 'in_progress' };
   }
 
@@ -114,10 +127,15 @@ export function evaluatePhaseProgress(phases: TournamentPhase[], matches: MatchR
 
 /** The winner of the last played match of an elimination phase, if any. */
 export function getEliminationPhaseWinnerId(phaseMatches: MatchRow[]): string | null {
-  const finalMatch = phaseMatches
+  const lastRound = Math.max(0, ...phaseMatches.map((m) => m.round));
+  const finalMatch = phaseMatches.find((m) => m.round === lastRound && m.match_order === 1);
+  if (finalMatch && (finalMatch.status === 'completed' || finalMatch.status === 'walkover')) {
+    return finalMatch.winner_id ?? null;
+  }
+  const completed = phaseMatches
     .filter((match) => match.status === 'completed' || match.status === 'walkover')
     .sort((a, b) => b.round - a.round || a.match_order - b.match_order)[0];
-  return finalMatch?.winner_id ?? null;
+  return completed?.winner_id ?? null;
 }
 
 export interface PhaseRollbackEligibility {
