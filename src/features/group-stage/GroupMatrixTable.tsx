@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trophy, Tv } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +11,7 @@ import { buildGroupMatrix, type GroupMatrixModel } from '@/domain/tournament/gro
 import type { GroupStanding } from '@/domain/tournament/phase-engine';
 import type { BoardRow, MatchRow } from '@/types/rows';
 import { cn } from '@/lib/utils';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 
 interface GroupMatrixTableProps {
   standings: GroupStanding[];
@@ -169,16 +169,20 @@ export function GroupMatrixTable({
                   {/* Sticky Player Name Column */}
                   <td className="py-2 px-2.5 sm:py-2.5 sm:px-3.5 sticky left-7 sm:left-8 z-10 bg-card border-r border-border/40 min-w-[120px] sm:min-w-[160px] max-w-[145px] sm:max-w-none">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <Link
-                        href={`/player/${row.player.user_id || row.player.id}`}
-                        className={`truncate text-xs sm:text-sm hover:underline transition-colors min-w-0 flex-1 ${
+                      <PlayerNameLink
+                        name={row.player.nickname}
+                        fallbackId={row.player.user_id || row.player.id}
+                        className={`truncate text-xs sm:text-sm min-w-0 flex-1 ${
                           isMe
                             ? 'text-primary font-bold hover:text-primary/80'
                             : 'text-foreground font-semibold hover:text-primary'
                         }`}
-                      >
-                        {row.player.nickname}
-                      </Link>
+                        linkClassName={`truncate text-xs sm:text-sm hover:underline transition-colors ${
+                          isMe
+                            ? 'text-primary font-bold hover:text-primary/80'
+                            : 'text-foreground font-semibold hover:text-primary'
+                        }`}
+                      />
                       {row.seed && (
                         <span className="font-mono text-[9px] sm:text-[10px] text-muted-foreground/70 shrink-0">
                           #{row.seed}

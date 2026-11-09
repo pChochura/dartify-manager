@@ -5,6 +5,7 @@ import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import type { BoardRow, MatchRow, PlayerRow } from '@/types/rows';
 import type { Translator } from './model';
 import { cn } from '@/lib/utils';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 
 interface Props {
   match: MatchRow;
@@ -162,13 +163,13 @@ export function BracketMatchCard({
                       </Link>
                     </div>
                   ) : (
-                    <Link
-                      href={`/player/${p1.user_id || p1.id}`}
+                    <PlayerNameLink
+                      name={p1.team_name || p1.nickname}
+                      fallbackId={p1.user_id || p1.id}
                       onClick={(e) => e.stopPropagation()}
-                      className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                    >
-                      {p1.team_name || p1.nickname}
-                    </Link>
+                      className="font-medium truncate"
+                      linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
+                    />
                   )}
                 </div>
                 {p1.team_name && p1.team_player1_name && p1.team_player2_name && (
@@ -243,13 +244,13 @@ export function BracketMatchCard({
                       </Link>
                     </div>
                   ) : (
-                    <Link
-                      href={`/player/${p2.user_id || p2.id}`}
+                    <PlayerNameLink
+                      name={p2.team_name || p2.nickname}
+                      fallbackId={p2.user_id || p2.id}
                       onClick={(e) => e.stopPropagation()}
-                      className="truncate hover:underline hover:text-primary transition-colors font-medium"
-                    >
-                      {p2.team_name || p2.nickname}
-                    </Link>
+                      className="font-medium truncate"
+                      linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
+                    />
                   )}
                 </div>
                 {p2.team_name && p2.team_player1_name && p2.team_player2_name && (

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/EmptyState';
 import { StatusBadge } from '@/components/StatusBadge';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import {
   Tv,
   Trophy,
@@ -374,12 +375,11 @@ export default async function LeagueDetailPage({ params }: Props) {
                               )}
                             </Link>
                             <div className="flex flex-col min-w-0">
-                              <Link
-                                href={`/player/${row.userId || row.participantId}`}
-                                className="font-bold text-foreground text-sm truncate hover:text-primary transition-colors"
-                              >
-                                {row.displayName}
-                              </Link>
+                              <PlayerNameLink
+                                name={row.displayName}
+                                fallbackId={row.userId || row.participantId}
+                                className="font-bold text-foreground text-sm"
+                              />
                               {row.total180s > 0 && (
                                 <span className="text-[10px] text-muted-foreground font-mono truncate">
                                   {row.total180s}x 180 • HF {row.highestCheckout}

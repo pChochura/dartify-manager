@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
@@ -369,12 +370,12 @@ export function PublicMatchView({
                             </Link>
                           </div>
                         ) : (
-                          <Link
-                            href={`/player/${player1.user_id || player1.id}`}
-                            className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                          >
-                            {player1.nickname}
-                          </Link>
+                          <PlayerNameLink
+                            name={player1.nickname}
+                            fallbackId={player1.user_id || player1.id}
+                            className="font-bold text-base sm:text-xl text-foreground"
+                            linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                          />
                         )
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
@@ -467,12 +468,12 @@ export function PublicMatchView({
                             </Link>
                           </div>
                         ) : (
-                          <Link
-                            href={`/player/${player2.user_id || player2.id}`}
-                            className="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                          >
-                            {player2.nickname}
-                          </Link>
+                          <PlayerNameLink
+                            name={player2.nickname}
+                            fallbackId={player2.user_id || player2.id}
+                            className="font-bold text-base sm:text-xl text-foreground"
+                            linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                          />
                         )
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">

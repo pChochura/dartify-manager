@@ -210,13 +210,39 @@ export async function findUserProfile(db: Db, userId: string) {
   return data ?? null;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function resolvePlayerUserId(db: Db, playerId: string): Promise<string | null> {
-  const { data } = await db
-    .from('players')
-    .select('user_id')
-    .eq('id', playerId)
+  if (UUID_REGEX.test(playerId)) {
+    const { data } = await db
+      .from('players')
+      .select('user_id')
+      .eq('id', playerId)
+      .maybeSingle();
+    return data?.user_id ?? null;
+  }
+
+  // Not a UUID: resolve by nickname or full_name
+  const decoded = decodeURIComponent(playerId).trim();
+  if (!decoded) return null;
+
+  const { data: prof } = await db
+    .from('profiles')
+    .select('id')
+    .or(`nickname.ilike."${decoded}",full_name.ilike."${decoded}"`)
+    .limit(1)
     .maybeSingle();
-  return data?.user_id ?? null;
+
+  if (prof?.id) return prof.id;
+
+  const { data: pRow } = await db
+    .from('players')
+    .select('id, user_id')
+    .ilike('nickname', decoded)
+    .limit(1)
+    .maybeSingle();
+
+  return pRow?.user_id ?? pRow?.id ?? null;
 }
 
 export interface OrganizerActiveTournamentSummary {

@@ -7,6 +7,7 @@ import { Trophy, ArrowRight, UserCheck } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { StatusBadge } from '@/components/StatusBadge';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import type { LeagueSeason, LeagueParticipantStanding } from '@/domain/league/types';
 
 interface LeaguePlayoffsBannerProps {
@@ -81,21 +82,22 @@ export function LeaguePlayoffsBanner({
 
             <div className="flex flex-wrap items-center gap-2">
               {qualifiedPlayers.map((player) => (
-                <Link
+                <div
                   key={player.participantId}
-                  href={`/player/${player.userId || player.participantId}`}
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-card border border-border/50 text-xs shadow-xs hover:border-primary/50 hover:text-primary transition-colors"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-card border border-border/50 text-xs shadow-xs"
                 >
-                  <span className="size-5 rounded-full bg-primary/10 text-primary font-mono font-bold text-[10px] flex items-center justify-center">
+                  <span className="size-5 rounded-full bg-primary/10 text-primary font-mono font-bold text-[10px] flex items-center justify-center shrink-0">
                     #{player.rank}
                   </span>
-                  <span className="font-semibold text-foreground truncate max-w-[120px]">
-                    {player.displayName}
-                  </span>
-                  <span className="text-[11px] font-mono text-muted-foreground">
+                  <PlayerNameLink
+                    name={player.displayName}
+                    fallbackId={player.userId || player.participantId}
+                    className="font-semibold text-foreground max-w-[140px]"
+                  />
+                  <span className="text-[11px] font-mono text-muted-foreground shrink-0">
                     {player.effectivePoints}p
                   </span>
-                </Link>
+                </div>
               ))}
             </div>
           </div>

@@ -38,13 +38,20 @@ interface ParticipationSeasonJoined {
 export function createPlayerDashboardRepository(db: Db): PlayerDashboardRepository {
   return {
     async getPlayerProfile(userId) {
-      let { data } = await db
-        .from('profiles')
-        .select('*')
-        .eq('id', userId)
-        .maybeSingle();
+      const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const isUuid = UUID_REGEX.test(userId);
 
-      if (!data) {
+      let data = null;
+      if (isUuid) {
+        const { data: prof } = await db
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle();
+        data = prof;
+      }
+
+      if (!data && isUuid) {
         // Fetch user from auth to auto-seed profile row
         const { data: authData } = await db.auth.getUser();
         if (authData?.user && authData.user.id === userId) {
@@ -65,14 +72,33 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       }
 
       if (!data) {
+        // Fallback: search profile by nickname or full_name
+        const decoded = decodeURIComponent(userId).trim();
+        if (decoded) {
+          const { data: profByName } = await db
+            .from('profiles')
+            .select('*')
+            .or(`nickname.ilike."${decoded}",full_name.ilike."${decoded}"`)
+            .limit(1)
+            .maybeSingle();
+          data = profByName;
+        }
+      }
+
+      if (!data) {
         // Fallback: check if userId is a player row in players table (guest tournament entry)
-        const { data: playerRow } = await db
-          .from('players')
-          .select('id, nickname, created_at')
-          .eq('id', userId)
-          .maybeSingle();
+        const decoded = decodeURIComponent(userId).trim();
+        const query = db.from('players').select('id, nickname, created_at, user_id');
+        const { data: playerRow } = isUuid
+          ? await query.eq('id', userId).maybeSingle()
+          : decoded
+          ? await query.ilike('nickname', decoded).limit(1).maybeSingle()
+          : { data: null };
 
         if (playerRow) {
+          if (playerRow.user_id) {
+            return this.getPlayerProfile(playerRow.user_id);
+          }
           return {
             id: playerRow.id,
             email: '',

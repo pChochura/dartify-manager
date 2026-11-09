@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useRef, useMemo } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Swords, Trophy, Flame } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +15,7 @@ import { GroupStandingsSection } from './GroupStandingsSection';
 import { EmptyState } from '@/components/EmptyState';
 import type { Translator } from './model';
 import { useBracketConnectorLines, BracketConnectorSvg } from '@/components/bracket/BracketConnectorSvg';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 
 interface TournamentBracketProps {
   tournamentId: string;
@@ -158,12 +158,11 @@ export function TournamentBracket({
               {tBracket('champion')}
             </span>
             <span className="text-lg font-black tracking-tight">
-              <Link
-                href={`/player/${champion.user_id || champion.id}`}
+              <PlayerNameLink
+                name={champion.nickname}
+                fallbackId={champion.user_id || champion.id}
                 className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
-              >
-                {champion.nickname}
-              </Link>
+              />
             </span>
           </div>
         </div>
@@ -269,14 +268,13 @@ export function TournamentBracket({
 
           {champion && (
             <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
-              <span className="line-clamp-2">
-                {tBracket('champion')}:{' '}
-                <Link
-                  href={`/player/${champion.user_id || champion.id}`}
+              <span className="line-clamp-2 inline-flex items-center gap-1">
+                <span>{tBracket('champion')}:</span>
+                <PlayerNameLink
+                  name={champion.nickname}
+                  fallbackId={champion.user_id || champion.id}
                   className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
-                >
-                  {champion.nickname}
-                </Link>
+                />
               </span>
             </Badge>
           )}
@@ -370,14 +368,13 @@ export function TournamentBracket({
               </div>
               {champion && (
                 <Badge className="bg-amber-500/15 text-amber-800 dark:text-amber-400 border border-amber-500/30 font-bold px-3 py-1 text-xs inline-flex items-center shrink-0">
-                  <span className="line-clamp-2">
-                    {tBracket('champion')}:{' '}
-                    <Link
-                      href={`/player/${champion.user_id || champion.id}`}
+                  <span className="line-clamp-2 inline-flex items-center gap-1">
+                    <span>{tBracket('champion')}:</span>
+                    <PlayerNameLink
+                      name={champion.nickname}
+                      fallbackId={champion.user_id || champion.id}
                       className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
-                    >
-                      {champion.nickname}
-                    </Link>
+                    />
                   </span>
                 </Badge>
               )}
