@@ -158,7 +158,7 @@ export function MissionControlHero({
           className="w-full h-11 rounded-xl text-sm font-bold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 mt-0.5"
         >
           <Link
-            href={`/match/${activeMatch.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}
+            href={`/match/${activeMatch.id}?from=/join/${encodeURIComponent(tournament.public_slug)}&player=${encodeURIComponent(storedPlayer.id)}`}
           >
             <Target className="size-4" />
             <span>{tPlay('enterMatchScorer')}</span>
@@ -235,7 +235,7 @@ export function MissionControlHero({
           className="w-full h-11 rounded-xl text-sm font-bold gap-2 bg-amber-500 text-black hover:bg-amber-400"
         >
           <Link
-            href={`/match/${activeRefereeDuty.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}
+            href={`/match/${activeRefereeDuty.id}?from=/join/${encodeURIComponent(tournament.public_slug)}&player=${encodeURIComponent(storedPlayer.id)}`}
           >
             <span>{tPlay('refereeScorerBtn')}</span>
             <ArrowRight className="size-4 ml-auto rtl:-scale-x-100" />

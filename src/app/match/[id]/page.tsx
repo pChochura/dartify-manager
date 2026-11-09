@@ -15,7 +15,7 @@ import { Smartphone, ArrowLeft } from '@/components/icons';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { tournamentAuthCookie } from '@/app/match/actions';
 
-interface MatchPageProps {
+  interface MatchPageProps {
   params: {
     id: string;
   };
@@ -23,6 +23,7 @@ interface MatchPageProps {
     from?: string;
     returnUrl?: string;
     scorer?: string;
+    player?: string;
   };
 }
 
@@ -77,11 +78,38 @@ export default async function MatchScorerPage({ params, searchParams }: MatchPag
     data: { user },
   } = await supabase.auth.getUser();
   const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
+
+  // Check if logged-in user is an active participant or referee in this match
+  const isParticipantUser = Boolean(
+    user &&
+      (user.id === player1?.user_id ||
+        user.id === player2?.user_id ||
+        user.id === player1?.team_player1_user_id ||
+        user.id === player1?.team_player2_user_id ||
+        user.id === player2?.team_player1_user_id ||
+        user.id === player2?.team_player2_user_id ||
+        user.id === referee?.user_id)
+  );
+
+  // Check if player query param matches an active participant
+  const queryPlayerId = searchParams?.player;
+  const isParticipantByQuery = Boolean(
+    queryPlayerId &&
+      (queryPlayerId === match.player1_id ||
+        queryPlayerId === match.player2_id ||
+        queryPlayerId === match.referee_id)
+  );
+
   const expectedToken = createTournamentAuthToken(tournament.id, tournament.password);
   const cookieStore = cookies();
   const cookieAuthToken = cookieStore.get(tournamentAuthCookie(tournament.id))?.value;
   const isCookieAuthorized = Boolean(cookieAuthToken) && cookieAuthToken === expectedToken;
-  const isInitiallyAuthorized = !tournament.password || isOrganizer || isCookieAuthorized;
+  const isInitiallyAuthorized =
+    !tournament.password ||
+    isOrganizer ||
+    isParticipantUser ||
+    isParticipantByQuery ||
+    isCookieAuthorized;
 
   const isCompleted = match.status === 'completed' || match.status === 'walkover';
   const showScorerExplicitly = searchParams?.scorer === 'true';

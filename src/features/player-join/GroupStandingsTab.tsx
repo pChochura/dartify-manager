@@ -24,6 +24,7 @@ interface GroupStandingsTabProps {
   playerMap: Map<string, PlayerRow>;
   boardMap: Map<string, BoardRow>;
   onOpenAllGroups: () => void;
+  onSelectMatch?: (matchId: string) => void;
 }
 
 export function GroupStandingsTab({
@@ -34,6 +35,7 @@ export function GroupStandingsTab({
   playerMap,
   boardMap,
   onOpenAllGroups,
+  onSelectMatch,
 }: GroupStandingsTabProps) {
   const tPlay = useTranslations('PlayerInPlay');
   const tGroup = useTranslations('GroupStage');
@@ -297,8 +299,24 @@ export function GroupStandingsTab({
               return (
                 <div
                   key={m.id}
+                  role={isSettled && onSelectMatch ? 'button' : undefined}
+                  tabIndex={isSettled && onSelectMatch ? 0 : undefined}
+                  onClick={isSettled && onSelectMatch ? () => onSelectMatch(m.id) : undefined}
+                  onKeyDown={
+                    isSettled && onSelectMatch
+                      ? (e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectMatch(m.id);
+                          }
+                        }
+                      : undefined
+                  }
                   className={cn(
-                    'p-2.5 sm:p-3 rounded-xl border flex flex-col gap-1.5 text-xs transition-colors',
+                    'p-2.5 sm:p-3 rounded-xl border flex flex-col gap-1.5 text-xs transition-colors select-none',
+                    isSettled &&
+                      onSelectMatch &&
+                      'cursor-pointer hover:border-border/60 hover:bg-muted/30 active:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40',
                     involvesMe
                       ? 'border-border/60 bg-muted/20'
                       : 'border-border/30 bg-card/20'
@@ -386,7 +404,7 @@ export function GroupStandingsTab({
                       className="w-full h-8 rounded-lg text-xs font-bold gap-1.5 mt-0.5 bg-primary text-primary-foreground hover:bg-primary/90"
                     >
                       <Link
-                        href={`/match/${m.id}?from=/join/${encodeURIComponent(tournament.public_slug)}`}
+                        href={`/match/${m.id}?from=/join/${encodeURIComponent(tournament.public_slug)}&player=${encodeURIComponent(storedPlayerId)}`}
                       >
                         <Target className="size-3.5" />
                         <span>{tPlay('enterMatchScorer')}</span>

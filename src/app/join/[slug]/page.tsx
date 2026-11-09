@@ -50,7 +50,7 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
 
   if (!tournament) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
+      <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
           <AlertCircle className="size-12 text-muted-foreground mb-1" />
 
@@ -81,7 +81,7 @@ export default async function PlayerJoinPage({ params }: PlayerJoinPageProps) {
   if (tournament.is_draft) {
     const isOrganizer = Boolean(user && user.id === tournament.organizer_id);
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
+      <div className="min-h-[100dvh] bg-background text-foreground flex flex-col items-center justify-center p-6 text-center antialiased">
         <div className="max-w-md w-full p-8 rounded-2xl border border-border/60 bg-card/25 backdrop-blur-[2px] shadow-xs flex flex-col items-center gap-4">
           <div className="size-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
             <Lock className="size-6" />

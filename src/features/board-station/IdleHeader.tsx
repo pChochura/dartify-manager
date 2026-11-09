@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Maximize, Menu, Minimize, Target, X } from '@/components/icons';
+import { ArrowLeft, Maximize, Menu, Minimize, Target, X } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ interface IdleHeaderProps {
   tournamentName: string;
   onLock?: () => void;
   onOpenBoardSwitcher?: () => void;
+  backHref?: string;
   t: Translator;
 }
 
@@ -22,6 +24,7 @@ export function IdleHeader({
   boardNumber,
   tournamentName,
   onOpenBoardSwitcher,
+  backHref,
   t,
 }: IdleHeaderProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -76,6 +79,20 @@ export function IdleHeader({
       <header className="h-14 border-b border-border/60 bg-background/75 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 select-none">
         {/* Left: Board Identification & Tournament Name */}
         <div className="flex items-center gap-2.5 min-w-0">
+          {backHref && (
+            <Button
+              asChild
+              variant="ghost"
+              size="icon"
+              className="size-9 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/30 shrink-0"
+              title={tNav('back')}
+              aria-label={tNav('back')}
+            >
+              <Link href={backHref} replace>
+                <ArrowLeft className="size-4 rtl:-scale-x-100" />
+              </Link>
+            </Button>
+          )}
           {boardNumber != null && (
             onOpenBoardSwitcher ? (
               <Button

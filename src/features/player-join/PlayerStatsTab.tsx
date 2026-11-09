@@ -12,11 +12,13 @@ import { cn } from '@/lib/utils';
 interface PlayerStatsTabProps {
   stats: PlayerInPlayStats;
   completedMatches: PlayerInPlayMatchSummary[];
+  onSelectMatch?: (matchId: string) => void;
 }
 
 export function PlayerStatsTab({
   stats,
   completedMatches,
+  onSelectMatch,
 }: PlayerStatsTabProps) {
   const tPlay = useTranslations('PlayerInPlay');
   const legDiff = stats.legsWon - stats.legsLost;
@@ -95,7 +97,27 @@ export function PlayerStatsTab({
               const opponentName = m.opponent?.nickname || tPlay('tbd');
 
               return (
-                <div key={m.id} className="py-2 flex items-center justify-between text-xs">
+                <div
+                  key={m.id}
+                  role={onSelectMatch ? 'button' : undefined}
+                  tabIndex={onSelectMatch ? 0 : undefined}
+                  onClick={onSelectMatch ? () => onSelectMatch(m.id) : undefined}
+                  onKeyDown={
+                    onSelectMatch
+                      ? (e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onSelectMatch(m.id);
+                          }
+                        }
+                      : undefined
+                  }
+                  className={cn(
+                    'py-2.5 px-2 -mx-2 rounded-xl flex items-center justify-between text-xs transition-colors select-none',
+                    onSelectMatch &&
+                      'cursor-pointer hover:bg-muted/20 active:bg-muted/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40'
+                  )}
+                >
                   {/* Result Badge + Opponent */}
                   <div className="flex items-center gap-2 min-w-0 flex-1 mr-2">
                     <Badge
@@ -120,6 +142,7 @@ export function PlayerStatsTab({
                           href={`/player/${m.opponent.user_id || m.opponent.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className="hover:underline hover:text-primary transition-colors truncate block"
                         >
                           {opponentName}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { cn } from '@/lib/utils';
 import {
   calculateBracketConnectorLines,
@@ -73,6 +74,24 @@ export function useBracketConnectorLines({
     setLines((prev) => (areConnectorLinesEqual(prev, computed) ? prev : computed));
   }, [containerRef]);
 
+  const updateLinesSync = useCallback(() => {
+    const container = containerRef.current;
+    if (!container || !isVisibleRef.current) return;
+    const computed = calculateBracketConnectorLines(
+      container,
+      columnsRef.current,
+      championIdRef.current,
+      hasChampionPodiumRef.current
+    );
+    try {
+      flushSync(() => {
+        setLines((prev) => (areConnectorLinesEqual(prev, computed) ? prev : computed));
+      });
+    } catch {
+      setLines((prev) => (areConnectorLinesEqual(prev, computed) ? prev : computed));
+    }
+  }, [containerRef]);
+
   // Recalculate when columns, champion, or visibility changes
   useEffect(() => {
     if (!isVisible) return;
@@ -104,18 +123,38 @@ export function useBracketConnectorLines({
       resizeObserver.observe(container);
     }
 
+    const handleBeforePrint = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      updateLinesSync();
+    };
+
     window.addEventListener('resize', scheduleUpdate);
-    window.addEventListener('beforeprint', scheduleUpdate);
+    window.addEventListener('beforeprint', handleBeforePrint);
+
+    let printMedia: MediaQueryList | null = null;
+    let handlePrintChange: ((e: MediaQueryListEvent) => void) | null = null;
+    if (typeof window.matchMedia === 'function') {
+      printMedia = window.matchMedia('print');
+      handlePrintChange = (e: MediaQueryListEvent) => {
+        if (e.matches) {
+          handleBeforePrint();
+        }
+      };
+      printMedia.addEventListener('change', handlePrintChange);
+    }
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('resize', scheduleUpdate);
-      window.removeEventListener('beforeprint', scheduleUpdate);
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      if (printMedia && handlePrintChange) {
+        printMedia.removeEventListener('change', handlePrintChange);
+      }
     };
-  }, [isVisible, containerRef, updateLines]);
+  }, [isVisible, containerRef, updateLines, updateLinesSync]);
 
-  return { lines, updateLines };
+  return { lines, updateLines, updateLinesSync };
 }
 
 export function BracketConnectorSvg({

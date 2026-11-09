@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Badge } from '@/components/ui/badge';
 import { GroupStandingsTab } from './GroupStandingsTab';
 import { PlayerStatsTab } from './PlayerStatsTab';
+import { MatchThrowsModal } from '@/features/match-details/MatchThrowsModal';
 import { TournamentStatsLeaderboard } from '@/features/tournament-stats/TournamentStatsLeaderboard';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import type { PlayerInPlayState } from '@/domain/tournament/player-in-play';
@@ -43,6 +44,9 @@ export function ConsoleDeck({
   const [standingsSubTab, setStandingsSubTab] = useState<'group' | 'tournament'>(
     groupContext ? 'group' : 'tournament'
   );
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const selectedMatch = matches.find((m) => m.id === selectedMatchId) ?? null;
+  const boardsList = React.useMemo(() => Array.from(boardMap.values()), [boardMap]);
 
   return (
     <Tabs defaultValue="standings" className="w-full">
@@ -108,6 +112,7 @@ export function ConsoleDeck({
                 playerMap={playerMap}
                 boardMap={boardMap}
                 onOpenAllGroups={onOpenAllGroups}
+                onSelectMatch={setSelectedMatchId}
               />
             ) : (
               <TournamentStatsLeaderboard
@@ -135,8 +140,18 @@ export function ConsoleDeck({
         <PlayerStatsTab
           stats={stats}
           completedMatches={completedMatches}
+          onSelectMatch={setSelectedMatchId}
         />
       </TabsContent>
+
+      <MatchThrowsModal
+        match={selectedMatch}
+        matchId={selectedMatchId}
+        isOpen={Boolean(selectedMatchId)}
+        onClose={() => setSelectedMatchId(null)}
+        players={players}
+        boards={boardsList}
+      />
     </Tabs>
   );
 }

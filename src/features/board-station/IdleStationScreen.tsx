@@ -10,7 +10,7 @@ import { IdleGroupStandings } from './IdleGroupStandings';
 
 interface Props {
   t: Translator;
-  board: BoardRow;
+  board?: BoardRow | null;
   tournament: TournamentRow;
   currentMatch: MatchRow | null;
   tournamentMatches?: MatchRow[];
@@ -20,6 +20,7 @@ interface Props {
   onStartMatch?: (matchId: string) => void;
   onOpenBoardSwitcher?: () => void;
   onLock?: () => void;
+  backHref?: string;
 }
 
 /**
@@ -38,6 +39,7 @@ export function IdleStationScreen({
   isStartingMatch = false,
   onStartMatch,
   onOpenBoardSwitcher,
+  backHref,
 }: Props) {
   const tBracket = useTranslations('Tournament.bracket');
 
@@ -55,6 +57,7 @@ export function IdleStationScreen({
     if (currentMatch && (currentMatch.status === 'pending' || currentMatch.status === 'calling')) {
       return currentMatch;
     }
+    if (!board) return currentMatch;
     // Search for match assigned to this board in tournamentMatches
     return (
       tournamentMatches.find(
@@ -63,7 +66,7 @@ export function IdleStationScreen({
           (m.status === 'pending' || m.status === 'calling' || m.status === 'in_progress')
       ) ?? null
     );
-  }, [currentMatch, tournamentMatches, board.id]);
+  }, [currentMatch, tournamentMatches, board]);
 
   // Construct target match presentation info
   const targetMatch = useMemo<NextMatchInfo | null>(() => {
@@ -114,9 +117,10 @@ export function IdleStationScreen({
     <div className="min-h-[100dvh] bg-background/80 backdrop-blur-[1px] text-foreground flex flex-col justify-between selection:bg-primary/20 select-none overflow-x-hidden">
       {/* 1. Standardized Top Bar */}
       <IdleHeader
-        boardNumber={board.board_number}
+        boardNumber={board?.board_number ?? null}
         tournamentName={tournament.name}
         onOpenBoardSwitcher={onOpenBoardSwitcher}
+        backHref={backHref}
         t={t}
       />
 

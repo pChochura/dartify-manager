@@ -44,10 +44,10 @@ function PrintableBracketStrip({
   });
 
   return (
-    <div className="w-full overflow-x-auto pb-6 pt-2">
+    <div className="w-full overflow-x-auto pb-6 pt-2 print:overflow-visible print:pb-0 print:pt-0">
       <div
         ref={containerRef}
-        className="relative flex items-stretch gap-8 sm:gap-11 min-w-max select-none"
+        className="relative flex items-stretch gap-8 sm:gap-11 min-w-max select-none print:overflow-visible print:min-w-0"
       >
         <BracketConnectorSvg lines={lines} markerPrefix={markerPrefix} />
 
@@ -150,7 +150,28 @@ export function PrintBracketClient({
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100 dark:bg-neutral-900 text-foreground antialiased print:bg-white print:text-black print:min-h-0 print:h-auto">
+    <div className="min-h-screen bg-neutral-100 dark:bg-neutral-900 text-foreground antialiased print:bg-white print:text-black print:min-h-0 print:h-auto print:p-0 print:m-0">
+      {/* Set landscape orientation on the whole print document to eliminate named-page exit breaks */}
+      <style>{`
+        @media print {
+          @page {
+            size: A4 landscape;
+            margin: 6mm;
+          }
+          html, body {
+            display: block !important;
+            height: auto !important;
+            min-height: 0 !important;
+            overflow: visible !important;
+          }
+          .print-landscape {
+            page: auto !important;
+            break-after: avoid !important;
+            page-break-after: avoid !important;
+          }
+        }
+      `}</style>
+
       {/* 1. Print Toolbar (Restricted Width) */}
       <div className="no-print">
         <AppHeader
@@ -179,7 +200,10 @@ export function PrintBracketClient({
             variant="default"
             size="sm"
             className="h-9 rounded-xl text-xs gap-2 px-4 shadow-xs self-start sm:self-auto font-semibold shrink-0"
-            onClick={() => window.print()}
+            onClick={() => {
+              window.dispatchEvent(new Event('beforeprint'));
+              window.print();
+            }}
           >
             <Download className="size-4" />
             <span>{t('bracketOptions.printBtn')}</span>
@@ -188,13 +212,13 @@ export function PrintBracketClient({
       </div>
 
       {/* 3. Printable Bracket Surface (Landscape) */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 print:p-0 print:m-0 print:max-w-none print-landscape">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 print:p-0 print:m-0 print:max-w-none print:w-full print-landscape">
         <div className="no-print flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-4 border-b border-border/40 pb-2">
           <span>{t('bracketOptions.previewHeading')}</span>
           <span>{isDoubleElim ? t('bracketOptions.formatDouble') : t('bracketOptions.formatSingle')}</span>
         </div>
 
-        <div className="w-full max-w-[297mm] mx-auto bg-white text-black p-4 print:p-0 border-0 print:border-0 print:border-none shadow-sm print:shadow-none">
+        <div className="w-full max-w-[297mm] print:max-w-none print:w-full mx-auto bg-white text-black p-4 print:p-0 border-0 print:border-0 print:border-none shadow-sm print:shadow-none">
           {/* Header */}
           <div className="flex items-center justify-between border-b-2 border-black pb-2 mb-4">
             <div>

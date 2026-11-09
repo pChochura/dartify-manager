@@ -428,6 +428,7 @@ input[type="number"].no-spinners {
   /* Reset document root to pure white background and solid black ink */
   html,
   body {
+    display: block !important;
     background: #ffffff !important;
     color: #000000 !important;
     font-size: 10pt !important;
@@ -470,5 +471,11 @@ input[type="number"].no-spinners {
   .print-avoid-break {
     page-break-inside: avoid;
     break-inside: avoid;
+  }
+
+  .print-avoid-break:last-child,
+  .print-avoid-break:last-of-type {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
 }

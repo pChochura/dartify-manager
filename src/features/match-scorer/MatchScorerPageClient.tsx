@@ -2,12 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { MatchScorerClient } from './MatchScorerClient';
 import {
-  MatchIntentGuardScreen,
   TournamentPasswordScreen,
   useMatchIntentGuard,
 } from '@/features/match-intent-guard';
+import { IdleStationScreen } from '@/features/board-station/IdleStationScreen';
+import type { Translator } from '@/features/board-station/model';
 import { ScorerSkeletonScreen } from '@/features/board-station/ScorerSkeletonScreen';
 import { startMatchAction, type ThrowRow } from '@/app/match/actions';
 import { useLiveTournamentContext } from '@/hooks/useLiveTournamentContext';
@@ -50,6 +52,7 @@ export function MatchScorerPageClient({
 }: MatchScorerPageClientProps) {
   // Keep the match header data (status, scores) live even before the scorer mounts,
   // so a match that is called/started elsewhere is reflected immediately.
+  const tBoard = useTranslations('Tournament.boardPanel') as unknown as Translator;
   const [liveMatch, setLiveMatch] = useState(initialMatch);
   const [isMounted, setIsMounted] = useState(false);
 
@@ -62,12 +65,24 @@ export function MatchScorerPageClient({
   const ctx = useLiveTournamentContext(tournament.id, tournamentMatches, tournamentPlayers);
   const shownMatch = ctx.withGroup(liveMatch);
 
+  const participantPlayerIds = React.useMemo(() => {
+    return [
+      initialMatch.player1_id,
+      initialMatch.player2_id,
+      initialMatch.referee_id,
+      player1?.id,
+      player2?.id,
+      referee?.id,
+    ].filter(Boolean) as string[];
+  }, [initialMatch.player1_id, initialMatch.player2_id, initialMatch.referee_id, player1?.id, player2?.id, referee?.id]);
+
   const guard = useMatchIntentGuard({
     tournamentId: tournament.id,
     tournamentPassword: tournament.password,
     isOrganizer,
     matchId: initialMatch.id,
     matchStatus: liveMatch.status,
+    participantPlayerIds,
     isInitiallyAuthorized: isOrganizer || isInitiallyAuthorized,
     hasTournamentPassword: Boolean(tournament.password),
     onStartMatch: async () => {
@@ -150,17 +165,16 @@ export function MatchScorerPageClient({
 
   if (guard.needsIntentGuard) {
     return (
-      <MatchIntentGuardScreen
-        tournament={tournament}
-        match={shownMatch}
-        player1={player1}
-        player2={player2}
+      <IdleStationScreen
+        t={tBoard}
         board={board}
+        tournament={tournament}
+        currentMatch={shownMatch}
         tournamentMatches={ctx.matches}
         tournamentPlayers={ctx.players}
         tournamentBoards={tournamentBoards}
-        isStarting={guard.isStarting}
-        onConfirmAndEnter={guard.confirmAndEnter}
+        isStartingMatch={guard.isStarting}
+        onStartMatch={guard.confirmAndEnter}
         backHref={backHref}
       />
     );

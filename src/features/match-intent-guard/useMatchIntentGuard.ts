@@ -19,6 +19,7 @@ interface UseMatchIntentGuardOptions {
   isOrganizer?: boolean;
   matchId?: string | null;
   matchStatus?: string | null;
+  participantPlayerIds?: string[];
   isInitiallyAuthorized?: boolean;
   hasTournamentPassword?: boolean;
   onStartMatch?: () => Promise<void> | void;
@@ -30,6 +31,7 @@ export function useMatchIntentGuard({
   isOrganizer = false,
   matchId,
   matchStatus,
+  participantPlayerIds,
   isInitiallyAuthorized = false,
   hasTournamentPassword = false,
   onStartMatch,
@@ -45,10 +47,27 @@ export function useMatchIntentGuard({
   const hasPassword = Boolean(currentPassword);
   const expectedToken = createTournamentAuthToken(tournamentId, currentPassword);
 
+  const isPlayerParticipant = useCallback(() => {
+    if (typeof window === 'undefined') return false;
+    if (!participantPlayerIds || participantPlayerIds.length === 0) return false;
+    try {
+      const raw = localStorage.getItem(`dartify_player_${tournamentId}`);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (parsed?.id && participantPlayerIds.includes(parsed.id)) {
+        return true;
+      }
+    } catch {
+      // ignore JSON parse or storage errors
+    }
+    return false;
+  }, [tournamentId, participantPlayerIds]);
+
   const [isAuthorized, setIsAuthorized] = useState(() => {
     if (isOrganizer) return true;
     if (!hasPassword && !hasTournamentPassword) return true;
     if (isInitiallyAuthorized) return true;
+    if (isPlayerParticipant()) return true;
     return isTournamentDeviceAuthorized(tournamentId, expectedToken);
   });
 
@@ -59,10 +78,14 @@ export function useMatchIntentGuard({
       setIsAuthorized(true);
       return;
     }
+    if (isPlayerParticipant()) {
+      setIsAuthorized(true);
+      return;
+    }
     if (isTournamentDeviceAuthorized(tournamentId, expectedToken)) {
       setIsAuthorized(true);
     }
-  }, [tournamentId, expectedToken, isOrganizer, hasPassword, hasTournamentPassword, isAuthorized]);
+  }, [tournamentId, expectedToken, isOrganizer, hasPassword, hasTournamentPassword, isAuthorized, isPlayerParticipant]);
 
   // Listen for real-time tournament password updates to immediately revoke connected devices
   useEffect(() => {
@@ -72,7 +95,7 @@ export function useMatchIntentGuard({
         setIsAuthorized(true);
         return;
       }
-      if (isOrganizer) {
+      if (isOrganizer || isPlayerParticipant()) {
         return;
       }
       const newExpectedToken = createTournamentAuthToken(tournamentId, newPassword);
@@ -81,7 +104,7 @@ export function useMatchIntentGuard({
         setIsAuthorized(false);
       }
     });
-  }, [tournamentId, isOrganizer]);
+  }, [tournamentId, isOrganizer, isPlayerParticipant]);
 
   const [isMatchConfirmed, setIsMatchConfirmed] = useState<boolean>(() => {
     if (isOrganizer) return true;

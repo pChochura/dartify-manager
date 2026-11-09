@@ -36,21 +36,22 @@ export function TakeOverScoringDialog({
         <DialogHeader
           icon={<ArrowLeftRight />}
           title={t('takeOverTitle')}
-          description={t('takeOverDescription', {
-            stationName: activeStationName || t('anotherDevice'),
-          })}
           onClose={onClose}
         />
 
-        <DialogBody>
-          <div className="p-3.5 rounded-xl bg-muted/20 border border-border/40 text-xs text-muted-foreground flex flex-col gap-1.5">
-            <p className="font-semibold text-foreground">
-              {t('takeOverNoticeHeader')}
-            </p>
-            <p>
-              {t('takeOverNoticeDesc')}
-            </p>
-          </div>
+        <DialogBody className="space-y-3">
+          <p className="text-sm text-foreground leading-relaxed">
+            {t('takeOverDescription', {
+              stationName: activeStationName || t('anotherDevice'),
+            })}
+          </p>
+
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            <span className="font-semibold text-foreground mr-1">
+              {t('takeOverNoticeHeader')}:
+            </span>
+            {t('takeOverNoticeDesc')}
+          </p>
         </DialogBody>
 
         <DialogFooter>
