@@ -151,18 +151,24 @@ export function PlayerDetailsDialog({
           title={
             <span className="flex items-center gap-2 min-w-0">
               <span className="truncate">{t('playerDetails.title')}</span>
-              <Link
-                href={`/player/${player.user_id || player.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={t('playerDetails.viewProfile')}
-                className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity shrink-0"
-              >
-                <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0 hover:border-primary/50 cursor-pointer">
-                  <span>{player.user_id ? t('playerDetails.accountLinked') : t('playerDetails.guestPlayer')}</span>
-                  <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
+              {player.user_id ? (
+                <Link
+                  href={`/player/${player.user_id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={t('playerDetails.viewProfile')}
+                  className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity shrink-0"
+                >
+                  <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0 hover:border-primary/50 cursor-pointer">
+                    <span>{t('playerDetails.accountLinked')}</span>
+                    <ExternalLink className="size-2.5 ml-1 text-muted-foreground" />
+                  </Badge>
+                </Link>
+              ) : (
+                <Badge variant="outline" className="text-[10px] font-mono rounded-md border-border/50 bg-muted/30 shrink-0">
+                  <span>{t('playerDetails.guestPlayer')}</span>
                 </Badge>
-              </Link>
+              )}
               {isArchived && (
                 <Badge variant="outline" className="text-[10px] font-mono rounded-md border-destructive/40 bg-destructive/10 text-destructive shrink-0">
                   {t('roster.archivedBadge')}

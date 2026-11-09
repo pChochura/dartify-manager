@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trophy, Target } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/EmptyState';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import type { PlayerInPlayStats, PlayerInPlayMatchSummary } from '@/domain/tournament/player-in-play';
 import { cn } from '@/lib/utils';
 
@@ -138,15 +138,17 @@ export function PlayerStatsTab({
 
                     <span className="font-medium text-foreground truncate min-w-0 flex-1 block">
                       {m.opponent ? (
-                        <Link
-                          href={`/player/${m.opponent.user_id || m.opponent.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <PlayerNameLink
+                          name={opponentName}
+                          fallbackId={m.opponent.user_id}
+                          teamPlayer1Name={m.opponent.team_player1_name}
+                          teamPlayer2Name={m.opponent.team_player2_name}
+                          teamPlayer1Id={m.opponent.team_player1_user_id}
+                          teamPlayer2Id={m.opponent.team_player2_user_id}
                           onClick={(e) => e.stopPropagation()}
                           className="hover:underline hover:text-primary transition-colors truncate block"
-                        >
-                          {opponentName}
-                        </Link>
+                          linkClassName="hover:underline hover:text-primary transition-colors truncate block"
+                        />
                       ) : (
                         opponentName
                       )}

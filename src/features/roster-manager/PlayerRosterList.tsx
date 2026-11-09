@@ -168,17 +168,19 @@ export function PlayerRosterList({
                 </div>
               )}
 
-              <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
-                <Link
-                  href={`/player/${player.user_id || player.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
-                  aria-label={t('playerDetails.viewProfile') || 'Zobacz profil'}
-                >
-                  <ExternalLink className="size-3.5" />
-                </Link>
-              </TooltipGuide>
+              {player.user_id && (
+                <TooltipGuide content={t('playerDetails.viewProfile') || 'Zobacz profil'}>
+                  <Link
+                    href={`/player/${player.user_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
+                    aria-label={t('playerDetails.viewProfile') || 'Zobacz profil'}
+                  >
+                    <ExternalLink className="size-3.5" />
+                  </Link>
+                </TooltipGuide>
+              )}
             </div>
 
             {/* Bottom row on mobile (indented) / Right section on desktop: Badges & Actions */}
@@ -322,17 +324,19 @@ export function PlayerRosterList({
                       </DropdownMenuItem>
                     )}
 
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href={`/player/${player.user_id || player.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="cursor-pointer"
-                      >
-                        <User className="size-4 mr-2" />
-                        <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
-                      </Link>
-                    </DropdownMenuItem>
+                    {player.user_id && (
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/player/${player.user_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="cursor-pointer"
+                        >
+                          <User className="size-4 mr-2" />
+                          <span>{t('playerDetails.viewProfile') || 'Zobacz profil'}</span>
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
 
                     {tournamentStatus === 'in_progress' && onSubstitutePlayer && (
                       <DropdownMenuItem onClick={() => onSubstitutePlayer(player)}>

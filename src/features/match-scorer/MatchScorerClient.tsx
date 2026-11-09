@@ -799,15 +799,17 @@ export function MatchScorerClient({
                 <span className="text-xs font-semibold text-foreground">
                   {t('referee', { name: referee.nickname })}
                 </span>
-                <Link
-                  href={`/player/${referee.user_id || referee.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
-                >
-                  <span>{t('profile') || 'Profil'}</span>
-                  <ArrowRight className="size-3 shrink-0 rtl:-scale-x-100" />
-                </Link>
+                {referee.user_id && (
+                  <Link
+                    href={`/player/${referee.user_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>{t('profile') || 'Profil'}</span>
+                    <ArrowRight className="size-3 shrink-0 rtl:-scale-x-100" />
+                  </Link>
+                )}
               </div>
             )}
 

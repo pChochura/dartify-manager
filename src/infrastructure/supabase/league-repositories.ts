@@ -358,6 +358,7 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
       const participants = (data as LeagueParticipantRow[]).map(mapLeagueParticipantRowToParticipant);
       const userIds = participants.map((p) => p.userId).filter(Boolean) as string[];
 
+      let enrichedParticipants = participants;
       if (userIds.length > 0) {
         const { data: profs } = await client
           .from('profiles')
@@ -370,7 +371,7 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
             if (pr.avatar_url) profileMap.set(pr.id, pr.avatar_url);
           });
 
-          return participants.map((p) => {
+          enrichedParticipants = participants.map((p) => {
             const liveAvatar = p.userId ? profileMap.get(p.userId) : null;
             return {
               ...p,
@@ -380,7 +381,43 @@ export function createSupabaseLeagueSeasonRepository(client: Db): LeagueSeasonRe
         }
       }
 
-      return participants;
+      // Also enrich with doubles player IDs/names from tournament players if available
+      const { data: tournaments } = await client
+        .from('tournaments')
+        .select('id')
+        .eq('league_season_id', seasonId)
+        .is('deleted_at', null);
+
+      if (tournaments && tournaments.length > 0) {
+        const tIds = tournaments.map((t) => t.id);
+        const { data: tourneyPlayers } = await client
+          .from('players')
+          .select('id, nickname, user_id, team_player1_name, team_player2_name, team_player1_user_id, team_player2_user_id')
+          .in('tournament_id', tIds)
+          .is('deleted_at', null);
+
+        if (tourneyPlayers && tourneyPlayers.length > 0) {
+          return enrichedParticipants.map((p) => {
+            const matched = tourneyPlayers.find(
+              (tp) =>
+                (p.userId && tp.user_id && p.userId === tp.user_id) ||
+                tp.nickname?.trim().toLowerCase() === p.displayName.trim().toLowerCase()
+            );
+            if (matched) {
+              return {
+                ...p,
+                teamPlayer1Id: matched.team_player1_user_id || undefined,
+                teamPlayer2Id: matched.team_player2_user_id || undefined,
+                teamPlayer1Name: matched.team_player1_name || undefined,
+                teamPlayer2Name: matched.team_player2_name || undefined,
+              };
+            }
+            return p;
+          });
+        }
+      }
+
+      return enrichedParticipants;
     },
 
     async addTournamentToSeason(

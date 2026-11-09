@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Users, BarChart2, Target } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { EmptyState } from '@/components/EmptyState';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { InlineNotice } from '@/components/InlineNotice';
@@ -213,21 +214,19 @@ export function GroupStandingsTab({
                     >
                       {rank}
                     </span>
-                    <span
+                    <PlayerNameLink
+                      name={standing.player.nickname}
+                      fallbackId={standing.player.user_id}
+                      teamPlayer1Name={standing.player.team_player1_name}
+                      teamPlayer2Name={standing.player.team_player2_name}
+                      teamPlayer1Id={standing.player.team_player1_user_id}
+                      teamPlayer2Id={standing.player.team_player2_user_id}
                       className={cn(
                         'truncate min-w-0',
                         isMe ? 'text-primary font-bold' : 'text-foreground'
                       )}
-                    >
-                      <Link
-                        href={`/player/${standing.player.user_id || standing.player.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline hover:text-primary transition-colors font-medium"
-                      >
-                        {standing.player.nickname}
-                      </Link>
-                    </span>
+                      linkClassName="hover:underline hover:text-primary transition-colors font-medium truncate"
+                    />
                     {isMe && (
                       <span className="text-[10px] text-primary shrink-0 font-bold">
                         ({tGroup('youBadge')})

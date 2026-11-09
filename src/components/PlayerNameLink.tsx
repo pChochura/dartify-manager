@@ -16,9 +16,48 @@ export interface PlayerNameLinkProps {
   onClick?: (e: React.MouseEvent) => void;
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidPlayerId(id?: string | null): id is string {
+  if (!id) return false;
+  return UUID_REGEX.test(id.trim());
+}
+
+function renderNameNode(
+  displayName: string,
+  targetId: string | null | undefined,
+  linkClass?: string,
+  containerClass?: string,
+  onClick?: (e: React.MouseEvent) => void
+) {
+  const trimmed = displayName.trim();
+  if (!trimmed) return null;
+
+  // Only render a clickable link if a valid registered player ID (UUID) is provided
+  if (isValidPlayerId(targetId)) {
+    return (
+      <Link
+        href={`/player/${targetId.trim()}`}
+        onClick={onClick}
+        className={cn('hover:text-primary hover:underline transition-colors truncate', linkClass || containerClass)}
+      >
+        {trimmed}
+      </Link>
+    );
+  }
+
+  // No player registered -> unclickable plain text
+  return (
+    <span className={cn('truncate select-text cursor-default', containerClass || linkClass?.replace(/hover:\S+/g, ''))}>
+      {trimmed}
+    </span>
+  );
+}
+
 /**
  * Renders player display names, automatically splitting multiple names ("name1 / name2")
- * into distinct, independently clickable profile links.
+ * into distinct items. If a player is registered (has a valid UUID), their name is a clickable link
+ * to their exact profile. If there's no player registered, their name is unclickable plain text.
  */
 export function PlayerNameLink({
   name,
@@ -33,54 +72,26 @@ export function PlayerNameLink({
 }: PlayerNameLinkProps) {
   // 1. Explicit doubles player names provided
   if (teamPlayer1Name && teamPlayer2Name) {
-    const p1Target = teamPlayer1Id || encodeURIComponent(teamPlayer1Name.trim());
-    const p2Target = teamPlayer2Id || encodeURIComponent(teamPlayer2Name.trim());
-
     return (
       <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', className)}>
-        <Link
-          href={`/player/${p1Target}`}
-          onClick={onClick}
-          className={cn('hover:text-primary hover:underline transition-colors truncate', linkClassName)}
-        >
-          {teamPlayer1Name.trim()}
-        </Link>
+        {renderNameNode(teamPlayer1Name, teamPlayer1Id, linkClassName, className, onClick)}
         <span className="text-muted-foreground shrink-0 select-none">/</span>
-        <Link
-          href={`/player/${p2Target}`}
-          onClick={onClick}
-          className={cn('hover:text-primary hover:underline transition-colors truncate', linkClassName)}
-        >
-          {teamPlayer2Name.trim()}
-        </Link>
+        {renderNameNode(teamPlayer2Name, teamPlayer2Id, linkClassName, className, onClick)}
       </span>
     );
   }
 
-  // 2. String contains slash separator ("name1 / name2")
-  const parts = name ? name.split(/\s+\/\s+/) : [];
+  // 2. String contains slash separator ("name1 / name2" or "name1/name2")
+  const parts = name ? name.split(/\s*\/\s*/) : [];
   if (parts.length > 1) {
     return (
       <span className={cn('inline-flex items-center gap-1 min-w-0 max-w-full truncate', className)}>
         {parts.map((part, idx) => {
-          const trimmed = part.trim();
-          const target =
-            idx === 0 && teamPlayer1Id
-              ? teamPlayer1Id
-              : idx === 1 && teamPlayer2Id
-              ? teamPlayer2Id
-              : encodeURIComponent(trimmed);
-
+          const targetId = idx === 0 ? teamPlayer1Id : idx === 1 ? teamPlayer2Id : undefined;
           return (
             <React.Fragment key={idx}>
               {idx > 0 && <span className="text-muted-foreground shrink-0 select-none">/</span>}
-              <Link
-                href={`/player/${target}`}
-                onClick={onClick}
-                className={cn('hover:text-primary hover:underline transition-colors truncate', linkClassName)}
-              >
-                {trimmed}
-              </Link>
+              {renderNameNode(part, targetId, linkClassName, className, onClick)}
             </React.Fragment>
           );
         })}
@@ -89,14 +100,9 @@ export function PlayerNameLink({
   }
 
   // 3. Single player name
-  const target = fallbackId || encodeURIComponent((name || '').trim());
   return (
-    <Link
-      href={`/player/${target}`}
-      onClick={onClick}
-      className={cn('hover:text-primary hover:underline transition-colors truncate block max-w-full', linkClassName || className)}
-    >
-      {name}
-    </Link>
+    <span className={cn('inline-block truncate max-w-full', className)}>
+      {renderNameNode(name || '', fallbackId || teamPlayer1Id, linkClassName, className, onClick)}
+    </span>
   );
 }

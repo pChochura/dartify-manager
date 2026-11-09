@@ -171,7 +171,11 @@ export function GroupMatrixTable({
                     <div className="flex items-center gap-1.5 min-w-0">
                       <PlayerNameLink
                         name={row.player.nickname}
-                        fallbackId={row.player.user_id || row.player.id}
+                        fallbackId={row.player.user_id}
+                        teamPlayer1Name={row.player.team_player1_name}
+                        teamPlayer2Name={row.player.team_player2_name}
+                        teamPlayer1Id={row.player.team_player1_user_id}
+                        teamPlayer2Id={row.player.team_player2_user_id}
                         className={`truncate text-xs sm:text-sm min-w-0 flex-1 ${
                           isMe
                             ? 'text-primary font-bold hover:text-primary/80'

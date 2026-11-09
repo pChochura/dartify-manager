@@ -498,17 +498,19 @@ export function ManualPlayerManager({
                       <span>{player.nickname}</span>
                     </Button>
 
-                    <TooltipGuide content={t('playerDetails.viewProfile')}>
-                      <Link
-                        href={`/player/${player.user_id || player.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
-                        aria-label={t('playerDetails.viewProfile')}
-                      >
-                        <ExternalLink className="size-3.5" />
-                      </Link>
-                    </TooltipGuide>
+                    {player.user_id && (
+                      <TooltipGuide content={t('playerDetails.viewProfile')}>
+                        <Link
+                          href={`/player/${player.user_id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 text-muted-foreground hover:text-primary rounded-md hover:bg-muted/30"
+                          aria-label={t('playerDetails.viewProfile')}
+                        >
+                          <ExternalLink className="size-3.5" />
+                        </Link>
+                      </TooltipGuide>
+                    )}
                   </div>
 
                   {isOpen && (

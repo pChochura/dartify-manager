@@ -91,7 +91,11 @@ export function LeaguePlayoffsBanner({
                   </span>
                   <PlayerNameLink
                     name={player.displayName}
-                    fallbackId={player.userId || player.participantId}
+                    fallbackId={player.userId}
+                    teamPlayer1Name={player.teamPlayer1Name}
+                    teamPlayer2Name={player.teamPlayer2Name}
+                    teamPlayer1Id={player.teamPlayer1Id}
+                    teamPlayer2Id={player.teamPlayer2Id}
                     className="font-semibold text-foreground max-w-[140px]"
                   />
                   <span className="text-[11px] font-mono text-muted-foreground shrink-0">

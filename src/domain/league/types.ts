@@ -93,6 +93,10 @@ export interface LeagueParticipant {
   avatarUrl: string | null;
   clubId: string | null;
   createdAt: string;
+  teamPlayer1Id?: string | null;
+  teamPlayer2Id?: string | null;
+  teamPlayer1Name?: string | null;
+  teamPlayer2Name?: string | null;
 }
 
 export interface ParticipantRoundPerformance {
@@ -121,6 +125,10 @@ export interface LeagueParticipantStanding {
   displayName: string;
   userId: string | null;
   avatarUrl: string | null;
+  teamPlayer1Id?: string | null;
+  teamPlayer2Id?: string | null;
+  teamPlayer1Name?: string | null;
+  teamPlayer2Name?: string | null;
   rank: number;
   isInQualificationZone: boolean;
   effectivePoints: number;

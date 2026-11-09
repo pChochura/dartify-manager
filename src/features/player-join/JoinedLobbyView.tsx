@@ -344,18 +344,8 @@ export function JoinedLobbyView({
                   : null;
                 const photoUrl = (regData?.avatar_url as string) || (regData?.photo_url as string) || null;
 
-                return (
-                  <Link
-                    key={player.id}
-                    href={`/player/${player.user_id || player.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`p-3 rounded-xl border flex items-center justify-between transition-all group ${
-                      isMe
-                        ? 'bg-primary/10 border-primary/30 shadow-xs'
-                        : 'bg-muted/15 hover:bg-muted/30 border-border/40 hover:border-border/70'
-                    }`}
-                  >
+                const cardContent = (
+                  <>
                     <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                       <div
                         className={`size-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 ${
@@ -384,7 +374,7 @@ export function JoinedLobbyView({
                         className={`text-sm truncate ${
                           isMe
                             ? 'font-bold text-foreground'
-                            : 'font-medium text-muted-foreground group-hover:text-foreground group-hover:underline'
+                            : 'font-medium text-muted-foreground group-hover:text-foreground'
                         }`}
                       >
                         {player.nickname}{' '}
@@ -394,7 +384,38 @@ export function JoinedLobbyView({
                     <CheckCircle2
                       className={`size-4 ${isMe ? 'text-primary' : 'text-muted-foreground/40'}`}
                     />
-                  </Link>
+                  </>
+                );
+
+                if (player.user_id) {
+                  return (
+                    <Link
+                      key={player.id}
+                      href={`/player/${player.user_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`p-3 rounded-xl border flex items-center justify-between transition-all group ${
+                        isMe
+                          ? 'bg-primary/10 border-primary/30 shadow-xs'
+                          : 'bg-muted/15 hover:bg-muted/30 border-border/40 hover:border-border/70'
+                      }`}
+                    >
+                      {cardContent}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div
+                    key={player.id}
+                    className={`p-3 rounded-xl border flex items-center justify-between transition-all ${
+                      isMe
+                        ? 'bg-primary/10 border-primary/30 shadow-xs'
+                        : 'bg-muted/15 border-border/40'
+                    }`}
+                  >
+                    {cardContent}
+                  </div>
                 );
               })}
             </div>

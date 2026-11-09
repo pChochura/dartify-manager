@@ -4,33 +4,41 @@ import { describe, it, expect } from 'vitest';
 import { PlayerNameLink } from './PlayerNameLink';
 
 describe('PlayerNameLink component', () => {
-  it('renders a single player name as a single profile link', () => {
+  const VALID_UUID_1 = '11111111-1111-4111-8111-111111111111';
+  const VALID_UUID_2 = '22222222-2222-4222-8222-222222222222';
+
+  it('renders a single registered player (with valid UUID) as a profile link', () => {
     const html = renderToString(
       React.createElement(PlayerNameLink, {
         name: 'Alice Arrow',
-        fallbackId: 'user-123',
+        fallbackId: VALID_UUID_1,
       })
     );
 
-    expect(html).toContain('href="/player/user-123"');
+    expect(html).toContain(`href="/player/${VALID_UUID_1}"`);
     expect(html).toContain('Alice Arrow');
-    // Ensure only 1 <a> tag was rendered
     expect(html.match(/<a /g)?.length).toBe(1);
   });
 
-  it('splits slash-separated names ("name1 / name2") into separate clickable links', () => {
-    const html = renderToString(
+  it('renders an unregistered player (no UUID or invalid UUID) as unclickable plain text', () => {
+    const htmlNoId = renderToString(
       React.createElement(PlayerNameLink, {
-        name: 'Piotr Nowak / Jan Kowalski',
-        fallbackId: 'fallback-id',
+        name: 'Guest Player',
       })
     );
 
-    expect(html).toContain('href="/player/Piotr%20Nowak"');
-    expect(html).toContain('href="/player/Jan%20Kowalski"');
-    expect(html).toContain('Piotr Nowak');
-    expect(html).toContain('Jan Kowalski');
-    expect(html).toContain('/');
+    expect(htmlNoId).not.toContain('<a ');
+    expect(htmlNoId).toContain('Guest Player');
+
+    const htmlNonUuid = renderToString(
+      React.createElement(PlayerNameLink, {
+        name: 'Piotr Nowak',
+        fallbackId: 'not-a-valid-uuid',
+      })
+    );
+
+    expect(htmlNonUuid).not.toContain('<a ');
+    expect(htmlNonUuid).toContain('Piotr Nowak');
   });
 
   it('uses specific player IDs when explicit team player names and IDs are provided', () => {
@@ -38,28 +46,49 @@ describe('PlayerNameLink component', () => {
       React.createElement(PlayerNameLink, {
         name: 'Team Awesome',
         teamPlayer1Name: 'Player One',
-        teamPlayer1Id: 'u-one',
+        teamPlayer1Id: VALID_UUID_1,
         teamPlayer2Name: 'Player Two',
-        teamPlayer2Id: 'u-two',
+        teamPlayer2Id: VALID_UUID_2,
       })
     );
 
-    expect(html).toContain('href="/player/u-one"');
-    expect(html).toContain('href="/player/u-two"');
+    expect(html).toContain(`href="/player/${VALID_UUID_1}"`);
+    expect(html).toContain(`href="/player/${VALID_UUID_2}"`);
     expect(html).toContain('Player One');
     expect(html).toContain('Player Two');
     expect(html).toContain('/');
+    expect(html.match(/<a /g)?.length).toBe(2);
   });
 
-  it('splits multiple names ("name1 / name2 / name3") correctly', () => {
+  it('renders registered player as link and guest player as plain text in doubles pair', () => {
     const html = renderToString(
       React.createElement(PlayerNameLink, {
-        name: 'Alpha / Beta / Gamma',
+        name: 'Piotr Nowak / Jan Kowalski',
+        teamPlayer1Id: VALID_UUID_1,
+        teamPlayer2Id: null, // Jan Kowalski is a guest
       })
     );
 
-    expect(html).toContain('href="/player/Alpha"');
-    expect(html).toContain('href="/player/Beta"');
-    expect(html).toContain('href="/player/Gamma"');
+    expect(html).toContain(`href="/player/${VALID_UUID_1}"`);
+    expect(html).not.toContain(`href="/player/${VALID_UUID_2}"`);
+    expect(html).toContain('Piotr Nowak');
+    expect(html).toContain('Jan Kowalski');
+    expect(html).toContain('/');
+    // Exactly 1 <a> tag (for Piotr Nowak), Jan Kowalski is <span>
+    expect(html.match(/<a /g)?.length).toBe(1);
+    expect(html).toContain('<span class="truncate select-text cursor-default">Jan Kowalski</span>');
+  });
+
+  it('renders all as unclickable text if slash-separated pair has no registered IDs', () => {
+    const html = renderToString(
+      React.createElement(PlayerNameLink, {
+        name: 'Alpha / Beta',
+      })
+    );
+
+    expect(html).not.toContain('<a ');
+    expect(html).toContain('Alpha');
+    expect(html).toContain('Beta');
+    expect(html).toContain('/');
   });
 });

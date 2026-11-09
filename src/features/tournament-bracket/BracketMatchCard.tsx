@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Trophy, Target, ChevronRight } from '@/components/icons';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
@@ -144,51 +143,30 @@ export function BracketMatchCard({
             {p1 ? (
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {!p1.team_name && p1.team_player1_name && p1.team_player2_name ? (
-                    <div className="flex items-center gap-1 min-w-0 font-medium truncate">
-                      <Link
-                        href={`/player/${p1.team_player1_user_id || p1.user_id || p1.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="truncate hover:underline hover:text-primary transition-colors"
-                      >
-                        {p1.team_player1_name}
-                      </Link>
-                      <span className="text-muted-foreground shrink-0">/</span>
-                      <Link
-                        href={`/player/${p1.team_player2_user_id || p1.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="truncate hover:underline hover:text-primary transition-colors"
-                      >
-                        {p1.team_player2_name}
-                      </Link>
-                    </div>
-                  ) : (
-                    <PlayerNameLink
-                      name={p1.team_name || p1.nickname}
-                      fallbackId={p1.user_id || p1.id}
-                      onClick={(e) => e.stopPropagation()}
-                      className="font-medium truncate"
-                      linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
-                    />
-                  )}
+                  <PlayerNameLink
+                    name={p1.team_name || p1.nickname}
+                    fallbackId={p1.team_name ? null : p1.user_id}
+                    teamPlayer1Name={p1.team_name ? undefined : p1.team_player1_name}
+                    teamPlayer2Name={p1.team_name ? undefined : p1.team_player2_name}
+                    teamPlayer1Id={p1.team_player1_user_id}
+                    teamPlayer2Id={p1.team_player2_user_id}
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-medium truncate"
+                    linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
+                  />
                 </div>
                 {p1.team_name && p1.team_player1_name && p1.team_player2_name && (
                   <div className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
-                    <Link
-                      href={`/player/${p1.team_player1_user_id || p1.user_id || p1.id}`}
+                    <PlayerNameLink
+                      name={`${p1.team_player1_name} / ${p1.team_player2_name}`}
+                      teamPlayer1Name={p1.team_player1_name}
+                      teamPlayer2Name={p1.team_player2_name}
+                      teamPlayer1Id={p1.team_player1_user_id}
+                      teamPlayer2Id={p1.team_player2_user_id}
                       onClick={(e) => e.stopPropagation()}
-                      className="hover:underline hover:text-primary transition-colors truncate"
-                    >
-                      {p1.team_player1_name}
-                    </Link>
-                    <span className="shrink-0">&</span>
-                    <Link
-                      href={`/player/${p1.team_player2_user_id || p1.id}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="hover:underline hover:text-primary transition-colors truncate"
-                    >
-                      {p1.team_player2_name}
-                    </Link>
+                      className="text-[10px] text-muted-foreground truncate"
+                      linkClassName="hover:underline hover:text-primary transition-colors truncate"
+                    />
                   </div>
                 )}
               </div>
@@ -225,51 +203,30 @@ export function BracketMatchCard({
             ) : p2 ? (
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {!p2.team_name && p2.team_player1_name && p2.team_player2_name ? (
-                    <div className="flex items-center gap-1 min-w-0 font-medium truncate">
-                      <Link
-                        href={`/player/${p2.team_player1_user_id || p2.user_id || p2.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="truncate hover:underline hover:text-primary transition-colors"
-                      >
-                        {p2.team_player1_name}
-                      </Link>
-                      <span className="text-muted-foreground shrink-0">/</span>
-                      <Link
-                        href={`/player/${p2.team_player2_user_id || p2.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="truncate hover:underline hover:text-primary transition-colors"
-                      >
-                        {p2.team_player2_name}
-                      </Link>
-                    </div>
-                  ) : (
-                    <PlayerNameLink
-                      name={p2.team_name || p2.nickname}
-                      fallbackId={p2.user_id || p2.id}
-                      onClick={(e) => e.stopPropagation()}
-                      className="font-medium truncate"
-                      linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
-                    />
-                  )}
+                  <PlayerNameLink
+                    name={p2.team_name || p2.nickname}
+                    fallbackId={p2.team_name ? null : p2.user_id}
+                    teamPlayer1Name={p2.team_name ? undefined : p2.team_player1_name}
+                    teamPlayer2Name={p2.team_name ? undefined : p2.team_player2_name}
+                    teamPlayer1Id={p2.team_player1_user_id}
+                    teamPlayer2Id={p2.team_player2_user_id}
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-medium truncate"
+                    linkClassName="truncate hover:underline hover:text-primary transition-colors font-medium"
+                  />
                 </div>
                 {p2.team_name && p2.team_player1_name && p2.team_player2_name && (
                   <div className="text-[10px] text-muted-foreground truncate flex items-center gap-1">
-                    <Link
-                      href={`/player/${p2.team_player1_user_id || p2.user_id || p2.id}`}
+                    <PlayerNameLink
+                      name={`${p2.team_player1_name} / ${p2.team_player2_name}`}
+                      teamPlayer1Name={p2.team_player1_name}
+                      teamPlayer2Name={p2.team_player2_name}
+                      teamPlayer1Id={p2.team_player1_user_id}
+                      teamPlayer2Id={p2.team_player2_user_id}
                       onClick={(e) => e.stopPropagation()}
-                      className="hover:underline hover:text-primary transition-colors truncate"
-                    >
-                      {p2.team_player1_name}
-                    </Link>
-                    <span className="shrink-0">&</span>
-                    <Link
-                      href={`/player/${p2.team_player2_user_id || p2.id}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="hover:underline hover:text-primary transition-colors truncate"
-                    >
-                      {p2.team_player2_name}
-                    </Link>
+                      className="text-[10px] text-muted-foreground truncate"
+                      linkClassName="hover:underline hover:text-primary transition-colors truncate"
+                    />
                   </div>
                 )}
               </div>
@@ -295,13 +252,13 @@ export function BracketMatchCard({
         <div className="px-3.5 py-1.5 bg-muted/5 border-t border-border/40 text-[10px] text-muted-foreground flex items-center justify-between">
           <span className="flex items-center gap-1.5 truncate font-medium">
             <span className="text-muted-foreground">{tBracket('refereeShort')}:</span>
-            <Link
-              href={`/player/${referee.user_id || referee.id}`}
+            <PlayerNameLink
+              name={referee.nickname}
+              fallbackId={referee.user_id}
               onClick={(e) => e.stopPropagation()}
-              className="text-foreground font-semibold truncate hover:underline hover:text-primary transition-colors"
-            >
-              {referee.nickname}
-            </Link>
+              className="text-foreground font-semibold truncate"
+              linkClassName="text-foreground font-semibold truncate hover:underline hover:text-primary transition-colors"
+            />
           </span>
         </div>
       )}

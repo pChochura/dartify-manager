@@ -26,6 +26,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select } from '@/components/ui/select';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { cn } from '@/lib/utils';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { mergePlayerName } from '@/domain/player/identity';
 import { PlayerIdentityFields } from './PlayerIdentityFields';
 import { parseRegistrationFieldsJson } from '@/domain/tournament/registration-fields';
@@ -706,14 +707,16 @@ export function RegistrationView({
                   <tr key={p.id} className="hover:bg-muted/20 transition-colors">
                     <td className="px-4 sm:px-6 py-2 font-mono text-xs text-muted-foreground">{idx + 1}</td>
                     <td className="px-2 py-0">
-                      <Link
-                        href={`/player/${p.user_id || p.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block py-2 font-medium text-foreground hover:text-primary hover:underline truncate"
-                      >
-                        {p.nickname}
-                      </Link>
+                      <PlayerNameLink
+                        name={p.nickname}
+                        fallbackId={p.user_id}
+                        teamPlayer1Name={p.team_player1_name}
+                        teamPlayer2Name={p.team_player2_name}
+                        teamPlayer1Id={p.team_player1_user_id}
+                        teamPlayer2Id={p.team_player2_user_id}
+                        className="block py-2 font-medium text-foreground truncate"
+                        linkClassName="block py-2 font-medium text-foreground hover:text-primary hover:underline truncate"
+                      />
                     </td>
                   </tr>
                 ))}

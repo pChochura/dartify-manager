@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Crown, Trophy, Medal, ChevronUp, ChevronDown } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { TooltipGuide } from '@/components/ui/tooltip';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { cn } from '@/lib/utils';
 import type { PlayerTournamentStats } from '@/domain/tournament/tournament-stats';
 import type { StatsSortField, SortDirection } from './useTournamentStats';
@@ -165,7 +165,6 @@ export function TournamentPlayerStatsTable({
             const is2nd = row.rank === 2;
             const is3rd = row.rank === 3;
             const displayName = row.player.team_name || row.player.nickname;
-            const partnerName = row.player.team_player2_name;
 
             return (
               <tr
@@ -205,20 +204,29 @@ export function TournamentPlayerStatsTable({
                 {/* Player Name */}
                 <td className="py-2.5 px-3 font-semibold text-foreground">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className={cn('truncate', isMe && 'text-primary font-bold')}>
-                      <Link
-                        href={`/player/${row.player.user_id || row.player.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline hover:text-primary transition-colors"
-                      >
-                        {displayName}
-                      </Link>
-                    </span>
+                    <PlayerNameLink
+                      name={displayName}
+                      fallbackId={row.player.team_name ? null : row.player.user_id}
+                      teamPlayer1Name={row.player.team_name ? undefined : row.player.team_player1_name}
+                      teamPlayer2Name={row.player.team_name ? undefined : row.player.team_player2_name}
+                      teamPlayer1Id={row.player.team_player1_user_id}
+                      teamPlayer2Id={row.player.team_player2_user_id}
+                      className={cn('truncate', isMe && 'text-primary font-bold')}
+                      linkClassName="hover:underline hover:text-primary transition-colors"
+                    />
 
-                    {partnerName && (
+                    {row.player.team_name && row.player.team_player1_name && row.player.team_player2_name && (
                       <span className="text-[10px] text-muted-foreground font-normal truncate">
-                        + {partnerName}
+                        (
+                        <PlayerNameLink
+                          name={`${row.player.team_player1_name} / ${row.player.team_player2_name}`}
+                          teamPlayer1Name={row.player.team_player1_name}
+                          teamPlayer2Name={row.player.team_player2_name}
+                          teamPlayer1Id={row.player.team_player1_user_id}
+                          teamPlayer2Id={row.player.team_player2_user_id}
+                          className="hover:underline hover:text-primary transition-colors"
+                        />
+                        )
                       </span>
                     )}
 

@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter } from '@
 import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
@@ -591,22 +592,16 @@ export function MatchThrowsModal({
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     {p1IsWinner && <Trophy className="size-3.5 sm:size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p1 ? (
-                      p1.user_id ? (
-                        <Link
-                          href={`/player/${p1.user_id}`}
-                          className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
-                          title={p1.nickname}
-                        >
-                          {p1.nickname}
-                        </Link>
-                      ) : (
-                        <span
-                          className="font-bold text-xs sm:text-base text-foreground truncate min-w-0 block"
-                          title={p1.nickname}
-                        >
-                          {p1.nickname}
-                        </span>
-                      )
+                      <PlayerNameLink
+                        name={p1.nickname}
+                        fallbackId={p1.user_id || ((p1.registration_data as Record<string, unknown> | null)?.user_id as string | null)}
+                        teamPlayer1Name={p1.team_player1_name}
+                        teamPlayer2Name={p1.team_player2_name}
+                        teamPlayer1Id={p1.team_player1_user_id}
+                        teamPlayer2Id={p1.team_player2_user_id}
+                        className="font-bold text-xs sm:text-base text-foreground min-w-0"
+                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                      />
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
                         {tBracket('tbd')}
@@ -675,22 +670,16 @@ export function MatchThrowsModal({
                   <div className="flex items-center gap-1 min-w-0 flex-1">
                     {p2IsWinner && <Trophy className="size-3.5 sm:size-4 text-amber-500 dark:text-amber-400 shrink-0" />}
                     {p2 ? (
-                      p2.user_id ? (
-                        <Link
-                          href={`/player/${p2.user_id}`}
-                          className="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
-                          title={p2.nickname}
-                        >
-                          {p2.nickname}
-                        </Link>
-                      ) : (
-                        <span
-                          className="font-bold text-xs sm:text-base text-foreground truncate min-w-0 block"
-                          title={p2.nickname}
-                        >
-                          {p2.nickname}
-                        </span>
-                      )
+                      <PlayerNameLink
+                        name={p2.nickname}
+                        fallbackId={p2.user_id || ((p2.registration_data as Record<string, unknown> | null)?.user_id as string | null)}
+                        teamPlayer1Name={p2.team_player1_name}
+                        teamPlayer2Name={p2.team_player2_name}
+                        teamPlayer1Id={p2.team_player1_user_id}
+                        teamPlayer2Id={p2.team_player2_user_id}
+                        className="font-bold text-xs sm:text-base text-foreground min-w-0"
+                        linkClassName="font-bold text-xs sm:text-base text-foreground hover:underline hover:text-primary truncate transition-colors min-w-0 block"
+                      />
                     ) : (
                       <span className="font-semibold text-xs sm:text-sm text-muted-foreground italic truncate">
                         {tBracket('tbd')}

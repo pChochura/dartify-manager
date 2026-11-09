@@ -15,6 +15,7 @@ import {
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import type { PlayerInPlayState } from '@/domain/tournament/player-in-play';
 import { resolveDivisionSemanticKey } from '@/domain/tournament/divisions';
 import { joinTournamentBySlugAction } from '@/app/join/actions';
@@ -109,14 +110,16 @@ export function MissionControlHero({
           <div className="flex flex-col items-end min-w-0 flex-1 text-right overflow-hidden">
             <div className="w-full min-w-0 truncate text-right">
               {activeMatch.opponent ? (
-                <Link
-                  href={`/player/${activeMatch.opponent.user_id || activeMatch.opponent.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-base sm:text-xl font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
-                >
-                  {opponentName}
-                </Link>
+                <PlayerNameLink
+                  name={opponentName}
+                  fallbackId={activeMatch.opponent.user_id}
+                  teamPlayer1Name={activeMatch.opponent.team_player1_name}
+                  teamPlayer2Name={activeMatch.opponent.team_player2_name}
+                  teamPlayer1Id={activeMatch.opponent.team_player1_user_id}
+                  teamPlayer2Id={activeMatch.opponent.team_player2_user_id}
+                  className="text-base sm:text-xl font-bold text-foreground truncate block"
+                  linkClassName="text-base sm:text-xl font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
+                />
               ) : (
                 <span className="text-base sm:text-xl font-bold text-foreground truncate block">
                   {opponentName}
@@ -198,14 +201,15 @@ export function MissionControlHero({
         <div className="flex items-center justify-between gap-3 py-1">
           <span className="text-base sm:text-lg font-bold text-foreground truncate min-w-0 flex-1">
             {activeRefereeDuty.player1 ? (
-              <Link
-                href={`/player/${activeRefereeDuty.player1.user_id || activeRefereeDuty.player1.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline hover:text-primary transition-colors"
-              >
-                {p1Name}
-              </Link>
+              <PlayerNameLink
+                name={p1Name}
+                fallbackId={activeRefereeDuty.player1.user_id}
+                teamPlayer1Name={activeRefereeDuty.player1.team_player1_name}
+                teamPlayer2Name={activeRefereeDuty.player1.team_player2_name}
+                teamPlayer1Id={activeRefereeDuty.player1.team_player1_user_id}
+                teamPlayer2Id={activeRefereeDuty.player1.team_player2_user_id}
+                className="hover:underline hover:text-primary transition-colors truncate"
+              />
             ) : (
               p1Name
             )}
@@ -215,14 +219,15 @@ export function MissionControlHero({
           </div>
           <span className="text-base sm:text-lg font-bold text-foreground truncate min-w-0 flex-1 text-right">
             {activeRefereeDuty.player2 ? (
-              <Link
-                href={`/player/${activeRefereeDuty.player2.user_id || activeRefereeDuty.player2.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:underline hover:text-primary transition-colors"
-              >
-                {p2Name}
-              </Link>
+              <PlayerNameLink
+                name={p2Name}
+                fallbackId={activeRefereeDuty.player2.user_id}
+                teamPlayer1Name={activeRefereeDuty.player2.team_player1_name}
+                teamPlayer2Name={activeRefereeDuty.player2.team_player2_name}
+                teamPlayer1Id={activeRefereeDuty.player2.team_player1_user_id}
+                teamPlayer2Id={activeRefereeDuty.player2.team_player2_user_id}
+                className="hover:underline hover:text-primary transition-colors truncate"
+              />
             ) : (
               p2Name
             )}
@@ -272,14 +277,16 @@ export function MissionControlHero({
           </span>
           <div className="min-w-0 flex-1 text-right truncate">
             {nextMatch.opponent ? (
-              <Link
-                href={`/player/${nextMatch.opponent.user_id || nextMatch.opponent.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm sm:text-base font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
-              >
-                {opponentName}
-              </Link>
+              <PlayerNameLink
+                name={opponentName}
+                fallbackId={nextMatch.opponent.user_id}
+                teamPlayer1Name={nextMatch.opponent.team_player1_name}
+                teamPlayer2Name={nextMatch.opponent.team_player2_name}
+                teamPlayer1Id={nextMatch.opponent.team_player1_user_id}
+                teamPlayer2Id={nextMatch.opponent.team_player2_user_id}
+                className="text-sm sm:text-base font-bold text-foreground truncate block"
+                linkClassName="text-sm sm:text-base font-bold text-foreground hover:underline hover:text-primary transition-colors truncate block"
+              />
             ) : (
               <span className="text-sm sm:text-base font-bold text-foreground truncate block">
                 {opponentName}

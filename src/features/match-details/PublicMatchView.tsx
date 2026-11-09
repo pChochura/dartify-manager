@@ -353,30 +353,16 @@ export function PublicMatchView({
                     <div className="flex items-center gap-2 min-w-0">
                       {p1IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                       {player1 ? (
-                        player1.team_player1_name && player1.team_player2_name ? (
-                          <div className="flex items-center gap-1.5 font-bold text-base sm:text-xl text-foreground truncate">
-                            <Link
-                              href={`/player/${player1.team_player1_user_id || player1.user_id || player1.id}`}
-                              className="hover:underline hover:text-primary truncate transition-colors"
-                            >
-                              {player1.team_player1_name}
-                            </Link>
-                            <span className="text-muted-foreground shrink-0">/</span>
-                            <Link
-                              href={`/player/${player1.team_player2_user_id || player1.id}`}
-                              className="hover:underline hover:text-primary truncate transition-colors"
-                            >
-                              {player1.team_player2_name}
-                            </Link>
-                          </div>
-                        ) : (
-                          <PlayerNameLink
-                            name={player1.nickname}
-                            fallbackId={player1.user_id || player1.id}
-                            className="font-bold text-base sm:text-xl text-foreground"
-                            linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                          />
-                        )
+                        <PlayerNameLink
+                          name={player1.nickname}
+                          fallbackId={player1.user_id}
+                          teamPlayer1Name={player1.team_player1_name}
+                          teamPlayer2Name={player1.team_player2_name}
+                          teamPlayer1Id={player1.team_player1_user_id}
+                          teamPlayer2Id={player1.team_player2_user_id}
+                          className="font-bold text-base sm:text-xl text-foreground"
+                          linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                        />
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                           {tBracket('tbd')}
@@ -451,30 +437,16 @@ export function PublicMatchView({
                     <div className="flex items-center gap-2 min-w-0">
                       {p2IsWinner && <Trophy className="size-4.5 text-amber-500 dark:text-amber-400 shrink-0" />}
                       {player2 ? (
-                        player2.team_player1_name && player2.team_player2_name ? (
-                          <div className="flex items-center gap-1.5 font-bold text-base sm:text-xl text-foreground truncate">
-                            <Link
-                              href={`/player/${player2.team_player1_user_id || player2.user_id || player2.id}`}
-                              className="hover:underline hover:text-primary truncate transition-colors"
-                            >
-                              {player2.team_player1_name}
-                            </Link>
-                            <span className="text-muted-foreground shrink-0">/</span>
-                            <Link
-                              href={`/player/${player2.team_player2_user_id || player2.id}`}
-                              className="hover:underline hover:text-primary truncate transition-colors"
-                            >
-                              {player2.team_player2_name}
-                            </Link>
-                          </div>
-                        ) : (
-                          <PlayerNameLink
-                            name={player2.nickname}
-                            fallbackId={player2.user_id || player2.id}
-                            className="font-bold text-base sm:text-xl text-foreground"
-                            linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
-                          />
-                        )
+                        <PlayerNameLink
+                          name={player2.nickname}
+                          fallbackId={player2.user_id}
+                          teamPlayer1Name={player2.team_player1_name}
+                          teamPlayer2Name={player2.team_player2_name}
+                          teamPlayer1Id={player2.team_player1_user_id}
+                          teamPlayer2Id={player2.team_player2_user_id}
+                          className="font-bold text-base sm:text-xl text-foreground"
+                          linkClassName="font-bold text-base sm:text-xl text-foreground hover:underline hover:text-primary truncate transition-colors"
+                        />
                       ) : (
                         <span className="font-semibold text-sm sm:text-base text-muted-foreground italic truncate">
                           {tBracket('tbd')}

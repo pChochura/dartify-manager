@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, CheckCircle2, Clock, Play } from '@/components/icons';
+import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
@@ -53,13 +53,16 @@ export function LiveRail({
   const name = (id: string | null) => {
     const p = id ? playerMap.get(id) : null;
     return p ? (
-      <Link
-        href={`/player/${p.user_id || p.id}`}
-        target="_blank"
-        className="truncate hover:underline hover:text-primary transition-colors"
-      >
-        {p.nickname}
-      </Link>
+      <PlayerNameLink
+        name={p.nickname}
+        fallbackId={p.user_id}
+        teamPlayer1Name={p.team_player1_name}
+        teamPlayer2Name={p.team_player2_name}
+        teamPlayer1Id={p.team_player1_user_id}
+        teamPlayer2Id={p.team_player2_user_id}
+        className="truncate"
+        linkClassName="truncate hover:underline hover:text-primary transition-colors"
+      />
     ) : (
       <span className="text-muted-foreground">--</span>
     );

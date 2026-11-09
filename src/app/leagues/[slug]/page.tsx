@@ -357,27 +357,37 @@ export default async function LeagueDetailPage({ params }: Props) {
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <Link
-                              href={`/player/${row.userId || row.participantId}`}
-                              className="shrink-0 hover:opacity-80 transition-opacity"
-                            >
-                              {row.avatarUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={row.avatarUrl}
-                                  alt={row.displayName}
-                                  className="size-7 rounded-full object-cover border border-border/50 shrink-0"
-                                />
-                              ) : (
-                                <div className="size-7 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-[11px] font-bold text-foreground font-mono shrink-0">
-                                  {row.displayName.charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                            </Link>
+                            {row.userId ? (
+                              <Link
+                                href={`/player/${row.userId}`}
+                                className="shrink-0 hover:opacity-80 transition-opacity"
+                              >
+                                {row.avatarUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={row.avatarUrl}
+                                    alt={row.displayName}
+                                    className="size-7 rounded-full object-cover border border-border/50 shrink-0"
+                                  />
+                                ) : (
+                                  <div className="size-7 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-[11px] font-bold text-foreground font-mono shrink-0">
+                                    {row.displayName.charAt(0).toUpperCase()}
+                                  </div>
+                                )}
+                              </Link>
+                            ) : (
+                              <div className="size-7 rounded-full bg-muted/40 border border-border/50 flex items-center justify-center text-[11px] font-bold text-muted-foreground font-mono shrink-0">
+                                {row.displayName.charAt(0).toUpperCase()}
+                              </div>
+                            )}
                             <div className="flex flex-col min-w-0">
                               <PlayerNameLink
                                 name={row.displayName}
-                                fallbackId={row.userId || row.participantId}
+                                fallbackId={row.userId}
+                                teamPlayer1Name={row.teamPlayer1Name}
+                                teamPlayer2Name={row.teamPlayer2Name}
+                                teamPlayer1Id={row.teamPlayer1Id}
+                                teamPlayer2Id={row.teamPlayer2Id}
                                 className="font-bold text-foreground text-sm"
                               />
                               {row.total180s > 0 && (

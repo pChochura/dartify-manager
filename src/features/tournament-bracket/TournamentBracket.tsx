@@ -160,7 +160,11 @@ export function TournamentBracket({
             <span className="text-lg font-black tracking-tight">
               <PlayerNameLink
                 name={champion.nickname}
-                fallbackId={champion.user_id || champion.id}
+                fallbackId={champion.user_id}
+                teamPlayer1Name={champion.team_player1_name}
+                teamPlayer2Name={champion.team_player2_name}
+                teamPlayer1Id={champion.team_player1_user_id}
+                teamPlayer2Id={champion.team_player2_user_id}
                 className="hover:underline hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
               />
             </span>
@@ -272,7 +276,11 @@ export function TournamentBracket({
                 <span>{tBracket('champion')}:</span>
                 <PlayerNameLink
                   name={champion.nickname}
-                  fallbackId={champion.user_id || champion.id}
+                  fallbackId={champion.user_id}
+                  teamPlayer1Name={champion.team_player1_name}
+                  teamPlayer2Name={champion.team_player2_name}
+                  teamPlayer1Id={champion.team_player1_user_id}
+                  teamPlayer2Id={champion.team_player2_user_id}
                   className="hover:underline hover:text-amber-700 dark:hover:text-amber-300 transition-colors"
                 />
               </span>
