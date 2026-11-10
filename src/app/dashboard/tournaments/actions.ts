@@ -168,17 +168,18 @@ async function organizerContext() {
   return { supabase, user: access.user, isApproved: true, deps: createTournamentDeps(supabase) };
 }
 
-function revalidateTournament(tournamentId: string, includeDashboard = false, slug?: string | null) {
+function revalidateTournament(
+  tournamentId: string,
+  options?: { slug?: string | null } | boolean,
+  slug?: string | null
+) {
   revalidatePath(`/dashboard/tournaments/${tournamentId}`);
   revalidatePath(`/tournaments/${tournamentId}`);
   revalidatePath(`/tv/${tournamentId}`);
-  if (slug) {
-    revalidatePath(`/join/${slug}`);
-    revalidatePath(`/tournaments/${slug}`);
-  }
-  if (includeDashboard) {
-    revalidatePath('/dashboard');
-    revalidatePath('/tournaments');
+  const resolvedSlug = typeof options === 'object' && options?.slug ? options.slug : slug;
+  if (resolvedSlug) {
+    revalidatePath(`/join/${resolvedSlug}`);
+    revalidatePath(`/tournaments/${resolvedSlug}`);
   }
 }
 
@@ -299,7 +300,6 @@ export async function addTournamentDivisionAction(
 
   await deps.boards.create(created.value.id, boardNumbersToCreate);
 
-  revalidatePath('/dashboard');
   revalidatePath(`/dashboard/tournaments/${rootTournamentId}`);
   revalidatePath(`/dashboard/tournaments/${parentTournamentId}`);
   revalidatePath(`/dashboard/tournaments/${created.value.id}`);
