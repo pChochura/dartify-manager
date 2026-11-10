@@ -129,6 +129,85 @@ export class NakkaHttpClient {
     }
 
     try {
+      // 1. Try real Nakka (n01) online stats endpoint on lbc.n01darts.com
+      const paramKey = trimmedId.startsWith('gid:')
+        ? 'gid'
+        : trimmedId.startsWith('tid:')
+        ? 'tid'
+        : trimmedId.startsWith('fid:')
+        ? 'fid'
+        : /^\d{10,}$/.test(trimmedId)
+        ? 'gid'
+        : 'name';
+      const cleanValue = trimmedId.replace(/^(gid|tid|fid):/, '');
+
+      const n01Url = `https://lbc.n01darts.com/n01/online/n01_pstats.php?cmd=list&${paramKey}=${encodeURIComponent(cleanValue)}`;
+      const n01Res = await fetch(n01Url, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      }).catch(() => null);
+
+      if (n01Res && n01Res.ok) {
+        const data = await n01Res.json().catch(() => null);
+        if (data && data.result === 0 && Array.isArray(data.list) && data.list.length > 0) {
+          let totalScore = 0;
+          let totalDarts = 0;
+          let f9Score = 0;
+          let f9Darts = 0;
+          let oneEighties = 0;
+          let oneForties = 0;
+          let oneHundreds = 0;
+          let highestFinish = 0;
+          let totalLegsWon = 0;
+          let totalMatchesWon = 0;
+          let resolvedName = cleanValue;
+
+          for (const match of data.list) {
+            if (match.me?.n && (!resolvedName || resolvedName === cleanValue)) {
+              resolvedName = match.me.n;
+            }
+            if (match.s) totalScore += match.s;
+            if (match.d) totalDarts += match.d;
+            if (match.f9 && match.f9[0] && match.f9[1]) {
+              f9Score += match.f9[0];
+              f9Darts += match.f9[1];
+            }
+            if (Array.isArray(match.h)) {
+              oneEighties += match.h[9] || 0;
+              oneForties += (match.h[6] || 0) + (match.h[7] || 0);
+              oneHundreds += (match.h[4] || 0) + (match.h[5] || 0);
+            }
+            if (match.wl) totalLegsWon += match.wl;
+            if (match.r === 1) totalMatchesWon += 1;
+            if (Array.isArray(match.legs)) {
+              for (const leg of match.legs) {
+                if (leg[3] && leg[3] > highestFinish) {
+                  highestFinish = leg[3];
+                }
+              }
+            }
+          }
+
+          const threeDartAvg = totalDarts > 0 ? Number(((totalScore / totalDarts) * 3).toFixed(2)) : 0;
+          const firstNineAvg = f9Darts > 0 ? Number(((f9Score / f9Darts) * 3).toFixed(2)) : undefined;
+
+          return ok({
+            nakkaId: trimmedId,
+            name: resolvedName,
+            threeDartAvg,
+            firstNineAvg,
+            highestFinish: highestFinish > 0 ? highestFinish : undefined,
+            oneEighties,
+            oneForties,
+            oneHundreds,
+            totalLegsWon,
+            totalMatchesWon,
+          });
+        }
+      }
+
+      // 2. Fallback to API base endpoint
       const endpoint = `${NAKKA_API_BASE}/stats/player?id=${encodeURIComponent(trimmedId)}`;
       const res = await fetch(endpoint, {
         method: 'GET',
@@ -139,7 +218,7 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('unexpected', `Błąd pobierania statystyk gracza z Nakka: HTTP ${res.status}`);
+        return err('not_found', `Nie znaleziono profilu ani statystyk gracza w Nakka dla "${trimmedId}".`);
       }
 
       const rawJson = await res.json();

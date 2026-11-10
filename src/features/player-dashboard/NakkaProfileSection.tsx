@@ -231,7 +231,7 @@ export function NakkaProfileSection({
                   {displayStats.name}
                 </span>
                 <a
-                  href={`https://nakka.com/n01/stats/player/?id=${displayStats.nakkaId}`}
+                  href={`https://n01darts.com/n01/online/stats/?name=${encodeURIComponent(displayStats.name)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-muted-foreground hover:text-primary transition-colors ml-1"

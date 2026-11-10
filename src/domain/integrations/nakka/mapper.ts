@@ -520,13 +520,18 @@ export function parseNakkaPlayerIdFromUrl(input: string): string | null {
       trimmed.includes('http://') ||
       trimmed.includes('https://') ||
       trimmed.includes('stats') ||
-      trimmed.includes('player')
+      trimmed.includes('player') ||
+      trimmed.includes('online')
     ) {
       const url = new URL(
-        trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/stats/${trimmed}`
+        trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/online/stats/${trimmed}`
       );
       const idParam =
         url.searchParams.get('id') ||
+        url.searchParams.get('name') ||
+        url.searchParams.get('gid') ||
+        url.searchParams.get('tid') ||
+        url.searchParams.get('fid') ||
         url.searchParams.get('pid') ||
         url.searchParams.get('player_id');
       if (idParam && idParam.trim().length > 0) {
@@ -537,14 +542,18 @@ export function parseNakkaPlayerIdFromUrl(input: string): string | null {
     // Continue to regex fallback
   }
 
-  // Regex fallback: look for id=... or pid=...
-  const match = trimmed.match(/[?&](?:id|pid|player_id)=([^&#\s]+)/);
+  // Regex fallback: look for id=... or name=... or gid=...
+  const match = trimmed.match(/[?&](?:id|pid|player_id|name|gid|tid|fid)=([^&#\s]+)/);
   if (match && match[1]) {
-    return match[1].trim();
+    try {
+      return decodeURIComponent(match[1].trim());
+    } catch {
+      return match[1].trim();
+    }
   }
 
-  // Direct alphanumeric/underscored ID (e.g. "p_12345", "12345", "player_1")
-  if (/^[a-zA-Z0-9_-]{2,64}$/.test(trimmed)) {
+  // Direct alphanumeric/underscored ID or name without special URL delimiters
+  if (!/[/?&#=<>\\{}]/.test(trimmed) && trimmed.length >= 2 && trimmed.length <= 64) {
     return trimmed;
   }
 

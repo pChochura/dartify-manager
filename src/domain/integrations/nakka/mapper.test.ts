@@ -201,6 +201,15 @@ describe('Nakka Integration Mapper', () => {
       ).toBe('12345');
     });
 
+    it('extracts player name from online stats URL', () => {
+      expect(
+        parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/online/stats/?name=Luke%20Littler')
+      ).toBe('Luke Littler');
+      expect(
+        parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/online/stats/?gid=105714947630211950584')
+      ).toBe('105714947630211950584');
+    });
+
     it('extracts alphanumeric player ID from n01darts.com URL', () => {
       expect(
         parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/stats/player.php?id=p_littler')
