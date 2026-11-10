@@ -4,6 +4,8 @@ import {
   mapNakkaTournamentToImport,
   mapNakkaPlayerStats,
   exportDartifyTournamentToNakka,
+  getNakkaTournamentStatusKey,
+  getNakkaTournamentStatusTone,
 } from './mapper';
 
 describe('Nakka Integration Mapper', () => {
@@ -244,6 +246,26 @@ describe('Nakka Integration Mapper', () => {
       expect(exported.data.players).toHaveLength(2);
       expect(exported.data.matches).toHaveLength(1);
       expect(exported.data.matches[0].winner_id).toBe('p1');
+    });
+  });
+
+  describe('Nakka Status Helpers', () => {
+    it('maps Nakka status codes to correct i18n translation keys', () => {
+      expect(getNakkaTournamentStatusKey(10)).toBe('preparing');
+      expect(getNakkaTournamentStatusKey(20)).toBe('accepting_entries');
+      expect(getNakkaTournamentStatusKey(25)).toBe('building_bracket');
+      expect(getNakkaTournamentStatusKey(30)).toBe('in_progress');
+      expect(getNakkaTournamentStatusKey(40)).toBe('finished');
+      expect(getNakkaTournamentStatusKey(999)).toBe('unknown');
+    });
+
+    it('maps Nakka status codes to correct visual tones', () => {
+      expect(getNakkaTournamentStatusTone(10)).toBe('neutral');
+      expect(getNakkaTournamentStatusTone(20)).toBe('brand');
+      expect(getNakkaTournamentStatusTone(25)).toBe('attention');
+      expect(getNakkaTournamentStatusTone(30)).toBe('attention');
+      expect(getNakkaTournamentStatusTone(40)).toBe('positive');
+      expect(getNakkaTournamentStatusTone(999)).toBe('neutral');
     });
   });
 });

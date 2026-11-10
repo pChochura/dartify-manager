@@ -31,6 +31,10 @@ import { OrganizerClubCard } from '@/features/club-management/OrganizerClubCard'
 import { OrganizerLeaguesSection } from '@/features/league-management/OrganizerLeaguesSection';
 import { VenueAndBoardsSection } from '@/features/venue-settings/VenueAndBoardsSection';
 import { ArchivedTournamentsSection } from '@/features/tournament-archive/ArchivedTournamentsSection';
+import {
+  NakkaTournamentsSection,
+  NakkaLeaguesSection,
+} from '@/features/organizer-dashboard/NakkaDashboardSections';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import { cn } from '@/lib/utils';
@@ -71,6 +75,7 @@ interface OrganizerDashboardTabsProps {
       full_name?: string;
       name?: string;
       nickname?: string;
+      nakka_keyword?: string;
     };
   };
   defaultBoardsCount: number;
@@ -416,7 +421,7 @@ export function OrganizerDashboardTabs({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="tournaments" className="mt-0 outline-none">
+      <TabsContent value="tournaments" className="mt-0 outline-none flex flex-col gap-10 sm:gap-12">
         <Tabs
           value={subTab}
           onValueChange={handleSubTabChange}
@@ -503,15 +508,26 @@ export function OrganizerDashboardTabs({
             />
           </TabsContent>
         </Tabs>
+
+        {/* Nakka (n01) Tournaments Collapsible Section */}
+        <NakkaTournamentsSection
+          keyword={user.user_metadata?.nakka_keyword as string}
+          subTab={subTab}
+        />
       </TabsContent>
 
-      <TabsContent value="leagues" className="mt-0 outline-none">
+      <TabsContent value="leagues" className="mt-0 outline-none flex flex-col gap-10 sm:gap-12">
         <OrganizerLeaguesSection
           leagues={leaguesList}
           archivedLeagues={archivedLeaguesList}
           onLeagueDeleted={handleLeagueDeleted}
           onLeagueRestored={handleLeagueRestored}
           onLeaguePermanentlyDeleted={handleLeaguePermanentlyDeleted}
+        />
+
+        {/* Nakka (n01) Leagues Collapsible Section */}
+        <NakkaLeaguesSection
+          keyword={user.user_metadata?.nakka_keyword as string}
         />
       </TabsContent>
 
@@ -571,6 +587,7 @@ export function OrganizerDashboardTabs({
           initialVenueImageUrl={profile?.venue_image_url}
           initialWebsite={profile?.website}
           initialBoardsCount={defaultBoardsCount}
+          initialNakkaKeyword={user.user_metadata?.nakka_keyword as string}
           email={user.email}
           organizerId={user.id}
         />

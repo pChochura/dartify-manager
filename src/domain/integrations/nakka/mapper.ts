@@ -456,3 +456,45 @@ export function exportDartifyTournamentToNakka(
     },
   };
 }
+
+/**
+ * Maps Nakka numeric status code (10, 20, 25, 30, 40) to i18n translation key suffix.
+ */
+export function getNakkaTournamentStatusKey(status: number): string {
+  switch (status) {
+    case 10:
+      return 'preparing';
+    case 20:
+      return 'accepting_entries';
+    case 25:
+      return 'building_bracket';
+    case 30:
+      return 'in_progress';
+    case 40:
+      return 'finished';
+    default:
+      return 'unknown';
+  }
+}
+
+/**
+ * Maps Nakka numeric status code to StatusBadge visual tone.
+ */
+export function getNakkaTournamentStatusTone(
+  status: number
+): 'neutral' | 'information' | 'brand' | 'attention' | 'positive' {
+  switch (status) {
+    case 10:
+      return 'neutral';
+    case 20:
+      return 'brand';
+    case 25:
+    case 30:
+      return 'attention';
+    case 40:
+      return 'positive';
+    default:
+      return 'neutral';
+  }
+}
+

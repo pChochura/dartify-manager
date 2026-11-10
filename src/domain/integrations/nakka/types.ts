@@ -93,3 +93,24 @@ export interface NakkaPlayerStats {
   totalLegsWon?: number;
   totalMatchesWon?: number;
 }
+
+export type NakkaTournamentStatusCode = 10 | 20 | 25 | 30 | 40;
+
+export interface NakkaPublicTournamentItem {
+  tdid: string;
+  title: string;
+  createTime?: number;
+  updateTime?: number;
+  t_date?: number;
+  status: number;
+  kind?: string;
+  lgid?: string;
+}
+
+export interface NakkaPublicLeagueItem {
+  lgid: string;
+  title: string;
+  createTime?: number;
+  updateTime?: number;
+}
+

@@ -24,23 +24,50 @@ interface ImportWholeNakkaTournamentDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (tournamentId: string) => void;
+  initialUrlOrId?: string;
 }
 
 export function ImportWholeNakkaTournamentDialog({
   isOpen,
   onClose,
   onSuccess,
+  initialUrlOrId,
 }: ImportWholeNakkaTournamentDialogProps) {
   const t = useTranslations('Tournament.importWholeNakka');
   const tCommon = useTranslations('Common');
   const router = useRouter();
 
-  const [inputUrl, setInputUrl] = useState('');
+  const [inputUrl, setInputUrl] = useState(initialUrlOrId || '');
   const [isFetching, setIsFetching] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [preview, setPreview] = useState<PlannedNakkaImport | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successTournamentId, setSuccessTournamentId] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (isOpen && initialUrlOrId) {
+      setInputUrl(initialUrlOrId);
+      setIsFetching(true);
+      setErrorMessage(null);
+      setPreview(null);
+      setSuccessTournamentId(null);
+      fetchNakkaTournamentAction(initialUrlOrId)
+        .then((res) => {
+          if (res.error) {
+            setErrorMessage(res.error);
+          } else if (res.data) {
+            setPreview(res.data);
+          }
+        })
+        .catch(() => {
+          setErrorMessage(t('fetchError') || 'Nie udało się pobrać danych turnieju z Nakka.');
+        })
+        .finally(() => {
+          setIsFetching(false);
+        });
+    }
+  }, [isOpen, initialUrlOrId, t]);
+
 
   const handleFetchPreview = async () => {
     if (!inputUrl.trim()) {

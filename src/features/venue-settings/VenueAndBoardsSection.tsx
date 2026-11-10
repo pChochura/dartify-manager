@@ -32,6 +32,7 @@ interface VenueAndBoardsSectionProps {
   initialVenueImageUrl?: string | null;
   initialWebsite?: string | null;
   initialBoardsCount?: number;
+  initialNakkaKeyword?: string | null;
   email?: string | null;
   organizerId?: string | null;
 }
@@ -46,6 +47,7 @@ export function VenueAndBoardsSection({
   initialVenueImageUrl = '',
   initialWebsite = '',
   initialBoardsCount = 4,
+  initialNakkaKeyword = '',
   email = '',
   organizerId = '',
 }: VenueAndBoardsSectionProps) {
@@ -66,6 +68,7 @@ export function VenueAndBoardsSection({
   const [removeVenueImage, setRemoveVenueImage] = useState(false);
   const [website, setWebsite] = useState(initialWebsite ?? '');
   const [boardsCount, setBoardsCount] = useState<number>(initialBoardsCount || 4);
+  const [nakkaKeyword, setNakkaKeyword] = useState(initialNakkaKeyword ?? '');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -91,6 +94,7 @@ export function VenueAndBoardsSection({
     }
     formData.append('website', website);
     formData.append('boardsCount', String(boardsCount));
+    formData.append('nakkaKeyword', nakkaKeyword);
 
     try {
       const res = await updateVenueSettingsAction(formData);
@@ -350,6 +354,44 @@ export function VenueAndBoardsSection({
               </div>
             ))}
           </div>
+          </div>
+        </div>
+
+        {/* Card 3: Nakka (n01) Cloud Integration */}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Globe className="size-5 text-primary shrink-0" />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('nakkaPhraseSectionTitle')}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {t('nakkaPhraseSectionDesc')}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="venue-nakka-keyword" className="text-xs font-semibold text-foreground">
+                {t('nakkaPhraseLabel')}
+              </Label>
+              <div className="relative">
+                <Globe className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  id="venue-nakka-keyword"
+                  value={nakkaKeyword}
+                  onChange={(e) => setNakkaKeyword(e.target.value)}
+                  placeholder={t('nakkaPhrasePlaceholder')}
+                  className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                {t('nakkaPhraseHelp')}
+              </p>
+            </div>
           </div>
         </div>
 

@@ -42,6 +42,8 @@ export async function updateVenueSettingsAction(
   const venueDescription = (formData.get('venueDescription') as string)?.trim();
   const boardsCountRaw = (formData.get('boardsCount') as string)?.trim();
   const boardsCount = boardsCountRaw ? parseInt(boardsCountRaw, 10) : undefined;
+  const nakkaKeywordRaw = formData.get('nakkaKeyword');
+  const nakkaKeyword = nakkaKeywordRaw !== null ? (nakkaKeywordRaw as string).trim() : undefined;
 
   const storageRepo = createSupabaseImageStorageRepository(supabase);
 
@@ -82,12 +84,24 @@ export async function updateVenueSettingsAction(
     await removeEntityImageUseCase(storageRepo, oldVenueImageUrl);
   }
 
+  const metadataUpdates: Record<string, unknown> = {
+    ...user.user_metadata,
+  };
+  let shouldUpdateMetadata = false;
+
   if (boardsCount && !isNaN(boardsCount) && boardsCount >= 1 && boardsCount <= 16) {
+    metadataUpdates.default_boards_count = boardsCount;
+    shouldUpdateMetadata = true;
+  }
+
+  if (nakkaKeyword !== undefined) {
+    metadataUpdates.nakka_keyword = nakkaKeyword;
+    shouldUpdateMetadata = true;
+  }
+
+  if (shouldUpdateMetadata) {
     await supabase.auth.updateUser({
-      data: {
-        ...user.user_metadata,
-        default_boards_count: boardsCount,
-      },
+      data: metadataUpdates,
     });
   }
 

@@ -240,3 +240,51 @@ export async function exportNakkaTournamentAction(tournamentId: string) {
     filename: `nakka_export_${tournament.id}_${Date.now()}.json`,
   };
 }
+
+export async function searchNakkaEventsAction(keyword: string) {
+  const trimmed = keyword.trim();
+  if (!trimmed) {
+    return { success: true, tournaments: [], leagues: [] };
+  }
+
+  const [tournamentsRes, leaguesRes] = await Promise.all([
+    client.searchTournaments(trimmed),
+    client.searchLeagues(trimmed),
+  ]);
+
+  if (!tournamentsRes.ok) {
+    return { error: tournamentsRes.error.message };
+  }
+
+  return {
+    success: true,
+    tournaments: tournamentsRes.value,
+    leagues: leaguesRes.ok ? leaguesRes.value : [],
+  };
+}
+
+export async function saveOrganizerNakkaKeywordAction(keyword: string) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Nieautoryzowany dostęp.' };
+  }
+
+  const trimmed = keyword.trim();
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      ...user.user_metadata,
+      nakka_keyword: trimmed,
+    },
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { success: true };
+}
+
