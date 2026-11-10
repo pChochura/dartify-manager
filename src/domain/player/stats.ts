@@ -155,6 +155,20 @@ export interface PlayerOrganizerApplication {
   createdAt: string;
 }
 
+export interface NakkaProfileSnapshot {
+  nakkaId: string;
+  name: string;
+  threeDartAvg: number;
+  firstNineAvg?: number;
+  highestFinish?: number;
+  oneEighties: number;
+  oneForties?: number;
+  oneHundreds?: number;
+  totalLegsWon?: number;
+  totalMatchesWon?: number;
+  importedAt: string;
+}
+
 export interface PlayerProfile {
   id: string;
   email: string;
@@ -174,6 +188,8 @@ export interface PlayerProfile {
   organizerRejectionReason?: string | null;
   organizerApplication?: PlayerOrganizerApplication | null;
   clubAffiliation?: PlayerClubAffiliation | null;
+  nakkaPlayerId?: string | null;
+  nakkaStats?: NakkaProfileSnapshot | null;
   createdAt: string | null;
 }
 
@@ -190,6 +206,8 @@ export function sanitizePublicProfile(profile: PlayerProfile): PlayerProfile {
     organizerRequestedAt: null,
     organizerRejectionReason: null,
     clubAffiliation: profile.clubAffiliation?.status === 'approved' ? profile.clubAffiliation : null,
+    nakkaPlayerId: profile.nakkaPlayerId ?? null,
+    nakkaStats: profile.nakkaStats ?? null,
   };
 }
 

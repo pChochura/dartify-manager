@@ -503,6 +503,55 @@ export function getNakkaTournamentStatusTone(
 }
 
 /**
+ * Extracts a valid Nakka player ID from a full URL, stats page URL, query string, or direct ID.
+ * Examples:
+ * - "https://nakka.com/n01/stats/player/?id=12345" -> "12345"
+ * - "https://n01darts.com/n01/stats/player.php?id=p_abc" -> "p_abc"
+ * - "player/?id=12345" -> "12345"
+ * - "p_12345" -> "p_12345"
+ * - "12345" -> "12345"
+ */
+export function parseNakkaPlayerIdFromUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  try {
+    if (
+      trimmed.includes('http://') ||
+      trimmed.includes('https://') ||
+      trimmed.includes('stats') ||
+      trimmed.includes('player')
+    ) {
+      const url = new URL(
+        trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/stats/${trimmed}`
+      );
+      const idParam =
+        url.searchParams.get('id') ||
+        url.searchParams.get('pid') ||
+        url.searchParams.get('player_id');
+      if (idParam && idParam.trim().length > 0) {
+        return idParam.trim();
+      }
+    }
+  } catch {
+    // Continue to regex fallback
+  }
+
+  // Regex fallback: look for id=... or pid=...
+  const match = trimmed.match(/[?&](?:id|pid|player_id)=([^&#\s]+)/);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+
+  // Direct alphanumeric/underscored ID (e.g. "p_12345", "12345", "player_1")
+  if (/^[a-zA-Z0-9_-]{2,64}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  return null;
+}
+
+/**
  * Extracts a valid Nakka league ID from a full URL, portal URL, query string, or direct ID.
  * Examples:
  * - "https://n01darts.com/n01/league/portal.php?lgid=lg_mNSD_5050" -> "lg_mNSD_5050"

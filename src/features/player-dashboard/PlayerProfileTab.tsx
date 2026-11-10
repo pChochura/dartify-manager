@@ -1,16 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import {
+  User,
+  Phone,
+  Mail,
+  CheckCircle2,
+  Loader2,
+  Save,
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ImageUploadField } from '@/components/ui/image-upload-field';
-import { Check, Loader2, Save } from '@/components/icons';
+import { InlineNotice } from '@/components/InlineNotice';
 import type { PlayerProfile } from '@/domain/player/stats';
 import { updatePlayerProfileAction } from '@/app/player/actions';
 import { ClubAffiliationSection } from './ClubAffiliationSection';
 import { OrganizerAccessSection } from './OrganizerAccessSection';
-import { useTranslations } from 'next-intl';
+import { NakkaProfileSection } from './NakkaProfileSection';
 
 interface Props {
   profile: PlayerProfile;
@@ -22,13 +31,31 @@ export function PlayerProfileTab({ profile }: Props) {
   const [success, setSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [nickname, setNickname] = useState(profile.nickname || '');
+  const [fullName, setFullName] = useState(profile.fullName || '');
+  const [phone, setPhone] = useState(profile.phone || '');
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl || '');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSaving(true);
     setSuccess(false);
     setErrorMessage(null);
 
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData();
+    formData.append('nickname', nickname);
+    formData.append('fullName', fullName);
+    formData.append('phone', phone);
+    if (avatarFile) {
+      formData.append('avatarFile', avatarFile);
+    }
+    if (removeAvatar) {
+      formData.append('removeAvatar', 'true');
+    } else if (avatarUrl) {
+      formData.append('avatarUrl', avatarUrl);
+    }
 
     try {
       const res = await updatePlayerProfileAction(formData);
@@ -36,7 +63,7 @@ export function PlayerProfileTab({ profile }: Props) {
         setErrorMessage(res.error);
       } else {
         setSuccess(true);
-        setTimeout(() => setSuccess(false), 3000);
+        setTimeout(() => setSuccess(false), 3500);
       }
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : 'Failed to update profile.');
@@ -46,126 +73,178 @@ export function PlayerProfileTab({ profile }: Props) {
   };
 
   return (
-    <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/40 bg-card/10 p-6 sm:p-8">
-      <div className="flex flex-col gap-1 pb-5 border-b border-border/40">
-        <h3 className="text-base font-bold text-foreground">
-          {t('settings.title')}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {t('settings.subtitle')}
-        </p>
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between gap-4 min-w-0 sm:h-9">
+        <div className="flex items-center gap-2 shrink-0">
+          <User className="size-5 text-muted-foreground" />
+          <h2 className="text-lg font-bold text-foreground">
+            {t('settings.title')}
+          </h2>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6 pt-5">
-        {errorMessage && (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
-            {errorMessage}
-          </div>
-        )}
+      {errorMessage && <InlineNotice tone="error">{errorMessage}</InlineNotice>}
 
-        {success && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400 font-semibold">
-            <Check className="size-4 shrink-0" />
-            <span>{t('settings.savedSuccess')}</span>
-          </div>
-        )}
+      {success && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400 font-semibold">
+          <CheckCircle2 className="size-4 shrink-0" />
+          <span>{t('settings.savedSuccess')}</span>
+        </div>
+      )}
 
-        {/* Profile Picture Upload */}
-        <div className="flex flex-col gap-1.5">
-          <ImageUploadField
-            id="avatar-upload"
-            label={t('settings.avatarLabel')}
-            helperText={t('settings.avatarDesc')}
-            value={profile.avatarUrl}
-            aspectRatio="square"
-            cropShape="rounded-full"
-            fileInputName="avatarFile"
-            urlInputName="avatarUrl"
-            removeInputName="removeAvatar"
-            disabled={isSaving}
-          />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        {/* Card 1: Personal Profile & Identity */}
+        <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <User className="size-5 text-primary shrink-0" />
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+                  {t('settings.identityTitle')}
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {t('settings.identityDesc')}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6 flex flex-col gap-5">
+            {/* Avatar Picture */}
+            <div className="flex flex-col gap-1.5">
+              <ImageUploadField
+                id="avatar-upload"
+                label={t('settings.avatarLabel')}
+                helperText={t('settings.avatarDesc')}
+                value={profile.avatarUrl}
+                aspectRatio="square"
+                cropShape="rounded-full"
+                disabled={isSaving}
+                onChange={(file, preview) => {
+                  setAvatarFile(file);
+                  setAvatarUrl(preview ?? '');
+                  setRemoveAvatar(preview === null);
+                }}
+                onRemove={() => {
+                  setAvatarFile(null);
+                  setAvatarUrl('');
+                  setRemoveAvatar(true);
+                }}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Nickname */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="nickname" className="text-xs font-semibold text-foreground">
+                  {t('settings.nicknameLabel')} <span className="text-primary">*</span>
+                </Label>
+                <div className="relative">
+                  <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="nickname"
+                    name="nickname"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    required
+                    placeholder={t('settings.nicknamePlaceholder')}
+                    className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm font-medium"
+                  />
+                </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {t('settings.nicknameDesc')}
+                </p>
+              </div>
+
+              {/* Full Name */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
+                  {t('settings.fullNameLabel')}
+                </Label>
+                <div className="relative">
+                  <User className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="fullName"
+                    name="fullName"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder={t('settings.fullNamePlaceholder')}
+                    className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
+                  {t('settings.phoneLabel')}
+                </Label>
+                <div className="relative">
+                  <Phone className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder={t('settings.phonePlaceholder')}
+                    className="pl-10 h-11 rounded-xl bg-background/35 border-border/70 font-mono text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Email (Read-only) */}
+              <div className="flex flex-col gap-1.5 opacity-80">
+                <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
+                  {t('settings.emailLabel')}
+                </Label>
+                <div className="relative">
+                  <Mail className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Input
+                    id="email"
+                    value={profile.email || ''}
+                    disabled
+                    className="pl-10 h-11 rounded-xl bg-muted/20 border-border/40 font-mono text-sm text-muted-foreground cursor-not-allowed"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          {/* Nickname field */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="nickname" className="text-xs font-semibold text-foreground">
-              {t('settings.nicknameLabel')} <span className="text-primary">*</span>
-            </Label>
-            <Input
-              id="nickname"
-              name="nickname"
-              defaultValue={profile.nickname || ''}
-              required
-              className="rounded-xl font-medium text-base sm:text-sm h-11"
-              placeholder={t('settings.nicknamePlaceholder')}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              {t('settings.nicknameDesc')}
-            </p>
-          </div>
-
-          {/* Full Name field */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
-              {t('settings.fullNameLabel')}
-            </Label>
-            <Input
-              id="fullName"
-              name="fullName"
-              defaultValue={profile.fullName || ''}
-              className="rounded-xl text-base sm:text-sm h-11"
-              placeholder={t('settings.fullNamePlaceholder')}
-            />
-          </div>
-
-          {/* Phone field */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="phone" className="text-xs font-semibold text-foreground">
-              {t('settings.phoneLabel')}
-            </Label>
-            <Input
-              id="phone"
-              name="phone"
-              type="tel"
-              defaultValue={profile.phone || ''}
-              className="rounded-xl font-mono text-base sm:text-sm h-11"
-              placeholder={t('settings.phonePlaceholder')}
-            />
-          </div>
-
-          {/* Email read-only */}
-          <div className="flex flex-col gap-1.5 opacity-70">
-            <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground">
-              {t('settings.emailLabel')}
-            </Label>
-            <Input
-              id="email"
-              value={profile.email}
-              disabled
-              className="rounded-xl bg-muted/20 font-mono text-base sm:text-sm h-11 cursor-not-allowed"
-            />
-          </div>
-        </div>
-
-        {/* Club Affiliation */}
+        {/* Card 2: Club Affiliation */}
         <ClubAffiliationSection affiliation={profile.clubAffiliation} />
 
-        {/* Organizer Console Opt-in Access */}
+        {/* Card 3: Organizer Console Access */}
         <OrganizerAccessSection profile={profile} />
 
-        <div className="pt-2 flex justify-start sm:justify-end">
+        {/* Card 4: Nakka (n01) Cloud Integration */}
+        <NakkaProfileSection
+          initialNakkaPlayerId={profile.nakkaPlayerId}
+          initialNakkaStats={profile.nakkaStats}
+          currentNickname={nickname}
+          onNicknameUpdated={(newNick) => setNickname(newNick)}
+        />
+
+        {/* Bottom Save Action Button */}
+        <div className="flex items-center justify-end gap-3 pt-2">
           <Button
             type="submit"
             disabled={isSaving}
-            className="w-full sm:w-auto min-w-[200px] h-11 rounded-xl font-bold gap-2 text-sm shadow-md shadow-primary/20 enabled:active:scale-[0.96]"
+            size="lg"
+            className="w-full sm:w-auto rounded-xl px-8 font-bold shadow-xs gap-2 enabled:active:scale-[0.97] cursor-pointer"
           >
             {isSaving ? (
-              <Loader2 className="size-4 motion-safe:animate-spin" />
+              <>
+                <Loader2 className="size-4 animate-spin" />
+                <span>{t('settings.savingSettings')}</span>
+              </>
             ) : (
-              <Save className="size-4" />
+              <>
+                <Save className="size-4" />
+                <span>{t('settings.saveBtn')}</span>
+              </>
             )}
-            <span>{t('settings.saveBtn')}</span>
           </Button>
         </div>
       </form>

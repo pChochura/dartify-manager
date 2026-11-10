@@ -8,6 +8,7 @@ import {
   type PlayerTournamentSummary,
   type PlayerLeagueSeasonSummary,
   type PlayerOrganizerApplication,
+  type NakkaProfileSnapshot,
 } from '@/domain/player/stats';
 import { calculateSeasonStandings } from '@/domain/league/standings';
 import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/domain/league/types';
@@ -130,6 +131,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         };
       }
 
+      // Check auth user metadata for current session user to resolve nakka integration
+      const { data: authData } = await db.auth.getUser();
+      const isCurrentAuthUser = authData?.user && authData.user.id === data.id;
+      const nakkaPlayerId = isCurrentAuthUser
+        ? ((authData.user.user_metadata?.nakka_player_id as string | null) ?? null)
+        : null;
+      const nakkaStats = isCurrentAuthUser
+        ? ((authData.user.user_metadata?.nakka_stats as NakkaProfileSnapshot | null) ?? null)
+        : null;
+
       return {
         id: data.id,
         email: data.email,
@@ -149,6 +160,8 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         organizerRejectionReason: data.organizer_rejection_reason || latestApp?.rejection_reason || null,
         organizerApplication,
         clubAffiliation,
+        nakkaPlayerId,
+        nakkaStats,
         createdAt: data.created_at,
       };
     },

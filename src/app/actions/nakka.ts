@@ -2,7 +2,11 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
-import { exportDartifyTournamentToNakka } from '@/domain/integrations/nakka/mapper';
+import {
+  exportDartifyTournamentToNakka,
+  parseNakkaPlayerIdFromUrl,
+} from '@/domain/integrations/nakka/mapper';
+import type { NakkaProfileSnapshot } from '@/domain/player/stats';
 import { bulkAddPlayersAction } from '@/app/dashboard/tournaments/actions';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
 import { createTournament } from '@/application/tournament/tournament-use-cases';
@@ -478,6 +482,110 @@ export async function saveOrganizerNakkaKeywordAction(keyword: string) {
     data: {
       ...user.user_metadata,
       nakka_keyword: trimmed,
+    },
+  });
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  return { success: true };
+}
+
+export async function fetchNakkaPlayerStatsAction(urlOrId: string) {
+  const resolvedId = parseNakkaPlayerIdFromUrl(urlOrId);
+  if (!resolvedId) {
+    return { error: 'Nieprawidłowy adres URL lub ID profilu Nakka.' };
+  }
+
+  const result = await client.fetchPlayerStats(resolvedId);
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  return { success: true, stats: result.value };
+}
+
+export async function importNakkaPlayerStatsAction(
+  urlOrId: string,
+  options?: { importNickname?: boolean }
+) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Nieautoryzowany dostęp.' };
+  }
+
+  const resolvedId = parseNakkaPlayerIdFromUrl(urlOrId);
+  if (!resolvedId) {
+    return { error: 'Nieprawidłowy adres URL lub ID profilu Nakka.' };
+  }
+
+  const result = await client.fetchPlayerStats(resolvedId);
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  const stats = result.value;
+  const snapshot: NakkaProfileSnapshot = {
+    nakkaId: resolvedId,
+    name: stats.name,
+    threeDartAvg: stats.threeDartAvg,
+    firstNineAvg: stats.firstNineAvg,
+    highestFinish: stats.highestFinish,
+    oneEighties: stats.oneEighties,
+    oneForties: stats.oneForties,
+    oneHundreds: stats.oneHundreds,
+    totalLegsWon: stats.totalLegsWon,
+    totalMatchesWon: stats.totalMatchesWon,
+    importedAt: new Date().toISOString(),
+  };
+
+  const { error: authError } = await supabase.auth.updateUser({
+    data: {
+      ...user.user_metadata,
+      nakka_player_id: resolvedId,
+      nakka_stats: snapshot,
+    },
+  });
+
+  if (authError) {
+    return { error: authError.message };
+  }
+
+  let updatedNickname: string | undefined;
+  if (options?.importNickname && stats.name) {
+    const trimmedNick = stats.name.trim().slice(0, 50);
+    if (trimmedNick) {
+      await supabase
+        .from('profiles')
+        .update({ nickname: trimmedNick })
+        .eq('id', user.id);
+      updatedNickname = trimmedNick;
+    }
+  }
+
+  return { success: true, stats: snapshot, updatedNickname };
+}
+
+export async function unlinkNakkaPlayerStatsAction() {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Nieautoryzowany dostęp.' };
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      ...user.user_metadata,
+      nakka_player_id: null,
+      nakka_stats: null,
     },
   });
 

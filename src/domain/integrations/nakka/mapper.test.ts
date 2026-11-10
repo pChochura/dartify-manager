@@ -7,6 +7,7 @@ import {
   getNakkaTournamentStatusKey,
   getNakkaTournamentStatusTone,
   parseNakkaLeagueIdFromUrl,
+  parseNakkaPlayerIdFromUrl,
   mapNakkaLeagueToImport,
 } from './mapper';
 
@@ -190,6 +191,35 @@ describe('Nakka Integration Mapper', () => {
       if (!res.ok) {
         expect(res.error.message).toContain('Tournament not found or private');
       }
+    });
+  });
+
+  describe('parseNakkaPlayerIdFromUrl', () => {
+    it('extracts ID from full nakka.com stats URL', () => {
+      expect(
+        parseNakkaPlayerIdFromUrl('https://nakka.com/n01/stats/player/?id=12345')
+      ).toBe('12345');
+    });
+
+    it('extracts alphanumeric player ID from n01darts.com URL', () => {
+      expect(
+        parseNakkaPlayerIdFromUrl('https://n01darts.com/n01/stats/player.php?id=p_littler')
+      ).toBe('p_littler');
+    });
+
+    it('extracts ID with pid param', () => {
+      expect(parseNakkaPlayerIdFromUrl('player.php?pid=998877')).toBe('998877');
+    });
+
+    it('handles direct player ID', () => {
+      expect(parseNakkaPlayerIdFromUrl('12345')).toBe('12345');
+      expect(parseNakkaPlayerIdFromUrl('p_luke')).toBe('p_luke');
+    });
+
+    it('returns null for empty or invalid input', () => {
+      expect(parseNakkaPlayerIdFromUrl('')).toBeNull();
+      expect(parseNakkaPlayerIdFromUrl('   ')).toBeNull();
+      expect(parseNakkaPlayerIdFromUrl('!@#$%^')).toBeNull();
     });
   });
 

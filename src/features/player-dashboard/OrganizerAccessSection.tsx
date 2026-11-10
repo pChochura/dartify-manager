@@ -134,13 +134,18 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
   };
 
   return (
-    <div className="flex flex-col gap-3 pt-6 border-t border-border/40">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Trophy className="size-4 text-primary" />
-          <Label className="text-xs font-semibold text-foreground">
-            {t('organizerSection.title')}
-          </Label>
+    <div className="rounded-2xl sm:rounded-3xl border border-border/50 bg-card/25 backdrop-blur-[2px] shadow-xs overflow-hidden flex flex-col">
+      <div className="px-5 py-4 border-b border-border/40 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Trophy className="size-5 text-primary shrink-0" />
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+              {t('organizerSection.title')}
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              {t('organizerSection.subtitle')}
+            </p>
+          </div>
         </div>
 
         {/* Status Badges */}
@@ -172,6 +177,8 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
           </span>
         )}
       </div>
+
+      <div className="p-5 sm:p-6 flex flex-col gap-4">
 
       <div className="rounded-xl border border-border/40 bg-card/25 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
@@ -478,6 +485,7 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
           </form>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }
