@@ -248,6 +248,18 @@ Cards and list rows representing entities across views (`/join`, `/dashboard`, `
 - Surface: `rounded-xl border p-3.5 text-sm`, bare icon (`AlertCircle`, `CheckCircle2`, `Info`).
 - No heavy saturated background boxes.
 
+### Tactile Physics & Optimistic Motion
+
+- **Micro-Scale Feedback**: Interactive primitives must incorporate subtle tactile physics on press:
+  - `Button`, `IconButton`: `enabled:active:scale-[0.97]`
+  - `TournamentCard`: `active:scale-[0.99]`
+  - `Checkbox`: `active:scale-[0.92]`
+  - `SegmentedControl`, `TabsTrigger`: `active:scale-[0.98]`
+- **Optimistic State Exit Transitions**:
+  - Elements being deleted, archived, or restored must apply exit animation (`transition-all duration-200 ease-out`, scaling to `opacity-0 scale-95 pointer-events-none -translate-y-1` for ~180ms) prior to being purged from the client DOM.
+- **Refresh-Free UI Invariant**:
+  - UI components must never trigger `router.refresh()` or `window.location.reload()` upon state changes. Collections must update optimistically via local state or pure helpers (`useOptimisticList`), and server actions must never force client RSC re-fetches via `revalidatePath` on dynamic authenticated pages like `/dashboard`.
+
 ---
 
 ## 8. Verification & Enforcement
