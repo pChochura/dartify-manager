@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   ClipboardList,
+  Download,
   Globe,
   Loader2,
   Plus,
@@ -531,7 +532,7 @@ export function AddPlayersOverlay({
                 disabled={isImportingNakka}
                 className="h-9 rounded-xl text-xs font-semibold gap-1.5"
               >
-                {isImportingNakka ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                {isImportingNakka ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}
                 <span>{t('playersManagement.importNakkaBtn') || 'Zaimportuj uczestników'}</span>
               </Button>
             )}

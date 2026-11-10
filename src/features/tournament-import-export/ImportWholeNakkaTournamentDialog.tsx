@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Globe, Loader2 } from '@/components/icons';
+import { AlertCircle, Check, Download, Loader2 } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
@@ -102,14 +102,15 @@ export function ImportWholeNakkaTournamentDialog({
 
     try {
       const res = await importWholeNakkaTournamentAction(inputUrl);
-      if (res.error) {
+      if ('error' in res && res.error) {
         setErrorMessage(res.error);
-      } else if (res.success && res.tournamentId) {
-        setSuccessTournamentId(res.tournamentId);
-        onSuccess?.(res.tournamentId);
+      } else if ('tournamentId' in res && res.tournamentId) {
+        const tId = res.tournamentId;
+        setSuccessTournamentId(tId);
+        onSuccess?.(tId);
         setTimeout(() => {
           onClose();
-          router.replace(`/dashboard/tournaments/${res.tournamentId}`);
+          router.replace(`/dashboard/tournaments/${tId}`);
         }, 1000);
       }
     } catch {
@@ -138,7 +139,7 @@ export function ImportWholeNakkaTournamentDialog({
     >
       <DialogContent size="lg">
         <DialogHeader
-          icon={<Globe className="size-5 text-primary shrink-0" />}
+          icon={<Download className="size-5 text-primary shrink-0" />}
           title={t('dialogTitle')}
           onClose={() => {
             resetState();
@@ -248,7 +249,7 @@ export function ImportWholeNakkaTournamentDialog({
               </>
             ) : (
               <>
-                <Check className="size-3.5" />
+                <Download className="size-3.5" />
                 <span>{t('confirmBtn')}</span>
               </>
             )}

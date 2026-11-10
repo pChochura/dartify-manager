@@ -377,6 +377,7 @@
       "fetchError": "Nie udało się pobrać lig z Nakka.",
       "copyIdTooltip": "Kopiuj ID",
       "openInNakka": "Otwórz w Nakka",
+      "importLeagueBtn": "Importuj do Dartify",
       "leagueBadge": "Liga Nakka"
     }
   },
@@ -3282,7 +3283,38 @@
     "guestsAllowedShort": "Otwarte",
     "membersOnlyShort": "Tylko klub",
     "approvalShort": "Weryfikacja",
-    "noApprovalShort": "Bez weryfikacji"
+    "noApprovalShort": "Bez weryfikacji",
+    "importNakkaLeagueBtn": "Importuj z Nakka (n01)",
+    "importWholeNakka": {
+      "button": "Import z Nakka",
+      "dialogTitle": "Importuj całą ligę z Nakka (n01)",
+      "dialogDesc": "Wprowadź publiczny link lub identyfikator ligi Nakka (n01), aby zaimportować jej pełną strukturę, terminarz, system punktowy oraz statystyki graczy bezpośrednio do Dartify.",
+      "inputLabel": "Link lub identyfikator ligi Nakka (n01)",
+      "inputPlaceholder": "np. lg_mNSD_5050 lub https://n01darts.com/n01/league/portal.php?lgid=...",
+      "fetchBtn": "Pobierz dane",
+      "urlRequired": "Wprowadź prawidłowy link lub identyfikator ligi Nakka (n01).",
+      "fetchError": "Nie udało się pobrać danych ligi z Nakka.",
+      "createError": "Wystąpił błąd podczas importowania ligi.",
+      "success": "Liga została pomyślnie zaimportowana!",
+      "badgeCircuit": "Cykl turniejowy",
+      "metricFormat": "Format",
+      "roundsMetric": "Kolejki / Turnieje",
+      "playersMetric": "Zapisani gracze",
+      "winnerPointsMetric": "Punkty za 1. miejsce",
+      "roundsTab": "Kolejki i terminarz ({count})",
+      "playersTab": "Gracze i tabela ({count})",
+      "roundsScheduleHeading": "Harmonogram kolejek i turniejów",
+      "roundsCount": "kolejek",
+      "roundCompleted": "Zakończona",
+      "roundUpcoming": "Zaplanowana",
+      "tbdDate": "Termin do ustalenia",
+      "standingsHeading": "Klasyfikacja generalna",
+      "participantsCount": "graczy",
+      "importTournamentsCheckboxLabel": "Zaimportuj również powiązane turnieje z meczami i drabinkami",
+      "importTournamentsCheckboxDesc": "Pobierze wszystkie powiązane turnieje z Nakka i automatycznie połączy je z poszczególnymi kolejkami ligi.",
+      "confirmBtn": "Zaimportuj ligę do Dartify",
+      "creating": "Importowanie ligi..."
+    }
   },
   "Admin": {
     "title": "Panel administratora",

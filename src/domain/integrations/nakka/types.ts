@@ -1,4 +1,5 @@
 import type { TournamentPhase } from '@/domain/tournament/phases';
+import type { PointsScheme } from '@/domain/league/types';
 
 export interface NakkaPlayerDto {
   id: string;
@@ -112,5 +113,41 @@ export interface NakkaPublicLeagueItem {
   title: string;
   createTime?: number;
   updateTime?: number;
+}
+
+export interface PlannedNakkaLeagueRound {
+  tdid: string;
+  roundNumber: number;
+  name: string;
+  date: string | null;
+  time: string | null;
+  status: 'completed' | 'in_progress' | 'draft';
+  nakkaStatus: number;
+}
+
+export interface PlannedNakkaLeaguePlayer {
+  lpid: string;
+  name: string;
+  rank: number;
+  totalPoints: number;
+  tournamentsPlayed: number;
+  threeDartAvg: number | null;
+  legsWon: number;
+  legsLost: number;
+  matchesWon: number;
+  matchesPlayed: number;
+  count180: number;
+  highCheckout: number | null;
+}
+
+export interface PlannedNakkaLeagueImport {
+  lgid: string;
+  name: string;
+  description: string | null;
+  totalRounds: number;
+  bestNRounds: number | null;
+  pointsScheme: PointsScheme;
+  rounds: PlannedNakkaLeagueRound[];
+  players: PlannedNakkaLeaguePlayer[];
 }
 

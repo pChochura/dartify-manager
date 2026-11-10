@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Globe, Loader2 } from '@/components/icons';
+import { AlertCircle, Check, Download, Loader2 } from '@/components/icons';
 import {
   Dialog,
   DialogContent,
@@ -110,7 +110,7 @@ export function ImportFromNakkaDialog({
     >
       <DialogContent size="lg">
         <DialogHeader
-          icon={<Globe className="size-5 text-primary shrink-0" />}
+          icon={<Download className="size-5 text-primary shrink-0" />}
           title={t('button')}
           onClose={() => {
             resetState();
@@ -220,7 +220,7 @@ export function ImportFromNakkaDialog({
                 </>
               ) : (
                 <>
-                  <Check className="size-3.5" />
+                  <Download className="size-3.5" />
                   <span>{t('confirmBtn')}</span>
                 </>
               )}

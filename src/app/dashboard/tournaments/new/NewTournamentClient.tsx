@@ -32,7 +32,7 @@ import {
   Calendar,
   FileText,
   Flame,
-  Globe,
+  Download,
 } from '@/components/icons';
 import {
   TournamentDivisionsSection,
@@ -481,7 +481,7 @@ export function NewTournamentClient({
                 onClick={() => setIsNakkaImportOpen(true)}
                 className="rounded-xl h-9 px-3.5 font-semibold border-border/60 gap-1.5 shadow-2xs hover:bg-muted/40"
               >
-                <Globe className="size-3.5 text-primary" />
+                <Download className="size-3.5 text-primary" />
                 <span>{t('importWholeNakka.button')}</span>
               </Button>
               <Button

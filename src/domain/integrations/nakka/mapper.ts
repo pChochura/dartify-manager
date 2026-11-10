@@ -1,11 +1,15 @@
 import { err, ok, type Result } from '@/lib/result';
 import type { TournamentPhase } from '@/domain/tournament/phases';
+import { DEFAULT_POINTS_SCHEME, type PointsScheme } from '@/domain/league/types';
 import type {
   NakkaTournamentApiResponse,
   PlannedNakkaImport,
   NakkaImportPlayer,
   NakkaPlayerStats,
   NakkaImportedMatch,
+  PlannedNakkaLeagueImport,
+  PlannedNakkaLeagueRound,
+  PlannedNakkaLeaguePlayer,
 } from './types';
 
 /**
@@ -497,4 +501,232 @@ export function getNakkaTournamentStatusTone(
       return 'neutral';
   }
 }
+
+/**
+ * Extracts a valid Nakka league ID from a full URL, portal URL, query string, or direct ID.
+ * Examples:
+ * - "https://n01darts.com/n01/league/portal.php?lgid=lg_mNSD_5050" -> "lg_mNSD_5050"
+ * - "https://nakka.com/n01/league/?id=lg_mNSD_5050" -> "lg_mNSD_5050"
+ * - "https://n01darts.com/n01/league/l_stats.html?id=lg_mNSD_5050" -> "lg_mNSD_5050"
+ * - "portal.php?lgid=lg_mNSD_5050" -> "lg_mNSD_5050"
+ * - "lg_mNSD_5050" -> "lg_mNSD_5050"
+ */
+export function parseNakkaLeagueIdFromUrl(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  try {
+    if (
+      trimmed.includes('http://') ||
+      trimmed.includes('https://') ||
+      trimmed.includes('portal.php') ||
+      trimmed.includes('l_stats.html') ||
+      trimmed.includes('league')
+    ) {
+      const url = new URL(
+        trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/league/${trimmed}`
+      );
+      const lgidParam = url.searchParams.get('lgid') || url.searchParams.get('id');
+      if (lgidParam && lgidParam.trim().length > 0) {
+        return lgidParam.trim();
+      }
+    }
+  } catch {
+    // Continue to regex fallback
+  }
+
+  // Regex fallback: look for lgid=... or id=...
+  const match = trimmed.match(/[?&](?:lgid|id)=([^&#\s]+)/);
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+
+  // Direct alphanumeric/underscored ID (e.g. "lg_mNSD_5050")
+  if (/^[a-zA-Z0-9_-]{3,64}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  return null;
+}
+
+/**
+ * Maps raw Nakka league API responses to a typed PlannedNakkaLeagueImport object.
+ */
+export function mapNakkaLeagueToImport(
+  lgid: string,
+  lgData: {
+    title?: string;
+    details?: string;
+    oom?: {
+      enable?: number;
+      rank_setting?: Array<{ rank: number; point: number }>;
+    };
+  },
+  seasonList: Array<{
+    tdid: string;
+    title?: string;
+    t_date?: number;
+    createTime?: number;
+    status?: number;
+  }> = [],
+  entryList: Array<{
+    lpid: string;
+    name: string;
+  }> = [],
+  statsList: Record<
+    string,
+    {
+      score?: number;
+      darts?: number;
+      winLeg?: number;
+      leg?: number;
+      winMatch?: number;
+      match?: number;
+      ton80?: number;
+      highOut?: number;
+      pt?: number;
+      season?: number;
+    }
+  > = {}
+): Result<PlannedNakkaLeagueImport> {
+  const name = lgData.title?.trim() || 'Nakka League';
+  const description = lgData.details?.trim() || null;
+
+  // Build points scheme from Nakka oom.rank_setting if available, or fallback to default
+  const placements: Record<string, number> = { ...DEFAULT_POINTS_SCHEME.placements };
+  if (Array.isArray(lgData.oom?.rank_setting)) {
+    for (const item of lgData.oom.rank_setting) {
+      if (item.rank === 1) placements.winner = item.point;
+      else if (item.rank === 2) placements.runner_up = item.point;
+      else if (item.rank === 3 || item.rank === 4) placements.semifinals = item.point;
+      else if (item.rank >= 5 && item.rank <= 8) placements.quarterfinals = item.point;
+      else if (item.rank >= 9 && item.rank <= 16) placements.round_of_16 = item.point;
+      else if (item.rank >= 17 && item.rank <= 32) placements.round_of_32 = item.point;
+      placements[`rank_${item.rank}`] = item.point;
+    }
+  }
+
+  const pointsScheme: PointsScheme = {
+    placements,
+    bonuses: DEFAULT_POINTS_SCHEME.bonuses,
+  };
+
+  // Process rounds from seasonList, sorted chronologically ascending
+  const sortedSeasonTournaments = [...seasonList].sort((a, b) => {
+    const timeA = (a.t_date && a.t_date > 0 ? a.t_date : a.createTime) || 0;
+    const timeB = (b.t_date && b.t_date > 0 ? b.t_date : b.createTime) || 0;
+    return timeA - timeB;
+  });
+
+  const rounds: PlannedNakkaLeagueRound[] = sortedSeasonTournaments.map((t, idx) => {
+    const rawDate = t.t_date && t.t_date > 0 ? t.t_date : t.createTime;
+    let dateStr: string | null = null;
+    let timeStr: string | null = '19:00';
+
+    if (rawDate && rawDate > 0) {
+      const ms = rawDate > 1e11 ? rawDate : rawDate * 1000;
+      const d = new Date(ms);
+      if (!isNaN(d.getTime())) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        dateStr = `${yyyy}-${mm}-${dd}`;
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        if (hh !== '00' || min !== '00') {
+          timeStr = `${hh}:${min}`;
+        }
+      }
+    }
+
+    const nakkaStatus = t.status ?? 40;
+    const status: 'completed' | 'in_progress' | 'draft' =
+      nakkaStatus === 40 ? 'completed' : nakkaStatus >= 20 ? 'in_progress' : 'draft';
+
+    return {
+      tdid: t.tdid,
+      roundNumber: idx + 1,
+      name: t.title?.trim() || `Round ${idx + 1}`,
+      date: dateStr,
+      time: timeStr,
+      status,
+      nakkaStatus,
+    };
+  });
+
+  // Process players from entryList & statsList, ensuring no duplicate LPIDs or display names
+  const seenLpids = new Set<string>();
+  const seenPlayerNames = new Set<string>();
+  const players: PlannedNakkaLeaguePlayer[] = [];
+
+  for (const entry of entryList) {
+    const lpid = (entry.lpid || '').trim();
+    if (lpid && seenLpids.has(lpid)) continue;
+    if (lpid) seenLpids.add(lpid);
+
+    const rawName = (entry.name || '').trim() || 'Unknown Player';
+    let uniqueName = rawName;
+    let counter = 2;
+    while (seenPlayerNames.has(uniqueName.toLowerCase())) {
+      uniqueName = `${rawName} (${counter})`;
+      counter++;
+    }
+    seenPlayerNames.add(uniqueName.toLowerCase());
+
+    const st = statsList[entry.lpid] || {};
+    const totalPoints = typeof st.pt === 'number' ? st.pt : 0;
+    const score = st.score || 0;
+    const darts = st.darts || 0;
+    const threeDartAvg = darts > 0 ? Number(((score / darts) * 3).toFixed(2)) : null;
+    const winLeg = st.winLeg || 0;
+    const totalLegs = st.leg || 0;
+    const legsLost = Math.max(0, totalLegs - winLeg);
+    const matchesWon = st.winMatch || 0;
+    const matchesPlayed = st.match || 0;
+    const count180 = st.ton80 || 0;
+    const highCheckout = st.highOut && st.highOut > 0 ? st.highOut : null;
+    const tournamentsPlayed = st.season || 0;
+
+    players.push({
+      lpid: entry.lpid,
+      name: uniqueName,
+      rank: 1, // calculated after sorting below
+      totalPoints,
+      tournamentsPlayed,
+      threeDartAvg,
+      legsWon: winLeg,
+      legsLost,
+      matchesWon,
+      matchesPlayed,
+      count180,
+      highCheckout,
+    });
+  }
+
+  // Sort players by totalPoints descending, then threeDartAvg descending
+  players.sort((a, b) => {
+    if (b.totalPoints !== a.totalPoints) {
+      return b.totalPoints - a.totalPoints;
+    }
+    const avgA = a.threeDartAvg ?? 0;
+    const avgB = b.threeDartAvg ?? 0;
+    return avgB - avgA;
+  });
+
+  players.forEach((p, idx) => {
+    p.rank = idx + 1;
+  });
+
+  return ok({
+    lgid,
+    name,
+    description,
+    totalRounds: Math.max(rounds.length, 1),
+    bestNRounds: null,
+    pointsScheme,
+    rounds,
+    players,
+  });
+}
+
 

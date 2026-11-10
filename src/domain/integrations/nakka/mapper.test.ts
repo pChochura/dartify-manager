@@ -6,6 +6,8 @@ import {
   exportDartifyTournamentToNakka,
   getNakkaTournamentStatusKey,
   getNakkaTournamentStatusTone,
+  parseNakkaLeagueIdFromUrl,
+  mapNakkaLeagueToImport,
 } from './mapper';
 
 describe('Nakka Integration Mapper', () => {
@@ -266,6 +268,165 @@ describe('Nakka Integration Mapper', () => {
       expect(getNakkaTournamentStatusTone(30)).toBe('attention');
       expect(getNakkaTournamentStatusTone(40)).toBe('positive');
       expect(getNakkaTournamentStatusTone(999)).toBe('neutral');
+    });
+  });
+
+  describe('parseNakkaLeagueIdFromUrl', () => {
+    it('extracts league ID from portal.php URL with lgid parameter', () => {
+      expect(
+        parseNakkaLeagueIdFromUrl('https://n01darts.com/n01/league/portal.php?lgid=lg_mNSD_5050')
+      ).toBe('lg_mNSD_5050');
+    });
+
+    it('extracts league ID from nakka.com URL with id parameter', () => {
+      expect(
+        parseNakkaLeagueIdFromUrl('https://nakka.com/n01/league/?id=lg_mNSD_5050')
+      ).toBe('lg_mNSD_5050');
+    });
+
+    it('extracts league ID from l_stats.html URL', () => {
+      expect(
+        parseNakkaLeagueIdFromUrl('https://n01darts.com/n01/league/l_stats.html?id=lg_test_1234')
+      ).toBe('lg_test_1234');
+    });
+
+    it('accepts direct league ID', () => {
+      expect(parseNakkaLeagueIdFromUrl('lg_mNSD_5050')).toBe('lg_mNSD_5050');
+    });
+
+    it('returns null for invalid inputs', () => {
+      expect(parseNakkaLeagueIdFromUrl('')).toBeNull();
+      expect(parseNakkaLeagueIdFromUrl('   ')).toBeNull();
+    });
+  });
+
+  describe('mapNakkaLeagueToImport', () => {
+    it('maps complete Nakka league data to PlannedNakkaLeagueImport', () => {
+      const lgData = {
+        title: 'Białostocka Liga Darta 3 edycja 2026',
+        details: 'Opis ligi',
+        oom: {
+          enable: 1,
+          rank_setting: [
+            { rank: 1, point: 20 },
+            { rank: 2, point: 16 },
+            { rank: 3, point: 14 },
+          ],
+        },
+      };
+
+      const seasonList = [
+        {
+          tdid: 't_2',
+          title: 'Kolejka 2',
+          t_date: 1794234585,
+          status: 40,
+        },
+        {
+          tdid: 't_1',
+          title: 'Kolejka 1',
+          t_date: 1794231000,
+          status: 40,
+        },
+      ];
+
+      const entryList = [
+        { lpid: 'p1', name: 'Adam' },
+        { lpid: 'p2', name: 'Bartek' },
+      ];
+
+      const statsList = {
+        p1: {
+          score: 8588,
+          darts: 504,
+          winLeg: 8,
+          leg: 19,
+          winMatch: 2,
+          match: 5,
+          ton80: 2,
+          highOut: 110,
+          pt: 36,
+          season: 2,
+        },
+        p2: {
+          score: 4000,
+          darts: 300,
+          winLeg: 4,
+          leg: 15,
+          winMatch: 1,
+          match: 4,
+          ton80: 0,
+          highOut: 60,
+          pt: 16,
+          season: 1,
+        },
+      };
+
+      const result = mapNakkaLeagueToImport('lg_test', lgData, seasonList, entryList, statsList);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const league = result.value;
+      expect(league.name).toBe('Białostocka Liga Darta 3 edycja 2026');
+      expect(league.description).toBe('Opis ligi');
+      expect(league.pointsScheme.placements.winner).toBe(20);
+      expect(league.pointsScheme.placements.runner_up).toBe(16);
+      expect(league.pointsScheme.placements.semifinals).toBe(14);
+
+      // Chronological sort: t_1 before t_2
+      expect(league.rounds).toHaveLength(2);
+      expect(league.rounds[0].tdid).toBe('t_1');
+      expect(league.rounds[0].roundNumber).toBe(1);
+      expect(league.rounds[0].status).toBe('completed');
+      expect(league.rounds[1].tdid).toBe('t_2');
+      expect(league.rounds[1].roundNumber).toBe(2);
+
+      // Leaderboard sorting: Adam (36 pts) before Bartek (16 pts)
+      expect(league.players).toHaveLength(2);
+      expect(league.players[0].name).toBe('Adam');
+      expect(league.players[0].rank).toBe(1);
+      expect(league.players[0].totalPoints).toBe(36);
+      expect(league.players[0].threeDartAvg).toBe(51.12);
+      expect(league.players[0].count180).toBe(2);
+      expect(league.players[0].highCheckout).toBe(110);
+
+      expect(league.players[1].name).toBe('Bartek');
+      expect(league.players[1].rank).toBe(2);
+      expect(league.players[1].totalPoints).toBe(16);
+    });
+
+    it('disambiguates duplicate player names and filters duplicate LPIDs', () => {
+      const entryList = [
+        { lpid: 'p1', name: 'Krzysztof' },
+        { lpid: 'p1', name: 'Krzysztof' }, // Duplicate LPID, should be skipped
+        { lpid: 'p2', name: 'Krzysztof' }, // Same name, different LPID -> 'Krzysztof (2)'
+        { lpid: 'p3', name: 'krzysztof' }, // Case-insensitive collision -> 'krzysztof (3)'
+        { lpid: 'p4', name: '' },          // Empty -> 'Unknown Player'
+        { lpid: 'p5', name: '   ' },       // Whitespace -> 'Unknown Player (2)'
+      ];
+
+      const statsList = {
+        p1: { pt: 50 },
+        p2: { pt: 30 },
+        p3: { pt: 20 },
+        p4: { pt: 10 },
+        p5: { pt: 5 },
+      };
+
+      const result = mapNakkaLeagueToImport('lg_dup', { title: 'Test League' }, [], entryList, statsList);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const players = result.value.players;
+      expect(players).toHaveLength(5);
+      const names = players.map((p) => p.name);
+      expect(names).toEqual([
+        'Krzysztof',
+        'Krzysztof (2)',
+        'krzysztof (3)',
+        'Unknown Player',
+        'Unknown Player (2)',
+      ]);
     });
   });
 });

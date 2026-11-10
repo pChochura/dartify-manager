@@ -1,11 +1,14 @@
 import { ok, err, type Result } from '@/lib/result';
 import {
   parseNakkaIdFromUrl,
+  parseNakkaLeagueIdFromUrl,
   mapNakkaTournamentToImport,
+  mapNakkaLeagueToImport,
   mapNakkaPlayerStats,
 } from '@/domain/integrations/nakka/mapper';
 import type {
   PlannedNakkaImport,
+  PlannedNakkaLeagueImport,
   NakkaPlayerStats,
   NakkaPublicTournamentItem,
   NakkaPublicLeagueItem,
@@ -42,6 +45,74 @@ export class NakkaHttpClient {
 
       const rawJson = await res.json();
       return mapNakkaTournamentToImport(rawJson, nakkaId);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
+      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+    }
+  }
+
+  /**
+   * Fetches public league data from Nakka (n01) given a full URL or league ID.
+   */
+  async fetchLeague(urlOrId: string): Promise<Result<PlannedNakkaLeagueImport>> {
+    const lgid = parseNakkaLeagueIdFromUrl(urlOrId);
+    if (!lgid) {
+      return err('invalid_input', 'Nieprawidłowy link lub identyfikator ligi Nakka (n01).');
+    }
+
+    try {
+      const phpBase = 'https://lbc.n01darts.com/n01/league';
+
+      // 1. Fetch main league data
+      const lgDataRes = await fetch(`${phpBase}/n01_league.php?cmd=get_lg_data&lgid=${encodeURIComponent(lgid)}`, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+
+      if (!lgDataRes.ok) {
+        if (lgDataRes.status === 404) {
+          return err('not_found', `Liga Nakka o identyfikatorze "${lgid}" nie została odnaleziona.`);
+        }
+        return err('unexpected', `Błąd serwera Nakka: HTTP ${lgDataRes.status}`);
+      }
+
+      const lgData = await lgDataRes.json();
+      if (!lgData || lgData.result < 0 || !lgData.lgid) {
+        return err('not_found', `Liga Nakka "${lgid}" nie istnieje lub nie posiada publicznych danych.`);
+      }
+
+      // 2. Fetch connected tournaments, entry list and stats list concurrently
+      const [seasonListRes, entryListRes, statsListRes] = await Promise.all([
+        fetch(`${phpBase}/n01_league.php?cmd=get_season_list&lgid=${encodeURIComponent(lgid)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ skip: 0, count: 100, sort: 'date', sort_order: -1 }),
+          cache: 'no-store',
+        }).catch(() => null),
+
+        fetch(`${phpBase}/n01_league.php?cmd=get_entry_list&lgid=${encodeURIComponent(lgid)}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        }).catch(() => null),
+
+        fetch(`${phpBase}/n01_stats_l.php?cmd=stats_list&lgid=${encodeURIComponent(lgid)}`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        }).catch(() => null),
+      ]);
+
+      const seasonList = seasonListRes && seasonListRes.ok ? await seasonListRes.json() : [];
+      const entryList = entryListRes && entryListRes.ok ? await entryListRes.json() : [];
+      const statsListRaw = statsListRes && statsListRes.ok ? await statsListRes.json() : {};
+
+      const safeSeasonList = Array.isArray(seasonList) ? seasonList : [];
+      const safeEntryList = Array.isArray(entryList) ? entryList : [];
+      const safeStatsList = typeof statsListRaw === 'object' && statsListRaw !== null && !Array.isArray(statsListRaw) ? statsListRaw : {};
+
+      return mapNakkaLeagueToImport(lgid, lgData, safeSeasonList, safeEntryList, safeStatsList);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
       return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);

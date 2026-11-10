@@ -12,6 +12,7 @@ import {
   Users,
   Lock,
   Globe,
+  Download,
   Zap,
   Shield,
   Check,
@@ -37,6 +38,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { LeagueStructureVisualizer } from './LeagueStructureVisualizer';
+import { ImportWholeNakkaLeagueDialog } from './ImportWholeNakkaLeagueDialog';
 import { generateProposedSchedule } from '@/domain/league/schedule-generator';
 import { createLeagueAction, updateLeagueAction, deleteLeagueAction } from '@/app/leagues/actions';
 import type {
@@ -122,6 +124,9 @@ export function LeagueStudioForm({
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Nakka Import state
+  const [isNakkaImportOpen, setIsNakkaImportOpen] = useState(false);
 
   const tCommon = useTranslations('Common');
 
@@ -280,6 +285,18 @@ export function LeagueStudioForm({
         description={isEdit ? t('editLeagueSubtitle') : t('createLeagueSubtitle')}
         actions={
           <div className="flex items-center gap-2">
+            {!isEdit && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsNakkaImportOpen(true)}
+                className="rounded-xl h-9 px-3.5 font-semibold border-border/60 gap-1.5 shadow-2xs hover:bg-muted/40"
+              >
+                <Download className="size-3.5 text-primary" />
+                <span>{t('importWholeNakka.button')}</span>
+              </Button>
+            )}
             {isEdit && (
               <Button
                 type="button"
@@ -863,6 +880,14 @@ export function LeagueStudioForm({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      )}
+
+      {/* Nakka Whole League Import Dialog */}
+      {!isEdit && (
+        <ImportWholeNakkaLeagueDialog
+          isOpen={isNakkaImportOpen}
+          onClose={() => setIsNakkaImportOpen(false)}
+        />
       )}
     </div>
   );

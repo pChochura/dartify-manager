@@ -377,6 +377,7 @@
       "fetchError": "Failed to load leagues from Nakka.",
       "copyIdTooltip": "Copy ID",
       "openInNakka": "Open in Nakka",
+      "importLeagueBtn": "Import to Dartify",
       "leagueBadge": "Nakka League"
     }
   },
@@ -3282,7 +3283,38 @@
     "guestsAllowedShort": "Open",
     "membersOnlyShort": "Club only",
     "approvalShort": "Approval req.",
-    "noApprovalShort": "No approval"
+    "noApprovalShort": "No approval",
+    "importNakkaLeagueBtn": "Import from Nakka",
+    "importWholeNakka": {
+      "button": "Import from Nakka",
+      "dialogTitle": "Import Whole League from Nakka (n01)",
+      "dialogDesc": "Enter the public Nakka league URL or ID to import its full structure, schedule, points system, and player statistics directly into Dartify.",
+      "inputLabel": "Nakka (n01) League URL or ID",
+      "inputPlaceholder": "e.g. lg_mNSD_5050 or https://n01darts.com/n01/league/portal.php?lgid=...",
+      "fetchBtn": "Fetch data",
+      "urlRequired": "Please enter a valid Nakka league URL or ID.",
+      "fetchError": "Failed to fetch league data from Nakka.",
+      "createError": "Failed to import league.",
+      "success": "League successfully imported!",
+      "badgeCircuit": "Circuit / Points League",
+      "metricFormat": "Format",
+      "roundsMetric": "Rounds / Tournaments",
+      "playersMetric": "Players enrolled",
+      "winnerPointsMetric": "Winner points",
+      "roundsTab": "Rounds & Schedule ({count})",
+      "playersTab": "Players & Standings ({count})",
+      "roundsScheduleHeading": "Rounds & Tournaments Schedule",
+      "roundsCount": "rounds",
+      "roundCompleted": "Finished",
+      "roundUpcoming": "Upcoming",
+      "tbdDate": "Date TBD",
+      "standingsHeading": "General Standings",
+      "participantsCount": "players",
+      "importTournamentsCheckboxLabel": "Also import connected tournaments with matches & results",
+      "importTournamentsCheckboxDesc": "Downloads all connected tournaments from Nakka and links them directly to the league rounds.",
+      "confirmBtn": "Import League to Dartify",
+      "creating": "Importing league..."
+    }
   },
   "Admin": {
     "title": "Admin Console",

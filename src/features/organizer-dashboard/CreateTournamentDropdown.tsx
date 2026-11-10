@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Plus, ChevronDown, Trophy, Globe } from '@/components/icons';
+import { Plus, ChevronDown, Trophy, Download } from '@/components/icons';
 import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
 import { cn } from '@/lib/utils';
 
@@ -60,7 +60,7 @@ export function CreateTournamentDropdown({ className }: CreateTournamentDropdown
             onClick={() => setIsNakkaOpen(true)}
             className="flex items-start gap-2.5 p-2 rounded-lg cursor-pointer"
           >
-            <Globe className="size-4 text-primary shrink-0 mt-0.5" />
+            <Download className="size-4 text-primary shrink-0 mt-0.5" />
             <div className="flex flex-col">
               <span className="font-semibold text-xs text-foreground">
                 {t('importNakkaOption')}

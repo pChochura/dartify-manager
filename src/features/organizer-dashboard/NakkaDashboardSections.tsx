@@ -30,6 +30,7 @@ import type {
 } from '@/domain/integrations/nakka/types';
 import { searchNakkaEventsAction } from '@/app/actions/nakka';
 import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
+import { ImportWholeNakkaLeagueDialog } from '@/features/league-management/ImportWholeNakkaLeagueDialog';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -353,6 +354,8 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
   const [hasFetched, setHasFetched] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
 
   const trimmedKeyword = keyword.trim();
 
@@ -537,7 +540,7 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
                     )}
                   </div>
 
-                  <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/40">
                     <Button
                       asChild
                       variant="outline"
@@ -555,6 +558,20 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
                         <span>{t('openInNakka')}</span>
                       </a>
                     </Button>
+
+                    <Button
+                      type="button"
+                      variant="default"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedLeagueId(league.lgid);
+                        setIsImportOpen(true);
+                      }}
+                      className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                    >
+                      <Download className="size-3.5" />
+                      <span>{t('importLeagueBtn')}</span>
+                    </Button>
                   </div>
                 </div>
               );
@@ -562,6 +579,15 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
           </div>
         )}
       </CollapsibleBanner>
+
+      <ImportWholeNakkaLeagueDialog
+        isOpen={isImportOpen}
+        onClose={() => {
+          setIsImportOpen(false);
+          setSelectedLeagueId(null);
+        }}
+        initialUrlOrId={selectedLeagueId || undefined}
+      />
     </div>
   );
 }
