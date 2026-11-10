@@ -734,6 +734,7 @@ function LiveTournamentDashboardInner({
           phases={parsedPhases}
           matches={liveMatches || []}
           players={livePlayers || []}
+          onSuccess={() => void reconcilePlayers()}
         />
       )}
 

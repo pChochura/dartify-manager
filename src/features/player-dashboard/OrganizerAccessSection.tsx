@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Trophy,
@@ -42,7 +41,6 @@ interface OrganizerAccessSectionProps {
 export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps) {
   const t = useTranslations('PlayerDashboard');
   const tCommon = useTranslations('Common');
-  const router = useRouter();
   const { addNotification } = useNotificationInbox();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -126,7 +124,6 @@ export function OrganizerAccessSection({ profile }: OrganizerAccessSectionProps)
         setTimeout(() => {
           setModalOpen(false);
           setSuccessMsg(false);
-          router.refresh();
         }, 800);
       }
     } catch {

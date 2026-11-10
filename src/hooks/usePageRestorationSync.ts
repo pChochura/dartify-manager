@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 export interface PageRestorationOptions {
   /** Optional callback fired when the page becomes visible or is restored from bfcache. */
   onRestore?: () => void | Promise<void>;
-  /** Whether to trigger router.refresh() on bfcache restoration. Defaults to true. */
+  /** Whether to trigger router.refresh() on bfcache restoration. Defaults to false to prevent unwanted page refreshes. */
   refreshRouterOnBfcache?: boolean;
 }
 
@@ -48,7 +48,7 @@ export function usePageRestorationSync(options?: PageRestorationOptions) {
   const router = useRouter();
   const onRestoreRef = useRef(options?.onRestore);
   onRestoreRef.current = options?.onRestore;
-  const refreshRouter = options?.refreshRouterOnBfcache ?? true;
+  const refreshRouter = options?.refreshRouterOnBfcache ?? false;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

@@ -78,20 +78,15 @@ export function BoardSwitcherDialog({
 
       onOpenChange(false);
 
-      if (typeof window !== 'undefined') {
-        if (window.location.pathname.startsWith('/scorer')) {
-          const url = new URL(window.location.href);
-          url.searchParams.set('board', String(boardNum));
-          window.location.assign(url.toString());
-          return;
-        }
-
-        const authQuery = authToken ? `?key=${encodeURIComponent(authToken)}` : '';
-        window.location.assign(`/board/${res.targetBoardId}${authQuery}`);
-      } else {
-        router.push(`/board/${res.targetBoardId}`);
-        router.refresh();
+      if (typeof window !== 'undefined' && window.location.pathname.startsWith('/scorer')) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('board', String(boardNum));
+        router.replace(url.pathname + url.search);
+        return;
       }
+
+      const authQuery = authToken ? `?key=${encodeURIComponent(authToken)}` : '';
+      router.replace(`/board/${res.targetBoardId}${authQuery}`);
     });
   };
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { useTransition, useMemo, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Trophy, Shield, History, BarChart3, Settings, Clock, ArrowRight } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
@@ -46,7 +45,6 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
     validTabs,
   });
   const [isPending, startTransition] = useTransition();
-  const router = useRouter();
   usePageRestorationSync();
   const { addNotification } = useNotificationInbox();
 
@@ -151,9 +149,6 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         });
         window.localStorage.setItem(storageKey, 'true');
         refreshUserAccess();
-        startTransition(() => {
-          router.refresh();
-        });
       } else if (updatedApp.status === 'rejected') {
         addNotification({
           type: 'system',
@@ -166,14 +161,11 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
         });
         window.localStorage.setItem(storageKey, 'true');
         refreshUserAccess();
-        startTransition(() => {
-          router.refresh();
-        });
       }
     });
 
     return unsubscribe;
-  }, [isOwner, profile.id, addNotification, t, router]);
+  }, [isOwner, profile.id, addNotification, t]);
 
   const handleSelectTab = (tab: TabKey) => {
     if (tab === activeTab) return;

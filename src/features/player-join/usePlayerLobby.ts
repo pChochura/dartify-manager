@@ -442,5 +442,6 @@ export function usePlayerLobby({
     isUpdating,
     updateError,
     updateRegistration,
+    refetch: reconcileLobby,
   };
 }

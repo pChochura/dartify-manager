@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   AlertTriangle,
@@ -53,6 +54,7 @@ export function KnockoutAdvancementDialog({
   players,
   onSuccess,
 }: KnockoutAdvancementDialogProps) {
+  const router = useRouter();
   const t = useTranslations('Tournament');
   const tCommon = useTranslations('Common');
   const tGroup = useTranslations('GroupStage');
@@ -172,7 +174,7 @@ export function KnockoutAdvancementDialog({
       if (onSuccess) {
         onSuccess();
       } else {
-        window.location.reload();
+        router.refresh();
       }
     } catch (err) {
       setErrorMessage((err as Error).message || t('advancementDialog.genericError'));

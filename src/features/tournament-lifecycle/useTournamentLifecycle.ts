@@ -35,14 +35,13 @@ export function useTournamentLifecycle(tournamentId: string) {
   });
   const [isRestoringSnapshot, setIsRestoringSnapshot] = useState(false);
 
-  const refresh = () => startTransition(() => router.refresh());
-
   const reloadPage = () => {
-    if (typeof window !== 'undefined') {
-      window.location.reload();
-    } else {
-      refresh();
-    }
+    startTransition(() => {
+      if (typeof window !== 'undefined') {
+        router.replace(window.location.pathname);
+      }
+      router.refresh();
+    });
   };
 
   const openStartDialog = () => {

@@ -146,6 +146,7 @@ export function PlayerJoinClient({
             venueAddress={venueAddress}
             clubName={clubName}
             clubSlug={clubSlug}
+            onRefresh={() => void lobby.refetch()}
           />
         ) : (
           <>

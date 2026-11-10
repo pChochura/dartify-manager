@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import {
   Target,
@@ -40,6 +41,7 @@ export function MissionControlHero({
   isChampion,
   divisions,
 }: MissionControlHeroProps) {
+  const router = useRouter();
   const tPlay = useTranslations('PlayerInPlay');
   const [isJoining, setIsJoining] = useState(false);
 
@@ -375,7 +377,7 @@ export function MissionControlHero({
         storedPlayer.nickname
       );
       if (res?.success) {
-        window.location.href = `/join/${encodeURIComponent(luckyLoserDiv.public_slug)}`;
+        router.replace(`/join/${encodeURIComponent(luckyLoserDiv.public_slug)}`);
       } else {
         setIsJoining(false);
       }

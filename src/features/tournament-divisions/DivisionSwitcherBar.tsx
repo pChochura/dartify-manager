@@ -162,8 +162,6 @@ export function DivisionSwitcherBar({
       setIsSubmitting(false);
       if (res.divisionId) {
         router.replace(`/dashboard/tournaments/${res.divisionId}`);
-      } else {
-        router.refresh();
       }
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : t('createDivisionError'));

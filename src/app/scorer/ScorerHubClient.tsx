@@ -189,7 +189,7 @@ export function ScorerHubClient({
     startTransition(async () => {
       forgetStationBinding();
       await unbindStationDeviceAction();
-      router.refresh();
+      router.replace('/scorer');
     });
   };
 

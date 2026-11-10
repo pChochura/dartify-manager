@@ -11,6 +11,7 @@ import {
 import { broadcastStationPairing } from '@/lib/supabase/realtime';
 import { cleanStationPairingCode, isStationPairingCodeValid } from '@/domain/board/station';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
+import { loadStationByBoardNumber } from '@/infrastructure/supabase/read-models/scorer-views';
 
 export async function bindStationVenueAction(venueId: string): Promise<{ success: boolean; error?: string }> {
   const clean = venueId.trim();
@@ -329,4 +330,25 @@ export async function switchBoardStationAction(params: {
   }
 
   return { success: true, targetBoardId: targetBoard.id };
+}
+
+export async function checkStationAssignmentAction(params: {
+  boardNumber: number;
+  organizerId?: string | null;
+}): Promise<{ ready: boolean }> {
+  try {
+    const supabase = await createClient();
+    const stationResult = await loadStationByBoardNumber(supabase, params.boardNumber, {
+      venueId: params.organizerId || undefined,
+    });
+    const ready = Boolean(
+      stationResult.tournament &&
+      stationResult.boardView &&
+      stationResult.boardView.status === 'ok'
+    );
+    return { ready };
+  } catch (err) {
+    console.error('Failed to check station assignment:', err);
+    return { ready: false };
+  }
 }

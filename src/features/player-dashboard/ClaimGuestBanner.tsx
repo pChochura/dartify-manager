@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Award, Loader2, Sparkles, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -18,6 +19,7 @@ interface StoredGuestEntry {
 }
 
 export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
+  const router = useRouter();
   const t = useTranslations('PlayerDashboard');
   const [candidates, setCandidates] = useState<StoredGuestEntry[]>([]);
   const [isClaiming, setIsClaiming] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function ClaimGuestBanner({ existingTournamentSlugs }: Props) {
       localStorage.removeItem(`dartify_player_id_${entry.slug}`);
       setCandidates((prev) => prev.filter((c) => c.playerId !== entry.playerId));
       if (res?.success) {
-        window.location.reload();
+        router.refresh();
       }
     } catch {
       localStorage.removeItem(`dartify_player_id_${entry.slug}`);

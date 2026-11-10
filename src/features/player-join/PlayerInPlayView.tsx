@@ -24,6 +24,7 @@ export interface PlayerInPlayViewProps {
   venueAddress?: string | null;
   clubName?: string | null;
   clubSlug?: string | null;
+  onRefresh?: () => void;
 }
 
 export function PlayerInPlayView({
@@ -38,6 +39,7 @@ export function PlayerInPlayView({
   venueAddress,
   clubName,
   clubSlug,
+  onRefresh,
 }: PlayerInPlayViewProps) {
   const [showStandingsDialog, setShowStandingsDialog] = useState(false);
 
@@ -94,6 +96,7 @@ export function PlayerInPlayView({
         venueAddress={venueAddress}
         clubName={clubName}
         clubSlug={clubSlug}
+        onRefresh={onRefresh}
         playerCount={
           tournament.team_format === 'doubles'
             ? players.filter((p) => !p.deleted_at).reduce((sum, p) => sum + (p.is_unpaired ? 1 : 2), 0)

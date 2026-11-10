@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Tv, Trophy, Info, RotateCcw } from '@/components/icons';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
@@ -26,6 +27,7 @@ interface MatchdayConsoleHeaderProps {
   clubName?: string | null;
   clubSlug?: string | null;
   playerCount: number;
+  onRefresh?: () => void;
 }
 
 export function MatchdayConsoleHeader({
@@ -37,14 +39,18 @@ export function MatchdayConsoleHeader({
   clubName,
   clubSlug,
   playerCount,
+  onRefresh,
 }: MatchdayConsoleHeaderProps) {
+  const router = useRouter();
   const tPlay = useTranslations('PlayerInPlay');
   const tTourn = useTranslations('Tournament');
   const [showInfoDialog, setShowInfoDialog] = useState(false);
 
   const handleRefresh = () => {
-    if (typeof window !== 'undefined') {
-      window.location.reload();
+    if (onRefresh) {
+      onRefresh();
+    } else {
+      router.refresh();
     }
   };
 

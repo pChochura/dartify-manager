@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { AppFrame, AppHeader } from '@/components/AppLayout';
 import { Button } from '@/components/ui/button';
 import { Loader2, RotateCcw, Smartphone, X } from '@/components/icons';
-import { unbindStationVenueAction } from '@/app/scorer/actions';
+import { checkStationAssignmentAction, unbindStationVenueAction } from '@/app/scorer/actions';
 import { forgetStationVenue } from '@/lib/browser/station-storage';
+import { cn } from '@/lib/utils';
 
 interface VenueStationWaitingScreenProps {
   boardNumber: number;
@@ -24,14 +25,32 @@ export function VenueStationWaitingScreen({
   const router = useRouter();
   const t = useTranslations('ScorerHub');
   const [isPending, startTransition] = useTransition();
+  const [isChecking, setIsChecking] = useState(false);
 
-  // Periodically check for new tournament / match assignment on this board
+  const checkAssignment = useCallback(async () => {
+    try {
+      const res = await checkStationAssignmentAction({ boardNumber, organizerId });
+      if (res.ready) {
+        router.replace(`/scorer?board=${boardNumber}`);
+      }
+    } catch {
+      // ignore
+    }
+  }, [boardNumber, organizerId, router]);
+
+  // Periodically check for new tournament / match assignment on this board silently without page reload
   useEffect(() => {
     const interval = setInterval(() => {
-      router.refresh();
-    }, 10000);
+      void checkAssignment();
+    }, 8000);
     return () => clearInterval(interval);
-  }, [router]);
+  }, [checkAssignment]);
+
+  const handleManualRefresh = async () => {
+    setIsChecking(true);
+    await checkAssignment();
+    setIsChecking(false);
+  };
 
   const handleDisconnectVenue = () => {
     startTransition(async () => {
@@ -84,10 +103,11 @@ export function VenueStationWaitingScreen({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => router.refresh()}
+              disabled={isChecking}
+              onClick={handleManualRefresh}
               className="h-9 px-4 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
             >
-              <RotateCcw className="size-3.5" />
+              <RotateCcw className={cn("size-3.5", isChecking && "animate-spin")} />
               <span>{t('refreshStatus')}</span>
             </Button>
 
