@@ -514,6 +514,7 @@ export function OrganizerDashboardTabs({
         <NakkaTournamentsSection
           keyword={user.user_metadata?.nakka_keyword as string}
           subTab={subTab}
+          canImport={true}
         />
       </TabsContent>
 
@@ -529,6 +530,7 @@ export function OrganizerDashboardTabs({
         {/* Nakka (n01) Leagues Collapsible Section */}
         <NakkaLeaguesSection
           keyword={user.user_metadata?.nakka_keyword as string}
+          canImport={true}
         />
       </TabsContent>
 

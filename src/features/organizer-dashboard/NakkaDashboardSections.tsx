@@ -56,8 +56,8 @@ export function NakkaTournamentsSection({
 }: NakkaTournamentsSectionProps) {
   const t = useTranslations('Dashboard.nakkaTournaments');
   const locale = useLocale();
-  const { isOrganizer } = useUserAccess();
-  const canImport = canImportProp ?? isOrganizer;
+  const { isOrganizer, isAdmin } = useUserAccess();
+  const canImport = canImportProp ?? (isOrganizer || isAdmin);
 
   // Minimized by default
   const [isOpen, setIsOpen] = useState(false);
@@ -380,8 +380,8 @@ export function NakkaLeaguesSection({
 }: NakkaLeaguesSectionProps) {
   const t = useTranslations('Dashboard.nakkaLeagues');
   const locale = useLocale();
-  const { isOrganizer } = useUserAccess();
-  const canImport = canImportProp ?? isOrganizer;
+  const { isOrganizer, isAdmin } = useUserAccess();
+  const canImport = canImportProp ?? (isOrganizer || isAdmin);
 
   // Minimized by default
   const [isOpen, setIsOpen] = useState(false);

@@ -19,17 +19,21 @@ import {
   X,
 } from '@/components/icons';
 import { NakkaLeaguesSection } from '@/features/organizer-dashboard/NakkaDashboardSections';
+import { useUserAccess } from '@/hooks/useUserAccess';
 import type { League, LeagueFormat } from '@/domain/league/types';
 
 interface LeaguesDirectoryClientProps {
   initialLeagues: League[];
+  canImport?: boolean;
 }
 
 type LeagueFormatFilter = 'all' | LeagueFormat;
 
-export function LeaguesDirectoryClient({ initialLeagues }: LeaguesDirectoryClientProps) {
+export function LeaguesDirectoryClient({ initialLeagues, canImport: canImportProp }: LeaguesDirectoryClientProps) {
   const t = useTranslations('Leagues');
   const locale = useLocale();
+  const { isOrganizer, isAdmin } = useUserAccess();
+  const canImport = canImportProp ?? (isOrganizer || isAdmin);
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: 'short' }),
     [locale]
@@ -275,6 +279,7 @@ export function LeaguesDirectoryClient({ initialLeagues }: LeaguesDirectoryClien
         <NakkaLeaguesSection
           keyword={searchQuery}
           showVenueSettingsLink={false}
+          canImport={canImport}
         />
       </div>
     </div>

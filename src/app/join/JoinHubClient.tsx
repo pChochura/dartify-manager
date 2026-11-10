@@ -30,6 +30,7 @@ import {
   type TournamentStatusFilter,
 } from '@/domain/tournament/listing';
 import { NakkaTournamentsSection } from '@/features/organizer-dashboard/NakkaDashboardSections';
+import { useUserAccess } from '@/hooks/useUserAccess';
 import type { PublicHubTournament } from '@/infrastructure/supabase/read-models/listing-views';
 
 interface JoinHubClientProps {
@@ -39,6 +40,8 @@ interface JoinHubClientProps {
 export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
   const t = useTranslations('PlayerJoin');
   const tTourn = useTranslations('Tournament');
+  const { isOrganizer, isAdmin } = useUserAccess();
+  const canImport = isOrganizer || isAdmin;
   const { activeSessions } = useActiveTournamentSession();
   const locale = useLocale();
   const dateFormatter = useMemo(
@@ -369,6 +372,7 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
           keyword={searchQuery}
           subTab={statusFilter === 'completed' ? 'history' : 'active'}
           showVenueSettingsLink={false}
+          canImport={canImport}
         />
       </div>
     </div>
