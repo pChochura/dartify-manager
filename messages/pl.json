@@ -679,7 +679,10 @@
       "bracketStage": "Drabinka Fazy Pucharowej",
       "noMatchesYet": "Mecze turnieju pojawią się tutaj po rozpoczęciu rywalizacji.",
       "viewBracket": "Drabinka i mecze",
-      "viewStandings": "Klasyfikacja i statystyki"
+      "viewStandings": "Klasyfikacja i statystyki",
+      "syncLiveButton": "Synchronizuj z Nakka",
+      "syncingLive": "Synchronizowanie...",
+      "syncLiveSuccess": "Zaktualizowano dane z Nakka"
     },
     "createNewTitle": "Stwórz nowy turniej",
     "createNewSubtitle": "Skonfiguruj liczbę tarcz w lokalu, tryb gry i format drabinki",
@@ -1358,7 +1361,8 @@
       "open": "Zapisy otwarte",
       "in_progress": "W trakcie",
       "completed": "Zakończony",
-      "cancelled": "Anulowany"
+      "cancelled": "Anulowany",
+      "nakkaLive": "Na żywo (Nakka)"
     },
     "modes": {
       "301": "301 (Szybki Double Out)",

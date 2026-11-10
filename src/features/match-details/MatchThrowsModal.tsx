@@ -306,6 +306,32 @@ export function MatchThrowsModal({
     };
   }, [effectiveMatchId, isOpen]);
 
+  // Auto-sync Nakka match data every 20s while modal is open
+  useEffect(() => {
+    if (!isOpen || !effectiveMatchId || !liveMatch?.active_station_name?.startsWith('nakka:')) {
+      return;
+    }
+
+    if (liveMatch.status === 'completed' && throws.length > 0) {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      try {
+        await syncNakkaMatchThrowsAction(effectiveMatchId);
+        const fresh = await getMatchThrowsAction(effectiveMatchId);
+        if (fresh && fresh.length > 0) {
+          setThrows(fresh);
+        }
+      } catch (err) {
+        console.error('[MatchThrowsModal] Auto 20s match sync error:', err);
+      }
+    }, 20_000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, effectiveMatchId, liveMatch?.active_station_name, liveMatch?.status, throws.length]);
+
   const effectivePlayers = useMemo(() => {
     if (players && players.length > 0) return players;
     const list: PlayerRow[] = [];

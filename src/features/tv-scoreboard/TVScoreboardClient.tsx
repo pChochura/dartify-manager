@@ -23,6 +23,8 @@ import type { TvViewModel, Translator } from './model';
 import { useTournamentLiveData } from './useTournamentLiveData';
 import { useTvCast } from './useTvCast';
 import { useTvPresentation } from './useTvPresentation';
+import { isNakkaLiveTournament } from '@/domain/integrations/nakka/live-sync';
+import { useNakkaLiveSync } from '@/hooks/useNakkaLiveSync';
 import { cn } from '@/lib/utils';
 import type { AdRow, BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 
@@ -147,6 +149,12 @@ export function TVScoreboardClient({
     boards: initialBoards,
     matches: initialMatches,
     ads: initialAds,
+  });
+
+  const isNakkaLive = isNakkaLiveTournament(tournament, matches);
+  useNakkaLiveSync({
+    tournamentId: tournament.id,
+    isNakkaLive,
   });
 
   useEffect(() => {
@@ -312,6 +320,7 @@ export function TVScoreboardClient({
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
         hasBracket={hasBracket}
+        isNakkaLive={isNakkaLive}
         lanConnectedCount={lanConnectedCount}
         isIdle={presentation.isIdle}
         onSelectView={presentation.selectView}

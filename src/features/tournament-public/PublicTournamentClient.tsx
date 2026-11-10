@@ -12,6 +12,8 @@ import {
   Users,
   Trophy,
   BarChart2,
+  Radio,
+  RotateCw,
 } from "@/components/icons";
 import { AppFrame, AppHeader, PageContainer } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -28,6 +30,8 @@ import {
   parseTournamentPhases,
   createDefaultTournamentPhases,
 } from "@/domain/tournament/phases";
+import { isNakkaLiveTournament } from "@/domain/integrations/nakka/live-sync";
+import { useNakkaLiveSync } from "@/hooks/useNakkaLiveSync";
 import type {
   AdRow,
   BoardRow,
@@ -172,6 +176,11 @@ export function PublicTournamentClient({
 
   const isOpen = tournament.status === "open";
   const isInProgress = tournament.status === "in_progress";
+  const isNakkaLive = isNakkaLiveTournament(tournament, matches);
+  const { isSyncing, manualSync } = useNakkaLiveSync({
+    tournamentId: tournament.id,
+    isNakkaLive,
+  });
   const [publicViewTab, setPublicViewTab] = useState<'bracket' | 'standings'>('bracket');
   const [tournamentThrows, setTournamentThrows] = useState<ThrowRow[]>([]);
 
@@ -194,28 +203,47 @@ export function PublicTournamentClient({
   return (
     <AppFrame>
       <AppHeader context={tournament.name} backHref="/join">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={handleShare}
-          className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
-          title={t("copyShareLink")}
-        >
-          {copied ? (
-            <>
-              <Check className="size-3.5 text-emerald-400" />
-              <span className="text-emerald-400 hidden sm:inline">
-                {t("linkCopied")}
+        <div className="flex items-center gap-2">
+          {isNakkaLive && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isSyncing}
+              onClick={manualSync}
+              className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
+              title={t("syncLiveButton")}
+            >
+              <RotateCw className={cn("size-3.5", isSyncing && "motion-safe:animate-spin")} />
+              <span className="hidden sm:inline">
+                {isSyncing ? t("syncingLive") : t("syncLiveButton")}
               </span>
-            </>
-          ) : (
-            <>
-              <Share2 className="size-3.5 text-muted-foreground" />
-              <span className="hidden sm:inline">{t("copyShareLink")}</span>
-            </>
+            </Button>
           )}
-        </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleShare}
+            className="h-9 px-2.5 sm:px-3 rounded-xl text-xs font-semibold border-border/60 hover:bg-muted/30 gap-1.5"
+            title={t("copyShareLink")}
+          >
+            {copied ? (
+              <>
+                <Check className="size-3.5 text-emerald-400" />
+                <span className="text-emerald-400 hidden sm:inline">
+                  {t("linkCopied")}
+                </span>
+              </>
+            ) : (
+              <>
+                <Share2 className="size-3.5 text-muted-foreground" />
+                <span className="hidden sm:inline">{t("copyShareLink")}</span>
+              </>
+            )}
+          </Button>
+        </div>
       </AppHeader>
 
       <PageContainer width="max-w-6xl" className="py-6 sm:py-8 gap-8">
@@ -223,15 +251,22 @@ export function PublicTournamentClient({
         <div className="rounded-2xl sm:rounded-3xl border border-border/40 bg-card/20 p-5 sm:p-6 flex flex-col gap-4 sm:gap-5">
           {/* Card Top Row: Status badge on left, Slug identifier button in top right corner */}
           <div className="flex items-center justify-between gap-3 w-full">
-            <StatusBadge
-              tone={getTournamentStatusTone(tournament.status)}
-            >
-              {isOpen
-                ? tTourn("status.open")
-                : isInProgress
-                  ? tTourn("status.in_progress")
-                  : tTourn("status.completed")}
-            </StatusBadge>
+            {isNakkaLive ? (
+              <StatusBadge tone="brand">
+                <Radio className="size-3 shrink-0" />
+                {tTourn("status.nakkaLive")}
+              </StatusBadge>
+            ) : (
+              <StatusBadge
+                tone={getTournamentStatusTone(tournament.status)}
+              >
+                {isOpen
+                  ? tTourn("status.open")
+                  : isInProgress
+                    ? tTourn("status.in_progress")
+                    : tTourn("status.completed")}
+              </StatusBadge>
+            )}
 
             {tournament.public_slug && (
               <TournamentSlugBadge

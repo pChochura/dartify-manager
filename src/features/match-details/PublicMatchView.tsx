@@ -97,6 +97,28 @@ export function PublicMatchView({
     });
   }, [initialMatch.id]);
 
+  // Auto-sync Nakka match data every 20s while viewing
+  useEffect(() => {
+    if (!match.active_station_name?.startsWith('nakka:') || match.status === 'completed') {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      try {
+        await syncNakkaMatchThrowsAction(match.id);
+        const fresh = await getMatchThrowsAction(match.id);
+        if (fresh && fresh.length > 0) {
+          setThrows(fresh);
+        }
+      } catch (err) {
+        console.error('[PublicMatchView] Auto 20s match sync error:', err);
+      }
+    }, 20_000);
+
+    return () => clearInterval(interval);
+  }, [match.id, match.active_station_name, match.status]);
+
   const [copied, setCopied] = useState(false);
   const [isSyncingNakka, setIsSyncingNakka] = useState(false);
   const [syncNotice, setSyncNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);

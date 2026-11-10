@@ -679,7 +679,10 @@
       "bracketStage": "Finals & Knockout Bracket",
       "noMatchesYet": "Tournament matches will appear here as soon as the tournament begins.",
       "viewBracket": "Bracket & Matches",
-      "viewStandings": "Player Standings"
+      "viewStandings": "Player Standings",
+      "syncLiveButton": "Sync with Nakka",
+      "syncingLive": "Syncing...",
+      "syncLiveSuccess": "Updated data from Nakka"
     },
     "createNewTitle": "Create New Tournament",
     "createNewSubtitle": "Configure your venue boards, game mode, and bracket system",
@@ -1358,7 +1361,8 @@
       "open": "Open for Check-In",
       "in_progress": "In Progress",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "nakkaLive": "Live (Nakka)"
     },
     "modes": {
       "301": "301 (Fast Double Out)",

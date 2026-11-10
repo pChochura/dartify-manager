@@ -7,6 +7,8 @@ import {
   parseNakkaPlayerIdFromUrl,
   mapNakkaMatchDetailToTurns,
 } from '@/domain/integrations/nakka/mapper';
+import { extractNakkaTournamentId, matchToNakkaTmid } from '@/domain/integrations/nakka/live-sync';
+import type { Database } from '@/types/database';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
 import { bulkAddPlayersAction } from '@/app/dashboard/tournaments/actions';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
@@ -237,6 +239,20 @@ export async function importSingleNakkaTournament(
         status: targetStatus,
         bracket_type: phases[0].format,
         phases: serializeTournamentPhases(phases),
+        registration_fields: {
+          nakka_tdid: nakka.tournamentId,
+          ...(nakka.isCompleted ? { nakka_completed: true } : {}),
+        },
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', tournamentId);
+  } else {
+    await supabase
+      .from('tournaments')
+      .update({
+        registration_fields: {
+          nakka_tdid: nakka.tournamentId,
+        },
         updated_at: new Date().toISOString(),
       })
       .eq('id', tournamentId);
@@ -628,7 +644,7 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   const supabase = createClient();
   const { data: match } = await supabase
     .from('matches')
-    .select('id, tournament_id, active_station_name, player1_id, player2_id, player1_average, player2_average')
+    .select('id, tournament_id, active_station_name, player1_id, player2_id, player1_average, player2_average, player1_legs_won, player2_legs_won, legs_to_win, status, winner_id')
     .eq('id', matchId)
     .single();
 
@@ -688,6 +704,54 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   if (insertError) {
     return { error: `Błąd podczas zapisywania rzutów: ${insertError.message}` };
   }
+
+  // Reconcile and update the match row with latest scores and legs
+  const legData = Array.isArray(detailRes.value.legData) ? detailRes.value.legData : [];
+  const statsData = detailRes.value.statsData;
+
+  const p1Legs = typeof statsData?.[0]?.winLegs === 'number'
+    ? statsData[0].winLegs
+    : legData.filter((l) => l.winner === 0).length;
+  const p2Legs = typeof statsData?.[1]?.winLegs === 'number'
+    ? statsData[1].winLegs
+    : legData.filter((l) => l.winner === 1).length;
+
+  const p1Score = statsData?.[0]?.allScore ?? 0;
+  const p1Darts = statsData?.[0]?.allDarts ?? 0;
+  const p1Avg = p1Darts > 0 ? Number(((p1Score / p1Darts) * 3).toFixed(2)) : null;
+
+  const p2Score = statsData?.[1]?.allScore ?? 0;
+  const p2Darts = statsData?.[1]?.allDarts ?? 0;
+  const p2Avg = p2Darts > 0 ? Number(((p2Score / p2Darts) * 3).toFixed(2)) : null;
+
+  const legsToWin = match.legs_to_win || 3;
+  let winnerId: string | null = match.winner_id;
+  let status = match.status;
+
+  if (p1Legs >= legsToWin && p1Legs > p2Legs) {
+    winnerId = match.player1_id;
+    status = 'completed';
+  } else if (p2Legs >= legsToWin && p2Legs > p1Legs) {
+    winnerId = match.player2_id;
+    status = 'completed';
+  } else if (p1Legs > 0 || p2Legs > 0 || turns.length > 0) {
+    status = 'in_progress';
+  }
+
+  await supabase
+    .from('matches')
+    .update({
+      player1_legs_won: p1Legs,
+      player2_legs_won: p2Legs,
+      player1_average: p1Avg ?? match.player1_average,
+      player2_average: p2Avg ?? match.player2_average,
+      winner_id: winnerId,
+      status,
+      current_leg: Math.max(1, p1Legs + p2Legs),
+      ended_at: status === 'completed' ? new Date().toISOString() : null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', match.id);
 
   return {
     success: true,
@@ -823,6 +887,209 @@ export async function getNakkaTournamentSyncStatusAction(
     downloaded: downloadedMatchIds.size,
     pendingMatchIds,
     isComplete: pendingMatchIds.length === 0 && nakkaMatches.length > 0,
+  };
+}
+
+export interface NakkaLiveSyncResult {
+  success?: boolean;
+  error?: string;
+  updatedMatchesCount?: number;
+  isCompleted?: boolean;
+}
+
+/**
+ * Periodically or on-demand synchronizes an active Nakka tournament with the latest results,
+ * match progression, scores, and completion status.
+ */
+export async function syncLiveNakkaTournamentAction(
+  tournamentId: string
+): Promise<NakkaLiveSyncResult> {
+  const supabase = createClient();
+
+  const { data: tournament } = await supabase
+    .from('tournaments')
+    .select('id, name, status, bracket_type, phases, registration_fields')
+    .eq('id', tournamentId)
+    .single();
+
+  if (!tournament) {
+    return { error: 'Nie znaleziono turnieju.' };
+  }
+
+  if (tournament.status === 'completed' || tournament.status === 'cancelled') {
+    return { success: true, updatedMatchesCount: 0, isCompleted: true };
+  }
+
+  // Load matches to extract Nakka tournament ID if missing from registration_fields
+  const { data: dbMatches } = await supabase
+    .from('matches')
+    .select('*')
+    .eq('tournament_id', tournamentId);
+
+  const nakkaTdid = extractNakkaTournamentId(tournament.registration_fields, dbMatches || []);
+  if (!nakkaTdid) {
+    return { error: 'Turniej nie posiada identyfikatora Nakka.' };
+  }
+
+  // Fetch latest data from Nakka
+  const fetchRes = await client.fetchTournament(nakkaTdid);
+  if (!fetchRes.ok) {
+    return { error: fetchRes.error.message };
+  }
+
+  const nakka = fetchRes.value;
+
+  // Persist nakka_tdid if not already stored in registration_fields
+  const currentReg = (tournament.registration_fields && typeof tournament.registration_fields === 'object')
+    ? (tournament.registration_fields as Record<string, unknown>)
+    : {};
+  if (!currentReg.nakka_tdid) {
+    await supabase
+      .from('tournaments')
+      .update({
+        registration_fields: {
+          ...currentReg,
+          nakka_tdid: nakkaTdid,
+        },
+      })
+      .eq('id', tournamentId);
+  }
+
+  // Fetch match list from Nakka history (for tmids)
+  const historyListRes = await client.fetchTournamentMatchList(nakkaTdid);
+  const nakkaMatchesList = historyListRes.ok ? historyListRes.value : [];
+
+  // Fetch players from DB to map Nakka player IDs to Dartify player IDs
+  const { data: dbPlayers } = await supabase
+    .from('players')
+    .select('id, nickname')
+    .eq('tournament_id', tournamentId);
+
+  const nakkaIdToDartifyId = new Map<string, string>();
+  if (dbPlayers) {
+    for (const p of nakka.players) {
+      const found = dbPlayers.find((dbP) => dbP.nickname.toLowerCase() === p.name.toLowerCase());
+      if (found && p.nakkaId) {
+        nakkaIdToDartifyId.set(p.nakkaId, found.id);
+      }
+    }
+  }
+
+  let updatedMatchesCount = 0;
+  const existingMatches = dbMatches || [];
+
+  if (nakka.importedMatches && nakka.importedMatches.length > 0) {
+    for (const m of nakka.importedMatches) {
+      const p1Id = m.player1NakkaId ? nakkaIdToDartifyId.get(m.player1NakkaId) ?? null : null;
+      const p2Id = m.player2NakkaId ? nakkaIdToDartifyId.get(m.player2NakkaId) ?? null : null;
+      const winnerId = m.winnerNakkaId ? nakkaIdToDartifyId.get(m.winnerNakkaId) ?? null : null;
+      const tmid = m.tmid || matchToNakkaTmid(m, nakkaMatchesList);
+
+      // Find matching db match
+      const matchingDbMatch = existingMatches.find((dbM) => {
+        if (m.groupNumber !== null && m.groupNumber !== undefined) {
+          const orderMatch =
+            dbM.phase_index === m.phaseIndex &&
+            dbM.group_number === m.groupNumber &&
+            dbM.match_order === m.matchOrder;
+          if (orderMatch) return true;
+
+          if (p1Id && p2Id) {
+            const playersMatch =
+              (dbM.player1_id === p1Id && dbM.player2_id === p2Id) ||
+              (dbM.player1_id === p2Id && dbM.player2_id === p1Id);
+            if (playersMatch && dbM.group_number === m.groupNumber) return true;
+          }
+          return false;
+        } else {
+          return (
+            dbM.phase_index === m.phaseIndex &&
+            dbM.round === m.round &&
+            dbM.match_order === m.matchOrder
+          );
+        }
+      });
+
+      if (matchingDbMatch) {
+        const needsPlayerUpdate =
+          (p1Id && matchingDbMatch.player1_id !== p1Id) ||
+          (p2Id && matchingDbMatch.player2_id !== p2Id);
+        const needsScoreUpdate =
+          matchingDbMatch.player1_legs_won !== m.player1LegsWon ||
+          matchingDbMatch.player2_legs_won !== m.player2LegsWon ||
+          matchingDbMatch.status !== m.status ||
+          matchingDbMatch.winner_id !== winnerId ||
+          (m.player1Average !== null && matchingDbMatch.player1_average !== m.player1Average) ||
+          (m.player2Average !== null && matchingDbMatch.player2_average !== m.player2Average);
+        const needsStationUpdate =
+          Boolean(tmid && (!matchingDbMatch.active_station_name || matchingDbMatch.active_station_name !== `nakka:${tmid}`));
+
+        if (needsPlayerUpdate || needsScoreUpdate || needsStationUpdate) {
+          const updatePayload: Database['public']['Tables']['matches']['Update'] = {
+            updated_at: new Date().toISOString(),
+          };
+
+          if (needsPlayerUpdate) {
+            if (p1Id) updatePayload.player1_id = p1Id;
+            if (p2Id) updatePayload.player2_id = p2Id;
+          }
+
+          if (needsScoreUpdate) {
+            updatePayload.player1_legs_won = m.player1LegsWon;
+            updatePayload.player2_legs_won = m.player2LegsWon;
+            updatePayload.status = m.status;
+            updatePayload.winner_id = winnerId;
+            if (m.player1Average !== null) updatePayload.player1_average = m.player1Average;
+            if (m.player2Average !== null) updatePayload.player2_average = m.player2Average;
+            updatePayload.current_leg = Math.max(1, m.player1LegsWon + m.player2LegsWon);
+            if (m.status === 'completed' && !matchingDbMatch.ended_at) {
+              updatePayload.ended_at = new Date().toISOString();
+            }
+          }
+
+          if (needsStationUpdate && tmid) {
+            updatePayload.active_station_name = `nakka:${tmid}`;
+          }
+
+          const { error: matchUpdateErr } = await supabase
+            .from('matches')
+            .update(updatePayload)
+            .eq('id', matchingDbMatch.id);
+
+          if (!matchUpdateErr) {
+            updatedMatchesCount++;
+          }
+        }
+      }
+    }
+  }
+
+  // If Nakka tournament completed, finalize tournament in Dartify
+  if (nakka.isCompleted) {
+    await supabase
+      .from('tournaments')
+      .update({
+        status: 'completed',
+        registration_fields: {
+          ...currentReg,
+          nakka_tdid: nakkaTdid,
+          nakka_completed: true,
+        },
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', tournamentId);
+
+    // Confirm all participants
+    await supabase
+      .from('players')
+      .update({ check_in_status: 'confirmed', checked_in: true })
+      .eq('tournament_id', tournamentId);
+  }
+
+  return {
+    success: true,
+    updatedMatchesCount,
+    isCompleted: nakka.isCompleted,
   };
 }
 

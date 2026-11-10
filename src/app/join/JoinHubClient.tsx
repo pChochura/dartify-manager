@@ -16,6 +16,7 @@ import {
   Calendar,
   Lock,
   QrCode,
+  Radio,
   Search,
   Shield,
   Target,
@@ -30,6 +31,7 @@ import {
   type TournamentStatusFilter,
 } from '@/domain/tournament/listing';
 import { NakkaTournamentsSection } from '@/features/organizer-dashboard/NakkaDashboardSections';
+import { isNakkaTournament } from '@/domain/integrations/nakka/live-sync';
 import { useUserAccess } from '@/hooks/useUserAccess';
 import type { PublicHubTournament } from '@/infrastructure/supabase/read-models/listing-views';
 
@@ -276,15 +278,28 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
                   clubSlug={tourn.club_slug}
                   venueAddress={tourn.venue_address}
                   status={
-                    <StatusBadge
-                      tone={getTournamentStatusTone(tourn.status)}
-                    >
-                      {isOpen
-                        ? tTourn('status.open')
-                        : tourn.status === 'in_progress'
-                        ? tTourn('status.in_progress')
-                        : tTourn('status.completed')}
-                    </StatusBadge>
+                    (() => {
+                      const isLive = tourn.status === 'in_progress' && isNakkaTournament(tourn.registration_fields);
+                      if (isLive) {
+                        return (
+                          <StatusBadge tone="brand">
+                            <Radio className="size-3 shrink-0" />
+                            {tTourn('status.nakkaLive')}
+                          </StatusBadge>
+                        );
+                      }
+                      return (
+                        <StatusBadge
+                          tone={getTournamentStatusTone(tourn.status)}
+                        >
+                          {isOpen
+                            ? tTourn('status.open')
+                            : tourn.status === 'in_progress'
+                            ? tTourn('status.in_progress')
+                            : tTourn('status.completed')}
+                        </StatusBadge>
+                      );
+                    })()
                   }
                   metadata={
                     <div className="flex flex-col gap-2 w-full">
