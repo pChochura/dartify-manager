@@ -13,7 +13,7 @@ import {
   Copy,
   Check,
   Loader2,
-  Info,
+  Search,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -31,6 +31,7 @@ import type {
 import { searchNakkaEventsAction } from '@/app/actions/nakka';
 import { ImportWholeNakkaTournamentDialog } from '@/features/tournament-import-export/ImportWholeNakkaTournamentDialog';
 import { ImportWholeNakkaLeagueDialog } from '@/features/league-management/ImportWholeNakkaLeagueDialog';
+import { useUserAccess } from '@/hooks/useUserAccess';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -40,22 +41,27 @@ import { cn } from '@/lib/utils';
 interface NakkaTournamentsSectionProps {
   keyword?: string;
   subTab?: 'active' | 'history' | 'trash';
+  showVenueSettingsLink?: boolean;
+  canImport?: boolean;
   onTournamentImported?: (tournamentId: string) => void;
 }
 
 export function NakkaTournamentsSection({
   keyword = '',
   subTab = 'active',
+  showVenueSettingsLink = true,
+  canImport: canImportProp,
   onTournamentImported,
 }: NakkaTournamentsSectionProps) {
   const t = useTranslations('Dashboard.nakkaTournaments');
   const locale = useLocale();
+  const { isOrganizer } = useUserAccess();
+  const canImport = canImportProp ?? isOrganizer;
 
   // Minimized by default
   const [isOpen, setIsOpen] = useState(false);
   const [allTournaments, setAllTournaments] = useState<NakkaPublicTournamentItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasFetched, setHasFetched] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -72,39 +78,49 @@ export function NakkaTournamentsSection({
     });
   }, [locale]);
 
-  // Download once from Nakka API
-  const loadTournaments = useCallback(async () => {
+  // Download from Nakka API
+  const loadTournaments = useCallback(
+    async (queryToSearch: string) => {
+      const q = queryToSearch.trim();
+      if (!q) {
+        setAllTournaments([]);
+        return;
+      }
+
+      setIsLoading(true);
+      setErrorMessage(null);
+
+      try {
+        const res = await searchNakkaEventsAction(q);
+        if (res.error) {
+          setErrorMessage(res.error);
+          setAllTournaments([]);
+        } else {
+          setAllTournaments(res.tournaments || []);
+        }
+      } catch {
+        setErrorMessage(t('fetchError'));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t]
+  );
+
+  // Query whenever trimmedKeyword changes with debounce
+  useEffect(() => {
     if (!trimmedKeyword) {
       setAllTournaments([]);
-      setHasFetched(true);
+      setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
-    setErrorMessage(null);
+    const timer = setTimeout(() => {
+      loadTournaments(trimmedKeyword);
+    }, 350);
 
-    try {
-      const res = await searchNakkaEventsAction(trimmedKeyword);
-      if (res.error) {
-        setErrorMessage(res.error);
-        setAllTournaments([]);
-      } else {
-        setAllTournaments(res.tournaments || []);
-      }
-    } catch {
-      setErrorMessage(t('fetchError'));
-    } finally {
-      setIsLoading(false);
-      setHasFetched(true);
-    }
-  }, [trimmedKeyword, t]);
-
-  // Initial download once on mount if keyword is configured
-  useEffect(() => {
-    if (!hasFetched && trimmedKeyword) {
-      loadTournaments();
-    }
-  }, [hasFetched, trimmedKeyword, loadTournaments]);
+    return () => clearTimeout(timer);
+  }, [trimmedKeyword, loadTournaments]);
 
   // Filter locally based on subTab
   const filteredTournaments = useMemo(() => {
@@ -172,13 +188,13 @@ export function NakkaTournamentsSection({
           />
         </Button>
 
-        {isOpen && trimmedKeyword && (
+        {isOpen && trimmedKeyword ? (
           <TooltipGuide content={t('refreshTooltip')}>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              onClick={loadTournaments}
+              onClick={() => loadTournaments(trimmedKeyword)}
               disabled={isLoading}
               className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground"
               aria-label={t('refreshTooltip')}
@@ -186,30 +202,39 @@ export function NakkaTournamentsSection({
               <RotateCw className={cn('size-3.5', isLoading && 'animate-spin')} />
             </Button>
           </TooltipGuide>
-        )}
+        ) : null}
       </div>
 
       {/* Standalone List Body */}
       <CollapsibleBanner open={isOpen} className={cn(isOpen && 'mt-5')}>
         {!trimmedKeyword ? (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/40 bg-muted/10">
-            <div className="flex items-start gap-3">
-              <Info className="size-4 text-primary shrink-0 mt-0.5" />
-              <div className="flex flex-col">
-                <p className="text-xs font-semibold text-foreground">
-                  {t('emptyKeywordTitle')}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  {t('emptyKeywordDesc')}
-                </p>
+          showVenueSettingsLink ? (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/40 bg-muted/10">
+              <div className="flex items-start gap-3">
+                <Globe className="size-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col">
+                  <p className="text-xs font-semibold text-foreground">
+                    {t('emptyKeywordTitle')}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    {t('emptyKeywordDesc')}
+                  </p>
+                </div>
               </div>
+              <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold shrink-0">
+                <Link href="/dashboard?tab=venue">
+                  <span>{t('configureKeywordBtn')}</span>
+                </Link>
+              </Button>
             </div>
-            <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold shrink-0">
-              <Link href="/dashboard?tab=venue">
-                <span>{t('configureKeywordBtn')}</span>
-              </Link>
-            </Button>
-          </div>
+          ) : (
+            <EmptyState
+              size="compact"
+              icon={<Search className="size-5 text-muted-foreground" />}
+              title={t('searchInvitationTitle')}
+              description={t('searchInvitationDesc')}
+            />
+          )
         ) : isLoading ? (
           <div className="flex items-center justify-center p-8 gap-2.5 text-xs text-muted-foreground font-semibold">
             <Loader2 className="size-4 text-primary animate-spin" />
@@ -294,19 +319,21 @@ export function NakkaTournamentsSection({
                       </a>
                     </Button>
 
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedTournamentId(tourney.tdid);
-                        setIsImportOpen(true);
-                      }}
-                      className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
-                    >
-                      <Download className="size-3.5" />
-                      <span>{t('importToDartify')}</span>
-                    </Button>
+                    {canImport ? (
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedTournamentId(tourney.tdid);
+                          setIsImportOpen(true);
+                        }}
+                        className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                      >
+                        <Download className="size-3.5" />
+                        <span>{t('importToDartify')}</span>
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               );
@@ -341,17 +368,24 @@ export function NakkaTournamentsSection({
 
 interface NakkaLeaguesSectionProps {
   keyword?: string;
+  showVenueSettingsLink?: boolean;
+  canImport?: boolean;
 }
 
-export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) {
+export function NakkaLeaguesSection({
+  keyword = '',
+  showVenueSettingsLink = true,
+  canImport: canImportProp,
+}: NakkaLeaguesSectionProps) {
   const t = useTranslations('Dashboard.nakkaLeagues');
   const locale = useLocale();
+  const { isOrganizer } = useUserAccess();
+  const canImport = canImportProp ?? isOrganizer;
 
   // Minimized by default
   const [isOpen, setIsOpen] = useState(false);
   const [leagues, setLeagues] = useState<NakkaPublicLeagueItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasFetched, setHasFetched] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -366,38 +400,48 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
     });
   }, [locale]);
 
-  // Download once from Nakka API
-  const loadLeagues = useCallback(async () => {
+  // Download from Nakka API
+  const loadLeagues = useCallback(
+    async (queryToSearch: string) => {
+      const q = queryToSearch.trim();
+      if (!q) {
+        setLeagues([]);
+        return;
+      }
+
+      setIsLoading(true);
+      setErrorMessage(null);
+
+      try {
+        const res = await searchNakkaEventsAction(q);
+        if (res.error) {
+          setErrorMessage(res.error);
+          setLeagues([]);
+        } else {
+          setLeagues(res.leagues || []);
+        }
+      } catch {
+        setErrorMessage(t('fetchError'));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [t]
+  );
+
+  useEffect(() => {
     if (!trimmedKeyword) {
       setLeagues([]);
-      setHasFetched(true);
+      setIsLoading(false);
       return;
     }
 
-    setIsLoading(true);
-    setErrorMessage(null);
+    const timer = setTimeout(() => {
+      loadLeagues(trimmedKeyword);
+    }, 350);
 
-    try {
-      const res = await searchNakkaEventsAction(trimmedKeyword);
-      if (res.error) {
-        setErrorMessage(res.error);
-        setLeagues([]);
-      } else {
-        setLeagues(res.leagues || []);
-      }
-    } catch {
-      setErrorMessage(t('fetchError'));
-    } finally {
-      setIsLoading(false);
-      setHasFetched(true);
-    }
-  }, [trimmedKeyword, t]);
-
-  useEffect(() => {
-    if (!hasFetched && trimmedKeyword) {
-      loadLeagues();
-    }
-  }, [hasFetched, trimmedKeyword, loadLeagues]);
+    return () => clearTimeout(timer);
+  }, [trimmedKeyword, loadLeagues]);
 
   const handleCopyId = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -444,13 +488,13 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
           />
         </Button>
 
-        {isOpen && trimmedKeyword && (
+        {isOpen && trimmedKeyword ? (
           <TooltipGuide content={t('refreshTooltip')}>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              onClick={loadLeagues}
+              onClick={() => loadLeagues(trimmedKeyword)}
               disabled={isLoading}
               className="size-8 p-0 rounded-xl text-muted-foreground hover:text-foreground"
               aria-label={t('refreshTooltip')}
@@ -458,30 +502,39 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
               <RotateCw className={cn('size-3.5', isLoading && 'animate-spin')} />
             </Button>
           </TooltipGuide>
-        )}
+        ) : null}
       </div>
 
       {/* Standalone List Body */}
       <CollapsibleBanner open={isOpen} className={cn(isOpen && 'mt-5')}>
         {!trimmedKeyword ? (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/40 bg-muted/10">
-            <div className="flex items-start gap-3">
-              <Info className="size-4 text-primary shrink-0 mt-0.5" />
-              <div className="flex flex-col">
-                <p className="text-xs font-semibold text-foreground">
-                  {t('emptyKeywordTitle')}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                  {t('emptyKeywordDesc')}
-                </p>
+          showVenueSettingsLink ? (
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border/40 bg-muted/10">
+              <div className="flex items-start gap-3">
+                <Globe className="size-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col">
+                  <p className="text-xs font-semibold text-foreground">
+                    {t('emptyKeywordTitle')}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                    {t('emptyKeywordDesc')}
+                  </p>
+                </div>
               </div>
+              <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold shrink-0">
+                <Link href="/dashboard?tab=venue">
+                  <span>{t('configureKeywordBtn')}</span>
+                </Link>
+              </Button>
             </div>
-            <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold shrink-0">
-              <Link href="/dashboard?tab=venue">
-                <span>{t('configureKeywordBtn')}</span>
-              </Link>
-            </Button>
-          </div>
+          ) : (
+            <EmptyState
+              size="compact"
+              icon={<Search className="size-5 text-muted-foreground" />}
+              title={t('searchInvitationTitle')}
+              description={t('searchInvitationDesc')}
+            />
+          )
         ) : isLoading ? (
           <div className="flex items-center justify-center p-8 gap-2.5 text-xs text-muted-foreground font-semibold">
             <Loader2 className="size-4 text-primary animate-spin" />
@@ -559,19 +612,21 @@ export function NakkaLeaguesSection({ keyword = '' }: NakkaLeaguesSectionProps) 
                       </a>
                     </Button>
 
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      onClick={() => {
-                        setSelectedLeagueId(league.lgid);
-                        setIsImportOpen(true);
-                      }}
-                      className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
-                    >
-                      <Download className="size-3.5" />
-                      <span>{t('importLeagueBtn')}</span>
-                    </Button>
+                    {canImport ? (
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedLeagueId(league.lgid);
+                          setIsImportOpen(true);
+                        }}
+                        className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
+                      >
+                        <Download className="size-3.5" />
+                        <span>{t('importLeagueBtn')}</span>
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               );

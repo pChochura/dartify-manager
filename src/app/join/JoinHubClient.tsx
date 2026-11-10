@@ -29,6 +29,7 @@ import {
   type TournamentGameModeFilter,
   type TournamentStatusFilter,
 } from '@/domain/tournament/listing';
+import { NakkaTournamentsSection } from '@/features/organizer-dashboard/NakkaDashboardSections';
 import type { PublicHubTournament } from '@/infrastructure/supabase/read-models/listing-views';
 
 interface JoinHubClientProps {
@@ -361,6 +362,15 @@ export function JoinHubClient({ initialTournaments }: JoinHubClientProps) {
           </div>
         )}
       </section>
+
+      {/* Connected Nakka (n01) Tournaments */}
+      <div className="pt-2">
+        <NakkaTournamentsSection
+          keyword={searchQuery}
+          subTab={statusFilter === 'completed' ? 'history' : 'active'}
+          showVenueSettingsLink={false}
+        />
+      </div>
     </div>
   );
 }
