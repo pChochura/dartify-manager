@@ -23,6 +23,9 @@ export interface PlayerTournamentStats {
   tons: number; // 100 - 139
   highTons: number; // 140 - 179
   maxes: number; // 180
+  highestCheckout?: number | null;
+  highCheckouts?: number[];
+  bestLegDarts?: number | null;
 }
 
 export interface TournamentCompletedSummary {
@@ -100,22 +103,39 @@ export function computeTournamentPlayerStats(
     // High throws calculation from throws (points_scored >= 100, not bust)
     const playerThrows = throws.filter((th) => th.player_id === player.id);
     const highThrows: number[] = [];
+    const highCheckouts: number[] = [];
+    let highestCheckout: number | null = null;
     let tons = 0;
     let highTons = 0;
     let maxes = 0;
     let doublesHit = 0;
     let doublesAttempts = 0;
 
+    // Track leg visit counts for won legs to determine best leg darts
+    const legVisitsWon: Record<string, number> = {};
+
     for (const th of playerThrows) {
       const isBust = Boolean(th.is_bust);
       const pts = Number(th.points_scored ?? 0);
       const scoreAfter = th.score_after != null ? Number(th.score_after) : null;
       const scoreBefore = th.score_before != null ? Number(th.score_before) : null;
+      const matchLegKey = `${th.match_id}_${th.leg_number ?? 1}`;
 
       // Checkout attempt & hit detection
       if (scoreAfter === 0 && !isBust) {
         doublesHit += 1;
         doublesAttempts += 1;
+        if (highestCheckout === null || pts > highestCheckout) {
+          highestCheckout = pts;
+        }
+        if (pts >= 100) {
+          highCheckouts.push(pts);
+        }
+        // Count total visits in this leg for this player
+        const playerLegVisits = playerThrows.filter(
+          (t) => t.match_id === th.match_id && (t.leg_number ?? 1) === (th.leg_number ?? 1)
+        ).length;
+        legVisitsWon[matchLegKey] = playerLegVisits;
       } else if (scoreBefore !== null && scoreBefore <= 50) {
         doublesAttempts += 1;
       }
@@ -132,6 +152,17 @@ export function computeTournamentPlayerStats(
       }
     }
     highThrows.sort((a, b) => b - a);
+    highCheckouts.sort((a, b) => b - a);
+
+    let bestLegDarts: number | null = null;
+    for (const visits of Object.values(legVisitsWon)) {
+      if (visits > 0) {
+        const darts = visits * 3;
+        if (bestLegDarts === null || darts < bestLegDarts) {
+          bestLegDarts = darts;
+        }
+      }
+    }
 
     const doublePercentage =
       doublesAttempts > 0
@@ -166,6 +197,9 @@ export function computeTournamentPlayerStats(
       tons,
       highTons,
       maxes,
+      highestCheckout,
+      highCheckouts,
+      bestLegDarts,
     };
   });
 

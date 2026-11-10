@@ -1,5 +1,7 @@
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 import type { Db } from '../match-mappers';
+import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
+import { mapNakkaMatchDetailToTurns } from '@/domain/integrations/nakka/mapper';
 
 export interface MatchContext {
   match: MatchRow;
@@ -33,14 +35,120 @@ async function loadThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
   return data ?? [];
 }
 
-/** Loads all recorded throws for a match in chronological order. */
+/** Loads all recorded throws for a match in chronological order, automatically hydrating from Nakka if needed. */
 export async function loadMatchThrows(db: Db, matchId: string): Promise<ThrowRow[]> {
-  const { data } = await db
-    .from('throws')
-    .select('*')
-    .eq('match_id', matchId)
-    .order('created_at', { ascending: true });
-  return data ?? [];
+  return await hydrateNakkaThrowsIfMissing(db, matchId);
+}
+
+/**
+ * Automatically hydrates Nakka turn-by-turn throws if a match is linked to Nakka (via active_station_name: nakka:{tmid})
+ * and does not yet have throws stored in Dartify database.
+ */
+export async function hydrateNakkaThrowsIfMissing(
+  db: Db,
+  matchId: string,
+  providedMatch?: MatchRow | null
+): Promise<ThrowRow[]> {
+  let throws = await loadThrows(db, matchId);
+  if (throws.length > 0) return throws;
+
+  let match = providedMatch;
+  if (!match) {
+    const { data } = await db.from('matches').select('*').eq('id', matchId).maybeSingle();
+    match = data ?? null;
+  }
+  if (!match || !match.player1_id || !match.player2_id) return throws;
+
+  // 1. Direct match with Nakka tmid
+  let tmid = match.active_station_name?.startsWith('nakka:')
+    ? match.active_station_name.replace(/^nakka:/, '')
+    : null;
+
+  // 2. Self-healing fallback: if active_station_name is missing, try to find tmid from tournament's sister nakka matches
+  if (!tmid && match.tournament_id) {
+    try {
+      const { data: sisterMatches } = await db
+        .from('matches')
+        .select('active_station_name')
+        .eq('tournament_id', match.tournament_id)
+        .like('active_station_name', 'nakka:%')
+        .limit(1);
+
+      const sisterToken = sisterMatches?.[0]?.active_station_name;
+      const tdidMatch = sisterToken?.match(/^nakka:(t_[a-zA-Z0-9]+_[0-9]+)/);
+      if (tdidMatch) {
+        const tdid = tdidMatch[1];
+        const client = new NakkaHttpClient();
+        const listRes = await client.fetchTournamentMatchList(tdid);
+        if (listRes.ok) {
+          const { data: matchPlayers } = await db
+            .from('players')
+            .select('id, nickname')
+            .in('id', [match.player1_id, match.player2_id]);
+
+          const p1 = matchPlayers?.find((p) => p.id === match!.player1_id);
+          const p2 = matchPlayers?.find((p) => p.id === match!.player2_id);
+
+          const found = listRes.value.find((hist) => {
+            const byName =
+              (p1 && p2 && hist.p1name === p1.nickname && hist.p2name === p2.nickname) ||
+              (p1 && p2 && hist.p1name === p2.nickname && hist.p2name === p1.nickname);
+            const byGroup =
+              match!.group_number !== null &&
+              hist.tmid.includes(`_rr_${match!.group_number - 1}_`);
+            return byName || byGroup;
+          });
+
+          if (found?.tmid) {
+            tmid = found.tmid;
+            await db
+              .from('matches')
+              .update({ active_station_name: `nakka:${tmid}` })
+              .eq('id', match.id);
+          }
+        }
+      }
+    } catch (err) {
+      console.error('Self-healing Nakka match lookup failed:', err);
+    }
+  }
+
+  if (!tmid) return throws;
+
+  try {
+    const client = new NakkaHttpClient();
+    const detailRes = await client.fetchMatchDetail(tmid);
+    if (detailRes.ok) {
+      const mappedRes = mapNakkaMatchDetailToTurns(detailRes.value, {
+        matchId: match.id,
+        player1Id: match.player1_id,
+        player2Id: match.player2_id,
+      });
+      if (mappedRes.ok && mappedRes.value.turns.length > 0) {
+        const { turns } = mappedRes.value;
+        const baseTime = Date.now();
+        const rowsToInsert = turns.map((t, idx) => ({
+          id: crypto.randomUUID(),
+          match_id: match.id,
+          leg_number: t.legNumber,
+          round_number: t.roundNumber,
+          player_id: t.playerId,
+          points_scored: t.pointsScored,
+          score_before: t.scoreBefore,
+          score_after: t.scoreAfter,
+          is_bust: t.isBust,
+          thrower_slot: t.throwerSlot,
+          created_at: new Date(baseTime + idx * 100).toISOString(),
+        }));
+        await db.from('throws').insert(rowsToInsert);
+        throws = await loadThrows(db, matchId);
+      }
+    }
+  } catch (e) {
+    console.error('Failed to auto-hydrate Nakka match throws:', e);
+  }
+
+  return throws;
 }
 
 export type ScorerViewResult =
@@ -64,6 +172,8 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
     board = data ?? null;
   }
 
+  const throws = await hydrateNakkaThrowsIfMissing(db, matchId, match);
+
   const [matchesRes, playersRes, boardsRes] = await Promise.all([
     db.from('matches').select('*').eq('tournament_id', tournament.id).order('round', { ascending: true }).order('match_order', { ascending: true }),
     db.from('players').select('*').eq('tournament_id', tournament.id),
@@ -82,7 +192,7 @@ export async function loadScorerView(db: Db, matchId: string): Promise<ScorerVie
       player1,
       player2,
       referee,
-      throws: await loadThrows(db, matchId),
+      throws,
       tournamentMatches,
       tournamentPlayers,
       tournamentBoards,

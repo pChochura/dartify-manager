@@ -10,6 +10,10 @@ import type {
   PlannedNakkaLeagueImport,
   PlannedNakkaLeagueRound,
   PlannedNakkaLeaguePlayer,
+  NakkaMatchDetailDto,
+  NakkaMatchTurn,
+  NakkaMatchRichStats,
+  NakkaHighCheckout,
 } from './types';
 
 /**
@@ -786,5 +790,189 @@ export function mapNakkaLeagueToImport(
     players,
   });
 }
+
+/**
+ * Maps raw Nakka match detail payload (from cmd=match_view) into normalized
+ * Dartify match turns and rich match statistics (all high finishes, 180s, etc.)
+ */
+export function mapNakkaMatchDetailToTurns(
+  raw: unknown,
+  context: {
+    matchId: string;
+    player1Id: string;
+    player2Id: string;
+    player1Name?: string;
+    player2Name?: string;
+    startScore?: number;
+  }
+): Result<{ turns: NakkaMatchTurn[]; stats: NakkaMatchRichStats }> {
+  if (!raw || typeof raw !== 'object') {
+    return err('invalid_input', 'Nakka match detail is empty or invalid.');
+  }
+
+  const data = raw as NakkaMatchDetailDto;
+  const legData = Array.isArray(data.legData) ? data.legData : [];
+  if (legData.length === 0) {
+    return err('invalid_input', 'Nakka match contains no leg data.');
+  }
+
+  const p1Name = context.player1Name || data.statsData?.[0]?.name || 'Player 1';
+  const p2Name = context.player2Name || data.statsData?.[1]?.name || 'Player 2';
+  const defaultStart = data.startScore || context.startScore || 501;
+
+  const turns: NakkaMatchTurn[] = [];
+  const highCheckouts: NakkaHighCheckout[] = [];
+
+  let p1_180s = 0;
+  let p2_180s = 0;
+  let p1_140s = 0;
+  let p2_140s = 0;
+  let p1_100s = 0;
+  let p2_100s = 0;
+
+  let p1F9Score = 0;
+  let p1F9Turns = 0;
+  let p2F9Score = 0;
+  let p2F9Turns = 0;
+
+  let p1BestLegDarts: number | undefined;
+  let p2BestLegDarts: number | undefined;
+
+  for (let legIdx = 0; legIdx < legData.length; legIdx++) {
+    const leg = legData[legIdx];
+    const legNumber = legIdx + 1;
+    const playerData = Array.isArray(leg.playerData) ? leg.playerData : [];
+
+    const p1Visits = Array.isArray(playerData[0]) ? playerData[0] : [];
+    const p2Visits = Array.isArray(playerData[1]) ? playerData[1] : [];
+
+    // Track best leg dart count
+    if (leg.winner === 0 && p1Visits.length > 1) {
+      const dartsInLeg = (p1Visits.length - 1) * 3;
+      p1BestLegDarts = p1BestLegDarts ? Math.min(p1BestLegDarts, dartsInLeg) : dartsInLeg;
+    } else if (leg.winner === 1 && p2Visits.length > 1) {
+      const dartsInLeg = (p2Visits.length - 1) * 3;
+      p2BestLegDarts = p2BestLegDarts ? Math.min(p2BestLegDarts, dartsInLeg) : dartsInLeg;
+    }
+
+    // Process visits for Player 1 (slot 1)
+    for (let i = 1; i < p1Visits.length; i++) {
+      const prev = p1Visits[i - 1];
+      const cur = p1Visits[i];
+      const scoreBefore = typeof prev?.left === 'number' ? prev.left : defaultStart;
+      const scoreAfter = typeof cur?.left === 'number' ? cur.left : 0;
+
+      let pointsScored = typeof cur?.score === 'number' ? cur.score : 0;
+      if (pointsScored < 0 && scoreAfter === 0) {
+        pointsScored = scoreBefore;
+      } else if (pointsScored < 0) {
+        pointsScored = Math.abs(pointsScored);
+      }
+
+      const isBust = pointsScored === 0 && scoreBefore === scoreAfter && scoreBefore > 0;
+
+      turns.push({
+        legNumber,
+        roundNumber: i,
+        playerId: context.player1Id,
+        throwerSlot: 1,
+        pointsScored,
+        scoreBefore,
+        scoreAfter,
+        isBust,
+      });
+
+      if (pointsScored === 180) p1_180s++;
+      else if (pointsScored >= 140) p1_140s++;
+      else if (pointsScored >= 100) p1_100s++;
+
+      if (scoreAfter === 0 && pointsScored >= 100) {
+        highCheckouts.push({
+          finish: pointsScored,
+          legNumber,
+          playerId: context.player1Id,
+          playerName: p1Name,
+        });
+      }
+
+      if (i <= 3) {
+        p1F9Score += pointsScored;
+        p1F9Turns++;
+      }
+    }
+
+    // Process visits for Player 2 (slot 2)
+    for (let i = 1; i < p2Visits.length; i++) {
+      const prev = p2Visits[i - 1];
+      const cur = p2Visits[i];
+      const scoreBefore = typeof prev?.left === 'number' ? prev.left : defaultStart;
+      const scoreAfter = typeof cur?.left === 'number' ? cur.left : 0;
+
+      let pointsScored = typeof cur?.score === 'number' ? cur.score : 0;
+      if (pointsScored < 0 && scoreAfter === 0) {
+        pointsScored = scoreBefore;
+      } else if (pointsScored < 0) {
+        pointsScored = Math.abs(pointsScored);
+      }
+
+      const isBust = pointsScored === 0 && scoreBefore === scoreAfter && scoreBefore > 0;
+
+      turns.push({
+        legNumber,
+        roundNumber: i,
+        playerId: context.player2Id,
+        throwerSlot: 2,
+        pointsScored,
+        scoreBefore,
+        scoreAfter,
+        isBust,
+      });
+
+      if (pointsScored === 180) p2_180s++;
+      else if (pointsScored >= 140) p2_140s++;
+      else if (pointsScored >= 100) p2_100s++;
+
+      if (scoreAfter === 0 && pointsScored >= 100) {
+        highCheckouts.push({
+          finish: pointsScored,
+          legNumber,
+          playerId: context.player2Id,
+          playerName: p2Name,
+        });
+      }
+
+      if (i <= 3) {
+        p2F9Score += pointsScored;
+        p2F9Turns++;
+      }
+    }
+  }
+
+  const player1FirstNineAvg =
+    p1F9Turns > 0 ? Number(((p1F9Score / p1F9Turns)).toFixed(2)) : undefined;
+  const player2FirstNineAvg =
+    p2F9Turns > 0 ? Number(((p2F9Score / p2F9Turns)).toFixed(2)) : undefined;
+
+  highCheckouts.sort((a, b) => b.finish - a.finish);
+
+  return ok({
+    turns,
+    stats: {
+      matchId: context.matchId,
+      highCheckouts,
+      player1OneEighties: p1_180s,
+      player2OneEighties: p2_180s,
+      player1OneForties: p1_140s,
+      player2OneForties: p2_140s,
+      player1OneHundreds: p1_100s,
+      player2OneHundreds: p2_100s,
+      player1FirstNineAvg,
+      player2FirstNineAvg,
+      player1BestLegDarts: p1BestLegDarts,
+      player2BestLegDarts: p2BestLegDarts,
+    },
+  });
+}
+
 
 

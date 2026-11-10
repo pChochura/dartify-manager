@@ -9,6 +9,7 @@ import {
   parseNakkaLeagueIdFromUrl,
   parseNakkaPlayerIdFromUrl,
   mapNakkaLeagueToImport,
+  mapNakkaMatchDetailToTurns,
 } from './mapper';
 
 describe('Nakka Integration Mapper', () => {
@@ -466,6 +467,99 @@ describe('Nakka Integration Mapper', () => {
         'Unknown Player',
         'Unknown Player (2)',
       ]);
+    });
+  });
+
+  describe('mapNakkaMatchDetailToTurns', () => {
+    it('maps Nakka turn-by-turn playerData to Dartify turns and extracts rich stats', () => {
+      const sampleMatch = {
+        title: 'Final',
+        startScore: 501,
+        legData: [
+          {
+            first: 0,
+            winner: 1,
+            playerData: [
+              [
+                { score: 0, left: 501 },
+                { score: 180, left: 321 },
+                { score: 140, left: 181 },
+                { score: 100, left: 81 },
+                { score: 41, left: 40 },
+              ],
+              [
+                { score: 0, left: 501 },
+                { score: 100, left: 401 },
+                { score: 140, left: 261 },
+                { score: 100, left: 161 },
+                { score: 161, left: 0 }, // Century checkout!
+              ],
+            ],
+          },
+          {
+            first: 1,
+            winner: 0,
+            playerData: [
+              [
+                { score: 0, left: 501 },
+                { score: 180, left: 321 },
+                { score: 180, left: 141 },
+                { score: 141, left: 0 }, // 141 checkout! 9-darter (3 turns * 3 = 9 darts)
+              ],
+              [
+                { score: 0, left: 501 },
+                { score: 60, left: 441 },
+                { score: 60, left: 381 },
+              ],
+            ],
+          },
+        ],
+      };
+
+      const result = mapNakkaMatchDetailToTurns(sampleMatch, {
+        matchId: 'm123',
+        player1Id: 'p1',
+        player2Id: 'p2',
+        player1Name: 'Luke Littler',
+        player2Name: 'Michael van Gerwen',
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      const { turns, stats } = result.value;
+      expect(turns).toHaveLength(13); // Leg 1: 4 + 4 = 8, Leg 2: 3 + 2 = 5 -> Total: 13 turns
+
+      // Milestones & High Checkouts
+      expect(stats.highCheckouts).toHaveLength(2);
+      expect(stats.highCheckouts[0].finish).toBe(161);
+      expect(stats.highCheckouts[0].playerName).toBe('Michael van Gerwen');
+      expect(stats.highCheckouts[1].finish).toBe(141);
+      expect(stats.highCheckouts[1].playerName).toBe('Luke Littler');
+
+      expect(stats.player1OneEighties).toBe(3); // 1 in leg 1, 2 in leg 2
+      expect(stats.player1OneForties).toBe(2);  // 140 in leg 1, 141 in leg 2
+      expect(stats.player1OneHundreds).toBe(1); // 100 in leg 1
+
+      expect(stats.player2OneEighties).toBe(0);
+      expect(stats.player2OneForties).toBe(2);  // 140, 161
+      expect(stats.player2OneHundreds).toBe(2); // 100, 100
+
+      // Best leg darts
+      expect(stats.player1BestLegDarts).toBe(9); // 3 turns * 3 darts = 9
+      expect(stats.player2BestLegDarts).toBe(12); // 4 turns * 3 darts = 12
+    });
+
+    it('returns error when leg data is missing or empty', () => {
+      expect(
+        mapNakkaMatchDetailToTurns({}, { matchId: 'm1', player1Id: 'p1', player2Id: 'p2' }).ok
+      ).toBe(false);
+      expect(
+        mapNakkaMatchDetailToTurns(
+          { legData: [] },
+          { matchId: 'm1', player1Id: 'p1', player2Id: 'p2' }
+        ).ok
+      ).toBe(false);
     });
   });
 });

@@ -10,6 +10,8 @@ import {
   Swords,
   TrendingUp,
   Play,
+  Download,
+  Loader2,
 } from '@/components/icons';
 import { Dialog, DialogContent, DialogHeader, DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/EmptyState';
@@ -17,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
 import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
+import { syncNakkaMatchThrowsAction } from '@/app/actions/nakka';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
@@ -57,6 +60,27 @@ export function MatchThrowsModal({
   const [throws, setThrows] = useState<ThrowRow[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [selectedLeg, setSelectedLeg] = useState<number>(1);
+  const [isSyncingNakka, setIsSyncingNakka] = useState<boolean>(false);
+
+  const handleManualSyncNakka = async () => {
+    if (!liveMatch?.id) return;
+    setIsSyncingNakka(true);
+    try {
+      const res = await syncNakkaMatchThrowsAction(liveMatch.id);
+      if (res && 'success' in res && res.success) {
+        const fresh = await getMatchThrowsAction(liveMatch.id);
+        if (fresh && fresh.length > 0) {
+          setThrows(fresh);
+          const maxLeg = Math.max(1, ...fresh.map((th) => th.leg_number || 1));
+          setSelectedLeg(maxLeg);
+        }
+      }
+    } catch (e) {
+      console.error('Failed to sync throws manually from Nakka:', e);
+    } finally {
+      setIsSyncingNakka(false);
+    }
+  };
 
   // Sync state whenever open or match/matchId changes
   useEffect(() => {
@@ -912,6 +936,23 @@ export function MatchThrowsModal({
                 icon={<Target />}
                 title={t('noThrowsYetTitle')}
                 description={t('noThrowsYetDesc')}
+                action={
+                  liveMatch?.active_station_name?.startsWith('nakka:') ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={isSyncingNakka}
+                      onClick={handleManualSyncNakka}
+                    >
+                      {isSyncingNakka ? (
+                        <Loader2 className="size-3.5 mr-1.5 motion-safe:animate-spin" />
+                      ) : (
+                        <Download className="size-3.5 mr-1.5" />
+                      )}
+                      {isSyncingNakka ? t('syncingNakkaThrows') : t('syncNakkaThrows')}
+                    </Button>
+                  ) : null
+                }
               />
             ) : (
               <div className="flex flex-col gap-2.5 w-full min-w-0">

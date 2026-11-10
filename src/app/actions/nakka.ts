@@ -5,6 +5,7 @@ import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
 import {
   exportDartifyTournamentToNakka,
   parseNakkaPlayerIdFromUrl,
+  mapNakkaMatchDetailToTurns,
 } from '@/domain/integrations/nakka/mapper';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
 import { bulkAddPlayersAction } from '@/app/dashboard/tournaments/actions';
@@ -155,6 +156,28 @@ export async function importSingleNakkaTournament(
         .eq('tournament_id', tournamentId);
     }
 
+    // Query Nakka history match list to correlate match tmids for on-demand throws download
+    const historyListRes = await client.fetchTournamentMatchList(nakka.tournamentId);
+    const nakkaMatchesList = historyListRes.ok ? historyListRes.value : [];
+
+    const findMatchingTmid = (m: (typeof nakka.importedMatches)[number]): string | null => {
+      if (!m.player1NakkaId && !m.player2NakkaId) return null;
+      const found = nakkaMatchesList.find((hist) => {
+        const directMatch =
+          hist.p1tpid === m.player1NakkaId && hist.p2tpid === m.player2NakkaId;
+        const invertedMatch =
+          hist.p1tpid === m.player2NakkaId && hist.p2tpid === m.player1NakkaId;
+        const rrGroupMatch =
+          m.groupNumber !== null &&
+          m.groupNumber !== undefined &&
+          hist.tmid.includes(`_rr_${m.groupNumber - 1}_`) &&
+          hist.tmid.includes(m.player1NakkaId || '') &&
+          hist.tmid.includes(m.player2NakkaId || '');
+        return directMatch || invertedMatch || Boolean(rrGroupMatch);
+      });
+      return found?.tmid ?? null;
+    };
+
     // Assign UUIDs to matches so next_match_id can link properly
     const matchKeyToUuid = new Map<string, string>();
     for (const m of nakka.importedMatches) {
@@ -169,6 +192,7 @@ export async function importSingleNakkaTournament(
       const p2Id = m.player2NakkaId ? nakkaIdToDartifyId.get(m.player2NakkaId) ?? null : null;
       const winnerId = m.winnerNakkaId ? nakkaIdToDartifyId.get(m.winnerNakkaId) ?? null : null;
       const nextMatchId = (m.nextMatchKey && matchKeyToUuid.get(m.nextMatchKey)) || null;
+      const tmid = m.tmid || findMatchingTmid(m);
 
       return {
         id: matchId,
@@ -192,6 +216,7 @@ export async function importSingleNakkaTournament(
         player2_average: m.player2Average ?? null,
         next_match_id: nextMatchId,
         next_match_slot: m.nextMatchSlot ?? null,
+        active_station_name: tmid ? `nakka:${tmid}` : null,
         started_at: new Date().toISOString(),
         ended_at: m.status === 'completed' ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
@@ -594,5 +619,164 @@ export async function unlinkNakkaPlayerStatsAction() {
   }
 
   return { success: true };
+}
+
+/**
+ * Downloads turn-by-turn throws for a specific Nakka match and caches them in the Dartify database.
+ */
+export async function syncNakkaMatchThrowsAction(matchId: string) {
+  const supabase = createClient();
+  const { data: match } = await supabase
+    .from('matches')
+    .select('id, tournament_id, active_station_name, player1_id, player2_id, player1_average, player2_average')
+    .eq('id', matchId)
+    .single();
+
+  if (!match) {
+    return { error: 'Nie znaleziono meczu.' };
+  }
+
+  if (!match.active_station_name?.startsWith('nakka:')) {
+    return { error: 'Ten mecz nie jest powiązany z meczem w Nakka.' };
+  }
+
+  if (!match.player1_id || !match.player2_id) {
+    return { error: 'Mecz nie ma przypisanych obu graczy w bazie Dartify.' };
+  }
+
+  const tmid = match.active_station_name.replace(/^nakka:/, '');
+  const detailRes = await client.fetchMatchDetail(tmid);
+  if (!detailRes.ok) {
+    return { error: detailRes.error.message };
+  }
+
+  const mappedRes = mapNakkaMatchDetailToTurns(detailRes.value, {
+    matchId: match.id,
+    player1Id: match.player1_id,
+    player2Id: match.player2_id,
+  });
+
+  if (!mappedRes.ok) {
+    return { error: mappedRes.error.message };
+  }
+
+  const { turns, stats: richStats } = mappedRes.value;
+
+  if (turns.length === 0) {
+    return { error: 'W danych meczu Nakka nie znaleziono żadnych rzutów.' };
+  }
+
+  // Delete any existing throws before inserting to avoid duplicates
+  await supabase.from('throws').delete().eq('match_id', match.id);
+
+  const baseTime = Date.now();
+  const rowsToInsert = turns.map((t, idx) => ({
+    id: crypto.randomUUID(),
+    match_id: match.id,
+    leg_number: t.legNumber,
+    round_number: t.roundNumber,
+    player_id: t.playerId,
+    points_scored: t.pointsScored,
+    score_before: t.scoreBefore,
+    score_after: t.scoreAfter,
+    is_bust: t.isBust,
+    thrower_slot: t.throwerSlot,
+    created_at: new Date(baseTime + idx * 100).toISOString(),
+  }));
+
+  const { error: insertError } = await supabase.from('throws').insert(rowsToInsert);
+  if (insertError) {
+    return { error: `Błąd podczas zapisywania rzutów: ${insertError.message}` };
+  }
+
+  return {
+    success: true,
+    count: turns.length,
+    richStats,
+  };
+}
+
+/**
+ * Downloads turn-by-turn throws in concurrent background batches for all eligible Nakka matches in a tournament.
+ */
+export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
+  const supabase = createClient();
+  const { data: matches } = await supabase
+    .from('matches')
+    .select('id, active_station_name, player1_id, player2_id')
+    .eq('tournament_id', tournamentId);
+
+  if (!matches || matches.length === 0) {
+    return { error: 'Brak meczów w wybranym turnieju.' };
+  }
+
+  const nakkaMatches = matches.filter(
+    (m) => m.active_station_name?.startsWith('nakka:') && m.player1_id && m.player2_id
+  );
+
+  if (nakkaMatches.length === 0) {
+    return { error: 'W tym turnieju nie ma meczów zidentyfikowanych w Nakka do pobrania rzutów.' };
+  }
+
+  let syncedCount = 0;
+  let totalThrows = 0;
+
+  // Process in batches of 4 concurrent requests to be courteous to Nakka's servers
+  const BATCH_SIZE = 4;
+  for (let i = 0; i < nakkaMatches.length; i += BATCH_SIZE) {
+    const batch = nakkaMatches.slice(i, i + BATCH_SIZE);
+    await Promise.all(
+      batch.map(async (m) => {
+        try {
+          const tmid = m.active_station_name!.replace(/^nakka:/, '');
+          const detailRes = await client.fetchMatchDetail(tmid);
+          if (!detailRes.ok) return;
+
+          const mappedRes = mapNakkaMatchDetailToTurns(detailRes.value, {
+            matchId: m.id,
+            player1Id: m.player1_id!,
+            player2Id: m.player2_id!,
+          });
+
+          if (!mappedRes.ok) return;
+          const { turns } = mappedRes.value;
+
+          if (turns.length === 0) return;
+
+          await supabase.from('throws').delete().eq('match_id', m.id);
+
+          const baseTime = Date.now();
+          const rowsToInsert = turns.map((t, idx) => ({
+            id: crypto.randomUUID(),
+            match_id: m.id,
+            leg_number: t.legNumber,
+            round_number: t.roundNumber,
+            player_id: t.playerId,
+            points_scored: t.pointsScored,
+            score_before: t.scoreBefore,
+            score_after: t.scoreAfter,
+            is_bust: t.isBust,
+            thrower_slot: t.throwerSlot,
+            created_at: new Date(baseTime + idx * 100).toISOString(),
+          }));
+
+          const { error: insErr } = await supabase.from('throws').insert(rowsToInsert);
+          if (!insErr) {
+            syncedCount++;
+            totalThrows += turns.length;
+          }
+        } catch (e: unknown) {
+          console.error(`Error syncing throws for match ${m.id}:`, e);
+        }
+      })
+    );
+  }
+
+  return {
+    success: true,
+    totalEligible: nakkaMatches.length,
+    syncedCount,
+    totalThrows,
+  };
 }
 

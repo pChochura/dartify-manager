@@ -12,7 +12,11 @@ import {
   Share2,
   Check,
   Pencil,
+  Download,
+  Loader2,
 } from '@/components/icons';
+import { InlineNotice } from '@/components/InlineNotice';
+import { syncNakkaMatchThrowsAction } from '@/app/actions/nakka';
 import { AppFrame, AppHeader, PageContainer } from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -94,6 +98,32 @@ export function PublicMatchView({
   }, [initialMatch.id]);
 
   const [copied, setCopied] = useState(false);
+  const [isSyncingNakka, setIsSyncingNakka] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+
+  const handleSyncNakkaThrows = async () => {
+    setIsSyncingNakka(true);
+    setSyncNotice(null);
+    try {
+      const res = await syncNakkaMatchThrowsAction(match.id);
+      if (res.error) {
+        setSyncNotice({ message: res.error, tone: 'error' });
+      } else {
+        const fresh = await getMatchThrowsAction(match.id);
+        if (fresh && fresh.length > 0) {
+          setThrows(fresh);
+        }
+        setSyncNotice({
+          message: t('syncNakkaThrowsSuccess', { count: res.count ?? 0 }),
+          tone: 'success',
+        });
+      }
+    } catch {
+      setSyncNotice({ message: 'Błąd połączenia podczas pobierania rzutów.', tone: 'error' });
+    } finally {
+      setIsSyncingNakka(false);
+    }
+  };
 
   // Available legs
   const availableLegs = useMemo(() => {
@@ -296,6 +326,25 @@ export function PublicMatchView({
                 ? t('completedMatchBadge')
                 : t('liveMatchBadge')}
             </Badge>
+            {match.active_station_name?.startsWith('nakka:') && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSyncNakkaThrows}
+                disabled={isSyncingNakka}
+                className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
+                title={t('syncNakkaThrows')}
+              >
+                {isSyncingNakka ? (
+                  <Loader2 className="size-3.5 animate-spin text-primary" />
+                ) : (
+                  <Download className="size-3.5 text-muted-foreground" />
+                )}
+                <span className="hidden sm:inline">
+                  {isSyncingNakka ? t('syncingNakkaThrows') : t('syncNakkaThrows')}
+                </span>
+              </Button>
+            )}
             <Button
               asChild
               variant="outline"
@@ -309,6 +358,12 @@ export function PublicMatchView({
             </Button>
           </div>
         </div>
+
+        {syncNotice && (
+          <InlineNotice tone={syncNotice.tone}>
+            {syncNotice.message}
+          </InlineNotice>
+        )}
 
         {/* Scoreboard Hero: Unified Card with Hairline Divider */}
         <div className="w-[calc(100%+2rem)] max-w-[calc(100%+2rem)] min-w-0 -mx-4 sm:w-full sm:max-w-full sm:mx-0 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-y sm:border border-border/50 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs">
@@ -523,7 +578,9 @@ export function PublicMatchView({
                 </span>
               </div>
               <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
-                {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}
+                {p1Stats.firstNineAvg || p2Stats.firstNineAvg
+                  ? `F9: ${p1Stats.firstNineAvg ?? '—'} / ${p2Stats.firstNineAvg ?? '—'}`
+                  : `${player1?.nickname || 'P1'} vs ${player2?.nickname || 'P2'}`}
               </span>
             </div>
 
@@ -538,7 +595,9 @@ export function PublicMatchView({
                 <span>{p2Stats.dartsThrown}</span>
               </div>
               <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
-                {t('totalDartsThrown', { count: p1Stats.dartsThrown + p2Stats.dartsThrown })}
+                {p1Stats.bestLegDarts || p2Stats.bestLegDarts
+                  ? `${t('bestLeg')}: ${p1Stats.bestLegDarts ? p1Stats.bestLegDarts + 'd' : '—'} / ${p2Stats.bestLegDarts ? p2Stats.bestLegDarts + 'd' : '—'}`
+                  : t('totalDartsThrown', { count: p1Stats.dartsThrown + p2Stats.dartsThrown })}
               </span>
             </div>
 
@@ -581,14 +640,56 @@ export function PublicMatchView({
               <span className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">
                 {t('highFinishes')}
               </span>
-              <div className="flex items-center justify-center gap-1.5 font-mono text-xs font-bold text-foreground mt-2">
-                <span className={p1Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
-                  {p1Stats.highFinishes.length > 0 ? p1Stats.highFinishes.join(', ') : '—'}
-                </span>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono text-xs font-bold text-foreground mt-1.5">
+                <div className="flex flex-wrap items-center justify-center gap-1">
+                  {p1Stats.highCheckoutDetails && p1Stats.highCheckoutDetails.length > 0 ? (
+                    p1Stats.highCheckoutDetails.map((det, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                      >
+                        {det.finish}
+                        <span className="text-[9px] opacity-70">L{det.legNumber}</span>
+                      </span>
+                    ))
+                  ) : p1Stats.highFinishes.length > 0 ? (
+                    p1Stats.highFinishes.map((pts, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                      >
+                        {pts}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-muted-foreground/60">—</span>
+                  )}
+                </div>
                 <span className="opacity-30 text-xs px-0.5">vs</span>
-                <span className={p2Stats.highFinishes.length > 0 ? 'text-primary' : 'text-muted-foreground/60'}>
-                  {p2Stats.highFinishes.length > 0 ? p2Stats.highFinishes.join(', ') : '—'}
-                </span>
+                <div className="flex flex-wrap items-center justify-center gap-1">
+                  {p2Stats.highCheckoutDetails && p2Stats.highCheckoutDetails.length > 0 ? (
+                    p2Stats.highCheckoutDetails.map((det, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                      >
+                        {det.finish}
+                        <span className="text-[9px] opacity-70">L{det.legNumber}</span>
+                      </span>
+                    ))
+                  ) : p2Stats.highFinishes.length > 0 ? (
+                    p2Stats.highFinishes.map((pts, idx) => (
+                      <span
+                        key={idx}
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                      >
+                        {pts}
+                      </span>
+                    ))
+                  ) : (
+                    <span className="text-muted-foreground/60">—</span>
+                  )}
+                </div>
               </div>
               <span className="text-[10px] text-muted-foreground/80 mt-1 whitespace-nowrap leading-tight">
                 {player1?.nickname || 'P1'} vs {player2?.nickname || 'P2'}

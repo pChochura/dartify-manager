@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { Trophy, Search, Crown, Target, Flame, X, Users } from '@/components/icons';
+import { Trophy, Search, Crown, Target, Flame, X, Users, Download, Loader2 } from '@/components/icons';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { IconButton } from '@/components/ui/icon-button';
+import { InlineNotice } from '@/components/InlineNotice';
 import { EmptyState } from '@/components/EmptyState';
+import { syncAllNakkaTournamentThrowsAction } from '@/app/actions/nakka';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
@@ -49,6 +53,38 @@ export function TournamentStatsLeaderboard({
     summaryMetrics,
   } = useTournamentStats(allPlayerStats);
 
+  const the180Club = useMemo(() => {
+    return allPlayerStats
+      .filter((s) => s.maxes > 0)
+      .sort((a, b) => b.maxes - a.maxes);
+  }, [allPlayerStats]);
+
+  const centuryCheckouts = useMemo(() => {
+    const list: Array<{ finish: number; player: PlayerRow }> = [];
+    for (const s of allPlayerStats) {
+      if (s.highCheckouts && s.highCheckouts.length > 0) {
+        for (const finish of s.highCheckouts) {
+          list.push({ finish, player: s.player });
+        }
+      }
+    }
+    return list.sort((a, b) => b.finish - a.finish);
+  }, [allPlayerStats]);
+
+  const fastestLegs = useMemo(() => {
+    return allPlayerStats
+      .filter((s) => s.bestLegDarts != null)
+      .sort((a, b) => (a.bestLegDarts ?? 999) - (b.bestLegDarts ?? 999));
+  }, [allPlayerStats]);
+
+  const tournamentId = matches[0]?.tournament_id;
+  const hasNakkaMatches = useMemo(() => {
+    return matches.some((m) => m.active_station_name?.startsWith('nakka:'));
+  }, [matches]);
+
+  const [isSyncingAll, setIsSyncingAll] = useState(false);
+  const [syncAllNotice, setSyncAllNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+
   if (players.length === 0) {
     return (
       <EmptyState
@@ -67,6 +103,32 @@ export function TournamentStatsLeaderboard({
     total180s,
     totalCompletedMatches,
   } = summaryMetrics;
+
+  const handleDownloadAllNakka = async () => {
+    if (!tournamentId) return;
+    setIsSyncingAll(true);
+    setSyncAllNotice(null);
+    try {
+      const res = await syncAllNakkaTournamentThrowsAction(tournamentId);
+      if (res.error) {
+        setSyncAllNotice({ message: res.error, tone: 'error' });
+      } else {
+        setSyncAllNotice({
+          message: t('downloadAllSuccess', {
+            throws: res.totalThrows ?? 0,
+            matches: res.syncedCount ?? 0,
+          }),
+          tone: 'success',
+        });
+      }
+    } catch {
+      setSyncAllNotice({ message: 'Błąd połączenia podczas pobierania rzutów.', tone: 'error' });
+    } finally {
+      setIsSyncingAll(false);
+    }
+  };
+
+  const hasAnyMilestone = the180Club.length > 0 || centuryCheckouts.length > 0 || fastestLegs.length > 0;
 
   return (
     <div className={`flex flex-col gap-4 ${className || ''}`}>
@@ -145,27 +207,152 @@ export function TournamentStatsLeaderboard({
         </div>
       )}
 
+      {/* Sync All Throws Notice */}
+      {syncAllNotice && (
+        <InlineNotice tone={syncAllNotice.tone}>
+          {syncAllNotice.message}
+        </InlineNotice>
+      )}
+
+      {/* Tournament Milestones Bar */}
+      {hasAnyMilestone && (
+        <div className="rounded-xl border border-border/40 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-3">
+          {/* Section 1: The 180s Club */}
+          <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0 border-b md:border-b-0 md:border-r border-border/40">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <Crown className="size-3.5 text-amber-500 shrink-0" />
+              <span>{t('the180Club')}</span>
+              {the180Club.length > 0 && (
+                <span className="font-mono text-[10px] text-muted-foreground font-normal">
+                  ({the180Club.reduce((acc, p) => acc + p.maxes, 0)})
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              {the180Club.length > 0 ? (
+                the180Club.map((s) => (
+                  <Badge
+                    key={s.player.id}
+                    variant="outline"
+                    className="h-7 px-2 rounded-lg font-mono text-xs border-border/60 bg-muted/20 gap-1 text-foreground"
+                  >
+                    <span className="font-sans font-semibold truncate max-w-[100px]">
+                      {s.player.nickname}
+                    </span>
+                    <span className="font-bold text-amber-700 dark:text-amber-400">
+                      {s.maxes}x
+                    </span>
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-xs text-muted-foreground/60 italic">—</span>
+              )}
+            </div>
+          </div>
+
+          {/* Section 2: Century Checkouts (100+) */}
+          <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0 border-b md:border-b-0 md:border-r border-border/40">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <Target className="size-3.5 text-emerald-500 shrink-0" />
+              <span>{t('centuryFinishes')}</span>
+              {centuryCheckouts.length > 0 && (
+                <span className="font-mono text-[10px] text-muted-foreground font-normal">
+                  ({centuryCheckouts.length})
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              {centuryCheckouts.length > 0 ? (
+                centuryCheckouts.slice(0, 8).map((c, idx) => (
+                  <span
+                    key={`${c.player.id}_${c.finish}_${idx}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                  >
+                    <span>{c.finish}</span>
+                    <span className="text-[10px] font-sans font-normal opacity-75 truncate max-w-[70px]">
+                      {c.player.nickname}
+                    </span>
+                  </span>
+                ))
+              ) : (
+                <span className="text-xs text-muted-foreground/60 italic">—</span>
+              )}
+            </div>
+          </div>
+
+          {/* Section 3: Fastest Legs */}
+          <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <Trophy className="size-3.5 text-primary shrink-0" />
+              <span>{t('fastestLegs')}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              {fastestLegs.length > 0 ? (
+                fastestLegs.slice(0, 6).map((s) => (
+                  <Badge
+                    key={s.player.id}
+                    variant="outline"
+                    className="h-7 px-2 rounded-lg font-mono text-xs border-border/60 bg-muted/20 gap-1 text-foreground"
+                  >
+                    <span className="font-bold text-primary">
+                      {s.bestLegDarts}d
+                    </span>
+                    <span className="font-sans font-semibold truncate max-w-[90px] text-muted-foreground">
+                      {s.player.nickname}
+                    </span>
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-xs text-muted-foreground/60 italic">—</span>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 2. Search Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-          <Input
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t('searchPlaceholder')}
-            className="h-8 pl-8 pr-8 text-xs rounded-xl bg-card border-border/60"
-          />
-          {searchQuery && (
-            <IconButton
+        <div className="flex flex-1 items-center gap-2 min-w-0">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+            <Input
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('searchPlaceholder')}
+              className="h-8 pl-8 pr-8 text-xs rounded-xl bg-card border-border/60"
+            />
+            {searchQuery && (
+              <IconButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                label="Clear search"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-lg text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-3" />
+              </IconButton>
+            )}
+          </div>
+
+          {hasNakkaMatches && (
+            <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              label="Clear search"
-              onClick={() => setSearchQuery('')}
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-6 rounded-lg text-muted-foreground hover:text-foreground"
+              onClick={handleDownloadAllNakka}
+              disabled={isSyncingAll}
+              className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs shrink-0"
             >
-              <X className="size-3" />
-            </IconButton>
+              {isSyncingAll ? (
+                <Loader2 className="size-3.5 animate-spin text-primary" />
+              ) : (
+                <Download className="size-3.5 text-muted-foreground" />
+              )}
+              <span className="hidden md:inline">
+                {isSyncingAll ? t('downloadingAllNakkaThrows') : t('downloadAllNakkaThrows')}
+              </span>
+            </Button>
           )}
         </div>
 

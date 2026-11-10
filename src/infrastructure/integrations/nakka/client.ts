@@ -12,6 +12,8 @@ import type {
   NakkaPlayerStats,
   NakkaPublicTournamentItem,
   NakkaPublicLeagueItem,
+  NakkaTournamentMatchSummary,
+  NakkaMatchDetailDto,
 } from '@/domain/integrations/nakka/types';
 
 const NAKKA_API_BASE = 'https://api.n01darts.com/api/v1';
@@ -293,6 +295,73 @@ export class NakkaHttpClient {
       }
 
       return ok(json.list as NakkaPublicLeagueItem[]);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
+      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+    }
+  }
+
+  /**
+   * Fetches tournament match summaries from Nakka history (includes tmid, p1/p2, legs won).
+   */
+  async fetchTournamentMatchList(tdid: string): Promise<Result<NakkaTournamentMatchSummary[]>> {
+    const cleanId = tdid.trim();
+    if (!cleanId) {
+      return ok([]);
+    }
+
+    try {
+      const endpoint = `https://lbc.n01darts.com/n01/tournament/n01_history.php?cmd=get_t_list&tdid=${encodeURIComponent(cleanId)}&skip=0&count=200`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      });
+
+      if (!res.ok) {
+        return err('unexpected', `Błąd pobierania listy meczów Nakka: HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      const list = Array.isArray(json?.list) ? json.list : [];
+      return ok(list as NakkaTournamentMatchSummary[]);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
+      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+    }
+  }
+
+  /**
+   * Fetches detailed leg and visit throws for a specific match token (tmid).
+   */
+  async fetchMatchDetail(tmid: string): Promise<Result<NakkaMatchDetailDto>> {
+    const cleanTmid = tmid.trim();
+    if (!cleanTmid) {
+      return err('invalid_input', 'Brak identyfikatora tmid meczu Nakka.');
+    }
+
+    try {
+      const endpoint = `https://lbc.n01darts.com/n01/tournament/n01_user_t.php?cmd=match_view`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ tmid: cleanTmid }),
+        cache: 'no-store',
+      });
+
+      if (!res.ok) {
+        return err('unexpected', `Błąd pobierania rzutów meczu Nakka: HTTP ${res.status}`);
+      }
+
+      const json = await res.json();
+      if (!json || !Array.isArray(json.legData)) {
+        return err('not_found', 'Nie znaleziono szczegółowych danych rzutów dla tego meczu.');
+      }
+
+      return ok(json as NakkaMatchDetailDto);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
       return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);

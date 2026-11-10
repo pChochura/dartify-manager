@@ -91,4 +91,20 @@ describe('PlayerNameLink component', () => {
     expect(html).toContain('Beta');
     expect(html).toContain('/');
   });
+
+  it('strips flex-1 and layout classes from individual name nodes in doubles pairs to avoid spreading', () => {
+    const html = renderToString(
+      React.createElement(PlayerNameLink, {
+        name: 'Player One / Player Two',
+        className: 'truncate text-xs min-w-0 flex-1 font-semibold',
+      })
+    );
+
+    // Root wrapper preserves flex-1 for table layout
+    expect(html).toContain('flex-1');
+    // Inner span nodes must NOT have flex-1
+    expect(html).toContain('<span class="select-text cursor-default truncate text-xs min-w-0 font-semibold">Player One</span>');
+    expect(html).toContain('<span class="select-text cursor-default truncate text-xs min-w-0 font-semibold">Player Two</span>');
+    expect(html).not.toMatch(/<span[^>]*class="[^"]*flex-1[^"]*"[^>]*>Player (One|Two)<\/span>/);
+  });
 });

@@ -24,6 +24,7 @@ import {
   getNakkaTournamentStatusTone,
   getNakkaTournamentStatusKey,
 } from '@/domain/integrations/nakka/mapper';
+import { copyToClipboard } from '@/lib/clipboard';
 import type {
   NakkaPublicTournamentItem,
   NakkaPublicLeagueItem,
@@ -137,7 +138,7 @@ export function NakkaTournamentsSection({
 
   const handleCopyId = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(id);
+    void copyToClipboard(id);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };
@@ -445,7 +446,7 @@ export function NakkaLeaguesSection({
 
   const handleCopyId = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(id);
+    void copyToClipboard(id);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
   };

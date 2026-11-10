@@ -141,11 +141,12 @@ export function ArchivedLeaguesSection({
             <div
               key={league.id}
               className={cn(
-                'transition-all duration-200 ease-out origin-center',
+                'transition-all duration-200 ease-out origin-center flex flex-col h-full',
                 exitingIds.has(league.id) && 'opacity-0 scale-95 pointer-events-none -translate-y-1'
               )}
             >
               <TournamentCard
+                className="h-full"
                 title={league.name}
                 status={
                   <StatusBadge tone="danger">

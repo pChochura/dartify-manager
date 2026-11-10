@@ -60,7 +60,7 @@ export function TournamentInfoDialog({
 
         <DialogBody className="space-y-4 py-2">
           {/* Venue & Location */}
-          <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-muted/20 border border-border/40">
+          <div className="flex flex-col gap-1.5 p-3 rounded-xl bg-muted/20 border border-border/40 min-w-0 overflow-hidden">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               {tTourn('fields.venue')}
             </span>

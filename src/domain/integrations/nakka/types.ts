@@ -64,6 +64,7 @@ export interface NakkaImportedMatch {
   legsToWin: number;
   gameMode: string;
   matchKey?: string;
+  tmid?: string;
   nextMatchKey?: string | null;
   nextMatchSlot?: 1 | 2 | null;
 }
@@ -150,4 +151,86 @@ export interface PlannedNakkaLeagueImport {
   rounds: PlannedNakkaLeagueRound[];
   players: PlannedNakkaLeaguePlayer[];
 }
+
+export interface NakkaTournamentMatchSummary {
+  tmid: string;
+  startTime?: number;
+  title?: string;
+  endMatch?: number;
+  p1tpid?: string;
+  p1name?: string;
+  p2tpid?: string;
+  p2name?: string;
+  p1winLegs?: number;
+  p2winLegs?: number;
+  p1allScore?: number;
+  p1allDarts?: number;
+  p2allScore?: number;
+  p2allDarts?: number;
+  match_type?: string;
+}
+
+export interface NakkaMatchVisitDto {
+  score: number;
+  left: number;
+}
+
+export interface NakkaMatchLegDto {
+  first: number; // 0 for player 1, 1 for player 2
+  winner: number; // 0 for player 1, 1 for player 2
+  startTime?: number;
+  endTime?: number;
+  playerData: NakkaMatchVisitDto[][];
+}
+
+export interface NakkaMatchDetailDto {
+  tdid?: string;
+  tmid?: string;
+  mid?: string;
+  title?: string;
+  match_type?: string;
+  startScore?: number;
+  legData: NakkaMatchLegDto[];
+  statsData?: Array<{
+    name?: string;
+    allScore?: number;
+    allDarts?: number;
+    tpid?: string;
+    winLegs?: number;
+  }>;
+}
+
+export interface NakkaMatchTurn {
+  legNumber: number;
+  roundNumber: number;
+  playerId: string;
+  throwerSlot: number; // 1 or 2
+  pointsScored: number;
+  scoreBefore: number;
+  scoreAfter: number;
+  isBust: boolean;
+}
+
+export interface NakkaHighCheckout {
+  finish: number;
+  legNumber: number;
+  playerId: string;
+  playerName: string;
+}
+
+export interface NakkaMatchRichStats {
+  matchId: string;
+  highCheckouts: NakkaHighCheckout[];
+  player1OneEighties: number;
+  player2OneEighties: number;
+  player1OneForties: number;
+  player2OneForties: number;
+  player1OneHundreds: number;
+  player2OneHundreds: number;
+  player1FirstNineAvg?: number;
+  player2FirstNineAvg?: number;
+  player1BestLegDarts?: number;
+  player2BestLegDarts?: number;
+}
+
 

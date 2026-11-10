@@ -1259,6 +1259,13 @@
       "tableAvg": "Śr. 3 lotek",
       "tableBestAvg": "Najlepszy mecz",
       "tableHighThrows": "Rzuty 100+",
+      "the180Club": "Klub 180",
+      "centuryFinishes": "Finisze 100+",
+      "fastestLegs": "Najszybsze legi",
+      "fastestLegDarts": "{count} lotek",
+      "downloadAllNakkaThrows": "Pobierz wszystkie rzuty z Nakka",
+      "downloadingAllNakkaThrows": "Pobieranie rzutów...",
+      "downloadAllSuccess": "Pomyślnie pobrano {throws} rzutów dla {matches} meczów!",
       "youBadge": "Ty",
       "noStatsFound": "Nie znaleziono graczy pasujących do wyszukiwania",
       "emptyLeaderboard": "Klasyfikacja pojawi się wraz z zakończeniem pierwszych meczów"
@@ -2924,7 +2931,11 @@
     "matchResult": "Wynik meczu",
     "totalDartsThrown": "Łącznie: {count}",
     "milestonesTons": "Łącznie 100+",
-    "checkoutStats": "Zakończenie"
+    "checkoutStats": "Zakończenie",
+    "syncNakkaThrows": "Pobierz rzuty z Nakka",
+    "syncingNakkaThrows": "Pobieranie rzutów...",
+    "syncNakkaThrowsSuccess": "Pomyślnie pobrano {count} rzutów!",
+    "firstNineAvg": "Śr. pierwszych 9"
   },
   "Settings": {
     "pageTitle": "Ustawienia i powiadomienia",

@@ -91,7 +91,7 @@ export function TournamentCard({
       role={isClickable ? 'link' : undefined}
       tabIndex={isClickable ? 0 : undefined}
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border border-border/60 bg-card shadow-xs transition-all duration-150 overflow-hidden",
+        "flex min-w-0 flex-col h-full rounded-xl border border-border/60 bg-card shadow-xs transition-all duration-150 overflow-hidden",
         isClickable
           ? "cursor-pointer hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md dark:hover:bg-card/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 select-none group/card active:scale-[0.99] transition-transform"
           : "select-none hover:border-border/80 dark:border-border/40 dark:bg-card/10 dark:hover:border-border/70 dark:hover:bg-card/20",
@@ -111,7 +111,7 @@ export function TournamentCard({
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3.5">
+      <div className="flex flex-col gap-3 p-4 sm:p-5 pb-3.5 flex-1">
         {status || identifier || slug ? (
           <div className="flex flex-col gap-1.5">
             {status || identifier ? (
@@ -132,8 +132,8 @@ export function TournamentCard({
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-2 min-w-0">
-          <h3 className="min-w-0 break-words text-base font-bold tracking-tight text-foreground leading-snug">
+        <div className="flex flex-col gap-2 min-w-0 flex-1">
+          <h3 className="min-w-0 break-words text-base font-bold tracking-tight text-foreground leading-snug line-clamp-2 min-h-[2.75rem]">
             {title}
           </h3>
 
@@ -145,7 +145,7 @@ export function TournamentCard({
           />
 
           {metadata ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground font-mono font-medium">
+            <div className="mt-auto flex flex-wrap items-center gap-2 pt-1 text-xs text-muted-foreground font-mono font-medium">
               {metadata}
             </div>
           ) : null}
@@ -153,7 +153,7 @@ export function TournamentCard({
       </div>
 
       {children ? (
-        <div className={cn("flex flex-col gap-3 px-4 pb-3 sm:px-5 sm:pb-4 pt-1", contentClassName)}>
+        <div className={cn("flex flex-col gap-3 px-4 pb-3 sm:px-5 sm:pb-4 pt-1 mt-auto", contentClassName)}>
           {children}
         </div>
       ) : null}

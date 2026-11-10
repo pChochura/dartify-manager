@@ -245,11 +245,12 @@ export function OrganizerDashboardTabs({
       <div
         key={tournament.id}
         className={cn(
-          'transition-all duration-200 ease-out origin-center',
+          'transition-all duration-200 ease-out origin-center flex flex-col h-full',
           exitingIds.has(tournament.id) && 'opacity-0 scale-95 pointer-events-none -translate-y-1'
         )}
       >
         <TournamentCard
+          className="h-full"
           href={`/dashboard/tournaments/${tournament.id}`}
           image={profile?.venue_image_url || profile?.avatar_url}
           venueName={profile?.venue_name || profile?.full_name}
