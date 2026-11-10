@@ -44,6 +44,22 @@ Controls sharing a row or toolbar must share the exact same height:
 | **44px** | `h-11` | **Touch / Scorer**: mobile match scorer keypad, large touch targets, scorer action buttons (`size="touch"`) |
 | **56px** | `h-14` | **Display**: prominent hero CTAs (`size="display"`) |
 
+### Motion Tokens & Micro-Animation Foundations
+
+Dartify uses a lightweight, CSS-driven motion foundation built on GPU-accelerated properties (`transform`, `opacity`, `grid-template-rows`):
+
+| Animation / Curve | Token | Timing / Keyframe | Purpose |
+|---|---|---|---|
+| **Banner Expand** | `animate-banner-expand` | 220ms `out-expo` (`0fr -> 1fr`) | Smooth accordion height entrance pushing adjacent content down without layout jumps |
+| **Banner Collapse** | `animate-banner-collapse` | 180ms `out-expo` (`1fr -> 0fr`) | Smooth accordion height collapse pulling adjacent content back up |
+| **Celebration Ring** | `animate-celebration-ring` | 450ms `out-expo` | Translucent expanding ripple wave around finished action buttons |
+| **Particle Burst** | `animate-particle-burst` | 400ms `out-expo` | 8 radial radiant particles radiating from action-finishing buttons |
+| **Checkmark Pop** | `animate-checkmark-pop` | 180ms `spring` | Spring scale pop (`scale: 0.7 -> 1.15 -> 1.0`) on checkbox selection |
+| **Easing: Out-Expo** | `ease-out-expo` | `cubic-bezier(0.16, 1, 0.3, 1)` | Standard snappy deceleration curve for natural, rapid interface feedback |
+| **Easing: Spring** | `ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Tactile spring curve for micro selection controls |
+
+- **Reduced Motion**: Automatically enforced via `@media (prefers-reduced-motion: reduce)` in `globals.css` (bypasses all decorative animations and particle bursts).
+
 ---
 
 ## 2. Overlays (Dialog & Sheet)
@@ -120,10 +136,12 @@ All input controls share the unified `bg-field text-field-foreground border-bord
 | Form field wrapper | `Field` | Wraps control with `<Label>`, handles ARIA wiring, swaps `hint` for `error` (`role="alert"`) |
 | Selection dropdown | `Select` | Radix-based select; `SelectTrigger` (`h-10`), `SelectContent` (`z-[70] shadow-popover`) |
 | 2 exclusive modes | `SegmentedControl` | Exactly 2 options; unboxed elevated card pill (`bg-card` when active, `bg-muted/20` inactive) |
-| On/off feature | `CheckboxField` / `Checkbox` | Circular `rounded-full` checkbox with clickable label and optional description |
+| On/off feature | `CheckboxField` / `Checkbox` | Circular `rounded-full` checkbox with clickable label, description, and tactile spring pop (`animate-checkmark-pop`) |
 | Numeric stepper | `Counter` | `h-9` or `h-8` field with `Minus`/`Plus` icon buttons and direct numeric text input |
 | Date / Time picker | `DateTimePicker` | Popover calendar & time picker (`mode="date" \| "time" \| "datetime"`) |
 | Image upload | `ImageUploadField` | Drag-and-drop, aspect ratio (`square` \| `video`), crop shape (`square` \| `rounded-full`), 5MB check |
+| Inline notice / Alert | `InlineNotice` | Smooth layout-expanding notification (`animate-banner-expand`) in `error`, `success`, `information` tones |
+| Collapsible banner container | `CollapsibleBanner` | GPU-interpolated accordion wrapper (`0fr <-> 1fr`) to smoothly push and pull layout on banner toggle |
 
 ### Settings Layout Guardrail
 Never nest boxes inside boxes. Divide settings sections cleanly with hairline dividers (`divide-y divide-border/40`). Only standalone top-level settings pages may display separate single-level boxed cards.
@@ -199,6 +217,7 @@ Never nest boxes inside boxes. Divide settings sections cleanly with hairline di
 
 - **Tier 1 — Page & Entity Navigation (`variant="line"`)**:
   - Hairline bottom border (`border-b border-border/40`) with active primary indicator line (`after:h-0.5 after:bg-primary-solid after:rounded-full`).
+  - Active line indicator smoothly glides into view via micro scale-x and opacity transition (`after:scale-x-75 after:opacity-0 data-[state=active]:after:scale-x-100 data-[state=active]:after:opacity-100 after:transition-[opacity,transform] after:duration-150`).
   - Standard padding (`py-2.5 sm:py-3`).
   - Uses `<TabsBadge>` / `<TabsCount>` for counts.
 - **Tier 2 — View Switchers & Sub-Filters (`variant="default"`, `size="sm" | "default"`)**:

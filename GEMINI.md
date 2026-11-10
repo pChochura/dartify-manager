@@ -119,6 +119,11 @@ Dartify strictly follows an inward-pointing layered architecture:
   - Design mobile-first for player join and scoring views.
   - Ensure dialogs, inputs, and cards have proper gutters and padding without horizontal clipping.
   - Use mono font (`font-mono`) for scores, PINs, and numeric metrics.
+- **Micro-Animations & Zero-Latency Motion Architecture**:
+  - **Action-Finishing Celebrations**: Terminal actions (e.g. creating/saving tournaments, starting tournaments, concluding matches, and modal confirmations) use `celebrateOnClick` to emit a non-blocking radiant micro-burst (8 particles + ripple ring wave).
+  - **Smooth Layout Banners**: Dynamic notices (`InlineNotice`, `CollapsibleBanner`) use GPU CSS Grid row interpolation (`grid-template-rows: 0fr <-> 1fr` at 200ms `ease-out`) to smoothly push adjacent layout down when mounting and glide it up when dismissed without abrupt content pops.
+  - **Strict Zero-Latency Scorer Exclusion Zone**: Scorer keypad buttons (0–9, BUST, backspace, modifiers, presets) and TV scoreboards MUST use `static={true}` with `transition: none` to guarantee 0ms touch registration without spongy key bounce at the oche.
+  - **Reduced Motion**: All decorative animation is bypassed under `@media (prefers-reduced-motion: reduce)`.
 
 ---
 

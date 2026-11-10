@@ -136,9 +136,13 @@ The shared radius token is `--radius: 0.875rem` (14px); the Tailwind `lg`, `md`,
   - `size-5` (20px) for `DialogHeader` bare icons, touch buttons (`h-11`), and primary headers.
   - `size-6` (24px) for empty states (`EmptyState`).
   - All controls sharing a row must have uniform icon sizes. Always pair an icon with a visible text label or use `IconButton` with a mandatory `label` for accessible tooltip and `aria-label`. Never place icons inside arbitrary decorative colored boxes or tiles.
-- **Motion**:
-  - Motion should confirm an interaction or communicate a meaningful live state. Keep hover/focus transitions short and subtle.
-  - Do not communicate a state only with pulsing or animation; the state must remain clear when motion is reduced or unavailable (respect `motion-reduce:`).
+- **Motion & Micro-interactions**:
+  - Motion must confirm an interaction or communicate a meaningful live state without introducing input latency. Dartify follows a 4-tier motion taxonomy:
+    1. **Action-Finishing Micro-Celebration (350ms–450ms, `cubic-bezier(0.16, 1, 0.3, 1)`)**: Terminal milestone buttons (e.g. creating a tournament, saving settings, launching a tournament, concluding a match) emit a radiant micro-burst (8 subtle crimson `#EF3F36`, gold, and white particles + expanding ripple ring wave + optional tactile haptic pulse). Non-blocking and self-clearing.
+    2. **Smooth Layout Banners & Notices (200ms–220ms, `ease-out`)**: Dynamic inline notices (`InlineNotice`), unconfirmed player banners, and guest claim alerts use GPU-accelerated CSS Grid row transitions (`grid-template-rows: 0fr <-> 1fr` with `min-h-0 overflow-hidden`) to smoothly move adjacent content down when mounting and glide it up when dismissed, eliminating sudden layout snap.
+    3. **Tactile Control Feedback (100ms–180ms)**: Interactive buttons provide instant active compression (`enabled:active:scale-[0.96]`); checkboxes pop with a spring scale curve (`scale(0.7) -> scale(1.15) -> scale(1.0)`); tab active indicators glide smoothly with scale-x and opacity transitions.
+    4. **Strict Zero-Latency Exclusion Zones (0ms, `transition: none`)**: High-frequency sports execution contexts must remain completely instantaneous. Darts scorer keypad digits (0–9), BUST, backspace, modifiers (D, BULL), quick score presets, and TV scoreboards MUST use `static={true}` with zero transition delay to guarantee 0ms latency at the oche.
+  - **Accessibility (`prefers-reduced-motion`)**: All decorative animations, particle bursts, and transitions are globally bypassed when `prefers-reduced-motion: reduce` is enabled. State changes must never rely solely on animation.
 
 ## Layout and responsive behavior
 

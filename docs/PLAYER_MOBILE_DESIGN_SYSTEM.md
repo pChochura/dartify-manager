@@ -14,6 +14,8 @@ The **Dartify Player Mobile Design System** specifies the user interface, intera
 * **Single-Handed Thumb Reach:** High-priority tap targets (keypad keys, confirmation CTAs, undo actions) are weighted toward the lower half of the 890px viewport.
 * **Dartboard Glare Resistance:** High contrast dark-first palette (`#1E2225` canvas with `#EF3F36` crimson accents and `#D1D1D1` text) prevents eye strain and glare under direct venue dartboard spotlights.
 * **Zero-Friction Scoring:** Massive numeric readouts (up to 64px) readable from 2.37 meters (standard dartboard throwing distance) with instantaneous haptic and visual feedback.
+* **Strict Zero-Latency Keypad Execution:** Numeric keys (0–9), BUST, backspace, modifiers (D, BULL), and preset score buttons strictly use `static={true}` with `transition-none`. Decorative active scale squishing (`active:scale-[0.96]`) and transition delays are forbidden on live scoring keypads to guarantee instantaneous 0ms touch registration without spongy key bounce during rapid throwing at the oche.
+* **Milestone Victory Celebrations:** In-game scoring is strictly 0ms without delay, but final match completion triggers celebratory micro-burst particle feedback (`celebrateOnClick` on the final victory CTA) and tactile haptic confirmation.
 
 ---
 

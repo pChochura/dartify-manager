@@ -10,19 +10,20 @@ Identical user actions across any screen, card, or overlay must use the exact sa
 
 | User Action / Intent | Required Component | Allowed Props & Classes | Anti-pattern / Prohibited |
 | :--- | :--- | :--- | :--- |
-| **Primary Action (View/Page)** | `<Button variant="default">` | `size="default"` (`min-h-10 px-4`) or `size="sm"` (`h-9 px-3`) or `size="lg"` (`min-h-11 px-8`). Only 1 per view/modal. | Multiple solid primary buttons competing on one screen; custom styled `<button>`. |
+| **Primary Action (View/Page)** | `<Button variant="default">` | `size="default"` (`min-h-10 px-4`) or `size="sm"` (`h-9 px-3`) or `size="lg"` (`min-h-11 px-8`). Only 1 per view/modal. Terminal actions support `celebrateOnClick`. | Multiple solid primary buttons competing on one screen; custom styled `<button>`. |
 | **Secondary / Neutral Action** | `<Button variant="outline">` or `<Button variant="ghost">` | Standard heights `h-9` or `h-8` or `size="lg" px-6`. | Raw `<button class="border ...">`. |
 | **Destructive Action** | `<Button variant="destructive">` | Always requires a confirmation `<Dialog>`. | Red `<button>`, or destructive actions without confirmation. |
 | **Close / Dismiss Overlay** | `<DialogHeader onClose={...}>` or `<DialogClose asChild><Button variant="ghost" size="icon">` | `size-9 p-0 rounded-xl text-muted-foreground hover:text-foreground` | Ad-hoc `X` text, unstyled button, or close button missing from top-right. |
 | **Action Icon (Card/Row)** | `<Button variant="ghost" size="icon" className="shrink-0 size-8 sm:size-9">` | Must have `shrink-0` and dedicated flex clearance. | Floating absolute icon overlapping badges or title text; unstyled `<button>`. |
-| **Tier 1 Navigation (Page-level)** | `<TabsList variant="line">` | Hairline bottom border (`border-b border-border/40`), active indicator line (`after:h-0.5 after:bg-primary`). | Boxed tab containers; solid filled tab buttons. |
+| **Tier 1 Navigation (Page-level)** | `<TabsList variant="line">` | Hairline bottom border (`border-b border-border/40`), active indicator line with smooth scale-x and opacity transition (`after:h-0.5 after:bg-primary-solid after:rounded-full`). | Boxed tab containers; solid filled tab buttons. |
 | **Tier 2 Mode Switch / Filter** | `<TabsList variant="default">` / `<TabsList size="sm">` | Unboxed elevated card pills (`bg-card border-border/60 text-foreground font-semibold shadow-xs` when active; `h-9` or `h-8`). | Solid `bg-primary` on selection tabs; heavy outer bordered tab bars. |
 | **Binary / Segmented Mode Choice** | `<SegmentedControl>` | Standard segmented toggle primitive (`@/components/ui/segmented-control.tsx`). | Ad-hoc paired `<button>` grids with custom border toggling. |
-| **Binary Checkbox / Toggle** | `<Checkbox>` | `@/components/ui/checkbox.tsx` (custom `rounded-full` circular style). | Native square browser `<input type="checkbox">` or custom switch buttons. |
+| **Binary Checkbox / Toggle** | `<Checkbox>` | `@/components/ui/checkbox.tsx` (custom `rounded-full` circular style with `animate-checkmark-pop`). | Native square browser `<input type="checkbox">` or custom switch buttons. |
 | **Numeric Increment/Decrement** | `<Counter>` | `@/components/ui/counter.tsx` (e.g. legs, sets, target scores). | Ad-hoc `+` and `-` button pairs. |
 | **Entity Status Display** | `<StatusBadge status={...} />` | `@/components/StatusBadge.tsx` (paired with icon and localized text). | Raw `<span>` with arbitrary emerald/amber/red classes; raw untranslated status string. |
 | **Empty State** | `<EmptyState icon={...} title={...} description={...} action={...} />` | `@/components/EmptyState.tsx`. | Custom dashed border box with arbitrary padding and text. |
-| **In-Page Alert / Notice** | `<InlineNotice variant="error" \| "warning" \| "info" \| "success">` | `@/components/InlineNotice.tsx`. | Ad-hoc `bg-red-500/10 border-red-500` div. |
+| **In-Page Alert / Notice** | `<InlineNotice tone="error" \| "warning" \| "info" \| "success">` | `@/components/InlineNotice.tsx` (smooth GPU grid layout expansion via `animate-banner-expand`). | Ad-hoc `bg-red-500/10 border-red-500` div. |
+| **Collapsible Banner Container** | `<CollapsibleBanner open={...}>` | `@/components/ui/collapsible-banner.tsx` (GPU accordion interpolation `0fr <-> 1fr`). | Sudden unmounting causing jarring layout jumps. |
 | **Modals, Dialogs & Drawers** | `<Dialog>` + `<DialogContent>` + `<DialogHeader>` + `<DialogBody>` + `<DialogFooter>` | `@/components/ui/dialog.tsx`. | Ad-hoc `fixed inset-0 z-50 bg-background/50` custom modal divs. |
 
 ---
@@ -203,3 +204,28 @@ Dartify strictly disallows arbitrary hex colors. Always map styles to semantic t
 | **Brand CTA** | `bg-primary text-primary-foreground` | Primary action buttons and active brand cues |
 | **Destructive**| `text-destructive`, `bg-destructive` | Destructive actions, errors, and forfeits |
 | **Monospace** | `font-mono` | Scores, PINs, leg counts, checkout routes, board numbers |
+
+---
+
+## 11. Motion, Micro-Animations & Zero-Latency Rules
+
+To balance athletic sports responsiveness with high-end polish, Dartify enforces a strict 4-tier motion architecture:
+
+### 1. Action-Finishing Celebrations (`celebrateOnClick={true}`)
+* **Permitted**: Terminal milestone actions concluding a workflow (e.g. creating/saving tournaments, starting tournaments, finalizing matches, claiming guest entries, and `DialogActions` confirm buttons).
+* **Behavior**: Emits 8 radiant micro-particles (`animate-particle-burst`) and an expanding ripple wave (`animate-celebration-ring`) in a 450ms non-blocking pointer-events-none layer.
+
+### 2. Smooth Layout Banners (`CollapsibleBanner`, `InlineNotice`)
+* **Behavior**: Dynamic notices expand and collapse using GPU CSS Grid row interpolation (`grid-template-rows: 0fr <-> 1fr` at 200ms `ease-out`) via `animate-banner-expand` and `animate-banner-collapse`.
+* **Rule**: Banners must push adjacent layout down fluidly when mounting and glide it up when dismissed; sudden layout jumps are prohibited.
+
+### 3. Tactile Control Feedback
+* **Buttons**: Subtle active tap scale `enabled:active:scale-[0.96]`.
+* **Checkboxes**: Tactile spring scale pop on check selection (`animate-checkmark-pop`).
+* **Tabs**: Underline indicator smoothly transitions scale-x and opacity.
+
+### 4. Strict Zero-Latency Exclusion Zones (NO Delay / NO Animations)
+* **Match Scorer Keypad (`/scorer`, `/match`)**: Number keys (0–9), BUST, Backspace, modifiers (D, BULL), and quick score presets (26, 60, 100, 140, 180) MUST use `static={true}` with `transition: none`. Active scale squishing and transition delays are forbidden on live scoring keypads to guarantee 0ms latency at the oche.
+* **TV Scoreboards & Live Board Stations (`/tv`, `/board`)**: Live score and leg state updates must flip instantaneously without decorative transitions to remain synchronous with dartboard caller announcements.
+* **Bulk Check-in Rosters**: Rapid attendee marking across 32–128 players must register without multi-step celebratory delays.
+* **Accessibility**: All decorative animations are disabled under `@media (prefers-reduced-motion: reduce)`.
