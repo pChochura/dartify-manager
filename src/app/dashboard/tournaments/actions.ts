@@ -1292,7 +1292,6 @@ export async function deleteTournamentAction(tournamentId: string) {
   const result = await deleteTournament(deps, user.id, tournamentId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidatePath('/dashboard');
   return { success: true };
 }
 
@@ -1303,7 +1302,6 @@ export async function restoreTournamentAction(tournamentId: string) {
   const result = await restoreTournament(deps, user.id, tournamentId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidatePath('/dashboard');
   return { success: true };
 }
 
@@ -1314,7 +1312,6 @@ export async function permanentDeleteTournamentAction(tournamentId: string) {
   const result = await permanentDeleteTournament(deps, user.id, tournamentId);
   if (!result.ok) return { error: result.error.message };
 
-  revalidatePath('/dashboard');
   return { success: true };
 }
 

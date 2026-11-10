@@ -340,7 +340,6 @@ export async function deleteLeagueAction(leagueId: string) {
     return { ok: false, error: result.error.message };
   }
 
-  revalidatePath('/dashboard');
   revalidatePath('/leagues');
   return { ok: true };
 }
@@ -359,7 +358,6 @@ export async function restoreLeagueAction(leagueId: string) {
     return { ok: false, error: result.error.message };
   }
 
-  revalidatePath('/dashboard');
   revalidatePath('/leagues');
   return { ok: true };
 }
@@ -378,7 +376,6 @@ export async function permanentDeleteLeagueAction(leagueId: string) {
     return { ok: false, error: result.error.message };
   }
 
-  revalidatePath('/dashboard');
   revalidatePath('/leagues');
   return { ok: true };
 }

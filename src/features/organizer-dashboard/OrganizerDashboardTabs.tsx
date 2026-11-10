@@ -161,6 +161,23 @@ export function OrganizerDashboardTabs({
     setArchivedList((prev) => prev.filter((t) => t.id !== tournamentId));
   };
 
+  const handleLeagueDeleted = (leagueId: string) => {
+    setLeaguesList((prev) => prev.filter((l) => l.id !== leagueId));
+    const target = leaguesList.find((l) => l.id === leagueId);
+    if (target) {
+      setArchivedLeaguesList((prev) => [{ ...target, deletedAt: new Date().toISOString() }, ...prev]);
+    }
+  };
+
+  const handleLeagueRestored = (restored: League) => {
+    setArchivedLeaguesList((prev) => prev.filter((l) => l.id !== restored.id));
+    setLeaguesList((prev) => [{ ...restored, deletedAt: null }, ...prev]);
+  };
+
+  const handleLeaguePermanentlyDeleted = (leagueId: string) => {
+    setArchivedLeaguesList((prev) => prev.filter((l) => l.id !== leagueId));
+  };
+
   const handleVisibilityChange = (tournamentId: string, isPrivate: boolean) => {
     setTournamentsList((prev) =>
       prev.map((t) => (t.id === tournamentId ? { ...t, is_private: isPrivate } : t))
@@ -492,6 +509,9 @@ export function OrganizerDashboardTabs({
         <OrganizerLeaguesSection
           leagues={leaguesList}
           archivedLeagues={archivedLeaguesList}
+          onLeagueDeleted={handleLeagueDeleted}
+          onLeagueRestored={handleLeagueRestored}
+          onLeaguePermanentlyDeleted={handleLeaguePermanentlyDeleted}
         />
       </TabsContent>
 
