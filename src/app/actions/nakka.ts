@@ -780,3 +780,49 @@ export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
   };
 }
 
+export interface NakkaTournamentSyncStatus {
+  total: number;
+  downloaded: number;
+  pendingMatchIds: string[];
+  isComplete: boolean;
+}
+
+/**
+ * Checks how many Nakka matches in a tournament already have throws downloaded in the database.
+ */
+export async function getNakkaTournamentSyncStatusAction(
+  tournamentId: string
+): Promise<NakkaTournamentSyncStatus> {
+  const supabase = createClient();
+  const { data: matches } = await supabase
+    .from('matches')
+    .select('id, active_station_name, player1_id, player2_id')
+    .eq('tournament_id', tournamentId);
+
+  const nakkaMatches = (matches || []).filter(
+    (m) => m.active_station_name?.startsWith('nakka:') && m.player1_id && m.player2_id
+  );
+
+  if (nakkaMatches.length === 0) {
+    return { total: 0, downloaded: 0, pendingMatchIds: [], isComplete: false };
+  }
+
+  const nakkaMatchIds = nakkaMatches.map((m) => m.id);
+
+  // Check which matches have throws in the database
+  const { data: recordedThrows } = await supabase
+    .from('throws')
+    .select('match_id')
+    .in('match_id', nakkaMatchIds);
+
+  const downloadedMatchIds = new Set((recordedThrows || []).map((t) => t.match_id));
+  const pendingMatchIds = nakkaMatchIds.filter((id) => !downloadedMatchIds.has(id));
+
+  return {
+    total: nakkaMatches.length,
+    downloaded: downloadedMatchIds.size,
+    pendingMatchIds,
+    isComplete: pendingMatchIds.length === 0 && nakkaMatches.length > 0,
+  };
+}
+

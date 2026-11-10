@@ -1,16 +1,21 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Trophy, Search, Crown, Target, Flame, X, Users, Download, Loader2 } from '@/components/icons';
+import { Trophy, Search, Crown, Target, Flame, X, Users, Download, Loader2, Check } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { IconButton } from '@/components/ui/icon-button';
 import { InlineNotice } from '@/components/InlineNotice';
 import { EmptyState } from '@/components/EmptyState';
-import { syncAllNakkaTournamentThrowsAction } from '@/app/actions/nakka';
+import {
+  getNakkaTournamentSyncStatusAction,
+  syncNakkaMatchThrowsAction,
+  type NakkaTournamentSyncStatus,
+} from '@/app/actions/nakka';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
+import { cn } from '@/lib/utils';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 import type { RosterPlayer } from '@/features/roster-manager/model';
@@ -82,8 +87,21 @@ export function TournamentStatsLeaderboard({
     return matches.some((m) => m.active_station_name?.startsWith('nakka:'));
   }, [matches]);
 
+  const [syncStatus, setSyncStatus] = useState<NakkaTournamentSyncStatus | null>(null);
   const [isSyncingAll, setIsSyncingAll] = useState(false);
+  const [syncedProgress, setSyncedProgress] = useState<{ current: number; total: number } | null>(null);
   const [syncAllNotice, setSyncAllNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+
+  useEffect(() => {
+    if (!tournamentId || !hasNakkaMatches) return;
+    let isMounted = true;
+    void getNakkaTournamentSyncStatusAction(tournamentId).then((status) => {
+      if (isMounted) setSyncStatus(status);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [tournamentId, hasNakkaMatches]);
 
   if (players.length === 0) {
     return (
@@ -108,23 +126,67 @@ export function TournamentStatsLeaderboard({
     if (!tournamentId) return;
     setIsSyncingAll(true);
     setSyncAllNotice(null);
+
     try {
-      const res = await syncAllNakkaTournamentThrowsAction(tournamentId);
-      if (res.error) {
-        setSyncAllNotice({ message: res.error, tone: 'error' });
-      } else {
+      const status = await getNakkaTournamentSyncStatusAction(tournamentId);
+      setSyncStatus(status);
+
+      if (status.isComplete || status.pendingMatchIds.length === 0) {
         setSyncAllNotice({
-          message: t('downloadAllSuccess', {
-            throws: res.totalThrows ?? 0,
-            matches: res.syncedCount ?? 0,
-          }),
+          message: t('allNakkaThrowsDownloadedNotice'),
           tone: 'success',
         });
+        setIsSyncingAll(false);
+        return;
       }
+
+      const totalToDownload = status.total;
+      let currentDownloaded = status.downloaded;
+      setSyncedProgress({ current: currentDownloaded, total: totalToDownload });
+
+      let successCount = 0;
+      let totalThrowsAdded = 0;
+
+      // Process pending matches in parallel batches of 3
+      const BATCH_SIZE = 3;
+      for (let i = 0; i < status.pendingMatchIds.length; i += BATCH_SIZE) {
+        const batch = status.pendingMatchIds.slice(i, i + BATCH_SIZE);
+        await Promise.all(
+          batch.map(async (matchId) => {
+            try {
+              const res = await syncNakkaMatchThrowsAction(matchId);
+              if (res && 'success' in res && res.success) {
+                successCount++;
+                if (typeof res.count === 'number') totalThrowsAdded += res.count;
+              }
+            } catch (err) {
+              console.error(`Failed to sync throws for match ${matchId}:`, err);
+            } finally {
+              currentDownloaded++;
+              setSyncedProgress({
+                current: Math.min(currentDownloaded, totalToDownload),
+                total: totalToDownload,
+              });
+            }
+          })
+        );
+      }
+
+      const finalStatus = await getNakkaTournamentSyncStatusAction(tournamentId);
+      setSyncStatus(finalStatus);
+
+      setSyncAllNotice({
+        message: t('downloadAllSuccess', {
+          throws: totalThrowsAdded,
+          matches: successCount,
+        }),
+        tone: 'success',
+      });
     } catch {
-      setSyncAllNotice({ message: 'Błąd połączenia podczas pobierania rzutów.', tone: 'error' });
+      setSyncAllNotice({ message: t('downloadAllError'), tone: 'error' });
     } finally {
       setIsSyncingAll(false);
+      setSyncedProgress(null);
     }
   };
 
@@ -295,7 +357,7 @@ export function TournamentStatsLeaderboard({
                     className="h-7 px-2 rounded-lg font-mono text-xs border-border/60 bg-muted/20 gap-1 text-foreground"
                   >
                     <span className="font-bold text-primary">
-                      {s.bestLegDarts}d
+                      {t('fastestLegDarts', { count: s.bestLegDarts ?? 0 })}
                     </span>
                     <span className="font-sans font-semibold truncate max-w-[90px] text-muted-foreground">
                       {s.player.nickname}
@@ -338,19 +400,32 @@ export function TournamentStatsLeaderboard({
           {hasNakkaMatches && (
             <Button
               type="button"
-              variant="outline"
+              variant={syncStatus?.isComplete ? 'default' : 'outline'}
               size="sm"
               onClick={handleDownloadAllNakka}
-              disabled={isSyncingAll}
-              className="h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 border-border/60 hover:bg-muted/30 shadow-xs shrink-0"
+              disabled={isSyncingAll || syncStatus?.isComplete}
+              className={cn(
+                'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 shadow-xs shrink-0 transition-colors',
+                syncStatus?.isComplete
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/15 pointer-events-none'
+                  : 'border-border/60 hover:bg-muted/30'
+              )}
             >
               {isSyncingAll ? (
-                <Loader2 className="size-3.5 animate-spin text-primary" />
+                <Loader2 className="size-3.5 motion-safe:animate-spin text-primary" />
+              ) : syncStatus?.isComplete ? (
+                <Check className="size-3.5 text-emerald-700 dark:text-emerald-300" />
               ) : (
                 <Download className="size-3.5 text-muted-foreground" />
               )}
               <span className="hidden md:inline">
-                {isSyncingAll ? t('downloadingAllNakkaThrows') : t('downloadAllNakkaThrows')}
+                {isSyncingAll && syncedProgress
+                  ? t('downloadingAllProgress', { current: syncedProgress.current, total: syncedProgress.total })
+                  : isSyncingAll
+                  ? t('downloadingAllNakkaThrows')
+                  : syncStatus?.isComplete
+                  ? t('allNakkaThrowsDownloaded')
+                  : t('downloadAllNakkaThrows')}
               </span>
             </Button>
           )}

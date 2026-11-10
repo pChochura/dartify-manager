@@ -131,11 +131,17 @@ export function computeTournamentPlayerStats(
         if (pts >= 100) {
           highCheckouts.push(pts);
         }
-        // Count total visits in this leg for this player
-        const playerLegVisits = playerThrows.filter(
+        // Count total visits and points in this leg for this player
+        const legThrows = playerThrows.filter(
           (t) => t.match_id === th.match_id && (t.leg_number ?? 1) === (th.leg_number ?? 1)
-        ).length;
-        legVisitsWon[matchLegKey] = playerLegVisits;
+        );
+        const playerLegVisits = legThrows.length;
+        const totalPointsInLeg = legThrows.reduce((sum, t) => sum + Number(t.points_scored ?? 0), 0);
+        // Only count complete legs: minimum 3 visits (9 darts) for 501 / 2 visits (6 darts) for 301,
+        // and total points scored must reach at least 301 points.
+        if (playerLegVisits >= 3 && totalPointsInLeg >= 301) {
+          legVisitsWon[matchLegKey] = playerLegVisits;
+        }
       } else if (scoreBefore !== null && scoreBefore <= 50) {
         doublesAttempts += 1;
       }
