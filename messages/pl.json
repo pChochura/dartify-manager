@@ -2696,6 +2696,7 @@
       "suggestedProfileDesc": "Połącz swój profil Nakka dla: „{name}”",
       "linkSuggestedBtn": "Połącz jako {name}",
       "autoDetectedBadge": "Wykryto z profilu",
+      "previewBadge": "Podgląd",
       "noNakkaMatchesNotice": "Brak zarejestrowanych meczów online w Nakka dla tego profilu. Możesz go połączyć i odświeżyć statystyki po rozegraniu kolejnych meczów.",
       "fetchNakkaBtn": "Znajdź profil",
       "fetchingNakka": "Wyszukiwanie...",

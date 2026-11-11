@@ -2696,6 +2696,7 @@
       "suggestedProfileDesc": "Link your Nakka profile for \"{name}\"",
       "linkSuggestedBtn": "Link as {name}",
       "autoDetectedBadge": "Auto-detected",
+      "previewBadge": "Preview",
       "noNakkaMatchesNotice": "No online match history found for this name yet. You can still link it now and refresh your stats later.",
       "fetchNakkaBtn": "Find Profile",
       "fetchingNakka": "Searching...",
