@@ -12,7 +12,6 @@ import {
   Share2,
   Check,
   Pencil,
-  Download,
   Loader2,
 } from '@/components/icons';
 import { InlineNotice } from '@/components/InlineNotice';
@@ -27,6 +26,7 @@ import { formatGroupLetter } from '@/domain/tournament/seeding';
 import { resolveMatchGameMode, resolveMatchLegsToWin } from '@/domain/tournament/bracket-utils';
 import { getEffectiveMatchLegs } from '@/domain/tournament/match-resolution';
 import { extractPlayerPhotoUrl } from '@/domain/tournament/podium';
+import { deriveScoreFromThrows } from '@/domain/integrations/nakka/score-derivation';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { getMatchThrowsAction } from '@/app/match/actions';
 import { cn } from '@/lib/utils';
@@ -106,6 +106,7 @@ export function PublicMatchView({
     const interval = setInterval(async () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       try {
+        setIsSyncingNakka(true);
         await syncNakkaMatchThrowsAction(match.id);
         const fresh = await getMatchThrowsAction(match.id);
         if (fresh && fresh.length > 0) {
@@ -113,6 +114,8 @@ export function PublicMatchView({
         }
       } catch (err) {
         console.error('[PublicMatchView] Auto 20s match sync error:', err);
+      } finally {
+        setIsSyncingNakka(false);
       }
     }, 20_000);
 
@@ -121,31 +124,7 @@ export function PublicMatchView({
 
   const [copied, setCopied] = useState(false);
   const [isSyncingNakka, setIsSyncingNakka] = useState(false);
-  const [syncNotice, setSyncNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
-
-  const handleSyncNakkaThrows = async () => {
-    setIsSyncingNakka(true);
-    setSyncNotice(null);
-    try {
-      const res = await syncNakkaMatchThrowsAction(match.id);
-      if (res.error) {
-        setSyncNotice({ message: res.error, tone: 'error' });
-      } else {
-        const fresh = await getMatchThrowsAction(match.id);
-        if (fresh && fresh.length > 0) {
-          setThrows(fresh);
-        }
-        setSyncNotice({
-          message: t('syncNakkaThrowsSuccess', { count: res.count ?? 0 }),
-          tone: 'success',
-        });
-      }
-    } catch {
-      setSyncNotice({ message: t('syncNakkaThrowsError'), tone: 'error' });
-    } finally {
-      setIsSyncingNakka(false);
-    }
-  };
+  const [syncNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
   // Available legs
   const availableLegs = useMemo(() => {
@@ -161,10 +140,6 @@ export function PublicMatchView({
     return match.current_leg || 1;
   });
 
-  const p1IsWinner = match.winner_id === player1?.id;
-  const p2IsWinner = match.winner_id === player2?.id;
-  const { player1Legs, player2Legs, isWalkover } = getEffectiveMatchLegs(match);
-
   const effectiveGameMode = useMemo(
     () => resolveMatchGameMode({ match, tournament, throws }),
     [match, tournament, throws]
@@ -174,6 +149,24 @@ export function PublicMatchView({
     () => resolveMatchLegsToWin({ match, tournament }),
     [match, tournament]
   );
+
+  const { player1Legs: baseP1Legs, player2Legs: baseP2Legs, isWalkover } = getEffectiveMatchLegs(match);
+
+  const derivedScore = useMemo(() => {
+    return deriveScoreFromThrows(throws, {
+      player1Id: player1?.id,
+      player2Id: player2?.id,
+      legsToWin: effectiveLegsToWin,
+      knownP1Legs: baseP1Legs,
+      knownP2Legs: baseP2Legs,
+    });
+  }, [throws, player1?.id, player2?.id, effectiveLegsToWin, baseP1Legs, baseP2Legs]);
+
+  const player1Legs = derivedScore.player1Legs;
+  const player2Legs = derivedScore.player2Legs;
+  const p1IsWinner = match.winner_id === player1?.id || derivedScore.winnerId === player1?.id;
+  const p2IsWinner = match.winner_id === player2?.id || derivedScore.winnerId === player2?.id;
+  const isMatchLive = match.status !== 'completed' && !derivedScore.isComplete && !isWalkover;
 
   // Overall match stats
   const { player1: p1Stats, player2: p2Stats } = useMemo(
@@ -348,24 +341,11 @@ export function PublicMatchView({
                 ? t('completedMatchBadge')
                 : t('liveMatchBadge')}
             </Badge>
-            {match.active_station_name?.startsWith('nakka:') && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleSyncNakkaThrows}
-                disabled={isSyncingNakka}
-                className="h-9 rounded-xl px-3 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
-                title={t('syncNakkaThrows')}
-              >
-                {isSyncingNakka ? (
-                  <Loader2 className="size-3.5 animate-spin text-primary" />
-                ) : (
-                  <Download className="size-3.5 text-muted-foreground" />
-                )}
-                <span className="hidden sm:inline">
-                  {isSyncingNakka ? t('syncingNakkaThrows') : t('syncNakkaThrows')}
-                </span>
-              </Button>
+            {match.active_station_name?.startsWith('nakka:') && isSyncingNakka && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-mono px-2.5 py-1 rounded-xl bg-muted/20 border border-border/40">
+                <Loader2 className="size-3.5 animate-spin text-primary" />
+                <span className="hidden sm:inline">{t('syncingNakkaThrows')}</span>
+              </span>
             )}
             <Button
               asChild
@@ -457,9 +437,16 @@ export function PublicMatchView({
 
               <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
-                    {player1Legs}
-                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
+                      {player1Legs}
+                    </span>
+                    {isMatchLive && (
+                      <span className="font-mono text-xs sm:text-sm font-bold text-primary">
+                        ({derivedScore.currentLegScoreP1})
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}
                   </span>
@@ -541,9 +528,16 @@ export function PublicMatchView({
 
               <div className="flex items-end justify-between gap-2 sm:gap-4">
                 <div className="flex flex-col">
-                  <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
-                    {player2Legs}
-                  </span>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-4xl sm:text-6xl font-black text-foreground tracking-tight leading-none">
+                      {player2Legs}
+                    </span>
+                    {isMatchLive && (
+                      <span className="font-mono text-xs sm:text-sm font-bold text-primary">
+                        ({derivedScore.currentLegScoreP2})
+                      </span>
+                    )}
+                  </div>
                   <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider mt-1 sm:mt-1.5">
                     {t('legScore')}
                   </span>

@@ -320,7 +320,6 @@ export function TVScoreboardClient({
         currentTime={presentation.currentTime}
         hasGroups={hasGroups}
         hasBracket={hasBracket}
-        isNakkaLive={isNakkaLive}
         lanConnectedCount={lanConnectedCount}
         isIdle={presentation.isIdle}
         onSelectView={presentation.selectView}

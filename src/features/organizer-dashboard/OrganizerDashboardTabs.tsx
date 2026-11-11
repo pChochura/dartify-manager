@@ -18,7 +18,6 @@ import {
   Tv,
   ArrowRight,
   Info,
-  Radio,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
@@ -36,7 +35,6 @@ import {
   NakkaTournamentsSection,
   NakkaLeaguesSection,
 } from '@/features/organizer-dashboard/NakkaDashboardSections';
-import { isNakkaTournament } from '@/domain/integrations/nakka/live-sync';
 import { useTabQueryState } from '@/hooks/useTabQueryState';
 import { usePageRestorationSync } from '@/hooks/usePageRestorationSync';
 import { cn } from '@/lib/utils';
@@ -261,24 +259,11 @@ export function OrganizerDashboardTabs({
           venueAddress={profile?.address}
           title={tournament.name}
           status={
-            (() => {
-              const isLive = tournament.status === 'in_progress' && isNakkaTournament(tournament.registration_fields);
-              if (isLive) {
-                return (
-                  <StatusBadge tone="brand">
-                    <Radio className="size-3 shrink-0" />
-                    {tTourn('status.nakkaLive')}
-                  </StatusBadge>
-                );
-              }
-              return (
-                <StatusBadge
-                  tone={getTournamentStatusTone(tournament.status)}
-                >
-                  {getStatusLabel(tournament.status)}
-                </StatusBadge>
-              );
-            })()
+            <StatusBadge
+              tone={getTournamentStatusTone(tournament.status)}
+            >
+              {getStatusLabel(tournament.status)}
+            </StatusBadge>
           }
           identifier={
             tournament.is_draft || tournament.cloned_from_id ? (

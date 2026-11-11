@@ -5,8 +5,12 @@ import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
 import {
   exportDartifyTournamentToNakka,
   parseNakkaPlayerIdFromUrl,
+  parseNakkaIdFromUrl,
+  parseAnyNakkaResource,
   mapNakkaMatchDetailToTurns,
 } from '@/domain/integrations/nakka/mapper';
+import { deriveScoreFromThrows } from '@/domain/integrations/nakka/score-derivation';
+import { triggerNakkaThrowsSync } from '@/infrastructure/integrations/nakka/sync-queue';
 import { extractNakkaTournamentId, matchToNakkaTmid } from '@/domain/integrations/nakka/live-sync';
 import type { Database } from '@/types/database';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
@@ -24,6 +28,7 @@ import {
   createSupabaseLeagueSeasonRepository,
 } from '@/infrastructure/supabase/league-repositories';
 import type { ProposedRound } from '@/domain/league/types';
+import type { ThrowRow } from '@/types/rows';
 import { revalidatePath } from 'next/cache';
 
 const client = new NakkaHttpClient();
@@ -239,6 +244,9 @@ export async function importSingleNakkaTournament(
       })
       .eq('id', tournamentId);
   }
+
+  // Trigger non-blocking throttled throw downloads in background
+  void triggerNakkaThrowsSync(tournamentId);
 
   return {
     success: true,
@@ -690,10 +698,10 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   const legData = Array.isArray(detailRes.value.legData) ? detailRes.value.legData : [];
   const statsData = detailRes.value.statsData;
 
-  const p1Legs = typeof statsData?.[0]?.winLegs === 'number'
+  const rawP1Legs = typeof statsData?.[0]?.winLegs === 'number'
     ? statsData[0].winLegs
     : legData.filter((l) => l.winner === 0).length;
-  const p2Legs = typeof statsData?.[1]?.winLegs === 'number'
+  const rawP2Legs = typeof statsData?.[1]?.winLegs === 'number'
     ? statsData[1].winLegs
     : legData.filter((l) => l.winner === 1).length;
 
@@ -706,29 +714,31 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   const p2Avg = p2Darts > 0 ? Number(((p2Score / p2Darts) * 3).toFixed(2)) : null;
 
   const legsToWin = match.legs_to_win || 3;
-  let winnerId: string | null = match.winner_id;
-  let status = match.status;
+  const derived = deriveScoreFromThrows(turns, {
+    player1Id: match.player1_id,
+    player2Id: match.player2_id,
+    legsToWin,
+    knownP1Legs: rawP1Legs,
+    knownP2Legs: rawP2Legs,
+  });
 
-  if (p1Legs >= legsToWin && p1Legs > p2Legs) {
-    winnerId = match.player1_id;
-    status = 'completed';
-  } else if (p2Legs >= legsToWin && p2Legs > p1Legs) {
-    winnerId = match.player2_id;
-    status = 'completed';
-  } else if (p1Legs > 0 || p2Legs > 0 || turns.length > 0) {
-    status = 'in_progress';
-  }
+  const finalP1Legs = derived.player1Legs;
+  const finalP2Legs = derived.player2Legs;
+  const finalAvg1 = p1Avg ?? derived.player1Average ?? match.player1_average;
+  const finalAvg2 = p2Avg ?? derived.player2Average ?? match.player2_average;
+  const status = derived.status;
+  const winnerId = derived.winnerId ?? (status === 'completed' ? match.winner_id : null);
 
   await supabase
     .from('matches')
     .update({
-      player1_legs_won: p1Legs,
-      player2_legs_won: p2Legs,
-      player1_average: p1Avg ?? match.player1_average,
-      player2_average: p2Avg ?? match.player2_average,
+      player1_legs_won: finalP1Legs,
+      player2_legs_won: finalP2Legs,
+      player1_average: finalAvg1,
+      player2_average: finalAvg2,
       winner_id: winnerId,
       status,
-      current_leg: Math.max(1, p1Legs + p2Legs),
+      current_leg: derived.currentLeg,
       ended_at: status === 'completed' ? new Date().toISOString() : null,
       updated_at: new Date().toISOString(),
     })
@@ -838,6 +848,11 @@ export interface NakkaTournamentSyncStatus {
 export async function getNakkaTournamentSyncStatusAction(
   tournamentId: string
 ): Promise<NakkaTournamentSyncStatus> {
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tournamentId);
+  if (!isUuid) {
+    return { total: 0, downloaded: 0, pendingMatchIds: [], isComplete: true };
+  }
+
   const supabase = createClient();
   const { data: matches } = await supabase
     .from('matches')
@@ -849,7 +864,7 @@ export async function getNakkaTournamentSyncStatusAction(
   );
 
   if (nakkaMatches.length === 0) {
-    return { total: 0, downloaded: 0, pendingMatchIds: [], isComplete: false };
+    return { total: 0, downloaded: 0, pendingMatchIds: [], isComplete: true };
   }
 
   const nakkaMatchIds = nakkaMatches.map((m) => m.id);
@@ -867,7 +882,7 @@ export async function getNakkaTournamentSyncStatusAction(
     total: nakkaMatches.length,
     downloaded: downloadedMatchIds.size,
     pendingMatchIds,
-    isComplete: pendingMatchIds.length === 0 && nakkaMatches.length > 0,
+    isComplete: pendingMatchIds.length === 0,
   };
 }
 
@@ -959,6 +974,27 @@ export async function syncLiveNakkaTournamentAction(
   let updatedMatchesCount = 0;
   const existingMatches = dbMatches || [];
 
+  // Auto-repair erroneously completed matches (where neither player won required legs)
+  for (const dbM of existingMatches) {
+    const reqLegs = dbM.legs_to_win || 3;
+    const p1Legs = dbM.player1_legs_won ?? 0;
+    const p2Legs = dbM.player2_legs_won ?? 0;
+    if (dbM.status === 'completed' && p1Legs < reqLegs && p2Legs < reqLegs) {
+      const hasAnyPlay = p1Legs > 0 || p2Legs > 0;
+      await supabase
+        .from('matches')
+        .update({
+          status: hasAnyPlay ? 'in_progress' : 'pending',
+          winner_id: null,
+          ended_at: null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', dbM.id);
+      dbM.status = hasAnyPlay ? 'in_progress' : 'pending';
+      dbM.winner_id = null;
+    }
+  }
+
   if (nakka.importedMatches && nakka.importedMatches.length > 0) {
     for (const m of nakka.importedMatches) {
       const p1Id = m.player1NakkaId ? nakkaIdToDartifyId.get(m.player1NakkaId) ?? null : null;
@@ -1039,11 +1075,37 @@ export async function syncLiveNakkaTournamentAction(
 
           if (!matchUpdateErr) {
             updatedMatchesCount++;
+
+            // Advance winner downstream into next bracket round
+            if (m.status === 'completed' && winnerId && matchingDbMatch.next_match_id) {
+              const isSlot2 = matchingDbMatch.next_match_slot === 2;
+              const targetMatch = existingMatches.find((x) => x.id === matchingDbMatch.next_match_id);
+              const currentVal = isSlot2 ? targetMatch?.player2_id : targetMatch?.player1_id;
+              if (targetMatch && currentVal !== winnerId) {
+                const advancePayload: Database['public']['Tables']['matches']['Update'] = {
+                  updated_at: new Date().toISOString(),
+                };
+                if (isSlot2) {
+                  advancePayload.player2_id = winnerId;
+                  targetMatch.player2_id = winnerId;
+                } else {
+                  advancePayload.player1_id = winnerId;
+                  targetMatch.player1_id = winnerId;
+                }
+                await supabase
+                  .from('matches')
+                  .update(advancePayload)
+                  .eq('id', matchingDbMatch.next_match_id);
+              }
+            }
           }
         }
       }
     }
   }
+
+  // Auto-trigger background throw downloads for newly finished matches
+  void triggerNakkaThrowsSync(tournamentId);
 
   // If Nakka tournament completed, finalize tournament in Dartify
   if (nakka.isCompleted) {
@@ -1073,4 +1135,217 @@ export async function syncLiveNakkaTournamentAction(
     isCompleted: nakka.isCompleted,
   };
 }
+
+/**
+ * Public, read-only server action to fetch a live Nakka tournament for ephemeral viewing.
+ * Requires NO authentication and performs NO writes to Supabase.
+ */
+export async function fetchEphemeralNakkaTournamentAction(urlOrId: string) {
+  const resource = parseAnyNakkaResource(urlOrId);
+  const tdid = resource?.type === 'tournament' ? resource.id : parseNakkaIdFromUrl(urlOrId);
+
+  if (!tdid) {
+    return { error: 'Invalid Nakka tournament identifier or URL.' };
+  }
+
+  const tourneyRes = await client.fetchTournament(tdid);
+  if (!tourneyRes.ok) {
+    return { error: tourneyRes.error.message };
+  }
+
+  const historyListRes = await client.fetchTournamentMatchList(tdid);
+  const nakkaMatchesList = historyListRes.ok ? historyListRes.value : [];
+
+  if (tourneyRes.value.importedMatches && nakkaMatchesList.length > 0) {
+    const playerMap = new Map(tourneyRes.value.players.map((p) => [p.nakkaId, p.name]));
+    for (const m of tourneyRes.value.importedMatches) {
+      if (!m.tmid) {
+        const p1Name = m.player1NakkaId ? playerMap.get(m.player1NakkaId) : undefined;
+        const p2Name = m.player2NakkaId ? playerMap.get(m.player2NakkaId) : undefined;
+        m.tmid = matchToNakkaTmid(
+          {
+            player1NakkaId: m.player1NakkaId,
+            player2NakkaId: m.player2NakkaId,
+            player1Name: p1Name,
+            player2Name: p2Name,
+            groupNumber: m.groupNumber,
+            matchOrder: m.matchOrder,
+            isThirdPlaceMatch: m.matchOrder === 2 && !m.groupNumber,
+          },
+          nakkaMatchesList
+        ) ?? undefined;
+      }
+    }
+  }
+
+  return {
+    success: true,
+    data: tourneyRes.value,
+    historyMatches: nakkaMatchesList,
+  };
+}
+
+/**
+ * Public, read-only server action to fetch a live Nakka match and its throws for ephemeral viewing.
+ * Requires NO authentication and performs NO writes to Supabase.
+ */
+export async function fetchEphemeralNakkaMatchAction(
+  tmidOrUrl: string,
+  player1Id: string = 'p1',
+  player2Id: string = 'p2'
+) {
+  const resource = parseAnyNakkaResource(tmidOrUrl);
+  const tmid = resource?.type === 'match' ? resource.id : tmidOrUrl.trim().replace(/^nakka:/, '');
+
+  if (!tmid) {
+    return { error: 'Invalid Nakka match identifier or URL.' };
+  }
+
+  const detailRes = await client.fetchMatchDetail(tmid);
+  if (!detailRes.ok) {
+    return { error: detailRes.error.message };
+  }
+
+  const mapped = mapNakkaMatchDetailToTurns(detailRes.value, {
+    matchId: tmid,
+    player1Id,
+    player2Id,
+    player1Name: detailRes.value.statsData?.[0]?.name,
+    player2Name: detailRes.value.statsData?.[1]?.name,
+    startScore: detailRes.value.startScore || 501,
+  });
+
+  if (!mapped.ok) {
+    return { error: mapped.error.message };
+  }
+
+  const derived = deriveScoreFromThrows(mapped.value.turns, {
+    player1Id,
+    player2Id,
+    legsToWin: 3,
+  });
+
+  return {
+    success: true,
+    tmid,
+    turns: mapped.value.turns,
+    stats: mapped.value.stats,
+    derived,
+    raw: detailRes.value,
+  };
+}
+
+/**
+ * Downloads all throws for an ephemeral Nakka tournament without persisting to DB.
+ * Used by the ephemeral tournament standings / stats view.
+ */
+export async function fetchEphemeralNakkaTournamentThrowsAction(urlOrId: string): Promise<{
+  success: boolean;
+  throws: ThrowRow[];
+  error?: string;
+}> {
+  try {
+    const resource = parseAnyNakkaResource(urlOrId);
+    const tdid = resource?.type === 'tournament' ? resource.id : parseNakkaIdFromUrl(urlOrId);
+
+    if (!tdid) {
+      return { success: false, throws: [], error: 'Invalid Nakka tournament identifier or URL.' };
+    }
+
+    const tourneyRes = await client.fetchTournament(tdid);
+    if (!tourneyRes.ok) {
+      return { success: false, throws: [], error: tourneyRes.error.message };
+    }
+
+    const historyListRes = await client.fetchTournamentMatchList(tdid);
+    const nakkaMatchesList = historyListRes.ok ? historyListRes.value : [];
+    const playerMap = new Map(tourneyRes.value.players.map((p) => [p.nakkaId, p.name]));
+
+    const matchesToFetch = (tourneyRes.value.importedMatches || [])
+      .map((m) => {
+        const p1Name = m.player1NakkaId ? playerMap.get(m.player1NakkaId) : undefined;
+        const p2Name = m.player2NakkaId ? playerMap.get(m.player2NakkaId) : undefined;
+        const tmid =
+          m.tmid ||
+          matchToNakkaTmid(
+            {
+              player1NakkaId: m.player1NakkaId,
+              player2NakkaId: m.player2NakkaId,
+              player1Name: p1Name,
+              player2Name: p2Name,
+              groupNumber: m.groupNumber,
+              matchOrder: m.matchOrder,
+              isThirdPlaceMatch: m.matchOrder === 2 && !m.groupNumber,
+            },
+            nakkaMatchesList
+          );
+        return {
+          ...m,
+          tmid: tmid ?? undefined,
+        };
+      })
+      .filter((m) => m.tmid && (m.status === 'completed' || m.player1LegsWon > 0 || m.player2LegsWon > 0));
+
+    const allThrows: ThrowRow[] = [];
+    const baseTime = Date.now();
+    const BATCH_SIZE = 5;
+
+    for (let i = 0; i < matchesToFetch.length; i += BATCH_SIZE) {
+      const batch = matchesToFetch.slice(i, i + BATCH_SIZE);
+      const batchThrows = await Promise.all(
+        batch.map(async (m) => {
+          try {
+            const p1Id = m.player1NakkaId || 'p1';
+            const p2Id = m.player2NakkaId || 'p2';
+            const detailRes = await client.fetchMatchDetail(m.tmid!);
+            if (!detailRes.ok) return [];
+
+            const mappedRes = mapNakkaMatchDetailToTurns(detailRes.value, {
+              matchId: m.tmid!,
+              player1Id: p1Id,
+              player2Id: p2Id,
+              player1Name: detailRes.value.statsData?.[0]?.name,
+              player2Name: detailRes.value.statsData?.[1]?.name,
+              startScore: detailRes.value.startScore || 501,
+            });
+
+            if (!mappedRes.ok || !mappedRes.value.turns) return [];
+            const matchId = m.matchKey || `m_${m.phaseIndex}_${m.round}_${m.matchOrder}`;
+
+            return mappedRes.value.turns.map(
+              (t, idx) =>
+                ({
+                  id: `ephemeral_${m.tmid}_${t.legNumber}_${t.roundNumber}_${t.throwerSlot}`,
+                  match_id: matchId,
+                  leg_number: t.legNumber,
+                  round_number: t.roundNumber,
+                  player_id: t.throwerSlot === 1 ? p1Id : p2Id,
+                  points_scored: t.pointsScored,
+                  score_before: t.scoreBefore,
+                  score_after: t.scoreAfter,
+                  is_bust: t.isBust,
+                  thrower_slot: t.throwerSlot,
+                  created_at: new Date(baseTime + idx * 100).toISOString(),
+                } as ThrowRow)
+            );
+          } catch {
+            return [];
+          }
+        })
+      );
+      for (const res of batchThrows) {
+        allThrows.push(...res);
+      }
+    }
+
+    return {
+      success: true,
+      throws: allThrows,
+    };
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : 'Failed to fetch ephemeral tournament throws.';
+    return { success: false, throws: [], error: errorMsg };
+  }
+}
+
 

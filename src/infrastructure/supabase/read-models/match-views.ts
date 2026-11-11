@@ -2,6 +2,7 @@ import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/t
 import type { Db } from '../match-mappers';
 import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
 import { mapNakkaMatchDetailToTurns } from '@/domain/integrations/nakka/mapper';
+import { deriveScoreFromThrows } from '@/domain/integrations/nakka/score-derivation';
 
 export interface MatchContext {
   match: MatchRow;
@@ -142,6 +143,29 @@ export async function hydrateNakkaThrowsIfMissing(
         }));
         await db.from('throws').insert(rowsToInsert);
         throws = await loadThrows(db, matchId);
+
+        // Reconcile match row legs and status using derived score
+        const derived = deriveScoreFromThrows(turns, {
+          player1Id: match.player1_id,
+          player2Id: match.player2_id,
+          legsToWin: match.legs_to_win || 3,
+          knownP1Legs: match.player1_legs_won ?? 0,
+          knownP2Legs: match.player2_legs_won ?? 0,
+        });
+
+        if (derived.player1Legs > (match.player1_legs_won ?? 0) || derived.player2Legs > (match.player2_legs_won ?? 0) || derived.isComplete) {
+          await db
+            .from('matches')
+            .update({
+              player1_legs_won: derived.player1Legs,
+              player2_legs_won: derived.player2Legs,
+              status: derived.status,
+              winner_id: derived.winnerId ?? match.winner_id,
+              current_leg: derived.currentLeg,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', match.id);
+        }
       }
     }
   } catch (e) {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   parseNakkaIdFromUrl,
+  parseAnyNakkaResource,
   mapNakkaTournamentToImport,
   mapNakkaPlayerStats,
   exportDartifyTournamentToNakka,
@@ -38,6 +39,34 @@ describe('Nakka Integration Mapper', () => {
       expect(parseNakkaIdFromUrl('')).toBeNull();
       expect(parseNakkaIdFromUrl('   ')).toBeNull();
       expect(parseNakkaIdFromUrl('??')).toBeNull();
+    });
+  });
+
+  describe('parseAnyNakkaResource', () => {
+    it('detects tournament URLs and tokens', () => {
+      expect(parseAnyNakkaResource('https://n01darts.com/n01/tournament/comp.php?id=t_live_123')).toEqual({
+        type: 'tournament',
+        id: 't_live_123',
+      });
+      expect(parseAnyNakkaResource('t_abc_456')).toEqual({
+        type: 'tournament',
+        id: 't_abc_456',
+      });
+    });
+
+    it('detects match URLs and tokens', () => {
+      expect(parseAnyNakkaResource('https://n01darts.com/n01/tournament/n01_user_t.php?cmd=match_view&tmid=t_5eAP_8816_rr_0_32lJ_5ujk')).toEqual({
+        type: 'match',
+        id: 't_5eAP_8816_rr_0_32lJ_5ujk',
+      });
+      expect(parseAnyNakkaResource('nakka:t_5eAP_8816_rr_0_32lJ_5ujk')).toEqual({
+        type: 'match',
+        id: 't_5eAP_8816_rr_0_32lJ_5ujk',
+      });
+      expect(parseAnyNakkaResource('t_5eAP_8816_k_1_2')).toEqual({
+        type: 'match',
+        id: 't_5eAP_8816_k_1_2',
+      });
     });
   });
 
@@ -179,6 +208,108 @@ describe('Nakka Integration Mapper', () => {
       const keys = (res.value.importedMatches || []).map((m) => `${m.phaseIndex}_${m.round}_${m.matchOrder}`);
       const uniqueKeys = new Set(keys);
       expect(uniqueKeys.size).toBe(keys.length);
+    });
+
+    it('marks knockout matches in_progress with winner null if legsToWin is not reached', () => {
+      const raw = {
+        result: 0,
+        data: {
+          title: 'Live Bracket Test',
+          status: 20, // in_progress
+          best_of: 5, // legsToWin: 3
+          entry_list: [
+            { name: 'Player A', tpid: 'pA', seed: 1 },
+            { name: 'Player B', tpid: 'pB', seed: 2 },
+          ],
+          t_table: [
+            ['pA', 'pB'],
+            ['', ''],
+          ],
+          t_result: [
+            {
+              pA: { pB: { r: 1, a: 75.5 } },
+              pB: { pA: { r: 0, a: 68.0 } },
+            },
+          ],
+        },
+      };
+
+      const res = mapNakkaTournamentToImport(raw, 't_live_123');
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      const m = res.value.importedMatches?.find((item) => item.player1NakkaId === 'pA');
+      expect(m).toBeDefined();
+      expect(m?.player1LegsWon).toBe(1);
+      expect(m?.player2LegsWon).toBe(0);
+      expect(m?.status).toBe('in_progress');
+      expect(m?.winnerNakkaId).toBeNull();
+    });
+
+    it('extracts 3rd place playoff match and marks phase hasThirdPlaceMatch: true', () => {
+      const raw = {
+        result: 0,
+        data: {
+          tournament: {
+            name: 'Championship with Bronze Match',
+            t_setting: {
+              tournament: 1,
+              limit_leg_count: 5,
+              t3: 1,
+              game_setting: [{ round: -3, limit_leg_count: 4 }],
+            },
+            entry_list: [
+              { tpid: 'p1', name: 'Player 1', seed: 1 },
+              { tpid: 'p2', name: 'Player 2', seed: 2 },
+              { tpid: 'p3', name: 'Player 3', seed: 3 },
+              { tpid: 'p4', name: 'Player 4', seed: 4 },
+            ],
+            t_table: [
+              ['p1', 'p2', 'p3', 'p4'],
+              ['p1', 'p4'],
+              ['p1'],
+            ],
+            t_result: [
+              {
+                p1: { p2: { r: 5, a: 80.0 } },
+                p2: { p1: { r: 3, a: 72.0 } },
+                p4: { p3: { r: 5, a: 85.0 } },
+                p3: { p4: { r: 4, a: 78.0 } },
+              },
+              {
+                p1: { p4: { r: 5, a: 90.0 } },
+                p4: { p1: { r: 2, a: 82.0 } },
+              },
+            ],
+            t3_table: [['p2', 'p3'], ['p2']],
+            t3_result: {
+              '0': {
+                p2: { p3: { r: 4, a: 75.0 } },
+                p3: { p2: { r: 2, a: 70.0 } },
+              },
+            },
+          },
+        },
+      };
+
+      const res = mapNakkaTournamentToImport(raw, 't_bronze_test');
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      expect(res.value.phases.length).toBe(1);
+      expect(res.value.phases[0].hasThirdPlaceMatch).toBe(true);
+
+      const thirdMatch = res.value.importedMatches?.find((m) => m.matchKey === 'k_2_2');
+      expect(thirdMatch).toBeDefined();
+      expect(thirdMatch?.round).toBe(2);
+      expect(thirdMatch?.matchOrder).toBe(2);
+      expect(thirdMatch?.player1NakkaId).toBe('p2');
+      expect(thirdMatch?.player2NakkaId).toBe('p3');
+      expect(thirdMatch?.player1LegsWon).toBe(4);
+      expect(thirdMatch?.player2LegsWon).toBe(2);
+      expect(thirdMatch?.winnerNakkaId).toBe('p2');
+      expect(thirdMatch?.status).toBe('completed');
+      expect(thirdMatch?.legsToWin).toBe(4); // from round: -3 setting
     });
 
     it('returns error if Nakka result code is non-zero', () => {

@@ -86,27 +86,77 @@ export function matchToNakkaTmid(
   match: {
     player1NakkaId?: string | null;
     player2NakkaId?: string | null;
+    player1Name?: string | null;
+    player2Name?: string | null;
     groupNumber?: number | null;
+    matchOrder?: number | null;
+    isThirdPlaceMatch?: boolean | null;
   },
   nakkaMatchesList: NakkaTournamentMatchSummary[]
 ): string | null {
-  if (!match.player1NakkaId && !match.player2NakkaId) {
+  if (!match.player1NakkaId && !match.player2NakkaId && !match.player1Name && !match.player2Name) {
     return null;
   }
 
-  const found = nakkaMatchesList.find((hist) => {
-    const directMatch =
-      hist.p1tpid === match.player1NakkaId && hist.p2tpid === match.player2NakkaId;
-    const invertedMatch =
-      hist.p1tpid === match.player2NakkaId && hist.p2tpid === match.player1NakkaId;
-    const rrGroupMatch =
-      match.groupNumber !== null &&
-      match.groupNumber !== undefined &&
-      hist.tmid.includes(`_rr_${match.groupNumber - 1}_`) &&
-      hist.tmid.includes(match.player1NakkaId || '') &&
-      hist.tmid.includes(match.player2NakkaId || '');
+  const p1Id = match.player1NakkaId;
+  const p2Id = match.player2NakkaId;
+  const p1NameLower = match.player1Name?.trim().toLowerCase();
+  const p2NameLower = match.player2Name?.trim().toLowerCase();
+  const isT3 = Boolean(match.isThirdPlaceMatch || (match.matchOrder === 2 && !match.groupNumber));
 
-    return directMatch || invertedMatch || Boolean(rrGroupMatch);
+  // If this is a 3rd place match, search specifically for 3rd place history tokens first
+  if (isT3) {
+    const t3Match = nakkaMatchesList.find((hist) => {
+      const isHistT3 = hist.tmid.includes('_t3_') || Boolean(hist.title && hist.title.toLowerCase().includes('3rd'));
+      if (!isHistT3) return false;
+
+      if (p1Id && p2Id) {
+        if (hist.p1tpid === p1Id && hist.p2tpid === p2Id) return true;
+        if (hist.p1tpid === p2Id && hist.p2tpid === p1Id) return true;
+      }
+      if (p1NameLower && p2NameLower && hist.p1name && hist.p2name) {
+        const h1 = hist.p1name.trim().toLowerCase();
+        const h2 = hist.p2name.trim().toLowerCase();
+        if (h1 === p1NameLower && h2 === p2NameLower) return true;
+        if (h1 === p2NameLower && h2 === p1NameLower) return true;
+      }
+      return false;
+    });
+
+    if (t3Match) return t3Match.tmid;
+  }
+
+  const found = nakkaMatchesList.find((hist) => {
+    const isHistT3 = hist.tmid.includes('_t3_') || Boolean(hist.title && hist.title.toLowerCase().includes('3rd'));
+    if (!isT3 && isHistT3) return false;
+
+    // 1. Direct or inverted match by player ID
+    if (p1Id && p2Id) {
+      if (hist.p1tpid === p1Id && hist.p2tpid === p2Id) return true;
+      if (hist.p1tpid === p2Id && hist.p2tpid === p1Id) return true;
+    }
+
+    // 2. Direct or inverted match by player name
+    if (p1NameLower && p2NameLower && hist.p1name && hist.p2name) {
+      const h1 = hist.p1name.trim().toLowerCase();
+      const h2 = hist.p2name.trim().toLowerCase();
+      if (h1 === p1NameLower && h2 === p2NameLower) return true;
+      if (h1 === p2NameLower && h2 === p1NameLower) return true;
+    }
+
+    // 3. Round-robin match by group & player ID/name
+    if (match.groupNumber !== null && match.groupNumber !== undefined) {
+      const groupToken = `_rr_${match.groupNumber - 1}_`;
+      if (
+        hist.tmid.includes(groupToken) &&
+        ((p1Id && hist.tmid.includes(p1Id)) || (p1NameLower && hist.p1name?.toLowerCase() === p1NameLower)) &&
+        ((p2Id && hist.tmid.includes(p2Id)) || (p2NameLower && hist.p2name?.toLowerCase() === p2NameLower))
+      ) {
+        return true;
+      }
+    }
+
+    return false;
   });
 
   return found?.tmid ?? null;

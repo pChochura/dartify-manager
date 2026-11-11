@@ -54,6 +54,58 @@ export function parseNakkaIdFromUrl(input: string): string | null {
   return null;
 }
 
+export interface ParsedNakkaResource {
+  type: 'tournament' | 'match';
+  id: string;
+}
+
+/**
+ * Parses any Nakka URL, query parameter, or token into either a tournament or match resource.
+ */
+export function parseAnyNakkaResource(input: string): ParsedNakkaResource | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  // Direct station token (nakka:...)
+  if (trimmed.startsWith('nakka:')) {
+    const raw = trimmed.replace(/^nakka:/, '');
+    return { type: 'match', id: raw };
+  }
+
+  try {
+    if (trimmed.includes('http://') || trimmed.includes('https://') || trimmed.includes('n01_user_t.php') || trimmed.includes('comp.php')) {
+      const url = new URL(trimmed.startsWith('http') ? trimmed : `https://n01darts.com/n01/tournament/${trimmed}`);
+      const tmidParam = url.searchParams.get('tmid');
+      if (tmidParam && tmidParam.trim().length > 0) {
+        return { type: 'match', id: tmidParam.trim() };
+      }
+      const idParam = url.searchParams.get('id');
+      if (idParam && idParam.trim().length > 0) {
+        return { type: 'tournament', id: idParam.trim() };
+      }
+    }
+  } catch {
+    // URL fallback
+  }
+
+  const tmidMatch = trimmed.match(/[?&]tmid=([^&#\s]+)/);
+  if (tmidMatch?.[1]) {
+    return { type: 'match', id: tmidMatch[1].trim() };
+  }
+
+  // Characteristic Nakka match tokens (e.g. "t_5eAP_8816_rr_0_32lJ_5ujk" or "t_Ab1c_1234_k_1_1")
+  if (/^t_[a-zA-Z0-9]+_[0-9]+_(rr|k)_/.test(trimmed)) {
+    return { type: 'match', id: trimmed };
+  }
+
+  const tourneyId = parseNakkaIdFromUrl(trimmed);
+  if (tourneyId) {
+    return { type: 'tournament', id: tourneyId };
+  }
+
+  return null;
+}
+
 /**
  * Parses and maps raw Nakka tournament API response into Dartify's PlannedNakkaImport model.
  */
@@ -138,6 +190,13 @@ export function mapNakkaTournamentToImport(
     : 8;
   const qualifiersPerGroup = Math.max(1, Math.floor(qualifiersCount / Math.max(1, groupCount)));
 
+  const hasThirdPlace = Boolean(
+    tSetting.t3 === 1 ||
+    tSetting.t3 === '1' ||
+    (Array.isArray(tourneyObj.t3_table) && tourneyObj.t3_table.length > 0) ||
+    (tourneyObj.t3_result && typeof tourneyObj.t3_result === 'object' && Object.keys(tourneyObj.t3_result).length > 0)
+  );
+
   const phases: TournamentPhase[] = [];
   if (hasRoundRobin && hasKnockout) {
     phases.push({
@@ -153,10 +212,11 @@ export function mapNakkaTournamentToImport(
       roundLegsToWin: null,
       roundGameModes: null,
       hasGroupReferees: true,
+      hasThirdPlaceMatch: false,
     });
     phases.push({
       name: 'Knockout',
-      format: 'single_elimination',
+      format: bracketType === 'double_elimination' ? 'double_elimination' : 'single_elimination',
       groupCount: 1,
       qualifiersPerGroup: 1,
       legsToWin: knockoutLegsToWin,
@@ -167,6 +227,7 @@ export function mapNakkaTournamentToImport(
       roundLegsToWin: null,
       roundGameModes: null,
       hasGroupReferees: false,
+      hasThirdPlaceMatch: hasThirdPlace,
     });
   } else if (hasRoundRobin && !hasKnockout) {
     phases.push({
@@ -182,6 +243,7 @@ export function mapNakkaTournamentToImport(
       roundLegsToWin: null,
       roundGameModes: null,
       hasGroupReferees: true,
+      hasThirdPlaceMatch: false,
     });
   } else {
     phases.push({
@@ -197,6 +259,7 @@ export function mapNakkaTournamentToImport(
       roundLegsToWin: null,
       roundGameModes: null,
       hasGroupReferees: false,
+      hasThirdPlaceMatch: hasThirdPlace,
     });
   }
 
@@ -281,7 +344,24 @@ export function mapNakkaTournamentToImport(
           const p1Avg = p1Data?.a ?? null;
           const p2Avg = p2Data?.a ?? null;
           const hasPlayed = p1Data !== undefined || p2Data !== undefined;
-          const winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : null;
+
+          // Determine group match completion: either player reached legsToWin, or whole tourney completed and scores unequal
+          const isGroupMatchCompleted = Boolean(
+            (groupLegsToWin && (p1Legs >= groupLegsToWin || p2Legs >= groupLegsToWin)) ||
+            (isCompleted && hasPlayed && p1Legs !== p2Legs)
+          );
+          const winner = isGroupMatchCompleted
+            ? p1Legs > p2Legs
+              ? p1
+              : p2Legs > p1Legs
+              ? p2
+              : null
+            : null;
+          const matchStatus: 'completed' | 'in_progress' | 'pending' = isGroupMatchCompleted
+            ? 'completed'
+            : hasPlayed || p1Legs > 0 || p2Legs > 0
+            ? 'in_progress'
+            : 'pending';
 
           importedMatches.push({
             phaseIndex: 0,
@@ -295,7 +375,7 @@ export function mapNakkaTournamentToImport(
             player1Average: p1Avg,
             player2Average: p2Avg,
             winnerNakkaId: winner,
-            status: hasPlayed ? 'completed' : 'pending',
+            status: matchStatus,
             legsToWin: groupLegsToWin,
             gameMode: format,
           });
@@ -326,16 +406,34 @@ export function mapNakkaTournamentToImport(
         const p1Avg = p1Data?.a ?? null;
         const p2Avg = p2Data?.a ?? null;
         const hasPlayed = p1Data !== undefined || p2Data !== undefined;
-        let winner = p1Legs > p2Legs ? p1 : p2Legs > p1Legs ? p2 : (hasPlayed ? p1 : null);
 
-        // If not decided by scores but advanced in next round of t_table
-        if (!winner && r + 1 < tourneyObj.t_table.length) {
+        let isKnockoutMatchCompleted = false;
+        let winner: string | null = null;
+
+        if (knockoutLegsToWin && (p1Legs >= knockoutLegsToWin || p2Legs >= knockoutLegsToWin)) {
+          isKnockoutMatchCompleted = true;
+          winner = p1Legs > p2Legs ? p1 : p2;
+        } else if (isCompleted && hasPlayed && p1Legs !== p2Legs) {
+          isKnockoutMatchCompleted = true;
+          winner = p1Legs > p2Legs ? p1 : p2;
+        } else if (r + 1 < tourneyObj.t_table.length) {
+          // Check if someone actually advanced in next round of t_table
           const nextRoundPlayers = tourneyObj.t_table[r + 1] as string[];
           const advancedPlayer = nextRoundPlayers[m];
           if (advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
-            winner = advancedPlayer;
+            // Advanced via bye or walkover or finished match
+            if (!p1 || !p2 || hasPlayed || p1Legs > 0 || p2Legs > 0) {
+              winner = advancedPlayer;
+              isKnockoutMatchCompleted = true;
+            }
           }
         }
+
+        const matchStatus: 'completed' | 'in_progress' | 'pending' = isKnockoutMatchCompleted
+          ? 'completed'
+          : hasPlayed || p1Legs > 0 || p2Legs > 0
+          ? 'in_progress'
+          : 'pending';
 
         importedMatches.push({
           phaseIndex: knockoutPhaseIndex,
@@ -349,7 +447,7 @@ export function mapNakkaTournamentToImport(
           player1Average: p1Avg,
           player2Average: p2Avg,
           winnerNakkaId: winner,
-          status: hasPlayed || winner ? 'completed' : 'pending',
+          status: matchStatus,
           legsToWin: knockoutLegsToWin,
           gameMode: format,
           matchKey: `k_${r + 1}_${m + 1}`,
@@ -357,6 +455,85 @@ export function mapNakkaTournamentToImport(
           nextMatchSlot: r + 1 < roundCount ? (m % 2 === 0 ? 1 : 2) : null,
         });
       }
+    }
+
+    // 2b. 3rd place playoff match (if configured in Nakka)
+    if (hasThirdPlace) {
+      const t3Table = Array.isArray(tourneyObj.t3_table) ? (tourneyObj.t3_table as unknown[]) : [];
+      const t3Round0 = Array.isArray(t3Table[0]) ? (t3Table[0] as string[]) : [];
+      const p1 = t3Round0[0] || null;
+      const p2 = t3Round0[1] || null;
+
+      const t3Result = (tourneyObj.t3_result || {}) as
+        | Array<Record<string, Record<string, { r?: number; a?: number }>>>
+        | Record<string, Record<string, Record<string, { r?: number; a?: number }>>>;
+      const t3RoundRes = (
+        Array.isArray(t3Result)
+          ? t3Result[0]
+          : ((t3Result as Record<string, Record<string, Record<string, { r?: number; a?: number }>>>)['0'] ||
+             (t3Result as Record<string, Record<string, Record<string, { r?: number; a?: number }>>>)[0] ||
+             {})
+      ) as Record<string, Record<string, { r?: number; a?: number }>>;
+
+      const p1Data = p1 && p2 ? t3RoundRes[p1]?.[p2] : undefined;
+      const p2Data = p1 && p2 ? t3RoundRes[p2]?.[p1] : undefined;
+      const p1Legs = p1Data?.r ?? 0;
+      const p2Legs = p2Data?.r ?? 0;
+      const p1Avg = p1Data?.a ?? null;
+      const p2Avg = p2Data?.a ?? null;
+      const hasPlayed = p1Data !== undefined || p2Data !== undefined;
+
+      // Check specific limit_leg_count for 3rd place match if configured (Nakka round: -3)
+      const t3GameSetting = Array.isArray(tSetting.game_setting)
+        ? (tSetting.game_setting as Array<Record<string, unknown>>).find((g) => Number(g.round) === -3)
+        : undefined;
+      const thirdLegsToWin =
+        typeof t3GameSetting?.limit_leg_count === 'number' && t3GameSetting.limit_leg_count > 0
+          ? t3GameSetting.limit_leg_count
+          : knockoutLegsToWin;
+
+      let isThirdPlaceCompleted = false;
+      let winner: string | null = null;
+
+      if (thirdLegsToWin && (p1Legs >= thirdLegsToWin || p2Legs >= thirdLegsToWin)) {
+        isThirdPlaceCompleted = true;
+        winner = p1Legs > p2Legs ? p1 : p2;
+      } else if (isCompleted && hasPlayed && p1Legs !== p2Legs) {
+        isThirdPlaceCompleted = true;
+        winner = p1Legs > p2Legs ? p1 : p2;
+      } else if (Array.isArray(t3Table[1]) && t3Table[1].length > 0) {
+        const advancedPlayer = t3Table[1][0] as string;
+        if (advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
+          winner = advancedPlayer;
+          isThirdPlaceCompleted = true;
+        }
+      }
+
+      const matchStatus: 'completed' | 'in_progress' | 'pending' = isThirdPlaceCompleted
+        ? 'completed'
+        : hasPlayed || p1Legs > 0 || p2Legs > 0
+        ? 'in_progress'
+        : 'pending';
+
+      importedMatches.push({
+        phaseIndex: knockoutPhaseIndex,
+        groupNumber: null,
+        round: roundCount,
+        matchOrder: 2,
+        player1NakkaId: p1,
+        player2NakkaId: p2,
+        player1LegsWon: p1Legs,
+        player2LegsWon: p2Legs,
+        player1Average: p1Avg,
+        player2Average: p2Avg,
+        winnerNakkaId: winner,
+        status: matchStatus,
+        legsToWin: thirdLegsToWin,
+        gameMode: format,
+        matchKey: `k_${roundCount}_2`,
+        nextMatchKey: null,
+        nextMatchSlot: null,
+      });
     }
   }
 

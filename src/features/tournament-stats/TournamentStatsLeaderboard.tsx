@@ -2,20 +2,19 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Trophy, Search, Crown, Target, Flame, X, Users, Download, Loader2, Check } from '@/components/icons';
+import { Trophy, Search, Crown, Target, Flame, X, Users } from '@/components/icons';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { IconButton } from '@/components/ui/icon-button';
-import { InlineNotice } from '@/components/InlineNotice';
 import { EmptyState } from '@/components/EmptyState';
+import { CollapsibleBanner } from '@/components/ui/collapsible-banner';
+import { cn } from '@/lib/utils';
 import {
   getNakkaTournamentSyncStatusAction,
-  syncNakkaMatchThrowsAction,
-  type NakkaTournamentSyncStatus,
+  syncAllNakkaTournamentThrowsAction,
 } from '@/app/actions/nakka';
+import { fetchTournamentThrowsClient } from '@/lib/supabase/realtime';
 import { computeTournamentPlayerStats } from '@/domain/tournament/tournament-stats';
-import { cn } from '@/lib/utils';
 import type { TournamentPhase } from '@/domain/tournament/phases';
 import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
 import type { RosterPlayer } from '@/features/roster-manager/model';
@@ -43,10 +42,18 @@ export function TournamentStatsLeaderboard({
 }: TournamentStatsLeaderboardProps) {
   const t = useTranslations('Tournament.tournamentStats');
 
+  const [localThrows, setLocalThrows] = useState<ThrowRow[]>(throws);
+
+  useEffect(() => {
+    if (throws && throws.length > 0) {
+      setLocalThrows(throws);
+    }
+  }, [throws]);
+
   // Compute all player stats in-memory from matches & players
   const { allPlayerStats } = useMemo(() => {
-    return computeTournamentPlayerStats(matches, players as PlayerRow[], phases, throws);
-  }, [matches, players, phases, throws]);
+    return computeTournamentPlayerStats(matches, players as PlayerRow[], phases, localThrows);
+  }, [matches, players, phases, localThrows]);
 
   const {
     searchQuery,
@@ -83,25 +90,55 @@ export function TournamentStatsLeaderboard({
   }, [allPlayerStats]);
 
   const tournamentId = matches[0]?.tournament_id;
+  const isUuid = Boolean(
+    tournamentId &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tournamentId)
+  );
   const hasNakkaMatches = useMemo(() => {
     return matches.some((m) => m.active_station_name?.startsWith('nakka:'));
   }, [matches]);
 
-  const [syncStatus, setSyncStatus] = useState<NakkaTournamentSyncStatus | null>(null);
-  const [isSyncingAll, setIsSyncingAll] = useState(false);
-  const [syncedProgress, setSyncedProgress] = useState<{ current: number; total: number } | null>(null);
-  const [syncAllNotice, setSyncAllNotice] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
-
   useEffect(() => {
-    if (!tournamentId || !hasNakkaMatches) return;
+    if (!tournamentId || !hasNakkaMatches || !isUuid) return;
     let isMounted = true;
-    void getNakkaTournamentSyncStatusAction(tournamentId).then((status) => {
-      if (isMounted) setSyncStatus(status);
-    });
+
+    const checkAndTrigger = async () => {
+      const status = await getNakkaTournamentSyncStatusAction(tournamentId);
+      if (!isMounted) return;
+      if (status.downloaded > 0) {
+        const matchIds = matches.map((m) => m.id);
+        const fresh = await fetchTournamentThrowsClient(matchIds);
+        if (isMounted && fresh.length > 0) {
+          setLocalThrows(fresh);
+        }
+      }
+      if (!status.isComplete && status.pendingMatchIds.length > 0) {
+        void syncAllNakkaTournamentThrowsAction(tournamentId);
+      }
+    };
+
+    void checkAndTrigger();
+
+    const interval = setInterval(async () => {
+      const status = await getNakkaTournamentSyncStatusAction(tournamentId);
+      if (!isMounted) return;
+      if (status.downloaded > 0) {
+        const matchIds = matches.map((m) => m.id);
+        const fresh = await fetchTournamentThrowsClient(matchIds);
+        if (isMounted && fresh.length > 0) {
+          setLocalThrows(fresh);
+        }
+      }
+      if (status.isComplete) {
+        clearInterval(interval);
+      }
+    }, 15000);
+
     return () => {
       isMounted = false;
+      clearInterval(interval);
     };
-  }, [tournamentId, hasNakkaMatches]);
+  }, [tournamentId, hasNakkaMatches, isUuid, matches]);
 
   if (players.length === 0) {
     return (
@@ -122,81 +159,13 @@ export function TournamentStatsLeaderboard({
     totalCompletedMatches,
   } = summaryMetrics;
 
-  const handleDownloadAllNakka = async () => {
-    if (!tournamentId) return;
-    setIsSyncingAll(true);
-    setSyncAllNotice(null);
-
-    try {
-      const status = await getNakkaTournamentSyncStatusAction(tournamentId);
-      setSyncStatus(status);
-
-      if (status.isComplete || status.pendingMatchIds.length === 0) {
-        setSyncAllNotice({
-          message: t('allNakkaThrowsDownloadedNotice'),
-          tone: 'success',
-        });
-        setIsSyncingAll(false);
-        return;
-      }
-
-      const totalToDownload = status.total;
-      let currentDownloaded = status.downloaded;
-      setSyncedProgress({ current: currentDownloaded, total: totalToDownload });
-
-      let successCount = 0;
-      let totalThrowsAdded = 0;
-
-      // Process pending matches in parallel batches of 3
-      const BATCH_SIZE = 3;
-      for (let i = 0; i < status.pendingMatchIds.length; i += BATCH_SIZE) {
-        const batch = status.pendingMatchIds.slice(i, i + BATCH_SIZE);
-        await Promise.all(
-          batch.map(async (matchId) => {
-            try {
-              const res = await syncNakkaMatchThrowsAction(matchId);
-              if (res && 'success' in res && res.success) {
-                successCount++;
-                if (typeof res.count === 'number') totalThrowsAdded += res.count;
-              }
-            } catch (err) {
-              console.error(`Failed to sync throws for match ${matchId}:`, err);
-            } finally {
-              currentDownloaded++;
-              setSyncedProgress({
-                current: Math.min(currentDownloaded, totalToDownload),
-                total: totalToDownload,
-              });
-            }
-          })
-        );
-      }
-
-      const finalStatus = await getNakkaTournamentSyncStatusAction(tournamentId);
-      setSyncStatus(finalStatus);
-
-      setSyncAllNotice({
-        message: t('downloadAllSuccess', {
-          throws: totalThrowsAdded,
-          matches: successCount,
-        }),
-        tone: 'success',
-      });
-    } catch {
-      setSyncAllNotice({ message: t('downloadAllError'), tone: 'error' });
-    } finally {
-      setIsSyncingAll(false);
-      setSyncedProgress(null);
-    }
-  };
-
   const hasAnyMilestone = the180Club.length > 0 || centuryCheckouts.length > 0 || fastestLegs.length > 0;
 
   return (
-    <div className={`flex flex-col gap-4 ${className || ''}`}>
+    <div className={cn('flex flex-col gap-4 transition-all duration-200 ease-out', className)}>
       {/* 1. Summary Metric Tiles */}
       {showSummaryTiles && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 transition-all duration-200 ease-out">
           {/* Tile 1: Leader */}
           <div className="rounded-xl border border-border/40 bg-card p-3 sm:p-3.5 flex flex-col gap-1 shadow-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
@@ -269,15 +238,14 @@ export function TournamentStatsLeaderboard({
         </div>
       )}
 
-      {/* Sync All Throws Notice */}
-      {syncAllNotice && (
-        <InlineNotice tone={syncAllNotice.tone}>
-          {syncAllNotice.message}
-        </InlineNotice>
-      )}
-
       {/* Tournament Milestones Bar */}
-      {hasAnyMilestone && (
+      <CollapsibleBanner
+        open={hasAnyMilestone}
+        className={cn(
+          'transition-[grid-template-rows,opacity,margin] duration-200 ease-out',
+          hasAnyMilestone ? 'opacity-100' : '-mt-4 opacity-0 pointer-events-none'
+        )}
+      >
         <div className="rounded-xl border border-border/40 bg-card/25 backdrop-blur-[2px] overflow-hidden shadow-xs grid grid-cols-1 md:grid-cols-3">
           {/* Section 1: The 180s Club */}
           <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0 border-b md:border-b-0 md:border-r border-border/40">
@@ -370,7 +338,7 @@ export function TournamentStatsLeaderboard({
             </div>
           </div>
         </div>
-      )}
+      </CollapsibleBanner>
 
       {/* 2. Search Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -396,39 +364,6 @@ export function TournamentStatsLeaderboard({
               </IconButton>
             )}
           </div>
-
-          {hasNakkaMatches && (
-            <Button
-              type="button"
-              variant={syncStatus?.isComplete ? 'default' : 'outline'}
-              size="sm"
-              onClick={handleDownloadAllNakka}
-              disabled={isSyncingAll || syncStatus?.isComplete}
-              className={cn(
-                'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 shadow-xs shrink-0 transition-colors',
-                syncStatus?.isComplete
-                  ? 'border-border/60 bg-muted/20 text-foreground pointer-events-none'
-                  : 'border-border/60 hover:bg-muted/30'
-              )}
-            >
-              {isSyncingAll ? (
-                <Loader2 className="size-3.5 motion-safe:animate-spin text-primary" />
-              ) : syncStatus?.isComplete ? (
-                <Check className="size-3.5 text-primary" />
-              ) : (
-                <Download className="size-3.5 text-muted-foreground" />
-              )}
-              <span className="hidden md:inline">
-                {isSyncingAll && syncedProgress
-                  ? t('downloadingAllProgress', { current: syncedProgress.current, total: syncedProgress.total })
-                  : isSyncingAll
-                  ? t('downloadingAllNakkaThrows')
-                  : syncStatus?.isComplete
-                  ? t('allNakkaThrowsDownloaded')
-                  : t('downloadAllNakkaThrows')}
-              </span>
-            </Button>
-          )}
         </div>
 
         <span className="text-xs font-mono text-muted-foreground self-end sm:self-auto">

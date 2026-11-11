@@ -60,7 +60,7 @@ export interface NakkaImportedMatch {
   player1Average?: number | null;
   player2Average?: number | null;
   winnerNakkaId?: string | null;
-  status: 'completed' | 'pending';
+  status: 'completed' | 'in_progress' | 'pending';
   legsToWin: number;
   gameMode: string;
   matchKey?: string;

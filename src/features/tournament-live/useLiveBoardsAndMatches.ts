@@ -18,14 +18,22 @@ const byBoardNumber = (a: BoardRow, b: BoardRow) => a.board_number - b.board_num
  * Automatically activates a WebRTC LAN Hub when isOrganizerHost is true, receiving
  * throws directly from scorer devices over local Wi-Fi with < 5ms latency.
  */
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function useLiveBoardsAndMatches(
   tournamentId: string,
   initialBoards: BoardRow[],
   initialMatches: MatchRow[],
-  isOrganizerHost = false
+  isOrganizerHost = false,
+  enabled = true
 ) {
   const [boards, setBoards] = useState(initialBoards);
   const [matches, setMatches] = useState(initialMatches);
+
+  const isSupabaseEntity = useMemo(
+    () => enabled && Boolean(tournamentId) && UUID_REGEX.test(tournamentId),
+    [enabled, tournamentId]
+  );
 
   const hostSessionId = useMemo(() => getStationSessionId(), []);
 
@@ -33,7 +41,7 @@ export function useLiveBoardsAndMatches(
   const lanHub = useOrganizerLanHub({
     tournamentId,
     hostSessionId,
-    enabled: isOrganizerHost && Boolean(tournamentId),
+    enabled: isOrganizerHost && isSupabaseEntity,
     onSnapshotReceived: (snapshot) => {
       setMatches((prev) =>
         prev.map((m) => (m.id === snapshot.matchId ? patchMatchWithSnapshot(m, snapshot) : m))
@@ -45,6 +53,8 @@ export function useLiveBoardsAndMatches(
   useEffect(() => setMatches(initialMatches), [initialMatches]);
 
   useEffect(() => {
+    if (!isSupabaseEntity) return;
+
     let active = true;
     const reconcile = async () => {
       try {
@@ -83,7 +93,7 @@ export function useLiveBoardsAndMatches(
       window.removeEventListener('online', reconcile);
       clearInterval(pollTimer);
     };
-  }, [tournamentId]);
+  }, [tournamentId, isSupabaseEntity]);
 
   /** Optimistically patches one board until the next realtime event confirms it. */
   const updateBoard = (boardId: string, update: (board: BoardRow) => BoardRow) =>

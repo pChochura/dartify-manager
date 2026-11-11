@@ -29,6 +29,8 @@ interface TournamentBracketProps {
   mode?: 'organizer' | 'public';
   isVisible?: boolean;
   maxPlayers?: number | null;
+  onSelectMatch?: (match: MatchRow) => void;
+  liveSyncEnabled?: boolean;
 }
 
 export function TournamentBracket({
@@ -42,10 +44,18 @@ export function TournamentBracket({
   mode = 'organizer',
   isVisible = true,
   maxPlayers,
+  onSelectMatch,
+  liveSyncEnabled = true,
 }: TournamentBracketProps) {
   const tBracket = useTranslations('Tournament.bracket') as unknown as Translator;
 
-  const { boards: localBoards, matches: localMatches, updateMatch } = useLiveBoardsAndMatches(tournamentId, boards, initialMatches);
+  const { boards: localBoards, matches: localMatches, updateMatch } = useLiveBoardsAndMatches(
+    tournamentId,
+    boards,
+    initialMatches,
+    false,
+    liveSyncEnabled
+  );
   const [selectedMatch, setSelectedMatch] = useState<MatchRow | null>(null);
   const [matchForThrows, setMatchForThrows] = useState<MatchRow | null>(null);
 
@@ -124,6 +134,11 @@ export function TournamentBracket({
 
   const handleOpenMatch = (match: MatchRow) => {
     if (match.id.startsWith('projected-')) return;
+
+    if (onSelectMatch) {
+      onSelectMatch(match);
+      return;
+    }
 
     if (mode === 'public') {
       setMatchForThrows(match);

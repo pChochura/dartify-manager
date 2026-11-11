@@ -17,11 +17,9 @@ import {
   ArrowRight,
   Loader2,
   Trash2,
-  Radio,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { StatusBadge, getTournamentStatusTone } from '@/components/StatusBadge';
-import { isNakkaTournament } from '@/domain/integrations/nakka/live-sync';
 import {
   Dialog,
   DialogContent,
@@ -161,24 +159,11 @@ export function TournamentDetailsOverlay({
             title={tournament.name}
             description={
               <span className="flex items-center gap-2">
-                {(() => {
-                  const isLive = tournament.status === 'in_progress' && isNakkaTournament(tournament.registration_fields);
-                  if (isLive) {
-                    return (
-                      <StatusBadge tone="brand">
-                        <Radio className="size-3 shrink-0" />
-                        {tTourn('status.nakkaLive')}
-                      </StatusBadge>
-                    );
-                  }
-                  return (
-                    <StatusBadge
-                      tone={getTournamentStatusTone(tournament.status)}
-                    >
-                      {getStatusLabel(tournament.status)}
-                    </StatusBadge>
-                  );
-                })()}
+                <StatusBadge
+                  tone={getTournamentStatusTone(tournament.status)}
+                >
+                  {getStatusLabel(tournament.status)}
+                </StatusBadge>
                 {isPrivate ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                     <Lock className="size-3 shrink-0" />

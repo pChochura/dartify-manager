@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Globe,
@@ -56,6 +57,7 @@ export function NakkaTournamentsSection({
   onTournamentImported,
 }: NakkaTournamentsSectionProps) {
   const t = useTranslations('Dashboard.nakkaTournaments');
+  const router = useRouter();
   const locale = useLocale();
   const { isOrganizer, isAdmin } = useUserAccess();
   const canImport = canImportProp ?? (isOrganizer || isAdmin);
@@ -267,7 +269,21 @@ export function NakkaTournamentsSection({
               return (
                 <div
                   key={tourney.tdid}
-                  className="group relative flex flex-col justify-between rounded-xl border border-border/60 bg-card p-5 gap-4 hover:border-primary/40 transition-all shadow-xs"
+                  role="link"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    const target = e.target as HTMLElement | null;
+                    if (target?.closest('button, a, input, select, textarea')) return;
+                    router.push(`/nakka/${encodeURIComponent(tourney.tdid)}`);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const target = e.target as HTMLElement | null;
+                      if (target?.closest('button, a, input, select, textarea')) return;
+                      router.push(`/nakka/${encodeURIComponent(tourney.tdid)}`);
+                    }
+                  }}
+                  className="group relative flex flex-col justify-between rounded-xl border border-border/60 bg-card p-5 gap-4 hover:border-primary/40 hover:shadow-sm transition-all shadow-xs cursor-pointer text-left"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <StatusBadge tone={statusTone}>{statusLabel}</StatusBadge>
@@ -276,7 +292,10 @@ export function NakkaTournamentsSection({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={(e) => handleCopyId(tourney.tdid, e)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCopyId(tourney.tdid, e);
+                      }}
                       title={t('copyIdTooltip')}
                       className="h-6 px-2 py-0.5 rounded-full bg-muted/30 border border-border/40 text-[11px] font-mono text-muted-foreground hover:text-foreground hover:border-border gap-1 font-normal"
                     >
@@ -302,41 +321,24 @@ export function NakkaTournamentsSection({
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/40">
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="sm"
-                      className="h-8 rounded-xl border-border/60 font-semibold text-xs gap-1.5 text-foreground/80 hover:text-foreground"
-                    >
-                      <a
-                        href={`https://nakka.com/n01/tournament/comp.php?id=${encodeURIComponent(
-                          tourney.tdid
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ExternalLink className="size-3.5" />
-                        <span>{t('openInNakka')}</span>
-                      </a>
-                    </Button>
-
-                    {canImport ? (
+                  {canImport && (
+                    <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
                       <Button
                         type="button"
                         variant="default"
                         size="sm"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           setSelectedTournamentId(tourney.tdid);
                           setIsImportOpen(true);
                         }}
                         className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
                       >
                         <Download className="size-3.5" />
-                        <span>{t('importToDartify')}</span>
+                        <span>{t('import')}</span>
                       </Button>
-                    ) : null}
-                  </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -626,7 +628,7 @@ export function NakkaLeaguesSection({
                         className="h-8 rounded-xl font-bold text-xs gap-1.5 shadow-xs enabled:active:scale-[0.96]"
                       >
                         <Download className="size-3.5" />
-                        <span>{t('importLeagueBtn')}</span>
+                        <span>{t('import')}</span>
                       </Button>
                     ) : null}
                   </div>

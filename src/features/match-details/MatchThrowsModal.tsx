@@ -18,8 +18,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlayerNameLink } from '@/components/PlayerNameLink';
-import { getMatchThrowsAction, getMatchDetailsAction, type MatchDetailsData } from '@/app/match/actions';
-import { syncNakkaMatchThrowsAction } from '@/app/actions/nakka';
+import { getMatchThrowsAction, getMatchDetailsAction, fetchOnDemandMatchThrowsAction, type MatchDetailsData } from '@/app/match/actions';
 import { subscribeToMatch } from '@/lib/supabase/realtime';
 import { calculateMatchLiveStats } from '@/domain/match/stats';
 import { formatGroupLetter } from '@/domain/tournament/seeding';
@@ -66,14 +65,15 @@ export function MatchThrowsModal({
     if (!liveMatch?.id) return;
     setIsSyncingNakka(true);
     try {
-      const res = await syncNakkaMatchThrowsAction(liveMatch.id);
-      if (res && 'success' in res && res.success) {
-        const fresh = await getMatchThrowsAction(liveMatch.id);
-        if (fresh && fresh.length > 0) {
-          setThrows(fresh);
-          const maxLeg = Math.max(1, ...fresh.map((th) => th.leg_number || 1));
-          setSelectedLeg(maxLeg);
-        }
+      const fresh = await fetchOnDemandMatchThrowsAction(liveMatch.id, {
+        activeStationName: liveMatch.active_station_name,
+        player1Id: liveMatch.player1_id,
+        player2Id: liveMatch.player2_id,
+      });
+      if (fresh && fresh.length > 0) {
+        setThrows(fresh);
+        const maxLeg = Math.max(1, ...fresh.map((th) => th.leg_number || 1));
+        setSelectedLeg(maxLeg);
       }
     } catch (e) {
       console.error('Failed to sync throws manually from Nakka:', e);
@@ -199,17 +199,25 @@ export function MatchThrowsModal({
       const initialLeg = match.current_leg || 1;
       setSelectedLeg(initialLeg);
 
-      // Fetch throws from backend, falling back to adhoc storage if needed
-      getMatchThrowsAction(match.id)
+      // Fetch throws on-demand (downloads from Nakka if not yet stored or if ephemeral)
+      fetchOnDemandMatchThrowsAction(match.id, {
+        activeStationName: match.active_station_name,
+        player1Id: match.player1_id,
+        player2Id: match.player2_id,
+      })
         .then((data) => {
           if (isMounted) {
             const safeData = data ?? [];
             if (safeData.length > 0) {
               setThrows(safeData);
-              if (match.status === 'completed' || match.status === 'walkover') {
-                const maxLeg = Math.max(1, ...safeData.map((th) => th.leg_number || 1));
-                setSelectedLeg(maxLeg);
-              }
+              const available = Array.from(new Set(safeData.map((th) => th.leg_number || 1))).sort((a, b) => a - b);
+              const targetLeg =
+                match.status === 'completed' || match.status === 'walkover'
+                  ? available[available.length - 1]
+                  : match.current_leg && available.includes(match.current_leg)
+                  ? match.current_leg
+                  : available[available.length - 1] || 1;
+              setSelectedLeg(targetLeg);
             } else {
               applyAdHocFallback();
             }
@@ -223,18 +231,30 @@ export function MatchThrowsModal({
         });
     } else if (matchId) {
       getMatchDetailsAction(matchId)
-        .then((details) => {
+        .then(async (details) => {
           if (isMounted && details) {
             setFetchedData(details);
             setLiveMatch(details.match);
-            const safeThrows = details.throws ?? [];
+            let safeThrows = details.throws ?? [];
+            if (safeThrows.length === 0) {
+              const onDemand = await fetchOnDemandMatchThrowsAction(details.match.id, {
+                activeStationName: details.match.active_station_name,
+                player1Id: details.match.player1_id,
+                player2Id: details.match.player2_id,
+              });
+              if (onDemand && onDemand.length > 0) {
+                safeThrows = onDemand;
+              }
+            }
             setThrows(safeThrows);
             const m = details.match;
+            const available = Array.from(new Set(safeThrows.map((th: ThrowRow) => th.leg_number || 1))).sort((a, b) => a - b);
             if (m.status === 'completed' || m.status === 'walkover') {
-              const maxLeg = Math.max(1, ...safeThrows.map((th: ThrowRow) => th.leg_number || 1));
+              const maxLeg = available.length > 0 ? available[available.length - 1] : 1;
               setSelectedLeg(maxLeg);
             } else {
-              setSelectedLeg(m.current_leg || 1);
+              const targetLeg = m.current_leg && available.includes(m.current_leg) ? m.current_leg : (available[available.length - 1] || 1);
+              setSelectedLeg(targetLeg);
             }
           } else if (isMounted) {
             applyAdHocFallback();
@@ -265,7 +285,8 @@ export function MatchThrowsModal({
 
   // Realtime subscription for match and throw changes
   useEffect(() => {
-    if (!effectiveMatchId || !isOpen || effectiveMatchId.startsWith('adhoc')) return;
+    const isUuid = effectiveMatchId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(effectiveMatchId);
+    if (!effectiveMatchId || !isOpen || !isUuid) return;
 
     const unsubscribe = subscribeToMatch(effectiveMatchId, {
       onMatchUpdate: (updatedMatch) => {
@@ -319,8 +340,11 @@ export function MatchThrowsModal({
     const interval = setInterval(async () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
       try {
-        await syncNakkaMatchThrowsAction(effectiveMatchId);
-        const fresh = await getMatchThrowsAction(effectiveMatchId);
+        const fresh = await fetchOnDemandMatchThrowsAction(effectiveMatchId, {
+          activeStationName: liveMatch.active_station_name,
+          player1Id: liveMatch.player1_id,
+          player2Id: liveMatch.player2_id,
+        });
         if (fresh && fresh.length > 0) {
           setThrows(fresh);
         }
@@ -330,7 +354,15 @@ export function MatchThrowsModal({
     }, 20_000);
 
     return () => clearInterval(interval);
-  }, [isOpen, effectiveMatchId, liveMatch?.active_station_name, liveMatch?.status, throws.length]);
+  }, [
+    isOpen,
+    effectiveMatchId,
+    liveMatch?.active_station_name,
+    liveMatch?.status,
+    liveMatch?.player1_id,
+    liveMatch?.player2_id,
+    throws.length,
+  ]);
 
   const effectivePlayers = useMemo(() => {
     if (players && players.length > 0) return players;
@@ -362,12 +394,25 @@ export function MatchThrowsModal({
     overrideGameMode: gameMode,
   });
 
-  const p1 = currentMatch?.player1_id
-    ? playerMap.get(currentMatch.player1_id) || fetchedData?.player1 || effectivePlayers[0] || null
-    : fetchedData?.player1 || effectivePlayers[0] || null;
-  const p2 = currentMatch?.player2_id
-    ? playerMap.get(currentMatch.player2_id) || fetchedData?.player2 || effectivePlayers[1] || null
-    : fetchedData?.player2 || effectivePlayers[1] || null;
+  const p1 = useMemo(() => {
+    if (!currentMatch?.player1_id) return fetchedData?.player1 || null;
+    return (
+      playerMap.get(currentMatch.player1_id) ||
+      fetchedData?.player1 ||
+      (effectivePlayers.find((p) => p.id === currentMatch.player1_id) ?? null) ||
+      ({ id: currentMatch.player1_id, nickname: 'Player 1' } as PlayerRow)
+    );
+  }, [currentMatch?.player1_id, playerMap, fetchedData?.player1, effectivePlayers]);
+
+  const p2 = useMemo(() => {
+    if (!currentMatch?.player2_id) return fetchedData?.player2 || null;
+    return (
+      playerMap.get(currentMatch.player2_id) ||
+      fetchedData?.player2 ||
+      (effectivePlayers.find((p) => p.id === currentMatch.player2_id) ?? null) ||
+      ({ id: currentMatch.player2_id, nickname: 'Player 2' } as PlayerRow)
+    );
+  }, [currentMatch?.player2_id, playerMap, fetchedData?.player2, effectivePlayers]);
   const p1Id = p1?.id || currentMatch?.player1_id;
   const p2Id = p2?.id || currentMatch?.player2_id;
   const referee = currentMatch?.referee_id ? playerMap.get(currentMatch.referee_id) : null;
@@ -441,7 +486,14 @@ export function MatchThrowsModal({
   const roundRows = useMemo(() => {
     const safeThrows = throws ?? [];
     const p1Throws = safeThrows
-      .filter((th) => th.leg_number === selectedLeg && (th.player_id === p1Id || (p1?.user_id && th.player_id === p1.user_id)))
+      .filter(
+        (th) =>
+          th.leg_number === selectedLeg &&
+          (th.thrower_slot === 1 ||
+            th.player_id === p1Id ||
+            th.player_id === 'p1' ||
+            (p1?.user_id && th.player_id === p1.user_id))
+      )
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;
         const aT = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -450,7 +502,14 @@ export function MatchThrowsModal({
       });
 
     const p2Throws = safeThrows
-      .filter((th) => th.leg_number === selectedLeg && (th.player_id === p2Id || (p2?.user_id && th.player_id === p2.user_id)))
+      .filter(
+        (th) =>
+          th.leg_number === selectedLeg &&
+          (th.thrower_slot === 2 ||
+            th.player_id === p2Id ||
+            th.player_id === 'p2' ||
+            (p2?.user_id && th.player_id === p2.user_id))
+      )
       .sort((a, b) => {
         if (a.round_number !== b.round_number) return a.round_number - b.round_number;
         const aT = a.created_at ? new Date(a.created_at).getTime() : 0;
@@ -458,21 +517,23 @@ export function MatchThrowsModal({
         return aT - bT;
       });
 
-    const maxRounds = Math.max(p1Throws.length, p2Throws.length);
-    const rows = [];
+    const roundNumbers = Array.from(
+      new Set([
+        ...p1Throws.map((t) => t.round_number || 1),
+        ...p2Throws.map((t) => t.round_number || 1),
+      ])
+    ).sort((a, b) => a - b);
 
-    for (let i = 0; i < maxRounds; i++) {
-      const t1 = p1Throws[i] || null;
-      const t2 = p2Throws[i] || null;
-
-      rows.push({
-        roundNumber: i + 1,
-        p1Throw: t1,
-        p2Throw: t2,
-      });
+    if (roundNumbers.length === 0 && (p1Throws.length > 0 || p2Throws.length > 0)) {
+      const maxLen = Math.max(p1Throws.length, p2Throws.length);
+      for (let i = 0; i < maxLen; i++) roundNumbers.push(i + 1);
     }
 
-    return rows;
+    return roundNumbers.map((r, idx) => ({
+      roundNumber: r,
+      p1Throw: p1Throws.find((t) => (t.round_number || idx + 1) === r) || p1Throws[idx] || null,
+      p2Throw: p2Throws.find((t) => (t.round_number || idx + 1) === r) || p2Throws[idx] || null,
+    }));
   }, [throws, selectedLeg, p1Id, p2Id, p1?.user_id, p2?.user_id]);
 
   if (!isOpen) return null;

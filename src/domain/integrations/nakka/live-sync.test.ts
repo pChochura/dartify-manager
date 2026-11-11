@@ -77,6 +77,12 @@ describe('live-sync helpers', () => {
         p1tpid: 'p3',
         p2tpid: 'p4',
       },
+      {
+        tmid: 't_5eAP_8816_t3_0_p1_p2',
+        title: '3rd place match',
+        p1tpid: 'p1',
+        p2tpid: 'p2',
+      },
     ];
 
     it('finds direct player match', () => {
@@ -95,6 +101,14 @@ describe('live-sync helpers', () => {
         list
       );
       expect(tmid).toBe('t_5eAP_8816_rr_0_p1_p2');
+    });
+
+    it('finds 3rd place playoff match when specified', () => {
+      const tmid = matchToNakkaTmid(
+        { player1NakkaId: 'p1', player2NakkaId: 'p2', matchOrder: 2, isThirdPlaceMatch: true },
+        list
+      );
+      expect(tmid).toBe('t_5eAP_8816_t3_0_p1_p2');
     });
 
     it('returns null if not found', () => {

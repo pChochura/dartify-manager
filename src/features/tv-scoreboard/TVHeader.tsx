@@ -13,14 +13,12 @@ import {
   Minimize2,
   Pause,
   Play,
-  Radio,
   Tv,
   Wifi,
   WifiOff,
   X,
 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { StatusBadge } from '@/components/StatusBadge';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { lockPageScroll } from '@/lib/browser/scroll-lock';
 import { DartifyLogo } from '@/components/DartifyLogo';
@@ -49,7 +47,6 @@ interface TVHeaderProps {
   currentTime: string;
   hasGroups?: boolean;
   hasBracket?: boolean;
-  isNakkaLive?: boolean;
   lanConnectedCount?: number;
   isIdle?: boolean;
   onSelectView: (mode: TVViewMode) => void;
@@ -77,7 +74,6 @@ export function TVHeader({
   currentTime,
   hasGroups = false,
   hasBracket = true,
-  isNakkaLive = false,
   lanConnectedCount,
   isIdle = false,
   onSelectView,
@@ -163,13 +159,6 @@ export function TVHeader({
                 return tournament.division_name;
               })()}
             </span>
-          )}
-
-          {isNakkaLive && (
-            <StatusBadge tone="brand" className="hidden sm:inline-flex">
-              <Radio className="size-3 shrink-0" />
-              {tTourn('status.nakkaLive')}
-            </StatusBadge>
           )}
 
           {/* Current View Indicator Badge */}

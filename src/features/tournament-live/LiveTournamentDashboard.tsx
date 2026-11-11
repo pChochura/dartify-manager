@@ -45,13 +45,12 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { RotateCcw, Trash2, AlertTriangle, Loader2, Tv, Radio, RotateCw } from '@/components/icons';
-import { StatusBadge } from '@/components/StatusBadge';
+import { RotateCcw, Trash2, AlertTriangle, Loader2, Tv } from '@/components/icons';
 import { QuickScoreReconciliationDialog } from '@/features/manage-match/QuickScoreReconciliationDialog';
 import { exportNakkaTournamentAction } from '@/app/actions/nakka';
 import { isNakkaLiveTournament } from '@/domain/integrations/nakka/live-sync';
 import { useNakkaLiveSync } from '@/hooks/useNakkaLiveSync';
+import { NakkaLiveInfoBanner } from '@/components/NakkaLiveInfoBanner';
 import type { DivisionItem } from '@/features/tournament-divisions/DivisionSwitcherBar';
 import type { BoardRow, MatchRow, PlayerRow, TournamentRow } from '@/types/rows';
 
@@ -135,7 +134,7 @@ function LiveTournamentDashboardInner({
   } = useLiveBoardsAndMatches(tournament.id, initialBoards, initialMatches, true);
 
   const isNakkaLive = isNakkaLiveTournament(tournament, liveMatches);
-  const { isSyncing, manualSync } = useNakkaLiveSync({
+  const { isSyncing } = useNakkaLiveSync({
     tournamentId: tournament.id,
     isNakkaLive,
   });
@@ -393,29 +392,6 @@ function LiveTournamentDashboardInner({
         isAuthenticated={true}
       >
         <div className="flex items-center gap-1.5">
-          {isNakkaLive && (
-            <>
-              <StatusBadge tone="brand">
-                <Radio className="size-3 shrink-0" />
-                {t('status.nakkaLive')}
-              </StatusBadge>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isSyncing}
-                onClick={manualSync}
-                className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5 shadow-2xs"
-                title={t('publicView.syncLiveButton')}
-              >
-                <RotateCw className={cn("size-3.5", isSyncing && "motion-safe:animate-spin")} />
-                <span className="hidden sm:inline">
-                  {isSyncing ? t('publicView.syncingLive') : t('publicView.syncLiveButton')}
-                </span>
-              </Button>
-            </>
-          )}
-
           <Button asChild variant="outline" size="sm" className="h-9 rounded-xl border-border/60 px-3 text-xs gap-1.5 shadow-2xs">
             <Link href={`/tv/${tournament.id}`} target="_blank">
               <Tv className="size-4" />
@@ -424,6 +400,12 @@ function LiveTournamentDashboardInner({
           </Button>
         </div>
       </AppHeader>
+
+      {isNakkaLive && (
+        <div className="px-4 sm:px-6 pt-3">
+          <NakkaLiveInfoBanner isSyncing={isSyncing} />
+        </div>
+      )}
 
       {/* 2. Live Info & Controls Bar (Underneath Top Bar, full width) */}
       <LiveCommandBar

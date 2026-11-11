@@ -5,6 +5,9 @@ import { cleanStationPairingCode, type StationPairingPayload } from '@/domain/bo
 
 let channelSequence = 0;
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (id: string | null | undefined): boolean => Boolean(id && UUID_REGEX.test(id));
+
 function createUniqueChannelName(prefix: string): string {
   channelSequence += 1;
   const rand = Math.random().toString(36).substring(2, 9);
@@ -29,6 +32,7 @@ export interface MatchRealtimeHandlers {
 
 /** Subscribes to live match and throw changes; returns an unsubscribe function. */
 export function subscribeToMatch(matchId: string, handlers: MatchRealtimeHandlers): () => void {
+  if (!isUuid(matchId)) return () => {};
   const supabase = createClient();
   const channel = supabase
     .channel(createUniqueChannelName(`scorer_match_${matchId}`))
@@ -101,6 +105,7 @@ function toChangeEvent<T extends { id: string }>(payload: {
 
 /** Streams every table the TV scoreboard displays; automatically reconnects with backoff on drops. */
 export function subscribeToTournament(tournamentId: string, handlers: TournamentRealtimeHandlers): () => void {
+  if (!isUuid(tournamentId)) return () => {};
   const supabase = createClient();
   let channel: ReturnType<typeof supabase.channel> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -194,6 +199,9 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
   ads?: AdRow[] | null;
   isChromecastEnabled?: boolean;
 }> {
+  if (!isUuid(tournamentId)) {
+    return { tournament: null, matches: null, boards: null, players: null, ads: null, isChromecastEnabled: false };
+  }
   if (typeof window !== 'undefined') {
     try {
       const res = await fetch(`/api/tv/live?id=${encodeURIComponent(tournamentId)}`, {
@@ -273,6 +281,7 @@ const RECONNECT_MAX_DELAY_MS = 15000;
  * The channel is re-created with exponential backoff whenever it errors, times out or closes.
  */
 export function subscribeToLobby(tournamentId: string, handlers: LobbyRealtimeHandlers): () => void {
+  if (!isUuid(tournamentId)) return () => {};
   const supabase = createClient();
   let channel: ReturnType<typeof supabase.channel> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -348,6 +357,7 @@ export interface BoardStationSnapshot {
 
 /** Fetches client-side snapshot of a board station and its active match without router reloads. */
 export async function fetchBoardStationSnapshotClient(boardId: string): Promise<BoardStationSnapshot> {
+  if (!isUuid(boardId)) return { board: null, match: null, player1: null, player2: null };
   const supabase = createClient();
   const { data: board } = await supabase
     .from('boards')
@@ -388,6 +398,7 @@ export function subscribeToStation(
   matchId: string | null,
   handlers: StationRealtimeHandlers
 ): () => void {
+  if (!isUuid(boardId)) return () => {};
   const supabase = createClient();
   const boardChannel = supabase
     .channel(createUniqueChannelName(`station_board_${boardId}`))
@@ -426,6 +437,7 @@ export function subscribeToStation(
 export async function fetchTournamentPlayersClient<T = PlayerRow>(
   tournamentId: string
 ): Promise<T[] | null> {
+  if (!isUuid(tournamentId)) return null;
   const supabase = createClient();
   const { data, error } = await supabase
     .from('players')
@@ -445,6 +457,7 @@ export function subscribeToPlayers<T extends { id: string; tournament_id?: strin
   onChange: (event: ChangeEvent<T>) => void,
   onSubscribed?: () => void
 ): () => void {
+  if (!isUuid(tournamentId)) return () => {};
   const supabase = createClient();
   const channel = supabase
     .channel(createUniqueChannelName(`organizer_lobby_players_${tournamentId}`))
@@ -483,6 +496,9 @@ export interface BoardsAndMatchesHandlers {
 export async function fetchBoardsAndMatchesClient(
   tournamentId: string
 ): Promise<{ boards: BoardRow[] | null; matches: MatchRow[] | null }> {
+  if (!isUuid(tournamentId)) {
+    return { boards: null, matches: null };
+  }
   const supabase = createClient();
   const [{ data: boards }, { data: matches }] = await Promise.all([
     supabase.from('boards').select('*').eq('tournament_id', tournamentId).order('board_number', { ascending: true }),
@@ -498,6 +514,7 @@ export async function fetchBoardsAndMatchesClient(
 
 /** Streams the organizer-facing board and match changes of one tournament. */
 export function subscribeToBoardsAndMatches(tournamentId: string, handlers: BoardsAndMatchesHandlers): () => void {
+  if (!isUuid(tournamentId)) return () => {};
   const supabase = createClient();
   const forward =
     <T extends { id: string }>(handle: (event: ChangeEvent<T>) => void) =>
@@ -535,6 +552,7 @@ export function subscribeToTournamentPassword(
   tournamentId: string,
   onPasswordChange: (newPassword: string | null) => void
 ): () => void {
+  if (!isUuid(tournamentId)) return () => {};
   const supabase = createClient();
   const channel = supabase
     .channel(createUniqueChannelName(`tourn_pwd_${tournamentId}`))

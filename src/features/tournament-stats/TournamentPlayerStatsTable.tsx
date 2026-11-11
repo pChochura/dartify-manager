@@ -42,7 +42,7 @@ export function TournamentPlayerStatsTable({
   return (
     <div
       className={cn(
-        'w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar rounded-xl border border-border/40 bg-card shadow-xs',
+        'w-full max-w-full min-w-0 overflow-x-auto stylized-scrollbar rounded-xl border border-border/40 bg-card shadow-xs transition-all duration-200 ease-out',
         className
       )}
     >

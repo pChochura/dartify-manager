@@ -19,6 +19,7 @@ import { loadMatchThrows, loadScorerView } from '@/infrastructure/supabase/read-
 import { verifyTournamentPassword } from '@/domain/tournament/join';
 import { createTournamentAuthToken } from '@/domain/tournament/password';
 import { reopenMatchResult, resetMatchResult } from '@/infrastructure/supabase/tournament-engine';
+import { syncNakkaMatchThrowsAction, fetchEphemeralNakkaMatchAction } from '@/app/actions/nakka';
 import type { BoardRow, MatchRow, PlayerRow, ThrowRow, TournamentRow } from '@/types/rows';
 import type { SyncSnapshotPayload } from '@/domain/match/types';
 
@@ -511,6 +512,88 @@ export async function getMatchThrowsAction(matchId: string): Promise<ThrowRow[]>
     return await loadMatchThrows(supabase, matchId);
   } catch (error) {
     console.error('Failed to load throws for match:', error);
+    return [];
+  }
+}
+
+/**
+ * Loads throws on demand for a match when clicked in the inspector modal.
+ * If the match has not yet synced throws from Nakka or is an ephemeral Nakka match,
+ * this downloads them immediately on demand for just that match so it opens quickly without delay.
+ */
+export async function fetchOnDemandMatchThrowsAction(
+  matchId: string,
+  options?: {
+    activeStationName?: string | null;
+    player1Id?: string | null;
+    player2Id?: string | null;
+  }
+): Promise<ThrowRow[]> {
+  try {
+    const supabase = createClient();
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(matchId);
+
+    // 1. If it's a valid DB UUID, check if throws exist in Supabase
+    if (isUuid) {
+      const existing = await loadMatchThrows(supabase, matchId);
+      if (existing && existing.length > 0) {
+        return existing;
+      }
+
+      // 2. If it is linked to Nakka and stored in DB, sync throws from Nakka to DB
+      const syncRes = await syncNakkaMatchThrowsAction(matchId);
+      if (syncRes && 'success' in syncRes && syncRes.success) {
+        const fresh = await loadMatchThrows(supabase, matchId);
+        if (fresh && fresh.length > 0) {
+          return fresh;
+        }
+      }
+    }
+
+    // 3. If not in DB or ephemeral (/nakka/{id}), fetch on demand from Nakka API without DB writes
+    let rawTmid = options?.activeStationName?.startsWith('nakka:')
+      ? options.activeStationName.replace(/^nakka:/, '')
+      : matchId.startsWith('nakka:')
+      ? matchId.replace(/^nakka:/, '')
+      : null;
+
+    if (!rawTmid && isUuid) {
+      const { data: dbMatch } = await supabase
+        .from('matches')
+        .select('active_station_name')
+        .eq('id', matchId)
+        .maybeSingle();
+
+      if (dbMatch?.active_station_name?.startsWith('nakka:')) {
+        rawTmid = dbMatch.active_station_name.replace(/^nakka:/, '');
+      }
+    }
+
+    if (rawTmid) {
+      const p1Id = options?.player1Id || 'p1';
+      const p2Id = options?.player2Id || 'p2';
+      const ephemeralRes = await fetchEphemeralNakkaMatchAction(rawTmid, p1Id, p2Id);
+      if (ephemeralRes && 'success' in ephemeralRes && ephemeralRes.success && ephemeralRes.turns) {
+        const baseTime = Date.now();
+        return ephemeralRes.turns.map((t, idx) => ({
+          id: `ephemeral_${rawTmid}_${t.legNumber}_${t.roundNumber}_${t.throwerSlot}`,
+          match_id: matchId,
+          leg_number: t.legNumber,
+          round_number: t.roundNumber,
+          player_id: t.throwerSlot === 1 ? p1Id : p2Id,
+          points_scored: t.pointsScored,
+          score_before: t.scoreBefore,
+          score_after: t.scoreAfter,
+          is_bust: t.isBust,
+          thrower_slot: t.throwerSlot,
+          created_at: new Date(baseTime + idx * 100).toISOString(),
+        }));
+      }
+    }
+
+    return [];
+  } catch (err) {
+    console.error('Failed to fetch on-demand match throws:', err);
     return [];
   }
 }

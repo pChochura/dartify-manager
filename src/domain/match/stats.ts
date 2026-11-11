@@ -265,9 +265,29 @@ export function calculateMatchLiveStats(
   const safeThrows = Array.isArray(throws) ? throws : [];
   const hasDoublesThrows = safeThrows.some((t) => (t.throwerSlot ?? t.thrower_slot) != null);
 
+  let p1Stats = calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber);
+  let p2Stats = calculatePlayerLiveStats(player2Id, safeThrows, currentLegNumber);
+
+  // Fallback: If no throws matched by playerId but throws exist, attribute by slot or 'p1'/'p2'
+  if (p1Stats.dartsThrown === 0 && p2Stats.dartsThrown === 0 && safeThrows.length > 0) {
+    const fallbackThrows = safeThrows.map((t) => {
+      const slot = t.throwerSlot ?? t.thrower_slot;
+      const pid = t.playerId ?? t.player_id;
+      if (slot === 1 || pid === 'p1') {
+        return { ...t, playerId: player1Id || 'p1', player_id: player1Id || 'p1' };
+      }
+      if (slot === 2 || pid === 'p2') {
+        return { ...t, playerId: player2Id || 'p2', player_id: player2Id || 'p2' };
+      }
+      return t;
+    });
+    p1Stats = calculatePlayerLiveStats(player1Id || 'p1', fallbackThrows, currentLegNumber);
+    p2Stats = calculatePlayerLiveStats(player2Id || 'p2', fallbackThrows, currentLegNumber);
+  }
+
   return {
-    player1: calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber),
-    player2: calculatePlayerLiveStats(player2Id, safeThrows, currentLegNumber),
+    player1: p1Stats,
+    player2: p2Stats,
     ...(hasDoublesThrows
       ? {
           player1A: calculatePlayerLiveStats(player1Id, safeThrows, currentLegNumber, 1),
