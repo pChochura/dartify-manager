@@ -4,12 +4,15 @@ import { resolveTeamDisplayName } from '@/domain/match/doubles-rotation';
 import {
   calculateTurnStats,
   determineTournamentPlacement,
+  type PlayerMatchLegSummary,
   type PlayerMatchRecord,
   type PlayerTournamentSummary,
   type PlayerLeagueSeasonSummary,
   type PlayerOrganizerApplication,
   type NakkaProfileSnapshot,
+  type ScoreBandsTuple,
 } from '@/domain/player/stats';
+import { computeDartifyMatchTelemetry } from '@/domain/player/extended-stats';
 import { calculateSeasonStandings } from '@/domain/league/standings';
 import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/domain/league/types';
 import { err, ok } from '@/lib/result';
@@ -352,7 +355,7 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
       // 2. Fetch matches where player was P1 or P2
       const { data: matches } = await db
         .from('matches')
-        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, updated_at, tournaments(name, status, public_slug, team_format)')
+        .select('id, tournament_id, status, winner_id, player1_id, player2_id, player1_legs_won, player2_legs_won, game_mode, legs_to_win, starter_player_id, player1_average, player2_average, updated_at, tournaments(name, status, public_slug, team_format, game_mode)')
         .or(`player1_id.in.(${playerIdsArray.join(',')}),player2_id.in.(${playerIdsArray.join(',')})`)
         .order('updated_at', { ascending: false });
 
@@ -420,11 +423,14 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           status?: string;
           public_slug?: string;
           team_format?: string | null;
+          game_mode?: string | null;
         } | null;
         const tournamentName = tournamentData?.name || 'Turniej';
         const tournamentStatus = tournamentData?.status || 'completed';
         const tournamentSlug = tournamentData?.public_slug || null;
         const isDoubles = tournamentData?.team_format === 'doubles';
+        const gameMode = m.game_mode || tournamentData?.game_mode || '501';
+        const startingScore = gameMode === '301' ? 301 : gameMode === '701' ? 701 : 501;
 
         let partnerName: string | null = null;
         let partnerUserId: string | null = null;
@@ -479,6 +485,13 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         const playerScore = isP1 ? m.player1_legs_won || 0 : m.player2_legs_won || 0;
         const opponentScore = isP1 ? m.player2_legs_won || 0 : m.player1_legs_won || 0;
         const isWinner = m.winner_id === currentPlayerId;
+        const opponentThreeDartAvg = isP1
+          ? m.player2_average ?? null
+          : m.player1_average ?? null;
+        const starterIsPlayer =
+          m.starter_player_id && currentPlayerId
+            ? m.starter_player_id === currentPlayerId
+            : null;
 
         // Fetch throws for this player in this match
         let throwsCount = 0;
@@ -490,13 +503,21 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         let doublesHit = 0;
         let doublesAttempts = 0;
         let doublePercentage = 0;
+        let totalScore = 0;
+        let totalDarts = 0;
+        let f9Score = 0;
+        let f9Darts = 0;
+        let scoreBands: ScoreBandsTuple | undefined;
+        let legs: PlayerMatchLegSummary[] | undefined;
 
         if (currentPlayerId) {
           const { data: throws } = await db
             .from('throws')
-            .select('points_scored, is_bust, score_before, score_after, thrower_slot')
+            .select('leg_number, round_number, points_scored, is_bust, score_before, score_after, thrower_slot')
             .eq('match_id', m.id)
-            .eq('player_id', currentPlayerId);
+            .eq('player_id', currentPlayerId)
+            .order('leg_number', { ascending: true })
+            .order('round_number', { ascending: true });
 
           const playerThrows = (throws || []).filter(
             (th) => !isDoubles || th.thrower_slot == null || th.thrower_slot === myThrowerSlot
@@ -504,14 +525,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
 
           if (playerThrows && playerThrows.length > 0) {
             throwsCount = playerThrows.length;
-            const turnStats = calculateTurnStats(
-              playerThrows.map((th) => ({
-                pointsScored: th.points_scored,
-                isBust: !!th.is_bust,
-                scoreBefore: th.score_before,
-                scoreAfter: th.score_after,
-              }))
-            );
+            const mappedThrows = playerThrows.map((th) => ({
+              legNumber: th.leg_number ?? 1,
+              roundNumber: th.round_number ?? 0,
+              pointsScored: th.points_scored,
+              isBust: !!th.is_bust,
+              scoreBefore: th.score_before,
+              scoreAfter: th.score_after,
+            }));
+
+            const turnStats = calculateTurnStats(mappedThrows);
             threeDartAvg = turnStats.threeDartAvg;
             highestCheckout = turnStats.highestCheckout;
             count100Plus = turnStats.count100Plus;
@@ -520,6 +543,19 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
             doublesHit = turnStats.doublesHit;
             doublesAttempts = turnStats.doublesAttempts;
             doublePercentage = turnStats.doublePercentage;
+
+            const telemetry = computeDartifyMatchTelemetry(mappedThrows, {
+              startingScore,
+              playerLegsWon: playerScore,
+              opponentLegsWon: opponentScore,
+              starterIsPlayer,
+            });
+            totalScore = telemetry.totalScore;
+            totalDarts = telemetry.totalDarts;
+            f9Score = telemetry.f9Score;
+            f9Darts = telemetry.f9Darts;
+            scoreBands = telemetry.scoreBands;
+            legs = telemetry.legs;
           }
         }
 
@@ -538,6 +574,16 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
           opponentUserId,
           opponentAvatarUrl,
           teamFormat: isDoubles ? 'doubles' : 'singles',
+          gameMode,
+          startingScore,
+          sourceType: 'tournament',
+          opponentThreeDartAvg,
+          totalScore,
+          totalDarts,
+          f9Score,
+          f9Darts,
+          scoreBands,
+          legs,
           teamName,
           partnerName,
           partnerUserId,

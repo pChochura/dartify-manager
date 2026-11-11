@@ -14,6 +14,10 @@ import { triggerNakkaThrowsSync } from '@/infrastructure/integrations/nakka/sync
 import { extractNakkaTournamentId, matchToNakkaTmid } from '@/domain/integrations/nakka/live-sync';
 import type { Database } from '@/types/database';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
+import {
+  convertNakkaListToExtended,
+  type ExtendedMatchRecord,
+} from '@/domain/player/extended-stats';
 import { bulkAddPlayersAction } from '@/app/dashboard/tournaments/actions';
 import { createTournamentDeps } from '@/infrastructure/supabase/tournament-repositories';
 import { createTournament } from '@/application/tournament/tournament-use-cases';
@@ -534,6 +538,34 @@ export async function fetchNakkaPlayerStatsAction(urlOrId: string) {
   }
 
   return { success: true, stats: result.value };
+}
+
+export async function fetchNakkaPlayerHistoryAction(urlOrId: string): Promise<{
+  success?: boolean;
+  matches?: ExtendedMatchRecord[];
+  resolvedName?: string;
+  error?: string;
+}> {
+  const resolvedId = parseNakkaPlayerIdFromUrl(urlOrId);
+  if (!resolvedId) {
+    return { error: 'Invalid Nakka profile URL or ID.' };
+  }
+
+  const result = await client.fetchPlayerHistory(resolvedId);
+  if (!result.ok) {
+    return { error: result.error.message };
+  }
+
+  const matches = convertNakkaListToExtended(
+    result.value.rawMatches,
+    result.value.queriedName
+  );
+
+  return {
+    success: true,
+    resolvedName: result.value.resolvedName,
+    matches,
+  };
 }
 
 export async function importNakkaPlayerStatsAction(

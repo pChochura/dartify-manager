@@ -303,6 +303,9 @@ export function PlayerDashboardClient({ initialData, isOwner = true }: Props) {
                 stats={careerStats}
                 tournaments={tournaments}
                 matches={matches}
+                nakkaPlayerId={profile.nakkaPlayerId}
+                nakkaStats={profile.nakkaStats}
+                isOwner={isOwner}
               />
             )}
             {isOwner && activeTab === 'settings' && (

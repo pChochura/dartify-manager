@@ -1,288 +1,841 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Trophy, Target, Flame } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/EmptyState';
-import {
-  calculatePlayerCareerStats,
-  type PlayerCareerStats,
-  type PlayerTournamentSummary,
-  type PlayerMatchRecord,
+import * as React from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import type {
+  NakkaProfileSnapshot,
+  PlayerCareerStats,
+  PlayerMatchRecord,
+  PlayerTournamentSummary,
 } from '@/domain/player/stats';
-import { useTranslations } from 'next-intl';
+import {
+  aggregateExtendedStats,
+  buildTrendSeries,
+  calculateStatDeltas,
+  convertDartifyMatchToExtended,
+  filterExtendedMatches,
+  getPreviousPeriodMatches,
+  type ExtendedMatchRecord,
+  type ExtendedStatsFilter,
+  type TrendMetricKey,
+  type TrendPoint,
+  type TrendResolution,
+} from '@/domain/player/extended-stats';
+import { fetchNakkaPlayerHistoryAction } from '@/app/actions/nakka';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsBadge, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { EmptyState } from '@/components/EmptyState';
+import { InlineNotice } from '@/components/InlineNotice';
+import {
+  ExtendedFilterBar,
+  type ExtendedFilterBarLabels,
+} from '@/components/stats/ExtendedFilterBar';
+import { PlayerTrendChartSvg } from '@/components/stats/PlayerTrendChartSvg';
+import { ScoringHistogramSection } from '@/components/stats/ScoringHistogramSection';
+import { LegPacingSection } from '@/components/stats/LegPacingSection';
+import { FinishingMatrixSection } from '@/components/stats/FinishingMatrixSection';
+import { OpponentsLeaderboardSection } from '@/components/stats/OpponentsLeaderboardSection';
+import { RecordsMilestonesSection } from '@/components/stats/RecordsMilestonesSection';
+import { MatchHistorySection } from '@/components/stats/MatchHistorySection';
+import { MatchDetailDialog } from '@/components/stats/MatchDetailDialog';
+import {
+  BarChart3,
+  Globe,
+  RotateCcw,
+  TrendingUp,
+} from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-interface Props {
+interface PlayerStatsTabProps {
   stats: PlayerCareerStats;
   tournaments?: PlayerTournamentSummary[];
   matches?: PlayerMatchRecord[];
+  nakkaPlayerId?: string | null;
+  nakkaStats?: NakkaProfileSnapshot | null;
+  isOwner?: boolean;
 }
 
-export function PlayerStatsTab({ stats: initialStats, tournaments = [], matches = [] }: Props) {
-  const t = useTranslations('PlayerDashboard');
+type DeepSectionTab = 'scoring' | 'finishing' | 'opponents' | 'records' | 'matches';
 
-  const [formatFilter, setFormatFilter] = useState<'all' | 'singles' | 'doubles'>('all');
-  const [periodFilter, setPeriodFilter] = useState<'all' | 'year' | 'month'>('all');
+const NAKKA_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes session cache
 
-  const stats = useMemo(() => {
-    if (tournaments.length === 0 && matches.length === 0) return initialStats;
-    if (formatFilter === 'all' && periodFilter === 'all') return initialStats;
+interface CachedNakkaPayload {
+  fetchedAt: number;
+  matches: ExtendedMatchRecord[];
+}
 
-    const now = Date.now();
-    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-    const currentYear = new Date().getFullYear();
+export function PlayerStatsTab({
+  stats,
+  matches = [],
+  nakkaPlayerId,
+  nakkaStats,
+}: PlayerStatsTabProps) {
+  const t = useTranslations('PlayerDashboard.stats');
+  const locale = useLocale();
 
-    const filteredMatches = matches.filter((m) => {
-      if (formatFilter === 'singles' && m.teamFormat === 'doubles') return false;
-      if (formatFilter === 'doubles' && m.teamFormat !== 'doubles') return false;
+  const [filter, setFilter] = React.useState<ExtendedStatsFilter>({
+    origin: 'all',
+    format: 'all',
+    period: 'all',
+    startingScore: 'all',
+    context: 'all',
+    opponent: 'all',
+    bucketRange: null,
+  });
 
-      if (periodFilter === 'month') {
-        const matchTime = new Date(m.createdAt).getTime();
-        if (now - matchTime > thirtyDaysMs) return false;
-      } else if (periodFilter === 'year') {
-        const matchYear = new Date(m.createdAt).getFullYear();
-        if (matchYear !== currentYear) return false;
+  const [trendResolution, setTrendResolution] = React.useState<TrendResolution>('match');
+  const [trendMetric, setTrendMetric] = React.useState<TrendMetricKey>('avg');
+  const [deepTab, setDeepTab] = React.useState<DeepSectionTab>('scoring');
+  const [inspectedMatchId, setInspectedMatchId] = React.useState<string | null>(null);
+
+  const [nakkaMatches, setNakkaMatches] = React.useState<ExtendedMatchRecord[]>([]);
+  const [nakkaSyncState, setNakkaSyncState] = React.useState<
+    'idle' | 'loading' | 'ready' | 'error'
+  >('idle');
+
+  const syncNakkaHistory = React.useCallback(
+    async (forceRefresh = false) => {
+      if (!nakkaPlayerId) {
+        setNakkaMatches([]);
+        setNakkaSyncState('idle');
+        return;
       }
-      return true;
-    });
 
-    const filteredTournaments = tournaments.filter((tItem) => {
-      if (formatFilter === 'singles' && tItem.teamFormat === 'doubles') return false;
-      if (formatFilter === 'doubles' && tItem.teamFormat !== 'doubles') return false;
-
-      if (periodFilter === 'month') {
-        const tTime = new Date(tItem.startsAt || tItem.joinedAt).getTime();
-        if (now - tTime > thirtyDaysMs) return false;
-      } else if (periodFilter === 'year') {
-        const tYear = new Date(tItem.startsAt || tItem.joinedAt).getFullYear();
-        if (tYear !== currentYear) return false;
+      const cacheKey = `dartify_nakka_history_v1_${nakkaPlayerId}`;
+      if (!forceRefresh && typeof window !== 'undefined') {
+        try {
+          const cachedRaw = window.sessionStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw) as CachedNakkaPayload;
+            if (
+              parsed &&
+              Array.isArray(parsed.matches) &&
+              Date.now() - parsed.fetchedAt < NAKKA_CACHE_TTL_MS
+            ) {
+              setNakkaMatches(parsed.matches);
+              setNakkaSyncState('ready');
+              return;
+            }
+          }
+        } catch {
+          // Ignore malformed sessionStorage payload
+        }
       }
-      return true;
-    });
 
-    return calculatePlayerCareerStats(filteredTournaments, filteredMatches);
-  }, [initialStats, tournaments, matches, formatFilter, periodFilter]);
+      setNakkaSyncState('loading');
+      try {
+        const res = await fetchNakkaPlayerHistoryAction(nakkaPlayerId);
+        if (res.success && Array.isArray(res.matches)) {
+          setNakkaMatches(res.matches);
+          setNakkaSyncState('ready');
+          if (typeof window !== 'undefined') {
+            try {
+              const payload: CachedNakkaPayload = {
+                fetchedAt: Date.now(),
+                matches: res.matches,
+              };
+              window.sessionStorage.setItem(cacheKey, JSON.stringify(payload));
+            } catch {
+              // Ignore quota limits
+            }
+          }
+        } else {
+          setNakkaSyncState('error');
+        }
+      } catch {
+        setNakkaSyncState('error');
+      }
+    },
+    [nakkaPlayerId]
+  );
 
-  const hasData = stats.totalMatches > 0 || stats.totalTournaments > 0;
+  React.useEffect(() => {
+    void syncNakkaHistory(false);
+  }, [syncNakkaHistory]);
 
-  const ratioItems = [
-    {
-      icon: Target,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.winRate'),
-      value: `${stats.matchWinRate}%`,
-      valueColor: 'text-foreground',
-      subtext: `${stats.matchesWon}W - ${stats.matchesLost}L (${stats.totalMatches} ${t('stats.matches')})`,
-    },
-    {
-      icon: Flame,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.overallAvg'),
-      value: stats.overallThreeDartAvg,
-      valueColor: 'text-foreground',
-      subtext: t('stats.pointsPer3Darts'),
-    },
-    {
-      icon: Target,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.doubleAccuracy'),
-      value: `${stats.doublePercentage}%`,
-      valueColor: 'text-foreground',
-      subtext: t('stats.doubleAccuracyDesc'),
-    },
-    {
-      icon: Trophy,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.tournamentsWon'),
-      value: stats.tournamentsWon,
-      valueColor: 'text-foreground',
-      subtext: t('stats.tournamentsPlayed', { count: stats.totalTournaments }),
-    },
-    {
-      icon: Target,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.legsRecord'),
-      value: `${stats.legWinRate}%`,
-      valueColor: 'text-foreground',
-      subtext: `${stats.totalLegsWon}W - ${stats.totalLegsLost}L`,
-    },
-    {
-      icon: Trophy,
-      iconColor: 'text-muted-foreground',
-      label: t('stats.podiums'),
-      value: stats.podiumsCount,
-      valueColor: 'text-foreground',
-      subtext: `${stats.tournamentsWon}x ${t('stats.firstPlaces')}`,
-    },
-  ];
+  const dartifyExtended = React.useMemo(
+    () => matches.map((m) => convertDartifyMatchToExtended(m)),
+    [matches]
+  );
 
-  const milestoneItems = [
-    {
-      label: '180s',
-      value: stats.total180s,
-      desc: t('stats.maximums'),
-      color: 'text-amber-600 dark:text-amber-400',
-    },
-    {
-      label: '140+',
-      value: stats.total140Plus,
-      desc: t('stats.highScores'),
-      color: 'text-foreground',
-    },
-    {
-      label: '100+',
-      value: stats.total100Plus,
-      desc: t('stats.tons'),
-      color: 'text-foreground',
-    },
-    {
-      label: t('stats.highestCheckout'),
-      value: stats.highestCheckout > 0 ? stats.highestCheckout : '-',
-      desc: t('stats.highCheckoutLabel'),
-      color: 'text-primary',
-    },
-  ];
+  const allMatches = React.useMemo(() => {
+    return [...dartifyExtended, ...nakkaMatches].sort((a, b) => b.timestamp - a.timestamp);
+  }, [dartifyExtended, nakkaMatches]);
+
+  // Used for populating full opponent dropdown list cleanly even when filtered
+  const baselineStats = React.useMemo(
+    () => aggregateExtendedStats(allMatches, 'all'),
+    [allMatches]
+  );
+
+  const filteredMatches = React.useMemo(
+    () => filterExtendedMatches(allMatches, filter),
+    [allMatches, filter]
+  );
+
+  const prevPeriodMatches = React.useMemo(
+    () => getPreviousPeriodMatches(allMatches, filter),
+    [allMatches, filter]
+  );
+
+  const aggStats = React.useMemo(
+    () => aggregateExtendedStats(filteredMatches, filter.context),
+    [filteredMatches, filter.context]
+  );
+
+  const prevAggStats = React.useMemo(() => {
+    if (prevPeriodMatches.length === 0) return null;
+    return aggregateExtendedStats(prevPeriodMatches, filter.context);
+  }, [prevPeriodMatches, filter.context]);
+
+  const deltas = React.useMemo(
+    () => calculateStatDeltas(aggStats, prevAggStats),
+    [aggStats, prevAggStats]
+  );
+
+  const trendSeries = React.useMemo(
+    () => buildTrendSeries(filteredMatches, trendResolution, trendMetric, filter.context),
+    [filteredMatches, trendResolution, trendMetric, filter.context]
+  );
+
+  const inspectedMatch = React.useMemo(
+    () =>
+      inspectedMatchId
+        ? allMatches.find((m) => m.id === inspectedMatchId) ?? null
+        : null,
+    [allMatches, inspectedMatchId]
+  );
+
+  // Career tournament summary row uses stats.totalTournaments / tournamentsWon / podiumsCount
+
+  const filterBarLabels: ExtendedFilterBarLabels = {
+    originAll: t('originAll'),
+    originDartify: t('originDartify'),
+    originNakka: t('originNakka'),
+    formatAll: t('formatAll'),
+    formatSingles: t('formatSingles'),
+    formatDoubles: t('formatDoubles'),
+    formatCricket: t('formatCricket'),
+    periodAll: t('periodAll'),
+    periodLast10: t('periodLast10'),
+    periodLast30: t('periodLast30'),
+    periodLast100: t('periodLast100'),
+    period7d: t('period7d'),
+    period30d: t('period30d'),
+    period90d: t('period90d'),
+    period1y: t('period1y'),
+    filtersToggle: t('filtersToggle'),
+    resetFilters: t('resetFilters'),
+    contextLabel: t('contextLabel'),
+    contextAll: t('contextAll'),
+    contextWins: t('contextWins'),
+    contextLosses: t('contextLosses'),
+    contextWithThrow: t('contextWithThrow'),
+    contextAgainstThrow: t('contextAgainstThrow'),
+    contextDeciding: t('contextDeciding'),
+    startingScoreLabel: t('startingScoreLabel'),
+    startingScoreAll: t('startingScoreAll'),
+    opponentLabel: t('opponentLabel'),
+    opponentAll: t('opponentAll'),
+    activeBucketPrefix: t('activeBucketPrefix'),
+    clearBucket: t('clearBucket'),
+  };
+
+  const handlePointClick = (pt: TrendPoint) => {
+    const isBucket =
+      trendResolution === 'day' ||
+      trendResolution === 'week' ||
+      trendResolution === 'month';
+
+    if (isBucket) {
+      const isSame =
+        filter.bucketRange && filter.bucketRange.start === pt.startTimestamp;
+      setFilter((prev) => ({
+        ...prev,
+        bucketRange: isSame
+          ? null
+          : { start: pt.startTimestamp, end: pt.endTimestamp, label: pt.label },
+      }));
+    } else if (pt.matchId) {
+      setInspectedMatchId(pt.matchId);
+    }
+  };
+
+  const renderDelta = (val: number | null, invertGood = false, suffix = '') => {
+    if (val === null || val === 0) return null;
+    const isPositive = val > 0;
+    const isGood = invertGood ? !isPositive : isPositive;
+    const prefix = isPositive ? '+' : '';
+    return (
+      <span
+        className={cn(
+          'text-[11px] font-mono tabular-nums',
+          isGood ? 'text-primary' : 'text-destructive'
+        )}
+      >
+        {prefix}
+        {val.toFixed(suffix ? 1 : 2)}
+        {suffix}
+      </span>
+    );
+  };
+
+  // Show pure fallback EmptyState when literally zero Dartify AND zero Nakka matches exist (and not currently loading Nakka)
+  if (allMatches.length === 0 && nakkaSyncState !== 'loading') {
+    return (
+      <div className="space-y-6">
+        {nakkaSyncState === 'error' && (
+          <InlineNotice tone="error">{t('nakkaSyncError')}</InlineNotice>
+        )}
+        <EmptyState
+          icon={<BarChart3 />}
+          title={t('highlightsTitle')}
+          description={t('noFilteredStats')}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* 0. Filter Bar: Format & Period (Tier 2 Unboxed Card Pills) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl border border-border/40 bg-card/20">
-        {/* Format Selector */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
-            {t('stats.filterFormatLabel')}:
-          </span>
-          {[
-            { id: 'all', label: t('stats.filterAll') },
-            { id: 'singles', label: t('stats.filterSingles') },
-            { id: 'doubles', label: t('stats.filterDoubles') },
-          ].map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setFormatFilter(item.id as typeof formatFilter)}
-              className={cn(
-                'h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer',
-                formatFilter === item.id
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
-              )}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
+    <div className="space-y-7 pb-12">
+      {/* Subtle Nakka Cloud Sync Status Line (Zero nested boxes) */}
+      {nakkaPlayerId && (
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground border-b border-border/30 pb-2.5">
+          <div className="flex items-center gap-2">
+            <Globe className="size-3.5 shrink-0 text-primary" />
+            <span>
+              {nakkaSyncState === 'loading'
+                ? t('nakkaSyncing')
+                : t('nakkaSyncedLabel', { count: nakkaMatches.length })}
+            </span>
+          </div>
 
-        {/* Period Selector */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
-            {t('stats.filterPeriodLabel')}:
-          </span>
-          {[
-            { id: 'all', label: t('stats.filterAllTime') },
-            { id: 'year', label: t('stats.filterThisYear') },
-            { id: 'month', label: t('stats.filterLast30Days') },
-          ].map((item) => (
-            <Button
-              key={item.id}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setPeriodFilter(item.id as typeof periodFilter)}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={nakkaSyncState === 'loading'}
+            onClick={() => void syncNakkaHistory(true)}
+            className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+          >
+            <RotateCcw
               className={cn(
-                'h-8 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer',
-                periodFilter === item.id
-                  ? 'bg-card text-foreground font-semibold shadow-xs border border-border/60'
-                  : 'border border-border/40 bg-muted/20 text-muted-foreground hover:bg-muted/35 hover:text-foreground hover:border-border/60'
+                'size-3.5 shrink-0',
+                nakkaSyncState === 'loading' && 'animate-spin'
               )}
-            >
-              {item.label}
-            </Button>
-          ))}
+            />
+            <span>{t('refreshNakkaHistory')}</span>
+          </Button>
         </div>
-      </div>
+      )}
 
-      {!hasData ? (
-        <EmptyState
-          icon={<Target />}
-          title={t('stats.noFilteredStats')}
-        />
+      {nakkaSyncState === 'error' && (
+        <InlineNotice tone="error">{t('nakkaSyncError')}</InlineNotice>
+      )}
+
+      {/* LAYER 1: Unified Unboxed Filter Bar */}
+      <ExtendedFilterBar
+        filter={filter}
+        onChange={setFilter}
+        counts={{
+          all: allMatches.length,
+          dartify: dartifyExtended.length,
+          nakka: nakkaMatches.length,
+        }}
+        opponents={baselineStats.opponents}
+        labels={filterBarLabels}
+      />
+
+      {filteredMatches.length === 0 ? (
+        <div className="py-12 text-center space-y-3 border-b border-border/30">
+          <p className="text-sm text-muted-foreground">{t('noFilteredStats')}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              setFilter({
+                origin: 'all',
+                format: 'all',
+                period: 'all',
+                startingScore: 'all',
+                context: 'all',
+                opponent: 'all',
+                bucketRange: null,
+              })
+            }
+          >
+            <RotateCcw className="size-3.5 shrink-0" />
+            <span>{t('resetFilters')}</span>
+          </Button>
+        </div>
       ) : (
         <>
-          {/* 1. Career Highlights Table */}
-          <section className="flex flex-col gap-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Target className="size-4 text-primary" />
-              <span>{t('stats.highlightsTitle')}</span>
-            </h3>
-
-            <div className="rounded-2xl border border-border/40 bg-card/40 overflow-hidden divide-y divide-border/30">
-              <div className="grid grid-cols-12 px-4 py-2.5 bg-muted/20 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                <span className="col-span-5 sm:col-span-4">{t('stats.metricHeader')}</span>
-                <span className="col-span-3 sm:col-span-3 text-right">{t('stats.valueHeader')}</span>
-                <span className="col-span-4 sm:col-span-5 text-right sm:text-left sm:pl-6">{t('stats.detailsHeader')}</span>
+          {/* LAYER 2: Executive KPI Ribbon (Hairline Divided Horizontal Strip) */}
+          <section className="space-y-3">
+            <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-b border-border/40 pb-4">
+              {/* 3-Dart Avg */}
+              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 first:pl-0 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-primary tabular-nums">
+                  {aggStats.totalDarts > 0
+                    ? aggStats.threeDartAvg.toFixed(2)
+                    : nakkaStats?.threeDartAvg && filter.origin !== 'dartify'
+                    ? nakkaStats.threeDartAvg.toFixed(2)
+                    : '—'}
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiAvg3')}
+                </span>
+                {renderDelta(deltas.threeDartAvg)}
               </div>
 
-              {ratioItems.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-12 px-4 py-3 items-center hover:bg-muted/10 transition-colors"
-                  >
-                    <div className="col-span-5 sm:col-span-4 flex items-center gap-2.5 min-w-0 pr-2">
-                      <Icon className={cn('size-4 shrink-0', item.iconColor)} />
-                      <span className="text-xs sm:text-sm font-semibold text-foreground truncate">
-                        {item.label}
-                      </span>
-                    </div>
+              {/* First 9 Avg */}
+              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                  {aggStats.firstNineAvg !== null
+                    ? aggStats.firstNineAvg.toFixed(2)
+                    : '—'}
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiFirst9')}
+                </span>
+                {renderDelta(deltas.firstNineAvg)}
+              </div>
 
-                    <div className="col-span-3 sm:col-span-3 text-right font-mono text-sm sm:text-base font-black truncate">
-                      <span className={item.valueColor}>{item.value}</span>
-                    </div>
+              {/* Match Win % */}
+              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                  {aggStats.matchWinRate.toFixed(0)}%
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiMatchWin')}
+                </span>
+                <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  {aggStats.wins}W–{aggStats.losses}L
+                </span>
+              </div>
 
-                    <div className="col-span-4 sm:col-span-5 text-right sm:text-left sm:pl-6 truncate text-xs text-muted-foreground">
-                      {item.subtext}
-                    </div>
-                  </div>
-                );
-              })}
+              {/* Checkout % */}
+              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                  {aggStats.doublesAttempts > 0
+                    ? `${aggStats.checkoutRate.toFixed(1)}%`
+                    : '—'}
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiCheckoutPct')}
+                </span>
+                {renderDelta(deltas.checkoutRate, false, '%')}
+              </div>
+
+              {/* Avg Darts / Winning 501 Leg */}
+              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                  {aggStats.averageWinningDarts !== null
+                    ? aggStats.averageWinningDarts.toFixed(1)
+                    : '—'}
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiAvgDartsLeg')}
+                </span>
+                {renderDelta(deltas.averageWinningDarts, true)}
+              </div>
+
+              {/* 180s Total */}
+              <div className="flex-1 min-w-[100px] sm:min-w-[115px] px-4 last:pr-0 flex flex-col items-center text-center">
+                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                  {aggStats.oneEightiesCount}
+                </span>
+                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
+                  {t('kpiMaximums')}
+                </span>
+                <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  {aggStats.highestFinish > 0
+                    ? `${t('highestCheckout')}: ${aggStats.highestFinish}`
+                    : ''}
+                </span>
+              </div>
             </div>
-          </section>
 
-          {/* 2. Milestones Grid */}
-          <section className="flex flex-col gap-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Flame className="size-4 text-amber-500" />
-              <span>{t('stats.scoringMilestones')}</span>
-            </h3>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {milestoneItems.map((m, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-border/40 bg-card/40 p-4 flex flex-col justify-between"
-                >
-                  <span className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
-                    {m.label}
+            {/* Secondary Telemetry Sub-line (One-dart avg, source split & Dartify podiums) */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {aggStats.totalDarts > 0 && (
+                  <span className="font-mono">
+                    {t('oneDartAvgNote', {
+                      oneDart: aggStats.oneDartAvg.toFixed(2),
+                      visits: aggStats.totalVisits,
+                    })}
                   </span>
-                  <div className="my-2">
-                    <span className={cn('text-2xl sm:text-3xl font-black font-mono', m.color)}>
-                      {m.value}
+                )}
+                {aggStats.dartifyMatchesCount > 0 && aggStats.nakkaMatchesCount > 0 && (
+                  <span className="font-mono">
+                    {t('originComparisonSummary', {
+                      dartifyAvg:
+                        aggStats.dartifyAvg !== null ? aggStats.dartifyAvg.toFixed(2) : '—',
+                      dartifyCount: aggStats.dartifyMatchesCount,
+                      nakkaAvg:
+                        aggStats.nakkaAvg !== null ? aggStats.nakkaAvg.toFixed(2) : '—',
+                      nakkaCount: aggStats.nakkaMatchesCount,
+                    })}
+                  </span>
+                )}
+              </div>
+
+              {filter.origin !== 'nakka' && stats.totalTournaments > 0 && (
+                <div className="flex items-center gap-3 font-mono">
+                  <span>{t('tournamentsPlayed', { count: stats.totalTournaments })}</span>
+                  {stats.tournamentsWon > 0 && (
+                    <span>
+                      · {stats.tournamentsWon} {t('firstPlaces')}
                     </span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground truncate">
-                    {m.desc}
-                  </span>
+                  )}
+                  {stats.podiumsCount > 0 && (
+                    <span>
+                      · {stats.podiumsCount} {t('podiums')}
+                    </span>
+                  )}
                 </div>
-              ))}
+              )}
             </div>
           </section>
+
+          {/* LAYER 3: Interactive Trend Engine */}
+          <section className="space-y-4 border-b border-border/40 pb-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="size-4 shrink-0 text-primary" />
+                <h3 className="text-base font-semibold text-foreground">
+                  {t('trendSectionTitle')}
+                </h3>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                {/* Interactive Resolution Switcher (By Match / By Leg / Day / Week / Month) */}
+                <Tabs
+                  value={trendResolution}
+                  onValueChange={(v) => setTrendResolution(v as TrendResolution)}
+                >
+                  <TabsList
+                    variant="default"
+                    size="sm"
+                    className="grid grid-cols-5 sm:inline-flex"
+                  >
+                    <TabsTrigger value="match" className="h-8 text-xs justify-center">
+                      {t('resolutionMatch')}
+                    </TabsTrigger>
+                    <TabsTrigger value="leg" className="h-8 text-xs justify-center">
+                      {t('resolutionLeg')}
+                    </TabsTrigger>
+                    <TabsTrigger value="day" className="h-8 text-xs justify-center">
+                      {t('resolutionDay')}
+                    </TabsTrigger>
+                    <TabsTrigger value="week" className="h-8 text-xs justify-center">
+                      {t('resolutionWeek')}
+                    </TabsTrigger>
+                    <TabsTrigger value="month" className="h-8 text-xs justify-center">
+                      {t('resolutionMonth')}
+                    </TabsTrigger>
+                  </TabsList>
+                </Tabs>
+
+                <Select
+                  value={trendMetric}
+                  onValueChange={(v) => setTrendMetric(v as TrendMetricKey)}
+                >
+                  <SelectTrigger className="h-8 w-auto min-w-[145px] text-xs px-2.5">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="avg">{t('metricAvg')}</SelectItem>
+                    <SelectItem value="f9">{t('metricF9')}</SelectItem>
+                    <SelectItem value="co">{t('metricCo')}</SelectItem>
+                    <SelectItem value="dpl">{t('metricDpl')}</SelectItem>
+                    <SelectItem value="t80">{t('metric180')}</SelectItem>
+                    <SelectItem value="legwin">{t('metricLegWin')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <PlayerTrendChartSvg
+              series={trendSeries}
+              metric={trendMetric}
+              resolution={trendResolution}
+              activeBucketStart={filter.bucketRange?.start ?? null}
+              onPointClick={handlePointClick}
+              locale={locale}
+              labels={{
+                noData: t('chartNoData'),
+                seriesLabel:
+                  trendMetric === 'avg'
+                    ? t('metricAvg')
+                    : trendMetric === 'f9'
+                    ? t('metricF9')
+                    : trendMetric === 'co'
+                    ? t('metricCo')
+                    : trendMetric === 'dpl'
+                    ? t('metricDpl')
+                    : trendMetric === 't80'
+                    ? t('metric180')
+                    : t('metricLegWin'),
+                movingAvgLabel: t('chartMovingAvg'),
+                baselineLabel: t('chartBaseline'),
+                vsPrefix: t('vsPrefix'),
+                winTag: t('winShort'),
+                lossTag: t('lossShort'),
+                matchesInBucket: (count) => t('chartMatchesInBucket', { count }),
+                clickBucketHint: t('chartClickBucketHint'),
+                clickMatchHint: t('chartClickMatchHint'),
+                clearBucket: t('clearBucket'),
+              }}
+            />
+          </section>
+
+          {/* LAYER 4: Tier 1 Deep Analytics Sub-Navigation (Progressive Disclosure) */}
+          <div className="space-y-6">
+            <Tabs
+              value={deepTab}
+              onValueChange={(v) => setDeepTab(v as DeepSectionTab)}
+            >
+              <TabsList
+                variant="line"
+                className="w-full justify-start overflow-x-auto no-scrollbar"
+              >
+                <TabsTrigger value="scoring">{t('tabScoring')}</TabsTrigger>
+                <TabsTrigger value="finishing">
+                  <span>{t('tabFinishing')}</span>
+                  {aggStats.tonPlusFinishesCount > 0 && (
+                    <TabsBadge>{aggStats.tonPlusFinishesCount}</TabsBadge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="opponents">
+                  <span>{t('tabOpponents')}</span>
+                  {aggStats.opponents.length > 0 && (
+                    <TabsBadge>{aggStats.opponents.length}</TabsBadge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="records">{t('tabRecords')}</TabsTrigger>
+                <TabsTrigger value="matches">
+                  <span>{t('tabMatches')}</span>
+                  <TabsBadge>{filteredMatches.length}</TabsBadge>
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            {deepTab === 'scoring' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <ScoringHistogramSection
+                  scoreBands={aggStats.scoreBands}
+                  oneHundredsCount={aggStats.oneHundredsCount}
+                  oneFortiesCount={aggStats.oneFortiesCount}
+                  oneEightiesCount={aggStats.oneEightiesCount}
+                  totalVisits={aggStats.totalVisits}
+                  labels={{
+                    title: t('histogramTitle'),
+                    subtitle: t('histogramSubtitle'),
+                    totalVisits: t('totalVisitsLabel'),
+                    oneHundredsLabel: t('oneHundredsLabel'),
+                    oneFortiesLabel: t('oneFortiesLabel'),
+                    oneEightiesLabel: t('oneEightiesLabel'),
+                    noData: t('noHistogramData'),
+                  }}
+                />
+
+                <LegPacingSection
+                  bestLegDarts={aggStats.bestLegDarts}
+                  averageWinningDarts={aggStats.averageWinningDarts}
+                  worstLegDarts={aggStats.worstLegDarts}
+                  winning501LegsCount={aggStats.winning501LegsCount}
+                  legSpeedBrackets={aggStats.legSpeedBrackets}
+                  holdRate={aggStats.holdRate}
+                  firstThrowWon={aggStats.firstThrowWon}
+                  firstThrowLegs={aggStats.firstThrowLegs}
+                  breakRate={aggStats.breakRate}
+                  secondThrowWon={aggStats.secondThrowWon}
+                  secondThrowLegs={aggStats.secondThrowLegs}
+                  decidingLegWinRate={aggStats.decidingLegWinRate}
+                  decidingLegsWon={aggStats.decidingLegsWon}
+                  decidingLegsPlayed={aggStats.decidingLegsPlayed}
+                  scoringVsFinishingDelta={aggStats.scoringVsFinishingDelta}
+                  labels={{
+                    title: t('pacingTitle'),
+                    subtitle: t('pacingSubtitle'),
+                    bestLeg: t('bestLegLabel'),
+                    avgLeg: t('avgLegLabel'),
+                    worstLeg: t('worstLegLabel'),
+                    dartsUnit: t('dartsShort'),
+                    holdRateLabel: t('holdRateLabel'),
+                    breakRateLabel: t('breakRateLabel'),
+                    decidingLegsLabel: t('decidingLegsLabel'),
+                    firstNineDeltaLabel: t('firstNineDeltaLabel'),
+                    noData: t('noPacingData'),
+                  }}
+                />
+              </div>
+            )}
+
+            {deepTab === 'finishing' && (
+              <FinishingMatrixSection
+                highestFinish={aggStats.highestFinish}
+                checkoutRate={aggStats.checkoutRate}
+                doublesHit={aggStats.doublesHit}
+                doublesAttempts={aggStats.doublesAttempts}
+                tonPlusFinishesCount={aggStats.tonPlusFinishesCount}
+                finishRanges={aggStats.finishRanges}
+                highFinishesLog={aggStats.highFinishesLog}
+                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                locale={locale}
+                labels={{
+                  title: t('finishingMatrixTitle'),
+                  highestFinish: t('finishingHighest'),
+                  checkoutRate: t('finishingCheckoutPct'),
+                  doublesHitAtt: t('finishingDoublesRatio'),
+                  tonPlusFinishes: t('finishingTonPlusCount'),
+                  rangeMatrixTitle: t('finishingMatrixTitle'),
+                  range2_40: t('range2_40'),
+                  range41_80: t('range41_80'),
+                  range81_120: t('range81_120'),
+                  range121_170: t('range121_170'),
+                  highFinishesTitle: t('highFinishesTitle'),
+                  noHighFinishes: t('noHighFinishes'),
+                  casualMatch: t('casualMatch'),
+                  vsPrefix: t('vsPrefix'),
+                  inspectMatch: t('inspectMatch'),
+                }}
+              />
+            )}
+
+            {deepTab === 'opponents' && (
+              <OpponentsLeaderboardSection
+                opponents={aggStats.opponents}
+                activeOpponentKey={filter.opponent}
+                onSelectOpponent={(key) =>
+                  setFilter((prev) => ({ ...prev, opponent: key }))
+                }
+                labels={{
+                  title: t('opponentsTitle'),
+                  subtitle: t('opponentsSubtitle'),
+                  opponentCol: t('colOpponent'),
+                  recordCol: t('colRecord'),
+                  winPctCol: t('colWinPct'),
+                  legsCol: t('colLegs'),
+                  myAvgCol: t('colMyAvg'),
+                  oppAvgCol: t('colOppAvg'),
+                  highFinishCol: t('colHighFinish'),
+                  filterAction: t('filterOpponentBtn'),
+                  filteredActive: t('filteredOpponentActive'),
+                  noOpponents: t('noOpponents'),
+                }}
+              />
+            )}
+
+            {deepTab === 'records' && (
+              <RecordsMilestonesSection
+                records={aggStats.records}
+                milestones={aggStats.milestones}
+                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                locale={locale}
+                labels={{
+                  recordsTitle: t('recordsTitle'),
+                  milestonesTitle: t('milestonesTitle'),
+                  bestMatchAvg: t('recordBestMatchAvg'),
+                  bestMatchF9: t('recordBestMatchF9'),
+                  bestLegDarts: t('recordBestLeg'),
+                  highestFinish: t('recordHighestFinish'),
+                  most180sInMatch: t('recordMost180s'),
+                  longestMatchWinStreak: t('recordWinStreakMatches'),
+                  longestLegWinStreak: t('recordWinStreakLegs'),
+                  currentStreak: t('currentStreakLabel'),
+                  streakWins: (count) => t('streakWins', { count }),
+                  streakLosses: (count) => t('streakLosses', { count }),
+                  dartsSuffix: t('dartsFullUnit'),
+                  matchesSuffix: t('matchesFullUnit'),
+                  legsSuffix: t('legsFullUnit'),
+                  vsPrefix: t('vsPrefix'),
+                  inspectMatch: t('inspectMatch'),
+                  milestoneFirstMatch: t('milestoneFirstMatch'),
+                  milestoneFirst180: t('milestoneFirst180'),
+                  milestoneFirstTonFinish: t('milestoneFirstTonFinish'),
+                  milestoneFirst170: t('milestoneFirst170'),
+                  milestoneFirst12Darter: t('milestoneFirst12Darter'),
+                  milestoneLocked: t('milestoneLocked'),
+                  milestoneMatchNumber: (num) => t('milestoneMatchNumber', { num }),
+                }}
+              />
+            )}
+
+            {deepTab === 'matches' && (
+              <MatchHistorySection
+                matches={filteredMatches}
+                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                locale={locale}
+                labels={{
+                  title: t('matchLogTitle'),
+                  searchPlaceholder: t('matchSearchPlaceholder'),
+                  casualMatch: t('casualMatch'),
+                  vsPrefix: t('vsPrefix'),
+                  winShort: t('winShort'),
+                  lossShort: t('lossShort'),
+                  drawShort: t('drawShort'),
+                  originDartify: t('originBadgeDartify'),
+                  originNakka: t('originBadgeNakka'),
+                  avgShort: t('avgShort'),
+                  coShort: t('coShort'),
+                  inspectMatch: t('inspectMatch'),
+                  showMore: (remaining) => t('showMoreMatches', { count: remaining }),
+                  noMatches: t('noMatchesLog'),
+                }}
+              />
+            )}
+          </div>
         </>
       )}
+
+      {/* Match Detail Inspection Modal (Layer 5) */}
+      <MatchDetailDialog
+        match={inspectedMatch}
+        open={inspectedMatch !== null}
+        onOpenChange={(open) => {
+          if (!open) setInspectedMatchId(null);
+        }}
+        locale={locale}
+        labels={{
+          titleVs: (opponent) => t('matchModalTitle', { opponent }),
+          casualMatch: t('casualMatch'),
+          winLabel: t('winLabel'),
+          lossLabel: t('lossLabel'),
+          drawLabel: t('drawLabel'),
+          originDartify: t('originBadgeDartify'),
+          originNakka: t('originBadgeNakka'),
+          threeDartAvg: t('kpiAvg3'),
+          opponentAvg: t('matchModalOppAvg'),
+          firstNineAvg: t('kpiFirst9'),
+          highestCheckout: t('highestCheckout'),
+          checkoutPct: t('kpiCheckoutPct'),
+          powerScores: t('matchModalPowerScores'),
+          legsTitle: t('matchModalLegsTitle'),
+          legColumn: t('colLeg'),
+          starterColumn: t('colStarter'),
+          starterMe: t('starterMe'),
+          starterOpponent: t('starterOpponent'),
+          starterUnknown: t('starterUnknown'),
+          outcomeColumn: t('colOutcome'),
+          wonLeg: t('wonLeg'),
+          lostLeg: t('lostLeg'),
+          dartsColumn: t('colDarts'),
+          avgColumn: t('colAvg'),
+          checkoutColumn: t('colCheckout'),
+          noLegsData: t('noLegsData'),
+        }}
+      />
     </div>
   );
 }

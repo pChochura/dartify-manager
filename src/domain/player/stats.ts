@@ -22,7 +22,36 @@ export interface ThrowSummary {
   isBust: boolean;
   scoreBefore: number;
   scoreAfter: number;
+  legNumber?: number;
+  roundNumber?: number;
 }
+
+export interface PlayerMatchLegSummary {
+  legNumber: number;
+  startedFirst: boolean | null;
+  isWinner: boolean;
+  dartsThrown: number;
+  totalScore: number;
+  threeDartAvg: number;
+  firstNineAvg: number | null;
+  finishingScore: number;
+  startingScore: number;
+  doublesHit: number;
+  doublesAttempts: number;
+}
+
+export type ScoreBandsTuple = [
+  number, // 0-39
+  number, // 40-59
+  number, // 60-79
+  number, // 80-99
+  number, // 100-119
+  number, // 120-139
+  number, // 140-159
+  number, // 160-169
+  number, // 170-179
+  number  // 180
+];
 
 export interface PlayerMatchRecord {
   id: string;
@@ -53,6 +82,17 @@ export interface PlayerMatchRecord {
   doublesHit?: number;
   doublesAttempts?: number;
   doublePercentage?: number;
+  // Granular telemetry fields (optional for backward compatibility)
+  gameMode?: string;
+  startingScore?: number;
+  sourceType?: 'tournament' | 'league' | 'adhoc';
+  opponentThreeDartAvg?: number | null;
+  totalScore?: number;
+  totalDarts?: number;
+  f9Score?: number;
+  f9Darts?: number;
+  scoreBands?: ScoreBandsTuple;
+  legs?: PlayerMatchLegSummary[];
 }
 
 export interface PlayerCareerStats {

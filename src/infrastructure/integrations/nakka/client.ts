@@ -15,6 +15,7 @@ import type {
   NakkaTournamentMatchSummary,
   NakkaMatchDetailDto,
 } from '@/domain/integrations/nakka/types';
+import type { NakkaRawOnlineMatch } from '@/domain/player/extended-stats';
 
 const NAKKA_API_BASE = 'https://api.n01darts.com/api/v1';
 
@@ -121,6 +122,88 @@ export class NakkaHttpClient {
     }
   }
 
+  private async fetchNakkaPStatsList(playerId: string): Promise<{
+    paramKey: 'gid' | 'tid' | 'fid' | 'name';
+    cleanValue: string;
+    trimmedId: string;
+    rawMatches: NakkaRawOnlineMatch[];
+  } | null> {
+    const trimmedId = playerId.trim();
+    const paramKey: 'gid' | 'tid' | 'fid' | 'name' = trimmedId.startsWith('gid:')
+      ? 'gid'
+      : trimmedId.startsWith('tid:')
+      ? 'tid'
+      : trimmedId.startsWith('fid:')
+      ? 'fid'
+      : /^\d{10,}$/.test(trimmedId)
+      ? 'gid'
+      : 'name';
+    const cleanValue = trimmedId.replace(/^(gid|tid|fid):/, '');
+
+    const n01Url = `https://lbc.n01darts.com/n01/online/n01_pstats.php?cmd=list&${paramKey}=${encodeURIComponent(cleanValue)}`;
+    const n01Res = await fetch(n01Url, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    }).catch(() => null);
+
+    if (n01Res && n01Res.ok) {
+      const data = await n01Res.json().catch(() => null);
+      if (data && data.result === 0 && Array.isArray(data.list)) {
+        return {
+          paramKey,
+          cleanValue,
+          trimmedId,
+          rawMatches: data.list as NakkaRawOnlineMatch[],
+        };
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Fetches full online match history list from Nakka n01_pstats.php for deep client analytics.
+   */
+  async fetchPlayerHistory(playerId: string): Promise<
+    Result<{
+      nakkaId: string;
+      resolvedName: string;
+      queriedName?: string;
+      rawMatches: NakkaRawOnlineMatch[];
+    }>
+  > {
+    const trimmedId = playerId.trim();
+    if (!trimmedId) {
+      return err('invalid_input', 'Nakka player ID is required.');
+    }
+
+    try {
+      const res = await this.fetchNakkaPStatsList(trimmedId);
+      if (!res) {
+        return err('not_found', `Nakka history could not be loaded for "${trimmedId}".`);
+      }
+
+      let resolvedName = res.cleanValue;
+      for (const m of res.rawMatches) {
+        if (res.paramKey !== 'name' && m.me?.n) {
+          resolvedName = m.me.n;
+          break;
+        }
+      }
+
+      return ok({
+        nakkaId: res.trimmedId,
+        resolvedName,
+        queriedName: res.paramKey === 'name' ? res.cleanValue : undefined,
+        rawMatches: res.rawMatches,
+      });
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
+    }
+  }
+
   /**
    * Fetches player statistics from Nakka (n01) given a player ID.
    */
@@ -132,94 +215,84 @@ export class NakkaHttpClient {
 
     try {
       // 1. Try real Nakka (n01) online stats endpoint on lbc.n01darts.com
-      const paramKey = trimmedId.startsWith('gid:')
-        ? 'gid'
-        : trimmedId.startsWith('tid:')
-        ? 'tid'
-        : trimmedId.startsWith('fid:')
-        ? 'fid'
-        : /^\d{10,}$/.test(trimmedId)
-        ? 'gid'
-        : 'name';
-      const cleanValue = trimmedId.replace(/^(gid|tid|fid):/, '');
+      const n01Data = await this.fetchNakkaPStatsList(trimmedId);
+      if (n01Data) {
+        const { paramKey, cleanValue } = n01Data;
+        let matchesList = n01Data.rawMatches;
+        if (paramKey === 'name' && matchesList.length > 0) {
+          const cleanLower = cleanValue.toLowerCase();
+          const exact = matchesList.filter((m) => m.me?.n && m.me.n.trim().toLowerCase() === cleanLower);
+          if (exact.length > 0) {
+            matchesList = exact;
+          }
+        }
 
-      const n01Url = `https://lbc.n01darts.com/n01/online/n01_pstats.php?cmd=list&${paramKey}=${encodeURIComponent(cleanValue)}`;
-      const n01Res = await fetch(n01Url, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      }).catch(() => null);
+        if (matchesList.length > 0) {
+          let totalScore = 0;
+          let totalDarts = 0;
+          let f9Score = 0;
+          let f9Darts = 0;
+          let oneEighties = 0;
+          let oneForties = 0;
+          let oneHundreds = 0;
+          let highestFinish = 0;
+          let totalLegsWon = 0;
+          let totalMatchesWon = 0;
+          let resolvedName = cleanValue;
 
-      if (n01Res && n01Res.ok) {
-        const data = await n01Res.json().catch(() => null);
-        if (data && data.result === 0 && Array.isArray(data.list)) {
-          if (data.list.length > 0) {
-            let totalScore = 0;
-            let totalDarts = 0;
-            let f9Score = 0;
-            let f9Darts = 0;
-            let oneEighties = 0;
-            let oneForties = 0;
-            let oneHundreds = 0;
-            let highestFinish = 0;
-            let totalLegsWon = 0;
-            let totalMatchesWon = 0;
-            let resolvedName = cleanValue;
-
-            for (const match of data.list) {
-              if (paramKey !== 'name' && match.me?.n && (!resolvedName || resolvedName === cleanValue)) {
-                resolvedName = match.me.n;
-              }
-              if (match.s) totalScore += match.s;
-              if (match.d) totalDarts += match.d;
-              if (match.f9 && match.f9[0] && match.f9[1]) {
-                f9Score += match.f9[0];
-                f9Darts += match.f9[1];
-              }
-              if (Array.isArray(match.h)) {
-                oneEighties += match.h[9] || 0;
-                oneForties += (match.h[6] || 0) + (match.h[7] || 0);
-                oneHundreds += (match.h[4] || 0) + (match.h[5] || 0);
-              }
-              if (match.wl) totalLegsWon += match.wl;
-              if (match.r === 1) totalMatchesWon += 1;
-              if (Array.isArray(match.legs)) {
-                for (const leg of match.legs) {
-                  if (leg[3] && leg[3] > highestFinish) {
-                    highestFinish = leg[3];
-                  }
+          for (const match of matchesList) {
+            if (paramKey !== 'name' && match.me?.n && (!resolvedName || resolvedName === cleanValue)) {
+              resolvedName = match.me.n;
+            }
+            if (match.s) totalScore += match.s;
+            if (match.d) totalDarts += match.d;
+            if (match.f9 && match.f9[0] && match.f9[1]) {
+              f9Score += match.f9[0];
+              f9Darts += match.f9[1];
+            }
+            if (Array.isArray(match.h)) {
+              oneEighties += match.h[9] || 0;
+              oneForties += (match.h[6] || 0) + (match.h[7] || 0) + (match.h[8] || 0);
+              oneHundreds += (match.h[4] || 0) + (match.h[5] || 0);
+            }
+            if (match.wl) totalLegsWon += match.wl;
+            if (match.r === 1) totalMatchesWon += 1;
+            if (Array.isArray(match.legs)) {
+              for (const leg of match.legs) {
+                if (leg[3] && leg[3] > highestFinish) {
+                  highestFinish = leg[3];
                 }
               }
             }
-
-            const threeDartAvg = totalDarts > 0 ? Number(((totalScore / totalDarts) * 3).toFixed(2)) : 0;
-            const firstNineAvg = f9Darts > 0 ? Number(((f9Score / f9Darts) * 3).toFixed(2)) : undefined;
-
-            return ok({
-              nakkaId: trimmedId,
-              name: resolvedName,
-              threeDartAvg,
-              firstNineAvg,
-              highestFinish: highestFinish > 0 ? highestFinish : undefined,
-              oneEighties,
-              oneForties,
-              oneHundreds,
-              totalLegsWon,
-              totalMatchesWon,
-            });
-          } else {
-            // Nakka query succeeded with 0 recorded online matches so far
-            return ok({
-              nakkaId: trimmedId,
-              name: cleanValue,
-              threeDartAvg: 0,
-              oneEighties: 0,
-              oneForties: 0,
-              oneHundreds: 0,
-              totalLegsWon: 0,
-              totalMatchesWon: 0,
-            });
           }
+
+          const threeDartAvg = totalDarts > 0 ? Number(((totalScore / totalDarts) * 3).toFixed(2)) : 0;
+          const firstNineAvg = f9Darts > 0 ? Number(((f9Score / f9Darts) * 3).toFixed(2)) : undefined;
+
+          return ok({
+            nakkaId: trimmedId,
+            name: resolvedName,
+            threeDartAvg,
+            firstNineAvg,
+            highestFinish: highestFinish > 0 ? highestFinish : undefined,
+            oneEighties,
+            oneForties,
+            oneHundreds,
+            totalLegsWon,
+            totalMatchesWon,
+          });
+        } else {
+          // Nakka query succeeded with 0 recorded online matches so far
+          return ok({
+            nakkaId: trimmedId,
+            name: cleanValue,
+            threeDartAvg: 0,
+            oneEighties: 0,
+            oneForties: 0,
+            oneHundreds: 0,
+            totalLegsWon: 0,
+            totalMatchesWon: 0,
+          });
         }
       }
 
