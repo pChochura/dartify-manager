@@ -6,9 +6,8 @@ import { useTranslations } from 'next-intl';
 import {
   Download,
   Loader2,
-  AlertCircle,
-  Check,
 } from '@/components/icons';
+import { InlineNotice } from '@/components/InlineNotice';
 import {
   Dialog,
   DialogContent,
@@ -67,7 +66,7 @@ export function ImportWholeNakkaLeagueDialog({
           }
         })
         .catch(() => {
-          setErrorMessage(t('fetchError') || 'Nie udało się pobrać danych ligi z Nakka.');
+          setErrorMessage(t('fetchError'));
         })
         .finally(() => {
           setIsFetching(false);
@@ -77,7 +76,7 @@ export function ImportWholeNakkaLeagueDialog({
 
   const handleFetchPreview = async () => {
     if (!inputUrl.trim()) {
-      setErrorMessage(t('urlRequired') || 'Wprowadź link lub identyfikator ligi Nakka (n01).');
+      setErrorMessage(t('urlRequired'));
       return;
     }
 
@@ -94,7 +93,7 @@ export function ImportWholeNakkaLeagueDialog({
         setPreview(res.data);
       }
     } catch {
-      setErrorMessage(t('fetchError') || 'Nie udało się pobrać danych ligi z Nakka.');
+      setErrorMessage(t('fetchError'));
     } finally {
       setIsFetching(false);
     }
@@ -126,7 +125,7 @@ export function ImportWholeNakkaLeagueDialog({
         }, 1200);
       }
     } catch {
-      setErrorMessage(t('createError') || 'Wystąpił błąd podczas tworzenia ligi.');
+      setErrorMessage(t('createError'));
     } finally {
       setIsCreating(false);
     }
@@ -208,21 +207,19 @@ export function ImportWholeNakkaLeagueDialog({
 
           {/* Error Notice */}
           {errorMessage && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
+            <InlineNotice tone="error">
+              {errorMessage}
+            </InlineNotice>
           )}
 
           {/* Success Notification */}
           {successInfo && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-400 flex items-center gap-2.5">
-              <Check className="size-4 shrink-0 text-emerald-400" />
+            <InlineNotice tone="success">
               <div className="flex flex-col gap-0.5">
                 <span className="font-bold text-sm">{t('success')}</span>
-                <span className="text-emerald-400/80">{successInfo.name}</span>
+                <span className="opacity-90">{successInfo.name}</span>
               </div>
-            </div>
+            </InlineNotice>
           )}
 
           {/* Preview Section - Canonical hairline design matching tournament import preview */}

@@ -141,7 +141,7 @@ export function PublicMatchView({
         });
       }
     } catch {
-      setSyncNotice({ message: 'Błąd połączenia podczas pobierania rzutów.', tone: 'error' });
+      setSyncNotice({ message: t('syncNakkaThrowsError'), tone: 'error' });
     } finally {
       setIsSyncingNakka(false);
     }
@@ -285,7 +285,7 @@ export function PublicMatchView({
           className="h-9 rounded-xl px-2.5 text-xs font-semibold gap-1.5 border-border/50 hover:bg-muted/30 shadow-xs"
           title={t('shareMatch')}
         >
-          {copied ? <Check className="size-3.5 text-emerald-400" /> : <Share2 className="size-3.5" />}
+          {copied ? <Check className="size-3.5 text-primary" /> : <Share2 className="size-3.5" />}
           <span className="hidden sm:inline">{copied ? t('linkCopied') : t('shareMatch')}</span>
         </Button>
       </AppHeader>
@@ -668,9 +668,9 @@ export function PublicMatchView({
                     p1Stats.highCheckoutDetails.map((det, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-muted/20 text-foreground border border-border/60 shadow-2xs"
                       >
-                        {det.finish}
+                        <span className="text-primary">{det.finish}</span>
                         <span className="text-[9px] opacity-70">L{det.legNumber}</span>
                       </span>
                     ))
@@ -678,9 +678,9 @@ export function PublicMatchView({
                     p1Stats.highFinishes.map((pts, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-muted/20 text-foreground border border-border/60 shadow-2xs"
                       >
-                        {pts}
+                        <span className="text-primary">{pts}</span>
                       </span>
                     ))
                   ) : (
@@ -693,9 +693,9 @@ export function PublicMatchView({
                     p2Stats.highCheckoutDetails.map((det, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-muted/20 text-foreground border border-border/60 shadow-2xs"
                       >
-                        {det.finish}
+                        <span className="text-primary">{det.finish}</span>
                         <span className="text-[9px] opacity-70">L{det.legNumber}</span>
                       </span>
                     ))
@@ -703,9 +703,9 @@ export function PublicMatchView({
                     p2Stats.highFinishes.map((pts, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                        className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-muted/20 text-foreground border border-border/60 shadow-2xs"
                       >
-                        {pts}
+                        <span className="text-primary">{pts}</span>
                       </span>
                     ))
                   ) : (

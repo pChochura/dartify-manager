@@ -2943,6 +2943,7 @@
     "syncNakkaThrows": "Pobierz rzuty z Nakka",
     "syncingNakkaThrows": "Pobieranie rzutów...",
     "syncNakkaThrowsSuccess": "Pomyślnie pobrano {count} rzutów!",
+    "syncNakkaThrowsError": "Błąd połączenia podczas pobierania rzutów.",
     "firstNineAvg": "Śr. pierwszych 9"
   },
   "Settings": {

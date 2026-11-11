@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Download, Loader2 } from '@/components/icons';
+import { Download, Loader2 } from '@/components/icons';
+import { InlineNotice } from '@/components/InlineNotice';
 import {
   Dialog,
   DialogContent,
@@ -164,23 +165,21 @@ export function ImportFromNakkaDialog({
 
           {/* Error Notice */}
           {errorMessage && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
+            <InlineNotice tone="error">
+              {errorMessage}
+            </InlineNotice>
           )}
 
           {/* Success Notice */}
           {successCount !== null && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-400 flex items-center gap-2.5">
-              <Check className="size-4 shrink-0 text-emerald-400" />
+            <InlineNotice tone="success">
               <div className="flex flex-col gap-0.5">
                 <span className="font-bold text-sm">{t('success')}</span>
-                <span className="text-emerald-400/80">
+                <span className="opacity-90">
                   {t('playersHeading', { count: successCount })}
                 </span>
               </div>
-            </div>
+            </InlineNotice>
           )}
 
           {/* Roster Preview (No nested boxes) */}

@@ -9,6 +9,7 @@ import {
 } from '@/components/icons';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/StatusBadge';
 import type { PlannedNakkaLeagueImport } from '@/domain/integrations/nakka/types';
 import { cn } from '@/lib/utils';
 
@@ -123,16 +124,13 @@ export function NakkaLeagueImportPreview({
                       <span className="truncate">{round.name}</span>
                     </span>
                     {round.status === 'completed' ? (
-                      <Badge
-                        variant="secondary"
-                        className="text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0"
-                      >
+                      <StatusBadge tone="brand" className="text-[10px] px-2 py-0.5 shrink-0">
                         {t('roundCompleted')}
-                      </Badge>
+                      </StatusBadge>
                     ) : (
-                      <Badge variant="outline" className="text-[10px] shrink-0">
+                      <StatusBadge tone="neutral" className="text-[10px] px-2 py-0.5 shrink-0">
                         {t('roundUpcoming')}
-                      </Badge>
+                      </StatusBadge>
                     )}
                   </div>
 

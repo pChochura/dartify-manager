@@ -201,7 +201,7 @@ export function TournamentStatsLeaderboard({
           <div className="rounded-xl border border-border/40 bg-card p-3 sm:p-3.5 flex flex-col gap-1 shadow-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               <span>{t('metricLeader')}</span>
-              <Crown className="size-3.5 text-amber-500 shrink-0" />
+              <Crown className="size-3.5 text-primary shrink-0" />
             </div>
             <div className="flex items-center gap-1.5 mt-0.5 min-w-0">
               <span className="text-sm sm:text-base font-bold text-foreground truncate">
@@ -237,7 +237,7 @@ export function TournamentStatsLeaderboard({
           <div className="rounded-xl border border-border/40 bg-card p-3 sm:p-3.5 flex flex-col gap-1 shadow-xs">
             <div className="flex items-center justify-between text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               <span>{t('metricTopDoubles')}</span>
-              <Target className="size-3.5 text-emerald-500 shrink-0" />
+              <Target className="size-3.5 text-primary shrink-0" />
             </div>
             <div className="flex items-baseline justify-between gap-1.5 mt-0.5 min-w-0">
               <span className="font-mono text-base sm:text-lg font-black text-foreground">
@@ -282,7 +282,7 @@ export function TournamentStatsLeaderboard({
           {/* Section 1: The 180s Club */}
           <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0 border-b md:border-b-0 md:border-r border-border/40">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <Crown className="size-3.5 text-amber-500 shrink-0" />
+              <Crown className="size-3.5 text-primary shrink-0" />
               <span>{t('the180Club')}</span>
               {the180Club.length > 0 && (
                 <span className="font-mono text-[10px] text-muted-foreground font-normal">
@@ -301,7 +301,7 @@ export function TournamentStatsLeaderboard({
                     <span className="font-sans font-semibold truncate max-w-[100px]">
                       {s.player.nickname}
                     </span>
-                    <span className="font-bold text-amber-700 dark:text-amber-400">
+                    <span className="font-bold text-primary">
                       {s.maxes}x
                     </span>
                   </Badge>
@@ -315,7 +315,7 @@ export function TournamentStatsLeaderboard({
           {/* Section 2: Century Checkouts (100+) */}
           <div className="p-3 sm:p-4 flex flex-col gap-2 min-w-0 border-b md:border-b-0 md:border-r border-border/40">
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              <Target className="size-3.5 text-emerald-500 shrink-0" />
+              <Target className="size-3.5 text-primary shrink-0" />
               <span>{t('centuryFinishes')}</span>
               {centuryCheckouts.length > 0 && (
                 <span className="font-mono text-[10px] text-muted-foreground font-normal">
@@ -328,9 +328,9 @@ export function TournamentStatsLeaderboard({
                 centuryCheckouts.slice(0, 8).map((c, idx) => (
                   <span
                     key={`${c.player.id}_${c.finish}_${idx}`}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shadow-2xs"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-mono font-bold bg-muted/20 text-foreground border border-border/60 shadow-2xs"
                   >
-                    <span>{c.finish}</span>
+                    <span className="text-primary">{c.finish}</span>
                     <span className="text-[10px] font-sans font-normal opacity-75 truncate max-w-[70px]">
                       {c.player.nickname}
                     </span>
@@ -407,14 +407,14 @@ export function TournamentStatsLeaderboard({
               className={cn(
                 'h-8 px-3 rounded-xl text-xs font-semibold gap-1.5 shadow-xs shrink-0 transition-colors',
                 syncStatus?.isComplete
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/15 pointer-events-none'
+                  ? 'border-border/60 bg-muted/20 text-foreground pointer-events-none'
                   : 'border-border/60 hover:bg-muted/30'
               )}
             >
               {isSyncingAll ? (
                 <Loader2 className="size-3.5 motion-safe:animate-spin text-primary" />
               ) : syncStatus?.isComplete ? (
-                <Check className="size-3.5 text-emerald-700 dark:text-emerald-300" />
+                <Check className="size-3.5 text-primary" />
               ) : (
                 <Download className="size-3.5 text-muted-foreground" />
               )}

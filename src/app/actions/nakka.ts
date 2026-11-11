@@ -44,7 +44,7 @@ export async function importNakkaPlayersAction(tournamentId: string, urlOrId: st
 
   const { players } = fetchResult.value;
   if (players.length === 0) {
-    return { error: 'W wybranym turnieju Nakka nie znaleziono żadnych graczy.' };
+    return { error: 'No players found in the selected Nakka tournament.' };
   }
 
   // Join player names into rawText format supported by bulkAddPlayersAction
@@ -162,24 +162,6 @@ export async function importSingleNakkaTournament(
     const historyListRes = await client.fetchTournamentMatchList(nakka.tournamentId);
     const nakkaMatchesList = historyListRes.ok ? historyListRes.value : [];
 
-    const findMatchingTmid = (m: (typeof nakka.importedMatches)[number]): string | null => {
-      if (!m.player1NakkaId && !m.player2NakkaId) return null;
-      const found = nakkaMatchesList.find((hist) => {
-        const directMatch =
-          hist.p1tpid === m.player1NakkaId && hist.p2tpid === m.player2NakkaId;
-        const invertedMatch =
-          hist.p1tpid === m.player2NakkaId && hist.p2tpid === m.player1NakkaId;
-        const rrGroupMatch =
-          m.groupNumber !== null &&
-          m.groupNumber !== undefined &&
-          hist.tmid.includes(`_rr_${m.groupNumber - 1}_`) &&
-          hist.tmid.includes(m.player1NakkaId || '') &&
-          hist.tmid.includes(m.player2NakkaId || '');
-        return directMatch || invertedMatch || Boolean(rrGroupMatch);
-      });
-      return found?.tmid ?? null;
-    };
-
     // Assign UUIDs to matches so next_match_id can link properly
     const matchKeyToUuid = new Map<string, string>();
     for (const m of nakka.importedMatches) {
@@ -194,7 +176,7 @@ export async function importSingleNakkaTournament(
       const p2Id = m.player2NakkaId ? nakkaIdToDartifyId.get(m.player2NakkaId) ?? null : null;
       const winnerId = m.winnerNakkaId ? nakkaIdToDartifyId.get(m.winnerNakkaId) ?? null : null;
       const nextMatchId = (m.nextMatchKey && matchKeyToUuid.get(m.nextMatchKey)) || null;
-      const tmid = m.tmid || findMatchingTmid(m);
+      const tmid = m.tmid || matchToNakkaTmid(m, nakkaMatchesList);
 
       return {
         id: matchId,
@@ -229,7 +211,7 @@ export async function importSingleNakkaTournament(
     const { error: matchesInsertError } = await supabase.from('matches').insert(matchesToInsert);
     if (matchesInsertError) {
       console.error('Failed to insert Nakka matches:', matchesInsertError);
-      return { error: `Błąd podczas zapisywania meczów turnieju: ${matchesInsertError.message}` };
+      return { error: `Error saving tournament matches: ${matchesInsertError.message}` };
     }
 
     const targetStatus = nakka.isCompleted ? 'completed' : 'in_progress';
@@ -275,7 +257,7 @@ export async function importWholeNakkaTournamentAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: 'Musisz być zalogowany, aby zaimportować turniej.' };
+    return { error: 'You must be signed in to import a tournament.' };
   }
 
   return importSingleNakkaTournament(supabase, user.id, urlOrId, options);
@@ -287,7 +269,7 @@ export async function fetchNakkaLeagueAction(urlOrId: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: 'Musisz być zalogowany, aby pobrać dane ligi.' };
+    return { error: 'You must be signed in to fetch league data.' };
   }
 
   const result = await client.fetchLeague(urlOrId);
@@ -306,7 +288,7 @@ export async function importWholeNakkaLeagueAction(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return { error: 'Musisz być zalogowany, aby zaimportować ligę.' };
+    return { error: 'You must be signed in to import a league.' };
   }
 
   const fetchResult = await client.fetchLeague(urlOrId);
@@ -442,7 +424,6 @@ export async function importWholeNakkaLeagueAction(
     }
   }
 
-  revalidatePath('/dashboard');
   revalidatePath('/leagues');
   revalidatePath(`/leagues/${league.slug}`);
 
@@ -466,7 +447,7 @@ export async function exportNakkaTournamentAction(tournamentId: string) {
 
   const tournament = await findTournamentById(supabase, tournamentId);
   if (!tournament) {
-    return { error: 'Turniej nie został odnaleziony.' };
+    return { error: 'Tournament not found.' };
   }
 
   const { players, matches } = await loadTournamentLiveData(supabase, tournament);
@@ -515,7 +496,7 @@ export async function saveOrganizerNakkaKeywordAction(keyword: string) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Nieautoryzowany dostęp.' };
+    return { error: 'Unauthorized.' };
   }
 
   const trimmed = keyword.trim();
@@ -536,7 +517,7 @@ export async function saveOrganizerNakkaKeywordAction(keyword: string) {
 export async function fetchNakkaPlayerStatsAction(urlOrId: string) {
   const resolvedId = parseNakkaPlayerIdFromUrl(urlOrId);
   if (!resolvedId) {
-    return { error: 'Nieprawidłowy adres URL lub ID profilu Nakka.' };
+    return { error: 'Invalid Nakka profile URL or ID.' };
   }
 
   const result = await client.fetchPlayerStats(resolvedId);
@@ -557,12 +538,12 @@ export async function importNakkaPlayerStatsAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: 'Nieautoryzowany dostęp.' };
+    return { error: 'Unauthorized.' };
   }
 
   const resolvedId = parseNakkaPlayerIdFromUrl(urlOrId);
   if (!resolvedId) {
-    return { error: 'Nieprawidłowy adres URL lub ID profilu Nakka.' };
+    return { error: 'Invalid Nakka profile URL or ID.' };
   }
 
   const result = await client.fetchPlayerStats(resolvedId);
@@ -649,15 +630,15 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
     .single();
 
   if (!match) {
-    return { error: 'Nie znaleziono meczu.' };
+    return { error: 'Match not found.' };
   }
 
   if (!match.active_station_name?.startsWith('nakka:')) {
-    return { error: 'Ten mecz nie jest powiązany z meczem w Nakka.' };
+    return { error: 'This match is not associated with a match on Nakka.' };
   }
 
   if (!match.player1_id || !match.player2_id) {
-    return { error: 'Mecz nie ma przypisanych obu graczy w bazie Dartify.' };
+    return { error: 'Match does not have both players assigned in Dartify.' };
   }
 
   const tmid = match.active_station_name.replace(/^nakka:/, '');
@@ -679,7 +660,7 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   const { turns, stats: richStats } = mappedRes.value;
 
   if (turns.length === 0) {
-    return { error: 'W danych meczu Nakka nie znaleziono żadnych rzutów.' };
+    return { error: 'No throws found in Nakka match data.' };
   }
 
   // Delete any existing throws before inserting to avoid duplicates
@@ -702,7 +683,7 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
 
   const { error: insertError } = await supabase.from('throws').insert(rowsToInsert);
   if (insertError) {
-    return { error: `Błąd podczas zapisywania rzutów: ${insertError.message}` };
+    return { error: `Error saving match throws: ${insertError.message}` };
   }
 
   // Reconcile and update the match row with latest scores and legs
@@ -771,7 +752,7 @@ export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
     .eq('tournament_id', tournamentId);
 
   if (!matches || matches.length === 0) {
-    return { error: 'Brak meczów w wybranym turnieju.' };
+    return { error: 'No matches found in the selected tournament.' };
   }
 
   const nakkaMatches = matches.filter(
@@ -779,7 +760,7 @@ export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
   );
 
   if (nakkaMatches.length === 0) {
-    return { error: 'W tym turnieju nie ma meczów zidentyfikowanych w Nakka do pobrania rzutów.' };
+    return { error: 'No Nakka-identified matches found in this tournament to download throws.' };
   }
 
   let syncedCount = 0;
@@ -913,7 +894,7 @@ export async function syncLiveNakkaTournamentAction(
     .single();
 
   if (!tournament) {
-    return { error: 'Nie znaleziono turnieju.' };
+    return { error: 'Tournament not found.' };
   }
 
   if (tournament.status === 'completed' || tournament.status === 'cancelled') {
@@ -928,7 +909,7 @@ export async function syncLiveNakkaTournamentAction(
 
   const nakkaTdid = extractNakkaTournamentId(tournament.registration_fields, dbMatches || []);
   if (!nakkaTdid) {
-    return { error: 'Turniej nie posiada identyfikatora Nakka.' };
+    return { error: 'Tournament does not have a Nakka ID.' };
   }
 
   // Fetch latest data from Nakka

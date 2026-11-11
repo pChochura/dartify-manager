@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { TooltipGuide } from '@/components/ui/tooltip';
 import { StatusBadge } from '@/components/StatusBadge';
 import { EmptyState } from '@/components/EmptyState';
+import { InlineNotice } from '@/components/InlineNotice';
 import { CollapsibleBanner } from '@/components/ui/collapsible-banner';
 import {
   getNakkaTournamentStatusTone,
@@ -242,9 +243,9 @@ export function NakkaTournamentsSection({
             <span>{t('loading')}</span>
           </div>
         ) : errorMessage ? (
-          <div className="p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-xs text-destructive">
+          <InlineNotice tone="error">
             {errorMessage}
-          </div>
+          </InlineNotice>
         ) : filteredTournaments.length === 0 ? (
           <EmptyState
             size="compact"
@@ -281,7 +282,7 @@ export function NakkaTournamentsSection({
                     >
                       <span>{tourney.tdid}</span>
                       {copiedId === tourney.tdid ? (
-                        <Check className="size-3 text-emerald-500" />
+                        <Check className="size-3 text-primary" />
                       ) : (
                         <Copy className="size-3 opacity-60" />
                       )}
@@ -542,9 +543,9 @@ export function NakkaLeaguesSection({
             <span>{t('loading')}</span>
           </div>
         ) : errorMessage ? (
-          <div className="p-4 rounded-xl border border-destructive/40 bg-destructive/10 text-xs text-destructive">
+          <InlineNotice tone="error">
             {errorMessage}
-          </div>
+          </InlineNotice>
         ) : leagues.length === 0 ? (
           <EmptyState
             size="compact"
@@ -574,7 +575,7 @@ export function NakkaLeaguesSection({
                     >
                       <span>{league.lgid}</span>
                       {copiedId === league.lgid ? (
-                        <Check className="size-3 text-emerald-500" />
+                        <Check className="size-3 text-primary" />
                       ) : (
                         <Copy className="size-3 opacity-60" />
                       )}

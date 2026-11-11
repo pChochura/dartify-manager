@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { AlertCircle, Check, Download, Loader2 } from '@/components/icons';
+import { Download, Loader2 } from '@/components/icons';
+import { InlineNotice } from '@/components/InlineNotice';
 import {
   Dialog,
   DialogContent,
@@ -60,7 +61,7 @@ export function ImportWholeNakkaTournamentDialog({
           }
         })
         .catch(() => {
-          setErrorMessage(t('fetchError') || 'Nie udało się pobrać danych turnieju z Nakka.');
+          setErrorMessage(t('fetchError'));
         })
         .finally(() => {
           setIsFetching(false);
@@ -71,7 +72,7 @@ export function ImportWholeNakkaTournamentDialog({
 
   const handleFetchPreview = async () => {
     if (!inputUrl.trim()) {
-      setErrorMessage(t('urlRequired') || 'Wprowadź link lub identyfikator turnieju Nakka (n01).');
+      setErrorMessage(t('urlRequired'));
       return;
     }
 
@@ -88,7 +89,7 @@ export function ImportWholeNakkaTournamentDialog({
         setPreview(res.data);
       }
     } catch {
-      setErrorMessage(t('fetchError') || 'Nie udało się pobrać danych turnieju z Nakka.');
+      setErrorMessage(t('fetchError'));
     } finally {
       setIsFetching(false);
     }
@@ -114,7 +115,7 @@ export function ImportWholeNakkaTournamentDialog({
         }, 1000);
       }
     } catch {
-      setErrorMessage(t('createError') || 'Wystąpił błąd podczas tworzenia turnieju.');
+      setErrorMessage(t('createError'));
     } finally {
       setIsCreating(false);
     }
@@ -196,21 +197,19 @@ export function ImportWholeNakkaTournamentDialog({
 
           {/* Error Notice */}
           {errorMessage && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive flex items-center gap-2">
-              <AlertCircle className="size-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
+            <InlineNotice tone="error">
+              {errorMessage}
+            </InlineNotice>
           )}
 
           {/* Success Notification */}
           {successTournamentId && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-400 flex items-center gap-2.5">
-              <Check className="size-4 shrink-0 text-emerald-400" />
+            <InlineNotice tone="success">
               <div className="flex flex-col gap-0.5">
                 <span className="font-bold text-sm">{t('success')}</span>
-                <span className="text-emerald-400/80">{preview?.name}</span>
+                <span className="opacity-90">{preview?.name}</span>
               </div>
-            </div>
+            </InlineNotice>
           )}
 
           {/* Preview Section - Canonical hairline design without nested boxes */}

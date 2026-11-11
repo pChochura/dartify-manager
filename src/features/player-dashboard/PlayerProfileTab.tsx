@@ -6,7 +6,6 @@ import {
   User,
   Phone,
   Mail,
-  CheckCircle2,
   Loader2,
   Save,
 } from '@/components/icons';
@@ -86,10 +85,9 @@ export function PlayerProfileTab({ profile }: Props) {
       {errorMessage && <InlineNotice tone="error">{errorMessage}</InlineNotice>}
 
       {success && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400 font-semibold">
-          <CheckCircle2 className="size-4 shrink-0" />
-          <span>{t('settings.savedSuccess')}</span>
-        </div>
+        <InlineNotice tone="success">
+          {t('settings.savedSuccess')}
+        </InlineNotice>
       )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">

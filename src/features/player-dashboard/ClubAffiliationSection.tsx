@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Shield, CheckCircle2, Clock, LogOut, ArrowRight, X, Loader2 } from '@/components/icons';
+import { Shield, LogOut, ArrowRight, X, Loader2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/StatusBadge';
 import {
   Dialog,
   DialogContent,
@@ -60,16 +61,14 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
         </div>
 
         {affiliation && affiliation.status === 'approved' && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0 whitespace-nowrap">
-            <CheckCircle2 className="size-3 shrink-0" />
-            <span>{tClubs('status.approved')}</span>
-          </span>
+          <StatusBadge tone="positive" className="shrink-0 whitespace-nowrap">
+            {tClubs('status.approved')}
+          </StatusBadge>
         )}
         {affiliation && affiliation.status === 'pending' && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 whitespace-nowrap">
-            <Clock className="size-3 shrink-0" />
-            <span>{tClubs('status.pendingBadge')}</span>
-          </span>
+          <StatusBadge tone="brand" className="shrink-0 whitespace-nowrap">
+            {tClubs('status.pendingBadge')}
+          </StatusBadge>
         )}
       </div>
 
@@ -102,8 +101,8 @@ export function ClubAffiliationSection({ affiliation }: ClubAffiliationSectionPr
           </div>
         ) : affiliation && affiliation.status === 'rejected' ? (
           <div className="h-11 rounded-xl border border-border/70 bg-background/50 px-3.5 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
-              <X className="size-4 shrink-0" />
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <X className="size-4 shrink-0 text-destructive" />
               <span>{tClubs('membership.requestRejected')} ({affiliation.clubName})</span>
             </div>
             <Button asChild variant="outline" size="sm" className="h-8 rounded-xl text-xs font-semibold cursor-pointer">

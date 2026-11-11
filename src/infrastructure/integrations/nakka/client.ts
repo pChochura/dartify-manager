@@ -48,8 +48,8 @@ export class NakkaHttpClient {
       const rawJson = await res.json();
       return mapNakkaTournamentToImport(rawJson, nakkaId);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -59,7 +59,7 @@ export class NakkaHttpClient {
   async fetchLeague(urlOrId: string): Promise<Result<PlannedNakkaLeagueImport>> {
     const lgid = parseNakkaLeagueIdFromUrl(urlOrId);
     if (!lgid) {
-      return err('invalid_input', 'Nieprawidłowy link lub identyfikator ligi Nakka (n01).');
+      return err('invalid_input', 'Invalid Nakka (n01) league link or ID.');
     }
 
     try {
@@ -74,14 +74,14 @@ export class NakkaHttpClient {
 
       if (!lgDataRes.ok) {
         if (lgDataRes.status === 404) {
-          return err('not_found', `Liga Nakka o identyfikatorze "${lgid}" nie została odnaleziona.`);
+          return err('not_found', `Nakka league "${lgid}" was not found.`);
         }
-        return err('unexpected', `Błąd serwera Nakka: HTTP ${lgDataRes.status}`);
+        return err('unexpected', `Nakka server error: HTTP ${lgDataRes.status}`);
       }
 
       const lgData = await lgDataRes.json();
       if (!lgData || lgData.result < 0 || !lgData.lgid) {
-        return err('not_found', `Liga Nakka "${lgid}" nie istnieje lub nie posiada publicznych danych.`);
+        return err('not_found', `Nakka league "${lgid}" does not exist or has no public data.`);
       }
 
       // 2. Fetch connected tournaments, entry list and stats list concurrently
@@ -116,8 +116,8 @@ export class NakkaHttpClient {
 
       return mapNakkaLeagueToImport(lgid, lgData, safeSeasonList, safeEntryList, safeStatsList);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -127,7 +127,7 @@ export class NakkaHttpClient {
   async fetchPlayerStats(playerId: string): Promise<Result<NakkaPlayerStats>> {
     const trimmedId = playerId.trim();
     if (!trimmedId) {
-      return err('invalid_input', 'Identyfikator gracza Nakka jest wymagany.');
+      return err('invalid_input', 'Nakka player ID is required.');
     }
 
     try {
@@ -220,14 +220,14 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('not_found', `Nie znaleziono profilu ani statystyk gracza w Nakka dla "${trimmedId}".`);
+        return err('not_found', `Player profile or stats not found on Nakka for "${trimmedId}".`);
       }
 
       const rawJson = await res.json();
       return mapNakkaPlayerStats(rawJson, trimmedId);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -251,18 +251,18 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('unexpected', `Błąd serwera Nakka: HTTP ${res.status}`);
+        return err('unexpected', `Nakka server error: HTTP ${res.status}`);
       }
 
       const json = await res.json();
       if (json.result !== 0 || !Array.isArray(json.list)) {
-        return err('unexpected', json.error || 'Nieprawidłowa odpowiedź serwera Nakka');
+        return err('unexpected', json.error || 'Invalid response from Nakka server');
       }
 
       return ok(json.list as NakkaPublicTournamentItem[]);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -286,18 +286,18 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('unexpected', `Błąd serwera Nakka: HTTP ${res.status}`);
+        return err('unexpected', `Nakka server error: HTTP ${res.status}`);
       }
 
       const json = await res.json();
       if (json.result !== 0 || !Array.isArray(json.list)) {
-        return err('unexpected', json.error || 'Nieprawidłowa odpowiedź serwera Nakka');
+        return err('unexpected', json.error || 'Invalid response from Nakka server');
       }
 
       return ok(json.list as NakkaPublicLeagueItem[]);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -319,15 +319,15 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('unexpected', `Błąd pobierania listy meczów Nakka: HTTP ${res.status}`);
+        return err('unexpected', `Failed to fetch Nakka matches list: HTTP ${res.status}`);
       }
 
       const json = await res.json();
       const list = Array.isArray(json?.list) ? json.list : [];
       return ok(list as NakkaTournamentMatchSummary[]);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 
@@ -337,7 +337,7 @@ export class NakkaHttpClient {
   async fetchMatchDetail(tmid: string): Promise<Result<NakkaMatchDetailDto>> {
     const cleanTmid = tmid.trim();
     if (!cleanTmid) {
-      return err('invalid_input', 'Brak identyfikatora tmid meczu Nakka.');
+      return err('invalid_input', 'Missing Nakka match tmid identifier.');
     }
 
     try {
@@ -353,18 +353,18 @@ export class NakkaHttpClient {
       });
 
       if (!res.ok) {
-        return err('unexpected', `Błąd pobierania rzutów meczu Nakka: HTTP ${res.status}`);
+        return err('unexpected', `Failed to fetch Nakka match throws: HTTP ${res.status}`);
       }
 
       const json = await res.json();
       if (!json || !Array.isArray(json.legData)) {
-        return err('not_found', 'Nie znaleziono szczegółowych danych rzutów dla tego meczu.');
+        return err('not_found', 'No detailed throws data found for this match.');
       }
 
       return ok(json as NakkaMatchDetailDto);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Nieznany błąd sieci';
-      return err('unexpected', `Błąd połączenia z serwerem Nakka: ${msg}`);
+      const msg = e instanceof Error ? e.message : 'Unknown network error';
+      return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
     }
   }
 }

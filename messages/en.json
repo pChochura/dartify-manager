@@ -2943,6 +2943,7 @@
     "syncNakkaThrows": "Download Nakka Throws",
     "syncingNakkaThrows": "Downloading throws...",
     "syncNakkaThrowsSuccess": "Successfully downloaded {count} throws!",
+    "syncNakkaThrowsError": "Connection error while downloading throws.",
     "firstNineAvg": "First 9 Avg"
   },
   "Settings": {

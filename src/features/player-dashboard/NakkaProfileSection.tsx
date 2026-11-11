@@ -8,7 +8,6 @@ import {
   Download,
   RotateCw,
   Trash2,
-  CheckCircle2,
   Loader2,
   User,
   ExternalLink,
@@ -18,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { InlineNotice } from '@/components/InlineNotice';
+import { StatusBadge } from '@/components/StatusBadge';
 import type { NakkaProfileSnapshot } from '@/domain/player/stats';
 import type { NakkaPlayerStats } from '@/domain/integrations/nakka/types';
 import {
@@ -157,10 +157,9 @@ export function NakkaProfileSection({
         </div>
 
         {linkedId && (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 shrink-0 whitespace-nowrap">
-            <CheckCircle2 className="size-3 shrink-0" />
-            <span>{t('nakkaLinkedBadge', { id: linkedId })}</span>
-          </span>
+          <StatusBadge tone="positive" className="shrink-0 whitespace-nowrap">
+            {t('nakkaLinkedBadge', { id: linkedId })}
+          </StatusBadge>
         )}
       </div>
 
@@ -168,10 +167,9 @@ export function NakkaProfileSection({
         {errorMessage && <InlineNotice tone="error">{errorMessage}</InlineNotice>}
 
         {successMessage && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-400 font-semibold">
-            <CheckCircle2 className="size-4 shrink-0" />
-            <span>{successMessage}</span>
-          </div>
+          <InlineNotice tone="success">
+            {successMessage}
+          </InlineNotice>
         )}
 
         {/* Input Bar */}

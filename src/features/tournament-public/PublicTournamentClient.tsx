@@ -231,8 +231,8 @@ export function PublicTournamentClient({
           >
             {copied ? (
               <>
-                <Check className="size-3.5 text-emerald-400" />
-                <span className="text-emerald-400 hidden sm:inline">
+                <Check className="size-3.5 text-primary" />
+                <span className="text-primary hidden sm:inline">
                   {t("linkCopied")}
                 </span>
               </>
