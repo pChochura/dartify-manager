@@ -614,7 +614,7 @@ export function PlayerStatsTab({
                     value={trendMetric}
                     onValueChange={(v) => setTrendMetric(v as TrendMetricKey)}
                   >
-                    <SelectTrigger className="h-8 w-[155px] text-xs px-2.5">
+                    <SelectTrigger className="h-8 w-[172px] text-xs px-2.5">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
