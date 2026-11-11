@@ -325,6 +325,132 @@ describe('Nakka Integration Mapper', () => {
         expect(res.error.message).toContain('Tournament not found or private');
       }
     });
+
+    it('handles object-serialized rr_table groups, sparse t_table rounds, odd-length bye rounds, and object t3_table/t_result', () => {
+      const raw = {
+        result: 0,
+        tournament: {
+          tdid: 't_DX4R_7904',
+          title: 'Terassens onsdags cuper',
+          status: 30,
+          rr_setting: { round_robin: 1, robin_count: 2, limit_leg_count: 2, startScore: 501 },
+          t_setting: { tournament: 1, t_player_count: 8, t3: 1, limit_leg_count: 3, startScore: 501 },
+          entry_list: {
+            '0': { tpid: 'p1', name: 'Player One', index: 1 },
+            '1': { tpid: 'p2', name: 'Player Two', index: 2 },
+            '2': { tpid: 'p3', name: 'Player Three', index: 3 },
+            '3': { tpid: 'p4', name: 'Player Four', index: 4 },
+            '4': { tpid: 'p5', name: 'Player Five', index: 5 },
+          },
+          // Group 0 is an array, Group 1 is a PHP-style numeric-keyed object (reproduces `t.filter is not a function`)
+          rr_table: [
+            ['p1', 'p2', ''],
+            { '0': 'p3', '1': 'p4', '2': 'p5', '3': '' },
+          ],
+          rr_result: {
+            '0': {
+              p1: { p2: { r: 2, a: 45.1 } },
+              p2: { p1: { r: 1, a: 41.2 } },
+            },
+            '1': {
+              p3: { p4: { r: 2, a: 50.0 } },
+              p4: { p3: { r: 0, a: 42.0 } },
+            },
+          },
+          // Round 1 has 3 elements (trailing bye omitted -> odd length 3),
+          // Round 2 has 2 elements, Round 3 has sparse object keys {'1': 'p3'}
+          t_table: [
+            ['p1', 'p2', 'p3'],
+            ['p1', 'p3'],
+            { '1': 'p3' },
+          ],
+          t_result: {
+            '0': {
+              p1: { p2: { r: 3, a: 60.0 } },
+              p2: { p1: { r: 1, a: 52.0 } },
+            },
+            '1': {
+              p3: { p1: { r: 3, a: 64.0 } },
+              p1: { p3: { r: 2, a: 59.0 } },
+            },
+          },
+          t3_table: {
+            '0': { '0': 'p2', '1': 'p4' },
+            '1': { '0': 'p2' },
+          },
+          t3_result: {
+            '0': {
+              p2: { p4: { r: 3, a: 55.0 } },
+              p4: { p2: { r: 1, a: 48.0 } },
+            },
+          },
+        },
+      };
+
+      const res = mapNakkaTournamentToImport(raw, 't_DX4R_7904');
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      expect(res.value.players).toHaveLength(5);
+
+      // Group 1: p1 vs p2 (1 match); Group 2: p3, p4, p5 (3 matches)
+      const groupMatches = (res.value.importedMatches || []).filter((m) => m.phaseIndex === 0);
+      expect(groupMatches).toHaveLength(4);
+      expect(groupMatches[0].status).toBe('completed');
+      expect(groupMatches[1].groupNumber).toBe(2);
+      expect(groupMatches[1].player1NakkaId).toBe('p3');
+      expect(groupMatches[1].player2NakkaId).toBe('p4');
+      expect(groupMatches[1].winnerNakkaId).toBe('p3');
+
+      // Knockout: Round 1 should have 2 matches (including trailing bye p3 vs null)
+      const koR1 = (res.value.importedMatches || []).filter((m) => m.phaseIndex === 1 && m.round === 1);
+      expect(koR1).toHaveLength(2);
+      expect(koR1[0].winnerNakkaId).toBe('p1');
+      expect(koR1[1].player1NakkaId).toBe('p3');
+      expect(koR1[1].player2NakkaId).toBeNull();
+      expect(koR1[1].winnerNakkaId).toBe('p3');
+      expect(koR1[1].status).toBe('completed');
+
+      // Knockout Round 2: p1 vs p3
+      const koR2 = (res.value.importedMatches || []).filter(
+        (m) => m.phaseIndex === 1 && m.round === 2 && m.matchOrder === 1
+      );
+      expect(koR2).toHaveLength(1);
+      expect(koR2[0].winnerNakkaId).toBe('p3');
+
+      // 3rd place match from object-serialized t3_table
+      const thirdPlace = (res.value.importedMatches || []).find((m) => m.matchKey === 'k_2_2');
+      expect(thirdPlace).toBeDefined();
+      expect(thirdPlace?.player1NakkaId).toBe('p2');
+      expect(thirdPlace?.player2NakkaId).toBe('p4');
+      expect(thirdPlace?.winnerNakkaId).toBe('p2');
+      expect(thirdPlace?.status).toBe('completed');
+    });
+
+    it('imports pending group matches when rr_table exists without rr_result', () => {
+      const raw = {
+        result: 0,
+        tournament: {
+          title: 'Fresh Group Stage',
+          status: 30,
+          rr_setting: { round_robin: 1, robin_count: 1, limit_leg_count: 3 },
+          rr_table: { '0': { '0': 'p1', '1': 'p2' } },
+          entry_list: [
+            { tpid: 'p1', name: 'Alice' },
+            { tpid: 'p2', name: 'Bob' },
+          ],
+        },
+      };
+
+      const res = mapNakkaTournamentToImport(raw, 't_fresh_rr');
+      expect(res.ok).toBe(true);
+      if (!res.ok) return;
+
+      expect(res.value.importedMatches).toHaveLength(1);
+      expect(res.value.importedMatches?.[0].status).toBe('pending');
+      expect(res.value.importedMatches?.[0].player1NakkaId).toBe('p1');
+      expect(res.value.importedMatches?.[0].player2NakkaId).toBe('p2');
+    });
   });
 
   describe('parseNakkaPlayerIdFromUrl', () => {

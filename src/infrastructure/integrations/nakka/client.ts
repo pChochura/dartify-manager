@@ -29,6 +29,7 @@ export class NakkaHttpClient {
       return err('invalid_input', 'Nieprawidłowy link lub identyfikator turnieju Nakka (n01).');
     }
 
+    let rawJson: unknown;
     try {
       const endpoint = `${NAKKA_API_BASE}/tournament/get?tdid=${encodeURIComponent(nakkaId)}&id=${encodeURIComponent(nakkaId)}`;
       const res = await fetch(endpoint, {
@@ -46,11 +47,17 @@ export class NakkaHttpClient {
         return err('unexpected', `Błąd serwera Nakka: HTTP ${res.status}`);
       }
 
-      const rawJson = await res.json();
-      return mapNakkaTournamentToImport(rawJson, nakkaId);
+      rawJson = await res.json();
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown network error';
       return err('unexpected', `Failed to connect to Nakka server: ${msg}`);
+    }
+
+    try {
+      return mapNakkaTournamentToImport(rawJson, nakkaId);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Invalid tournament data';
+      return err('unexpected', `Failed to parse Nakka tournament data: ${msg}`);
     }
   }
 

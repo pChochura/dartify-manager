@@ -107,6 +107,48 @@ export function parseAnyNakkaResource(input: string): ParsedNakkaResource | null
 }
 
 /**
+ * Normalizes a Nakka table/result container that may be serialized by PHP/JSON
+ * as either an Array or a sparse/indexed Object (e.g. `{"0": ..., "1": ...}`).
+ * Preserves numeric indices up to a safe bound so bracket slot positions align.
+ */
+function toIndexedArray<T = unknown>(val: unknown): Array<T | undefined> {
+  if (Array.isArray(val)) return val as Array<T | undefined>;
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, T>;
+    let maxIdx = -1;
+    const indexedEntries: Array<[number, T]> = [];
+    for (const key of Object.keys(obj)) {
+      if (/^\d+$/.test(key)) {
+        const idx = Number(key);
+        if (idx > maxIdx) maxIdx = idx;
+        indexedEntries.push([idx, obj[key]]);
+      }
+    }
+    if (maxIdx >= 0 && maxIdx < 10000) {
+      const arr = new Array<T | undefined>(maxIdx + 1);
+      for (const [idx, item] of indexedEntries) {
+        arr[idx] = item;
+      }
+      return arr;
+    }
+    return Object.values(obj);
+  }
+  return [];
+}
+
+/**
+ * Normalizes a Nakka list field (e.g. entry_list, players, game_setting) that may
+ * arrive as either an Array or an Object map.
+ */
+function toArrayList<T = unknown>(val: unknown): T[] {
+  if (Array.isArray(val)) return val as T[];
+  if (val && typeof val === 'object') {
+    return Object.values(val as Record<string, T>);
+  }
+  return [];
+}
+
+/**
  * Parses and maps raw Nakka tournament API response into Dartify's PlannedNakkaImport model.
  */
 export function mapNakkaTournamentToImport(
@@ -155,25 +197,33 @@ export function mapNakkaTournamentToImport(
     : 3;
   const legsToWin = groupLegsToWin || knockoutLegsToWin || 3;
 
+  const dwTable = toIndexedArray(tourneyObj.dw_table);
+  const dlTable = toIndexedArray(tourneyObj.dl_table);
+  const rrTable = toIndexedArray(tourneyObj.rr_table).map((group) => toIndexedArray<string>(group));
+  const rrResult = toIndexedArray<Record<string, Record<string, { r?: number; a?: number }>>>(tourneyObj.rr_result);
+  const tTable = toIndexedArray(tourneyObj.t_table).map((roundPlayers) => toIndexedArray<string>(roundPlayers));
+  const tResult = toIndexedArray<Record<string, Record<string, { r?: number; a?: number }>>>(tourneyObj.t_result);
+  const t3Table = toIndexedArray(tourneyObj.t3_table).map((roundPlayers) => toIndexedArray<string>(roundPlayers));
+
   // Determine bracket type & phases
   const rawType = String(tourneyObj.type || tourneyObj.bracket_type || '').toLowerCase();
   const hasDoubleElim =
     rawType.includes('double elimination') ||
     rawType.includes('double_elimination') ||
     rawType.includes('de') ||
-    (Array.isArray(tourneyObj.dw_table) && tourneyObj.dw_table.length > 0) ||
-    (Array.isArray(tourneyObj.dl_table) && tourneyObj.dl_table.length > 0);
+    dwTable.length > 0 ||
+    dlTable.length > 0;
 
   const hasRoundRobin =
     rawType.includes('robin') ||
     rawType.includes('group') ||
     rawType.includes('league') ||
     Boolean(rrSetting.round_robin) ||
-    (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0);
+    rrTable.length > 0;
 
   const hasKnockout =
     Boolean(tSetting.tournament) ||
-    (Array.isArray(tourneyObj.t_table) && tourneyObj.t_table.length > 0);
+    tTable.length > 0;
 
   let bracketType: 'single_elimination' | 'double_elimination' | 'round_robin' = 'single_elimination';
   if (hasDoubleElim) {
@@ -184,7 +234,7 @@ export function mapNakkaTournamentToImport(
 
   const groupCount = typeof rrSetting.robin_count === 'number' && rrSetting.robin_count > 0
     ? rrSetting.robin_count
-    : (Array.isArray(tourneyObj.rr_table) && tourneyObj.rr_table.length > 0 ? tourneyObj.rr_table.length : 4);
+    : (rrTable.length > 0 ? rrTable.length : 4);
   const qualifiersCount = typeof tSetting.t_player_count === 'number' && tSetting.t_player_count > 0
     ? tSetting.t_player_count
     : 8;
@@ -193,7 +243,7 @@ export function mapNakkaTournamentToImport(
   const hasThirdPlace = Boolean(
     tSetting.t3 === 1 ||
     tSetting.t3 === '1' ||
-    (Array.isArray(tourneyObj.t3_table) && tourneyObj.t3_table.length > 0) ||
+    t3Table.length > 0 ||
     (tourneyObj.t3_result && typeof tourneyObj.t3_result === 'object' && Object.keys(tourneyObj.t3_result).length > 0)
   );
 
@@ -277,22 +327,24 @@ export function mapNakkaTournamentToImport(
     : 'open';
 
   // Extract players
-  const rawPlayersList = (
-    data.entry_list ||
-    tourneyObj.entry_list ||
-    data.players ||
-    tourneyObj.players ||
-    data.members ||
-    tourneyObj.members ||
-    []
-  ) as Array<Record<string, unknown>>;
+  const rawPlayersList = [
+    data.entry_list,
+    tourneyObj.entry_list,
+    data.players,
+    tourneyObj.players,
+    data.members,
+    tourneyObj.members,
+  ]
+    .map((candidate) => toArrayList<Record<string, unknown>>(candidate))
+    .find((list) => list.length > 0) ?? [];
 
   const players: NakkaImportPlayer[] = [];
   const seenNames = new Set<string>();
 
   for (let i = 0; i < rawPlayersList.length; i++) {
     const p = rawPlayersList[i];
-    const candidateName = (typeof p?.name === 'string' ? p.name : '').trim();
+    if (!p || typeof p !== 'object') continue;
+    const candidateName = (typeof p.name === 'string' ? p.name : '').trim();
     if (candidateName.length < 2) continue;
 
     const lower = candidateName.toLowerCase();
@@ -320,12 +372,15 @@ export function mapNakkaTournamentToImport(
   const importedMatches: NakkaImportedMatch[] = [];
 
   // 1. Group matches
-  if (Array.isArray(tourneyObj.rr_table) && Array.isArray(tourneyObj.rr_result)) {
+  if (rrTable.length > 0) {
     let groupMatchOrder = 1;
-    tourneyObj.rr_table.forEach((groupPlayers, gIdx) => {
+    rrTable.forEach((groupPlayers, gIdx) => {
       const groupNum = gIdx + 1;
-      const grpRes = ((tourneyObj.rr_result as Array<Record<string, Record<string, { r?: number; a?: number }>>>)[gIdx]) || {};
-      const validPlayers = (groupPlayers as string[]).filter((id) => id && id.length > 0);
+      const rawGrpRes = rrResult[gIdx];
+      const grpRes = rawGrpRes && typeof rawGrpRes === 'object' ? rawGrpRes : {};
+      const validPlayers = (groupPlayers ?? []).filter(
+        (id): id is string => typeof id === 'string' && id.length > 0
+      );
 
       const pairsSeen = new Set<string>();
 
@@ -385,19 +440,19 @@ export function mapNakkaTournamentToImport(
   }
 
   // 2. Knockout matches
-  if (Array.isArray(tourneyObj.t_table) && tourneyObj.t_table.length > 1) {
+  if (tTable.length > 1) {
     const knockoutPhaseIndex = phases.length > 1 ? 1 : 0;
-    const roundCount = tourneyObj.t_table.length - 1; // last element is winner summary
-    const tResult = (tourneyObj.t_result || []) as Array<Record<string, Record<string, { r?: number; a?: number }>>>;
+    const roundCount = tTable.length - 1; // last element is winner summary
 
     for (let r = 0; r < roundCount; r++) {
-      const roundPlayers = tourneyObj.t_table[r] as string[];
-      const matchCount = Math.floor(roundPlayers.length / 2);
-      const roundRes = tResult[r] || {};
+      const roundPlayers = tTable[r] ?? [];
+      const matchCount = Math.ceil(roundPlayers.length / 2);
+      const rawRoundRes = tResult[r];
+      const roundRes = rawRoundRes && typeof rawRoundRes === 'object' ? rawRoundRes : {};
 
       for (let m = 0; m < matchCount; m++) {
-        const p1 = roundPlayers[m * 2];
-        const p2 = roundPlayers[m * 2 + 1];
+        const p1 = typeof roundPlayers[m * 2] === 'string' ? roundPlayers[m * 2] : undefined;
+        const p2 = typeof roundPlayers[m * 2 + 1] === 'string' ? roundPlayers[m * 2 + 1] : undefined;
 
         const p1Data = p1 && p2 ? roundRes[p1]?.[p2] : undefined;
         const p2Data = p1 && p2 ? roundRes[p2]?.[p1] : undefined;
@@ -412,15 +467,15 @@ export function mapNakkaTournamentToImport(
 
         if (knockoutLegsToWin && (p1Legs >= knockoutLegsToWin || p2Legs >= knockoutLegsToWin)) {
           isKnockoutMatchCompleted = true;
-          winner = p1Legs > p2Legs ? p1 : p2;
+          winner = p1Legs > p2Legs ? p1! : p2!;
         } else if (isCompleted && hasPlayed && p1Legs !== p2Legs) {
           isKnockoutMatchCompleted = true;
-          winner = p1Legs > p2Legs ? p1 : p2;
-        } else if (r + 1 < tourneyObj.t_table.length) {
+          winner = p1Legs > p2Legs ? p1! : p2!;
+        } else if (r + 1 < tTable.length) {
           // Check if someone actually advanced in next round of t_table
-          const nextRoundPlayers = tourneyObj.t_table[r + 1] as string[];
+          const nextRoundPlayers = tTable[r + 1] ?? [];
           const advancedPlayer = nextRoundPlayers[m];
-          if (advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
+          if (typeof advancedPlayer === 'string' && advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
             // Advanced via bye or walkover or finished match
             if (!p1 || !p2 || hasPlayed || p1Legs > 0 || p2Legs > 0) {
               winner = advancedPlayer;
@@ -459,21 +514,16 @@ export function mapNakkaTournamentToImport(
 
     // 2b. 3rd place playoff match (if configured in Nakka)
     if (hasThirdPlace) {
-      const t3Table = Array.isArray(tourneyObj.t3_table) ? (tourneyObj.t3_table as unknown[]) : [];
-      const t3Round0 = Array.isArray(t3Table[0]) ? (t3Table[0] as string[]) : [];
-      const p1 = t3Round0[0] || null;
-      const p2 = t3Round0[1] || null;
+      const t3Round0 = t3Table[0] ?? [];
+      const p1 = (typeof t3Round0[0] === 'string' && t3Round0[0]) || null;
+      const p2 = (typeof t3Round0[1] === 'string' && t3Round0[1]) || null;
 
-      const t3Result = (tourneyObj.t3_result || {}) as
-        | Array<Record<string, Record<string, { r?: number; a?: number }>>>
-        | Record<string, Record<string, Record<string, { r?: number; a?: number }>>>;
-      const t3RoundRes = (
-        Array.isArray(t3Result)
-          ? t3Result[0]
-          : ((t3Result as Record<string, Record<string, Record<string, { r?: number; a?: number }>>>)['0'] ||
-             (t3Result as Record<string, Record<string, Record<string, { r?: number; a?: number }>>>)[0] ||
-             {})
-      ) as Record<string, Record<string, { r?: number; a?: number }>>;
+      const t3ResultArr = toIndexedArray<Record<string, Record<string, { r?: number; a?: number }>>>(tourneyObj.t3_result);
+      const rawT3RoundRes = t3ResultArr[0];
+      const t3RoundRes = (rawT3RoundRes && typeof rawT3RoundRes === 'object' ? rawT3RoundRes : {}) as Record<
+        string,
+        Record<string, { r?: number; a?: number }>
+      >;
 
       const p1Data = p1 && p2 ? t3RoundRes[p1]?.[p2] : undefined;
       const p2Data = p1 && p2 ? t3RoundRes[p2]?.[p1] : undefined;
@@ -484,9 +534,9 @@ export function mapNakkaTournamentToImport(
       const hasPlayed = p1Data !== undefined || p2Data !== undefined;
 
       // Check specific limit_leg_count for 3rd place match if configured (Nakka round: -3)
-      const t3GameSetting = Array.isArray(tSetting.game_setting)
-        ? (tSetting.game_setting as Array<Record<string, unknown>>).find((g) => Number(g.round) === -3)
-        : undefined;
+      const t3GameSetting = toArrayList<Record<string, unknown>>(tSetting.game_setting).find(
+        (g) => g && typeof g === 'object' && Number(g.round) === -3
+      );
       const thirdLegsToWin =
         typeof t3GameSetting?.limit_leg_count === 'number' && t3GameSetting.limit_leg_count > 0
           ? t3GameSetting.limit_leg_count
@@ -501,9 +551,9 @@ export function mapNakkaTournamentToImport(
       } else if (isCompleted && hasPlayed && p1Legs !== p2Legs) {
         isThirdPlaceCompleted = true;
         winner = p1Legs > p2Legs ? p1 : p2;
-      } else if (Array.isArray(t3Table[1]) && t3Table[1].length > 0) {
-        const advancedPlayer = t3Table[1][0] as string;
-        if (advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
+      } else if (t3Table[1] && t3Table[1].length > 0) {
+        const advancedPlayer = t3Table[1][0];
+        if (typeof advancedPlayer === 'string' && advancedPlayer && (advancedPlayer === p1 || advancedPlayer === p2)) {
           winner = advancedPlayer;
           isThirdPlaceCompleted = true;
         }
@@ -538,9 +588,12 @@ export function mapNakkaTournamentToImport(
   }
 
   // If players list was empty, attempt to extract distinct player names from matches
-  const rawMatches = (data.matches || tourneyObj.matches || []) as Array<Record<string, unknown>>;
-  if (players.length === 0 && Array.isArray(rawMatches)) {
+  const rawMatches = [data.matches, tourneyObj.matches]
+    .map((candidate) => toArrayList<Record<string, unknown>>(candidate))
+    .find((list) => list.length > 0) ?? [];
+  if (players.length === 0 && rawMatches.length > 0) {
     for (const m of rawMatches) {
+      if (!m || typeof m !== 'object') continue;
       for (const nameKey of ['player1_name', 'p1_name', 'player2_name', 'p2_name']) {
         const n = String(m[nameKey] || '').trim();
         if (n.length >= 2 && !seenNames.has(n.toLowerCase())) {
@@ -564,7 +617,7 @@ export function mapNakkaTournamentToImport(
     isCompleted,
     phases,
     players,
-    matchesCount: importedMatches.length > 0 ? importedMatches.length : (Array.isArray(rawMatches) ? rawMatches.length : 0),
+    matchesCount: importedMatches.length > 0 ? importedMatches.length : rawMatches.length,
     importedMatches,
   });
 }
