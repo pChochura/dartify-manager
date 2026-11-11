@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { Flame } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { ScoreBandsTuple } from '@/domain/player/stats';
@@ -50,44 +51,46 @@ export function ScoringHistogramSection({
 
   return (
     <section className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
         <div className="flex items-center gap-2">
           <Flame className="size-4 shrink-0 text-primary" />
           <h4 className="text-sm font-semibold text-foreground">{labels.title}</h4>
-          <span className="text-xs text-muted-foreground">· {labels.subtitle}</span>
+          <span className="text-xs text-muted-foreground hidden sm:inline">
+            · {labels.subtitle}
+          </span>
         </div>
         <span className="text-xs font-mono text-muted-foreground tabular-nums">
           {labels.totalVisits}: {totalVisits}
         </span>
       </div>
 
-      {/* Prominent Milestone Totals (Hairline Divided Horizontal Strip) */}
-      <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-y border-border/30 py-3">
-        <div className="flex-1 min-w-[100px] px-4 first:pl-0 flex flex-col items-center text-center">
+      {/* 3-Column Hairline-Divided KPI Matrix */}
+      <StatsMetricGrid layout="triple">
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tabular-nums">
             {oneHundredsCount}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5">
             {labels.oneHundredsLabel}
           </span>
-        </div>
-        <div className="flex-1 min-w-[100px] px-4 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tabular-nums">
             {oneFortiesCount}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5">
             {labels.oneFortiesLabel}
           </span>
-        </div>
-        <div className="flex-1 min-w-[100px] px-4 last:pr-0 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-primary tabular-nums">
             {oneEightiesCount}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5">
             {labels.oneEightiesLabel}
           </span>
-        </div>
-      </div>
+        </StatsMetricCell>
+      </StatsMetricGrid>
 
       {sumBands === 0 ? (
         <p className="text-xs text-muted-foreground py-4 text-center">{labels.noData}</p>
@@ -103,7 +106,7 @@ export function ScoringHistogramSection({
             return (
               <div
                 key={bandLabel}
-                className="flex items-center gap-3 py-1.5 text-xs"
+                className="flex items-center gap-3 py-2 text-xs"
               >
                 <span
                   className={cn(
@@ -117,7 +120,7 @@ export function ScoringHistogramSection({
                 >
                   {bandLabel}
                 </span>
-                <div className="flex-1 h-2 bg-muted/30 rounded-full overflow-hidden">
+                <div className="flex-1 h-2.5 bg-muted/30 rounded-full overflow-hidden">
                   <div
                     className={cn(
                       'h-full rounded-full transition-[width] duration-300',
@@ -127,7 +130,7 @@ export function ScoringHistogramSection({
                         ? 'bg-primary/70'
                         : 'bg-foreground/45'
                     )}
-                    style={{ width: `${Math.max(count > 0 ? 2 : 0, widthPct)}%` }}
+                    style={{ width: `${Math.max(count > 0 ? 3 : 0, widthPct)}%` }}
                   />
                 </div>
                 <span className="w-10 text-right font-mono font-semibold text-foreground tabular-nums shrink-0">

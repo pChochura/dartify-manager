@@ -24,13 +24,16 @@ import type {
 } from '@/domain/player/extended-stats';
 
 export interface ExtendedFilterBarLabels {
+  sourceLabel: string;
   originAll: string;
   originDartify: string;
   originNakka: string;
+  formatLabel: string;
   formatAll: string;
   formatSingles: string;
   formatDoubles: string;
   formatCricket: string;
+  periodLabel: string;
   periodAll: string;
   periodLast10: string;
   periodLast30: string;
@@ -97,124 +100,208 @@ export function ExtendedFilterBar({
     });
   };
 
+  const contextLabelText = React.useMemo(() => {
+    switch (filter.context) {
+      case 'wins':
+        return labels.contextWins;
+      case 'losses':
+        return labels.contextLosses;
+      case 'with_throw':
+        return labels.contextWithThrow;
+      case 'against_throw':
+        return labels.contextAgainstThrow;
+      case 'deciding':
+        return labels.contextDeciding;
+      default:
+        return null;
+    }
+  }, [filter.context, labels]);
+
+  const activeOpponentName = React.useMemo(() => {
+    if (filter.opponent === 'all') return null;
+    return (
+      opponents.find((o) => o.key === filter.opponent)?.name ?? filter.opponent
+    );
+  }, [filter.opponent, opponents]);
+
+  const activeFilterChips: Array<{
+    key: string;
+    label: string;
+    onClear: () => void;
+  }> = [];
+
+  if (contextLabelText) {
+    activeFilterChips.push({
+      key: 'context',
+      label: `${labels.contextLabel}: ${contextLabelText}`,
+      onClear: () => onChange({ ...filter, context: 'all' }),
+    });
+  }
+  if (filter.startingScore !== 'all') {
+    activeFilterChips.push({
+      key: 'score',
+      label: `${labels.startingScoreLabel}: ${filter.startingScore}`,
+      onClear: () => onChange({ ...filter, startingScore: 'all' }),
+    });
+  }
+  if (activeOpponentName) {
+    activeFilterChips.push({
+      key: 'opponent',
+      label: `${labels.opponentLabel}: ${activeOpponentName}`,
+      onClear: () => onChange({ ...filter, opponent: 'all' }),
+    });
+  }
+  if (filter.bucketRange) {
+    activeFilterChips.push({
+      key: 'bucket',
+      label: `${labels.activeBucketPrefix}: ${filter.bucketRange.label}`,
+      onClear: () => onChange({ ...filter, bucketRange: null }),
+    });
+  }
+
   return (
-    <div className="border-b border-border/40 pb-4 space-y-3">
-      {/* Row 1: Tier 2 Unboxed Quick Filter Controls (uniform h-8) */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-        <Tabs
-          value={filter.origin}
-          onValueChange={(v) => onChange({ ...filter, origin: v as StatsOrigin })}
-        >
-          <TabsList variant="default" size="sm" className="grid grid-cols-3 sm:inline-flex">
-            <TabsTrigger value="all" className="h-8 text-xs justify-center">
-              <span>{labels.originAll}</span>
-              <span className="ml-1 font-mono text-[10px] text-muted-foreground">
-                ({counts.all})
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="dartify" className="h-8 text-xs justify-center">
-              <span>{labels.originDartify}</span>
-              <span className="ml-1 font-mono text-[10px] text-muted-foreground">
-                ({counts.dartify})
-              </span>
-            </TabsTrigger>
-            <TabsTrigger value="nakka" className="h-8 text-xs justify-center">
-              <span>{labels.originNakka}</span>
-              <span className="ml-1 font-mono text-[10px] text-muted-foreground">
-                ({counts.nakka})
-              </span>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            value={filter.format}
-            onValueChange={(v) => onChange({ ...filter, format: v as StatsFormat })}
+    <div className="space-y-3.5 border-b border-border/40 pb-4">
+      {/* Row 1: Labeled Source Tabs + Responsive 2-col Select Grid + Drawer Action */}
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
+        <div className="space-y-1">
+          <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+            {labels.sourceLabel}
+          </span>
+          <Tabs
+            value={filter.origin}
+            onValueChange={(v) => onChange({ ...filter, origin: v as StatsOrigin })}
           >
-            <SelectTrigger className="h-8 w-auto min-w-[132px] text-xs px-2.5">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{labels.formatAll}</SelectItem>
-              <SelectItem value="singles">{labels.formatSingles}</SelectItem>
-              <SelectItem value="doubles">{labels.formatDoubles}</SelectItem>
-              <SelectItem value="cricket">{labels.formatCricket}</SelectItem>
-            </SelectContent>
-          </Select>
+            <TabsList variant="default" size="sm" className="grid grid-cols-3 w-full sm:w-auto sm:inline-flex">
+              <TabsTrigger value="all" className="h-8 text-xs justify-center px-2.5">
+                <span className="truncate">{labels.originAll}</span>
+                <span className="ml-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                  {counts.all}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="dartify" className="h-8 text-xs justify-center px-2.5">
+                <span className="truncate">{labels.originDartify}</span>
+                <span className="ml-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                  {counts.dartify}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="nakka" className="h-8 text-xs justify-center px-2.5">
+                <span className="truncate">{labels.originNakka}</span>
+                <span className="ml-1 font-mono text-[10px] text-muted-foreground shrink-0">
+                  {counts.nakka}
+                </span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
 
-          <Select
-            value={filter.period}
-            onValueChange={(v) =>
-              onChange({ ...filter, period: v as StatsPeriod, bucketRange: null })
-            }
-          >
-            <SelectTrigger className="h-8 w-auto min-w-[136px] text-xs px-2.5">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{labels.periodAll}</SelectItem>
-              <SelectItem value="last10">{labels.periodLast10}</SelectItem>
-              <SelectItem value="last30">{labels.periodLast30}</SelectItem>
-              <SelectItem value="last100">{labels.periodLast100}</SelectItem>
-              <SelectItem value="7d">{labels.period7d}</SelectItem>
-              <SelectItem value="30d">{labels.period30d}</SelectItem>
-              <SelectItem value="90d">{labels.period90d}</SelectItem>
-              <SelectItem value="1y">{labels.period1y}</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-2.5">
+          <div className="space-y-1">
+            <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              {labels.formatLabel}
+            </span>
+            <Select
+              value={filter.format}
+              onValueChange={(v) => onChange({ ...filter, format: v as StatsFormat })}
+            >
+              <SelectTrigger className="h-8 w-full sm:w-[138px] text-xs px-2.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{labels.formatAll}</SelectItem>
+                <SelectItem value="singles">{labels.formatSingles}</SelectItem>
+                <SelectItem value="doubles">{labels.formatDoubles}</SelectItem>
+                <SelectItem value="cricket">{labels.formatCricket}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setAdvancedOpen((prev) => !prev)}
+          <div className="space-y-1">
+            <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              {labels.periodLabel}
+            </span>
+            <Select
+              value={filter.period}
+              onValueChange={(v) =>
+                onChange({ ...filter, period: v as StatsPeriod, bucketRange: null })
+              }
+            >
+              <SelectTrigger className="h-8 w-full sm:w-[152px] text-xs px-2.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{labels.periodAll}</SelectItem>
+                <SelectItem value="last10">{labels.periodLast10}</SelectItem>
+                <SelectItem value="last30">{labels.periodLast30}</SelectItem>
+                <SelectItem value="last100">{labels.periodLast100}</SelectItem>
+                <SelectItem value="7d">{labels.period7d}</SelectItem>
+                <SelectItem value="30d">{labels.period30d}</SelectItem>
+                <SelectItem value="90d">{labels.period90d}</SelectItem>
+                <SelectItem value="1y">{labels.period1y}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div
             className={cn(
-              'h-8 gap-1.5',
-              (advancedOpen || hasAdvancedActive) && 'border-primary/50 text-foreground'
+              'col-span-2 sm:col-span-1 flex items-center gap-2',
+              hasAnyActive && 'justify-between sm:justify-start'
             )}
           >
-            <Sliders className="size-3.5 shrink-0 text-muted-foreground" />
-            <span>{labels.filtersToggle}</span>
-            {hasAdvancedActive && (
-              <span className="size-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
-            )}
-          </Button>
-
-          {hasAnyActive && (
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="sm"
-              onClick={handleReset}
-              className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
+              onClick={() => setAdvancedOpen((prev) => !prev)}
+              className={cn(
+                'h-8 flex-1 sm:flex-initial gap-1.5',
+                (advancedOpen || hasAdvancedActive) && 'border-primary/50 text-foreground'
+              )}
             >
-              <RotateCcw className="size-3.5 shrink-0" />
-              <span>{labels.resetFilters}</span>
+              <Sliders className="size-3.5 shrink-0 text-muted-foreground" />
+              <span>{labels.filtersToggle}</span>
+              {hasAdvancedActive && (
+                <span className="size-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+              )}
             </Button>
-          )}
+
+            {hasAnyActive && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+                className="h-8 gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+              >
+                <RotateCcw className="size-3.5 shrink-0" />
+                <span>{labels.resetFilters}</span>
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Active Chart Time-Bucket Pill */}
-      {filter.bucketRange && (
-        <div className="flex items-center gap-2 pt-0.5">
-          <StatusBadge tone="brand">
-            {`${labels.activeBucketPrefix}: ${filter.bucketRange.label}`}
-          </StatusBadge>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={labels.clearBucket}
-            onClick={() => onChange({ ...filter, bucketRange: null })}
-          >
-            <X className="size-3.5" />
-          </Button>
+      {/* Always-visible Active Filter Summary Chips (even when More Filters drawer is closed) */}
+      {activeFilterChips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          {activeFilterChips.map((chip) => (
+            <div key={chip.key} className="inline-flex items-center gap-1">
+              <StatusBadge tone="brand">{chip.label}</StatusBadge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`${labels.clearBucket}: ${chip.label}`}
+                onClick={chip.onClear}
+                className="size-6"
+              >
+                <X className="size-3" />
+              </Button>
+            </div>
+          ))}
         </div>
       )}
 
-      {/* Expandable Row 2: CSS Grid 0fr <-> 1fr Smooth Animation Drawer (no outer box) */}
+      {/* Expandable Row 2: CSS Grid 0fr <-> 1fr Smooth Animation Drawer */}
       <div
         className={cn(
           'grid transition-[grid-template-rows] duration-200 ease-out',
@@ -222,7 +309,7 @@ export function ExtendedFilterBar({
         )}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-border/30">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-border/30">
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 {labels.contextLabel}
@@ -233,7 +320,7 @@ export function ExtendedFilterBar({
                   onChange({ ...filter, context: v as StatsContextFilter })
                 }
               >
-                <SelectTrigger className="h-8 text-xs px-2.5">
+                <SelectTrigger className="h-8 w-full text-xs px-2.5">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -257,7 +344,7 @@ export function ExtendedFilterBar({
                   onChange({ ...filter, startingScore: v as StatsStartScoreFilter })
                 }
               >
-                <SelectTrigger className="h-8 text-xs px-2.5">
+                <SelectTrigger className="h-8 w-full text-xs px-2.5">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -277,7 +364,7 @@ export function ExtendedFilterBar({
                 value={filter.opponent}
                 onValueChange={(v) => onChange({ ...filter, opponent: v })}
               >
-                <SelectTrigger className="h-8 text-xs px-2.5">
+                <SelectTrigger className="h-8 w-full text-xs px-2.5">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

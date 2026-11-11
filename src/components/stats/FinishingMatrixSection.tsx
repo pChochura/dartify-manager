@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { Target, ChevronRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { FinishEvent } from '@/domain/player/extended-stats';
@@ -67,41 +68,41 @@ export function FinishingMatrixSection({
 
   return (
     <div className="space-y-6">
-      {/* KPI Divided Strip */}
-      <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-y border-border/30 py-3.5">
-        <div className="flex-1 min-w-[115px] px-4 first:pl-0 flex flex-col items-center text-center">
+      {/* 2x2 Mobile / 4-Column Desktop Hairline-Divided KPI Matrix */}
+      <StatsMetricGrid layout="quad">
+        <StatsMetricCell>
           <span className="text-2xl font-mono font-bold text-primary tabular-nums">
             {highestFinish > 0 ? highestFinish : '—'}
           </span>
-          <span className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.highestFinish}
           </span>
-        </div>
-        <div className="flex-1 min-w-[115px] px-4 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {doublesAttempts > 0 ? `${checkoutRate.toFixed(1)}%` : '—'}
           </span>
-          <span className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.checkoutRate}
           </span>
-        </div>
-        <div className="flex-1 min-w-[115px] px-4 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {doublesHit}/{doublesAttempts}
           </span>
-          <span className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.doublesHitAtt}
           </span>
-        </div>
-        <div className="flex-1 min-w-[115px] px-4 last:pr-0 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-2xl font-mono font-bold text-foreground tabular-nums">
             {tonPlusFinishesCount}
           </span>
-          <span className="text-xs text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.tonPlusFinishes}
           </span>
-        </div>
-      </div>
+        </StatsMetricCell>
+      </StatsMetricGrid>
 
       {/* Split Layout: Range Breakdown & 100+ Checkout Log */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -130,7 +131,7 @@ export function FinishingMatrixSection({
                   >
                     {r.label}
                   </span>
-                  <div className="flex-1 h-2 bg-muted/30 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2.5 bg-muted/30 rounded-full overflow-hidden">
                     <div
                       className={cn(
                         'h-full rounded-full transition-[width] duration-300',
@@ -140,7 +141,7 @@ export function FinishingMatrixSection({
                           ? 'bg-primary/70'
                           : 'bg-foreground/45'
                       )}
-                      style={{ width: `${Math.max(r.count > 0 ? 2 : 0, widthPct)}%` }}
+                      style={{ width: `${Math.max(r.count > 0 ? 3 : 0, widthPct)}%` }}
                     />
                   </div>
                   <span className="w-8 text-right font-mono font-semibold text-foreground tabular-nums shrink-0">

@@ -9,6 +9,7 @@ import {
   DialogHeader,
 } from '@/components/ui/dialog';
 import { StatusBadge } from '@/components/StatusBadge';
+import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { Target } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { ExtendedMatchRecord } from '@/domain/player/extended-stats';
@@ -74,6 +75,9 @@ export function MatchDetailDialog({
       ? labels.lossLabel
       : labels.drawLabel;
 
+  const hasOptionalTelemetry =
+    match.firstNineAvg !== null || match.opponentThreeDartAvg !== null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg">
@@ -85,7 +89,7 @@ export function MatchDetailDialog({
 
         <DialogBody className="space-y-5">
           {/* Top Scoreboard & Origin Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <StatusBadge tone={outcomeTone}>{outcomeLabel}</StatusBadge>
               <StatusBadge tone="neutral">
@@ -100,66 +104,70 @@ export function MatchDetailDialog({
             </div>
           </div>
 
-          {/* Match Summary Strip (Hairline Divided) */}
-          <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-b border-border/40 pb-4">
-            <div className="flex-1 min-w-[85px] px-3 first:pl-0 flex flex-col items-center text-center">
+          {/* Match Summary Perfect Responsive Divided Matrix */}
+          <StatsMetricGrid layout="auto">
+            <StatsMetricCell>
               <span className="text-lg font-mono font-bold text-foreground tabular-nums">
                 {match.threeDartAvg.toFixed(2)}
               </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+              <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                 {labels.threeDartAvg}
               </span>
-            </div>
+            </StatsMetricCell>
 
-            {match.firstNineAvg !== null && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center text-center">
+            {hasOptionalTelemetry && (
+              <StatsMetricCell>
                 <span className="text-lg font-mono font-bold text-foreground tabular-nums">
-                  {match.firstNineAvg.toFixed(2)}
+                  {match.firstNineAvg !== null ? match.firstNineAvg.toFixed(2) : '—'}
                 </span>
-                <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+                <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                   {labels.firstNineAvg}
                 </span>
-              </div>
+              </StatsMetricCell>
             )}
 
-            {match.opponentThreeDartAvg !== null && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center text-center">
+            {hasOptionalTelemetry && (
+              <StatsMetricCell>
                 <span className="text-lg font-mono font-bold text-muted-foreground tabular-nums">
-                  {match.opponentThreeDartAvg.toFixed(2)}
+                  {match.opponentThreeDartAvg !== null
+                    ? match.opponentThreeDartAvg.toFixed(2)
+                    : '—'}
                 </span>
-                <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+                <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                   {labels.opponentAvg}
                 </span>
-              </div>
+              </StatsMetricCell>
             )}
 
-            <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center text-center">
+            <StatsMetricCell>
               <span className="text-lg font-mono font-bold text-foreground tabular-nums">
                 {match.highestCheckout > 0 ? match.highestCheckout : '—'}
               </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+              <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                 {labels.highestCheckout}
               </span>
-            </div>
+            </StatsMetricCell>
 
-            <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center text-center">
+            <StatsMetricCell>
               <span className="text-lg font-mono font-bold text-foreground tabular-nums">
-                {match.doublesAttempts > 0 ? `${match.doublePercentage.toFixed(1)}%` : '—'}
+                {match.doublesAttempts > 0
+                  ? `${match.doublePercentage.toFixed(1)}%`
+                  : '—'}
               </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+              <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                 {labels.checkoutPct}
               </span>
-            </div>
+            </StatsMetricCell>
 
-            <div className="flex-1 min-w-[100px] px-3 last:pr-0 flex flex-col items-center text-center">
+            <StatsMetricCell>
               <span className="text-lg font-mono font-bold text-foreground tabular-nums">
                 {match.count100Plus} / {match.count140Plus} / {match.count180}
               </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+              <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
                 {labels.powerScores}
               </span>
-            </div>
-          </div>
+            </StatsMetricCell>
+          </StatsMetricGrid>
 
           {/* Leg-by-Leg Chronology */}
           <div className="space-y-2.5">
@@ -170,32 +178,32 @@ export function MatchDetailDialog({
                 {labels.noLegsData}
               </p>
             ) : (
-              <div className="overflow-x-auto stylized-scrollbar border-t border-border/30">
+              <div className="overflow-x-auto stylized-scrollbar border-t border-border/40">
                 <table className="w-full text-xs text-left border-collapse">
                   <thead>
                     <tr className="border-b border-border/40 text-muted-foreground font-medium">
-                      <th className="py-2 pr-3">{labels.legColumn}</th>
-                      <th className="py-2 px-3">{labels.starterColumn}</th>
-                      <th className="py-2 px-3">{labels.outcomeColumn}</th>
-                      <th className="py-2 px-3 text-right font-mono">{labels.dartsColumn}</th>
-                      <th className="py-2 px-3 text-right font-mono">{labels.avgColumn}</th>
-                      <th className="py-2 pl-3 text-right font-mono">{labels.checkoutColumn}</th>
+                      <th className="py-2 pr-2">{labels.legColumn}</th>
+                      <th className="py-2 px-2">{labels.starterColumn}</th>
+                      <th className="py-2 px-2">{labels.outcomeColumn}</th>
+                      <th className="py-2 px-2 text-right font-mono">{labels.dartsColumn}</th>
+                      <th className="py-2 px-2 text-right font-mono">{labels.avgColumn}</th>
+                      <th className="py-2 pl-2 text-right font-mono">{labels.checkoutColumn}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/25">
                     {match.legs.map((leg) => (
                       <tr key={leg.legNumber} className="hover:bg-muted/20">
-                        <td className="py-2 pr-3 font-mono font-semibold text-foreground">
+                        <td className="py-2 pr-2 font-mono font-semibold text-foreground">
                           #{leg.legNumber}
                         </td>
-                        <td className="py-2 px-3 text-muted-foreground">
+                        <td className="py-2 px-2 text-muted-foreground">
                           {leg.startedFirst === true
                             ? labels.starterMe
                             : leg.startedFirst === false
                             ? labels.starterOpponent
                             : labels.starterUnknown}
                         </td>
-                        <td className="py-2 px-3">
+                        <td className="py-2 px-2">
                           <span
                             className={cn(
                               'font-medium',
@@ -205,13 +213,13 @@ export function MatchDetailDialog({
                             {leg.isWinner ? labels.wonLeg : labels.lostLeg}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-foreground">
+                        <td className="py-2 px-2 text-right font-mono tabular-nums text-foreground">
                           {leg.dartsThrown > 0 ? leg.dartsThrown : '—'}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono tabular-nums text-foreground">
+                        <td className="py-2 px-2 text-right font-mono tabular-nums text-foreground">
                           {leg.threeDartAvg > 0 ? leg.threeDartAvg.toFixed(2) : '—'}
                         </td>
-                        <td className="py-2 pl-3 text-right font-mono tabular-nums font-semibold text-foreground">
+                        <td className="py-2 pl-2 text-right font-mono tabular-nums font-semibold text-foreground">
                           {leg.isWinner && leg.finishingScore > 0 ? leg.finishingScore : '—'}
                         </td>
                       </tr>

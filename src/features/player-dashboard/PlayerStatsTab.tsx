@@ -24,6 +24,12 @@ import {
 import { fetchNakkaPlayerHistoryAction } from '@/app/actions/nakka';
 import { Button } from '@/components/ui/button';
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -38,6 +44,7 @@ import {
   type ExtendedFilterBarLabels,
 } from '@/components/stats/ExtendedFilterBar';
 import { PlayerTrendChartSvg } from '@/components/stats/PlayerTrendChartSvg';
+import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { ScoringHistogramSection } from '@/components/stats/ScoringHistogramSection';
 import { LegPacingSection } from '@/components/stats/LegPacingSection';
 import { FinishingMatrixSection } from '@/components/stats/FinishingMatrixSection';
@@ -48,6 +55,7 @@ import { MatchDetailDialog } from '@/components/stats/MatchDetailDialog';
 import {
   BarChart3,
   Globe,
+  Layers,
   RotateCcw,
   TrendingUp,
 } from '@/components/icons';
@@ -213,16 +221,17 @@ export function PlayerStatsTab({
     [allMatches, inspectedMatchId]
   );
 
-  // Career tournament summary row uses stats.totalTournaments / tournamentsWon / podiumsCount
-
   const filterBarLabels: ExtendedFilterBarLabels = {
+    sourceLabel: t('sourceLabel'),
     originAll: t('originAll'),
     originDartify: t('originDartify'),
     originNakka: t('originNakka'),
+    formatLabel: t('filterFormatLabel'),
     formatAll: t('formatAll'),
     formatSingles: t('formatSingles'),
     formatDoubles: t('formatDoubles'),
     formatCricket: t('formatCricket'),
+    periodLabel: t('filterPeriodLabel'),
     periodAll: t('periodAll'),
     periodLast10: t('periodLast10'),
     periodLast30: t('periodLast30'),
@@ -287,7 +296,7 @@ export function PlayerStatsTab({
     );
   };
 
-  // Show pure fallback EmptyState when literally zero Dartify AND zero Nakka matches exist (and not currently loading Nakka)
+  // Pure empty state when zero matches exist in both local Dartify and Nakka
   if (allMatches.length === 0 && nakkaSyncState !== 'loading') {
     return (
       <div className="space-y-6">
@@ -304,502 +313,571 @@ export function PlayerStatsTab({
   }
 
   return (
-    <div className="space-y-7 pb-12">
-      {/* Subtle Nakka Cloud Sync Status Line (Zero nested boxes) */}
-      {nakkaPlayerId && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground border-b border-border/30 pb-2.5">
-          <div className="flex items-center gap-2">
-            <Globe className="size-3.5 shrink-0 text-primary" />
-            <span>
-              {nakkaSyncState === 'loading'
-                ? t('nakkaSyncing')
-                : t('nakkaSyncedLabel', { count: nakkaMatches.length })}
-            </span>
-          </div>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={nakkaSyncState === 'loading'}
-            onClick={() => void syncNakkaHistory(true)}
-            className="h-8 gap-1.5 text-muted-foreground hover:text-foreground"
-          >
-            <RotateCcw
-              className={cn(
-                'size-3.5 shrink-0',
-                nakkaSyncState === 'loading' && 'animate-spin'
-              )}
-            />
-            <span>{t('refreshNakkaHistory')}</span>
-          </Button>
-        </div>
-      )}
-
+    <div className="space-y-5 pb-12">
       {nakkaSyncState === 'error' && (
         <InlineNotice tone="error">{t('nakkaSyncError')}</InlineNotice>
       )}
 
-      {/* LAYER 1: Unified Unboxed Filter Bar */}
-      <ExtendedFilterBar
-        filter={filter}
-        onChange={setFilter}
-        counts={{
-          all: allMatches.length,
-          dartify: dartifyExtended.length,
-          nakka: nakkaMatches.length,
-        }}
-        opponents={baselineStats.opponents}
-        labels={filterBarLabels}
-      />
-
-      {filteredMatches.length === 0 ? (
-        <div className="py-12 text-center space-y-3 border-b border-border/30">
-          <p className="text-sm text-muted-foreground">{t('noFilteredStats')}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              setFilter({
-                origin: 'all',
-                format: 'all',
-                period: 'all',
-                startingScore: 'all',
-                context: 'all',
-                opponent: 'all',
-                bucketRange: null,
-              })
-            }
-          >
-            <RotateCcw className="size-3.5 shrink-0" />
-            <span>{t('resetFilters')}</span>
-          </Button>
-        </div>
-      ) : (
-        <>
-          {/* LAYER 2: Executive KPI Ribbon (Hairline Divided Horizontal Strip) */}
-          <section className="space-y-3">
-            <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-b border-border/40 pb-4">
-              {/* 3-Dart Avg */}
-              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 first:pl-0 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-primary tabular-nums">
-                  {aggStats.totalDarts > 0
-                    ? aggStats.threeDartAvg.toFixed(2)
-                    : nakkaStats?.threeDartAvg && filter.origin !== 'dartify'
-                    ? nakkaStats.threeDartAvg.toFixed(2)
-                    : '—'}
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiAvg3')}
-                </span>
-                {renderDelta(deltas.threeDartAvg)}
-              </div>
-
-              {/* First 9 Avg */}
-              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
-                  {aggStats.firstNineAvg !== null
-                    ? aggStats.firstNineAvg.toFixed(2)
-                    : '—'}
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiFirst9')}
-                </span>
-                {renderDelta(deltas.firstNineAvg)}
-              </div>
-
-              {/* Match Win % */}
-              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
-                  {aggStats.matchWinRate.toFixed(0)}%
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiMatchWin')}
-                </span>
-                <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
-                  {aggStats.wins}W–{aggStats.losses}L
-                </span>
-              </div>
-
-              {/* Checkout % */}
-              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
-                  {aggStats.doublesAttempts > 0
-                    ? `${aggStats.checkoutRate.toFixed(1)}%`
-                    : '—'}
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiCheckoutPct')}
-                </span>
-                {renderDelta(deltas.checkoutRate, false, '%')}
-              </div>
-
-              {/* Avg Darts / Winning 501 Leg */}
-              <div className="flex-1 min-w-[115px] sm:min-w-[130px] px-4 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
-                  {aggStats.averageWinningDarts !== null
-                    ? aggStats.averageWinningDarts.toFixed(1)
-                    : '—'}
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiAvgDartsLeg')}
-                </span>
-                {renderDelta(deltas.averageWinningDarts, true)}
-              </div>
-
-              {/* 180s Total */}
-              <div className="flex-1 min-w-[100px] sm:min-w-[115px] px-4 last:pr-0 flex flex-col items-center text-center">
-                <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
-                  {aggStats.oneEightiesCount}
-                </span>
-                <span className="text-xs text-muted-foreground mt-1 whitespace-nowrap">
-                  {t('kpiMaximums')}
-                </span>
-                <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
-                  {aggStats.highestFinish > 0
-                    ? `${t('highestCheckout')}: ${aggStats.highestFinish}`
-                    : ''}
-                </span>
-              </div>
+      {/* CARD 1: Controls, Filters & Career KPI Snapshot */}
+      <Card>
+        <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-border/40">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <BarChart3 className="size-4 shrink-0 text-primary" />
+              <CardTitle className="text-base truncate">
+                {t('overviewSectionTitle')}
+              </CardTitle>
             </div>
 
-            {/* Secondary Telemetry Sub-line (One-dart avg, source split & Dartify podiums) */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                {aggStats.totalDarts > 0 && (
-                  <span className="font-mono">
-                    {t('oneDartAvgNote', {
-                      oneDart: aggStats.oneDartAvg.toFixed(2),
-                      visits: aggStats.totalVisits,
-                    })}
+            {nakkaPlayerId && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                  <Globe className="size-3.5 shrink-0 text-primary" />
+                  <span className="hidden sm:inline">
+                    {nakkaSyncState === 'loading'
+                      ? t('nakkaSyncing')
+                      : t('nakkaSyncedLabel', { count: nakkaMatches.length })}
                   </span>
-                )}
-                {aggStats.dartifyMatchesCount > 0 && aggStats.nakkaMatchesCount > 0 && (
-                  <span className="font-mono">
-                    {t('originComparisonSummary', {
-                      dartifyAvg:
-                        aggStats.dartifyAvg !== null ? aggStats.dartifyAvg.toFixed(2) : '—',
-                      dartifyCount: aggStats.dartifyMatchesCount,
-                      nakkaAvg:
-                        aggStats.nakkaAvg !== null ? aggStats.nakkaAvg.toFixed(2) : '—',
-                      nakkaCount: aggStats.nakkaMatchesCount,
-                    })}
-                  </span>
-                )}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={nakkaSyncState === 'loading'}
+                  onClick={() => void syncNakkaHistory(true)}
+                  className="h-8 gap-1.5 text-muted-foreground hover:text-foreground shrink-0"
+                >
+                  <RotateCcw
+                    className={cn(
+                      'size-3.5 shrink-0',
+                      nakkaSyncState === 'loading' && 'animate-spin'
+                    )}
+                  />
+                  <span>{t('refreshNakkaHistory')}</span>
+                </Button>
               </div>
+            )}
+          </div>
+        </CardHeader>
 
-              {filter.origin !== 'nakka' && stats.totalTournaments > 0 && (
-                <div className="flex items-center gap-3 font-mono">
-                  <span>{t('tournamentsPlayed', { count: stats.totalTournaments })}</span>
-                  {stats.tournamentsWon > 0 && (
-                    <span>
-                      · {stats.tournamentsWon} {t('firstPlaces')}
+        <CardContent className="p-4 sm:p-6 pt-4 sm:pt-5 space-y-5">
+          {/* Labeled Responsive Filter Bar */}
+          <ExtendedFilterBar
+            filter={filter}
+            onChange={setFilter}
+            counts={{
+              all: allMatches.length,
+              dartify: dartifyExtended.length,
+              nakka: nakkaMatches.length,
+            }}
+            opponents={baselineStats.opponents}
+            labels={filterBarLabels}
+          />
+
+          {filteredMatches.length === 0 ? (
+            <div className="py-10 text-center space-y-3">
+              <p className="text-sm text-muted-foreground">{t('noFilteredStats')}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setFilter({
+                    origin: 'all',
+                    format: 'all',
+                    period: 'all',
+                    startingScore: 'all',
+                    context: 'all',
+                    opponent: 'all',
+                    bucketRange: null,
+                  })
+                }
+              >
+                <RotateCcw className="size-3.5 shrink-0" />
+                <span>{t('resetFilters')}</span>
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Mobile-First 2x3 -> Tablet 3x2 -> Desktop 6-Col Hairline-Divided KPI Matrix */}
+              <StatsMetricGrid layout="kpi6">
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-primary tabular-nums">
+                    {aggStats.totalDarts > 0
+                      ? aggStats.threeDartAvg.toFixed(2)
+                      : nakkaStats?.threeDartAvg && filter.origin !== 'dartify'
+                      ? nakkaStats.threeDartAvg.toFixed(2)
+                      : '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiAvg3')}
+                  </span>
+                  {renderDelta(deltas.threeDartAvg)}
+                </StatsMetricCell>
+
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                    {aggStats.firstNineAvg !== null
+                      ? aggStats.firstNineAvg.toFixed(2)
+                      : '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiFirst9')}
+                  </span>
+                  {renderDelta(deltas.firstNineAvg)}
+                </StatsMetricCell>
+
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                    {aggStats.matchWinRate.toFixed(0)}%
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiMatchWin')}
+                  </span>
+                  <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                    {aggStats.wins}W–{aggStats.losses}L
+                  </span>
+                </StatsMetricCell>
+
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                    {aggStats.doublesAttempts > 0
+                      ? `${aggStats.checkoutRate.toFixed(1)}%`
+                      : '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiCheckoutPct')}
+                  </span>
+                  {renderDelta(deltas.checkoutRate, false, '%')}
+                </StatsMetricCell>
+
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                    {aggStats.averageWinningDarts !== null
+                      ? aggStats.averageWinningDarts.toFixed(1)
+                      : '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiAvgDartsLeg')}
+                  </span>
+                  {renderDelta(deltas.averageWinningDarts, true)}
+                </StatsMetricCell>
+
+                <StatsMetricCell className="py-3.5">
+                  <span className="text-2xl sm:text-3xl font-mono font-bold text-foreground tabular-nums">
+                    {aggStats.oneEightiesCount}
+                  </span>
+                  <span className="text-xs text-muted-foreground mt-1">
+                    {t('kpiMaximums')}
+                  </span>
+                  {aggStats.highestFinish > 0 && (
+                    <span className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                      {t('highestCheckout')}: {aggStats.highestFinish}
                     </span>
                   )}
-                  {stats.podiumsCount > 0 && (
+                </StatsMetricCell>
+              </StatsMetricGrid>
+
+              {/* Clean Footer Summary Strip */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+                  {aggStats.totalDarts > 0 && (
                     <span>
-                      · {stats.podiumsCount} {t('podiums')}
+                      {t('oneDartAvgNote', {
+                        oneDart: aggStats.oneDartAvg.toFixed(2),
+                        visits: aggStats.totalVisits,
+                      })}
+                    </span>
+                  )}
+                  {aggStats.dartifyMatchesCount > 0 && aggStats.nakkaMatchesCount > 0 && (
+                    <span>
+                      {t('originComparisonSummary', {
+                        dartifyAvg:
+                          aggStats.dartifyAvg !== null
+                            ? aggStats.dartifyAvg.toFixed(2)
+                            : '—',
+                        dartifyCount: aggStats.dartifyMatchesCount,
+                        nakkaAvg:
+                          aggStats.nakkaAvg !== null ? aggStats.nakkaAvg.toFixed(2) : '—',
+                        nakkaCount: aggStats.nakkaMatchesCount,
+                      })}
                     </span>
                   )}
                 </div>
-              )}
-            </div>
-          </section>
 
-          {/* LAYER 3: Interactive Trend Engine */}
-          <section className="space-y-4 border-b border-border/40 pb-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="size-4 shrink-0 text-primary" />
-                <h3 className="text-base font-semibold text-foreground">
-                  {t('trendSectionTitle')}
-                </h3>
+                {filter.origin !== 'nakka' && stats.totalTournaments > 0 && (
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono">
+                    <span>
+                      {t('tournamentsPlayed', { count: stats.totalTournaments })}
+                    </span>
+                    {stats.tournamentsWon > 0 && (
+                      <span>
+                        · {stats.tournamentsWon} {t('firstPlaces')}
+                      </span>
+                    )}
+                    {stats.podiumsCount > 0 && (
+                      <span>
+                        · {stats.podiumsCount} {t('podiums')}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                {/* Interactive Resolution Switcher (By Match / By Leg / Day / Week / Month) */}
-                <Tabs
-                  value={trendResolution}
-                  onValueChange={(v) => setTrendResolution(v as TrendResolution)}
-                >
-                  <TabsList
-                    variant="default"
-                    size="sm"
-                    className="grid grid-cols-5 sm:inline-flex"
+      {filteredMatches.length > 0 && (
+        <>
+          {/* CARD 2: Interactive Performance Trajectory */}
+          <Card>
+            <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-border/40">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="size-4 shrink-0 text-primary" />
+                  <CardTitle className="text-base">{t('trendSectionTitle')}</CardTitle>
+                </div>
+
+                {/* Mobile (< sm): Clean Labeled 2-Col Selects (Zero Pill Cramping) */}
+                <div className="grid grid-cols-2 gap-2.5 sm:hidden">
+                  <div className="space-y-1">
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('resolutionLabel')}
+                    </span>
+                    <Select
+                      value={trendResolution}
+                      onValueChange={(v) => setTrendResolution(v as TrendResolution)}
+                    >
+                      <SelectTrigger className="h-8 w-full text-xs px-2.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="match">{t('resolutionMatch')}</SelectItem>
+                        <SelectItem value="leg">{t('resolutionLeg')}</SelectItem>
+                        <SelectItem value="day">{t('resolutionDay')}</SelectItem>
+                        <SelectItem value="week">{t('resolutionWeek')}</SelectItem>
+                        <SelectItem value="month">{t('resolutionMonth')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="block text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('metricLabel')}
+                    </span>
+                    <Select
+                      value={trendMetric}
+                      onValueChange={(v) => setTrendMetric(v as TrendMetricKey)}
+                    >
+                      <SelectTrigger className="h-8 w-full text-xs px-2.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="avg">{t('metricAvg')}</SelectItem>
+                        <SelectItem value="f9">{t('metricF9')}</SelectItem>
+                        <SelectItem value="co">{t('metricCo')}</SelectItem>
+                        <SelectItem value="dpl">{t('metricDpl')}</SelectItem>
+                        <SelectItem value="t80">{t('metric180')}</SelectItem>
+                        <SelectItem value="legwin">{t('metricLegWin')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Desktop/Tablet (sm+): Inline Resolution Pills + Metric Select */}
+                <div className="hidden sm:flex flex-wrap items-center gap-2.5">
+                  <Tabs
+                    value={trendResolution}
+                    onValueChange={(v) => setTrendResolution(v as TrendResolution)}
                   >
-                    <TabsTrigger value="match" className="h-8 text-xs justify-center">
-                      {t('resolutionMatch')}
-                    </TabsTrigger>
-                    <TabsTrigger value="leg" className="h-8 text-xs justify-center">
-                      {t('resolutionLeg')}
-                    </TabsTrigger>
-                    <TabsTrigger value="day" className="h-8 text-xs justify-center">
-                      {t('resolutionDay')}
-                    </TabsTrigger>
-                    <TabsTrigger value="week" className="h-8 text-xs justify-center">
-                      {t('resolutionWeek')}
-                    </TabsTrigger>
-                    <TabsTrigger value="month" className="h-8 text-xs justify-center">
-                      {t('resolutionMonth')}
-                    </TabsTrigger>
-                  </TabsList>
-                </Tabs>
+                    <TabsList variant="default" size="sm" className="inline-flex">
+                      <TabsTrigger value="match" className="h-8 text-xs">
+                        {t('resolutionMatch')}
+                      </TabsTrigger>
+                      <TabsTrigger value="leg" className="h-8 text-xs">
+                        {t('resolutionLeg')}
+                      </TabsTrigger>
+                      <TabsTrigger value="day" className="h-8 text-xs">
+                        {t('resolutionDay')}
+                      </TabsTrigger>
+                      <TabsTrigger value="week" className="h-8 text-xs">
+                        {t('resolutionWeek')}
+                      </TabsTrigger>
+                      <TabsTrigger value="month" className="h-8 text-xs">
+                        {t('resolutionMonth')}
+                      </TabsTrigger>
+                    </TabsList>
+                  </Tabs>
 
-                <Select
-                  value={trendMetric}
-                  onValueChange={(v) => setTrendMetric(v as TrendMetricKey)}
-                >
-                  <SelectTrigger className="h-8 w-auto min-w-[145px] text-xs px-2.5">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="avg">{t('metricAvg')}</SelectItem>
-                    <SelectItem value="f9">{t('metricF9')}</SelectItem>
-                    <SelectItem value="co">{t('metricCo')}</SelectItem>
-                    <SelectItem value="dpl">{t('metricDpl')}</SelectItem>
-                    <SelectItem value="t80">{t('metric180')}</SelectItem>
-                    <SelectItem value="legwin">{t('metricLegWin')}</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Select
+                    value={trendMetric}
+                    onValueChange={(v) => setTrendMetric(v as TrendMetricKey)}
+                  >
+                    <SelectTrigger className="h-8 w-[155px] text-xs px-2.5">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="avg">{t('metricAvg')}</SelectItem>
+                      <SelectItem value="f9">{t('metricF9')}</SelectItem>
+                      <SelectItem value="co">{t('metricCo')}</SelectItem>
+                      <SelectItem value="dpl">{t('metricDpl')}</SelectItem>
+                      <SelectItem value="t80">{t('metric180')}</SelectItem>
+                      <SelectItem value="legwin">{t('metricLegWin')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-            </div>
+            </CardHeader>
 
-            <PlayerTrendChartSvg
-              series={trendSeries}
-              metric={trendMetric}
-              resolution={trendResolution}
-              activeBucketStart={filter.bucketRange?.start ?? null}
-              onPointClick={handlePointClick}
-              locale={locale}
-              labels={{
-                noData: t('chartNoData'),
-                seriesLabel:
-                  trendMetric === 'avg'
-                    ? t('metricAvg')
-                    : trendMetric === 'f9'
-                    ? t('metricF9')
-                    : trendMetric === 'co'
-                    ? t('metricCo')
-                    : trendMetric === 'dpl'
-                    ? t('metricDpl')
-                    : trendMetric === 't80'
-                    ? t('metric180')
-                    : t('metricLegWin'),
-                movingAvgLabel: t('chartMovingAvg'),
-                baselineLabel: t('chartBaseline'),
-                vsPrefix: t('vsPrefix'),
-                winTag: t('winShort'),
-                lossTag: t('lossShort'),
-                matchesInBucket: (count) => t('chartMatchesInBucket', { count }),
-                clickBucketHint: t('chartClickBucketHint'),
-                clickMatchHint: t('chartClickMatchHint'),
-                clearBucket: t('clearBucket'),
-              }}
-            />
-          </section>
+            <CardContent className="p-4 sm:p-6 pt-4 sm:pt-5">
+              <PlayerTrendChartSvg
+                series={trendSeries}
+                metric={trendMetric}
+                resolution={trendResolution}
+                activeBucketStart={filter.bucketRange?.start ?? null}
+                onPointClick={handlePointClick}
+                locale={locale}
+                labels={{
+                  noData: t('chartNoData'),
+                  seriesLabel:
+                    trendMetric === 'avg'
+                      ? t('metricAvg')
+                      : trendMetric === 'f9'
+                      ? t('metricF9')
+                      : trendMetric === 'co'
+                      ? t('metricCo')
+                      : trendMetric === 'dpl'
+                      ? t('metricDpl')
+                      : trendMetric === 't80'
+                      ? t('metric180')
+                      : t('metricLegWin'),
+                  movingAvgLabel: t('chartMovingAvg'),
+                  baselineLabel: t('chartBaseline'),
+                  vsPrefix: t('vsPrefix'),
+                  winTag: t('winShort'),
+                  lossTag: t('lossShort'),
+                  matchesInBucket: (count) => t('chartMatchesInBucket', { count }),
+                  clickBucketHint: t('chartClickBucketHint'),
+                  clickMatchHint: t('chartClickMatchHint'),
+                  clearBucket: t('clearBucket'),
+                  inspectPointAction: t('inspectPointAction'),
+                  filterPeriodAction: t('filterPeriodAction'),
+                }}
+              />
+            </CardContent>
+          </Card>
 
-          {/* LAYER 4: Tier 1 Deep Analytics Sub-Navigation (Progressive Disclosure) */}
-          <div className="space-y-6">
-            <Tabs
-              value={deepTab}
-              onValueChange={(v) => setDeepTab(v as DeepSectionTab)}
-            >
-              <TabsList
-                variant="line"
-                className="w-full justify-start overflow-x-auto no-scrollbar"
+          {/* CARD 3: Detailed Analytics Breakdown (Progressive Disclosure Tabs) */}
+          <Card>
+            <CardHeader className="p-4 sm:p-6 pb-0 sm:pb-0 space-y-3">
+              <div className="flex items-center gap-2">
+                <Layers className="size-4 shrink-0 text-primary" />
+                <CardTitle className="text-base">{t('breakdownSectionTitle')}</CardTitle>
+              </div>
+
+              <Tabs
+                value={deepTab}
+                onValueChange={(v) => setDeepTab(v as DeepSectionTab)}
               >
-                <TabsTrigger value="scoring">{t('tabScoring')}</TabsTrigger>
-                <TabsTrigger value="finishing">
-                  <span>{t('tabFinishing')}</span>
-                  {aggStats.tonPlusFinishesCount > 0 && (
-                    <TabsBadge>{aggStats.tonPlusFinishesCount}</TabsBadge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="opponents">
-                  <span>{t('tabOpponents')}</span>
-                  {aggStats.opponents.length > 0 && (
-                    <TabsBadge>{aggStats.opponents.length}</TabsBadge>
-                  )}
-                </TabsTrigger>
-                <TabsTrigger value="records">{t('tabRecords')}</TabsTrigger>
-                <TabsTrigger value="matches">
-                  <span>{t('tabMatches')}</span>
-                  <TabsBadge>{filteredMatches.length}</TabsBadge>
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
+                <TabsList
+                  variant="line"
+                  className="w-full justify-start overflow-x-auto no-scrollbar"
+                >
+                  <TabsTrigger value="scoring">{t('tabScoring')}</TabsTrigger>
+                  <TabsTrigger value="finishing">
+                    <span>{t('tabFinishing')}</span>
+                    {aggStats.tonPlusFinishesCount > 0 && (
+                      <TabsBadge>{aggStats.tonPlusFinishesCount}</TabsBadge>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="opponents">
+                    <span>{t('tabOpponents')}</span>
+                    {aggStats.opponents.length > 0 && (
+                      <TabsBadge>{aggStats.opponents.length}</TabsBadge>
+                    )}
+                  </TabsTrigger>
+                  <TabsTrigger value="records">{t('tabRecords')}</TabsTrigger>
+                  <TabsTrigger value="matches">
+                    <span>{t('tabMatches')}</span>
+                    <TabsBadge>{filteredMatches.length}</TabsBadge>
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </CardHeader>
 
-            {deepTab === 'scoring' && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                <ScoringHistogramSection
-                  scoreBands={aggStats.scoreBands}
-                  oneHundredsCount={aggStats.oneHundredsCount}
-                  oneFortiesCount={aggStats.oneFortiesCount}
-                  oneEightiesCount={aggStats.oneEightiesCount}
-                  totalVisits={aggStats.totalVisits}
+            <CardContent className="p-4 sm:p-6 pt-5 sm:pt-6">
+              {deepTab === 'scoring' && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+                  <ScoringHistogramSection
+                    scoreBands={aggStats.scoreBands}
+                    oneHundredsCount={aggStats.oneHundredsCount}
+                    oneFortiesCount={aggStats.oneFortiesCount}
+                    oneEightiesCount={aggStats.oneEightiesCount}
+                    totalVisits={aggStats.totalVisits}
+                    labels={{
+                      title: t('histogramTitle'),
+                      subtitle: t('histogramSubtitle'),
+                      totalVisits: t('totalVisitsLabel'),
+                      oneHundredsLabel: t('oneHundredsLabel'),
+                      oneFortiesLabel: t('oneFortiesLabel'),
+                      oneEightiesLabel: t('oneEightiesLabel'),
+                      noData: t('noHistogramData'),
+                    }}
+                  />
+
+                  <LegPacingSection
+                    bestLegDarts={aggStats.bestLegDarts}
+                    averageWinningDarts={aggStats.averageWinningDarts}
+                    worstLegDarts={aggStats.worstLegDarts}
+                    winning501LegsCount={aggStats.winning501LegsCount}
+                    legSpeedBrackets={aggStats.legSpeedBrackets}
+                    holdRate={aggStats.holdRate}
+                    firstThrowWon={aggStats.firstThrowWon}
+                    firstThrowLegs={aggStats.firstThrowLegs}
+                    breakRate={aggStats.breakRate}
+                    secondThrowWon={aggStats.secondThrowWon}
+                    secondThrowLegs={aggStats.secondThrowLegs}
+                    decidingLegWinRate={aggStats.decidingLegWinRate}
+                    decidingLegsWon={aggStats.decidingLegsWon}
+                    decidingLegsPlayed={aggStats.decidingLegsPlayed}
+                    scoringVsFinishingDelta={aggStats.scoringVsFinishingDelta}
+                    labels={{
+                      title: t('pacingTitle'),
+                      subtitle: t('pacingSubtitle'),
+                      bestLeg: t('bestLegLabel'),
+                      avgLeg: t('avgLegLabel'),
+                      worstLeg: t('worstLegLabel'),
+                      dartsUnit: t('dartsShort'),
+                      holdRateLabel: t('holdRateLabel'),
+                      breakRateLabel: t('breakRateLabel'),
+                      decidingLegsLabel: t('decidingLegsLabel'),
+                      firstNineDeltaLabel: t('firstNineDeltaLabel'),
+                      noData: t('noPacingData'),
+                    }}
+                  />
+                </div>
+              )}
+
+              {deepTab === 'finishing' && (
+                <FinishingMatrixSection
+                  highestFinish={aggStats.highestFinish}
+                  checkoutRate={aggStats.checkoutRate}
+                  doublesHit={aggStats.doublesHit}
+                  doublesAttempts={aggStats.doublesAttempts}
+                  tonPlusFinishesCount={aggStats.tonPlusFinishesCount}
+                  finishRanges={aggStats.finishRanges}
+                  highFinishesLog={aggStats.highFinishesLog}
+                  onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                  locale={locale}
                   labels={{
-                    title: t('histogramTitle'),
-                    subtitle: t('histogramSubtitle'),
-                    totalVisits: t('totalVisitsLabel'),
-                    oneHundredsLabel: t('oneHundredsLabel'),
-                    oneFortiesLabel: t('oneFortiesLabel'),
-                    oneEightiesLabel: t('oneEightiesLabel'),
-                    noData: t('noHistogramData'),
+                    title: t('finishingMatrixTitle'),
+                    highestFinish: t('finishingHighest'),
+                    checkoutRate: t('finishingCheckoutPct'),
+                    doublesHitAtt: t('finishingDoublesRatio'),
+                    tonPlusFinishes: t('finishingTonPlusCount'),
+                    rangeMatrixTitle: t('finishingMatrixTitle'),
+                    range2_40: t('range2_40'),
+                    range41_80: t('range41_80'),
+                    range81_120: t('range81_120'),
+                    range121_170: t('range121_170'),
+                    highFinishesTitle: t('highFinishesTitle'),
+                    noHighFinishes: t('noHighFinishes'),
+                    casualMatch: t('casualMatch'),
+                    vsPrefix: t('vsPrefix'),
+                    inspectMatch: t('inspectMatch'),
                   }}
                 />
+              )}
 
-                <LegPacingSection
-                  bestLegDarts={aggStats.bestLegDarts}
-                  averageWinningDarts={aggStats.averageWinningDarts}
-                  worstLegDarts={aggStats.worstLegDarts}
-                  winning501LegsCount={aggStats.winning501LegsCount}
-                  legSpeedBrackets={aggStats.legSpeedBrackets}
-                  holdRate={aggStats.holdRate}
-                  firstThrowWon={aggStats.firstThrowWon}
-                  firstThrowLegs={aggStats.firstThrowLegs}
-                  breakRate={aggStats.breakRate}
-                  secondThrowWon={aggStats.secondThrowWon}
-                  secondThrowLegs={aggStats.secondThrowLegs}
-                  decidingLegWinRate={aggStats.decidingLegWinRate}
-                  decidingLegsWon={aggStats.decidingLegsWon}
-                  decidingLegsPlayed={aggStats.decidingLegsPlayed}
-                  scoringVsFinishingDelta={aggStats.scoringVsFinishingDelta}
+              {deepTab === 'opponents' && (
+                <OpponentsLeaderboardSection
+                  opponents={aggStats.opponents}
+                  activeOpponentKey={filter.opponent}
+                  onSelectOpponent={(key) =>
+                    setFilter((prev) => ({ ...prev, opponent: key }))
+                  }
                   labels={{
-                    title: t('pacingTitle'),
-                    subtitle: t('pacingSubtitle'),
-                    bestLeg: t('bestLegLabel'),
-                    avgLeg: t('avgLegLabel'),
-                    worstLeg: t('worstLegLabel'),
-                    dartsUnit: t('dartsShort'),
-                    holdRateLabel: t('holdRateLabel'),
-                    breakRateLabel: t('breakRateLabel'),
-                    decidingLegsLabel: t('decidingLegsLabel'),
-                    firstNineDeltaLabel: t('firstNineDeltaLabel'),
-                    noData: t('noPacingData'),
+                    title: t('opponentsTitle'),
+                    subtitle: t('opponentsSubtitle'),
+                    opponentCol: t('colOpponent'),
+                    recordCol: t('colRecord'),
+                    winPctCol: t('colWinPct'),
+                    legsCol: t('colLegs'),
+                    myAvgCol: t('colMyAvg'),
+                    oppAvgCol: t('colOppAvg'),
+                    highFinishCol: t('colHighFinish'),
+                    filterAction: t('filterOpponentBtn'),
+                    filteredActive: t('filteredOpponentActive'),
+                    noOpponents: t('noOpponents'),
                   }}
                 />
-              </div>
-            )}
+              )}
 
-            {deepTab === 'finishing' && (
-              <FinishingMatrixSection
-                highestFinish={aggStats.highestFinish}
-                checkoutRate={aggStats.checkoutRate}
-                doublesHit={aggStats.doublesHit}
-                doublesAttempts={aggStats.doublesAttempts}
-                tonPlusFinishesCount={aggStats.tonPlusFinishesCount}
-                finishRanges={aggStats.finishRanges}
-                highFinishesLog={aggStats.highFinishesLog}
-                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
-                locale={locale}
-                labels={{
-                  title: t('finishingMatrixTitle'),
-                  highestFinish: t('finishingHighest'),
-                  checkoutRate: t('finishingCheckoutPct'),
-                  doublesHitAtt: t('finishingDoublesRatio'),
-                  tonPlusFinishes: t('finishingTonPlusCount'),
-                  rangeMatrixTitle: t('finishingMatrixTitle'),
-                  range2_40: t('range2_40'),
-                  range41_80: t('range41_80'),
-                  range81_120: t('range81_120'),
-                  range121_170: t('range121_170'),
-                  highFinishesTitle: t('highFinishesTitle'),
-                  noHighFinishes: t('noHighFinishes'),
-                  casualMatch: t('casualMatch'),
-                  vsPrefix: t('vsPrefix'),
-                  inspectMatch: t('inspectMatch'),
-                }}
-              />
-            )}
+              {deepTab === 'records' && (
+                <RecordsMilestonesSection
+                  records={aggStats.records}
+                  milestones={aggStats.milestones}
+                  onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                  locale={locale}
+                  labels={{
+                    recordsTitle: t('recordsTitle'),
+                    milestonesTitle: t('milestonesTitle'),
+                    bestMatchAvg: t('recordBestMatchAvg'),
+                    bestMatchF9: t('recordBestMatchF9'),
+                    bestLegDarts: t('recordBestLeg'),
+                    highestFinish: t('recordHighestFinish'),
+                    most180sInMatch: t('recordMost180s'),
+                    longestMatchWinStreak: t('recordWinStreakMatches'),
+                    longestLegWinStreak: t('recordWinStreakLegs'),
+                    currentStreak: t('currentStreakLabel'),
+                    streakWins: (count) => t('streakWins', { count }),
+                    streakLosses: (count) => t('streakLosses', { count }),
+                    dartsSuffix: t('dartsFullUnit'),
+                    matchesSuffix: t('matchesFullUnit'),
+                    legsSuffix: t('legsFullUnit'),
+                    vsPrefix: t('vsPrefix'),
+                    inspectMatch: t('inspectMatch'),
+                    milestoneFirstMatch: t('milestoneFirstMatch'),
+                    milestoneFirst180: t('milestoneFirst180'),
+                    milestoneFirstTonFinish: t('milestoneFirstTonFinish'),
+                    milestoneFirst170: t('milestoneFirst170'),
+                    milestoneFirst12Darter: t('milestoneFirst12Darter'),
+                    milestoneLocked: t('milestoneLocked'),
+                    milestoneMatchNumber: (num) => t('milestoneMatchNumber', { num }),
+                  }}
+                />
+              )}
 
-            {deepTab === 'opponents' && (
-              <OpponentsLeaderboardSection
-                opponents={aggStats.opponents}
-                activeOpponentKey={filter.opponent}
-                onSelectOpponent={(key) =>
-                  setFilter((prev) => ({ ...prev, opponent: key }))
-                }
-                labels={{
-                  title: t('opponentsTitle'),
-                  subtitle: t('opponentsSubtitle'),
-                  opponentCol: t('colOpponent'),
-                  recordCol: t('colRecord'),
-                  winPctCol: t('colWinPct'),
-                  legsCol: t('colLegs'),
-                  myAvgCol: t('colMyAvg'),
-                  oppAvgCol: t('colOppAvg'),
-                  highFinishCol: t('colHighFinish'),
-                  filterAction: t('filterOpponentBtn'),
-                  filteredActive: t('filteredOpponentActive'),
-                  noOpponents: t('noOpponents'),
-                }}
-              />
-            )}
-
-            {deepTab === 'records' && (
-              <RecordsMilestonesSection
-                records={aggStats.records}
-                milestones={aggStats.milestones}
-                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
-                locale={locale}
-                labels={{
-                  recordsTitle: t('recordsTitle'),
-                  milestonesTitle: t('milestonesTitle'),
-                  bestMatchAvg: t('recordBestMatchAvg'),
-                  bestMatchF9: t('recordBestMatchF9'),
-                  bestLegDarts: t('recordBestLeg'),
-                  highestFinish: t('recordHighestFinish'),
-                  most180sInMatch: t('recordMost180s'),
-                  longestMatchWinStreak: t('recordWinStreakMatches'),
-                  longestLegWinStreak: t('recordWinStreakLegs'),
-                  currentStreak: t('currentStreakLabel'),
-                  streakWins: (count) => t('streakWins', { count }),
-                  streakLosses: (count) => t('streakLosses', { count }),
-                  dartsSuffix: t('dartsFullUnit'),
-                  matchesSuffix: t('matchesFullUnit'),
-                  legsSuffix: t('legsFullUnit'),
-                  vsPrefix: t('vsPrefix'),
-                  inspectMatch: t('inspectMatch'),
-                  milestoneFirstMatch: t('milestoneFirstMatch'),
-                  milestoneFirst180: t('milestoneFirst180'),
-                  milestoneFirstTonFinish: t('milestoneFirstTonFinish'),
-                  milestoneFirst170: t('milestoneFirst170'),
-                  milestoneFirst12Darter: t('milestoneFirst12Darter'),
-                  milestoneLocked: t('milestoneLocked'),
-                  milestoneMatchNumber: (num) => t('milestoneMatchNumber', { num }),
-                }}
-              />
-            )}
-
-            {deepTab === 'matches' && (
-              <MatchHistorySection
-                matches={filteredMatches}
-                onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
-                locale={locale}
-                labels={{
-                  title: t('matchLogTitle'),
-                  searchPlaceholder: t('matchSearchPlaceholder'),
-                  casualMatch: t('casualMatch'),
-                  vsPrefix: t('vsPrefix'),
-                  winShort: t('winShort'),
-                  lossShort: t('lossShort'),
-                  drawShort: t('drawShort'),
-                  originDartify: t('originBadgeDartify'),
-                  originNakka: t('originBadgeNakka'),
-                  avgShort: t('avgShort'),
-                  coShort: t('coShort'),
-                  inspectMatch: t('inspectMatch'),
-                  showMore: (remaining) => t('showMoreMatches', { count: remaining }),
-                  noMatches: t('noMatchesLog'),
-                }}
-              />
-            )}
-          </div>
+              {deepTab === 'matches' && (
+                <MatchHistorySection
+                  matches={filteredMatches}
+                  onInspectMatch={(matchId) => setInspectedMatchId(matchId)}
+                  locale={locale}
+                  labels={{
+                    title: t('matchLogTitle'),
+                    searchPlaceholder: t('matchSearchPlaceholder'),
+                    casualMatch: t('casualMatch'),
+                    vsPrefix: t('vsPrefix'),
+                    winShort: t('winShort'),
+                    lossShort: t('lossShort'),
+                    drawShort: t('drawShort'),
+                    originDartify: t('originBadgeDartify'),
+                    originNakka: t('originBadgeNakka'),
+                    avgShort: t('avgShort'),
+                    coShort: t('coShort'),
+                    inspectMatch: t('inspectMatch'),
+                    showMore: (remaining) => t('showMoreMatches', { count: remaining }),
+                    noMatches: t('noMatchesLog'),
+                  }}
+                />
+              )}
+            </CardContent>
+          </Card>
         </>
       )}
 
-      {/* Match Detail Inspection Modal (Layer 5) */}
+      {/* Match Detail Inspection Modal */}
       <MatchDetailDialog
         match={inspectedMatch}
         open={inspectedMatch !== null}

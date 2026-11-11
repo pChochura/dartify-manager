@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { StatsMetricCell, StatsMetricGrid } from '@/components/stats/StatsMetricGrid';
 import { Clock } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
@@ -74,36 +75,38 @@ export function LegPacingSection({
       <div className="flex items-center gap-2">
         <Clock className="size-4 shrink-0 text-primary" />
         <h4 className="text-sm font-semibold text-foreground">{labels.title}</h4>
-        <span className="text-xs text-muted-foreground">· {labels.subtitle}</span>
+        <span className="text-xs text-muted-foreground hidden sm:inline">
+          · {labels.subtitle}
+        </span>
       </div>
 
-      {/* Best / Average / Worst 501 Leg Divided Strip */}
-      <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-y border-border/30 py-3">
-        <div className="flex-1 min-w-[95px] px-4 first:pl-0 flex flex-col items-center text-center">
+      {/* Best / Average / Worst 501 Leg Hairline-Divided Strip */}
+      <StatsMetricGrid layout="triple">
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-primary tabular-nums">
             {bestLegDarts !== null ? bestLegDarts : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.bestLeg}
           </span>
-        </div>
-        <div className="flex-1 min-w-[95px] px-4 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tabular-nums">
             {averageWinningDarts !== null ? averageWinningDarts.toFixed(1) : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.avgLeg}
           </span>
-        </div>
-        <div className="flex-1 min-w-[95px] px-4 last:pr-0 flex flex-col items-center text-center">
+        </StatsMetricCell>
+        <StatsMetricCell>
           <span className="text-xl sm:text-2xl font-mono font-bold text-foreground tabular-nums">
             {worstLegDarts !== null ? worstLegDarts : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 leading-tight">
             {labels.worstLeg}
           </span>
-        </div>
-      </div>
+        </StatsMetricCell>
+      </StatsMetricGrid>
 
       {/* 9-Bucket Leg Speed Distribution */}
       {winning501LegsCount === 0 ? (
@@ -120,7 +123,7 @@ export function LegPacingSection({
             const isFast = idx <= 2;
 
             return (
-              <div key={rangeLabel} className="flex items-center gap-3 py-1.5 text-xs">
+              <div key={rangeLabel} className="flex items-center gap-3 py-2 text-xs">
                 <span
                   className={cn(
                     'w-14 font-mono shrink-0',
@@ -129,7 +132,7 @@ export function LegPacingSection({
                 >
                   {rangeLabel} {labels.dartsUnit}
                 </span>
-                <div className="flex-1 h-2 bg-muted/30 rounded-full overflow-hidden">
+                <div className="flex-1 h-2.5 bg-muted/30 rounded-full overflow-hidden">
                   <div
                     className={cn(
                       'h-full rounded-full transition-[width] duration-300',
@@ -139,7 +142,7 @@ export function LegPacingSection({
                         ? 'bg-primary/75'
                         : 'bg-foreground/45'
                     )}
-                    style={{ width: `${Math.max(count > 0 ? 2 : 0, widthPct)}%` }}
+                    style={{ width: `${Math.max(count > 0 ? 3 : 0, widthPct)}%` }}
                   />
                 </div>
                 <span className="w-8 text-right font-mono font-semibold text-foreground tabular-nums shrink-0">
@@ -154,49 +157,49 @@ export function LegPacingSection({
         </div>
       )}
 
-      {/* Situational Edge Strip: Hold / Break / Deciders / Dropoff */}
-      <div className="flex items-stretch divide-x divide-border/40 overflow-x-auto stylized-scrollbar border-t border-border/30 pt-3">
-        <div className="flex-1 min-w-[115px] px-3 first:pl-0 flex flex-col items-center text-center">
-          <span className="text-base sm:text-lg font-mono font-bold text-foreground tabular-nums">
+      {/* Situational Edge Divided Matrix: 2x2 Mobile -> 4-Column Desktop */}
+      <StatsMetricGrid layout="quad">
+        <StatsMetricCell>
+          <span className="text-lg font-mono font-bold text-foreground tabular-nums">
             {holdRate !== null ? `${holdRate.toFixed(1)}%` : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
             {labels.holdRateLabel}
             {firstThrowLegs > 0 ? ` (${firstThrowWon}/${firstThrowLegs})` : ''}
           </span>
-        </div>
+        </StatsMetricCell>
 
-        <div className="flex-1 min-w-[115px] px-3 flex flex-col items-center text-center">
-          <span className="text-base sm:text-lg font-mono font-bold text-foreground tabular-nums">
+        <StatsMetricCell>
+          <span className="text-lg font-mono font-bold text-foreground tabular-nums">
             {breakRate !== null ? `${breakRate.toFixed(1)}%` : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
             {labels.breakRateLabel}
             {secondThrowLegs > 0 ? ` (${secondThrowWon}/${secondThrowLegs})` : ''}
           </span>
-        </div>
+        </StatsMetricCell>
 
-        <div className="flex-1 min-w-[115px] px-3 flex flex-col items-center text-center">
-          <span className="text-base sm:text-lg font-mono font-bold text-foreground tabular-nums">
+        <StatsMetricCell>
+          <span className="text-lg font-mono font-bold text-foreground tabular-nums">
             {decidingLegWinRate !== null ? `${decidingLegWinRate.toFixed(1)}%` : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
             {labels.decidingLegsLabel}
             {decidingLegsPlayed > 0 ? ` (${decidingLegsWon}/${decidingLegsPlayed})` : ''}
           </span>
-        </div>
+        </StatsMetricCell>
 
-        <div className="flex-1 min-w-[115px] px-3 last:pr-0 flex flex-col items-center text-center">
-          <span className="text-base sm:text-lg font-mono font-bold text-foreground tabular-nums">
+        <StatsMetricCell>
+          <span className="text-lg font-mono font-bold text-foreground tabular-nums">
             {scoringVsFinishingDelta !== null
               ? `${scoringVsFinishingDelta > 0 ? '+' : ''}${scoringVsFinishingDelta.toFixed(1)}`
               : '—'}
           </span>
-          <span className="text-[11px] text-muted-foreground mt-0.5 whitespace-nowrap">
+          <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
             {labels.firstNineDeltaLabel}
           </span>
-        </div>
-      </div>
+        </StatsMetricCell>
+      </StatsMetricGrid>
     </section>
   );
 }
