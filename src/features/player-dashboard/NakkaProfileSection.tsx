@@ -319,24 +319,24 @@ export function NakkaProfileSection({
           )}
 
           {/* Canonical Divided Metric Strip */}
-          <div className="flex items-stretch divide-x divide-border/40 border-t border-b border-border/40 bg-muted/[0.02] text-center overflow-x-auto stylized-scrollbar py-3">
+          <div className="flex items-stretch divide-x divide-border/40 border-t border-b border-border/40 bg-muted/[0.02] text-center overflow-x-auto stylized-scrollbar py-4 sm:py-5">
             {/* 3-Dart Avg */}
-            <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-              <span className="font-mono font-black text-base sm:text-lg text-foreground">
+            <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+              <span className="font-mono font-black text-xl sm:text-2xl text-foreground">
                 {displayStats.threeDartAvg.toFixed(2)}
               </span>
-              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+              <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                 {t('avg3')}
               </span>
             </div>
 
             {/* First 9 Avg */}
             {displayStats.firstNineAvg !== undefined && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-black text-base sm:text-lg text-foreground">
+              <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+                <span className="font-mono font-black text-xl sm:text-2xl text-foreground">
                   {displayStats.firstNineAvg.toFixed(2)}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                   {t('first9Avg')}
                 </span>
               </div>
@@ -344,33 +344,33 @@ export function NakkaProfileSection({
 
             {/* Highest Finish */}
             {displayStats.highestFinish !== undefined && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-black text-base sm:text-lg text-primary">
+              <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+                <span className="font-mono font-black text-xl sm:text-2xl text-primary">
                   {displayStats.highestFinish}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                   {t('highestFinish')}
                 </span>
               </div>
             )}
 
             {/* 180s */}
-            <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-              <span className="font-mono font-black text-base sm:text-lg text-foreground">
+            <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+              <span className="font-mono font-black text-xl sm:text-2xl text-foreground">
                 {displayStats.oneEighties}
               </span>
-              <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+              <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                 {t('oneEighties')}
               </span>
             </div>
 
             {/* Legs Won */}
             {displayStats.totalLegsWon !== undefined && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-black text-base sm:text-lg text-foreground">
+              <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+                <span className="font-mono font-black text-xl sm:text-2xl text-foreground">
                   {displayStats.totalLegsWon}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                   {t('legsWon')}
                 </span>
               </div>
@@ -378,11 +378,11 @@ export function NakkaProfileSection({
 
             {/* Matches Won */}
             {displayStats.totalMatchesWon !== undefined && (
-              <div className="flex-1 min-w-[85px] px-3 flex flex-col items-center justify-center gap-0.5">
-                <span className="font-mono font-black text-base sm:text-lg text-foreground">
+              <div className="flex-1 min-w-[125px] sm:min-w-[140px] px-3 sm:px-4 flex flex-col items-center justify-center gap-1">
+                <span className="font-mono font-black text-xl sm:text-2xl text-foreground">
                   {displayStats.totalMatchesWon}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider whitespace-nowrap">
+                <span className="text-[10px] sm:text-[11px] uppercase font-bold text-muted-foreground tracking-tight sm:tracking-normal text-center max-w-[130px] leading-tight">
                   {t('matchesWon')}
                 </span>
               </div>
