@@ -7,6 +7,10 @@ import { NakkaHttpClient } from './client';
 import { mapNakkaMatchDetailToTurns } from '@/domain/integrations/nakka/mapper';
 import { deriveScoreFromThrows } from '@/domain/integrations/nakka/score-derivation';
 import { createClient } from '@/lib/supabase/server';
+import {
+  insertThrowsSafely,
+  nakkaTurnsToThrowInserts,
+} from '@/infrastructure/supabase/throws-writes';
 
 const PACING_DELAY_MS = 600;
 
@@ -135,22 +139,9 @@ async function runServerThrottledSync(tournamentId: string): Promise<void> {
 
           await supabase.from('throws').delete().eq('match_id', match.id);
 
-          const baseTime = Date.now();
-          const rowsToInsert = turns.map((t, idx) => ({
-            id: crypto.randomUUID(),
-            match_id: match.id,
-            leg_number: t.legNumber,
-            round_number: t.roundNumber,
-            player_id: t.playerId,
-            points_scored: t.pointsScored,
-            score_before: t.scoreBefore,
-            score_after: t.scoreAfter,
-            is_bust: t.isBust,
-            thrower_slot: t.throwerSlot,
-            created_at: new Date(baseTime + idx * 100).toISOString(),
-          }));
+          const rowsToInsert = nakkaTurnsToThrowInserts(match.id, turns);
 
-          const { error: insErr } = await supabase.from('throws').insert(rowsToInsert);
+          const { error: insErr } = await insertThrowsSafely(supabase, rowsToInsert);
           if (!insErr) {
             downloadedIds.add(match.id);
 

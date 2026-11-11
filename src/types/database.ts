@@ -799,6 +799,8 @@ export type Database = {
       throws: {
         Row: {
           created_at: string | null
+          darts_at_double?: number | null
+          darts_thrown?: number | null
           id: string
           is_bust: boolean | null
           leg_number: number
@@ -812,6 +814,8 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
+          darts_at_double?: number | null
+          darts_thrown?: number | null
           id?: string
           is_bust?: boolean | null
           leg_number: number
@@ -825,6 +829,8 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
+          darts_at_double?: number | null
+          darts_thrown?: number | null
           id?: string
           is_bust?: boolean | null
           leg_number?: number

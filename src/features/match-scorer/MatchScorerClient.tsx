@@ -350,6 +350,8 @@ export function MatchScorerClient({
   }, [isCricket, cricketLegState]);
 
   const [selectedDartsAtDouble, setSelectedDartsAtDouble] = useState<number>(3);
+  const latestCheckoutDartsRef = React.useRef<number | null>(null);
+  latestCheckoutDartsRef.current = throws[0]?.darts_thrown ?? null;
 
   const possibleLegDartOptions = useMemo(() => {
     if (!legWonData?.checkoutScore) return [3];
@@ -364,18 +366,22 @@ export function MatchScorerClient({
   useEffect(() => {
     if (legWonData?.checkoutScore) {
       const opts = getPossibleCheckoutDarts(legWonData.checkoutScore);
-      const defaultVal = opts[opts.length - 1] ?? 3;
+      const recorded = latestCheckoutDartsRef.current;
+      const defaultVal =
+        recorded != null && opts.includes(recorded) ? recorded : opts[opts.length - 1] ?? 3;
       setSelectedDartsAtDouble(defaultVal);
-      setDartsAtDouble(defaultVal);
+      setDartsAtDouble(defaultVal, undefined, defaultVal);
     }
   }, [legWonData?.checkoutScore, setDartsAtDouble]);
 
   useEffect(() => {
     if (matchWonData?.checkoutScore) {
       const opts = getPossibleCheckoutDarts(matchWonData.checkoutScore);
-      const defaultVal = opts[opts.length - 1] ?? 3;
+      const recorded = latestCheckoutDartsRef.current;
+      const defaultVal =
+        recorded != null && opts.includes(recorded) ? recorded : opts[opts.length - 1] ?? 3;
       setSelectedDartsAtDouble(defaultVal);
-      setDartsAtDouble(defaultVal);
+      setDartsAtDouble(defaultVal, undefined, defaultVal);
     }
   }, [matchWonData?.checkoutScore, setDartsAtDouble]);
 
@@ -1070,7 +1076,7 @@ export function MatchScorerClient({
                       variant="outline"
                       onClick={() => {
                         setSelectedDartsAtDouble(numDarts);
-                        setDartsAtDouble(numDarts);
+                        setDartsAtDouble(numDarts, undefined, numDarts);
                       }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
@@ -1151,7 +1157,7 @@ export function MatchScorerClient({
                       variant="outline"
                       onClick={() => {
                         setSelectedDartsAtDouble(numDarts);
-                        setDartsAtDouble(numDarts);
+                        setDartsAtDouble(numDarts, undefined, numDarts);
                       }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',

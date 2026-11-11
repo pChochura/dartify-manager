@@ -24,6 +24,8 @@ export interface ThrowSummary {
   scoreAfter: number;
   legNumber?: number;
   roundNumber?: number;
+  dartsThrown?: number | null;
+  dartsAtDouble?: number | null;
 }
 
 export interface PlayerMatchLegSummary {

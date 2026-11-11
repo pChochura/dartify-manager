@@ -992,6 +992,7 @@ export function useMatchScorer({
         res = reduceMatchSession(current, {
           type: 'RECORD_THROW',
           points: botTurn.points,
+          dartsThrown: botTurn.dartsUsed,
         });
       } else {
         res = reduceMatchSession(current, {
@@ -1576,16 +1577,20 @@ export function useMatchScorer({
     setIsResolvingTiebreaker(false);
   };
 
-  const setDartsAtDouble = useCallback((dartsAtDouble: number, throwId?: string) => {
-    setSession((prev) => {
-      const res = reduceMatchSession(prev, {
-        type: 'SET_DARTS_AT_DOUBLE',
-        throwId,
-        dartsAtDouble,
+  const setDartsAtDouble = useCallback(
+    (dartsAtDouble: number, throwId?: string, dartsThrown?: number) => {
+      setSession((prev) => {
+        const res = reduceMatchSession(prev, {
+          type: 'SET_DARTS_AT_DOUBLE',
+          throwId,
+          dartsAtDouble,
+          dartsThrown,
+        });
+        return res.state;
       });
-      return res.state;
-    });
-  }, []);
+    },
+    []
+  );
 
   return {
     match,

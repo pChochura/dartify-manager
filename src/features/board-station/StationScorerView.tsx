@@ -264,7 +264,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
-          setDartsAtDouble(val);
+          setDartsAtDouble(val, undefined, val);
           return;
         }
       }
@@ -296,7 +296,7 @@ export function StationScorerView({
           e.preventDefault();
           e.stopPropagation();
           setSelectedCheckoutDarts(val);
-          setDartsAtDouble(val);
+          setDartsAtDouble(val, undefined, val);
           return;
         }
       }
@@ -1146,7 +1146,7 @@ export function StationScorerView({
                       variant="outline"
                       onClick={() => {
                         setSelectedCheckoutDarts(numDarts);
-                        controller.setDartsAtDouble(numDarts);
+                        controller.setDartsAtDouble(numDarts, undefined, numDarts);
                       }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',
@@ -1237,7 +1237,7 @@ export function StationScorerView({
                       variant="outline"
                       onClick={() => {
                         setSelectedCheckoutDarts(numDarts);
-                        controller.setDartsAtDouble(numDarts);
+                        controller.setDartsAtDouble(numDarts, undefined, numDarts);
                       }}
                       className={cn(
                         'h-12 sm:h-14 rounded-2xl text-sm sm:text-base font-black flex items-center justify-center gap-2 transition-all cursor-pointer shadow-xs border-2 w-full',

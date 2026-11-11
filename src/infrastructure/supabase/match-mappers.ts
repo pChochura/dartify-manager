@@ -148,6 +148,8 @@ export function throwFromRow(row: ThrowRow): Throw {
     isBust: row.is_bust,
     throwerSlot: row.thrower_slot ?? null,
     createdAt: row.created_at,
+    dartsAtDouble: row.darts_at_double ?? null,
+    dartsThrown: row.darts_thrown ?? null,
   };
 }
 
@@ -164,6 +166,8 @@ export function throwToRow(throwModel: Throw): ThrowRow {
     is_bust: throwModel.isBust,
     thrower_slot: throwModel.throwerSlot ?? null,
     created_at: throwModel.createdAt,
+    ...(throwModel.dartsAtDouble !== undefined ? { darts_at_double: throwModel.dartsAtDouble } : {}),
+    ...(throwModel.dartsThrown !== undefined ? { darts_thrown: throwModel.dartsThrown } : {}),
   };
 }
 
@@ -178,5 +182,7 @@ export function newThrowToInsert(newThrow: NewThrow): Database['public']['Tables
     score_after: newThrow.scoreAfter,
     is_bust: newThrow.isBust,
     thrower_slot: newThrow.throwerSlot ?? null,
+    ...(newThrow.dartsAtDouble !== undefined ? { darts_at_double: newThrow.dartsAtDouble } : {}),
+    ...(newThrow.dartsThrown !== undefined ? { darts_thrown: newThrow.dartsThrown } : {}),
   };
 }

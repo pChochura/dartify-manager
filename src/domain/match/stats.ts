@@ -1,6 +1,8 @@
 // Pure TypeScript domain logic for live match calculations & player statistics.
 // ZERO imports from React, Next.js, or Supabase.
 
+import { getPossibleCheckoutDarts } from '@/domain/tournament/checkouts';
+
 export interface RawOrDomainThrow {
   id?: string;
   playerId?: string | null;
@@ -21,6 +23,34 @@ export interface RawOrDomainThrow {
   thrower_slot?: number | null;
   dartsAtDouble?: number | null;
   darts_at_double?: number | null;
+  dartsThrown?: number | null;
+  darts_thrown?: number | null;
+}
+
+/**
+ * Resolves exact darts thrown in a single visit (1-3 on winning checkouts, 3 otherwise).
+ * Uses `dartsThrown` / `darts_thrown` when recorded (e.g. Nakka -1/-2/-3 or Dartify checkout picker),
+ * falling back to `dartsAtDouble` on checkout turns when valid for the remaining score, or 3 by default.
+ */
+export function resolveVisitDarts(th: RawOrDomainThrow): number {
+  const explicit = th.dartsThrown ?? th.darts_thrown;
+  if (explicit === 1 || explicit === 2 || explicit === 3) {
+    return explicit;
+  }
+
+  const scoreAfter = th.scoreAfter ?? th.score_after;
+  const isBust = Boolean(th.isBust ?? th.is_bust ?? false);
+  if (scoreAfter === 0 && !isBust) {
+    const dad = th.dartsAtDouble ?? th.darts_at_double;
+    if (dad === 1 || dad === 2 || dad === 3) {
+      const scoreBefore = th.scoreBefore ?? th.score_before;
+      if (scoreBefore == null || getPossibleCheckoutDarts(scoreBefore).includes(dad)) {
+        return dad;
+      }
+    }
+  }
+
+  return 3;
 }
 
 export interface HighCheckoutDetail {
@@ -82,6 +112,7 @@ function normalizeThrow(th: RawOrDomainThrow) {
     roundNumber: th.roundNumber ?? th.round_number ?? 1,
     throwerSlot: th.throwerSlot ?? th.thrower_slot ?? null,
     dartsAtDouble: th.dartsAtDouble ?? th.darts_at_double ?? null,
+    dartsThrown: resolveVisitDarts(th),
   };
 }
 
@@ -118,10 +149,11 @@ export function calculatePlayerLiveStats(
   const highCheckoutDetails: HighCheckoutDetail[] = [];
   const allCheckouts: number[] = [];
 
-  // Track points and visits per leg to compute leg averages & best leg
+  // Track points, visits, and darts per leg to compute leg averages & best leg
   const legPoints: Record<number, number> = {};
-  const legThrowsCount: Record<number, number> = {};
+  const legDarts: Record<number, number> = {};
   const legsWon: number[] = [];
+  let totalDarts = 0;
 
   for (const th of playerThrows) {
     const pts = th.pointsScored;
@@ -161,7 +193,8 @@ export function calculatePlayerLiveStats(
     }
 
     legPoints[th.legNumber] = (legPoints[th.legNumber] || 0) + pts;
-    legThrowsCount[th.legNumber] = (legThrowsCount[th.legNumber] || 0) + 1;
+    legDarts[th.legNumber] = (legDarts[th.legNumber] || 0) + th.dartsThrown;
+    totalDarts += th.dartsThrown;
   }
 
   // Sort high finishes descending
@@ -171,9 +204,10 @@ export function calculatePlayerLiveStats(
   // First 9 average (visits with roundNumber <= 3 across all legs)
   const firstNineThrows = playerThrows.filter((t) => t.roundNumber <= 3);
   const firstNinePoints = firstNineThrows.reduce((sum, t) => sum + t.pointsScored, 0);
+  const firstNineDarts = firstNineThrows.reduce((sum, t) => sum + t.dartsThrown, 0);
   const firstNineAvg =
-    firstNineThrows.length > 0
-      ? Math.round((firstNinePoints / firstNineThrows.length) * 10) / 10
+    firstNineDarts > 0
+      ? Math.round(((firstNinePoints / firstNineDarts) * 3) * 10) / 10
       : null;
 
   // Calculate double percentage
@@ -184,39 +218,38 @@ export function calculatePlayerLiveStats(
 
   // Calculate leg averages
   const legAverages: Record<number, number> = {};
-  for (const legStr of Object.keys(legThrowsCount)) {
+  for (const legStr of Object.keys(legDarts)) {
     const legNum = Number(legStr);
-    const visits = legThrowsCount[legNum] || 0;
+    const darts = legDarts[legNum] || 0;
     const pts = legPoints[legNum] || 0;
-    legAverages[legNum] = visits > 0 ? Math.round((pts / visits) * 10) / 10 : 0;
+    legAverages[legNum] = darts > 0 ? Math.round(((pts / darts) * 3) * 10) / 10 : 0;
   }
 
-  const dartsThrown = playerThrows.length * 3;
+  const dartsThrown = totalDarts;
   const threeDartAvg =
-    playerThrows.length > 0
-      ? Math.round((totalPoints / playerThrows.length) * 10) / 10
+    dartsThrown > 0
+      ? Math.round(((totalPoints / dartsThrown) * 3) * 10) / 10
       : 0;
 
   // Current leg stats
   const currentLegThrows = playerThrows.filter(
     (t) => t.legNumber === currentLegNumber
   );
-  const currentLegDarts = currentLegThrows.length * 3;
+  const currentLegDarts = currentLegThrows.reduce((sum, t) => sum + t.dartsThrown, 0);
   const currentLegPoints = currentLegThrows.reduce(
     (sum, t) => sum + t.pointsScored,
     0
   );
   const currentLegAvg =
-    currentLegThrows.length > 0
-      ? Math.round((currentLegPoints / currentLegThrows.length) * 10) / 10
+    currentLegDarts > 0
+      ? Math.round(((currentLegPoints / currentLegDarts) * 3) * 10) / 10
       : 0;
 
   // Best leg (fewest darts thrown to win a leg)
   let bestLegDarts: number | null = null;
   for (const wonLeg of legsWon) {
-    const visits = legThrowsCount[wonLeg] || 0;
-    if (visits > 0) {
-      const darts = visits * 3;
+    const darts = legDarts[wonLeg] || 0;
+    if (darts > 0) {
       if (bestLegDarts === null || darts < bestLegDarts) {
         bestLegDarts = darts;
       }

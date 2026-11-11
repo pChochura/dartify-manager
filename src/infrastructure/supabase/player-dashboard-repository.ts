@@ -18,6 +18,7 @@ import type { LeagueParticipant, TournamentRoundInput, PointsScheme } from '@/do
 import { err, ok } from '@/lib/result';
 import type { Database } from '@/types/database';
 import type { Db } from './match-mappers';
+import { isMissingOptionalThrowColumnError } from './throws-writes';
 import { loadClubRefs } from './read-models/tournament-views';
 
 function parseNakkaStatsSnapshot(raw: unknown): NakkaProfileSnapshot | null {
@@ -553,13 +554,37 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
         let legs: PlayerMatchLegSummary[] | undefined;
 
         if (currentPlayerId) {
-          const { data: throws } = await db
+          type RawTelemetryThrow = {
+            leg_number: number | null;
+            round_number: number | null;
+            points_scored: number;
+            is_bust: boolean | null;
+            score_before: number;
+            score_after: number;
+            thrower_slot: number | null;
+            darts_thrown?: number | null;
+            darts_at_double?: number | null;
+          };
+
+          const throwsAttempt = await db
             .from('throws')
-            .select('leg_number, round_number, points_scored, is_bust, score_before, score_after, thrower_slot')
+            .select('leg_number, round_number, points_scored, is_bust, score_before, score_after, thrower_slot, darts_thrown, darts_at_double')
             .eq('match_id', m.id)
             .eq('player_id', currentPlayerId)
             .order('leg_number', { ascending: true })
             .order('round_number', { ascending: true });
+
+          let throws = throwsAttempt.data as RawTelemetryThrow[] | null;
+          if (throwsAttempt.error && isMissingOptionalThrowColumnError(throwsAttempt.error)) {
+            const fallback = await db
+              .from('throws')
+              .select('leg_number, round_number, points_scored, is_bust, score_before, score_after, thrower_slot')
+              .eq('match_id', m.id)
+              .eq('player_id', currentPlayerId)
+              .order('leg_number', { ascending: true })
+              .order('round_number', { ascending: true });
+            throws = fallback.data as RawTelemetryThrow[] | null;
+          }
 
           const playerThrows = (throws || []).filter(
             (th) => !isDoubles || th.thrower_slot == null || th.thrower_slot === myThrowerSlot
@@ -574,6 +599,8 @@ export function createPlayerDashboardRepository(db: Db): PlayerDashboardReposito
               isBust: !!th.is_bust,
               scoreBefore: th.score_before,
               scoreAfter: th.score_after,
+              dartsThrown: th.darts_thrown ?? null,
+              dartsAtDouble: th.darts_at_double ?? null,
             }));
 
             const turnStats = calculateTurnStats(mappedThrows);

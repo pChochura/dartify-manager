@@ -1,4 +1,5 @@
 import type { MatchRow, PlayerRow, ThrowRow } from '@/types/rows';
+import { resolveVisitDarts } from '@/domain/match/stats';
 import type { TournamentPhase } from './phases';
 import { getTournamentPodium, type TournamentPodium } from './podium';
 
@@ -111,8 +112,8 @@ export function computeTournamentPlayerStats(
     let doublesHit = 0;
     let doublesAttempts = 0;
 
-    // Track leg visit counts for won legs to determine best leg darts
-    const legVisitsWon: Record<string, number> = {};
+    // Track won leg dart counts to determine best leg darts accurately (1-3 on checkout, 3 otherwise)
+    const legDartsWon: Record<string, number> = {};
 
     for (const th of playerThrows) {
       const isBust = Boolean(th.is_bust);
@@ -131,16 +132,17 @@ export function computeTournamentPlayerStats(
         if (pts >= 100) {
           highCheckouts.push(pts);
         }
-        // Count total visits and points in this leg for this player
+        // Count total darts and points in this leg for this player
         const legThrows = playerThrows.filter(
           (t) => t.match_id === th.match_id && (t.leg_number ?? 1) === (th.leg_number ?? 1)
         );
         const playerLegVisits = legThrows.length;
         const totalPointsInLeg = legThrows.reduce((sum, t) => sum + Number(t.points_scored ?? 0), 0);
-        // Only count complete legs: minimum 3 visits (9 darts) for 501 / 2 visits (6 darts) for 301,
-        // and total points scored must reach at least 301 points.
-        if (playerLegVisits >= 3 && totalPointsInLeg >= 301) {
-          legVisitsWon[matchLegKey] = playerLegVisits;
+        // Only count complete legs: >= 2 visits (covers 6-dart 301 & 9+ dart 501)
+        // and total points scored must reach at least 301 points to exclude partial fragments.
+        if (playerLegVisits >= 2 && totalPointsInLeg >= 301) {
+          const totalLegDarts = legThrows.reduce((sum, t) => sum + resolveVisitDarts(t), 0);
+          legDartsWon[matchLegKey] = totalLegDarts;
         }
       } else if (scoreBefore !== null && scoreBefore <= 50) {
         doublesAttempts += 1;
@@ -161,12 +163,9 @@ export function computeTournamentPlayerStats(
     highCheckouts.sort((a, b) => b - a);
 
     let bestLegDarts: number | null = null;
-    for (const visits of Object.values(legVisitsWon)) {
-      if (visits > 0) {
-        const darts = visits * 3;
-        if (bestLegDarts === null || darts < bestLegDarts) {
-          bestLegDarts = darts;
-        }
+    for (const darts of Object.values(legDartsWon)) {
+      if (darts > 0 && (bestLegDarts === null || darts < bestLegDarts)) {
+        bestLegDarts = darts;
       }
     }
 

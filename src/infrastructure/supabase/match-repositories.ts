@@ -8,6 +8,7 @@ import {
   throwToRow,
   type Db,
 } from './match-mappers';
+import { insertSingleThrowSafely, upsertThrowsSafely } from './throws-writes';
 
 export function createMatchRepository(db: Db): MatchRepository {
   return {
@@ -113,7 +114,7 @@ export function createThrowRepository(db: Db): ThrowRepository {
     },
 
     async insert(newThrow) {
-      const { data, error } = await db.from('throws').insert(newThrowToInsert(newThrow)).select('*').single();
+      const { data, error } = await insertSingleThrowSafely(db, newThrowToInsert(newThrow));
       if (error) console.error('Error recording throw:', error);
       return data ? throwFromRow(data) : null;
     },
@@ -144,7 +145,7 @@ export function createThrowRepository(db: Db): ThrowRepository {
       }
 
       const rows = throws.map(throwToRow);
-      const { error: upsertError } = await db.from('throws').upsert(rows);
+      const { error: upsertError } = await upsertThrowsSafely(db, rows);
       if (upsertError) {
         console.error('Error in bulkSync throws upsert:', upsertError);
         throw new Error(upsertError.message);

@@ -158,7 +158,16 @@ Deno.serve(async (req) => {
             const cur = p1Visits[i];
             const scoreBefore = typeof prev?.left === 'number' ? prev.left : baseStart;
             const scoreAfter = typeof cur?.left === 'number' ? cur.left : 0;
-            let pointsScored = typeof cur?.score === 'number' ? cur.score : 0;
+            const rawScore = cur?.score;
+            let pointsScored = typeof rawScore === 'number' ? rawScore : 0;
+            const dartsThrown =
+              scoreAfter === 0 &&
+              typeof rawScore === 'number' &&
+              Number.isInteger(rawScore) &&
+              rawScore >= -3 &&
+              rawScore <= -1
+                ? Math.abs(rawScore)
+                : 3;
             if (pointsScored < 0 && scoreAfter === 0) pointsScored = scoreBefore;
             else if (pointsScored < 0) pointsScored = Math.abs(pointsScored);
             const isBust = pointsScored === 0 && scoreBefore === scoreAfter && scoreBefore > 0;
@@ -176,6 +185,7 @@ Deno.serve(async (req) => {
               score_after: scoreAfter,
               is_bust: isBust,
               thrower_slot: 1,
+              darts_thrown: dartsThrown,
               created_at: new Date(baseTime + rowsToInsert.length * 100).toISOString(),
             });
           }
@@ -185,7 +195,16 @@ Deno.serve(async (req) => {
             const cur = p2Visits[i];
             const scoreBefore = typeof prev?.left === 'number' ? prev.left : baseStart;
             const scoreAfter = typeof cur?.left === 'number' ? cur.left : 0;
-            let pointsScored = typeof cur?.score === 'number' ? cur.score : 0;
+            const rawScore = cur?.score;
+            let pointsScored = typeof rawScore === 'number' ? rawScore : 0;
+            const dartsThrown =
+              scoreAfter === 0 &&
+              typeof rawScore === 'number' &&
+              Number.isInteger(rawScore) &&
+              rawScore >= -3 &&
+              rawScore <= -1
+                ? Math.abs(rawScore)
+                : 3;
             if (pointsScored < 0 && scoreAfter === 0) pointsScored = scoreBefore;
             else if (pointsScored < 0) pointsScored = Math.abs(pointsScored);
             const isBust = pointsScored === 0 && scoreBefore === scoreAfter && scoreBefore > 0;
@@ -203,6 +222,7 @@ Deno.serve(async (req) => {
               score_after: scoreAfter,
               is_bust: isBust,
               thrower_slot: 2,
+              darts_thrown: dartsThrown,
               created_at: new Date(baseTime + rowsToInsert.length * 100).toISOString(),
             });
           }
@@ -211,7 +231,11 @@ Deno.serve(async (req) => {
         if (rowsToInsert.length > 0) {
           // Delete old throws to prevent duplicates
           await supabase.from('throws').delete().eq('match_id', match.id);
-          const { error: insErr } = await supabase.from('throws').insert(rowsToInsert);
+          let { error: insErr } = await supabase.from('throws').insert(rowsToInsert);
+          if (insErr && insErr.message?.toLowerCase().includes('darts_thrown')) {
+            const stripped = rowsToInsert.map(({ darts_thrown: _unused, ...rest }) => rest);
+            ({ error: insErr } = await supabase.from('throws').insert(stripped));
+          }
 
           if (!insErr) {
             newlyDownloaded++;

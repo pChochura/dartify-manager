@@ -3,6 +3,7 @@ import type { Db } from '../match-mappers';
 import { NakkaHttpClient } from '@/infrastructure/integrations/nakka/client';
 import { mapNakkaMatchDetailToTurns } from '@/domain/integrations/nakka/mapper';
 import { deriveScoreFromThrows } from '@/domain/integrations/nakka/score-derivation';
+import { insertThrowsSafely, nakkaTurnsToThrowInserts } from '../throws-writes';
 
 export interface MatchContext {
   match: MatchRow;
@@ -127,21 +128,7 @@ export async function hydrateNakkaThrowsIfMissing(
       });
       if (mappedRes.ok && mappedRes.value.turns.length > 0) {
         const { turns } = mappedRes.value;
-        const baseTime = Date.now();
-        const rowsToInsert = turns.map((t, idx) => ({
-          id: crypto.randomUUID(),
-          match_id: match.id,
-          leg_number: t.legNumber,
-          round_number: t.roundNumber,
-          player_id: t.playerId,
-          points_scored: t.pointsScored,
-          score_before: t.scoreBefore,
-          score_after: t.scoreAfter,
-          is_bust: t.isBust,
-          thrower_slot: t.throwerSlot,
-          created_at: new Date(baseTime + idx * 100).toISOString(),
-        }));
-        await db.from('throws').insert(rowsToInsert);
+        await insertThrowsSafely(db, nakkaTurnsToThrowInserts(match.id, turns));
         throws = await loadThrows(db, matchId);
 
         // Reconcile match row legs and status using derived score

@@ -496,7 +496,17 @@ describe('RECORD_CRICKET_TURN', () => {
     const withDoubleDarts = reduceMatchSession(session, {
       type: 'SET_DARTS_AT_DOUBLE',
       dartsAtDouble: 2,
+      dartsThrown: 1,
     });
     expect(withDoubleDarts.state.throws[0].dartsAtDouble).toBe(2);
+    expect(withDoubleDarts.state.throws[0].dartsThrown).toBe(1);
+
+    const serialized = sessionThrowToRow(withDoubleDarts.state.throws[0]);
+    expect(serialized.darts_thrown).toBe(1);
+    expect(serialized.darts_at_double).toBe(2);
+
+    const hydrated = sessionThrowFromRow(serialized);
+    expect(hydrated.dartsThrown).toBe(1);
+    expect(hydrated.dartsAtDouble).toBe(2);
   });
 });

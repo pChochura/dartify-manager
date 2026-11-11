@@ -1,6 +1,7 @@
 // Pure TypeScript domain analytics engine for Dartify + Nakka extended player stats.
 // Zero imports from React, Next.js, or Supabase.
 
+import { resolveVisitDarts } from '@/domain/match/stats';
 import type {
   NakkaProfileSnapshot,
   PlayerCareerStats,
@@ -297,8 +298,9 @@ export function computeDartifyMatchTelemetry(
 
   for (const th of throws) {
     const pts = th.isBust ? 0 : (th.pointsScored || 0);
+    const visitDarts = resolveVisitDarts(th);
     totalScore += pts;
-    totalDarts += 3;
+    totalDarts += visitDarts;
     scoreBands[scoreToBandIndex(pts)]++;
 
     const legNum = th.legNumber ?? 1;
@@ -332,12 +334,13 @@ export function computeDartifyMatchTelemetry(
 
     legThrows.forEach((th, idx) => {
       const pts = th.isBust ? 0 : (th.pointsScored || 0);
+      const visitDarts = resolveVisitDarts(th);
       legScore += pts;
-      legDarts += 3;
+      legDarts += visitDarts;
 
       if (idx < 3) {
         legF9Score += pts;
-        legF9Darts += 3;
+        legF9Darts += visitDarts;
       }
 
       if (th.scoreAfter === 0 && !th.isBust) {

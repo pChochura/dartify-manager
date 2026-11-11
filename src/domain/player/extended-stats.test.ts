@@ -90,6 +90,59 @@ describe('computeDartifyMatchTelemetry', () => {
     expect(telemetry.legs[1].doublesAttempts).toBe(1);
     expect(telemetry.legs[1].doublesHit).toBe(0);
   });
+
+  it('respects checkout dartsThrown when computing 19-dart leg telemetry and bestLegDarts', () => {
+    const throws: ThrowSummary[] = [
+      { legNumber: 1, pointsScored: 100, isBust: false, scoreBefore: 501, scoreAfter: 401 },
+      { legNumber: 1, pointsScored: 100, isBust: false, scoreBefore: 401, scoreAfter: 301 },
+      { legNumber: 1, pointsScored: 100, isBust: false, scoreBefore: 301, scoreAfter: 201 },
+      { legNumber: 1, pointsScored: 81, isBust: false, scoreBefore: 201, scoreAfter: 120 },
+      { legNumber: 1, pointsScored: 60, isBust: false, scoreBefore: 120, scoreAfter: 60 },
+      { legNumber: 1, pointsScored: 20, isBust: false, scoreBefore: 60, scoreAfter: 40 },
+      { legNumber: 1, pointsScored: 40, isBust: false, scoreBefore: 40, scoreAfter: 0, dartsThrown: 1 },
+    ];
+
+    const telemetry = computeDartifyMatchTelemetry(throws, {
+      startingScore: 501,
+      playerLegsWon: 1,
+      opponentLegsWon: 0,
+      starterIsPlayer: true,
+    });
+
+    expect(telemetry.totalDarts).toBe(19);
+    expect(telemetry.legs[0].dartsThrown).toBe(19);
+    expect(telemetry.legs[0].threeDartAvg).toBe(79.11);
+
+    const record = convertDartifyMatchToExtended(
+      {
+        id: 'm-19',
+        tournamentId: 't1',
+        tournamentName: 'Open',
+        tournamentStatus: 'completed',
+        createdAt: '2026-11-11T10:00:00.000Z',
+        isWinner: true,
+        playerScore: 1,
+        opponentScore: 0,
+        opponentName: 'Rival',
+        throwsCount: 7,
+        threeDartAvg: 79.11,
+        highestCheckout: 40,
+        count100Plus: 3,
+        count140Plus: 0,
+        count180: 0,
+        startingScore: 501,
+        totalScore: telemetry.totalScore,
+        totalDarts: telemetry.totalDarts,
+        f9Score: telemetry.f9Score,
+        f9Darts: telemetry.f9Darts,
+        scoreBands: telemetry.scoreBands,
+        legs: telemetry.legs,
+      }
+    );
+
+    const aggregated = aggregateExtendedStats([record], 'all');
+    expect(aggregated.bestLegDarts).toBe(19);
+  });
 });
 
 describe('convertNakkaListToExtended', () => {

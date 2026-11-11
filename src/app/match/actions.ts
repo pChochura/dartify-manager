@@ -586,6 +586,7 @@ export async function fetchOnDemandMatchThrowsAction(
           score_after: t.scoreAfter,
           is_bust: t.isBust,
           thrower_slot: t.throwerSlot,
+          darts_thrown: t.dartsThrown ?? 3,
           created_at: new Date(baseTime + idx * 100).toISOString(),
         }));
       }

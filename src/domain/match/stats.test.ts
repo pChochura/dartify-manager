@@ -3,6 +3,7 @@ import {
   calculatePlayerLiveStats,
   calculateMatchLiveStats,
   EMPTY_PLAYER_STATS,
+  resolveVisitDarts,
   type RawOrDomainThrow,
 } from './stats';
 
@@ -189,5 +190,30 @@ describe('Match Live Stats Domain', () => {
     expect(statsP2.doublesHit).toBe(1);
     expect(statsP2.doublesAttempts).toBe(1);
     expect(statsP2.doublePercentage).toBe(100.0);
+  });
+
+  it('tracks exact 19-dart best leg and total darts without assuming 3 darts on finishing visit', () => {
+    const throws: RawOrDomainThrow[] = [
+      { playerId: 'p1', legNumber: 1, roundNumber: 1, scoreBefore: 501, pointsScored: 100, scoreAfter: 401 },
+      { playerId: 'p1', legNumber: 1, roundNumber: 2, scoreBefore: 401, pointsScored: 100, scoreAfter: 301 },
+      { playerId: 'p1', legNumber: 1, roundNumber: 3, scoreBefore: 301, pointsScored: 100, scoreAfter: 201 },
+      { playerId: 'p1', legNumber: 1, roundNumber: 4, scoreBefore: 201, pointsScored: 81, scoreAfter: 120 },
+      { playerId: 'p1', legNumber: 1, roundNumber: 5, scoreBefore: 120, pointsScored: 60, scoreAfter: 60 },
+      // Missed double attempt inside a non-checkout visit still counts all 3 darts thrown
+      { playerId: 'p1', legNumber: 1, roundNumber: 6, scoreBefore: 40, pointsScored: 20, scoreAfter: 20, dartsAtDouble: 1 },
+      // Checked out 20 on 1st dart -> 19th dart of the leg
+      { playerId: 'p1', legNumber: 1, roundNumber: 7, scoreBefore: 20, pointsScored: 40, scoreAfter: 0, dartsThrown: 1 },
+    ];
+
+    const stats = calculatePlayerLiveStats('p1', throws, 1);
+    expect(stats.bestLegDarts).toBe(19);
+    expect(stats.dartsThrown).toBe(19);
+    expect(stats.currentLegDarts).toBe(19);
+    expect(stats.threeDartAvg).toBe(79.1);
+    expect(stats.legAverages[1]).toBe(79.1);
+
+    // resolveVisitDarts validates checkout impossible 1-dart counts against scoreBefore
+    expect(resolveVisitDarts({ scoreBefore: 59, scoreAfter: 0, dartsAtDouble: 1 })).toBe(3);
+    expect(resolveVisitDarts({ scoreBefore: 59, scoreAfter: 0, dartsThrown: 2, dartsAtDouble: 1 })).toBe(2);
   });
 });

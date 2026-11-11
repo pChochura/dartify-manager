@@ -34,6 +34,10 @@ import {
 import type { ProposedRound } from '@/domain/league/types';
 import type { ThrowRow } from '@/types/rows';
 import { revalidatePath } from 'next/cache';
+import {
+  insertThrowsSafely,
+  nakkaTurnsToThrowInserts,
+} from '@/infrastructure/supabase/throws-writes';
 
 const client = new NakkaHttpClient();
 
@@ -732,22 +736,9 @@ export async function syncNakkaMatchThrowsAction(matchId: string) {
   // Delete any existing throws before inserting to avoid duplicates
   await supabase.from('throws').delete().eq('match_id', match.id);
 
-  const baseTime = Date.now();
-  const rowsToInsert = turns.map((t, idx) => ({
-    id: crypto.randomUUID(),
-    match_id: match.id,
-    leg_number: t.legNumber,
-    round_number: t.roundNumber,
-    player_id: t.playerId,
-    points_scored: t.pointsScored,
-    score_before: t.scoreBefore,
-    score_after: t.scoreAfter,
-    is_bust: t.isBust,
-    thrower_slot: t.throwerSlot,
-    created_at: new Date(baseTime + idx * 100).toISOString(),
-  }));
+  const rowsToInsert = nakkaTurnsToThrowInserts(match.id, turns);
 
-  const { error: insertError } = await supabase.from('throws').insert(rowsToInsert);
+  const { error: insertError } = await insertThrowsSafely(supabase, rowsToInsert);
   if (insertError) {
     return { error: `Error saving match throws: ${insertError.message}` };
   }
@@ -858,22 +849,9 @@ export async function syncAllNakkaTournamentThrowsAction(tournamentId: string) {
 
           await supabase.from('throws').delete().eq('match_id', m.id);
 
-          const baseTime = Date.now();
-          const rowsToInsert = turns.map((t, idx) => ({
-            id: crypto.randomUUID(),
-            match_id: m.id,
-            leg_number: t.legNumber,
-            round_number: t.roundNumber,
-            player_id: t.playerId,
-            points_scored: t.pointsScored,
-            score_before: t.scoreBefore,
-            score_after: t.scoreAfter,
-            is_bust: t.isBust,
-            thrower_slot: t.throwerSlot,
-            created_at: new Date(baseTime + idx * 100).toISOString(),
-          }));
+          const rowsToInsert = nakkaTurnsToThrowInserts(m.id, turns);
 
-          const { error: insErr } = await supabase.from('throws').insert(rowsToInsert);
+          const { error: insErr } = await insertThrowsSafely(supabase, rowsToInsert);
           if (!insErr) {
             syncedCount++;
             totalThrows += turns.length;
@@ -1383,6 +1361,7 @@ export async function fetchEphemeralNakkaTournamentThrowsAction(urlOrId: string)
                   score_after: t.scoreAfter,
                   is_bust: t.isBust,
                   thrower_slot: t.throwerSlot,
+                  darts_thrown: t.dartsThrown ?? 3,
                   created_at: new Date(baseTime + idx * 100).toISOString(),
                 } as ThrowRow)
             );

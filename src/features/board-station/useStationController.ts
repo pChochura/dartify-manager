@@ -370,15 +370,19 @@ export function useStationController({
     ? doublesTurn.activePlayerName
     : activePlayer?.nickname || 'Player';
 
-  const setDartsAtDouble = useCallback((dartsAtDouble: number, throwId?: string) => {
-    if (!sessionRef.current) return;
-    const res = reduceMatchSession(sessionRef.current, {
-      type: 'SET_DARTS_AT_DOUBLE',
-      throwId,
-      dartsAtDouble,
-    });
-    setSession(res.state);
-  }, []);
+  const setDartsAtDouble = useCallback(
+    (dartsAtDouble: number, throwId?: string, dartsThrown?: number) => {
+      if (!sessionRef.current) return;
+      const res = reduceMatchSession(sessionRef.current, {
+        type: 'SET_DARTS_AT_DOUBLE',
+        throwId,
+        dartsAtDouble,
+        dartsThrown,
+      });
+      setSession(res.state);
+    },
+    []
+  );
 
   // Expression evaluation and preview score calculation
   const parsedExpression = useMemo(() => {

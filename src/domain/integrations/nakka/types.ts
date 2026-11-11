@@ -209,6 +209,8 @@ export interface NakkaMatchTurn {
   scoreBefore: number;
   scoreAfter: number;
   isBust: boolean;
+  /** Exact darts thrown in this visit (1-3 on checkouts, 3 otherwise). */
+  dartsThrown?: number;
 }
 
 export interface NakkaHighCheckout {

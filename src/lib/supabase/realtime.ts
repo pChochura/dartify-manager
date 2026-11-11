@@ -250,20 +250,42 @@ export async function fetchTournamentLiveDataClient(tournamentId: string): Promi
   return { tournament, matches, boards, players };
 }
 
-/** Fetches all completed match throws for a tournament (used for completed ceremony stats: 100+ visits, checkouts). */
+/**
+ * Fetches all match throws for a tournament (used for leaderboard stats:
+ * 100+ visits, double %, high checkouts, and exact fastest-leg dart counts).
+ * Batches match IDs and paginates in 1,000-row pages so complete legs are
+ * never truncated or missing sub-100 visits.
+ */
 export async function fetchTournamentThrowsClient(
   matchIds: string[]
 ): Promise<ThrowRow[]> {
   if (!matchIds || matchIds.length === 0) return [];
   const supabase = createClient();
-  const { data: throws, error } = await supabase
-    .from('throws')
-    .select('*')
-    .in('match_id', matchIds)
-    .or('points_scored.gte.100,score_after.eq.0,score_before.lte.50');
+  const PAGE_SIZE = 1000;
+  const MATCH_BATCH_SIZE = 25;
+  const allThrows: ThrowRow[] = [];
 
-  if (error || !throws) return [];
-  return throws as ThrowRow[];
+  for (let i = 0; i < matchIds.length; i += MATCH_BATCH_SIZE) {
+    const batchIds = matchIds.slice(i, i + MATCH_BATCH_SIZE);
+    let from = 0;
+
+    while (true) {
+      const { data: page, error } = await supabase
+        .from('throws')
+        .select('*')
+        .in('match_id', batchIds)
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + PAGE_SIZE - 1);
+
+      if (error || !page || page.length === 0) break;
+      allThrows.push(...(page as ThrowRow[]));
+      if (page.length < PAGE_SIZE) break;
+      from += PAGE_SIZE;
+    }
+  }
+
+  return allThrows;
 }
 
 export interface LobbyRealtimeHandlers {

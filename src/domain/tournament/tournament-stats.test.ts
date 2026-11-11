@@ -183,4 +183,54 @@ describe('computeTournamentPlayerStats', () => {
     expect(result.allPlayerStats[0].doublePercentage).toBeNull();
     expect(result.allPlayerStats[0].doublesAttempts).toBe(0);
   });
+
+  it('computes fastest leg darts using exact checkout darts_thrown (19-darter instead of 21)', () => {
+    const p1 = playerRow('p1', { nickname: 'Alice' });
+    const p2 = playerRow('p2', { nickname: 'Bob' });
+    const m1 = matchRow({
+      id: 'm1',
+      player1_id: 'p1',
+      player2_id: 'p2',
+      winner_id: 'p1',
+      player1_legs_won: 2,
+      player2_legs_won: 1,
+      status: 'completed',
+    });
+
+    const throws = [
+      // Alice Leg 1: 6 visits * 3 darts + 1 dart checkout = 19 darts (not 21)
+      throwRow({ id: 'a1', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 1, score_before: 501, points_scored: 85, score_after: 416 }),
+      throwRow({ id: 'a2', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 2, score_before: 416, points_scored: 85, score_after: 331 }),
+      throwRow({ id: 'a3', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 3, score_before: 331, points_scored: 85, score_after: 246 }),
+      throwRow({ id: 'a4', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 4, score_before: 246, points_scored: 85, score_after: 161 }),
+      throwRow({ id: 'a5', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 5, score_before: 161, points_scored: 61, score_after: 100 }),
+      throwRow({ id: 'a6', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 6, score_before: 100, points_scored: 60, score_after: 40 }),
+      throwRow({ id: 'a7', match_id: 'm1', player_id: 'p1', leg_number: 1, round_number: 7, score_before: 40, points_scored: 40, score_after: 0, darts_thrown: 1 }),
+
+      // Alice Leg 3: 7 visits * 3 darts (darts_thrown omitted -> 21 darts)
+      throwRow({ id: 'a8', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 1, score_before: 501, points_scored: 100, score_after: 401 }),
+      throwRow({ id: 'a9', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 2, score_before: 401, points_scored: 100, score_after: 301 }),
+      throwRow({ id: 'a10', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 3, score_before: 301, points_scored: 100, score_after: 201 }),
+      throwRow({ id: 'a11', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 4, score_before: 201, points_scored: 61, score_after: 140 }),
+      throwRow({ id: 'a12', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 5, score_before: 140, points_scored: 60, score_after: 80 }),
+      throwRow({ id: 'a13', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 6, score_before: 80, points_scored: 40, score_after: 40 }),
+      throwRow({ id: 'a14', match_id: 'm1', player_id: 'p1', leg_number: 3, round_number: 7, score_before: 40, points_scored: 40, score_after: 0 }),
+
+      // Bob Leg 2: 6 visits * 3 darts + 2 dart checkout = 20 darts
+      throwRow({ id: 'b1', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 1, score_before: 501, points_scored: 100, score_after: 401 }),
+      throwRow({ id: 'b2', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 2, score_before: 401, points_scored: 85, score_after: 316 }),
+      throwRow({ id: 'b3', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 3, score_before: 316, points_scored: 85, score_after: 231 }),
+      throwRow({ id: 'b4', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 4, score_before: 231, points_scored: 85, score_after: 146 }),
+      throwRow({ id: 'b5', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 5, score_before: 146, points_scored: 60, score_after: 86 }),
+      throwRow({ id: 'b6', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 6, score_before: 86, points_scored: 46, score_after: 40 }),
+      throwRow({ id: 'b7', match_id: 'm1', player_id: 'p2', leg_number: 2, round_number: 7, score_before: 40, points_scored: 40, score_after: 0, darts_thrown: 2 }),
+    ];
+
+    const result = computeTournamentPlayerStats([m1], [p1, p2], [], throws);
+    const alice = result.allPlayerStats.find((s) => s.player.id === 'p1');
+    const bob = result.allPlayerStats.find((s) => s.player.id === 'p2');
+
+    expect(alice?.bestLegDarts).toBe(19);
+    expect(bob?.bestLegDarts).toBe(20);
+  });
 });

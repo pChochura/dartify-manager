@@ -28,6 +28,7 @@ export interface SessionThrow {
   createdAt: string;
   cricketDarts?: CricketDart[];
   dartsAtDouble?: number | null;
+  dartsThrown?: number | null;
 }
 
 export interface MatchSessionState {
@@ -81,9 +82,9 @@ export type SessionEvent =
   | { kind: 'match_started' };
 
 export type MatchSessionAction =
-  | { type: 'RECORD_THROW'; points: number; isManualBust?: boolean; throwId?: string; timestamp?: string; dartsAtDouble?: number }
+  | { type: 'RECORD_THROW'; points: number; isManualBust?: boolean; throwId?: string; timestamp?: string; dartsAtDouble?: number; dartsThrown?: number }
   | { type: 'RECORD_CRICKET_TURN'; darts: CricketDart[]; throwId?: string; timestamp?: string; variant?: CricketVariant }
-  | { type: 'SET_DARTS_AT_DOUBLE'; throwId?: string; dartsAtDouble: number }
+  | { type: 'SET_DARTS_AT_DOUBLE'; throwId?: string; dartsAtDouble: number; dartsThrown?: number }
   | { type: 'UNDO_LAST_THROW' }
   | { type: 'EDIT_THROW'; throwId: string; newPoints: number }
   | { type: 'SET_STARTER'; starterPlayerId: string }
@@ -112,6 +113,7 @@ export function sessionThrowFromRow(row: ThrowRow): SessionThrow {
     throwerSlot: (row.thrower_slot as 1 | 2 | null) ?? null,
     createdAt: row.created_at || new Date().toISOString(),
     dartsAtDouble: (row as { darts_at_double?: number | null }).darts_at_double ?? null,
+    dartsThrown: (row as { darts_thrown?: number | null }).darts_thrown ?? null,
   };
 }
 
@@ -129,6 +131,7 @@ export function sessionThrowToRow(th: SessionThrow): ThrowRow {
     thrower_slot: th.throwerSlot ?? null,
     created_at: th.createdAt,
     ...(th.dartsAtDouble !== undefined ? { darts_at_double: th.dartsAtDouble, dartsAtDouble: th.dartsAtDouble } : {}),
+    ...(th.dartsThrown !== undefined ? { darts_thrown: th.dartsThrown, dartsThrown: th.dartsThrown } : {}),
   } as unknown as ThrowRow;
 }
 
@@ -146,6 +149,7 @@ export function sessionThrowToDomain(th: SessionThrow): Throw {
     throwerSlot: th.throwerSlot ?? null,
     createdAt: th.createdAt,
     dartsAtDouble: th.dartsAtDouble ?? null,
+    dartsThrown: th.dartsThrown ?? null,
   };
 }
 
@@ -351,7 +355,13 @@ export function reduceMatchSession(
       }
       const targetId = action.throwId || state.throws[0].id;
       const updatedThrows = state.throws.map((th) =>
-        th.id === targetId ? { ...th, dartsAtDouble: action.dartsAtDouble } : th
+        th.id === targetId
+          ? {
+              ...th,
+              dartsAtDouble: action.dartsAtDouble,
+              ...(action.dartsThrown !== undefined ? { dartsThrown: action.dartsThrown } : {}),
+            }
+          : th
       );
       return {
         state: {
@@ -616,6 +626,7 @@ export function reduceMatchSession(
         throwerSlot: isDoubles ? (plan.newThrow.throwerSlot as 1 | 2 | null) : null,
         createdAt: throwTimestamp,
         dartsAtDouble: action.dartsAtDouble ?? null,
+        dartsThrown: action.dartsThrown ?? null,
       };
 
       const updatedThrows = [newSessionThrow, ...state.throws];

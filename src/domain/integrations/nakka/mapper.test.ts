@@ -851,6 +851,110 @@ describe('Nakka Integration Mapper', () => {
       expect(stats.player2BestLegDarts).toBe(12); // 4 turns * 3 darts = 12
     });
 
+    it('calculates exact best-leg darts and turn dartsThrown from Nakka negative checkout codes (-1, -2, -3)', () => {
+      const nakkaMatch = {
+        startScore: 501,
+        legData: [
+          // Leg 1: P1 wins in 6 visits * 3 + 1st dart on 7th visit (19 darts total)
+          {
+            first: 0,
+            winner: 0,
+            playerData: [
+              [
+                { score: 0, left: 501 },
+                { score: 100, left: 401 },
+                { score: 100, left: 301 },
+                { score: 100, left: 201 },
+                { score: 81, left: 120 },
+                { score: 60, left: 60 },
+                { score: 20, left: 40 },
+                { score: -1, left: 0 }, // 1-dart checkout -> 19-darter!
+              ],
+              [
+                { score: 0, left: 501 },
+                { score: 60, left: 441 },
+                { score: 60, left: 381 },
+              ],
+            ],
+          },
+          // Leg 2: P2 wins on 2nd dart of 7th visit (20 darts total), P1 wins Leg 3 in 21 (-3)
+          {
+            first: 1,
+            winner: 1,
+            playerData: [
+              [
+                { score: 0, left: 501 },
+                { score: 60, left: 441 },
+              ],
+              [
+                { score: 0, left: 501 },
+                { score: 100, left: 401 },
+                { score: 100, left: 301 },
+                { score: 100, left: 201 },
+                { score: 85, left: 116 },
+                { score: 60, left: 56 },
+                { score: 16, left: 40 },
+                { score: -2, left: 0 }, // 2-dart checkout -> 20-darter!
+              ],
+            ],
+          },
+          {
+            first: 0,
+            winner: 0,
+            playerData: [
+              [
+                { score: 0, left: 501 },
+                { score: 100, left: 401 },
+                { score: 80, left: 321 },
+                { score: 80, left: 241 },
+                { score: 81, left: 160 },
+                { score: 60, left: 100 },
+                { score: 60, left: 40 },
+                { score: -3, left: 0 }, // 3-dart checkout -> 21-darter (slower than 19)
+              ],
+              [
+                { score: 0, left: 501 },
+                { score: 45, left: 456 },
+              ],
+            ],
+          },
+        ],
+      };
+
+      const result = mapNakkaMatchDetailToTurns(nakkaMatch, {
+        matchId: 'm_19',
+        player1Id: 'p1',
+        player2Id: 'p2',
+      });
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+
+      expect(result.value.stats.player1BestLegDarts).toBe(19);
+      expect(result.value.stats.player2BestLegDarts).toBe(20);
+
+      const p1Leg1Checkout = result.value.turns.find(
+        (t) => t.legNumber === 1 && t.throwerSlot === 1 && t.scoreAfter === 0
+      );
+      expect(p1Leg1Checkout?.dartsThrown).toBe(1);
+      expect(p1Leg1Checkout?.pointsScored).toBe(40);
+
+      const p2Leg2Checkout = result.value.turns.find(
+        (t) => t.legNumber === 2 && t.throwerSlot === 2 && t.scoreAfter === 0
+      );
+      expect(p2Leg2Checkout?.dartsThrown).toBe(2);
+
+      const p1Leg3Checkout = result.value.turns.find(
+        (t) => t.legNumber === 3 && t.throwerSlot === 1 && t.scoreAfter === 0
+      );
+      expect(p1Leg3Checkout?.dartsThrown).toBe(3);
+
+      const nonCheckoutTurn = result.value.turns.find(
+        (t) => t.legNumber === 1 && t.throwerSlot === 1 && t.roundNumber === 1
+      );
+      expect(nonCheckoutTurn?.dartsThrown).toBe(3);
+    });
+
     it('returns error when leg data is missing or empty', () => {
       expect(
         mapNakkaMatchDetailToTurns({}, { matchId: 'm1', player1Id: 'p1', player2Id: 'p2' }).ok
